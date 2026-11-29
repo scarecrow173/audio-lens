@@ -1,0 +1,30 @@
+$ mise run fmt
+[fmt] $ cargo fmt --all -- --check
+Diff in \\?\G:\orca\workspaces\audio-lens\al274-stream-copy\crates\al-media\src\mp4.rs:2358:
+         ]
+     }
+
+[31m-    fn stream_copy_tuple_entries(
+[0m[31m-        entries: [StreamCopyInputEntry; 3],
+[0m[31m-    ) -> [(u64, u32, u32); 3] {
+[0m[32m+    fn stream_copy_tuple_entries(entries: [StreamCopyInputEntry; 3]) -> [(u64, u32, u32); 3] {
+[0m         entries.map(|entry| (entry.offset, entry.size, entry.sd))
+     }
+
+Diff in \\?\G:\orca\workspaces\audio-lens\al274-stream-copy\crates\al-media\src\mp4.rs:2922:
+         );
+
+         let bounded_mix = ChunkMap {
+[31m-            samples: vec![
+[0m[31m-                (8, 2, 1),
+[0m[31m-                (u64::MAX, 1, 2),
+[0m[31m-                (1, 1, 1),
+[0m[31m-                (0, 2, 1),
+[0m[31m-                (2, 0, 1),
+[0m[31m-            ],
+[0m[32m+            samples: vec![(8, 2, 1), (u64::MAX, 1, 2), (1, 1, 1), (0, 2, 1), (2, 0, 1)],
+[0m         };
+         assert_eq!(
+             extract_sample_bytes(&data, &bounded_mix, 1).unwrap(),
+[fmt] ERROR task failed
+exit:1

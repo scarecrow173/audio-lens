@@ -1,0 +1,50 @@
+diff --git a/crates/al-media/src/mp4.rs b/crates/al-media/src/mp4.rs
+index 9cd7fb1..7052f6b 100644
+--- a/crates/al-media/src/mp4.rs
++++ b/crates/al-media/src/mp4.rs
+@@ -1065,9 +1065,6 @@ fn mp4_sample_byte_range(
+ fn extract_sample_bytes(data: &[u8], map: &ChunkMap, sd_index: u32) -> Result<Vec<u8>, MediaError> {
+     let mut out = Vec::new();
+     for &(offset, size, sd) in &map.samples {
+-        if sd != sd_index {
+-            continue;
+-        }
+         let range = mp4_sample_byte_range(offset, size, data.len()).map_err(|error| {
+             MediaError::malformed(match error {
+                 Mp4SampleRangeError::OffsetOverflow => "sample offset overflows",
+@@ -2290,6 +2287,288 @@ mod proofs {
+         }
+     }
+
++    #[derive(Debug, Clone, Copy, PartialEq, Eq)]
++    enum StreamCopyRangeStatus {
++        Valid,
++        Overflow,
++        ExtendsPastEnd,
++    }
++
++    #[derive(Debug, Clone, Copy)]
++    struct StreamCopyInputEntry {
++        offset: u64,
++        size: u32,
++        sd: u32,
++        status: StreamCopyRangeStatus,
++    }
++
++    const STREAM_COPY_DATA_LEN: usize = 10;
++    const STREAM_COPY_OUTPUT_CAPACITY: usize = 6;
++    const STREAM_COPY_BYTE_ALPHABET: [u8; 4] = [0, 1, 2, 255];
++    const STREAM_COPY_VALID_RANGES: [(u64, u32, StreamCopyRangeStatus); 8] = [
++        (0, 2, StreamCopyRangeStatus::Valid),
++        (1, 1, StreamCopyRangeStatus::Valid),
++        (2, 0, StreamCopyRangeStatus::Valid),
++        (4, 2, StreamCopyRangeStatus::Valid),
++        (5, 1, StreamCopyRangeStatus::Valid),
++        (8, 2, StreamCopyRangeStatus::Valid),
++        (10, 0, StreamCopyRangeStatus::Valid),
++        (6, 1, StreamCopyRangeStatus::Valid),
++    ];
++    const STREAM_COPY_FIRST_ERROR_RANGES: [(u64, u32, StreamCopyRangeStatus); 8] = [
++        (0, 2, StreamCopyRangeStatus::Valid),
++        (2, 0, StreamCopyRangeStatus::Valid),
++        (5, 1, StreamCopyRangeStatus::Valid),

@@ -1,0 +1,139 @@
+{
+  "schema": "al274-proof-ledger/v1",
+  "run_id": "run_e9e66b833704",
+  "issue": "audio-lens#274",
+  "property": "MP4-PCM-EXTRACT-007 stream-copy subboundary",
+  "base_origin_main": "52ffd8dd22f852b531312bc50e609e55c361db91",
+  "verdict": "pass",
+  "required_proofs": [
+    {
+      "name": "mp4_extract_sample_bytes_copy_order_bounded_exact",
+      "verdict": "pass",
+      "raw_result": "VERIFICATION:- SUCCESSFUL",
+      "elapsed_ms": 123779,
+      "max_rss_kb": 1270032
+    },
+    {
+      "name": "mp4_extract_sample_bytes_first_error_bounded_exact",
+      "verdict": "pass",
+      "raw_result": "VERIFICATION:- SUCCESSFUL",
+      "elapsed_ms": 259420,
+      "max_rss_kb": 3526920
+    }
+  ],
+  "canonical": {
+    "raw_dir": "kani-canonical/",
+    "lane_verdict": "pass",
+    "total_elapsed_ms": 254409,
+    "max_observed_rss_kb": 3525628
+  },
+  "post_revert": {
+    "raw_dir": "kani-post-revert/",
+    "lane_verdict": "pass",
+    "total_elapsed_ms": 383199,
+    "max_observed_rss_kb": 3526920
+  },
+  "regression": {
+    "mp4-pcm-extraction": {
+      "lane_verdict": "pass",
+      "selected_proofs": 5,
+      "verified_proofs": 5,
+      "total_elapsed_ms": 42013,
+      "max_observed_rss_kb": 431984
+    },
+    "mp4-table-chunk-map": {
+      "lane_verdict": "pass",
+      "selected_proofs": 14,
+      "verified_proofs": 14,
+      "total_elapsed_ms": 209337,
+      "max_observed_rss_kb": 2597104
+    },
+    "mp4-scan": {
+      "lane_verdict": "pass",
+      "selected_proofs": 1,
+      "verified_proofs": 1,
+      "total_elapsed_ms": 23835,
+      "max_observed_rss_kb": 324880
+    },
+    "mp4-avi-boundary": {
+      "lane_verdict": "pass",
+      "selected_proofs": 2,
+      "verified_proofs": 2,
+      "total_elapsed_ms": 17296,
+      "max_observed_rss_kb": 322608
+    },
+    "mp4-pcm-declaration": {
+      "lane_verdict": "pass",
+      "selected_proofs": 2,
+      "verified_proofs": 2,
+      "total_elapsed_ms": 12741,
+      "max_observed_rss_kb": 322816
+    }
+  },
+  "mutation": {
+    "edit": "removed production extract_sample_bytes sd != sd_index filter",
+    "raw_dir": "kani-mutation/",
+    "lane_exit": 1,
+    "lane_verdict": "fail",
+    "verified_proofs": 0,
+    "failed_harnesses": [
+      "mp4_extract_sample_bytes_copy_order_bounded_exact",
+      "mp4_extract_sample_bytes_first_error_bounded_exact"
+    ],
+    "restore": "byte-for-byte copy; sha256 b825de67f75edce67060ab1723717cda9133f354b48ad87db24db6c6ec048672; cmp exit 0",
+    "post_revert_lane": "kani-post-revert/verdict.json"
+  },
+  "runtime": {
+    "fmt": {
+      "exit": 0,
+      "log": "native/fmt-final.txt"
+    },
+    "check": {
+      "exit": 0,
+      "log": "native/check-final.txt"
+    },
+    "lint": {
+      "exit": 0,
+      "log": "native/lint-final.txt"
+    },
+    "test": {
+      "exit": 0,
+      "log": "native/test-final.txt"
+    },
+    "test-formal": {
+      "exit": 0,
+      "log": "native/test-formal-final.txt"
+    },
+    "node-check": {
+      "exit": 0,
+      "log": "native/node-check-final.txt"
+    },
+    "prek": {
+      "exit": 0,
+      "log": "native/prek-final.txt"
+    }
+  },
+  "environment": "environment.txt",
+  "residual_notrun_scope": [
+    "MP4-PCM-EXTRACT-007 Property whole",
+    "4+ entries and arbitrary-length/large streams",
+    "arbitrary byte alphabet",
+    "multi-chunk end-to-end materialization",
+    "float conversion, frame alignment/interleaving",
+    "parser integration, compressed codec semantics, diagnostics, I/O, allocation, public API whole no-panic",
+    "all-harness Kani lane"
+  ],
+  "branch_ci": {
+    "result": "NotRun",
+    "reason": "push has not completed at initial ledger write"
+  },
+  "integrated_ci": {
+    "result": "NotRun",
+    "reason": "post-merge main SHA validation is Coordinator-owned"
+  },
+  "ruviform": {
+    "action": "no Ruviform file or Issue changed",
+    "reduction_candidate": "bounded stream-copy oracle/harness construction techniques may be reusable, but production semantics are AudioLens-specific"
+  },
+  "docs_index": "not edited"
+}
