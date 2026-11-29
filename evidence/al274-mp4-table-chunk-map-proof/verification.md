@@ -102,7 +102,7 @@ proof harness は production `chunk_samples`、`append_chunk_samples`、`build_c
 
 ## Branch CI
 
-PR #304 作成後の `ba1ecbdd95878706dce6ffef7597d2db9087bf65` と、completion-gate evidence commit 後の最終 head `ffe9067ad79ceca7e58ac8897405a20c15521fd8` に対して read-only で確認した。raw output は `ci/branch-ci-check.txt`。
+PR #304 作成後の `ba1ecbdd95878706dce6ffef7597d2db9087bf65` と、completion-gate evidence commit 後の head `ffe9067ad79ceca7e58ac8897405a20c15521fd8` に対して read-only で確認した。raw output は `ci/branch-ci-check.txt`。
 
 ```text
 $ gh pr checks 304
@@ -113,7 +113,7 @@ $ gh run list --repo scarecrow173/audio-lens --branch feature/274-mp4-table-chun
 []
 gh_run_list_exit=0
 
-# final head re-check after completion-gate evidence commit
+# re-check after completion-gate evidence commit
 head=ffe9067ad79ceca7e58ac8897405a20c15521fd8
 $ gh pr checks 304
 no checks reported on the 'feature/274-mp4-table-chunk-map-proof' branch
