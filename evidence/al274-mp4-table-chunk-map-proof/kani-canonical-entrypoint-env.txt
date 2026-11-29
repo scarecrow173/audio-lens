@@ -1,0 +1,5 @@
+$ wsl.exe -d Ubuntu -- bash -lc <probe>
+os=Ubuntu 24.04.4 LTS
+kani=Kani Rust Verifier 0.68.0 (cargo plugin) CBMC 6.11.0
+cbmc=6.11.0 (cbmc-6.11.0)
+wsl_probe_exit=0

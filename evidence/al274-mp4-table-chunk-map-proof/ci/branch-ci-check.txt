@@ -1,0 +1,25 @@
+$ gh pr checks 304
+no checks reported on the 'feature/274-mp4-table-chunk-map-proof' branch
+gh_pr_checks_exit=1
+
+$ gh run list --repo scarecrow173/audio-lens --branch feature/274-mp4-table-chunk-map-proof --limit 10 --json databaseId,workflowName,status,conclusion,event,headSha,url --jq .
+[]
+gh_run_list_exit=0
+
+$ gh pr view 304 --json headRefOid,state,mergeable --jq .
+{"headRefOid":"ba1ecbdd95878706dce6ffef7597d2db9087bf65","mergeable":"MERGEABLE","state":"OPEN"}
+gh_pr_view_exit=0
+
+# re-check after completion-gate evidence commit
+head=ffe9067ad79ceca7e58ac8897405a20c15521fd8
+$ gh pr checks 304
+no checks reported on the 'feature/274-mp4-table-chunk-map-proof' branch
+gh_pr_checks_exit=1
+
+$ gh run list --repo scarecrow173/audio-lens --branch feature/274-mp4-table-chunk-map-proof --limit 10 --json databaseId,workflowName,status,conclusion,event,headSha,url --jq .
+[]
+gh_run_list_exit=0
+
+$ gh pr view 304 --json headRefOid,state,mergeable --jq .
+{"headRefOid":"ffe9067ad79ceca7e58ac8897405a20c15521fd8","mergeable":"UNKNOWN","state":"OPEN"}
+gh_pr_view_exit=0

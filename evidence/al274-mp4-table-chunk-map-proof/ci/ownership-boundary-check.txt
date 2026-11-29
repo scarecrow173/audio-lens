@@ -1,0 +1,9 @@
+$ git diff --name-only main...HEAD | grep -E "^docs/(.*/)?README\.md$" || true
+docs_index_diff_exit=0 (empty output means no docs/**/README.md in branch diff)
+
+$ git diff --name-only main...HEAD | grep -E "(^|/)pr-281|al281" || true
+pr281_path_diff_check_done (empty output means no PR-281-named path in branch diff)
+$ gh pr view 281 --json number,state,isDraft,headRefName,headRefOid,url --jq .
+{"headRefName":"feature/274-wav-range-proof","headRefOid":"2453360917e9b4fb16a8ae8f650c4b80f78398c8","isDraft":true,"number":281,"state":"OPEN","url":"https://github.com/scarecrow173/audio-lens/pull/281"}
+gh_pr_view_281_exit=0
+note=read-only inspection only; no gh pr edit/comment/close/ready or push to the PR #281 branch was performed in this completion-gate fix task
