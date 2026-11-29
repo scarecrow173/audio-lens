@@ -183,8 +183,12 @@ mise run test-formal-kani   # Kani bounded proofs, environment-gated
   `<dir>/kani-<harness>.txt` and the final JSON verdict to
   `<dir>/verdict.json`. Provision inside WSL2:
   `cargo install --locked kani-verifier && cargo kani setup`.
-- The runner's `HARNESSES` array is the registry: 61 harnesses
-  (13 WAV + 1 MP4 scan + 14 MP4 table chunk-map + 2 MP4 PCM declaration/capability + 5 MP4 PCM extraction + 2 MP4/AVI boundary + 1 AVI movi tag + 1 AVI movi composition + 1 AVI movi scan + 1 AVI stream kind + 1 AVI strh declaration + 1 AVI video strf declaration + 1 AVI audio strf declaration + 1 format signature + 3 AVI strf capture + 1 AVI `wb` concatenation + 1 AVI `strh` presence + 1 AVI clock start + 10 legacy containers). It always passes
+- The runner's `HARNESSES` array is the registry: 63 harnesses
+  (13 WAV + 1 MP4 scan + 14 MP4 table chunk-map + 2 MP4 PCM declaration/capability + 5 MP4 PCM extraction + 2 MP4 PCM stream-copy + 2 MP4/AVI boundary + 1 AVI movi tag + 1 AVI movi composition + 1 AVI movi scan + 1 AVI stream kind + 1 AVI strh declaration + 1 AVI video strf declaration + 1 AVI audio strf declaration + 1 format signature + 3 AVI strf capture + 1 AVI `wb` concatenation + 1 AVI `strh` presence + 1 AVI clock start + 10 legacy containers). The consolidated Property/cost matrix is
+  `evidence/al274-kani-coverage-matrix/coverage-matrix.json`; local proof
+  Pass applies only to the declared input domain/bound/boundary and must not
+  be read as dynamic arbitrary length, parser integration, public API
+  no-panic, diagnostics, I/O, or allocation coverage. The runner always passes
   `-Z stubbing`; this only enables the attribute mechanism, so harnesses
   without stub attributes keep the same verification semantics.
   `AL_KANI_HARNESSES="a,b,c"` selects a comma-separated subset of
@@ -245,7 +249,12 @@ mise run test-formal-kani   # Kani bounded proofs, environment-gated
   `crates/al-media/src/avi.rs`; the format signature proof is registered in
   `crates/al-media/src/format.rs`. The two selection variables are mutually
   exclusive; unregistered names or groups are fail-closed `not_run`,
-  and leaving both unset runs all 63. When `/usr/bin/time` is available
+  and leaving both unset runs all 63. Treat the unset full lane as the
+  current operational registry run, not as the assurance-pack acceptance
+  shape: legacy inventory is excluded from Required assurance accounting,
+  while Required local proofs are rerun by the property-local groups above.
+  Daily Full CI aggregation is the intended execution contract, but this
+  skill does not change workflow/runner semantics. When `/usr/bin/time` is available
   the runner wraps each harness with GNU time, records elapsed ms and
   maximum resident set size in the raw log header, copies both into the
   JSON verdict details, and adds a lane-level `cost_summary` with the

@@ -1,0 +1,101 @@
+{
+  "schema": "al274-kani-coverage-matrix-ledger/v1",
+  "issue": "https://github.com/scarecrow173/audio-lens/issues/274",
+  "baseline_origin_main": "6b5c2e662c1ec450861fb9109d49ffce2dcf4209",
+  "branch": "feature/274-kani-coverage-matrix",
+  "slice_verdict": "local verification pass; integration verification pending post-merge CI/Daily evidence",
+  "counts": {
+    "canonical_harnesses": 63,
+    "canonical_local": 44,
+    "legacy_inventory": 19,
+    "spike_excluded": 12,
+    "proptest": 13,
+    "deterministic_regressions": 1,
+    "properties": 30
+  },
+  "classification_note": "63 canonical harness は 44 canonical local proof と 19 legacy inventory に一意分類。Deferred/retired-candidate の独立 registry row はない。legacy inventory 内の requirement state は detect_format_signature_rules が Required、他 18 件が Deferred",
+  "matrix_validation": {
+    "command": "mise exec -- node evidence/al274-kani-coverage-matrix/validate-matrix.mjs",
+    "verdict": "Pass",
+    "output": "validate-matrix: PASS canonical=63 local=44 legacy=19 spike_excluded=12 proptest=13 deterministic=1 properties=30"
+  },
+  "formal_lane": {
+    "command": "mise run test-formal",
+    "verdict": "Pass",
+    "detail": "formal_containers 7/7, formal_wav 7/7。13 正規 proptest + 1 deterministic regression"
+  },
+  "kani_reexecution": {
+    "verdict": "NotRun",
+    "reason": "新規 proof/harness/runner semantics を変更しない consolidation slice のため、既存 verdict/cost を matrix へ転記・照合する。未再実行を Pass と書かない"
+  },
+  "runtime_checks": {
+    "verdict": "NotApplicable",
+    "reason": "Rust production/test code を変更しない。check/lint/test al-media は変更範囲比例上 NotApplicable"
+  },
+  "assurance_boundary": {
+    "kani": "scalar/fixed-width/finite composition、fixed prefix、single-step boundary、小さい finite composition",
+    "bounded_model": "scan/movi/strl/packet/table/capture/copy の small composition。4+・任意長へ直接拡張しない",
+    "proptest_integration": "round-trip/corruption/partial ingest/構造 facts/広い生成空間",
+    "lean_candidate": "任意長 scan termination、timing accumulation、u64 overflow invariant、bit-level PCM conversion。採否未決定で Required ではない",
+    "deferred": "公開 API 全体 no-panic、dynamic arbitrary length、parser integration 全体、diagnostics、I/O、allocation の symbolic whole-call proof"
+  },
+  "cost_summary": {
+    "stream_copy_cost_cliff": "mp4_extract_sample_bytes_first_error_bounded_exact は 3 entry/10 byte/最大6 byte outputで post-revert 259.420 s・max RSS 3526920 KiB。4+ entries・任意長 Vec・multi-chunk・parser integrationへ直接拡張しない",
+    "comparability": "旧 whole-call timeout は proof 完了コストではない。canonical/direct/post-revert/cache条件をまたぐ速度比・メモリ削減率は計算しない",
+    "details": "cost-comparison.md"
+  },
+  "approval_required_decisions": [],
+  "approval_required_note": "既存 Required を弱める再分類は適用していない",
+  "remaining_work": [
+    "MP4 decode stream validation/order proof",
+    "float conversion bit-exactness solver cost評価",
+    "runner/assurance pack/Daily 集約の tactical redesign",
+    "全体 mutation matrix",
+    "legacy retire",
+    "Lean 採否",
+    "Required 検証の実走完遂",
+    "Issue close 判定",
+    "docs index は Coordinator が統合時に整備"
+  ],
+  "evidence_files": [
+    "README.md",
+    "coverage-matrix.json",
+    "coverage-matrix.md",
+    "cost-comparison.md",
+    "validate-matrix.mjs",
+    "build-matrix.mjs",
+    "actions.jsonl",
+    "ledger.json",
+    "verification.md",
+    "environment.txt"
+  ],
+  "verification": {
+    "fmt": {
+      "command": "mise run fmt",
+      "exit_code": 0,
+      "verdict": "Pass"
+    },
+    "test_formal": {
+      "command": "mise run test-formal",
+      "exit_code": 0,
+      "verdict": "Pass",
+      "detail": "13 proptest + 1 deterministic regression"
+    },
+    "validate_matrix": {
+      "command": "mise exec -- node evidence/al274-kani-coverage-matrix/validate-matrix.mjs",
+      "exit_code": 0,
+      "verdict": "Pass"
+    },
+    "prek": {
+      "command": "mise exec -- prek run --all-files",
+      "exit_code": 0,
+      "verdict": "Pass",
+      "note": "初回 formatting failure は lease内 evidence/script を修正して再実行"
+    },
+    "lease_diff": {
+      "command": "git diff --name-only origin/main",
+      "verdict": "Pass",
+      "note": "補助証拠。canonical=mise/prek"
+    }
+  }
+}

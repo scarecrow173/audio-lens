@@ -6,7 +6,7 @@ lifecycle: "current"
 knowledge_kind: "lesson"
 title: "Media Parser 形式的検証: Kani 境界設計・solver 支配要因・stub/mutation の知見"
 created: "2026-11-28"
-updated: "2026-11-29"
+updated: "2026-11-30"
 owners: []
 relations:
   source:
@@ -42,7 +42,7 @@ relations:
 
 # Media Parser 形式的検証の知見
 
-本書は、AL#256 で導入された Media Parser の Kani/proptest 構成を、AL#274 で Property 起点の assurance pack へ再設計した過程で得られた知見をまとめる。証跡の正本は `evidence/al256/`、`evidence/al274/`、`evidence/al274-boundary/`、および各 proof slice の `evidence/al274-*-proof/` である。本書はそれらの内容を要約して自己完結させる。
+本書は、AL#256 で導入された Media Parser の Kani/proptest 構成を、AL#274 で Property 起点の assurance pack へ再設計した過程で得られた知見をまとめる。証跡の正本は `evidence/al256/`、`evidence/al274/`、`evidence/al274-boundary/`、各 proof slice の `evidence/al274-*-proof/`、および consolidation matrix `evidence/al274-kani-coverage-matrix/` である。本書はそれらの内容を要約して自己完結させる。
 
 ## 基本原則: verdict と requirement を混ぜない
 
@@ -208,20 +208,21 @@ AL#274 で採用された方向は、whole-call proof を直ちに捨てるの�
 
 ## コスト比較の現状と未解決事項
 
-旧 proof の多くは 600〜1500 秒級の timeout で verdict を返さなかった。新しい local proof は数秒〜数十秒で Pass している。これは大幅な実効コスト改善であるが、厳密な旧新比較には注意が必要である。
+旧 proof の多くは 600〜1500 秒級の timeout で verdict を返さなかった。新しい local proof は数秒〜数十秒で Pass している。2026-11-30 の `evidence/al274-kani-coverage-matrix/cost-comparison.md` は、local proof group 別の elapsed/max RSS/選択再実行 cost を集約した。ただし、これは旧新 proof の等価比較ではない。
 
 - 旧 timeout の wall clock は proof 完了コストではなく timeout 到達である。
 - canonical 1500 秒/proof と ablation 600 秒 cap は条件が異なる。
 - runner 環境、Kani/CBMC version、入力領域、proof の対象が異なる。
-- 一部旧 proof の peak memory は欠測または観測値であり、systematic な同条件比較ではない。
+- 一部旧 proof の peak memory は欠測または進行中観測値であり、systematic な同条件比較ではない。
+- canonical entrypoint、direct runner、post-revert warm-cache は実行条件が異なり、速度比・メモリ削減率を計算しない。
 
-したがって、現時点で確実に言えるのは「新しい local proof は実用予算内で verdict を返す」「旧 whole-call proof は Required assurance として機能しなかった」までである。完全な実行時間・ピークメモリ・再実行コスト比較は後続作業である。
+したがって、現時点で確実に言えるのは「新しい local proof は実用予算内で verdict を返す」「旧 whole-call proof は Required assurance として機能しなかった」「group 単位の選択再実行 cost は matrix に記録できる」までである。`mp4_extract_sample_bytes_first_error_bounded_exact` は 3 entry/10 byte/最大 6 byte output で max RSS 3526920 KiB に達し、4 entry 以上・任意長 Vec・multi-chunk・parser integration への直接拡張を阻む cost cliff を示した。完全な同条件比較は測定条件を揃える後続作業であり、欠測や timeout を推定で埋めない。
 
 ## 今後に残る論点
 
 - PR #281 で観測された valid proof timeout のような非線形 bitvector 算術に対し、Property 分解・lemma・solver のどれで解くか。
 - MP4 sample table の残り（stts/ctts、より大きな table、parser integration）、MP4 PCM extraction の scalar/stream-copy subboundary 外、WAV PCM/layout/writer、AVI timing accumulation、AVI PCM decode の Required proof 実装。
-- 任意長 scan/iteration、nested walker、dynamic Vec/copy を small model からどう拡張するか。
+- 任意長 scan/iteration、nested walker、dynamic Vec/copy を small model からどう拡張するか。第一候補は bounded/exact に分解できる場合の production `decode_pcm_bytes` mid-sample/mid-frame validation と fixed small integer stream order/interleaving proof、第二候補は float conversion bit-exactness の solver cost 評価である。
 - Lean 等の強い手法の導入可否。対象は任意長・任意回数の算術不変条件に限定して評価する。
 - legacy whole-call proof を registry から物理削除する時期。代替 assurance と requirement state の整理が先である。
 - 旧 `docs/specs/formal-verification.md` との最終統合。

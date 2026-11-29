@@ -4,7 +4,7 @@ type: "spec"
 status: "proposed"
 title: "formal verification (D 層) 導入: Property 起点の手法選択と WAV codec / MP4・AVI container 標的 (Issue #256)"
 created: "2026-11-20"
-updated: "2026-11-29"
+updated: "2026-11-30"
 owners: []
 relations:
   source:
@@ -62,12 +62,15 @@ assumptions・coverage 記録をまとめた正本である。実行記録
 
 なお、POLICIES.md §6 が採用する Property 起点の方針では、proptest、
 Kani、TLA+、Lean は固定された昇格路ではなく、Property・保証種別・
-実行予算に応じて選ぶ補完的な手法である。Issue #274 における現行
-inventory と target verification structure は
-`docs/designs/al274-formal-verification-boundary.md` と
-`evidence/al274-boundary/` が保持し、本文書の旧「昇格路」表現は
-未移行の記述として読み替える。文書責務の全面再構成は audio-lens#278
-に残す。
+実行予算に応じて選ぶ補完的な手法である。Issue #274 における検証境界の
+正本は `docs/specs/formal-verification-boundary.md`、現行 registry と
+Property/cost の照合正本は `evidence/al274-kani-coverage-matrix/` である。
+2026-11-30 時点で canonical harness は 63 件、その内訳は 44 local proof
+(Pass evidence)と 19 legacy inventory、spike excluded は 12 件、正規
+proptest は 13 件、formal lane 内 deterministic regression は 1 件である。
+本文書は Property ごとの詳細な旧来仕様と設計経緯を保持するが、実行分類、
+保証種別、未証明 scope、cost comparability は boundary spec と coverage
+matrix に従う。文書責務の全面再構成は audio-lens#278 に残す。
 
 ## 器の選択規則
 

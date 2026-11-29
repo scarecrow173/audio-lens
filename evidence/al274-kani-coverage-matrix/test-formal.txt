@@ -1,0 +1,119 @@
+[test-formal] $ cargo test --locked -p al-media --test formal_wav --test formal_containers
+mbx[cache]: moved the existing target/ directory under the managed root (255.2 MiB logical)
+   Compiling strength_reduce v0.2.4
+   Compiling bitflags v2.13.2
+   Compiling bytemuck v1.25.2
+   Compiling lazy_static v1.5.1
+   Compiling smallvec v1.16.4
+   Compiling log v0.4.35
+   Compiling regex-lite v0.1.9
+   Compiling serde_core v1.0.229
+   Compiling once_cell v1.21.4
+   Compiling windows-link v0.2.1
+   Compiling rand_core v0.10.1
+   Compiling cfg-if v1.0.5
+   Compiling num-traits v0.2.19
+   Compiling ruviform-media-core v0.1.0 (https://github.com/scarecrow173/ruviform.git#ef848f5c)
+   Compiling serde v1.0.229
+   Compiling syn v3.0.9
+   Compiling syn v2.0.119
+   Compiling serde_json v1.0.154
+   Compiling extended v0.1.0
+   Compiling zmij v1.0.23
+   Compiling memchr v2.8.3
+   Compiling fastrand v2.5.0
+   Compiling windows-sys v0.61.2
+   Compiling tracing-core v0.1.36
+mbx[warning]: prediction was not restored: absolute path has no stable cache mapping: C:\Users\akiyoshi\.cargo\git\checkouts\ruviform-8f0ffdb08acc57df\ef848f5\crates\ruviform-media-core\src\lib.rs
+   Compiling pin-project-lite v0.2.17
+   Compiling num-integer v0.1.47
+   Compiling num-complex v0.4.6
+   Compiling itoa v1.0.18
+   Compiling cpufeatures v0.3.1
+   Compiling tracing-attributes v0.1.31
+   Compiling getrandom v0.4.3
+   Compiling primal-check v0.3.4
+   Compiling transpose v0.2.3
+   Compiling bit-vec v0.10.2
+   Compiling fnv v1.0.7
+   Compiling wait-timeout v0.2.1
+   Compiling quick-error v1.2.3
+   Compiling chacha20 v0.10.2
+   Compiling rand_xorshift v0.5.0
+   Compiling rustfft v6.4.1
+   Compiling unarray v0.1.4
+   Compiling rand v0.10.3
+   Compiling symphonia-core v0.6.1
+   Compiling ruviform-audio-core v0.1.0 (https://github.com/scarecrow173/ruviform.git#ef848f5c)
+   Compiling ruviform-video-core v0.1.0 (https://github.com/scarecrow173/ruviform.git#ef848f5c)
+   Compiling bit-set v0.11.1
+   Compiling core_detect v1.0.0
+   Compiling regex-syntax v0.8.11
+mbx[warning]: result was not stored: absolute path has no stable cache mapping: C:\Users\akiyoshi\.cargo\git\checkouts\ruviform-8f0ffdb08acc57df\ef848f5\crates\ruviform-media-core\src\lib.rs
+   Compiling al-testkit v0.1.0 (G:\orca\workspaces\audio-lens\al274-formal-boundary\crates\al-testkit)
+mbx[warning]: prediction was not restored: absolute path has no stable cache mapping: C:\Users\akiyoshi\.cargo\git\checkouts\ruviform-8f0ffdb08acc57df\ef848f5\crates\ruviform-audio-core\src\lib.rs
+mbx[warning]: prediction was not restored: absolute path has no stable cache mapping: C:\Users\akiyoshi\.cargo\git\checkouts\ruviform-8f0ffdb08acc57df\ef848f5\crates\ruviform-video-core\src\lib.rs
+mbx[warning]: result was not stored: absolute path has no stable cache mapping: C:\Users\akiyoshi\.cargo\git\checkouts\ruviform-8f0ffdb08acc57df\ef848f5\crates\ruviform-audio-core\src\lib.rs
+   Compiling serde_derive v1.0.229
+   Compiling ruviform-media-io v0.1.0 (https://github.com/scarecrow173/ruviform.git#ef848f5c)
+   Compiling tracing v0.1.44
+mbx[warning]: result was not stored: absolute path has no stable cache mapping: C:\Users\akiyoshi\.cargo\git\checkouts\ruviform-8f0ffdb08acc57df\ef848f5\crates\ruviform-video-core\src\lib.rs
+   Compiling symphonia-metadata v0.6.1
+   Compiling symphonia-codec-pcm v0.6.1
+   Compiling symphonia-codec-adpcm v0.6.1
+   Compiling ruviform-io-file v0.1.0 (https://github.com/scarecrow173/ruviform.git#ef848f5c)
+   Compiling tempfile v3.27.0
+mbx[warning]: prediction was not restored: absolute path has no stable cache mapping: C:\Users\akiyoshi\.cargo\git\checkouts\ruviform-8f0ffdb08acc57df\ef848f5\crates\ruviform-media-io\src\lib.rs
+mbx[warning]: prediction was not restored: absolute path has no stable cache mapping: C:\Users\akiyoshi\.cargo\git\checkouts\ruviform-8f0ffdb08acc57df\ef848f5\crates\ruviform-io-file\src\lib.rs
+mbx[warning]: result was not stored: absolute path has no stable cache mapping: C:\Users\akiyoshi\.cargo\git\checkouts\ruviform-8f0ffdb08acc57df\ef848f5\crates\ruviform-media-io\src\lib.rs
+   Compiling ruviform-io-avi v0.1.0 (https://github.com/scarecrow173/ruviform.git#ef848f5c)
+mbx[warning]: prediction was not restored: absolute path has no stable cache mapping: C:\Users\akiyoshi\.cargo\git\checkouts\ruviform-8f0ffdb08acc57df\ef848f5\crates\ruviform-io-avi\src\lib.rs
+   Compiling rusty-fork v0.3.1
+   Compiling proptest v1.12.0
+mbx[warning]: result was not stored: absolute path has no stable cache mapping: C:\Users\akiyoshi\.cargo\git\checkouts\ruviform-8f0ffdb08acc57df\ef848f5\crates\ruviform-io-avi\src\lib.rs
+   Compiling symphonia-common v0.6.1
+   Compiling symphonia-format-riff v0.6.1
+   Compiling symphonia-bundle-flac v0.6.1
+mbx[warning]: result was not stored: absolute path has no stable cache mapping: C:\Users\akiyoshi\.cargo\git\checkouts\ruviform-8f0ffdb08acc57df\ef848f5\crates\ruviform-io-file\src\lib.rs
+   Compiling symphonia-format-ogg v0.6.1
+   Compiling symphonia-codec-vorbis v0.6.1
+   Compiling symphonia-format-isomp4 v0.6.1
+   Compiling symphonia-codec-aac v0.6.1
+   Compiling symphonia-format-mkv v0.6.1
+   Compiling symphonia v0.6.1
+   Compiling ruviform-io-symphonia v0.1.0 (https://github.com/scarecrow173/ruviform.git#ef848f5c)
+mbx[warning]: prediction was not restored: absolute path has no stable cache mapping: C:\Users\akiyoshi\.cargo\git\checkouts\ruviform-8f0ffdb08acc57df\ef848f5\crates\ruviform-io-symphonia\src\lib.rs
+mbx[warning]: result was not stored: absolute path has no stable cache mapping: C:\Users\akiyoshi\.cargo\git\checkouts\ruviform-8f0ffdb08acc57df\ef848f5\crates\ruviform-io-symphonia\src\lib.rs
+   Compiling al-core v0.1.0 (G:\orca\workspaces\audio-lens\al274-formal-boundary\crates\al-core)
+mbx[progress]: 15s elapsed; 34 hits, 32 misses, 0 bypassed, 0 not looked up; ~27.23s compiler work saved
+   Compiling al-job v0.1.0 (G:\orca\workspaces\audio-lens\al274-formal-boundary\crates\al-job)
+   Compiling al-media v0.1.0 (G:\orca\workspaces\audio-lens\al274-formal-boundary\crates\al-media)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 21.25s
+     Running tests\formal_containers.rs (target\debug\deps\formal_containers-7fe44fcee5061f33.exe)
+
+running 7 tests
+test detect_format_follows_signature_rules ... ok
+test missing_or_undecodable_auds_is_audio_unavailable ... ok
+test mutated_or_truncated_containers_never_panic ... ok
+test compressed_audio_is_an_observation_not_an_error ... ok
+test avi_writer_output_round_trips_through_decode ... ok
+test mp4_writer_output_round_trips_through_decode ... ok
+test container_decoders_never_panic_on_arbitrary_bytes ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+
+     Running tests\formal_wav.rs (target\debug\deps\formal_wav-1f29e7270127782c.exe)
+
+running 7 tests
+test terminal_chunk_boundaries_follow_pad_and_exact_end_contract ... ok
+test write_samples_rejects_exactly_unaligned_lengths ... ok
+test mutated_or_truncated_headers_never_panic ... ok
+test writer_new_rejects_exactly_the_documented_invalid_params ... ok
+test writer_output_round_trips_losslessly ... ok
+test frame_count_and_range_reads_hold_the_contract ... ok
+test decode_wav_never_panics_on_arbitrary_bytes ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
+
+mbx[cache]: 34 hits, 40 misses; 0 B downloaded, 0 B uploaded, 361.9 MiB stored locally
+mbx[savings]: 22.1 TiB logical of old build output has been shown the door.

@@ -1,0 +1,12 @@
+date_utc=2026-11-29T18:49:06Z
+baseline_origin_main=6b5c2e662c1ec450861fb9109d49ffce2dcf4209
+branch=feature/274-kani-coverage-matrix
+workspace=/g/orca/workspaces/audio-lens/al274-formal-boundary
+host_uname=MINGW64_NT-10.0-26300 DESKTOP-NH00KUI 3.6.7-fb42d713.x86_64 2026-03-29 11:44 UTC x86_64 Msys
+os_name=MINGW64_NT-10.0-26300
+mise=2026.11.2 windows-x64 (2026-11-05)
+node=v26.12.1
+rustc=rustc 1.99.1 (58cf8f9c3 2026-10-13) binary: rustc commit-hash: 58cf8f9c35b355199727627d07ae34a4e2846d67 commit-date: 2026-10-13 host: x86_64-pc-windows-msvc release: 1.99.1 LLVM version: 23.1.1
+cargo=cargo 1.99.1 (5f94df478 2026-08-27)
+kani_local_run=NotRun (本 slice は新規 proof/runner semantics を変更しないため test-formal-kani 再実行を Required としない)
+note=Windows host shell から mise/node/cargo を実行。Kani evidence の転記元は既存 WSL2 verdict evidence。

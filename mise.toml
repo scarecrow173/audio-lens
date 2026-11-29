@@ -286,6 +286,15 @@ run = "cargo test --locked -p al-media --test formal_wav --test formal_container
 # "avi-strh-presence" は AVI strh presence と最初の失敗位置の 1 proof を選択する。
 # "avi-clock-start" は AVI-TIME-004 の開始 tick 算術の 1 proof を選択する。
 # group と subset 指定は排他。
+# 2026-11-30 の Property/cost matrix は
+# evidence/al274-kani-coverage-matrix/coverage-matrix.json が正本で、
+# 上記 group は Required local proof の選択再実行単位として使う。
+# 19 件の legacy inventory は Required assurance 計算に含めず、
+# spike_ harness は canonical registry/coverage に混ぜない。
+# 未指定の全件 lane は現行 runner semantics 上 63 件を逐次実行する
+# 運用確認であり、legacy timeout を含むため assurance pack Pass の
+# 同義語ではない。Daily Full CI への集約は design contract として
+# 維持するが、この task/workflow/runner semantics は変更しない。
 # WSL では source mirror(~/.cache/al-formal-kani/src)経由で各
 # kani_proofs harness を逐次実行(kani-driver は harness 結果を
 # process 終了まで flush しないため、per-harness 実行で完了分の
