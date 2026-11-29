@@ -4,7 +4,7 @@ type: "spec"
 status: "proposed"
 title: "formal verification (D 層) 導入: Property 起点の手法選択と WAV codec / MP4・AVI container 標的 (Issue #256)"
 created: "2026-11-20"
-updated: "2026-11-27"
+updated: "2026-11-29"
 owners: []
 relations:
   source:
@@ -324,6 +324,22 @@ suite と `#[cfg(kani)]` bounded proof harness を同居させる。
   writer round-trip、公開 API 全体 no-panic は保証外である。詳細な
   境界と coverage は
   `evidence/al274-mp4-pcm-declaration-proof/boundary-analysis.md` を正本とする。
+- **MP4-PCM-EXTRACT-007 scalar subboundary exact proof**:
+  `crates/al-media/src/mp4.rs` の production seam `mp4_sample_byte_range`
+  と `decode_pcm_integer_sample` を fixed scalar input domain で検査する。
+  byte range proof は full u64 sample offset、full u32 sample size、full usize
+  data length を入力に、u64 checked end overflow、`end <= data.len`、usize
+  range 写像の exact accept/reject complement を widened integer oracle と
+  比較する。integer conversion proof は 8/16/24/32 bit、LE/BE、
+  signed/unsigned-offset の各組合せについて、fixed symbolic byte storage
+  から production seam が返す native-scale f64 を、符号拡張と unsigned
+  centering を独立に計算する oracle と bit-exact に比較する。input narrowing
+  assume、fmt/alloc/IO stub、proof-only production 置換は使わない。
+  dynamic Vec concatenation、複数 sample ordering/copy、float32/float64
+  conversion、frame alignment/interleaving、parser integration、compressed
+  codec semantics、diagnostics、I/O、allocation、公開 API 全体 no-panic は
+  保証外である。詳細な境界と coverage は
+  `evidence/al274-mp4-pcm-extraction-proof/boundary-analysis.md` を正本とする。
 - **AVI-MOVI-003 tag identity exact proof**: `crates/al-media/src/avi.rs`
   の production pure helper `avi_movi_packet_tag` を symbolic full
   `[u8; 4]` chunk id だけで検査する。input narrowing assume は置かず、
@@ -542,8 +558,10 @@ suite と `#[cfg(kani)]` bounded proof harness を同居させる。
   [境界分析](../../evidence/al274-avi-clock-start-proof/boundary-analysis.md)。
 - **coverage の残り**: sample table は単一 chunk の uniform 形のみ
   (multi-chunk `stsc`・複数 `stts` run・`elst`/`edts`・配列形
-  `stsz` は未生成)。`fpcm`/`fl32`/`fl64`/`in24`/`in32` の PCM
-  復号は未生成(layout 規則は同型)。AVI は先頭 `vids`/`auds`
+  `stsz` は未生成)。`fpcm`/`fl32`/`fl64` の PCM
+  復号は未生成。`in24`/`in32` と unsigned `lpcm` の integer decode は
+  deterministic integration matrix に追加済みだが、multi-channel/frame
+  interleaving と float conversion は残る。AVI は先頭 `vids`/`auds`
   各 1 本(`dc`/`pc` kind・`idx1`・非 DIB 圧縮・`dwLength` ずれは
   未生成)。free/mdat 先頭 MP4 の `detect_format` 非認識は
   signature-rule property の分岐に依存する。
@@ -716,8 +734,8 @@ RawVec/Layout/capacity 計算である。これらは検証対象の安全性・
   formal_containers`)。
 - `mise run test-formal-kani`: Kani lane。env-detect の結果に
   応じて pass/fail/not_run/unsupported を JSON verdict で返す。
-  登録 harness は 56 件(WAV 13 +
-  MP4 scan 1 + MP4 table chunk-map 14 + MP4 PCM declaration/capability 2 + MP4/AVI boundary 2 +
+  登録 harness は 61 件(WAV 13 +
+  MP4 scan 1 + MP4 table chunk-map 14 + MP4 PCM declaration/capability 2 + MP4 PCM extraction 5 + MP4/AVI boundary 2 +
   AVI movi tag 1 + AVI movi composition 1 +
   AVI movi scan 1 + AVI stream kind 1 + AVI strh declaration 1 + AVI video strf declaration 1 +
   AVI audio strf declaration 1 + format signature 1 + AVI strf capture 3 +
@@ -729,7 +747,8 @@ RawVec/Layout/capacity 計算である。これらは検証対象の安全性・
   MP4-BOX-002/AVI-CHUNK-001 の 2 proof、`"mp4-scan"` は MP4-SCAN-003
   の 1 proof、`"mp4-table-chunk-map"` は MP4-TABLE-005 stsc expansion/chunk-map
   materialization subboundary の compositional split 14 proof、`"mp4-pcm-declaration"` は MP4-PCM-DECL-006 declaration/capability
-  の 2 proof、`"avi-movi-tag"` は AVI-MOVI-003 tag identity の 1 proof、
+  の 2 proof、`"mp4-pcm-extraction"` は MP4-PCM-EXTRACT-007 scalar subboundary
+  の 5 proof、`"avi-movi-tag"` は AVI-MOVI-003 tag identity の 1 proof、
   `"avi-movi-composition"` は AVI-MOVI-003 movi entry composition の 1 proof、
   `"avi-movi-scan"` は AVI-MOVI-003 movi scan collection の 1 proof、
   `"avi-stream-kind"` は AVI stream existence/kind classification の 1 proof、
@@ -751,6 +770,10 @@ RawVec/Layout/capacity 計算である。これらは検証対象の安全性・
   MP4 sample table の stsc expansion/chunk-map materialization 局所契約を再実行する。
   raw log の proof 結果、unwinding assertion、600 秒以内、ピーク RSS 4 GiB 未満を確認する。
   変更時は `mp4-scan`、`mp4-avi-boundary`、`mp4-pcm-declaration` と native parser test も確認する。
+- `AL_KANI_HARNESS_GROUP=mp4-pcm-extraction AL_KANI_TIMEOUT_MS=600000 mise run test-formal-kani`:
+  MP4 sample byte range / integer PCM scalar conversion の局所契約を再実行する。
+  raw log の proof 結果、unwinding assertion、600 秒以内、ピーク RSS 4 GiB 未満を確認する。
+  変更時は `mp4-table-chunk-map`、`mp4-scan`、`mp4-avi-boundary`、`mp4-pcm-declaration` と native parser test も確認する。
 - `AL_KANI_HARNESS_GROUP=avi-wb-concatenation AL_KANI_TIMEOUT_MS=600000 mise run test-formal-kani`:
   この局所契約の再実行。`AL_KANI_LOG_DIR` で raw log と verdict を保持し、
   exit 0 だけでなく `pass` と `VERIFICATION:- SUCCESSFUL` を確認する。

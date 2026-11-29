@@ -1,0 +1,81 @@
+# command: sed -n 1,80p .github/workflows/ci.yml (read-only trigger confirmation)
+name: ci
+
+# AudioLens 独立 CI(Issue #142)。Issue #158 で変更影響ベース選択実行
+# (impact 分類・CI_IMPACT_SELECTIVE・Shadow Mode・期待集合照合)を
+# 廃止し全 lane 毎回実行の Full CI に統一した。Issue #147/#158
+# 最終段階で起動入口を workflow_dispatch のみに一元化した
+# (Ruviform #365 横断決定)— PR 作成/更新・main push では本
+# workflow は起動しない。検証は Daily Scheduler(daily-ci.yml が
+# 判定 SHA を expected_sha として dispatch)または手動 dispatch で
+# 実行する。
+#
+# 集約責務は最終 job `ci-summary` に統一: 必要な自動 job 全件を
+# `always()` で待ち、success 以外(failure/cancelled/skipped/
+# NotRun/unknown)を全て run 失敗にする fail-closed 判定。
+# macOS legs の失敗/未完了も Full CI 全体の失敗/未完了となる。
+#
+# check 名 `summary` の job は旧 Required context `summary` の互換
+# gate として維持する(Required 空の現在は redundant だが、撤去
+# 条件は `ci-summary` の Required 化であり未達成 — issue-158
+# design の延期項目)。失敗追跡は ci-issue-tracker.yml
+# (workflow_run、ユーザー dispatch のみ観測)と
+# ci-issue-tracker-reconcile.yml(schedule/manual、権威履歴
+# reconcile)の 2 入口が担う。
+#
+# workflow_dispatch は inputs.expected_sha(必須・40 hex)を持ち、
+# expected-sha job が全 run で checkout HEAD との一致を無条件照合
+# する — Daily Scheduler が「判定した SHA」と dispatch を結ぶ
+# 契約(判定 SHA ≠ 実測 SHA を証跡なしに通さない)。trigger を
+# 誤って再導入しても expected_sha を持たない event run は照合で
+# 即失敗する。
+#
+# Ruviform Git 依存のアクセス経路(ruviform-access job が解決):
+# - deploy_key: secret RUVIFORM_DEPLOY_KEY 設定済み → read-only
+#   Deploy Key + known_hosts 照合 + url.insteadOf 書換の SSH 経路。
+#   private repo 復帰時の canonical 経路。
+# - anonymous: secret 未設定かつ匿名 HTTPS で read 可能(public) →
+#   秘密を一切使わない(最小権限 = 秘密を持たない)。
+# - unavailable: 両方不可 → 下流 job の gate step が ::error:: で明示
+#   失敗する。not-run を pass と偽らない(全 lane not-run や
+#   cancelled は ci-summary job が run を失敗にする)。
+#
+# mise ツールは CI 実行に必要なものだけを --locked で scope する
+# (開発ツールの apm/pipx:serena-agent は activate しない)。
+#
+# lane の step 本体は .github/actions/{verify,ui-verify,
+# gpui-verify} の composite action が単一定義を持ち、
+# ubuntu/windows legs と macOS leg が共有する。
+#
+# 構造契約(trigger・job 集合・needs・ci-summary/summary 分離・
+# 選択実行機構の不在)は tools/check-ci-workflow.mjs が検査する
+# (prek hook 経由で hygiene job が全 run で実施する)。
+
+on:
+  workflow_dispatch:
+    inputs:
+      expected_sha:
+        description: "Dispatch 判定時の対象 commit SHA(40 hex)。checkout revision と不一致なら expected-sha job が run を失敗にする"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+# 同一 ref への重複 dispatch は非 main ref で cancel(最新のみ
+# 検証)。main への dispatch は cancel しない(実行ごとの検証履歴を
+# 保全する)。
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+env:
+  MISE_ENABLE_TOOLS: rust,git-lfs,node,prek,uv,biome,actionlint
+  # Rust toolchain pin は mise.ci.toml(CI 専用)に分離 — MISE_ENV=ci で
+  # 有効化し、通常開発は環境導入済みの rust を使う。
+  MISE_ENV: ci
+  CARGO_INCREMENTAL: "0"
+
+jobs:
+  # workflow_dispatch の判定 SHA 契約(Issue #158)。起動入口が
+  # dispatch のみのため全 run で無条件照合する — checkout した

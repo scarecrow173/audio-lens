@@ -1,0 +1,36 @@
+Refs #274
+
+## Why
+
+MP4-PCM-EXTRACT-007 は検証粒度と境界が曖昧なままでは solver/memory boundary に直面する。本 PRでは dynamic Vec や parser integration を対象にせず、最初の scalar/fixed-width subboundary を production seam から切り出して exact proof 化する。
+
+## What changed
+
+- `extract_sample_bytes` の sample byte range 判定を production seam `mp4_sample_byte_range` へ behavior-preserving に抽出し、既存 error 文言を維持。
+- `decode_pcm_bytes` の integer conversion を production seam `decode_pcm_integer_sample` へ抽出し、float path・sample ordering・frame semantics は変更しない。
+- `mp4-pcm-extraction` group（range 1 proof + integer conversion 4 proof）を runner registryへ追加。canonical registry は 61 件。
+- unsigned `raw`、BE signed `in24`/`in32`、unsigned `lpcm` の deterministic integration test と seam unit testを追加。
+- boundary spec/design/knowledge/skill と `evidence/al274-mp4-pcm-extraction-proof/` を同期。
+
+## Scope
+
+証明したのは full u64 offset / full u32 size / full usize data length に対する byte range accept/reject complement、および 8/16/24/32-bit・LE/BE・signed/unsigned-offset の 1 sample integer conversion。dynamic Vec concatenation、複数 sample ordering/copy、float conversion、frame alignment/interleaving、parser integration、compressed codec semantics は証明しておらず、MP4-PCM-EXTRACT-007 Property 全体は NotRun のまま管理する。
+
+## Blast Radius
+
+production の公開挙動、error 文言、sample filtering/concatenation、float conversion、parser integrationは変更しない。`Cargo.toml` / `Cargo.lock` の差分なし。docs index（`docs/**/README.md`）は編集していない。
+
+## Verification
+
+ローカル検証は変更範囲の検証であり、統合検証は merge 後の対象 main SHA に対する CI 証拠で判定する。詳細と raw log は `evidence/al274-mp4-pcm-extraction-proof/verification.md`。
+
+| 検証 | 結果 |
+| --- | --- |
+| `mise run fmt` / `check al-media` / `lint al-media` / `test al-media` / `test-formal` | すべて exit 0 |
+| `mise exec -- node --check tools/run-formal-kani.mjs` / `mise exec -- prek run --all-files` | すべて exit 0 |
+| `AL_KANI_HARNESS_GROUP=mp4-pcm-extraction AL_KANI_TIMEOUT_MS=600000 ... mise run test-formal-kani` | exit 0 / verdict pass / 5 proof SUCCESSFUL。合計 179.887 s、max RSS 429548 KiB |
+| regression `mp4-table-chunk-map` / `mp4-pcm-declaration` / `mp4-scan` / `mp4-avi-boundary` | すべて exit 0 / verdict pass（14/14, 2/2, 1/1, 2/2） |
+| semantic mutation: unsigned centering subtraction を除去 | exit 1 / verdict fail、integer conversion 4 proof が `VERIFICATION:- FAILED`、range proofは対象外で SUCCESSFUL |
+| byte-for-byte revert 後 canonical 再実走 | `cmp` exit 0、SHA-256一致、exit 0 / verdict pass |
+
+未対応の作業: docs index は Coordinator が統合時に整備する。branch/統合 CI は merge 後の対象 SHA で確認する。MP4-PCM-EXTRACT-007 の残り、完全 cost matrix、Lean/runner tactical decision は後続 slice。

@@ -1,0 +1,3 @@
+# command: gh pr view 281 --repo scarecrow173/audio-lens --json number,state,isDraft,headRefName,headRefOid,updatedAt,url
+{"headRefName":"feature/274-wav-range-proof","headRefOid":"2453360917e9b4fb16a8ae8f650c4b80f78398c8","isDraft":true,"number":281,"state":"OPEN","updatedAt":"2026-11-26T07:10:08Z","url":"https://github.com/scarecrow173/audio-lens/pull/281"}
+# exit_code: 0

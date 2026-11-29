@@ -1,0 +1,40 @@
+[test-formal] $ cargo test --locked -p al-media --test formal_wav --test formal_containers
+mbx[progress]: 15s elapsed; 0 hits, 0 misses, 0 bypassed, 0 not looked up; ~0s compiler work saved
+   Compiling serde_core v1.0.229
+   Compiling serde v1.0.229
+   Compiling serde_json v1.0.154
+   Compiling al-core v0.1.0 (G:\orca\workspaces\audio-lens\al274-mp4-pcm-extraction-proof\crates\al-core)
+   Compiling al-job v0.1.0 (G:\orca\workspaces\audio-lens\al274-mp4-pcm-extraction-proof\crates\al-job)
+   Compiling al-media v0.1.0 (G:\orca\workspaces\audio-lens\al274-mp4-pcm-extraction-proof\crates\al-media)
+mbx[progress]: 30s elapsed; 5 hits, 0 misses, 0 bypassed, 0 not looked up; ~9.01s compiler work saved
+mbx[progress]: 45s elapsed; 5 hits, 0 misses, 0 bypassed, 2 not looked up; ~9.01s compiler work saved
+mbx[progress]: 1m elapsed; 5 hits, 0 misses, 0 bypassed, 2 not looked up; ~9.01s compiler work saved
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1m 05s
+     Running tests\formal_containers.rs (target\debug\deps\formal_containers-7fe44fcee5061f33.exe)
+
+running 7 tests
+test detect_format_follows_signature_rules ... ok
+test missing_or_undecodable_auds_is_audio_unavailable ... ok
+test compressed_audio_is_an_observation_not_an_error ... ok
+test mutated_or_truncated_containers_never_panic ... ok
+test avi_writer_output_round_trips_through_decode ... ok
+test mp4_writer_output_round_trips_through_decode ... ok
+test container_decoders_never_panic_on_arbitrary_bytes ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.28s
+
+     Running tests\formal_wav.rs (target\debug\deps\formal_wav-1f29e7270127782c.exe)
+
+running 7 tests
+test terminal_chunk_boundaries_follow_pad_and_exact_end_contract ... ok
+test write_samples_rejects_exactly_unaligned_lengths ... ok
+test mutated_or_truncated_headers_never_panic ... ok
+test writer_new_rejects_exactly_the_documented_invalid_params ... ok
+test decode_wav_never_panics_on_arbitrary_bytes ... ok
+test frame_count_and_range_reads_hold_the_contract ... ok
+test writer_output_round_trips_losslessly ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.29s
+
+mbx[cache]: 5 hits, 0 misses, 2 not looked up, 3 incremental; 0 B downloaded, 0 B uploaded, 0 B stored locally
+mbx[savings]: lent the same 678.7 GiB to every checkout at once. none of them has checked.

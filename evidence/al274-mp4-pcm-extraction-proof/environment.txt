@@ -1,0 +1,10 @@
+Host: Windows x64 worktree G:/orca/workspaces/audio-lens/al274-mp4-pcm-extraction-proof
+Shell: MINGW64/Git Bash
+mise: 2026.11.2 windows-x64
+node: v26.12.1
+rustc: 1.99.1 (58cf8f9c3 2026-10-13)
+cargo: 1.99.1 (5f94df478 2026-08-27)
+Kani environment: WSL2 Ubuntu 24.04.4 LTS
+Kani: Kani Rust Verifier 0.68.0 (cargo plugin)
+CBMC: 6.11.0
+Memory measurement: /usr/bin/time -v wrapping each cargo kani invocation

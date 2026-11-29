@@ -4,7 +4,7 @@ type: "design"
 status: "draft"
 title: "Issue #274 media parser の Property 起点形式的検証境界設計"
 created: "2026-11-26"
-updated: "2026-11-27"
+updated: "2026-11-29"
 owners: []
 relations:
   source: []
@@ -392,6 +392,38 @@ revert 後に同じ lane を再実行する。境界、実測 cost、中止 tria
 で 14 proof を選択する。registry は 56 件。1 proof の予算は 600 秒以内・
 ピーク RSS 4 GiB 未満とする。
 
+### MP4-PCM-EXTRACT-007 scalar extraction/integer conversion implementation boundary
+
+この slice は MP4 PCM extraction の最初の scalar/fixed-width subboundaryに限定する。
+sample byte range の製品 seam は `mp4_sample_byte_range` であり、production
+`extract_sample_bytes` は従来どおり decode-order の samples から payload byte を
+連結するが、overflow/end-of-file 判定と usize range 写像だけをこの seam に委譲する。
+error 文言は `"sample offset overflows"` / `"sample extends past end of file"` の
+現行契約を維持する。integer conversion の製品 seamは `decode_pcm_integer_sample`
+であり、production `decode_pcm_bytes` の integer loop が 1 sample の wire byte から
+native-scale f64 への写像をこの seam に委譲する。float path、sample ordering/copy、
+dynamic Vec concatenation、frame alignment/interleaving、parser integration、
+compressed codec semantics、diagnostics、I/O、allocation は proof の保証に含めない。
+
+proof family は 5 件である。`mp4_sample_byte_range_exact` は full u64 sample
+offset、full u32 sample size、full usize data length を入力に、u64 checked end
+overflow、`end <= data.len`、usize range 写像の exact accept/reject complementを
+u128 oracle と比較する。`mp4_pcm_integer_sample_width8/16/24/32_exact` は fixed
+symbolic byte storage と symbolic signed/big_endian bit を使い、8/16/24/32 bit、
+LE/BE、signed/unsigned-offset の全組合せについて、符号拡張と unsigned centeringを
+独立に計算する oracle と production seam の f64 出力を bit-exact に比較する。
+`kani::assume`、fmt/alloc/IO stub、proof-only production 置換は使わない。unwind
+boundは width+1 に一致させ、unwinding assertion を残す。
+
+`AL_KANI_HARNESS_GROUP=mp4-pcm-extraction AL_KANI_TIMEOUT_MS=600000 mise run test-formal-kani`
+で 5 proof を選択する。registry は 61 件。1 proof の予算は 600 秒以内・
+ピーク RSS 4 GiB 未満とする。mutation は unsigned centering を壊して lane failure
+を確認し、byte-for-byte revert 後に同じ laneを再実行する。境界、oracle、除外範囲、
+実行結果、変異、費用は
+[境界分析](../../evidence/al274-mp4-pcm-extraction-proof/boundary-analysis.md)
+と同ディレクトリの証跡に記録する。
+
+
 ## canonical 21 proof の disposition 要約
 
 - **Kani に残す/再構成:** `detect_format_signature_rules`。small pure property に適合するが、len 0,7,8,11,12,13 と RIFF/ftyp 競合の boundary matrix に再構成する。
@@ -526,7 +558,7 @@ Cross-repo Issue の起票または更新が必要と判断した場合は、実
 ## 後続 slice に残す作業
 
 - WAV-CHUNK-003/WAV-SCAN-004 は PR #283、MP4-BOX-002/AVI-CHUNK-001 は PR #284、MP4-SCAN-003 bounded scan は PR #285、AVI-MOVI-003 tag identity は PR #286、AVI-MOVI-003 movi entry composition は PR #287、AVI-MOVI-003 movi scan collection は PR #288、AVI stream existence/kind classification は PR #289、AVI-STREAM-002 `strh` declaration field extraction/validation は PR #290、AVI-STREAM-002 video `strf` BITMAPINFOHEADER declaration field extraction/validation は PR #291、AVI-STREAM-002 audio `strf` WAVEFORMATEX declaration field extraction/validation は PR #292、container format signature detection は PR #293/#294、AVI-STREAM-002 `strf` capture presence/copy/ordering は PR #295で実装・実走済みである。残り Required local proof の実装と実走。
-- AVI-MOVI-003 の unbounded iteration termination、N+1 件以上の entry 列、実 `Vec<MoviPacket>` accumulation、body slice/lifetime composition、nested movi/list walker 全体、longer stream table/dynamic `Vec`、declaration correspondence、packet body boundary と tag の完全合成、MP4-TABLE-005 の残り（`stts`/`ctts` time accumulation、multi-chunk end-to-end materialization、spc 3/4、sizes 3..4、3 件以上 sample、4 件以上 chunk、3 件以上 stsc entry、full integer table、parser integration）、MP4-PCM extraction/conversion、AVI-TIME-004（u128 除算・remainder・複数 stream/packet 累積）、AVI-PCM。
+- AVI-MOVI-003 の unbounded iteration termination、N+1 件以上の entry 列、実 `Vec<MoviPacket>` accumulation、body slice/lifetime composition、nested movi/list walker 全体、longer stream table/dynamic `Vec`、declaration correspondence、packet body boundary と tag の完全合成、MP4-TABLE-005 の残り（`stts`/`ctts` time accumulation、multi-chunk end-to-end materialization、spc 3/4、sizes 3..4、3 件以上 sample、4 件以上 chunk、3 件以上 stsc entry、full integer table、parser integration）、MP4-PCM extraction/conversion の scalar subboundary 外、AVI-TIME-004（u128 除算・remainder・複数 stream/packet 累積）、AVI-PCM。
 - runner 登録 schema、assurance pack、選択実行の Daily CI 集約。
 - lazy diagnostic の製品設計と実装（採用する場合）。
 - 全体 mutation matrix と完全な旧新 cost matrix。MP4/AVI boundary slice の mutation/cost 比較は `evidence/al274-mp4-avi-proof/` に限定証拠として記録済み。
@@ -536,4 +568,4 @@ Cross-repo Issue の起票または更新が必要と判断した場合は、実
 
 ## 完了時の検証境界
 
-元の設計/ledger slice では、ローカル検証を lease 内ファイルの markdown/JSON/照合に比例させ、`mise run fmt` と `mise exec -- prek run --all-files` を canonical hygiene とした。`check`/`lint`/`test`/`test-formal`/`test-formal-kani` はコード変更を伴わないため NotApplicable とした。後続 implementation slice では別途、対象クレートの `check`/`lint`/`test`/`test-formal` と選択 Kani assurance group を必須検証とする。MP4/AVI boundary slice の実行結果は `evidence/al274-mp4-avi-proof/verification.md`、MP4 scan slice の実行結果は `evidence/al274-mp4-scan-proof/verification.md`、AVI movi tag slice の実行結果は `evidence/al274-avi-movi-tag-proof/verification.md`、AVI movi scan collection slice の実行結果は `evidence/al274-avi-movi-scan-proof/verification.md`、AVI stream existence/kind classification slice の実行結果は `evidence/al274-avi-stream-kind-proof/verification.md`、AVI strh declaration slice の実行結果は `evidence/al274-avi-strh-declaration-proof/verification.md`、AVI video strf declaration slice の実行結果は `evidence/al274-avi-strf-declaration-proof2/verification.md`、AVI audio strf declaration slice の実行結果は `evidence/al274-avi-strf-audio-proof/verification.md`、format signature detection slice の実行結果は `evidence/al274-format-signature-proof/verification.md`、AVI strf capture slice の実行結果は `evidence/al274-avi-strf-capture-proof/verification.md`、MP4 PCM declaration/capability slice の実行結果は `evidence/al274-mp4-pcm-declaration-proof/verification.md`、MP4 table chunk-map slice の実行結果は `evidence/al274-mp4-table-chunk-map-proof/verification.md` に記録する。統合検証は merge 後の対象 SHA に対する CI 証拠で確認する。
+元の設計/ledger slice では、ローカル検証を lease 内ファイルの markdown/JSON/照合に比例させ、`mise run fmt` と `mise exec -- prek run --all-files` を canonical hygiene とした。`check`/`lint`/`test`/`test-formal`/`test-formal-kani` はコード変更を伴わないため NotApplicable とした。後続 implementation slice では別途、対象クレートの `check`/`lint`/`test`/`test-formal` と選択 Kani assurance group を必須検証とする。MP4/AVI boundary slice の実行結果は `evidence/al274-mp4-avi-proof/verification.md`、MP4 scan slice の実行結果は `evidence/al274-mp4-scan-proof/verification.md`、AVI movi tag slice の実行結果は `evidence/al274-avi-movi-tag-proof/verification.md`、AVI movi scan collection slice の実行結果は `evidence/al274-avi-movi-scan-proof/verification.md`、AVI stream existence/kind classification slice の実行結果は `evidence/al274-avi-stream-kind-proof/verification.md`、AVI strh declaration slice の実行結果は `evidence/al274-avi-strh-declaration-proof/verification.md`、AVI video strf declaration slice の実行結果は `evidence/al274-avi-strf-declaration-proof2/verification.md`、AVI audio strf declaration slice の実行結果は `evidence/al274-avi-strf-audio-proof/verification.md`、format signature detection slice の実行結果は `evidence/al274-format-signature-proof/verification.md`、AVI strf capture slice の実行結果は `evidence/al274-avi-strf-capture-proof/verification.md`、MP4 PCM declaration/capability slice の実行結果は `evidence/al274-mp4-pcm-declaration-proof/verification.md`、MP4 table chunk-map slice の実行結果は `evidence/al274-mp4-table-chunk-map-proof/verification.md`、MP4 PCM extraction scalar slice の実行結果は `evidence/al274-mp4-pcm-extraction-proof/verification.md` に記録する。統合検証は merge 後の対象 SHA に対する CI 証拠で確認する。

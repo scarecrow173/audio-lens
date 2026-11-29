@@ -1,0 +1,14 @@
+# command: git diff -- crates/al-media/src/mp4.rs
+# captured_before_restore: 2026-11-29 dirty worktree cleanup
+diff --git a/crates/al-media/src/mp4.rs b/crates/al-media/src/mp4.rs
+index 9cd7fb1..1b64529 100644
+--- a/crates/al-media/src/mp4.rs
++++ b/crates/al-media/src/mp4.rs
+@@ -961,7 +961,7 @@ fn decode_pcm_integer_sample(bytes: &[u8], signed: bool, big_endian: bool, bits:
+         let shift = 64 - bits;
+         ((raw << shift) as i64 >> shift) as f64
+     } else {
+-        raw as f64 - (1u64 << (bits - 1)) as f64
++        raw as f64
+     }
+ }

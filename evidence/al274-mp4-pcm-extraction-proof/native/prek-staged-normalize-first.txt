@@ -1,0 +1,60 @@
+# command: mise exec -- prek run --all-files
+# started_at: 2026-11-29T16:53:23+09:00
+trim trailing whitespace.................................................Failed
+- hook id: trailing-whitespace
+- description: Trims trailing whitespace
+- exit code: 1
+- files were modified by this hook
+
+  Fixing evidence/al274-mp4-pcm-extraction-proof/dirty-worktree-20261129/kani-canonical-cached-rerun/kani-mp4_pcm_integer_sample_width8_exact.txt
+  Fixing evidence/al274-mp4-pcm-extraction-proof/kani-post-revert/kani-mp4_pcm_integer_sample_width8_exact.txt
+  Fixing evidence/al274-mp4-pcm-extraction-proof/kani-post-revert/kani-mp4_pcm_integer_sample_width32_exact.txt
+  Fixing evidence/al274-mp4-pcm-extraction-proof/kani-post-revert/kani-mp4_pcm_integer_sample_width24_exact.txt
+  Fixing evidence/al274-mp4-pcm-extraction-proof/dirty-worktree-20261129/kani-canonical-cached-rerun/kani-mp4_pcm_integer_sample_width24_exact.txt
+  Fixing evidence/al274-mp4-pcm-extraction-proof/kani-post-revert/kani-mp4_pcm_integer_sample_width16_exact.txt
+  Fixing evidence/al274-mp4-pcm-extraction-proof/kani-mutation-rerun/kani-mp4_pcm_integer_sample_width16_exact.txt
+  Fixing evidence/al274-mp4-pcm-extraction-proof/dirty-worktree-20261129/mp4-rs-residual-mutation.diff
+  Fixing evidence/al274-mp4-pcm-extraction-proof/kani-mutation-rerun/kani-mp4_pcm_integer_sample_width8_exact.txt
+  Fixing evidence/al274-mp4-pcm-extraction-proof/dirty-worktree-20261129/kani-canonical-cached-rerun/kani-mp4_pcm_integer_sample_width32_exact.txt
+  Fixing evidence/al274-mp4-pcm-extraction-proof/kani-mutation-rerun/kani-mp4_pcm_integer_sample_width24_exact.txt
+  Fixing evidence/al274-mp4-pcm-extraction-proof/dirty-worktree-20261129/kani-canonical-cached-rerun/kani-mp4_pcm_integer_sample_width16_exact.txt
+  Fixing evidence/al274-mp4-pcm-extraction-proof/kani-mutation-rerun/kani-mp4_pcm_integer_sample_width32_exact.txt
+fix end of files.........................................................Failed
+- hook id: end-of-file-fixer
+- description: Ensures that a file is either empty, or ends with one newline
+- exit code: 1
+- files were modified by this hook
+
+  Fixing evidence/al274-mp4-pcm-extraction-proof/dirty-worktree-20261129/mp4-rs-residual-mutation.diff
+  Fixing evidence/al274-mp4-pcm-extraction-proof/native/pr305-body-before-detailed-sync.txt
+mixed line ending........................................................Passed
+fix utf-8 byte order marker..............................................Passed
+check yaml...............................................................Passed
+check toml...............................................................Passed
+detect private key.......................................................Passed
+check illegal windows names..........................(no files to check)Skipped
+biome check --write......................................................Failed
+- hook id: biome-check
+- files were modified by this hook
+
+  Checked 24 files in 40ms. No fixes applied.
+  Checked 24 files in 92ms. No fixes applied.
+  Checked 24 files in 63ms. No fixes applied.
+  Checked 24 files in 57ms. No fixes applied.
+  Checked 24 files in 57ms. No fixes applied.
+  Checked 24 files in 52ms. No fixes applied.
+  Checked 23 files in 42ms. Fixed 1 file.
+  Checked 23 files in 40ms. No fixes applied.
+  Checked 23 files in 43ms. No fixes applied.
+  Checked 23 files in 69ms. No fixes applied.
+  Checked 23 files in 40ms. Fixed 2 files.
+  Checked 23 files in 27ms. Fixed 1 file.
+  Checked 23 files in 39ms. No fixes applied.
+  Checked 23 files in 36ms. No fixes applied.
+  Checked 23 files in 27ms. No fixes applied.
+  Checked 23 files in 31ms. No fixes applied.
+actionlint (changed workflows)...........................................Passed
+check-ci-workflow........................................................Passed
+check-ci-tracker-workflows...............................................Passed
+# exit_code: 1
+# finished_at: 2026-11-29T16:53:27+09:00

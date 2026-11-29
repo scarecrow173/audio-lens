@@ -1,0 +1,9 @@
+# post-revert raw marker check
+kani-mp4_pcm_integer_sample_width16_exact.txt: 1
+kani-mp4_pcm_integer_sample_width24_exact.txt: 1
+kani-mp4_pcm_integer_sample_width32_exact.txt: 1
+kani-mp4_pcm_integer_sample_width8_exact.txt: 1
+kani-mp4_sample_byte_range_exact.txt: 1
+# failure/not_run scan (empty means no matches)
+# git diff -- crates/al-media/src/mp4.rs
+# git diff exit=0

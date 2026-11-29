@@ -1,0 +1,15 @@
+# post-restore verification
+$ git diff -- crates/al-media/src/mp4.rs
+# exit=0
+$ git diff -- evidence/al274-mp4-pcm-extraction-proof/kani-canonical
+# exit=0
+$ sha256sum crates/al-media/src/mp4.rs
+8336d8c1ad48375e6607c44146c53d5b5093cbc0563dfcbf6a163bcb88ace154 *crates/al-media/src/mp4.rs
+$ git status --short
+?? evidence/al274-mp4-pcm-extraction-proof/dirty-worktree-20261129/
+?? evidence/al274-mp4-pcm-extraction-proof/kani-mutation-rerun/
+?? evidence/al274-mp4-pcm-extraction-proof/native/gh-run-list.txt
+?? evidence/al274-mp4-pcm-extraction-proof/native/kani-canonical-detailed-spec.txt
+?? evidence/al274-mp4-pcm-extraction-proof/native/kani-mutation-detailed-spec.txt
+?? evidence/al274-mp4-pcm-extraction-proof/native/post-restore-check.txt
+?? evidence/al274-mp4-pcm-extraction-proof/native/pr305-body-before-detailed-sync.txt

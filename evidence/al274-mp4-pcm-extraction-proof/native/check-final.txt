@@ -1,0 +1,46 @@
+# command: mise run check al-media
+# started_at: 2026-11-29T16:45:35+09:00
+[check] $ cargo check --locked --all-targets -p al-media
+    Checking log v0.4.35
+   Compiling serde_core v1.0.229
+    Checking windows-sys v0.61.2
+   Compiling serde v1.0.229
+   Compiling serde_json v1.0.154
+    Checking tracing-core v0.1.36
+   Compiling syn v3.0.9
+   Compiling syn v2.0.119
+    Checking ruviform-io-file v0.1.0 (https://github.com/scarecrow173/ruviform.git#eea9e209)
+    Checking tempfile v3.27.0
+   Compiling serde_derive v1.0.229
+    Checking symphonia-core v0.6.1
+mbx[warning]: prediction was not restored: absolute path has no stable cache mapping: C:\Users\akiyoshi\.cargo\git\checkouts\ruviform-8f0ffdb08acc57df\eea9e20\crates\ruviform-io-file\src\lib.rs
+    Checking rusty-fork v0.3.1
+    Checking symphonia-metadata v0.6.1
+    Checking symphonia-codec-pcm v0.6.1
+    Checking symphonia-codec-adpcm v0.6.1
+    Checking proptest v1.12.0
+    Checking symphonia-common v0.6.1
+    Checking symphonia-format-riff v0.6.1
+    Checking symphonia-format-mkv v0.6.1
+    Checking symphonia-format-ogg v0.6.1
+    Checking symphonia-codec-vorbis v0.6.1
+    Checking symphonia-bundle-flac v0.6.1
+    Checking symphonia-codec-aac v0.6.1
+    Checking symphonia-format-isomp4 v0.6.1
+mbx[warning]: result was not stored: absolute path has no stable cache mapping: C:\Users\akiyoshi\.cargo\git\checkouts\ruviform-8f0ffdb08acc57df\eea9e20\crates\ruviform-io-file\src\lib.rs
+    Checking symphonia v0.6.1
+    Checking ruviform-io-symphonia v0.1.0 (https://github.com/scarecrow173/ruviform.git#eea9e209)
+   Compiling tracing-attributes v0.1.31
+mbx[warning]: prediction was not restored: absolute path has no stable cache mapping: C:\Users\akiyoshi\.cargo\git\checkouts\ruviform-8f0ffdb08acc57df\eea9e20\crates\ruviform-io-symphonia\src\lib.rs
+mbx[warning]: result was not stored: absolute path has no stable cache mapping: C:\Users\akiyoshi\.cargo\git\checkouts\ruviform-8f0ffdb08acc57df\eea9e20\crates\ruviform-io-symphonia\src\lib.rs
+    Checking tracing v0.1.44
+    Checking al-core v0.1.0 (G:\orca\workspaces\audio-lens\al274-mp4-pcm-extraction-proof\crates\al-core)
+    Checking al-job v0.1.0 (G:\orca\workspaces\audio-lens\al274-mp4-pcm-extraction-proof\crates\al-job)
+    Checking al-media v0.1.0 (G:\orca\workspaces\audio-lens\al274-mp4-pcm-extraction-proof\crates\al-media)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 8.30s
+mbx[cache]: 29 hits, 8 misses, 8 not looked up, 10 incremental; 0 B downloaded, 0 B uploaded, 22.4 MiB stored locally
+mbx[gc]: removed 4 target directories (222.2 GiB logical, 4 abandoned and 0 live); 547.7 MiB logical remain, 222.1 GiB released on disk
+mbx[gc]: evicted 0 objects and 72 action results (18.8 MiB logical); 128.0 GiB logical remain
+mbx[savings]: 12.2 TiB logical of target/ belonged to checkouts that no longer exist. neither does it.
+# exit_code: 0
+# finished_at: 2026-11-29T16:45:45+09:00

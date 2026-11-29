@@ -1,0 +1,16 @@
+# command: mise exec -- prek run --all-files
+# started_at: 2026-11-29T16:56:37+09:00
+trim trailing whitespace.................................................Passed
+fix end of files.........................................................Passed
+mixed line ending........................................................Passed
+fix utf-8 byte order marker..............................................Passed
+check yaml...............................................................Passed
+check toml...............................................................Passed
+detect private key.......................................................Passed
+check illegal windows names..........................(no files to check)Skipped
+biome check --write......................................................Passed
+actionlint (changed workflows)...........................................Passed
+check-ci-workflow........................................................Passed
+check-ci-tracker-workflows...............................................Passed
+# exit_code: 0
+# finished_at: 2026-11-29T16:56:40+09:00
