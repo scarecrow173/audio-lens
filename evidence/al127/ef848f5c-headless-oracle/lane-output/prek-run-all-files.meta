@@ -1,0 +1,4 @@
+command=mise exec -- prek run --all-files
+exit=0
+wall_seconds=3
+note=second run after first-run formatting fixes

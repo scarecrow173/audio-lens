@@ -1,0 +1,12 @@
+canonical whole-lane tasks present in mise.toml:
+81:[tasks.fmt]
+93:[tasks.check-full]
+98:[tasks.lint-full]
+106:[tasks.test-full]
+136:[tasks.check-cli-headless]
+
+check-ci/lint-ci/test-ci literal occurrences:
+124:[tasks.check-ci-workflow]
+126:run = "node tools/check-ci-workflow.mjs"
+132:[tasks.check-ci-tracker-workflows]
+134:run = "node tools/check-ci-tracker-workflows.mjs"

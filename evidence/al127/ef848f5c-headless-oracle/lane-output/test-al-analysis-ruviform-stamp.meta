@@ -1,0 +1,4 @@
+command=mise run test al-analysis ruviform_stamp
+exit=0
+wall_seconds=16
+note=auxiliary targeted lane; PR #307 already ran canonical test al-analysis on ef848f5c

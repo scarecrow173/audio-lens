@@ -1,0 +1,9 @@
+{
+  "seen": true,
+  "process_name": "frozen_pipeline-e11f4a5bf1300dec",
+  "samples": 571,
+  "max_working_set_bytes": 1175257088,
+  "max_paged_memory_bytes": 1297289216,
+  "max_total_processor_seconds": 396.156,
+  "observed_at_utc": "2026-11-29T15:02:34.0173693Z"
+}
