@@ -90,7 +90,7 @@ branch CI は NotApplicable/NotRun。`ci.yml` は workflow_dispatch-only で、p
 
 ## Completion Gate correction
 
-needs-fix 指摘に対し、design の mutation 記述を実測どおり production `extract_sample_bytes` の sample-description filter removal へ修正し、PR 本文へ実測 mutation、byte-for-byte revert、production mutation 不在、canonical/post-revert 結果、residual scope、workflow_dispatch-only branch CI の理由を追記した。production `crates/al-media/src/mp4.rs` はこの修正で変更していない。docs-only verification として `mise exec -- prek run --all-files` を実行し、exit 0 で Pass した（`native/prek-completion-gate.txt`）。
+needs-fix 指摘に対し、design の mutation 記述を実測どおり production `extract_sample_bytes` の sample-description filter removal へ修正し、PR 本文へ実測 mutation、byte-for-byte revert、production mutation 不在、canonical/post-revert 結果、residual scope、workflow_dispatch-only branch CI の理由を追記した。再照合指摘に対し、PR 本文へ independent oracle、assume/stub 方針、per-proof verdict/elapsed/max RSS、Coordinator-owned docs index 非編集、stale draft PR #281 非接触、local/post-merge integrated verification 分離を追加した。production `crates/al-media/src/mp4.rs` はこれらの修正で変更していない。docs-only verification として `mise exec -- prek run --all-files` を実行し、exit 0 で Pass した（初回 `native/prek-completion-gate.txt`、再照合後 `native/prek-completion-gate-recheck.txt`）。
 
 ## NotRun / residual scope
 

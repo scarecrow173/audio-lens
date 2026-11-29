@@ -142,5 +142,10 @@
     "pr_body": "updated with mutation, byte-for-byte revert, no remaining production mutation, canonical/post-revert results, residual scope, and workflow_dispatch-only branch CI rationale",
     "production_mp4_rs_changed_in_fix": false,
     "docs_only_verification": "mise exec -- prek run --all-files exit 0; native/prek-completion-gate.txt"
+  },
+  "completion_gate_recheck_fix": {
+    "pr_body": "updated with independent oracle, assume/stub policy, per-proof verdict/elapsed/max RSS, Coordinator-owned docs index non-edit, stale draft PR 281 non-contact, and local versus post-merge integrated verification separation",
+    "production_mp4_rs_changed_in_fix": false,
+    "docs_only_verification": "mise exec -- prek run --all-files exit 0; native/prek-completion-gate-recheck.txt"
   }
 }
