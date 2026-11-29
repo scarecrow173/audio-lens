@@ -340,6 +340,22 @@ suite と `#[cfg(kani)]` bounded proof harness を同居させる。
   codec semantics、diagnostics、I/O、allocation、公開 API 全体 no-panic は
   保証外である。詳細な境界と coverage は
   `evidence/al274-mp4-pcm-extraction-proof/boundary-analysis.md` を正本とする。
+- **MP4-PCM-EXTRACT-007 stream-copy subboundary exact proof**:
+  `crates/al-media/src/mp4.rs` の production `extract_sample_bytes` を、
+  3 entry、10 byte data、選択ごと最大 2 byte、合計最大 6 byte output の
+  bounded representative stream で検査する。copy-order proof は valid range
+  のみを持つ入力について、sample-description filtering、decode-order、
+  zero-length entry、overlapping/out-of-order file range、byte 値そのものの
+  copy を独立 oracle と比較する。first-error proof は valid/overflow/past-end
+  representative range を持つ入力について、選択された最初の不正 entry の
+  `"sample offset overflows"` / `"sample extends past end of file"` precedence、
+  未選択の不正 entry の無視、error がない場合の copy exactness を検査する。
+  input narrowing assume、fmt/alloc/IO stub、proof-only production 置換は
+  使わない。4 entry 以上、任意長/大容量 stream、multi-chunk table
+  construction、float conversion、frame alignment/interleaving、parser
+  integration、compressed codec semantics、diagnostics、I/O、allocation、
+  公開 API 全体 no-panic は保証外である。詳細な境界と coverage は
+  `evidence/al274-mp4-pcm-stream-copy-proof/boundary-analysis.md` を正本とする。
 - **AVI-MOVI-003 tag identity exact proof**: `crates/al-media/src/avi.rs`
   の production pure helper `avi_movi_packet_tag` を symbolic full
   `[u8; 4]` chunk id だけで検査する。input narrowing assume は置かず、
@@ -734,8 +750,8 @@ RawVec/Layout/capacity 計算である。これらは検証対象の安全性・
   formal_containers`)。
 - `mise run test-formal-kani`: Kani lane。env-detect の結果に
   応じて pass/fail/not_run/unsupported を JSON verdict で返す。
-  登録 harness は 61 件(WAV 13 +
-  MP4 scan 1 + MP4 table chunk-map 14 + MP4 PCM declaration/capability 2 + MP4 PCM extraction 5 + MP4/AVI boundary 2 +
+  登録 harness は 63 件(WAV 13 +
+  MP4 scan 1 + MP4 table chunk-map 14 + MP4 PCM declaration/capability 2 + MP4 PCM extraction 5 + MP4 PCM stream copy 2 + MP4/AVI boundary 2 +
   AVI movi tag 1 + AVI movi composition 1 +
   AVI movi scan 1 + AVI stream kind 1 + AVI strh declaration 1 + AVI video strf declaration 1 +
   AVI audio strf declaration 1 + format signature 1 + AVI strf capture 3 +
@@ -748,7 +764,8 @@ RawVec/Layout/capacity 計算である。これらは検証対象の安全性・
   の 1 proof、`"mp4-table-chunk-map"` は MP4-TABLE-005 stsc expansion/chunk-map
   materialization subboundary の compositional split 14 proof、`"mp4-pcm-declaration"` は MP4-PCM-DECL-006 declaration/capability
   の 2 proof、`"mp4-pcm-extraction"` は MP4-PCM-EXTRACT-007 scalar subboundary
-  の 5 proof、`"avi-movi-tag"` は AVI-MOVI-003 tag identity の 1 proof、
+  の 5 proof、`"mp4-pcm-stream-copy"` は MP4-PCM-EXTRACT-007 stream-copy subboundary
+  の 2 proof、`"avi-movi-tag"` は AVI-MOVI-003 tag identity の 1 proof、
   `"avi-movi-composition"` は AVI-MOVI-003 movi entry composition の 1 proof、
   `"avi-movi-scan"` は AVI-MOVI-003 movi scan collection の 1 proof、
   `"avi-stream-kind"` は AVI stream existence/kind classification の 1 proof、
@@ -774,6 +791,10 @@ RawVec/Layout/capacity 計算である。これらは検証対象の安全性・
   MP4 sample byte range / integer PCM scalar conversion の局所契約を再実行する。
   raw log の proof 結果、unwinding assertion、600 秒以内、ピーク RSS 4 GiB 未満を確認する。
   変更時は `mp4-table-chunk-map`、`mp4-scan`、`mp4-avi-boundary`、`mp4-pcm-declaration` と native parser test も確認する。
+- `AL_KANI_HARNESS_GROUP=mp4-pcm-stream-copy AL_KANI_TIMEOUT_MS=600000 mise run test-formal-kani`:
+  MP4 bounded sample-stream materialization/copy composition の局所契約を再実行する。
+  raw log の proof 結果、unwinding assertion、600 秒以内、ピーク RSS 4 GiB 未満を確認する。
+  変更時は `mp4-pcm-extraction`、`mp4-table-chunk-map`、`mp4-scan`、`mp4-avi-boundary`、`mp4-pcm-declaration` と native parser test も確認する。
 - `AL_KANI_HARNESS_GROUP=avi-wb-concatenation AL_KANI_TIMEOUT_MS=600000 mise run test-formal-kani`:
   この局所契約の再実行。`AL_KANI_LOG_DIR` で raw log と verdict を保持し、
   exit 0 だけでなく `pass` と `VERIFICATION:- SUCCESSFUL` を確認する。
@@ -803,6 +824,9 @@ RawVec/Layout/capacity 計算である。これらは検証対象の安全性・
   `evidence/al274-proof-redesign/`・`evidence/al274-chunk-scan-proof/`・
   `evidence/al274-mp4-avi-proof/`・`evidence/al274-mp4-scan-proof/`・
   `evidence/al274-mp4-table-chunk-map-proof/`・
+  `evidence/al274-mp4-pcm-declaration-proof/`・
+  `evidence/al274-mp4-pcm-extraction-proof/`・
+  `evidence/al274-mp4-pcm-stream-copy-proof/`・
   `evidence/al274-avi-movi-tag-proof/`・`evidence/al274-avi-movi-composition-proof/`・
   `evidence/al274-avi-movi-scan-proof/`・`evidence/al274-avi-stream-kind-proof/`・
   `evidence/al274-avi-strh-declaration-proof/`・

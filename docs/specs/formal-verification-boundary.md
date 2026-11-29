@@ -93,7 +93,7 @@ Kani local proof の第一候補は次の性質である。
 
 ### 現行 assurance pack の成立状況
 
-現行 registry には 61 件の canonical harness がある。うち baseline `c91b8ce20c90733fa21098451cb768a74425884d` 以降に追加された local proof は 42 件で、対応 evidence は Pass を記録している。`spike_` 12 件は canonical registry に混ぜない。
+現行 registry には 63 件の canonical harness がある。うち baseline `c91b8ce20c90733fa21098451cb768a74425884d` 以降に追加された local proof は 44 件で、対応 evidence は Pass を記録している。`spike_` 12 件は canonical registry に混ぜない。
 
 | Property / 代表 proof | 証明範囲 | 現行 verdict | 明示された残り |
 | --- | --- | --- | --- |
@@ -106,7 +106,7 @@ Kani local proof の第一候補は次の性質である。
 | MP4-SCAN-003 / `mp4_box_scan_progress_bounded_exact` | 3 valid box までの scan model | Pass | 4 valid box 以上、深い nesting、box semantic |
 | MP4-TABLE-005 / stsc expansion/chunk-map materialization proof family | chunk 0..3、stsc entry 0..2 の bounded validation domain での stsc valid/invalid exact complement と per-chunk expansion。production `append_chunk_samples` の `(spc,sizes.len)` pair `(1,0), (1,1), (2,1), (2,2)` における stsz count exactness、stco 起点 offset 累積、`idx` 進行、overflow exact complement。production `build_chunk_map` の empty/single/count-mismatch composition | local proof は Pass、Property 全体は NotRun | stts/ctts、multi-chunk end-to-end materialization、spc 3/4、sizes 3..4、3 件以上 sample、full integer table、parser integration、PCM extraction/conversion |
 | MP4-PCM-DECL-006 / `mp4_pcm_declaration_classification_exact`, `mp4_pcm_capability_width_exact` | fixed scalar sound-entry declaration domain での PCM classification、ISO pcmC、lpcm flags/defaults、unknown complement、zero channel/rate capability gate、sample-width matrix | Pass | parser integration、sample table、PCM extraction/conversion、payload semantics、diagnostics、I/O、allocation |
-| MP4-PCM-EXTRACT-007 scalar subboundary / `mp4_sample_byte_range_exact`, `mp4_pcm_integer_sample_width8_exact`, `mp4_pcm_integer_sample_width16_exact`, `mp4_pcm_integer_sample_width24_exact`, `mp4_pcm_integer_sample_width32_exact` | full u64 sample offset・full u32 sample size・full usize data length に対する checked end overflow/end-of-file accept-reject complement と usize range 写像。8/16/24/32 bit、LE/BE、signed/unsigned-offset の fixed symbolic wire byte から native-scale integer sample への写像を independent oracle と照合 | local proof は Pass、Property 全体は NotRun | dynamic Vec concatenation、複数 sample ordering/copy、float32/float64 conversion、frame alignment/interleaving、parser integration、compressed codec semantics、multi-chunk end-to-end materialization、diagnostics、I/O、allocation、公開 API 全体 no-panic |
+| MP4-PCM-EXTRACT-007 scalar/stream-copy subboundary / `mp4_sample_byte_range_exact`, `mp4_pcm_integer_sample_width8_exact`, `mp4_pcm_integer_sample_width16_exact`, `mp4_pcm_integer_sample_width24_exact`, `mp4_pcm_integer_sample_width32_exact`, `mp4_extract_sample_bytes_copy_order_bounded_exact`, `mp4_extract_sample_bytes_first_error_bounded_exact` | full u64 sample offset・full u32 sample size・full usize data length に対する checked end overflow/end-of-file accept-reject complement と usize range 写像。8/16/24/32 bit、LE/BE、signed/unsigned-offset の fixed symbolic wire byte から native-scale integer sample への写像を independent oracle と照合。3 entry/10 byte data/最大 6 byte output の bounded representative stream で、sample-description filtering、decode-order copy、zero-length entry、選択された最初の不正 entry の error precedence を照合 | local proof は Pass、Property 全体は NotRun | 4 entry 以上・任意長/大容量 stream、multi-chunk end-to-end materialization、float32/float64 conversion、frame alignment/interleaving、parser integration、compressed codec semantics、diagnostics、I/O、allocation、公開 API 全体 no-panic |
 | AVI-CHUNK-001 / `avi_chunk_step_exact` | RIFF chunk boundary/padding/progress | Pass | nested LIST/OpenDML/idx1 semantic |
 | AVI-MOVI-003 / tag/entry/scan collection proof | decimal stream prefix、LIST/rec 判定、3 entry collect/skip/stop | local proof は Pass、Property 全体は NotRun | body boundary/lifetime composition、4件以上、実 Vec accumulation、無制限 iteration |
 | AVI-STREAM-002 / kind/strh/strf/capture/presence proof | stream kind、strh/strf fixed header extraction、capture ordering、strh presence | local proof は Pass、Property 全体は NotRun | 任意長 nested walker、複数 strl、完全な declaration correspondence |
@@ -123,7 +123,7 @@ Required local proof が Pass した項目でも、上表の残りは証明済�
 - WAV-PCM-LAYOUT-006: format tag/bits/channels/rate/block_align/byte_rate の validation。
 - WAV-PCM-CONV-007: PCM byte→f64 変換と writer encode の clamp/round/cast。
 - MP4-TABLE-005: stts/ctts time accumulation、multi-chunk end-to-end materialization、spc 3/4、sizes 3..4、3 件以上 sample、4 件以上 chunk、3 件以上 stsc entry、full integer table、parser integration を含む残りの sample table offset/count/size/time 計算。
-- MP4-PCM-EXTRACT-007: scalar subboundary 外の dynamic Vec concatenation、複数 sample ordering/copy、float conversion、frame alignment/interleaving、parser integration。
+- MP4-PCM-EXTRACT-007: 3 entry bounded stream-copy subboundary 外の 4 entry 以上・任意長/大容量 stream、multi-chunk materialization、float conversion、frame alignment/interleaving、parser integration。
 - AVI-TIME-004: remainder、packet increment/accumulation、stream separation。
 - AVI-PCM-005: PCM decode conversion semantics。
 
@@ -204,7 +204,7 @@ Lean の導入候補は、Kani の bounded model checking では任意長・任�
 | MP4-STRUCT-004 required boxes/facts | proptest primary | Property Tested Pass / formal Deferred | whole-structure formal proof 未実装 |
 | MP4-TABLE-005 sample table arithmetic | Kani local + proptest roundtrip | local proof は Pass、Property 全体は NotRun | stts/ctts、より大きな table、parser integration、PCM extraction/conversion |
 | MP4-PCM-DECL-006 PCM codec declaration/capability | Kani local + proptest/concrete matrix | Pass | parser integration、sample table、PCM extraction/conversion、payload semantics、diagnostics、I/O、allocation |
-| MP4-PCM-EXTRACT-007 PCM extraction arithmetic | Kani local + proptest | scalar local proof は Pass、Property 全体は NotRun | dynamic Vec concatenation、複数 sample ordering/copy、float conversion、frame alignment/interleaving、parser integration、compressed codec semantics |
+| MP4-PCM-EXTRACT-007 PCM extraction arithmetic | Kani local + proptest | scalar/stream-copy local proof は Pass、Property 全体は NotRun | 4 entry 以上・任意長/大容量 stream、multi-chunk materialization、float conversion、frame alignment/interleaving、parser integration、compressed codec semantics |
 | MP4-PARTIAL-008 partial ingest | proptest primary | Property Tested Pass / formal Deferred | formal proof は適用しない |
 | MP4-ROUNDTRIP-009 round-trip | proptest primary | Property Tested Pass / formal Deferred | symbolic end-to-end Kani は Deferred |
 | MP4-CORRUPT-010 corruption no-panic | proptest primary | Property Tested Pass / formal Deferred | whole-call Kani は Deferred |

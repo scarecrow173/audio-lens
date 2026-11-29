@@ -1,0 +1,43 @@
+$ mise run lint al-media
+[lint] $ if [ "$#" -lt 1 ]; then
+   Compiling al-core v0.1.0 (G:\orca\workspaces\audio-lens\al274-stream-copy\crates\al-core)
+    Checking al-testkit v0.1.0 (G:\orca\workspaces\audio-lens\al274-stream-copy\crates\al-testkit)
+    Checking al-job v0.1.0 (G:\orca\workspaces\audio-lens\al274-stream-copy\crates\al-job)
+    Checking al-media v0.1.0 (G:\orca\workspaces\audio-lens\al274-stream-copy\crates\al-media)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 5.79s
+mbx[cache]: 5 hits, 10 misses; 0 B downloaded, 0 B uploaded, 1.0 MiB stored locally
+mbx[savings]: every checkout believes it owns 681.1 GiB of outputs. the disk keeps one copy and says nothing.
+exit:0
+$ mise run test-formal
+[test-formal] $ cargo test --locked -p al-media --test formal_wav --test formal_containers
+   Compiling al-media v0.1.0 (G:\orca\workspaces\audio-lens\al274-stream-copy\crates\al-media)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 7.97s
+     Running tests\formal_containers.rs (target\debug\deps\formal_containers-7fe44fcee5061f33.exe)
+
+running 7 tests
+test detect_format_follows_signature_rules ... ok
+test missing_or_undecodable_auds_is_audio_unavailable ... ok
+test mutated_or_truncated_containers_never_panic ... ok
+test compressed_audio_is_an_observation_not_an_error ... ok
+test avi_writer_output_round_trips_through_decode ... ok
+test mp4_writer_output_round_trips_through_decode ... ok
+test container_decoders_never_panic_on_arbitrary_bytes ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+
+     Running tests\formal_wav.rs (target\debug\deps\formal_wav-1f29e7270127782c.exe)
+
+running 7 tests
+test terminal_chunk_boundaries_follow_pad_and_exact_end_contract ... ok
+test write_samples_rejects_exactly_unaligned_lengths ... ok
+test mutated_or_truncated_headers_never_panic ... ok
+test writer_new_rejects_exactly_the_documented_invalid_params ... ok
+test writer_output_round_trips_losslessly ... ok
+test frame_count_and_range_reads_hold_the_contract ... ok
+test decode_wav_never_panics_on_arbitrary_bytes ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+
+mbx[cache]: 0 hits, 1 misses, 2 not looked up, 3 incremental; 0 B downloaded, 0 B uploaded, 0 B stored locally
+mbx[savings]: 5d 11h refunded over 9227 builds. no receipt necessary.
+exit:0

@@ -1,0 +1,12 @@
+--- evidence/al274-mp4-pcm-stream-copy-proof/mp4.rs.before-mutation	2026-11-29 18:58:29.012146900 +0900
++++ crates/al-media/src/mp4.rs	2026-11-29 18:58:29.473330800 +0900
+@@ -1065,9 +1065,6 @@
+ fn extract_sample_bytes(data: &[u8], map: &ChunkMap, sd_index: u32) -> Result<Vec<u8>, MediaError> {
+     let mut out = Vec::new();
+     for &(offset, size, sd) in &map.samples {
+-        if sd != sd_index {
+-            continue;
+-        }
+         let range = mp4_sample_byte_range(offset, size, data.len()).map_err(|error| {
+             MediaError::malformed(match error {
+                 Mp4SampleRangeError::OffsetOverflow => "sample offset overflows",
