@@ -6,7 +6,7 @@ lifecycle: "current"
 knowledge_kind: "lesson"
 title: "Media Parser 形式的検証: Kani 境界設計・solver 支配要因・stub/mutation の知見"
 created: "2026-11-28"
-updated: "2026-11-28"
+updated: "2026-11-29"
 owners: []
 relations:
   source:
@@ -114,7 +114,7 @@ open draft PR #281 は main に統合されていないが、WAV-RANGE-008 の r
 
 ## main 統合済み proof slice 群の知見
 
-PR #282 以降、WAV range、chunk scan、format signature、MP4 box/scan/table chunk-map/PCM declaration、AVI chunk/movi/stream/strf/wb/timing arithmetic の local proof が段階的に統合された。現行 registry には 56 件の canonical harness があり、baseline `c91b8ce20c90733fa21098451cb768a74425884d` 以降に追加された local proof は 37 件である。`header_reads_valid_ranges_slice_exact` と `header_reads_invalid_ranges_error` は WAV-RANGE-008 の exact replacement へ置き換えられて退役した。
+PR #282 以降、WAV range、chunk scan、format signature、MP4 box/scan/table chunk-map/PCM declaration/PCM extraction scalar、AVI chunk/movi/stream/strf/wb/timing arithmetic の local proof が段階的に統合された。現行 registry には 61 件の canonical harness があり、baseline `c91b8ce20c90733fa21098451cb768a74425884d` 以降に追加された local proof は 42 件である。`header_reads_valid_ranges_slice_exact` と `header_reads_invalid_ranges_error` は WAV-RANGE-008 の exact replacement へ置き換えられて退役した。
 
 主な local proof の最新の非 mutation pass evidence は、概ね次の範囲にある。
 
@@ -145,6 +145,14 @@ MP4 table chunk-map slice では、`stsc.len` や chunk 数を symbolic にし�
 
 同じ slice の direct multi-chunk materialization は、input bitwidth、oracle、Vec length、shape を個別に絞った診断でも 2chunk×2sample で memory budget を超えた。これを製品反例と混同せず、behavior-preserving な production seam として chunk 単位 helper を抽出し、helper exact proof と最小 end-to-end composition proof に分解した。multi-chunk end-to-end materialization は Pass を主張せず explicit residual NotRun に残す。
 
+MP4 PCM extraction scalar sliceでも同じ分解を使った。`extract_sample_bytes` 全体や
+`decode_pcm_bytes` 全体ではなく、sample byte range 判定と 1 sample の integer wire-byte
+conversionだけを production seam に抽出し、full scalar widthと fixed byte storageで独立
+oracleと照合した。dynamic Vec、複数 sample copy、float conversion、frame alignmentは
+local proof へ転用せず residual NotRun として残す。整数 conversion では符号拡張と
+unsigned centering を実装と別形の oracleで計算することが重要で、productionと同じ式を
+写した self-proof にしない。
+
 ### AVI の partial proof は Property 全体 Pass にしない
 
 AVI では、tag、entry decision、scan collection、stream kind、strh declaration、strh presence、video/audio strf declaration、strf capture、wb concatenation、start tick の local proof が個別に Pass している。しかし、AVI-STREAM-002、AVI-MOVI-003、AVI-TIME-004、AVI-PCM-005 の Property 全体はまだ Pass としない。
@@ -172,7 +180,7 @@ mutation evidence が重要なのは、proof が単に何も検査していな�
 
 ## spike harness と正式 proof の分離
 
-`spike_` 12 件は runner registryの canonical 56 件に含まれない。spike は ablation、solver 実験、no-stub baseline、stub 組合せの比較に使う。正式 proof と同じ表に混ぜると、採用済み保証と実験結果の区別が失われる。
+`spike_` 12 件は runner registryの canonical 61 件に含まれない。spike は ablation、solver 実験、no-stub baseline、stub 組合せの比較に使う。正式 proof と同じ表に混ぜると、採用済み保証と実験結果の区別が失われる。
 
 分離の運用は次である。
 
@@ -206,7 +214,7 @@ AL#274 で採用された方向は、whole-call proof を直ちに捨てるの�
 ## 今後に残る論点
 
 - PR #281 で観測された valid proof timeout のような非線形 bitvector 算術に対し、Property 分解・lemma・solver のどれで解くか。
-- MP4 sample table の残り（stts/ctts、より大きな table、parser integration）、MP4 PCM extraction、WAV PCM/layout/writer、AVI timing accumulation、AVI PCM decode の Required proof 実装。
+- MP4 sample table の残り（stts/ctts、より大きな table、parser integration）、MP4 PCM extraction の scalar subboundary 外、WAV PCM/layout/writer、AVI timing accumulation、AVI PCM decode の Required proof 実装。
 - 任意長 scan/iteration、nested walker、dynamic Vec/copy を small model からどう拡張するか。
 - Lean 等の強い手法の導入可否。対象は任意長・任意回数の算術不変条件に限定して評価する。
 - legacy whole-call proof を registry から物理削除する時期。代替 assurance と requirement state の整理が先である。
