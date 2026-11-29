@@ -90,12 +90,33 @@
       "command": "mise exec -- prek run --all-files",
       "exit_code": 0,
       "verdict": "Pass",
-      "note": "初回 formatting failure は lease内 evidence/script を修正して再実行"
+      "note": "初回 formatting failure と Completion Gate 後の test-formal.txt EOF failure はいずれも lease内 evidence/script を修正し、最終再実行 exit 0"
     },
     "lease_diff": {
-      "command": "git diff --name-only origin/main",
+      "command": "git diff --name-only origin/main...HEAD",
       "verdict": "Pass",
-      "note": "補助証拠。canonical=mise/prek"
+      "file_count": 25,
+      "note": "補助証拠。canonical=mise/prek。初期 two-dot/23件は verification.md と lease-diff.txt 追加前の途中記録で、最終 triple-dot/25件が追跡根拠"
+    },
+    "completion_gate_reverification": {
+      "fmt": "Pass exit 0",
+      "test_formal": "Pass exit 0",
+      "validate_matrix": "Pass exit 0",
+      "prek": "Pass exit 0",
+      "scope": "evidence-only completion-gate clarification"
+    }
+  },
+  "pstack_verification": {
+    "mode": "direct-session; no pstack subagent verification spawned per dispatch directive",
+    "runtime_verification": {
+      "verdict": "NotApplicable",
+      "reason": "production/runtime executable path、GUI/CLI 動作、製品契約を変更しないため。verify-audio-lens runtime user-path verification は変更範囲比例上 NotApplicable"
+    },
+    "formal_verification": {
+      "verdict": "mixed",
+      "property_lane": "Pass: mise run test-formal exit 0; 13 proptest + 1 deterministic regression",
+      "matrix_validation": "Pass: validate-matrix.mjs exit 0",
+      "kani_reexecution": "NotRun: no new/changed proof or runner semantics; existing evidence transcribed, not newly claimed"
     }
   }
 }

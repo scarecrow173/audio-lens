@@ -6,7 +6,14 @@ baseline `origin/main`: `6b5c2e662c1ec450861fb9109d49ffce2dcf4209`。
 branch: `feature/274-kani-coverage-matrix`。
 実施日: 2026-11-30（JST）。環境は `environment.txt`。
 
-本书记録するのはローカル検証であり、変更範囲の検証である。統合検証は merge 後の対象 SHA に対する CI/Daily 証拠として Coordinator が確認する。branch push や workflow_dispatch の green を proof pass とみなさない。
+本書に記録するのはローカル検証であり、変更範囲の検証である。統合検証は merge 後の対象 SHA に対する CI/Daily 証拠として Coordinator が確認する。branch push や workflow_dispatch の green を proof pass とみなさない。
+
+## pstack Verification
+
+pstack Verification は Coordinator directive に従い、pstack subagent verification を新たに spawn せず direct-session で記録した。元の dispatch でも Worker は subagents/swarm/poteto-agent を使わず親セッションで作業する指定だった。
+
+- Runtime Verification: NotApplicable。本 slice は production/runtime executable path、GUI/CLI 動作、製品契約を変更しない docs/evidence/mise comment consolidation であり、`verify-audio-lens` による runtime user-path 検証は変更範囲比例上 NotApplicable。runtime check を未実施のまま Pass とは書かない。
+- Formal Verification: `mise run test-formal` は Pass（13 正規 proptest + 1 deterministic regression）。これは formal property lane の Pass であり、Kani proof の新規実走ではない。`validate-matrix.mjs` は runner registry・matrix・spike/proptest inventory の consistency check として Pass。`mise run test-formal-kani` は NotRun で、理由は後述する。既存 Kani verdict/cost evidence を転記しただけで、新しい proof pass を主張しない。
 
 ## Canonical verification
 
@@ -16,7 +23,7 @@ branch: `feature/274-kani-coverage-matrix`。
 | formal property lane | `mise run test-formal` | 0 | Pass | `test-formal.txt`, `test-formal.exitcode` |
 | matrix validation | `mise exec -- node evidence/al274-kani-coverage-matrix/validate-matrix.mjs` | 0 | Pass | `validate-matrix.txt`, `validate-matrix.exitcode` |
 | pre-commit hygiene | `mise exec -- prek run --all-files` | 0 | Pass（再実行） | `prek.txt`, `prek.exitcode` |
-| lease diff（補助証拠。canonical = mise/prek） | `git diff --name-only origin/main` | 0 | Pass | `lease-diff.txt` |
+| lease diff（補助証拠。canonical = mise/prek） | `git diff --name-only origin/main...HEAD` | 0 | Pass | `lease-diff.txt` |
 
 ### fmt
 
@@ -43,7 +50,7 @@ script は `tools/run-formal-kani.mjs`、formal test file、matrix、evidence pa
 
 ### prek
 
-初回実行では、新規 evidence 内の trailing whitespace と biome formatting が検出され exit 1 だった。いずれも本 slice の evidence/script 内の問題だったため修正し、再実行で全 hook Pass・exit 0 を確認した。lease 外の修正は行っていない。
+初回実行では、新規 evidence 内の trailing whitespace と biome formatting が検出され exit 1 だった。Completion Gate 対応後の再検証では、capture した `test-formal.txt` の end-of-file newline 不足が検出され exit 1 だった。いずれも本 slice の evidence/script 内の問題だったため修正し、最終再実行で全 hook Pass・exit 0 を確認した。lease 外の修正は行っていない。
 
 最終 hook 結果:
 
@@ -62,7 +69,7 @@ script は `tools/run-formal-kani.mjs`、formal test file、matrix、evidence pa
 
 ### lease diff（補助証拠）
 
-`git diff --name-only origin/main` の出力は lease 内 23 件だけだった。`crates/`、`tools/`、`.github/`、`POLICIES.md`、`AGENTS.md`、`Cargo.toml`、`Cargo.lock`、docs index（`docs/**/README.md`）に diff はない。これは補助証拠であり、canonical verification は mise/prek の結果である。
+最終 HEAD では `git diff --name-only origin/main...HEAD` の出力が lease 内 25 件だけである。`lease-diff.txt` はこの triple-dot コマンドの出力である。初回 evidence 作成中には two-dot `git diff --name-only origin/main` で 23 件と記録していたが、その後 `verification.md` と `lease-diff.txt` 自身を evidence へ追加したため、最終 commit ベースでは 25 件になった。両者は計測時点とコマンドが違うだけで、禁止 path に diff がないという判断は同じである。`crates/`、`tools/`、`.github/`、`POLICIES.md`、`AGENTS.md`、`Cargo.toml`、`Cargo.lock`、docs index（`docs/**/README.md`）に diff はない。これは補助証拠であり、canonical verification は mise/prek の結果である。
 
 ## 実行しなかった検証と理由
 
