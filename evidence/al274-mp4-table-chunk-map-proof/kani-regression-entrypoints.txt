@@ -1,0 +1,7 @@
+# canonical regression entrypoint commands
+$ AL_KANI_HARNESS_GROUP=mp4-scan AL_KANI_TIMEOUT_MS=600000 AL_KANI_LOG_DIR=evidence/al274-mp4-table-chunk-map-proof/kani-mp4-scan-regression-entrypoint mise run test-formal-kani
+group=mp4-scan exit=0 wall_ms=29589 log=evidence/al274-mp4-table-chunk-map-proof/kani-mp4-scan-regression-entrypoint-lane.txt
+$ AL_KANI_HARNESS_GROUP=mp4-avi-boundary AL_KANI_TIMEOUT_MS=600000 AL_KANI_LOG_DIR=evidence/al274-mp4-table-chunk-map-proof/kani-mp4-avi-boundary-regression-entrypoint mise run test-formal-kani
+group=mp4-avi-boundary exit=0 wall_ms=17553 log=evidence/al274-mp4-table-chunk-map-proof/kani-mp4-avi-boundary-regression-entrypoint-lane.txt
+$ AL_KANI_HARNESS_GROUP=mp4-pcm-declaration AL_KANI_TIMEOUT_MS=600000 AL_KANI_LOG_DIR=evidence/al274-mp4-table-chunk-map-proof/kani-mp4-pcm-declaration-regression-entrypoint mise run test-formal-kani
+group=mp4-pcm-declaration exit=0 wall_ms=9483 log=evidence/al274-mp4-table-chunk-map-proof/kani-mp4-pcm-declaration-regression-entrypoint-lane.txt

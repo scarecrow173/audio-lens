@@ -3,7 +3,7 @@
   "branch": "feature/274-mp4-table-chunk-map-proof",
   "base_sha": "0e89c27690e7ab0e046d4ba48547969eeed3c213",
   "merged_origin_main_sha": "9b4a3545f95ea1cef1e26132f4adb06434e8df9c",
-  "verification_subject": "post-merge working tree containing this branch diff; final commit SHA is recorded in the PR",
+  "verification_subject": "post-merge working tree containing this branch diff; canonical completion-gate evidence is the mise task lane recorded in kani-canonical-entrypoint",
   "property": "MP4-TABLE-005a/b: bounded stsc validation/per-chunk expansion plus compositional chunk-map materialization",
   "assurance": "selective exact formal verification over bounded structural validation domain and fixed-shape compositional materialization domain",
   "requirement": "Required",
@@ -19,23 +19,29 @@
   "stubs": [],
   "production_seams": ["chunk_samples", "append_chunk_samples", "build_chunk_map"],
   "execution": {
-    "runner": "tools/run-formal-kani.mjs",
+    "runner": "mise run test-formal-kani",
     "group": "mp4-table-chunk-map",
     "registry_size": 56,
     "timeout_ms": 600000,
     "rss_ceiling_kib_exclusive": 4194304,
-    "environment": "environment.txt"
+    "environment": "environment.txt",
+    "canonical_command": "AL_KANI_HARNESS_GROUP=mp4-table-chunk-map AL_KANI_TIMEOUT_MS=600000 AL_KANI_LOG_DIR=evidence/al274-mp4-table-chunk-map-proof/kani-canonical-entrypoint mise run test-formal-kani",
+    "canonical_exit": 0,
+    "canonical_log_dir": "kani-canonical-entrypoint/",
+    "direct_runner_note": "kani-canonical/ and kani-post-revert/ are supplemental direct runner records, not canonical lane acceptance evidence"
   },
   "formal": {
-    "required": "kani-canonical/verdict.json",
+    "required": "kani-canonical-entrypoint/verdict.json",
     "post_revert": "kani-post-revert/verdict.json",
     "required_summary": {
       "selected_proofs": 14,
       "verified_proofs": 14,
-      "total_elapsed_ms": 289284,
-      "max_observed_rss_kb": 2602632,
+      "total_elapsed_ms": 580185,
+      "max_observed_rss_kb": 2596916,
       "rss_measured_proofs": 14,
-      "peak_memory_measurement": "/usr/bin/time -v"
+      "peak_memory_measurement": "/usr/bin/time -v",
+      "exit": 0,
+      "command": "AL_KANI_HARNESS_GROUP=mp4-table-chunk-map AL_KANI_TIMEOUT_MS=600000 AL_KANI_LOG_DIR=evidence/al274-mp4-table-chunk-map-proof/kani-canonical-entrypoint mise run test-formal-kani"
     },
     "post_revert_summary": {
       "selected_proofs": 14,
@@ -49,29 +55,46 @@
       "mp4-scan": {
         "selected_proofs": 1,
         "verified_proofs": 1,
-        "total_elapsed_ms": 20388,
-        "max_observed_rss_kb": 321624,
+        "total_elapsed_ms": 26178,
+        "max_observed_rss_kb": 119680,
         "rss_measured_proofs": 1,
-        "peak_memory_measurement": "/usr/bin/time -v"
+        "peak_memory_measurement": "/usr/bin/time -v",
+        "exit": 0,
+        "wall_ms": 29589,
+        "command": "AL_KANI_HARNESS_GROUP=mp4-scan AL_KANI_TIMEOUT_MS=600000 AL_KANI_LOG_DIR=evidence/al274-mp4-table-chunk-map-proof/kani-mp4-scan-regression-entrypoint mise run test-formal-kani",
+        "kind": "local neighboring proof regression, not integration CI"
       },
       "mp4-avi-boundary": {
         "selected_proofs": 2,
         "verified_proofs": 2,
-        "total_elapsed_ms": 16446,
-        "max_observed_rss_kb": 318520,
+        "total_elapsed_ms": 14056,
+        "max_observed_rss_kb": 91192,
         "rss_measured_proofs": 2,
-        "peak_memory_measurement": "/usr/bin/time -v"
+        "peak_memory_measurement": "/usr/bin/time -v",
+        "exit": 0,
+        "wall_ms": 17553,
+        "command": "AL_KANI_HARNESS_GROUP=mp4-avi-boundary AL_KANI_TIMEOUT_MS=600000 AL_KANI_LOG_DIR=evidence/al274-mp4-table-chunk-map-proof/kani-mp4-avi-boundary-regression-entrypoint mise run test-formal-kani",
+        "kind": "local neighboring proof regression, not integration CI"
       },
       "mp4-pcm-declaration": {
         "selected_proofs": 2,
         "verified_proofs": 2,
-        "total_elapsed_ms": 10545,
-        "max_observed_rss_kb": 320236,
+        "total_elapsed_ms": 5391,
+        "max_observed_rss_kb": 90056,
         "rss_measured_proofs": 2,
-        "peak_memory_measurement": "/usr/bin/time -v"
+        "peak_memory_measurement": "/usr/bin/time -v",
+        "exit": 0,
+        "wall_ms": 9483,
+        "command": "AL_KANI_HARNESS_GROUP=mp4-pcm-declaration AL_KANI_TIMEOUT_MS=600000 AL_KANI_LOG_DIR=evidence/al274-mp4-table-chunk-map-proof/kani-mp4-pcm-declaration-regression-entrypoint mise run test-formal-kani",
+        "kind": "local neighboring proof regression, not integration CI"
       }
     },
-    "all_harnesses": "NotRun: unselected legacy and other proof groups are outside this slice"
+    "all_harnesses": "NotRun: unselected legacy and other proof groups are outside this slice",
+    "supplemental_direct_runner": {
+      "pre_merge": "kani-canonical/verdict.json",
+      "post_revert": "kani-post-revert/verdict.json",
+      "note": "supplemental only; direct node runner output is not canonical lane acceptance evidence"
+    }
   },
   "mutation": {
     "dir": "mutation",
@@ -114,6 +137,20 @@
   ],
   "integrated_ci": {
     "result": "NotRun",
-    "reason": "integration validation requires post-merge CI evidence for the main SHA and is Coordinator-owned"
+    "reason": "integration validation requires post-merge CI evidence for the main SHA and is Coordinator-owned",
+    "branch_ci": {
+      "result": "Unsupported",
+      "reason": ".github/workflows/ci.yml is workflow_dispatch-only; PR creation/update and branch push do not start it; manual dispatch was not run",
+      "commands": {
+        "gh_pr_checks": "gh pr checks 304 -> no checks reported on the feature/274-mp4-table-chunk-map-proof branch; exit 1",
+        "gh_run_list": "gh run list --repo scarecrow173/audio-lens --branch feature/274-mp4-table-chunk-map-proof --limit 10 --json databaseId,workflowName,status,conclusion,event,headSha,url --jq . -> []; exit 0"
+      },
+      "raw_output": "ci/branch-ci-check.txt"
+    }
+  },
+  "ownership_boundary": {
+    "docs_index": "Untouched: docs/**/README.md is Coordinator-owned generated content and absent from the branch diff",
+    "pr_281": "Untouched: read-only gh pr view only; no edit/comment/close/ready/push to its head branch",
+    "raw_output": "ci/ownership-boundary-check.txt"
   }
 }

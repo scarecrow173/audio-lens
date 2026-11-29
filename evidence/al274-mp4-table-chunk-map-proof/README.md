@@ -13,11 +13,14 @@ Issue #274 の partial slice `feature/274-mp4-table-chunk-map-proof` の証跡�
 
 ## 主な raw evidence
 
-- Required proof: `kani-canonical/verdict.json`、`kani-canonical/kani-mp4_*.txt`。
+- Canonical entrypoint proof: `kani-canonical-entrypoint/verdict.json`、`kani-canonical-entrypoint/kani-mp4_*.txt`、`kani-canonical-entrypoint-lane.txt`、`kani-canonical-entrypoint.exit`。
+- 補助 runner 記録: `kani-canonical/verdict.json`、`kani-canonical/kani-mp4_*.txt`（canonical entrypoint 実走前の direct runner 記録）。
 - Mutation: `mutation/lane.txt`、`mutation/kani/verdict.json`、`mutation/kani/kani-mp4_*.txt`。
 - Byte-for-byte revert: `mutation/pre-mutation.sha256`、`mutation/post-revert.sha256`、`mutation/revert-check.txt`。
 - Post-revert proof: `kani-post-revert/verdict.json`。
-- Regression: `kani-mp4-scan-regression/verdict.json`、`kani-mp4-avi-boundary-regression/verdict.json`、`kani-mp4-pcm-declaration-regression/verdict.json`。
+- Canonical regression entrypoint: `kani-mp4-scan-regression-entrypoint/verdict.json`、`kani-mp4-avi-boundary-regression-entrypoint/verdict.json`、`kani-mp4-pcm-declaration-regression-entrypoint/verdict.json`、command 一覧 `kani-regression-entrypoints.txt`。
+- 補助 direct regression 記録: `kani-mp4-scan-regression/verdict.json`、`kani-mp4-avi-boundary-regression/verdict.json`、`kani-mp4-pcm-declaration-regression/verdict.json`。
+- Branch CI / ownership boundary read-only check: `ci/branch-ci-check.txt`、`ci/ownership-boundary-check.txt`。
 - Runtime/hygiene: `native/`。
 
 失敗・timeout・not_run・abort・再試行を削除していない。`aborted-*.txt` と `kani-canonical-aborted-*` は製品反例ではなく、solver/memory budget の設計根拠である。操作ミスで一度 group 指定なしの全件 lane を開始した記録も `actions.jsonl` に残す。

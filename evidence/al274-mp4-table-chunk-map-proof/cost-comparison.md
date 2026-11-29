@@ -19,18 +19,35 @@
 
 これらの abort は製品反例ではない。`kani::assume`、stub、assertion 削減で cost を隠さず、structural split・production seam extraction・explicit residual NotRun に分解した。
 
-## Final Required canonical lane
+## Final Required canonical entrypoint lane
 
-`AL_KANI_HARNESS_GROUP=mp4-table-chunk-map AL_KANI_TIMEOUT_MS=600000 AL_KANI_LOG_DIR=evidence/al274-mp4-table-chunk-map-proof/kani-canonical node tools/run-formal-kani.mjs`
+canonical entrypoint は direct runner ではなく `mise run test-formal-kani` である。実行コマンド:
+
+```sh
+AL_KANI_HARNESS_GROUP=mp4-table-chunk-map AL_KANI_TIMEOUT_MS=600000 AL_KANI_LOG_DIR=evidence/al274-mp4-table-chunk-map-proof/kani-canonical-entrypoint mise run test-formal-kani
+```
+
+exit 0、lane verdict `pass`。raw evidence は `kani-canonical-entrypoint-lane.txt`、`kani-canonical-entrypoint/verdict.json`、`kani-canonical-entrypoint.exit`。
 
 | metric | value |
 | --- | ---: |
 | selected / verified | 14 / 14 |
-| total elapsed | 289.284 s |
-| max observed RSS | 2,602,632 KiB |
+| total harness elapsed | 580.185 s |
+| max observed RSS | 2,596,916 KiB |
+| slowest proof | `mp4_stsc_chunk_samples_len2_chunks3_bounded_exact`: 146.109 s / 2,596,916 KiB |
 | per-proof timeout budget | 600,000 ms |
 | RSS design ceiling | < 4,194,304 KiB |
 
-最高 cost は `mp4_stsc_chunk_samples_len2_chunks3_bounded_exact`（28.191 s / 2,602,632 KiB）。helper materialization は 6.403〜8.901 s、約 370 MiB、end-to-end composition は 9.304〜15.643 s、約 390〜573 MiBだった。direct multi-chunk proof が budget を超えた一方、production seam への分解で full-width u32/u64 scalar arithmetic を保持したまま予算内に入った。
+設計予算内だが、direct runner の補助 lane（pre-merge 289.284 s、post-revert 151.571 s）より今回の canonical entrypoint lane は遅い。これは保証範囲の差ではなく、WSL mirror/build cache 状態を含む実行条件差として扱い、canonical acceptance には canonical entrypoint の実測値を使う。harness elapsed の合計であり、mise 起動や WSL mirror 準備の wall time は含まない。
+
+## Regression canonical entrypoint lanes
+
+| group | exit / verdict | harness elapsed | max RSS | command wall |
+| --- | --- | ---: | ---: | ---: |
+| `mp4-scan` | 0 / pass, 1/1 | 26.178 s | 119680 KiB | 29589 ms |
+| `mp4-avi-boundary` | 0 / pass, 2/2 | 14.056 s | 91192 KiB | 17553 ms |
+| `mp4-pcm-declaration` | 0 / pass, 2/2 | 5.391 s | 90056 KiB | 9483 ms |
+
+これらは local neighboring proof regression であり、integration CI ではない。completion-gate 修正前の direct runner regression 記録も補助証拠として残す。
 
 legacy whole-call timeout proof との直接 speedup は、保証範囲・入力構造・計測条件が違うため計算しない。
