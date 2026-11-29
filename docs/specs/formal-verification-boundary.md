@@ -4,7 +4,7 @@ type: "spec"
 status: "proposed"
 title: "Media Parser Property 起点の形式的検証境界: Kani / Property Test / Lean 検討範囲 (Issue #274)"
 created: "2026-11-28"
-updated: "2026-11-29"
+updated: "2026-11-30"
 owners: []
 relations:
   source:
@@ -44,7 +44,7 @@ relations:
 
 本書は、WAV/MP4/AVI Media Parser の Property について、何を Kani で網羅的に証明し、何を proptest/Fuzzing/統合テストに委ね、どこに Lean 等のより強い手法を検討し、どこに形式的検証を適用しないかを定める。判定単位は API やファイルではなく Property と、その保証を構成する局所契約である。
 
-本書は検証境界と粒度の正本である。`tools/run-formal-kani.mjs`、harness 実装、実行時間の履歴は実装・証跡側の記録であり、それらが変わっても本書の保証範囲を自動的に拡張しない。旧 `docs/specs/formal-verification.md` は別 PR が変更中であるため、本書はそれを編集せず自己完結する。
+本書は検証境界と粒度の正本である。`tools/run-formal-kani.mjs`、harness 実装、実行時間の履歴は実装・証跡側の記録であり、それらが変わっても本書の保証範囲を自動的に拡張しない。`docs/specs/formal-verification.md` は Property ごとの詳細な旧来仕様を保持し、本書は実行境界の分類を正本化する。現在の registry/evidence 照合結果は `evidence/al274-kani-coverage-matrix/` に固定し、両者が矛盾する場合は次の sync commit で修正する。audio-lens#278 が担う最終的な文書責務分離は本書では先取りしない。
 
 ## 用語と判定軸
 
@@ -93,7 +93,9 @@ Kani local proof の第一候補は次の性質である。
 
 ### 現行 assurance pack の成立状況
 
-現行 registry には 63 件の canonical harness がある。うち baseline `c91b8ce20c90733fa21098451cb768a74425884d` 以降に追加された local proof は 44 件で、対応 evidence は Pass を記録している。`spike_` 12 件は canonical registry に混ぜない。
+現行 registry には 63 件の canonical harness がある。うち baseline `c91b8ce20c90733fa21098451cb768a74425884d` 以降に追加された local proof は 44 件で、対応 evidence は Pass を記録している。残り 19 件は legacy inventory であり、`detect_format_signature_rules` だけが small legacy proof として Pass、他は timeout/NotRun evidence である。`spike_` 12 件は canonical registry に混ぜない。正規 proptest は 13 件で、formal lane 内の deterministic regression `terminal_chunk_boundaries_follow_pad_and_exact_end_contract` は proptest 件数に含めない。
+
+2026-11-30 時点の照合正本は `evidence/al274-kani-coverage-matrix/coverage-matrix.json` / `coverage-matrix.md` / `cost-comparison.md` である。matrix は各 harness の Property ID、production subject、requirement state、verdict、assurance kind、input/state domain、bound、assume/stub、boundary split、接続条件、未証明 scope、mutation evidence、rerun group、evidence path、cost comparability を保持し、`validate-matrix.mjs` が runner registry・group・spike exclusion・proptest inventory・evidence path existence を fail-closed で照合する。
 
 | Property / 代表 proof | 証明範囲 | 現行 verdict | 明示された残り |
 | --- | --- | --- | --- |
@@ -115,19 +117,19 @@ Kani local proof の第一候補は次の性質である。
 
 Required local proof が Pass した項目でも、上表の残りは証明済みにしない。MP4-TABLE-005、MP4-PCM-EXTRACT-007、AVI-MOVI-003、AVI-STREAM-002、AVI-TIME-004、AVI-PCM-005 のように一部 local proof だけが揃っている Property は、Property 全体 verdict として NotRun を維持する。
 
-### 新たに Required とすべき Kani local proof
+### 未実装 Required の手法配分
 
-現行未実装で、必要保証が Bounded Exhaustive local のものは次である。
+既存の Property 要求は弱めない。一方で、残り scope をすべて Bounded Exhaustive local proof とみなすと、dynamic arbitrary length・parser integration・allocation/Vec 成長を Kani local proof に置く矛盾が生じる。そこで、Required の対象範囲は維持したまま、手法適合で次へ分解する。これは assurance を下げる再分類ではなく、Property 全体の要求をどの検証層で構成するかの境界確定である。将来的に Bounded Exhaustive Required を Property Tested または Deferred へ下げる提案が必要になった場合は、適用せず approval-required decision として扱う。
 
-- WAV-RIFF-002: RIFF size と入力長の整合。
-- WAV-PCM-LAYOUT-006: format tag/bits/channels/rate/block_align/byte_rate の validation。
-- WAV-PCM-CONV-007: PCM byte→f64 変換と writer encode の clamp/round/cast。
-- MP4-TABLE-005: stts/ctts time accumulation、multi-chunk end-to-end materialization、spc 3/4、sizes 3..4、3 件以上 sample、4 件以上 chunk、3 件以上 stsc entry、full integer table、parser integration を含む残りの sample table offset/count/size/time 計算。
-- MP4-PCM-EXTRACT-007: 3 entry bounded stream-copy subboundary 外の 4 entry 以上・任意長/大容量 stream、multi-chunk materialization、float conversion、frame alignment/interleaving、parser integration。
-- AVI-TIME-004: remainder、packet increment/accumulation、stream separation。
-- AVI-PCM-005: PCM decode conversion semantics。
+| 残り scope の種別 | 置く手法 | 対象例 | 現行 verdict |
+| --- | --- | --- | --- |
+| scalar/fixed-width/finite composition に分解できる算術・validation | Kani Bounded Exhaustive local | WAV-RIFF-002 の RIFF size/input length、WAV-PCM-LAYOUT-006 の format/layout validation、WAV-PCM-CONV-007 の固定幅 PCM conversion、MP4-TABLE-005 の spc 3/4・sizes 3..4・小さい追加 shape、MP4-PCM-EXTRACT-007 の mid-sample/mid-frame validation、AVI-TIME-004 の remainder/one-step arithmetic、AVI-PCM-005 の固定幅 PCM conversion | NotRun |
+| 3 entry/chunk/packet を超えるが、さらに小さい独立 seam へ分解できる有限 composition | cost 計測付きの bounded Kani local model。直接拡張しない | multi-chunk end-to-end materialization、4 entry 以上の stream-copy、複数 stsc entry跨ぎ、fixed small integer stream order/interleaving | NotRun / cost evaluation required |
+| 広い生成空間・parser integration・writer/reader round-trip・破損入力 | proptest/Fuzzing/統合テスト | MP4 full integer table と parser integration、PCM payload integration、長尺入力、writer output decode、corruption/truncation | Property Tested Pass のものと、接続条件不足で NotRun のものを区別する |
+| 任意長・任意回数の termination/accumulation/overflow invariant | Lean 等の候補。採否は未決定で Required assurance にはしない | 無制限 scan、長い packet 列の timing accumulation、u64 全域の不変条件、bit-level PCM conversion の数学的性質 | Unsupported / evaluation not run |
+| 公開 API 全体 no-panic、diagnostics、I/O、allocation、formatter、深い walker、dynamic arbitrary length Vec の symbolic whole-call proof | 形式的検証を直接適用しない / Deferred | legacy whole-call proof が狙った範囲 | Deferred または NotRun。legacy timeout を Pass にしない |
 
-これらは whole-call symbolic proof ではなく、production pure helper 単位へ分割して設計する。実装は後続 sliceであり、本書は範囲だけを定義する。
+第一候補は、bounded/exact に分解できることが確認できれば、production `decode_pcm_bytes` の mid-sample/mid-frame validation と fixed small integer stream order/interleaving proof である。第二候補は float conversion bit-exactness の solver cost 評価である。どちらも実装は後続 slice であり、ここでは優先順位だけを記録する。`mp4_extract_sample_bytes_first_error_bounded_exact` が 3 entry/10 byte/最大 6 byte output で max RSS 3526920 KiB に達した cost cliff を踏まえ、4 entry 以上・任意長 Vec・multi-chunk・parser integration へ直接拡張しない。
 
 ## proptest/Fuzzing/統合テストに委ねる範囲
 
@@ -180,8 +182,11 @@ Lean の導入候補は、Kani の bounded model checking では任意長・任�
 
 - `spike_` harness は実験用であり、canonical proof と別に集計する。runner registryへ混入しない。
 - Required local proof、legacy whole-call proof、spike proof、proptest を別系列として記録する。
+- Required assurance pack は local proof group を単位に選択再実行する。`AL_KANI_HARNESS_GROUP` または `AL_KANI_HARNESSES` で必要範囲だけを選び、unknown harness は fail-closed `not_run` とする。group と subset の同時指定は拒否する現行 runner contract を維持する。
+- legacy inventory は Required assurance 計算から外す。未指定の全件 lane は現行 runner semantics 上 legacy timeout を含む運用確認であり、assurance pack Pass の同義語ではない。
+- Daily Full CI への集約は、PR 必須 blocking Kani lane を新設しない design contract である。本書は契約だけを定め、workflow・runner・並列化は変更しない。
 - Kani 環境がない環境では `Unsupported`/`NotRun` を返す。runner exit 0 や CI job green を proof verdict と混同しない。
-- 実行時間と peak memory は verdict とは別に `/usr/bin/time -v` 等で記録する。タイムアウト proof の wall clock は proof の実効コストではなく timeout 到達である。
+- 実行時間と peak memory は verdict とは別に `/usr/bin/time -v` 等で記録する。タイムアウト proof の wall clock は proof の実効コストではなく timeout 到達である。cache の温まり方、canonical entrypoint/direct runner、post-revert warm-cache の違いをまたいだ速度比・メモリ削減率は計算しない。
 
 ## Property 対応表
 
@@ -209,10 +214,10 @@ Lean の導入候補は、Kani の bounded model checking では任意長・任�
 | MP4-ROUNDTRIP-009 round-trip | proptest primary | Property Tested Pass / formal Deferred | symbolic end-to-end Kani は Deferred |
 | MP4-CORRUPT-010 corruption no-panic | proptest primary | Property Tested Pass / formal Deferred | whole-call Kani は Deferred |
 | AVI-CHUNK-001 RIFF chunk/LIST boundary | Kani local | Pass | nested LIST/OpenDML/idx1 semantic |
-| AVI-STREAM-002 strh/strf declaration | proptest primary + selective Kani | NotRun | 完全な declaration correspondence、任意長 walker |
-| AVI-MOVI-003 movi packet id/kind/body | Kani local | NotRun | body boundary、4件以上、Vec accumulation、無制限 iteration |
-| AVI-TIME-004 movi_order timing | Kani local + proptest integration | NotRun | remainder/accumulation/stream separation |
-| AVI-PCM-005 WAVEFORMATEX PCM decode | Kani local + proptest | NotRun | PCM conversion semantics、任意長 copy |
+| AVI-STREAM-002 strh/strf declaration | proptest primary + selective Kani | local proof は Pass、Property 全体は NotRun | 完全な declaration correspondence、任意長 walker |
+| AVI-MOVI-003 movi packet id/kind/body | Kani local | local proof は Pass、Property 全体は NotRun | body boundary、4件以上、Vec accumulation、無制限 iteration |
+| AVI-TIME-004 movi_order timing | Kani local + proptest integration | local proof は Pass、Property 全体は NotRun | remainder/accumulation/stream separation |
+| AVI-PCM-005 WAVEFORMATEX PCM decode | Kani local + proptest | local proof は Pass、Property 全体は NotRun | PCM conversion semantics、任意長 copy |
 | AVI-VIDEO-006 video metadata/features | proptest primary | Property Tested Pass / selective formal partial | feature integration は proptest primary |
 | AVI-PARTIAL-007 partial ingest | proptest primary | Property Tested Pass / formal Deferred | formal proof は適用しない |
 | AVI-ROUNDTRIP-008 round-trip | proptest primary | Property Tested Pass / formal Deferred | symbolic end-to-end Kani は Deferred |

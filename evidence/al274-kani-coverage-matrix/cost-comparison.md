@@ -1,0 +1,58 @@
+# AL#274 assurance-cost matrix
+
+この表は保証範囲の等価比較ではない。旧 whole-call timeoutをproof完了コストにせず、同じ runner条件で観測された local proof groupの elapsed/max RSS/再実行costを集計する。
+
+## Group別 canonical/post-revert cost
+
+| group | lane | verdict | proofs | total elapsed | max RSS | 再実行costの解釈 | comparability |
+| --- | --- | --- | ---: | ---: | ---: | --- | --- |
+| `wav-range` | canonical-or-final | pass | 2/2 | 15.389 s | 279020 KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |
+| `wav-chunk-scan` | canonical-or-final | pass | 2/2 | 14.514 s | 300376 KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |
+| `mp4-avi-boundary` | canonical-or-final | pass | 2/2 | 18.370 s | 294528 KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |
+| `mp4-scan` | canonical-or-final | pass | 1/1 | 36.060 s | 243584 KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |
+| `avi-movi-tag` | canonical-or-final | pass | 1/1 | 3.869 s | 245780 KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |
+| `avi-movi-composition` | canonical-or-final | pass | 1/1 | 3.914 s | 245116 KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |
+| `avi-movi-scan` | canonical-or-final | pass | 1/1 | 9.962 s | 244632 KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |
+| `avi-stream-kind` | canonical-or-final | pass | 1/1 | 13.249 s | 500528 KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |
+| `avi-strh-declaration` | canonical-or-final | pass | 1/1 | 6.379 s | 249424 KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |
+| `avi-strf-declaration` | canonical-or-final | pass | 1/1 | 5.903 s | 250172 KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |
+| `avi-strf-audio-declaration` | canonical-or-final | pass | 1/1 | 4.265 s | 249568 KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |
+| `format-signature` | canonical-or-final | pass | 1/1 | 12.792 s | 431084 KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |
+| `avi-strf-capture` | canonical-or-final | pass | 3/3 | 16.865 s | 435460 KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |
+| `avi-wb-concatenation` | canonical-or-final | pass | 1/1 | 41.666 s | 822924 KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |
+| `avi-strh-presence` | canonical-or-final | pass | 1/1 | 13.402 s | 401280 KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |
+| `avi-clock-start` | canonical-or-final | pass | 1/1 | 13.097 s | 255816 KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |
+| `mp4-pcm-declaration` | post-revert | pass | 2/2 | 19.373 s | 315984 KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |
+| `mp4-table-chunk-map` | canonical-entrypoint | pass | 14/14 | 580.185 s | 2596916 KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |
+| `mp4-pcm-extraction` | post-revert | pass | 5/5 | 39.997 s | 429148 KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |
+| `mp4-pcm-stream-copy` | post-revert | pass | 2/2 | 383.199 s | 3526920 KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |
+
+## PR #300〜#306 familyの要点
+
+| family | canonical/post-revert cost | cost判断 |
+| --- | --- | --- |
+| MP4 PCM declaration/capability | initial 21.483 s / 336772 KiB、post-revert 19.373 s / 315984 KiB | cache条件差は保証差ではない。選択再実行は約20秒級 |
+| MP4 table chunk-map | canonical entrypoint 580.185 s / 2596916 KiB、post-revert direct runner 151.571 s / 2596700 KiB | compositional familyはpassするが、len2/chunks3 proofが高cost。direct dynamic trialのabort値は完了costにしない |
+| MP4 PCM scalar extraction/integer conversion | initial 179.887 s / 429548 KiB、post-revert 39.997 s / 429148 KiB | cacheが温まったpost-revertは約40秒。両条件を混ぜた速度比は計算しない |
+| MP4 PCM stream-copy | canonical 254.409 s / 3525628 KiB、post-revert 383.199 s / 3526920 KiB | first-error proofがcost cliff。3 entry/10 byte/最大6 byte outputでも max RSS 3526920 KiB(約3.53 GB、約3.36 GiB)に達した |
+
+## stream-copy cost cliff
+
+`mp4_extract_sample_bytes_first_error_bounded_exact` は post-revert で 259.420 s・3526920 KiBだった。Specで「約3.53 GiB」と呼ばれている値は、正確には 3526920 KiB、十進では約3.53 GB、二進では約3.36 GiBである。重要なのは単位の丸めではなく、3 entry・10 byte data・選択ごと最大2 byteという小さい bounded streamでも 4 GiB未満の設計天井へ比較的近いことである。
+
+この事実から、4+ entries、任意長 Vec、multi-chunk table materialization、float conversion、frame/interleaving、parser integrationへ直接拡張しない。拡張には、memoryを支配する cross product/oracle/production loop分解の再設計が先である。
+
+## 旧 whole-call proofとの比較不能条件
+
+- 旧 canonical laneは 1500 秒/proofで 20/21 が timeoutした。timeout到達は proof完了コストではない。
+- trial capは 600/900/1200 秒、canonical capは1500秒であり、条件が異なる。
+- 旧RSSの多くは進行中サンプルで、新規local proofは `/usr/bin/time -v` のmax RSSである。
+- 保証範囲も違う。旧proofはwriter/container/allocation/fmtを含むwhole-callで、新規proofは狭いlocal seamである。
+- したがって速度比・メモリ削減率は計算しない。comparableなのは同一group内の選択再実行costだけである。partialなのはdetect_format small proof程度で、boundary差を考慮しても直接比較はしない。
+
+## 次のimplementation candidate(実装しない前提の優先順位)
+
+1. bounded/exactに分解できることが確認できれば、production `decode_pcm_bytes` の mid-sample/mid-frame validationと、fixed small integer stream order/interleaving proof。
+2. float conversion bit-exactnessのsolver cost評価。float pathはsymbolic floating-point costが未測定なので、まず小さいspikeでsolver支配を測る。
+
+いずれも本sliceでは実装しない。4+ entriesや任意長streamの直接拡張はcost cliffを踏まえて候補から外す。

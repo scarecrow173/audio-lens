@@ -1,0 +1,107 @@
+# AL#274 Kani coverage/assurance-cost matrix verification
+
+対象 Issue: `audio-lens#274`（`Refs #274`。Issue close ではない）。
+
+baseline `origin/main`: `6b5c2e662c1ec450861fb9109d49ffce2dcf4209`。
+branch: `feature/274-kani-coverage-matrix`。
+実施日: 2026-11-30（JST）。環境は `environment.txt`。
+
+本書に記録するのはローカル検証であり、変更範囲の検証である。統合検証は merge 後の対象 SHA に対する CI/Daily 証拠として Coordinator が確認する。branch push や workflow_dispatch の green を proof pass とみなさない。
+
+## pstack Verification
+
+pstack Verification は Coordinator directive に従い、pstack subagent verification を新たに spawn せず direct-session で記録した。元の dispatch でも Worker は subagents/swarm/poteto-agent を使わず親セッションで作業する指定だった。
+
+- Runtime Verification: NotApplicable。本 slice は production/runtime executable path、GUI/CLI 動作、製品契約を変更しない docs/evidence/mise comment consolidation であり、`verify-audio-lens` による runtime user-path 検証は変更範囲比例上 NotApplicable。runtime check を未実施のまま Pass とは書かない。
+- Formal Verification: `mise run test-formal` は Pass（13 正規 proptest + 1 deterministic regression）。これは formal property lane の Pass であり、Kani proof の新規実走ではない。`validate-matrix.mjs` は runner registry・matrix・spike/proptest inventory の consistency check として Pass。`mise run test-formal-kani` は NotRun で、理由は後述する。既存 Kani verdict/cost evidence を転記しただけで、新しい proof pass を主張しない。
+
+## Canonical verification
+
+| 検証 | コマンド | exit code | verdict | 証跡 |
+| --- | --- | ---: | --- | --- |
+| fmt | `mise run fmt` | 0 | Pass | `fmt.txt`, `fmt.exitcode` |
+| formal property lane | `mise run test-formal` | 0 | Pass | `test-formal.txt`, `test-formal.exitcode` |
+| matrix validation | `mise exec -- node evidence/al274-kani-coverage-matrix/validate-matrix.mjs` | 0 | Pass | `validate-matrix.txt`, `validate-matrix.exitcode` |
+| pre-commit hygiene | `mise exec -- prek run --all-files` | 0 | Pass（再実行） | `prek.txt`, `prek.exitcode` |
+| lease diff（補助証拠。canonical = mise/prek） | `git diff --name-only origin/main...HEAD` | 0 | Pass | `lease-diff.txt` |
+
+### fmt
+
+`cargo fmt --all -- --check` が exit 0。変更は Rust code を持たないが、正規コマンドとして実施した。
+
+### formal property lane
+
+`cargo test --locked -p al-media --test formal_wav --test formal_containers` が exit 0。
+
+- `formal_containers`: 7 passed / 0 failed。
+- `formal_wav`: 7 passed / 0 failed。
+- 内訳は 13 正規 proptest + 1 deterministic regression。deterministic regression `terminal_chunk_boundaries_follow_pad_and_exact_end_contract` は proptest 件数に含めない。
+- 出力中の `mbx[warning]` は managed target/cache の観測警告であり、test failure ではない。警告を抑制していない。
+
+### matrix validation
+
+最終出力:
+
+```text
+validate-matrix: PASS canonical=63 local=44 legacy=19 spike_excluded=12 proptest=13 deterministic=1 properties=30
+```
+
+script は `tools/run-formal-kani.mjs`、formal test file、matrix、evidence path を read-only で照合し、runner registry・group membership・Property ID・canonical 63 harness・spike exclusion・proptest inventory・evidence path existence・unknown harness・matrix 漏れ・重複を fail-closed に検査した。
+
+### prek
+
+初回実行では、新規 evidence 内の trailing whitespace と biome formatting が検出され exit 1 だった。Completion Gate 対応後の再検証では、capture した `test-formal.txt` の end-of-file newline 不足が検出され exit 1 だった。いずれも本 slice の evidence/script 内の問題だったため修正し、最終再実行で全 hook Pass・exit 0 を確認した。lease 外の修正は行っていない。
+
+最終 hook 結果:
+
+- trim trailing whitespace: Passed
+- fix end of files: Passed
+- mixed line ending: Passed
+- fix utf-8 byte order marker: Passed
+- check yaml: Passed
+- check toml: Passed
+- detect private key: Passed
+- check illegal windows names: Skipped（対象ファイルなし）
+- biome check --write: Passed
+- actionlint (changed workflows): Passed
+- check-ci-workflow: Passed
+- check-ci-tracker-workflows: Passed
+
+### lease diff（補助証拠）
+
+最終 HEAD では `git diff --name-only origin/main...HEAD` の出力が lease 内 25 件だけである。`lease-diff.txt` はこの triple-dot コマンドの出力である。初回 evidence 作成中には two-dot `git diff --name-only origin/main` で 23 件と記録していたが、その後 `verification.md` と `lease-diff.txt` 自身を evidence へ追加したため、最終 commit ベースでは 25 件になった。両者は計測時点とコマンドが違うだけで、禁止 path に diff がないという判断は同じである。`crates/`、`tools/`、`.github/`、`POLICIES.md`、`AGENTS.md`、`Cargo.toml`、`Cargo.lock`、docs index（`docs/**/README.md`）に diff はない。これは補助証拠であり、canonical verification は mise/prek の結果である。
+
+## 実行しなかった検証と理由
+
+| 検証 | verdict | 理由と後続 |
+| --- | --- | --- |
+| `mise run test-formal-kani` | NotRun | 本 slice は新規 proof/harness/runner semantics を変更しない consolidation slice。既存 evidence の verdict/cost を matrix へ転記・照合し、未再実行を Pass と書かない。Required 検証の実走完遂は後続 slice。 |
+| `mise run check al-media` / `mise run lint al-media` / `mise run test al-media` | NotApplicable | Rust production/test code を変更しない。変更範囲比例上 NotApplicable。formal property lane は matrix の正規 test 数と lane構成を確認するため別途実走した。 |
+| post-merge CI / Daily | NotRun | workflow_dispatch-only の CI 形態であり、branch push evidence を統合証拠としない。merge後対象 SHA の CI/Daily は Coordinator が確認する。 |
+| Lean solver/proof | Unsupported / NotRun | Lean 採否は open decision。本 slice は候補範囲を記録するだけで実施しない。 |
+
+## Coverage/cost verification summary
+
+- canonical harness: 63。
+- canonical local proof: 44。matrix に転記した既存 verdict は全件 Pass evidence。
+- legacy inventory: 19。`detect_format_signature_rules` は small legacy proof として Pass、残り 18 件は timeout/NotRun inventory であり Required assurance に使わない。
+- spike excluded: 12。canonical coverage に混ぜていない。
+- 正規 proptest: 13。deterministic regression: 1。
+- Property: 30。
+- stream-copy cost cliff: `mp4_extract_sample_bytes_first_error_bounded_exact` は 3 entry/10 byte/最大 6 byte output で post-revert 259.420 s・max RSS 3526920 KiB。4+ entries・任意長 Vec・multi-chunk・parser integration へ直接拡張しない根拠として `cost-comparison.md` に記録した。
+- 旧 whole-call timeout は proof 完了コストにしていない。canonical/direct/post-revert/cache 条件をまたぐ速度比・メモリ削減率は計算していない。
+
+## Approval-required decision
+
+既存 Required を弱める再分類は適用していない。`coverage-matrix.json` の `approval_required_decisions` は空である。dynamic arbitrary length・parser integration・公開 API 全体 no-panic・diagnostics・I/O・allocation を local proof Pass の範囲から外す記述は、既存 boundary rule に従う手法適合の明確化であり、Property requirement state の引き下げではない。
+
+## 残件
+
+- MP4 decode stream validation/order proof。
+- float conversion bit-exactness の solver cost 評価。
+- runner/assurance pack/Daily 集約の tactical redesign。
+- 全体 mutation matrix。
+- legacy whole-call proof の retire 判定。
+- Lean 採否。
+- Required 検証の実走完遂と Issue close 判定。
+- docs index（`docs/**/README.md`）は Worker が編集せず、Coordinator が統合時に整備する。

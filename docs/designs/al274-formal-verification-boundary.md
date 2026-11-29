@@ -4,7 +4,7 @@ type: "design"
 status: "draft"
 title: "Issue #274 media parser の Property 起点形式的検証境界設計"
 created: "2026-11-26"
-updated: "2026-11-29"
+updated: "2026-11-30"
 owners: []
 relations:
   source: []
@@ -583,16 +583,16 @@ Cross-repo Issue の起票または更新が必要と判断した場合は、実
 1. **pure helper への責務抽出をどこまで行うか。** True to the Code を最も強くするには実装から純粋算術/walker を切り出す。一方、製品コードの refactor を最小化するなら test-side model を作る。後者は接続条件が弱い。推奨は「小さい責務抽出を優先し、製品契約を変えない範囲で行う」である。
 2. **lazy diagnostic を独立した製品改善として採用するか。** Kani を通すためだけに診断実装を変えるべきではない。診断コスト自体が製品上も問題なら別 Issue で採用し、proof では diagnostic 契約を明示する。
 3. **固定長 sink/concrete matrix をどこまで使うか。** writer round-trip の symbolic end-to-end を維持するより、serialization/pcm conversion を symbolic local proof にし、integration は concrete matrix に寄せる案を推奨する。採用範囲は実装 slice で決める。
-4. **実行予算の確定値。** 本書では各 local proof 10 分以内・4GiB 未満、選択実行 10〜20 分、Daily sequential pack 60 分以内を設計予算とする。実測後に厳しすぎる/緩すぎる場合は証跡付きで調整する。
+4. **実行予算の確定値。** 本書では各 local proof 10 分以内・4GiB 未満、選択実行 10〜20 分、Daily sequential pack 60 分以内を設計予算とする。実測後に厳しすぎる/緩すぎる場合は証跡付きで調整する。2026-11-30 の cost matrix では、`mp4_extract_sample_bytes_first_error_bounded_exact` が 3 entry/10 byte/最大 6 byte output で max RSS 3526920 KiB に達した cost cliff を記録した。4 entry 以上・任意長 Vec・multi-chunk・parser integration へ直接拡張せず、次候補は production `decode_pcm_bytes` の mid-sample/mid-frame validation と fixed small integer stream order/interleaving proof、その次は float conversion bit-exactness の solver cost 評価とする。実施は後続 slice である。
 5. **現行 legacy proof の retire 条件。** 代替 Required proof が Pass し、proptest と未証明領域の対応表が更新された時点で廃止/統合する。それまでは registry から外さないか、外す場合も NotRun/Deferred を明示するかを決める。
 
 ## 後続 slice に残す作業
 
 - WAV-CHUNK-003/WAV-SCAN-004 は PR #283、MP4-BOX-002/AVI-CHUNK-001 は PR #284、MP4-SCAN-003 bounded scan は PR #285、AVI-MOVI-003 tag identity は PR #286、AVI-MOVI-003 movi entry composition は PR #287、AVI-MOVI-003 movi scan collection は PR #288、AVI stream existence/kind classification は PR #289、AVI-STREAM-002 `strh` declaration field extraction/validation は PR #290、AVI-STREAM-002 video `strf` BITMAPINFOHEADER declaration field extraction/validation は PR #291、AVI-STREAM-002 audio `strf` WAVEFORMATEX declaration field extraction/validation は PR #292、container format signature detection は PR #293/#294、AVI-STREAM-002 `strf` capture presence/copy/ordering は PR #295で実装・実走済みである。残り Required local proof の実装と実走。
 - AVI-MOVI-003 の unbounded iteration termination、N+1 件以上の entry 列、実 `Vec<MoviPacket>` accumulation、body slice/lifetime composition、nested movi/list walker 全体、longer stream table/dynamic `Vec`、declaration correspondence、packet body boundary と tag の完全合成、MP4-TABLE-005 の残り（`stts`/`ctts` time accumulation、multi-chunk end-to-end materialization、spc 3/4、sizes 3..4、3 件以上 sample、4 件以上 chunk、3 件以上 stsc entry、full integer table、parser integration）、MP4-PCM extraction/conversion の scalar subboundary 外、AVI-TIME-004（u128 除算・remainder・複数 stream/packet 累積）、AVI-PCM。
-- runner 登録 schema、assurance pack、選択実行の Daily CI 集約。
+- runner 登録 schema、assurance pack、選択実行の Daily CI 集約の tactical redesign。2026-11-30 の coverage matrix slice では現行 registry と group の execution contract を `evidence/al274-kani-coverage-matrix/` に正規化したが、runner semantics・CI/Daily workflow は変更していない。
 - lazy diagnostic の製品設計と実装（採用する場合）。
-- 全体 mutation matrix と完全な旧新 cost matrix。MP4/AVI boundary slice の mutation/cost 比較は `evidence/al274-mp4-avi-proof/` に限定証拠として記録済み。
+- 全体 mutation matrix。Property/cost matrix は `evidence/al274-kani-coverage-matrix/` で consolidated 済みだが、旧 whole-call timeout との同条件比較は不可能条件が残るため、欠測を推定しない equal-condition measurement は後続である。MP4/AVI boundary slice の mutation/cost 比較は `evidence/al274-mp4-avi-proof/` に限定証拠として記録済み。
 - legacy whole-call proof の残り retire 判定、`evidence/al274-boundary/` への retired/superseded ledger schema 統合。
 - Required 検証の Pass 化と未証明領域の最終管理。
 - audio-lens#278 での文書責務分離と docs index 整備。

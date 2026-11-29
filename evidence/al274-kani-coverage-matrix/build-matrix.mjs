@@ -1,0 +1,1179 @@
+// evidence/al274-kani-coverage-matrix の coverage/cost matrix を生成する。
+// tools/run-formal-kani.mjs と既存 evidence を read-only で解析し、判断メタデータを
+// この evidence directory 内の JSON/Markdown へ固定する。runner や製品コードは変更しない。
+import fs from "node:fs";
+import path from "node:path";
+
+const repo = process.cwd();
+const outDir = "evidence/al274-kani-coverage-matrix";
+const baseline = "6b5c2e662c1ec450861fb9109d49ffce2dcf4209";
+const runnerPath = "tools/run-formal-kani.mjs";
+const runner = fs.readFileSync(path.join(repo, runnerPath), "utf8");
+
+function arrayConst(name, seen = new Set()) {
+  if (seen.has(name)) throw new Error(`recursive array const ${name}`);
+  seen.add(name);
+  const m = runner.match(new RegExp(`const ${name} = \\[([\\s\\S]*?)\\];`));
+  if (!m) throw new Error(`missing const ${name}`);
+  const out = [];
+  for (const item of m[1].matchAll(/"([^"]+)"|\.\.\.([A-Z0-9_]+)/g)) {
+    if (item[1]) out.push(item[1]);
+    else out.push(...arrayConst(item[2], new Set(seen)));
+  }
+  return out;
+}
+function groupMembers() {
+  const body = runner.match(/const HARNESS_GROUPS = \{([\s\S]*?)\n\};/)?.[1];
+  if (!body) throw new Error("missing HARNESS_GROUPS");
+  const groups = {};
+  for (const m of body.matchAll(/"([^"]+)":\s*([A-Z0-9_]+)/g)) {
+    groups[m[1]] = arrayConst(m[2]);
+  }
+  return groups;
+}
+const groups = groupMembers();
+const harnesses = arrayConst("HARNESSES");
+const groupOf = new Map();
+for (const [group, members] of Object.entries(groups)) {
+  for (const h of members) groupOf.set(h, group);
+}
+
+const verdictPath = {
+  "wav-range": "evidence/al274-proof-redesign/kani/verdict.json",
+  "wav-chunk-scan": "evidence/al274-chunk-scan-proof/kani/verdict.json",
+  "mp4-avi-boundary": "evidence/al274-mp4-avi-proof/kani/verdict.json",
+  "mp4-scan": "evidence/al274-mp4-scan-proof/kani/verdict.json",
+  "avi-movi-tag": "evidence/al274-avi-movi-tag-proof/kani/verdict.json",
+  "avi-movi-composition": "evidence/al274-avi-movi-composition-proof/kani/verdict.json",
+  "avi-movi-scan": "evidence/al274-avi-movi-scan-proof/kani/verdict.json",
+  "avi-stream-kind": "evidence/al274-avi-stream-kind-proof/kani/verdict.json",
+  "avi-strh-declaration": "evidence/al274-avi-strh-declaration-proof/kani/verdict.json",
+  "avi-strf-declaration": "evidence/al274-avi-strf-declaration-proof2/kani/verdict.json",
+  "avi-strf-audio-declaration": "evidence/al274-avi-strf-audio-proof/kani/verdict.json",
+  "format-signature": "evidence/al274-format-signature-proof/kani/verdict.json",
+  "avi-strf-capture": "evidence/al274-avi-strf-capture-proof/kani/verdict.json",
+  "avi-wb-concatenation": "evidence/al274-avi-wb-concatenation-proof/kani/verdict.json",
+  "avi-strh-presence": "evidence/al274-avi-strh-presence-proof/avi-strh-presence/verdict.json",
+  "avi-clock-start": "evidence/al274-avi-clock-start-proof/avi-clock-start/verdict.json",
+  "mp4-pcm-declaration": "evidence/al274-mp4-pcm-declaration-proof/kani-post-revert/verdict.json",
+  "mp4-table-chunk-map":
+    "evidence/al274-mp4-table-chunk-map-proof/kani-canonical-entrypoint/verdict.json",
+  "mp4-pcm-extraction": "evidence/al274-mp4-pcm-extraction-proof/kani-post-revert/verdict.json",
+  "mp4-pcm-stream-copy": "evidence/al274-mp4-pcm-stream-copy-proof/kani-post-revert/verdict.json",
+};
+const costByHarness = new Map();
+const groupCost = {};
+for (const [group, p] of Object.entries(verdictPath)) {
+  const j = JSON.parse(fs.readFileSync(path.join(repo, p), "utf8"));
+  const details = j.details ?? [];
+  for (const d of details) {
+    costByHarness.set(d.harness, {
+      verdict: d.ok ? "Pass" : d.bad ? "Fail" : "NotRun",
+      raw_result: d.ok
+        ? "VERIFICATION:- SUCCESSFUL"
+        : d.bad
+          ? "VERIFICATION:- FAILED"
+          : "incomplete",
+      elapsed_ms: d.elapsed_ms ?? null,
+      max_rss_kb: d.max_rss_kb ?? null,
+      timed_out: Boolean(d.timedOut),
+      evidence_path: p,
+    });
+  }
+  groupCost[group] = {
+    verdict: j.verdict,
+    selected_proofs: j.cost_summary?.selected_proofs ?? details.length,
+    verified_proofs: j.cost_summary?.verified_proofs ?? details.filter((d) => d.ok).length,
+    total_elapsed_ms:
+      j.cost_summary?.total_elapsed_ms ?? details.reduce((a, d) => a + (d.elapsed_ms ?? 0), 0),
+    max_observed_rss_kb:
+      j.cost_summary?.max_observed_rss_kb ?? Math.max(...details.map((d) => d.max_rss_kb ?? 0)),
+    rss_measured_proofs:
+      j.cost_summary?.rss_measured_proofs ??
+      details.filter((d) => typeof d.max_rss_kb === "number").length,
+    evidence_path: p,
+    lane: p.includes("post-revert")
+      ? "post-revert"
+      : p.includes("canonical-entrypoint")
+        ? "canonical-entrypoint"
+        : "canonical-or-final",
+  };
+}
+
+const common = {
+  requirement_state: "Required",
+  verdict: "Pass",
+  assurance_kind: "Bounded Exhaustive",
+  assurance_target: "implementation",
+  mutation_evidence: {
+    status: "Pass",
+    summary:
+      "対象 ownership を壊す一時 mutation が VERIFICATION:- FAILED で検出され、byte-for-byte revert 後に正規 lane が Pass した。",
+  },
+  cost_comparability: "comparable-within-group",
+};
+function meta(
+  propertyIds,
+  productionSubject,
+  inputStateDomain,
+  bound,
+  assumeStub,
+  split,
+  connection,
+  unproven,
+  evidenceDir,
+  mutationSummary,
+) {
+  return {
+    property_ids: propertyIds,
+    production_subject: productionSubject,
+    input_state_domain: inputStateDomain,
+    bound,
+    assume_stub: assumeStub,
+    boundary_split: { Harness: split[0], "Input Domain": split[1], Boundary: split[2] },
+    connection_conditions: connection,
+    unproven_scope: unproven,
+    evidence_dir: evidenceDir,
+    mutation_evidence: { status: "Pass", summary: mutationSummary, evidence_path: evidenceDir },
+  };
+}
+const groupMeta = {
+  "wav-range": meta(
+    ["WAV-RANGE-008"],
+    "crates/al-media/src/wav.rs WavDataLayout::range_plan",
+    "constructor-admitted WAV data layout 全体と full u64 public frame index。valid は start/frame_count/tail の exact constructive decomposition、invalid は exact complement",
+    "反復なし。data extent は RIFF file length boundary 内",
+    "assume は constructor invariant と exact reparameterization。input narrowing・fmt/alloc/IO stub なし",
+    [
+      "valid/invalid exact complement の 2 harness",
+      "full u64 frame index と constructor-admitted layout",
+      "production pure helper のみ。I/O・PCM・diagnostic shell を除外",
+    ],
+    "read_wav_range が range_plan の事前条件を満たし、byte offset/len/end をそのまま使うこと",
+    [
+      "I/O short read",
+      "allocation",
+      "PCM decode",
+      "diagnostic formatting",
+      "公開 API 全体 no-panic",
+    ],
+    "evidence/al274-proof-redesign/",
+    "byte_len の乗算を加算へ壊す mutation を valid proof が検出。",
+  ),
+  "wav-chunk-scan": meta(
+    ["WAV-CHUNK-003", "WAV-SCAN-004"],
+    "wav_chunk_step / wav_scan_position",
+    "boundary は full u64 offset/file_len と full u32 size。scan は file_len>=12 の constructor precondition と高々 3 valid chunk の finite model",
+    "scan は高々 3 valid chunk。4 valid chunk 以上は未証明",
+    "boundary は input narrowing なし。scan の file_len>=12 は exact constructor precondition。stub なし",
+    [
+      "single-step boundary と finite scan composition",
+      "full scalar size/offset。scan length だけ bounded",
+      "production scan position/boundary helper。tag semantic・fmt/data・I/O を除外",
+    ],
+    "wav_layout が scan position helper と boundary helper を呼び、offset 計算を複製しないこと",
+    [
+      "4 valid chunk 以上",
+      "無制限 scan termination",
+      "大きな chunk 数",
+      "未知 chunk semantic",
+      "I/O/allocation/PCM/diagnostic",
+      "公開 API 全体 no-panic",
+    ],
+    "evidence/al274-chunk-scan-proof/",
+    "pad omission と progress removal mutation が対応 proof で検出された。",
+  ),
+  "mp4-avi-boundary": meta(
+    ["MP4-BOX-002", "AVI-CHUNK-001"],
+    "mp4_box_boundary_step / avi_chunk_step",
+    "MP4 は full u64 at/limit・full u32 size32・full u64 largesize。AVI は full u64 offset/region_len・full u32 size",
+    "single-step total correctness。largesize は size32==1 でだけ観測される exact reparameterization",
+    "input narrowing assume・stub なし",
+    [
+      "MP4/AVI 2 harness",
+      "full scalar numeric domain",
+      "1 box/chunk boundary helper。tag semantic・Vec・I/O を除外",
+    ],
+    "box_header と Chunks::next が同じ boundary helper を呼ぶこと",
+    [
+      "box/chunk semantic",
+      "nested LIST/OpenDML/idx1",
+      "sample table",
+      "PCM/video decode",
+      "I/O/allocation/diagnostic",
+      "公開 API 全体 no-panic",
+    ],
+    "evidence/al274-mp4-avi-proof/",
+    "MP4 size0 off-by-one と AVI pad omission が対応 proof で検出された。",
+  ),
+  "mp4-scan": meta(
+    ["MP4-SCAN-003"],
+    "mp4_scan_position / mp4_box_scan_next_offset",
+    "start<=end の full u64 region と高々 4 回分の size32/largesize 列。terminal/invalid まで高々 3 valid box",
+    "small scan model は 3 valid box まで。4 valid box 以上は未証明",
+    "start<=end は caller invariant。input narrowing assume・stub なし",
+    [
+      "finite unrolled scan model 1 harness",
+      "box header 値列は full scalar、列長だけ bounded",
+      "production scan transition helper。tag 解釈・Vec 収集を除外",
+    ],
+    "top-level/nested scan が scan position/next-offset helperを共有すること",
+    [
+      "4 valid box 以上",
+      "深い nesting",
+      "box semantic",
+      "Vec accumulation",
+      "I/O/allocation/diagnostic",
+      "公開 API 全体 no-panic",
+    ],
+    "evidence/al274-mp4-scan-proof/",
+    "next_offset を body_end-1 へ壊す mutation を検出。",
+  ),
+  "mp4-table-chunk-map": meta(
+    ["MP4-TABLE-005"],
+    "chunk_samples / append_chunk_samples / build_chunk_map",
+    "validation は chunk 0..3・stsc entry 0..2・first_chunk 0..5・spc 0..4・sd 0..2。materialization は (spc,sizes.len) (1,0),(1,1),(2,1),(2,2)、full u32 size・full u64 offset。end-to-end は empty/single/count mismatch",
+    "fixed structural split。multi-chunk end-to-end、spc 3/4、sizes 3..4、3 件以上 sample、4+ chunk、3+ stsc entry は未証明",
+    "assume・fmt/alloc/IO stub・proof-only production 置換なし。unwinding assertions 有効",
+    [
+      "validation/helper/end-to-end composition の 14 harness",
+      "table length/chunk/shape を structural split。sample size/offset は full scalar",
+      "production table arithmetic seams。stts/ctts・parser integration・PCM extraction を除外",
+    ],
+    "build_chunk_map が append_chunk_samples を chunk 単位で使い、parser が build_chunk_map を通ること",
+    [
+      "stts/ctts time accumulation",
+      "multi-chunk end-to-end materialization",
+      "spc 3/4",
+      "sizes 3..4",
+      "3 件以上 sample",
+      "full integer table",
+      "parser integration",
+      "PCM extraction/conversion",
+      "I/O/allocation/diagnostic",
+      "公開 API 全体 no-panic",
+    ],
+    "evidence/al274-mp4-table-chunk-map-proof/",
+    "append_chunk_samples の checked_add overflow rejection を wrapping_add へ壊す mutation を 4 件の ownership proof が検出。",
+  ),
+  "mp4-pcm-declaration": meta(
+    ["MP4-PCM-DECL-006"],
+    "pcm_layout / pcm_sample_width_value / pcm_supported_width / first_pcm_declaration",
+    "fixed scalar sound-entry declaration。full [u8;4] codec、full u16 channels/bits、full u32 sample_rate、presence bit付き lpcm flags/pcmC",
+    "反復なし。fixed scalar matrix",
+    "input narrowing assume・stub なし。Option presence bit は exact reparameterization",
+    [
+      "classification/capability の 2 harness",
+      "fixed scalar declaration domain",
+      "production declaration/capability seam。sample table/payload/parser integration を除外",
+    ],
+    "pcm_tracks と最初の extraction selection が first_pcm_declaration を共有すること",
+    [
+      "parser integration",
+      "sample table",
+      "PCM extraction/conversion",
+      "payload semantics",
+      "diagnostics/I/O/allocation",
+      "公開 API 全体 no-panic",
+    ],
+    "evidence/al274-mp4-pcm-declaration-proof/",
+    "integer PCM 24-bit width を 3 byte から 2 byte へ壊す mutationを capability proof が検出。",
+  ),
+  "mp4-pcm-extraction": meta(
+    ["MP4-PCM-EXTRACT-007"],
+    "mp4_sample_byte_range / decode_pcm_integer_sample",
+    "byte range は full u64 offset・full u32 size・full usize data_len。integer conversion は 8/16/24/32 bit、LE/BE、signed/unsigned-offset の fixed symbolic wire bytes",
+    "width+1 unwind。dynamic Vec/multi-sample ordering/copy は含まない",
+    "assume・fmt/alloc/IO stub・proof-only production 置換なし",
+    [
+      "byte range 1 + width別 conversion 4 の 5 harness",
+      "full scalar width。wire byte storageだけ固定長",
+      "production scalar extraction/conversion seam。stream copy/parser integration/float conversion を除外",
+    ],
+    "extract_sample_bytes が mp4_sample_byte_range を使い、decode_pcm_bytes integer loop が decode_pcm_integer_sample を使うこと",
+    [
+      "dynamic Vec concatenation",
+      "複数 sample ordering/copy",
+      "float conversion",
+      "frame alignment/interleaving",
+      "parser integration",
+      "compressed codec semantics",
+      "diagnostics/I/O/allocation",
+      "公開 API 全体 no-panic",
+    ],
+    "evidence/al274-mp4-pcm-extraction-proof/",
+    "unsigned centering subtraction 除去を 4 件の integer conversion proof が検出し、range proof が無関係に Pass した ownership も記録済み。",
+  ),
+  "mp4-pcm-stream-copy": meta(
+    ["MP4-PCM-EXTRACT-007"],
+    "extract_sample_bytes",
+    "3 entry、10 byte data、選択ごと最大 2 byte、合計最大 6 byte output の bounded representative stream。valid/copy-order と first-error precedence",
+    "3 entry まで。4+ entries・任意長/大容量 stream は未証明",
+    "assume・fmt/alloc/IO stub・proof-only production 置換なし。unwind 4、unwinding assertions 有効",
+    [
+      "copy-order/first-error の 2 harness",
+      "entry数・data長・output長を小さい有限形状に固定し、byte値と範囲クラスは symbolic",
+      "production stream-copy composition。table construction・parser integration・float/frame interleaving を除外",
+    ],
+    "production extract_sample_bytes が mp4_sample_byte_range を通して選択済み entry を decode-order で連結すること",
+    [
+      "4+ entries",
+      "任意長/大容量 stream",
+      "任意 byte alphabet",
+      "multi-chunk materialization",
+      "float conversion",
+      "frame alignment/interleaving",
+      "parser integration",
+      "compressed codec semantics",
+      "diagnostics/I/O/allocation",
+      "公開 API 全体 no-panic",
+    ],
+    "evidence/al274-mp4-pcm-stream-copy-proof/",
+    "sample-description filter removal を両 proof が検出。",
+  ),
+  "avi-movi-tag": meta(
+    ["AVI-MOVI-003"],
+    "avi_movi_packet_tag",
+    "full [u8;4] chunk id の全 2^32 bit pattern",
+    "反復なし",
+    "assume・stub なし",
+    [
+      "single tag proof",
+      "full fixed 4 byte input",
+      "production tag decision helper。body/chunk boundary/timing を除外",
+    ],
+    "movi loop が Chunks::next の id をそのまま helper へ渡すこと",
+    [
+      "packet body boundary",
+      "nested LIST/rec semantics",
+      "stream declaration/existence",
+      "timing accumulation",
+      "PCM/video decode",
+      "I/O/allocation/diagnostic",
+      "公開 API 全体 no-panic",
+    ],
+    "evidence/al274-avi-movi-tag-proof/",
+    "stream number の tens/ones を入れ替える mutationを検出。",
+  ),
+  "avi-movi-composition": meta(
+    ["AVI-MOVI-003"],
+    "avi_movi_entry_decision",
+    "full [u8;4] chunk id と exact list-type view Option<[u8;4]>",
+    "1 entry decision。反復なし",
+    "assume・stub なし。list-type view は exact reparameterization",
+    [
+      "single entry composition proof",
+      "fixed id/list-type view",
+      "production decision helper。scan/body/Vec/walker を除外",
+    ],
+    "movi loopが decision helperへ id/list-type viewを渡し、collect/skip/stop を複製しないこと",
+    [
+      "finite iteration",
+      "entry ordering",
+      "Vec accumulation",
+      "body slice/lifetime",
+      "outer walker",
+      "timing/PCM/video",
+      "I/O/allocation/diagnostic",
+      "公開 API 全体 no-panic",
+    ],
+    "evidence/al274-avi-movi-composition-proof/",
+    "short LIST type arm を Ignore へ変える mutationを検出。",
+  ),
+  "avi-movi-scan": meta(
+    ["AVI-MOVI-003"],
+    "avi_movi_scan_step / avi_movi_entry_decision",
+    "固定 3 件の symbolic direct child entry 列。各 entry は full [u8;4] idと exact list-type view",
+    "N=3 finite model。N+1 件以上と unbounded termination は未証明",
+    "assume・stub なし",
+    [
+      "scan collection bounded model 1 harness",
+      "entry数だけ固定、entry content は full symbolic",
+      "production scan-step composition。実 Vec/outer walker/body lifetime を除外",
+    ],
+    "production movi loop が avi_movi_scan_step を通して collect/skip/stop へ写像すること",
+    [
+      "4件以上",
+      "無制限 iteration",
+      "実 Vec accumulation",
+      "body slice/lifetime",
+      "nested walker",
+      "timing/PCM/video",
+      "I/O/allocation/diagnostic",
+      "公開 API 全体 no-panic",
+    ],
+    "evidence/al274-avi-movi-scan-proof/",
+    "Packet arm を Skip へ変える mutationを検出。",
+  ),
+  "avi-stream-kind": meta(
+    ["AVI-STREAM-002", "AVI-MOVI-003"],
+    "stream type/kind classification helpers",
+    "固定 3 件の symbolic declared stream type table、full usize stream number、full [u8;2] kind",
+    "N=3 fixed table。longer table/dynamic Vec は未証明",
+    "assume・stub なし",
+    [
+      "stream existence/kind classification 1 harness",
+      "table長だけ固定、type/kind bit pattern は full",
+      "production classification/predicate seam。declaration correspondence/timing/decode を除外",
+    ],
+    "packet_ticks/stream_timings/first stream selection/audio/video filter が同じ helper/predicateを使うこと",
+    [
+      "longer stream table",
+      "strl ordering/missing strh",
+      "full declaration correspondence",
+      "packet payload",
+      "timing accumulation",
+      "PCM/video decode",
+      "I/O/allocation/diagnostic",
+      "公開 API 全体 no-panic",
+    ],
+    "evidence/al274-avi-stream-kind-proof/",
+    "pc を video-frame kind role へ誤って含める mutationを検出。",
+  ),
+  "avi-strh-declaration": meta(
+    ["AVI-STREAM-002"],
+    "parse_strh length predicate/fixed-prefix extraction",
+    "full usize body_len と fixed [u8;48] symbolic prefix",
+    "fixed prefix 48 byte。trailing payloadは型上観測しない exact reparameterization",
+    "assume・stub なし",
+    [
+      "single declaration extraction proof",
+      "body length full scalar + fixed prefix",
+      "production strh extraction seam。Vec copy/walker/timing/decodeを除外",
+    ],
+    "parse_strh が同じ predicate/helperで StreamHead へ写すこと",
+    [
+      "strf parsing",
+      "strl ordering/missing strh",
+      "任意長 body composition",
+      "実 Vec<StreamHead>",
+      "timing/PCM/video",
+      "I/O/allocation/diagnostic",
+      "公開 API 全体 no-panic",
+    ],
+    "evidence/al274-avi-strh-declaration-proof/",
+    "scale の LE byte offset を 1 byte ずらす mutationを検出。",
+  ),
+  "avi-strf-declaration": meta(
+    ["AVI-STREAM-002", "AVI-VIDEO-006"],
+    "video strf BITMAPINFOHEADER extraction",
+    "full usize body_len と fixed [u8;40] symbolic prefix",
+    "fixed prefix 40 byte。trailing payloadは型上観測しない",
+    "assume・stub なし",
+    [
+      "single video strf extraction proof",
+      "body length full scalar + fixed prefix",
+      "production video metadata extraction seam。strf presence/copy/ordering/decode suitabilityを除外",
+    ],
+    "video_info が同じ predicate/helperで VideoInfo へ写すこと",
+    [
+      "strf presence/copy/ordering",
+      "missing/empty semantics",
+      "codec rendering",
+      "decode suitability",
+      "PCM/timing",
+      "I/O/allocation/diagnostic",
+      "公開 API 全体 no-panic",
+    ],
+    "evidence/al274-avi-strf-declaration-proof2/",
+    "width の LE byte offset を 1 byte ずらす mutationを検出。",
+  ),
+  "avi-strf-audio-declaration": meta(
+    ["AVI-STREAM-002", "AVI-PCM-005"],
+    "WAVEFORMATEX fixed-prefix extraction / parse_fmt",
+    "full usize body_len と fixed [u8;16] symbolic prefix",
+    "fixed prefix 16 byte。cbSize/extensionは型上観測しない",
+    "assume・stub なし",
+    [
+      "single audio strf extraction proof",
+      "body length full scalar + fixed prefix",
+      "production WAVEFORMATEX structural extraction seam。semantic validation/PCM decodeを除外",
+    ],
+    "decode_waveformatex/probe が parse_fmtを通して同じ extraction helperを使うこと",
+    [
+      "unsupported tag/zero parameter/inconsistent rate validation",
+      "wb scan/concatenation",
+      "PCM sample decode",
+      "任意長 body composition",
+      "I/O/allocation/diagnostic",
+      "公開 API 全体 no-panic",
+    ],
+    "evidence/al274-avi-strf-audio-proof/",
+    "sample_rate の LE byte offset を 1 byte ずらす mutationを検出。",
+  ),
+  "format-signature": meta(
+    ["WAV-SIG-001", "MP4-SIG-001"],
+    "format signature decision helper / detect_format shell",
+    "full usize lengthと fixed symbolic [u8;12] prefix。len <8/8..11/>=12、RIFF/WAVE/AVI/ftyp exact complement",
+    "prefix 12 byte。len 12/13 shell matrixは接続証拠で、任意長 shell copy compositionは未証明",
+    "assume・stub なし。short input fillerは symbolicのまま",
+    [
+      "single exact decision proof",
+      "length full scalar + fixed prefix",
+      "production signature decision helper。decode capability/container parseを除外",
+    ],
+    "public detect_format shellが同じ decision helperを使うこと",
+    [
+      "decode capability",
+      "free/mdat 先頭 MP4",
+      "任意長 shell copy composition",
+      "I/O/allocation/diagnostic",
+      "公開 API 全体 no-panic",
+    ],
+    "evidence/al274-format-signature-proof/",
+    "unknown RIFF formを ftyp fallbackへ誤って落とす mutationを検出。",
+  ),
+  "avi-strf-capture": meta(
+    ["AVI-STREAM-002"],
+    "strl entry classification/capture/materialize helpers",
+    "full id classification、固定 3 entry ordering、payload length {0,1,2}/storage [u8;2] materialize",
+    "3 entry、2 byteまで。4+ entry、len 3+、任意長 Vec は未証明",
+    "assume・stub なし",
+    [
+      "classification/ordering/materialize の 3 harness",
+      "entry数とpayload長だけ固定、id/byte contentは symbolic",
+      "production capture seam。walker/error precedence/full declaration correspondenceを除外",
+    ],
+    "avi_layout inner loopが全 entryを scan orderで capture helperへ通し、loop外で materializeすること",
+    [
+      "4+ entries",
+      "len 3+ copy",
+      "任意長 body slice/Vec growth",
+      "Chunks iterator/error precedence",
+      "missing-vs-empty product semantics",
+      "decode correctness",
+      "I/O/allocation/diagnostic",
+      "公開 API 全体 no-panic",
+    ],
+    "evidence/al274-avi-strf-capture-proof/",
+    "last-write-winsをfirst-write-winsへ変える mutationを ordering proofが検出。",
+  ),
+  "avi-wb-concatenation": meta(
+    ["AVI-PCM-005"],
+    "avi_first_stream_of_class / avi_selected_audio_pcm",
+    "固定 3 stream/3 packet、body length {0,1,2}、実在 byteは全 bit pattern",
+    "3 stream/3 packet、0..2 byte。4+ table/packet、3+ byte、任意長 copyは未証明",
+    "assume・stub なし。class/index/kind は全射 quotient",
+    [
+      "single bounded concatenation proof",
+      "table/packet/body lengthを固定、type/index/kind/contentは symbolic",
+      "production first-audio selection/copy loop。walker/missing-empty semantics/PCM conversionを除外",
+    ],
+    "decode_layout が使う first selectionと同じ avi_selected_audio_pcm を proofが呼ぶこと",
+    [
+      "4+ streams/packets",
+      "3+ byte body",
+      "任意長 slice/Vec growth",
+      "walker/error precedence",
+      "missing-vs-empty semantics",
+      "PCM conversion",
+      "timing/video/MP4",
+      "I/O/allocation/diagnostic",
+      "公開 API 全体 no-panic",
+    ],
+    "evidence/al274-avi-wb-concatenation-proof/",
+    "packet iterationをreverseへ変える mutationを検出。",
+  ),
+  "avi-strh-presence": meta(
+    ["AVI-STREAM-002"],
+    "strh presence step / parse_strh composition",
+    "固定 3 entry。各位置に Other/正常48byte strh/不正47byte strhを独立配置",
+    "3 entry representative composition。任意 tag/payload/任意個strlは未証明",
+    "assume・stub なし。unwinding assertions 有効",
+    [
+      "presence/first-invalid composition 1 harness",
+      "entry数と代表 classに限定し、strh prefix structural validityを合成",
+      "production presence step。実 walker/full declaration/timing/PCMを除外",
+    ],
+    "avi_layout の strl loopが parse_strh error precedenceと presence を productionどおり組み合わせること",
+    [
+      "任意 tag/length/payload",
+      "実 walker",
+      "任意個数 strl",
+      "full declaration correspondence",
+      "timing/PCM",
+      "I/O/allocation/diagnostic",
+      "公開 API 全体 no-panic",
+    ],
+    "evidence/al274-avi-strh-presence-proof/",
+    "既に presence がある場合に parse_strh failureを無視する mutationを検出。",
+  ),
+  "avi-clock-start": meta(
+    ["AVI-TIME-004"],
+    "avi_stream_start_tick",
+    "full u32 dwStart/dwScale 入力対",
+    "反復なし",
+    "assume・stub・bound なし",
+    [
+      "single scalar arithmetic proof",
+      "full u32 scalar product",
+      "production start tick arithmetic。remainder/accumulation/stream separationを除外",
+    ],
+    "packet_ticks が avi_stream_start_tick を初期 tickとして使うこと",
+    [
+      "remainder",
+      "packet increment/accumulation",
+      "stream separation",
+      "PCM/parser 全体",
+      "I/O/allocation/diagnostic",
+      "公開 API 全体 no-panic",
+    ],
+    "evidence/al274-avi-clock-start-proof/",
+    "overflowするi64積をwrappingで許す mutationを検出。",
+  ),
+};
+
+const legacyProperty = {
+  decode_wav_never_panics_signed: ["WAV-CORRUPT-011"],
+  wav_frame_count_never_panics_signed: ["WAV-CORRUPT-011"],
+  read_wav_range_never_panics_signed: ["WAV-RANGE-008", "WAV-CORRUPT-011"],
+  wav_reads_never_panics_unsigned: ["WAV-CORRUPT-011"],
+  writer_round_trip_pcm_s16: ["WAV-ROUNDTRIP-010"],
+  writer_round_trip_pcm_s24: ["WAV-ROUNDTRIP-010"],
+  writer_round_trip_pcm_s32: ["WAV-ROUNDTRIP-010"],
+  writer_round_trip_float32: ["WAV-ROUNDTRIP-010"],
+  writer_round_trip_float64: ["WAV-ROUNDTRIP-010"],
+  mp4_never_panics_ftyp_signed: ["MP4-CORRUPT-010"],
+  avi_never_panics_riff_signed: ["AVI-CORRUPT-009"],
+  containers_never_panics_unsigned: ["MP4-CORRUPT-010", "AVI-CORRUPT-009"],
+  detect_format_signature_rules: ["WAV-SIG-001", "MP4-SIG-001"],
+  mp4_writer_output_decodes: ["MP4-ROUNDTRIP-009"],
+  avi_writer_output_decodes: ["AVI-ROUNDTRIP-008"],
+  mutated_mp4_never_panics: ["MP4-CORRUPT-010"],
+  truncated_mp4_never_panics: ["MP4-CORRUPT-010"],
+  mutated_avi_never_panics: ["AVI-CORRUPT-009"],
+  truncated_avi_never_panics: ["AVI-CORRUPT-009"],
+};
+const legacyTrialCost = {
+  decode_wav_never_panics_signed: {
+    observed_elapsed_ms: 1265000,
+    peak_observation: "3.8 GiB symex中 sample",
+  },
+  wav_frame_count_never_panics_signed: {
+    observed_elapsed_ms: 632000,
+    peak_observation: "2.6 GiB symex中 sample",
+  },
+  read_wav_range_never_panics_signed: {
+    observed_elapsed_ms: 1267000,
+    peak_observation: "3.6 GiB symex中 sample",
+  },
+  wav_reads_never_panics_unsigned: {
+    observed_elapsed_ms: 949000,
+    peak_observation: "3.1 GiB symex中 sample",
+  },
+  writer_round_trip_pcm_s16: {
+    observed_elapsed_ms: 632000,
+    peak_observation: "2.2 GiB symex中 sample",
+  },
+  writer_round_trip_pcm_s24: {
+    observed_elapsed_ms: 632000,
+    peak_observation: "2.2 GiB symex中 sample",
+  },
+  writer_round_trip_pcm_s32: {
+    observed_elapsed_ms: 631000,
+    peak_observation: "2.1 GiB symex中 sample",
+  },
+  writer_round_trip_float32: {
+    observed_elapsed_ms: 947000,
+    peak_observation: "2.4 GiB symex中 sample",
+  },
+  mp4_writer_output_decodes: {
+    observed_elapsed_ms: 1265000,
+    peak_observation: "4.5 GiB symex中 sample",
+  },
+  truncated_mp4_never_panics: {
+    observed_elapsed_ms: 948000,
+    peak_observation: "2.5 GiB symex中 sample",
+  },
+  truncated_avi_never_panics: {
+    observed_elapsed_ms: 948000,
+    peak_observation: "2.9 GiB symex中 sample",
+  },
+  containers_never_panics_unsigned: {
+    observed_elapsed_ms: 949000,
+    peak_observation: "2.3 GiB symex中 sample",
+  },
+  mutated_mp4_never_panics: {
+    observed_elapsed_ms: 1266000,
+    peak_observation: "2.4 GiB symex中 sample",
+  },
+  mutated_avi_never_panics: {
+    observed_elapsed_ms: 1266000,
+    peak_observation: "2.9 GiB symex中 sample",
+  },
+  avi_writer_output_decodes: {
+    observed_elapsed_ms: 1267000,
+    peak_observation: "3.9 GiB symex中 sample",
+  },
+  detect_format_signature_rules: {
+    observed_elapsed_ms: 55000,
+    peak_observation: "0.03 GiB",
+    legacy_pass: true,
+  },
+};
+const legacyRows = new Set(Object.keys(legacyProperty));
+
+const rows = [];
+for (const harness of harnesses) {
+  if (legacyRows.has(harness)) {
+    const isDetect = harness === "detect_format_signature_rules";
+    rows.push({
+      harness,
+      property_ids: legacyProperty[harness],
+      production_subject: harness.includes("writer")
+        ? "legacy symbolic writer output decode whole-call"
+        : harness.includes("detect_format")
+          ? "legacy detect_format signature rules"
+          : "legacy whole-call parser/no-panic harness",
+      canonical_classification: "legacy inventory",
+      requirement_state: isDetect ? "Required" : "Deferred",
+      verdict: isDetect ? "Pass" : "NotRun",
+      assurance_kind: isDetect ? "Bounded Exhaustive" : "None",
+      assurance_target: "implementation",
+      input_state_domain:
+        harness.includes("wav") || harness.includes("decode_wav")
+          ? "48 byte fixed symbolic WAV入力またはwriter fixture"
+          : "64 byte fixed symbolic container入力またはwriter fixture/mutation/truncation",
+      bound: "legacy whole-call bounded input。timeout evidenceを proof 完了コストにしない",
+      assume_stub:
+        harness === "wav_reads_never_panics_unsigned" ||
+        harness === "read_wav_range_never_panics_signed"
+          ? "fmt_format_empty stub を含む条件付き境界。formatting/allocation/diagnostic内容は保証外"
+          : "signed/unsigned input-domain splitは補集合分割。fmt/alloc stubのないものもwhole-call costでNotRun",
+      boundary_split: {
+        Harness: "entry point/signature class/encoding/mutation/truncationへの戦術分割",
+        "Input Domain": "signed/unsignedまたはwriter fixture。mutation+truncation複合はproptest側",
+        Boundary: "公開 API / writer output decode whole-call。parser・allocation・fmtを分離しない",
+      },
+      connection_conditions:
+        "legacy inventoryとして記録するだけで、代替 local proof/proptestの保証へ自動接続しない。Required assuranceには使わない",
+      unproven_scope: [
+        "proof自体がtimeoutした範囲",
+        "48/64byte外・長尺入力",
+        "allocation/formatting/diagnostic",
+        "公開 API 全体 no-panic",
+      ],
+      mutation_evidence: {
+        status: "NotRun",
+        summary:
+          "legacy whole-call proofは実用予算内で verdictを返さず、oracle検出能力の canonical mutation evidenceはない。",
+        evidence_path: "evidence/al274/verification.md",
+      },
+      rerun_group: null,
+      evidence_path: "evidence/al274/verification.md",
+      cost: {
+        comparability: isDetect ? "partial" : "not-comparable",
+        proof_elapsed_ms: null,
+        proof_max_rss_kb: null,
+        timeout_cap_ms: isDetect ? 300000 : 1500000,
+        observed_trial_elapsed_ms: legacyTrialCost[harness]?.observed_elapsed_ms ?? null,
+        observed_peak_memory: legacyTrialCost[harness]?.peak_observation ?? "欠測",
+        rerun_cost: "現行形はRequired再実行対象外。timeout到達をproof costへ転記しない",
+        note: isDetect
+          ? "small legacy proofはPassだが、format_signature_detection_bounded_exactとは入力境界が違うため直接速度比較しない"
+          : "1500秒/proof canonical laneでtimeout。wall clockはtimeout到達でありproof完了コストではない",
+      },
+      evidence_note: "evidence/al274/verification.md の trial/canonical timeout inventoryを引用",
+    });
+    continue;
+  }
+  const group = groupOf.get(harness);
+  const m = groupMeta[group];
+  const c = costByHarness.get(harness) ?? {};
+  rows.push({
+    harness,
+    property_ids: m.property_ids,
+    production_subject: m.production_subject,
+    canonical_classification: "canonical local",
+    requirement_state: common.requirement_state,
+    verdict: c.verdict ?? "NotRun",
+    assurance_kind: common.assurance_kind,
+    assurance_target: common.assurance_target,
+    input_state_domain: m.input_state_domain,
+    bound: m.bound,
+    assume_stub: m.assume_stub,
+    boundary_split: m.boundary_split,
+    connection_conditions: m.connection_conditions,
+    unproven_scope: m.unproven_scope,
+    mutation_evidence: m.mutation_evidence,
+    rerun_group: group,
+    evidence_path: c.evidence_path ?? verdictPath[group],
+    cost: {
+      comparability: common.cost_comparability,
+      proof_elapsed_ms: c.elapsed_ms ?? null,
+      proof_max_rss_kb: c.max_rss_kb ?? null,
+      raw_result: c.raw_result ?? "missing",
+      timed_out: c.timed_out ?? null,
+      rerun_cost: {
+        group,
+        selected_proofs: groupCost[group]?.selected_proofs ?? null,
+        verified_proofs: groupCost[group]?.verified_proofs ?? null,
+        total_elapsed_ms: groupCost[group]?.total_elapsed_ms ?? null,
+        max_observed_rss_kb: groupCost[group]?.max_observed_rss_kb ?? null,
+      },
+      note: "同じ WSL/Kani/CBMC/ runner 条件の group内では比較できる。旧 whole-call timeoutや異なる cache 条件との速度比は計算しない",
+    },
+    evidence_note: `${m.evidence_dir} の boundary-analysis/verification/ledger に照合`,
+  });
+}
+
+const classification = JSON.parse(
+  fs.readFileSync("evidence/al274-boundary/classification.json", "utf8"),
+);
+const verdictOverride = {
+  "WAV-SIG-001": "Pass",
+  "WAV-RIFF-002": "NotRun",
+  "WAV-CHUNK-003": "Pass",
+  "WAV-SCAN-004": "Pass",
+  "WAV-FMT-005": "NotRun",
+  "WAV-PCM-LAYOUT-006": "NotRun",
+  "WAV-PCM-CONV-007": "NotRun",
+  "WAV-RANGE-008": "Pass",
+  "WAV-WRITER-009": "Property Tested Pass / selective formal NotRun",
+  "WAV-ROUNDTRIP-010": "Property Tested Pass / formal Deferred",
+  "WAV-CORRUPT-011": "Property Tested Pass / formal Deferred",
+  "MP4-SIG-001": "Pass",
+  "MP4-BOX-002": "Pass",
+  "MP4-SCAN-003": "Pass",
+  "MP4-STRUCT-004": "Property Tested Pass / formal Deferred",
+  "MP4-TABLE-005": "local proof Pass / Property overall NotRun",
+  "MP4-PCM-DECL-006": "Pass",
+  "MP4-PCM-EXTRACT-007": "local proof Pass / Property overall NotRun",
+  "MP4-PARTIAL-008": "Property Tested Pass / formal Deferred",
+  "MP4-ROUNDTRIP-009": "Property Tested Pass / formal Deferred",
+  "MP4-CORRUPT-010": "Property Tested Pass / formal Deferred",
+  "AVI-CHUNK-001": "Pass",
+  "AVI-STREAM-002": "local proof Pass / Property overall NotRun",
+  "AVI-MOVI-003": "local proof Pass / Property overall NotRun",
+  "AVI-TIME-004": "local proof Pass / Property overall NotRun",
+  "AVI-PCM-005": "local proof Pass / Property overall NotRun",
+  "AVI-VIDEO-006": "Property Tested Pass / selective formal partial",
+  "AVI-PARTIAL-007": "Property Tested Pass / formal Deferred",
+  "AVI-ROUNDTRIP-008": "Property Tested Pass / formal Deferred",
+  "AVI-CORRUPT-009": "Property Tested Pass / formal Deferred",
+};
+const proofByProperty = new Map();
+for (const r of rows)
+  for (const id of r.property_ids) {
+    if (r.canonical_classification === "canonical local") {
+      if (!proofByProperty.has(id)) proofByProperty.set(id, []);
+      proofByProperty.get(id).push(r.harness);
+    }
+  }
+function allocationFor(id) {
+  const roundtripOrCorrupt = /ROUNDTRIP|CORRUPT|PARTIAL|STRUCT|VIDEO|WRITER|FMT/.test(id);
+  return {
+    kani_exhaustive_scope: roundtripOrCorrupt
+      ? "selective local subboundary only; whole-call/end-to-end symbolic proofはDeferred"
+      : "scalar/fixed-width/finite compositionの declared local subboundary",
+    bounded_model_scope: /SCAN|MOVI|STREAM|PCM-005|TABLE|EXTRACT/.test(id)
+      ? "3 entry/chunk/packetやfixed shapeに限る bounded composition。4+・任意長へ拡張しない"
+      : "反復を含まない scalar/fixed prefix が中心",
+    proptest_integration_scope:
+      roundtripOrCorrupt || id.includes("RANGE")
+        ? "round-trip/corruption/partial ingest/integration接続の主保証"
+        : "local proofと production integration をつなぐ補完保証",
+    lean_candidate_scope: /SCAN|TIME|PCM-CONV|RIFF|TABLE/.test(id)
+      ? "任意長/任意回数の termination・accumulation・overflow invariant。採否は未決定で Required ではない"
+      : "現行は候補なしまたは優先度低",
+    deferred_scope:
+      "公開 API 全体 no-panic、dynamic arbitrary length、parser integration全体、diagnostics、I/O、allocationの symbolic whole-call proof",
+  };
+}
+const unprovenOverride = {
+  "MP4-TABLE-005": [
+    "stts/ctts time accumulation",
+    "multi-chunk end-to-end materialization",
+    "spc 3/4",
+    "sizes 3..4",
+    "3 件以上 sample",
+    "4 件以上 chunk",
+    "3 件以上 stsc entry",
+    "full integer table",
+    "parser integration",
+    "PCM extraction/conversion",
+    "diagnostics",
+    "I/O",
+    "allocation",
+    "公開 API 全体 no-panic",
+  ],
+  "MP4-PCM-DECL-006": [
+    "parser integration",
+    "sample table",
+    "PCM extraction/conversion",
+    "payload semantics",
+    "diagnostics",
+    "I/O",
+    "allocation",
+    "公開 API 全体 no-panic",
+  ],
+  "MP4-PCM-EXTRACT-007": [
+    "4+ entries",
+    "任意長/大容量 stream",
+    "multi-chunk end-to-end materialization",
+    "float32/float64 conversion",
+    "frame alignment/interleaving",
+    "parser integration",
+    "compressed codec semantics",
+    "diagnostics",
+    "I/O",
+    "allocation",
+    "公開 API 全体 no-panic",
+  ],
+  "AVI-STREAM-002": [
+    "完全な declaration correspondence",
+    "任意長 nested walker",
+    "複数 strl",
+    "longer stream table/dynamic Vec",
+    "packet body boundary",
+    "timing/PCM/video decode integration",
+    "diagnostics",
+    "I/O",
+    "allocation",
+    "公開 API 全体 no-panic",
+  ],
+  "AVI-MOVI-003": [
+    "body boundary/lifetime composition",
+    "4件以上の entry",
+    "実 Vec accumulation",
+    "無制限 iteration",
+    "nested movi/list walker 全体",
+    "tagとbodyの完全合成",
+    "timing/PCM/video decode integration",
+    "diagnostics",
+    "I/O",
+    "allocation",
+    "公開 API 全体 no-panic",
+  ],
+  "AVI-TIME-004": [
+    "remainder",
+    "packet increment/accumulation",
+    "stream separation",
+    "長い packet 列の invariant",
+    "PCM/parser integration",
+    "diagnostics",
+    "I/O",
+    "allocation",
+    "公開 API 全体 no-panic",
+  ],
+  "AVI-PCM-005": [
+    "PCM conversion semantics",
+    "任意長 copy",
+    "dynamic Vec",
+    "missing/empty behavior",
+    "walker/error precedence",
+    "parser integration",
+    "diagnostics",
+    "I/O",
+    "allocation",
+    "公開 API 全体 no-panic",
+  ],
+};
+const properties = classification.target_verification_structure.map((p) => ({
+  id: p.id,
+  family: p.family,
+  property: p.property,
+  requirement_state: p.requirement_state,
+  overall_verdict: verdictOverride[p.id] ?? p.current_verdict,
+  required_assurance: p.required_assurance,
+  method: p.method,
+  granularity: p.granularity,
+  boundary: p.boundary,
+  execution_budget: p.execution_budget,
+  implemented_proofs: proofByProperty.get(p.id) ?? [],
+  method_allocation: allocationFor(p.id),
+  connection_conditions: p.connection_conditions,
+  unproven_scope: unprovenOverride[p.id] ?? p.unproven_scope,
+}));
+
+const spikeText =
+  fs.readFileSync("crates/al-media/tests/formal_wav.rs", "utf8") +
+  "\n" +
+  fs.readFileSync("crates/al-media/tests/formal_containers.rs", "utf8");
+const spike = [...spikeText.matchAll(/fn\s+(spike_[A-Za-z0-9_]+)\s*\(/g)].map((m) => m[1]).sort();
+const proptest = [
+  {
+    name: "decode_wav_never_panics_on_arbitrary_bytes",
+    property_ids: ["WAV-CORRUPT-011"],
+    verdict: "Property Tested Pass",
+    file: "crates/al-media/tests/formal_wav.rs",
+  },
+  {
+    name: "frame_count_and_range_reads_hold_the_contract",
+    property_ids: ["WAV-RANGE-008"],
+    verdict: "Property Tested Pass",
+    file: "crates/al-media/tests/formal_wav.rs",
+  },
+  {
+    name: "writer_output_round_trips_losslessly",
+    property_ids: ["WAV-ROUNDTRIP-010"],
+    verdict: "Property Tested Pass",
+    file: "crates/al-media/tests/formal_wav.rs",
+  },
+  {
+    name: "writer_new_rejects_exactly_the_documented_invalid_params",
+    property_ids: ["WAV-WRITER-009"],
+    verdict: "Property Tested Pass",
+    file: "crates/al-media/tests/formal_wav.rs",
+  },
+  {
+    name: "write_samples_rejects_exactly_unaligned_lengths",
+    property_ids: ["WAV-WRITER-009"],
+    verdict: "Property Tested Pass",
+    file: "crates/al-media/tests/formal_wav.rs",
+  },
+  {
+    name: "mutated_or_truncated_headers_never_panic",
+    property_ids: ["WAV-CORRUPT-011"],
+    verdict: "Property Tested Pass",
+    file: "crates/al-media/tests/formal_wav.rs",
+  },
+  {
+    name: "container_decoders_never_panic_on_arbitrary_bytes",
+    property_ids: ["MP4-CORRUPT-010", "AVI-CORRUPT-009"],
+    verdict: "Property Tested Pass",
+    file: "crates/al-media/tests/formal_containers.rs",
+  },
+  {
+    name: "mp4_writer_output_round_trips_through_decode",
+    property_ids: ["MP4-ROUNDTRIP-009"],
+    verdict: "Property Tested Pass",
+    file: "crates/al-media/tests/formal_containers.rs",
+  },
+  {
+    name: "avi_writer_output_round_trips_through_decode",
+    property_ids: ["AVI-ROUNDTRIP-008"],
+    verdict: "Property Tested Pass",
+    file: "crates/al-media/tests/formal_containers.rs",
+  },
+  {
+    name: "compressed_audio_is_an_observation_not_an_error",
+    property_ids: ["MP4-PARTIAL-008"],
+    verdict: "Property Tested Pass",
+    file: "crates/al-media/tests/formal_containers.rs",
+  },
+  {
+    name: "missing_or_undecodable_auds_is_audio_unavailable",
+    property_ids: ["AVI-PARTIAL-007"],
+    verdict: "Property Tested Pass",
+    file: "crates/al-media/tests/formal_containers.rs",
+  },
+  {
+    name: "detect_format_follows_signature_rules",
+    property_ids: ["WAV-SIG-001", "MP4-SIG-001"],
+    verdict: "Property Tested Pass",
+    file: "crates/al-media/tests/formal_containers.rs",
+  },
+  {
+    name: "mutated_or_truncated_containers_never_panic",
+    property_ids: ["MP4-CORRUPT-010", "AVI-CORRUPT-009"],
+    verdict: "Property Tested Pass",
+    file: "crates/al-media/tests/formal_containers.rs",
+  },
+];
+const deterministic = [
+  {
+    name: "terminal_chunk_boundaries_follow_pad_and_exact_end_contract",
+    property_ids: ["WAV-CHUNK-003", "WAV-SCAN-004"],
+    verdict: "Pass",
+    file: "crates/al-media/tests/formal_wav.rs",
+    note: "proptestではない deterministic regression。13件の正規proptest数に含めない",
+  },
+];
+
+const matrix = {
+  schema: "al274-kani-coverage-matrix/v1",
+  generated_at: "2026-11-30",
+  baseline_origin_main: baseline,
+  issue: "https://github.com/scarecrow173/audio-lens/issues/274",
+  purpose:
+    "canonical Kani registry、legacy inventory、spike exclusion、proptest laneを Property 起点の assurance/cost matrix へ正規化する。新規 proof 実装やrunner semantics変更ではない",
+  vocabulary: {
+    requirement_states: ["Required", "Deferred", "NotApplicable"],
+    verdicts: ["Pass", "Fail", "NotRun", "Unsupported"],
+    assurance_kinds: ["Bounded Exhaustive", "Property Tested", "Model", "None"],
+    canonical_classifications: [
+      "canonical local",
+      "legacy inventory",
+      "Deferred",
+      "retired-candidate",
+    ],
+    notes: [
+      "requirement stateとverdictは別軸。Property Tested PassとBounded Exhaustive Passを同一視しない",
+      "timeout・環境不足・exit 0・CI greenをProof Passとしない",
+      "canonical local proofのPassは宣言した input domain/bound/boundary内だけの保証であり、dynamic arbitrary length、parser integration、公開 API 全体 no-panic、diagnostics、I/O、allocationへ拡張しない",
+    ],
+  },
+  counts: {
+    canonical_harnesses: rows.length,
+    canonical_local: rows.filter((r) => r.canonical_classification === "canonical local").length,
+    legacy_inventory: rows.filter((r) => r.canonical_classification === "legacy inventory").length,
+    deferred_classification: rows.filter((r) => r.canonical_classification === "Deferred").length,
+    retired_candidate_classification: rows.filter(
+      (r) => r.canonical_classification === "retired-candidate",
+    ).length,
+    spike_excluded: spike.length,
+    proptest: proptest.length,
+    deterministic_regressions: deterministic.length,
+    properties: properties.length,
+  },
+  execution_contract: {
+    canonical_registry: "tools/run-formal-kani.mjs HARNESSES。spike_は含めない",
+    selection:
+      "AL_KANI_HARNESS_GROUPまたはAL_KANI_HARNESSES。unknownはfail-closed not_run。groupとsubsetは排他",
+    assurance_pack_shape:
+      "Required local proofをgroupで選択再実行し、legacy inventoryはRequired assurance計算から外す。全件laneはlegacy timeoutを含む運用確認であって assurance pack Passの同義語ではない",
+    daily_aggregation:
+      "Daily Full CIへ集約する設計契約を文書化するだけで、CI/workflowやrunner semanticsはこの sliceで変更しない",
+    full_lane_note:
+      "未指定全件実行は63件を逐次実行する現行runner semantics。本matrixはそのregistry coverageを照合するが、legacy timeoutを完了コストにしない",
+  },
+  properties,
+  harnesses: rows,
+  spike_excluded: spike.map((name) => ({
+    name,
+    classification: "spike excluded",
+    reason:
+      "ablation/solver/no-stub/stub比較の実験資産。canonical coverageやassurance集計へ混ぜない",
+  })),
+  proptest,
+  deterministic_regressions: deterministic,
+  group_costs: groupCost,
+  approval_required_decisions: [],
+  approval_required_note:
+    "既存 Requiredを弱める再分類は適用していない。dynamic/parser integrationをKani local proofの保証範囲から外す記述は、POLICIES §6.2-6.4と既存boundary ruleにある手法適合の明確化であり、Property自体の Required stateは維持する。今後 Bounded Exhaustive Requiredを Property Tested/Deferredへ下げる提案が必要になった場合は、適用せず別途承認対象として記録する",
+};
+
+fs.mkdirSync(outDir, { recursive: true });
+fs.writeFileSync(path.join(outDir, "coverage-matrix.json"), JSON.stringify(matrix, null, 2) + "\n");
+
+function esc(s) {
+  return String(s).replaceAll("|", "\\|").replaceAll("\n", "<br>");
+}
+let md = `# AL#274 Kani coverage/assurance-cost matrix\n\nbaseline \`origin/main\`: \`${baseline}\`。本表は \`coverage-matrix.json\` の人間向け写しであり、schema/語彙の正本は同 JSONと \`README.md\` にある。\n\n`;
+md += `## 件数\n\n| 集合 | 件数 |\n| --- | ---: |\n| canonical harness | ${matrix.counts.canonical_harnesses} |\n| canonical local proof | ${matrix.counts.canonical_local} |\n| legacy inventory | ${matrix.counts.legacy_inventory} |\n| spike excluded | ${matrix.counts.spike_excluded} |\n| 正規 proptest | ${matrix.counts.proptest} |\n| deterministic regression | ${matrix.counts.deterministic_regressions} |\n\n`;
+md += `## Property別の分担\n\n| Property | 要求状態 | 現行 verdict | Kani exhaustive/bounded model | proptest/integration | Lean candidate / Deferred | 未証明 scope |\n| --- | --- | --- | --- | --- | --- | --- |\n`;
+for (const p of properties) {
+  md += `| ${p.id} ${esc(p.property)} | ${p.requirement_state} | ${esc(p.overall_verdict)} | ${esc(p.method_allocation.kani_exhaustive_scope)} / ${esc(p.method_allocation.bounded_model_scope)} | ${esc(p.method_allocation.proptest_integration_scope)} | ${esc(p.method_allocation.lean_candidate_scope)} / ${esc(p.method_allocation.deferred_scope)} | ${esc(p.unproven_scope)} |\n`;
+}
+md += `\n## Harness matrix\n\n| harness | class | Property | req | verdict | assurance | bound/domain | rerun | evidence | cost |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |\n`;
+for (const r of rows) {
+  const cost =
+    r.cost.proof_elapsed_ms == null
+      ? "proof完了costなし/欠測"
+      : `${(r.cost.proof_elapsed_ms / 1000).toFixed(3)} s / ${r.cost.proof_max_rss_kb} KiB`;
+  md += `| \`${r.harness}\` | ${r.canonical_classification} | ${r.property_ids.join("<br>")} | ${r.requirement_state} | ${r.verdict} | ${r.assurance_kind} | ${esc(r.bound)} | ${r.rerun_group ?? "legacyのみ"} | \`${r.evidence_path}\` | ${esc(cost)} |\n`;
+}
+md += `\n## Spike exclusion\n\n\`spike_\` harness ${spike.length}件は ablation/solver/stub比較の実験資産であり、canonical registry・coverage・assurance集計へ混ぜない: ${spike.map((x) => `\`${x}\``).join(", ")}。\n`;
+md += `\n## 境界の要約\n\n- Kaniで網羅的に証明するのは、scalar/fixed-width/finite composition、fixed prefix extraction、single-step boundary、3要素程度までの finite compositionである。\n- bounded modelに留めるのは、scan、movi/strl/packet/table/capture/copy の small compositionである。4件以上、任意長、dynamic Vec、深いwalkerへ拡張しない。\n- proptest/integration/fuzzingへ委ねるのは、writer/reader round-trip、corruption/truncation、partial ingest、構造facts、広い生成空間である。Fuzzingは現行 Required laneではない。\n- Lean candidateは任意長 scan termination、timing accumulation、u64 overflow invariant、bit-level PCM conversionの数学的性質に限定して評価する。採否は未決定で Required assuranceではない。\n- dynamic arbitrary length、parser integration、公開 API 全体 no-panic、diagnostics、I/O、allocationは local proof Passの範囲に含めない。\n`;
+fs.writeFileSync(path.join(outDir, "coverage-matrix.md"), md);
+
+let cost = `# AL#274 assurance-cost matrix\n\nこの表は保証範囲の等価比較ではない。旧 whole-call timeoutをproof完了コストにせず、同じ runner条件で観測された local proof groupの elapsed/max RSS/再実行costを集計する。\n\n## Group別 canonical/post-revert cost\n\n| group | lane | verdict | proofs | total elapsed | max RSS | 再実行costの解釈 | comparability |\n| --- | --- | --- | ---: | ---: | ---: | --- | --- |\n`;
+for (const [g, c] of Object.entries(groupCost)) {
+  cost += `| \`${g}\` | ${c.lane} | ${c.verdict} | ${c.verified_proofs}/${c.selected_proofs} | ${(c.total_elapsed_ms / 1000).toFixed(3)} s | ${c.max_observed_rss_kb} KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |\n`;
+}
+cost += `\n## PR #300〜#306 familyの要点\n\n| family | canonical/post-revert cost | cost判断 |\n| --- | --- | --- |\n| MP4 PCM declaration/capability | initial 21.483 s / 336772 KiB、post-revert 19.373 s / 315984 KiB | cache条件差は保証差ではない。選択再実行は約20秒級 |\n| MP4 table chunk-map | canonical entrypoint 580.185 s / 2596916 KiB、post-revert direct runner 151.571 s / 2596700 KiB | compositional familyはpassするが、len2/chunks3 proofが高cost。direct dynamic trialのabort値は完了costにしない |\n| MP4 PCM scalar extraction/integer conversion | initial 179.887 s / 429548 KiB、post-revert 39.997 s / 429148 KiB | cacheが温まったpost-revertは約40秒。両条件を混ぜた速度比は計算しない |\n| MP4 PCM stream-copy | canonical 254.409 s / 3525628 KiB、post-revert 383.199 s / 3526920 KiB | first-error proofがcost cliff。3 entry/10 byte/最大6 byte outputでも max RSS 3526920 KiB(約3.53 GB、約3.36 GiB)に達した |\n\n## stream-copy cost cliff\n\n\`mp4_extract_sample_bytes_first_error_bounded_exact\` は post-revert で 259.420 s・3526920 KiBだった。Specで「約3.53 GiB」と呼ばれている値は、正確には 3526920 KiB、十進では約3.53 GB、二進では約3.36 GiBである。重要なのは単位の丸めではなく、3 entry・10 byte data・選択ごと最大2 byteという小さい bounded streamでも 4 GiB未満の設計天井へ比較的近いことである。\n\nこの事実から、4+ entries、任意長 Vec、multi-chunk table materialization、float conversion、frame/interleaving、parser integrationへ直接拡張しない。拡張には、memoryを支配する cross product/oracle/production loop分解の再設計が先である。\n\n## 旧 whole-call proofとの比較不能条件\n\n- 旧 canonical laneは 1500 秒/proofで 20/21 が timeoutした。timeout到達は proof完了コストではない。\n- trial capは 600/900/1200 秒、canonical capは1500秒であり、条件が異なる。\n- 旧RSSの多くは進行中サンプルで、新規local proofは \`/usr/bin/time -v\` のmax RSSである。\n- 保証範囲も違う。旧proofはwriter/container/allocation/fmtを含むwhole-callで、新規proofは狭いlocal seamである。\n- したがって速度比・メモリ削減率は計算しない。comparableなのは同一group内の選択再実行costだけである。partialなのはdetect_format small proof程度で、boundary差を考慮しても直接比較はしない。\n\n## 次のimplementation candidate(実装しない前提の優先順位)\n\n1. bounded/exactに分解できることが確認できれば、production \`decode_pcm_bytes\` の mid-sample/mid-frame validationと、fixed small integer stream order/interleaving proof。\n2. float conversion bit-exactnessのsolver cost評価。float pathはsymbolic floating-point costが未測定なので、まず小さいspikeでsolver支配を測る。\n\nいずれも本sliceでは実装しない。4+ entriesや任意長streamの直接拡張はcost cliffを踏まえて候補から外す。\n`;
+fs.writeFileSync(path.join(outDir, "cost-comparison.md"), cost);
+console.log(
+  `wrote matrix: harnesses=${rows.length}, local=${matrix.counts.canonical_local}, legacy=${matrix.counts.legacy_inventory}, spike=${spike.length}, proptest=${proptest.length}`,
+);
