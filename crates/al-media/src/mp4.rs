@@ -2290,6 +2290,288 @@ mod proofs {
         }
     }
 
+    #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+    enum StreamCopyRangeStatus {
+        Valid,
+        Overflow,
+        ExtendsPastEnd,
+    }
+
+    #[derive(Debug, Clone, Copy)]
+    struct StreamCopyInputEntry {
+        offset: u64,
+        size: u32,
+        sd: u32,
+        status: StreamCopyRangeStatus,
+    }
+
+    const STREAM_COPY_DATA_LEN: usize = 10;
+    const STREAM_COPY_OUTPUT_CAPACITY: usize = 6;
+    const STREAM_COPY_BYTE_ALPHABET: [u8; 4] = [0, 1, 2, 255];
+    const STREAM_COPY_VALID_RANGES: [(u64, u32, StreamCopyRangeStatus); 8] = [
+        (0, 2, StreamCopyRangeStatus::Valid),
+        (1, 1, StreamCopyRangeStatus::Valid),
+        (2, 0, StreamCopyRangeStatus::Valid),
+        (4, 2, StreamCopyRangeStatus::Valid),
+        (5, 1, StreamCopyRangeStatus::Valid),
+        (8, 2, StreamCopyRangeStatus::Valid),
+        (10, 0, StreamCopyRangeStatus::Valid),
+        (6, 1, StreamCopyRangeStatus::Valid),
+    ];
+    const STREAM_COPY_FIRST_ERROR_RANGES: [(u64, u32, StreamCopyRangeStatus); 8] = [
+        (0, 2, StreamCopyRangeStatus::Valid),
+        (2, 0, StreamCopyRangeStatus::Valid),
+        (5, 1, StreamCopyRangeStatus::Valid),
+        (8, 2, StreamCopyRangeStatus::Valid),
+        (9, 2, StreamCopyRangeStatus::ExtendsPastEnd),
+        (10, 1, StreamCopyRangeStatus::ExtendsPastEnd),
+        (11, 0, StreamCopyRangeStatus::ExtendsPastEnd),
+        (u64::MAX, 1, StreamCopyRangeStatus::Overflow),
+    ];
+
+    fn stream_copy_byte(selector: u8) -> u8 {
+        STREAM_COPY_BYTE_ALPHABET[usize::from(selector & 3)]
+    }
+
+    fn symbolic_stream_copy_data() -> [u8; STREAM_COPY_DATA_LEN] {
+        let selectors: [u8; STREAM_COPY_DATA_LEN] = kani::any();
+        [
+            stream_copy_byte(selectors[0]),
+            stream_copy_byte(selectors[1]),
+            stream_copy_byte(selectors[2]),
+            stream_copy_byte(selectors[3]),
+            stream_copy_byte(selectors[4]),
+            stream_copy_byte(selectors[5]),
+            stream_copy_byte(selectors[6]),
+            stream_copy_byte(selectors[7]),
+            stream_copy_byte(selectors[8]),
+            stream_copy_byte(selectors[9]),
+        ]
+    }
+
+    fn stream_copy_entry(
+        table: &[(u64, u32, StreamCopyRangeStatus); 8],
+        range_selector: u8,
+        sd_selector: u8,
+    ) -> StreamCopyInputEntry {
+        let (offset, size, status) = table[usize::from(range_selector & 7)];
+        StreamCopyInputEntry {
+            offset,
+            size,
+            sd: u32::from(sd_selector % 3),
+            status,
+        }
+    }
+
+    fn symbolic_stream_copy_entries(
+        table: &[(u64, u32, StreamCopyRangeStatus); 8],
+    ) -> [StreamCopyInputEntry; 3] {
+        [
+            stream_copy_entry(table, kani::any(), kani::any()),
+            stream_copy_entry(table, kani::any(), kani::any()),
+            stream_copy_entry(table, kani::any(), kani::any()),
+        ]
+    }
+
+    fn stream_copy_tuple_entries(entries: [StreamCopyInputEntry; 3]) -> [(u64, u32, u32); 3] {
+        entries.map(|entry| (entry.offset, entry.size, entry.sd))
+    }
+
+    fn stream_copy_order(mask: u8) -> ([usize; 3], usize) {
+        match mask {
+            0 => ([3, 3, 3], 0),
+            1 => ([0, 3, 3], 1),
+            2 => ([1, 3, 3], 1),
+            3 => ([0, 1, 3], 2),
+            4 => ([2, 3, 3], 1),
+            5 => ([0, 2, 3], 2),
+            6 => ([1, 2, 3], 2),
+            7 => ([0, 1, 2], 3),
+            _ => ([3, 3, 3], 0),
+        }
+    }
+
+    fn write_stream_copy_entry(
+        expected: &mut [u8; STREAM_COPY_OUTPUT_CAPACITY],
+        written: usize,
+        data: &[u8; STREAM_COPY_DATA_LEN],
+        entry: StreamCopyInputEntry,
+    ) -> usize {
+        let start = entry.offset as usize;
+        if entry.size >= 1 {
+            expected[written] = data[start];
+        }
+        if entry.size == 2 {
+            expected[written + 1] = data[start + 1];
+        }
+        written + entry.size as usize
+    }
+
+    fn expected_stream_copy(
+        data: &[u8; STREAM_COPY_DATA_LEN],
+        entries: [StreamCopyInputEntry; 3],
+        target_sd: u32,
+    ) -> ([u8; STREAM_COPY_OUTPUT_CAPACITY], usize) {
+        let mask = u8::from(entries[0].sd == target_sd)
+            | (u8::from(entries[1].sd == target_sd) << 1)
+            | (u8::from(entries[2].sd == target_sd) << 2);
+        let (order, count) = stream_copy_order(mask);
+        let mut expected = [0u8; STREAM_COPY_OUTPUT_CAPACITY];
+        let mut written = 0usize;
+        if count > 0 {
+            written = write_stream_copy_entry(&mut expected, written, data, entries[order[0]]);
+        }
+        if count > 1 {
+            written = write_stream_copy_entry(&mut expected, written, data, entries[order[1]]);
+        }
+        if count > 2 {
+            written = write_stream_copy_entry(&mut expected, written, data, entries[order[2]]);
+        }
+        (expected, written)
+    }
+
+    fn stream_copy_output_exact(
+        actual: &[u8],
+        expected: &[u8; STREAM_COPY_OUTPUT_CAPACITY],
+        expected_len: usize,
+    ) -> bool {
+        actual.len() == expected_len
+            && (expected_len < 1 || actual[0] == expected[0])
+            && (expected_len < 2 || actual[1] == expected[1])
+            && (expected_len < 3 || actual[2] == expected[2])
+            && (expected_len < 4 || actual[3] == expected[3])
+            && (expected_len < 5 || actual[4] == expected[4])
+            && (expected_len < 6 || actual[5] == expected[5])
+    }
+
+    fn assert_expected_stream_copy(
+        actual: &[u8],
+        data: &[u8; STREAM_COPY_DATA_LEN],
+        entries: [StreamCopyInputEntry; 3],
+        target_sd: u32,
+    ) {
+        let (expected, expected_len) = expected_stream_copy(data, entries, target_sd);
+        assert!(stream_copy_output_exact(actual, &expected, expected_len));
+    }
+
+    macro_rules! exact_reason_bytes {
+        ($reason:expr, $expected:expr, [$($index:literal),+ $(,)?]) => {{
+            let reason = $reason.as_bytes();
+            let expected: &[u8] = $expected;
+            reason.len() == expected.len() $(&& reason[$index] == expected[$index])+
+        }};
+    }
+
+    #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+    enum StreamCopyErrorKind {
+        OffsetOverflow,
+        ExtendsPastEnd,
+        Unexpected,
+    }
+
+    fn stream_copy_error_kind(reason: &str) -> StreamCopyErrorKind {
+        if exact_reason_bytes!(
+            reason,
+            b"sample offset overflows",
+            [
+                0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22
+            ]
+        ) {
+            StreamCopyErrorKind::OffsetOverflow
+        } else if exact_reason_bytes!(
+            reason,
+            b"sample extends past end of file",
+            [
+                0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22,
+                23, 24, 25, 26, 27, 28, 29, 30
+            ]
+        ) {
+            StreamCopyErrorKind::ExtendsPastEnd
+        } else {
+            StreamCopyErrorKind::Unexpected
+        }
+    }
+
+    fn stream_copy_error_message(status: StreamCopyRangeStatus) -> Option<&'static str> {
+        match status {
+            StreamCopyRangeStatus::Valid => None,
+            StreamCopyRangeStatus::Overflow => Some("sample offset overflows"),
+            StreamCopyRangeStatus::ExtendsPastEnd => Some("sample extends past end of file"),
+        }
+    }
+
+    fn expected_stream_copy_first_error(
+        entries: [StreamCopyInputEntry; 3],
+        target_sd: u32,
+    ) -> Option<&'static str> {
+        let first = stream_copy_error_message(entries[0].status);
+        if entries[0].sd == target_sd && first.is_some() {
+            return first;
+        }
+        let second = stream_copy_error_message(entries[1].status);
+        if entries[1].sd == target_sd && second.is_some() {
+            return second;
+        }
+        let third = stream_copy_error_message(entries[2].status);
+        if entries[2].sd == target_sd && third.is_some() {
+            return third;
+        }
+        None
+    }
+
+    #[kani::proof]
+    #[kani::unwind(4)]
+    fn mp4_extract_sample_bytes_copy_order_bounded_exact() {
+        let data = symbolic_stream_copy_data();
+        let entries = symbolic_stream_copy_entries(&STREAM_COPY_VALID_RANGES);
+        let target_sd = u32::from(kani::any::<u8>() % 3);
+        let samples = stream_copy_tuple_entries(entries);
+        let map = ChunkMap {
+            samples: samples.to_vec(),
+        };
+
+        let actual = extract_sample_bytes(&data, &map, target_sd);
+        let Ok(bytes) = actual else {
+            panic!("valid representative ranges must be accepted")
+        };
+        assert_expected_stream_copy(&bytes, &data, entries, target_sd);
+    }
+
+    #[kani::proof]
+    #[kani::unwind(4)]
+    fn mp4_extract_sample_bytes_first_error_bounded_exact() {
+        let data = symbolic_stream_copy_data();
+        let entries = symbolic_stream_copy_entries(&STREAM_COPY_FIRST_ERROR_RANGES);
+        let target_sd = u32::from(kani::any::<u8>() % 3);
+        let samples = stream_copy_tuple_entries(entries);
+        let map = ChunkMap {
+            samples: samples.to_vec(),
+        };
+
+        let actual = extract_sample_bytes(&data, &map, target_sd);
+        let expected_error = expected_stream_copy_first_error(entries, target_sd);
+        match (actual, expected_error) {
+            (Ok(bytes), None) => {
+                assert_expected_stream_copy(&bytes, &data, entries, target_sd);
+            }
+            (Err(MediaError::Malformed { reason }), Some(expected)) => {
+                assert_eq!(
+                    stream_copy_error_kind(&reason),
+                    stream_copy_error_kind(expected)
+                );
+                assert_ne!(
+                    stream_copy_error_kind(&reason),
+                    StreamCopyErrorKind::Unexpected
+                );
+            }
+            (Ok(_), Some(_)) => panic!("first selected invalid sample must be reported"),
+            (Err(MediaError::Malformed { .. }), None) => {
+                panic!("unselected invalid samples must be ignored")
+            }
+            (Err(_), _) => panic!("sample range failures must remain malformed errors"),
+        }
+    }
+
     fn expected_pcm_integer_sample<const WIDTH: usize>(
         storage: [u8; 4],
         signed: bool,
@@ -2709,6 +2991,23 @@ mod tests {
             extract_sample_bytes(&data, &map, 1).unwrap(),
             vec![2, 3, 4, 5, 6, 7, 8]
         );
+
+        let bounded_mix = ChunkMap {
+            samples: vec![(8, 2, 1), (u64::MAX, 1, 2), (1, 1, 1), (0, 2, 1), (2, 0, 1)],
+        };
+        assert_eq!(
+            extract_sample_bytes(&data, &bounded_mix, 1).unwrap(),
+            vec![8, 9, 1, 0, 1]
+        );
+
+        let first_error_precedence = ChunkMap {
+            samples: vec![(0, 2, 1), (19, 2, 1), (u64::MAX, 1, 1)],
+        };
+        let error = extract_sample_bytes(&data, &first_error_precedence, 1).unwrap_err();
+        assert!(matches!(
+            error,
+            MediaError::Malformed { ref reason } if reason == "sample extends past end of file"
+        ));
 
         let overflowing = ChunkMap {
             samples: vec![(u64::MAX, 1, 1)],

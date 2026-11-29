@@ -211,6 +211,10 @@ mise run test-formal-kani   # Kani bounded proofs, environment-gated
   `AL_KANI_HARNESS_GROUP="mp4-pcm-extraction"` selects the five Required
   MP4-PCM-EXTRACT-007 scalar subboundary proofs (`mp4_sample_byte_range_exact`
   and `mp4_pcm_integer_sample_width8/16/24/32_exact`);
+  `AL_KANI_HARNESS_GROUP="mp4-pcm-stream-copy"` selects the two Required
+  MP4-PCM-EXTRACT-007 stream-copy subboundary proofs
+  (`mp4_extract_sample_bytes_copy_order_bounded_exact` and
+  `mp4_extract_sample_bytes_first_error_bounded_exact`);
   `AL_KANI_HARNESS_GROUP="avi-movi-tag"`
   selects the Required AVI-MOVI-003 tag identity proof
   (`avi_movi_packet_tag_exact`); `AL_KANI_HARNESS_GROUP="avi-movi-composition"`
@@ -241,7 +245,7 @@ mise run test-formal-kani   # Kani bounded proofs, environment-gated
   `crates/al-media/src/avi.rs`; the format signature proof is registered in
   `crates/al-media/src/format.rs`. The two selection variables are mutually
   exclusive; unregistered names or groups are fail-closed `not_run`,
-  and leaving both unset runs all 61. When `/usr/bin/time` is available
+  and leaving both unset runs all 63. When `/usr/bin/time` is available
   the runner wraps each harness with GNU time, records elapsed ms and
   maximum resident set size in the raw log header, copies both into the
   JSON verdict details, and adds a lane-level `cost_summary` with the
@@ -280,6 +284,23 @@ mise run test-formal-kani   # Kani bounded proofs, environment-gated
   parser integration, compressed codecs, diagnostics, I/O, allocation, or
   public API no-panic. See `evidence/al274-mp4-pcm-extraction-proof/` for the
   boundary and mutation evidence.
+- For a change to MP4 sample-stream filtering, decode-order copying, Vec
+  concatenation order, or first-error precedence, run
+  `AL_KANI_HARNESS_GROUP=mp4-pcm-stream-copy AL_KANI_TIMEOUT_MS=600000 mise run test-formal-kani`.
+  The group selects `mp4_extract_sample_bytes_copy_order_bounded_exact` and
+  `mp4_extract_sample_bytes_first_error_bounded_exact`. The proofs cover a
+  bounded representative stream of three entries, ten data bytes, at most two
+  bytes per selected sample, and at most six output bytes. They prove
+  sample-description filtering, decode-order byte copying, zero-length entries,
+  overlapping/out-of-order file ranges, exact overflow/past-end first-error
+  precedence, and ignoring unselected invalid entries. They do not prove four
+  or more entries, arbitrary-length or large streams, multi-chunk table
+  construction, float conversion, frame alignment/interleaving, parser
+  integration, compressed codecs, diagnostics, I/O, allocation, or public API
+  no-panic. Rerun the neighboring `mp4-pcm-extraction`, `mp4-table-chunk-map`,
+  `mp4-scan`, `mp4-avi-boundary`, and `mp4-pcm-declaration` groups for
+  neighboring behavior. See `evidence/al274-mp4-pcm-stream-copy-proof/` for
+  the boundary and mutation evidence.
 - For a change to AVI audio selection or append order, run
   `AL_KANI_HARNESS_GROUP=avi-wb-concatenation AL_KANI_TIMEOUT_MS=600000 mise run test-formal-kani`
   and check both the verdict and the raw proof result. Unlike the `strf`
