@@ -124,8 +124,9 @@
     "all-harness Kani lane"
   ],
   "branch_ci": {
-    "result": "NotRun",
-    "reason": "push has not completed at initial ledger write"
+    "result": "NotApplicable/NotRun",
+    "evidence": "native/gh-run-list.txt",
+    "reason": "ci.yml is workflow_dispatch-only; gh run list for the pushed branch returned no runs and no manual dispatch was started. Empty checks are not treated as CI pass."
   },
   "integrated_ci": {
     "result": "NotRun",

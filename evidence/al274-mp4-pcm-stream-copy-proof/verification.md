@@ -86,7 +86,7 @@ evidence の text file は staged pre-commit hook が trailing whitespace と JS
 
 ## Branch CI / integrated CI
 
-branch CI は push 後に確認し、結果を ledger へ記録する。workflow 実行が存在しない場合は CI pass とみなさない。integrated CI は merge 後の対象 main SHA に対する Coordinator 側検証であり、この slice では NotRunである。
+branch CI は NotApplicable/NotRun。`ci.yml` は workflow_dispatch-only で、push 後の `gh run list --branch feature/274-mp4-pcm-stream-copy-proof --limit 5` は空だった。手動 dispatch は開始していない。空の checks を CI pass とみなさない。integrated CI は merge 後の対象 main SHA に対する Coordinator 側検証であり、この slice では NotRunである。
 
 ## NotRun / residual scope
 
