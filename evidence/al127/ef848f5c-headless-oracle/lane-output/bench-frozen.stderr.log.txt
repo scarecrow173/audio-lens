@@ -1,0 +1,14 @@
+[bench-frozen] $ cargo bench --locked -p al-service --bench frozen_pipeline --
+   Compiling al-locate v0.1.0 (G:\orca\workspaces\audio-lens\al127-headless-oracle\crates\al-locate)
+   Compiling al-analysis v0.1.0 (G:\orca\workspaces\audio-lens\al127-headless-oracle\crates\al-analysis)
+   Compiling al-service v0.1.0 (G:\orca\workspaces\audio-lens\al127-headless-oracle\crates\al-service)
+    Finished `bench` profile [optimized + debuginfo] target(s) in 19.67s
+     Running benches\frozen_pipeline.rs (target\release\deps\frozen_pipeline-e11f4a5bf1300dec.exe)
+FAIL: pipeline/e2e:errors>0, pipeline/avi:errors>0, pipeline/mp4:errors>0
+error: bench failed, to rerun pass `-p al-service --bench frozen_pipeline`
+
+Caused by:
+  process didn't exit successfully: `G:\orca\workspaces\audio-lens\al127-headless-oracle\target\release\deps\frozen_pipeline-e11f4a5bf1300dec.exe --bench` (exit code: 1)
+mbx[cache]: 0 hits, 3 misses, 1 bypassed; 0 B downloaded, 0 B uploaded, 55.2 MiB stored locally
+mbx[savings]: 5d 13h of compiling skipped across 9486 builds. rustc suspects nothing.
+[bench-frozen] ERROR task failed

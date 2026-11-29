@@ -1,0 +1,75 @@
+[test] $ cargo test --locked -p al-dataset
+   Compiling al-dataset v0.1.0 (G:\orca\workspaces\audio-lens\al127-headless-oracle\crates\al-dataset)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.13s
+     Running unittests src\lib.rs (target\debug\deps\al_dataset-7db9f543a194cf2e.exe)
+
+running 24 tests
+test export::package::tests::base_name_takes_the_last_segment_under_either_separator ... ok
+test export::package::tests::looks_absolute_covers_every_supported_convention ... ok
+test export::package::tests::shrink_rewrites_only_absolute_string_values ... ok
+test manifest::tests::register_updates_role_status ... ok
+test provenance::tests::unpinned_input_fails_explicitly ... ok
+test provenance::tests::references_preserve_role_path_and_pin ... ok
+test stage::codec_tests::decoded_codec_names_are_exact ... ok
+test export::package::tests::path_spellings_covers_normalized_raw_and_escaped_forms ... ok
+test types::tests::resolution_class_serializes_snake_case ... ok
+test types::tests::feature_record_round_trips ... ok
+test table::tests::unsafe_and_duplicate_column_names_rejected ... ok
+test audio::tests::wav_round_trip_through_dataset ... ok
+test table::tests::rejects_mismatched_row ... ok
+test manifest::tests::manifest_round_trips ... ok
+test tensor::tests::rejects_bad_inputs ... ok
+test tensor::tests::a16d_read_range_partial_inner_dim_edge_is_bit_exact ... ok
+test tensor::tests::round_trip_region_across_chunks ... ok
+test tensor::tests::a16d_read_range_full_inner_dim_is_bit_exact ... ok
+test table::tests::unfinished_table_is_not_readable ... ok
+test tensor::tests::corrupt_meta_and_chunks_fail_not_panic ... ok
+test table::tests::range_and_column_selection ... ok
+test table::tests::round_trip_full_read ... ok
+test table::tests::corrupt_index_fails_not_panics ... ok
+test audio::tests::multi_block_write_keeps_frame_alignment ... ok
+
+test result: ok. 24 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+
+     Running tests\export.rs (target\debug\deps\export-ad0353dc17b2fd01.exe)
+
+running 8 tests
+test export_stage_depends_only_on_dataset ... ok
+test export_name_rejects_unsafe_directory_names ... ok
+test export_copy_media_separates_same_named_inputs ... ok
+test export_fails_closed_when_a_text_artifact_cannot_be_sanitized ... ok
+test export_shrinks_absolute_paths_inside_config ... ok
+test export_rerun_failure_keeps_the_last_verified_package ... ok
+test export_sanitizes_dataset_json_artifacts ... ok
+test export_package_is_portable_deterministic_and_manifested ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+
+     Running tests\integration.rs (target\debug\deps\integration-a9d55f23165fa9f0.exe)
+
+running 14 tests
+test validity_categories_stay_distinct ... ok
+test provenance_traversal_and_version_independence ... ok
+test partial_input_metadata_has_one_manifest_owner ... ok
+test unimplemented_roles_marked_not_produced ... ok
+test tensor_and_audio_round_trip_via_dataset ... ok
+test corrupt_manifest_with_completed_analysis_refuses ... ok
+test open_or_create_validates_identity ... ok
+test run_and_resume_materializes_dataset ... ok
+test decoded_inputs_materialize_as_wav ... ok
+test locate_time_map_materializes_into_dataset ... ok
+test store_replacement_is_full_and_idempotent ... ok
+test failed_dataset_stage_is_resumable ... ok
+test large_table_range_and_column_reads ... ok
+test a16d_read_range_micro_timing_baseline ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.39s
+
+   Doc-tests al_dataset
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+mbx[cache]: 0 hits, 0 misses, 4 not looked up, 4 incremental, 1 bypassed; 0 B downloaded, 0 B uploaded, 0 B stored locally
+mbx[savings]: 322123 compilations served. ask rustc how many it remembers doing.

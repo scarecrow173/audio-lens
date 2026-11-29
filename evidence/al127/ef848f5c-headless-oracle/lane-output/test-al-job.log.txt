@@ -1,0 +1,74 @@
+[test] $ cargo test --locked -p al-job
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.40s
+     Running unittests src\lib.rs (target\debug\deps\al_job-6e8257219e6c21b3.exe)
+
+running 18 tests
+test fsutil::tests::absolute_paths_are_rejected ... ok
+test job::tests::create_fails_for_unreadable_input ... ok
+test fsutil::tests::traversal_is_rejected ... ok
+test manifest::tests::declared_input_is_an_artifact ... ok
+test fsutil::tests::normal_relative_paths_pass ... ok
+test manifest::tests::lineage_walks_upstream_chain ... ok
+test manifest::tests::register_links_artifact_to_stage ... ok
+test registry::tests::resolve_maps_artifact_to_job_dir ... ok
+test registry::tests::resolve_returns_none_for_artifacts_without_job_storage ... ok
+test fsutil::tests::staging_failure_reports_not_published ... ok
+test job::tests::create_pins_input_content ... ok
+test job::tests::reexecution_issues_a_new_job_id ... ok
+test fsutil::tests::streamed_write_publishes_through_seal ... ok
+test fsutil::tests::create_new_reports_destination_exists_and_recovers_temp ... ok
+test manifest::tests::manifest_without_duration_ms_loads_as_none ... ok
+test manifest::tests::manifest_round_trips_through_json ... ok
+test fsutil::tests::publish_bytes_best_effort_replaces_existing_destination ... ok
+test fsutil::tests::publish_bytes_replaces_existing_destination ... ok
+
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests\hooks.rs (target\debug\deps\hooks-1c1db63e04cfe14a.exe)
+
+running 4 tests
+test cancel_before_first_stage_runs_nothing ... ok
+test progress_events_fire_at_stage_boundaries ... ok
+test cancel_between_stages_leaves_pending_and_manifest_persisted ... ok
+test resume_emits_reused_for_completed_stages ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests\resume.rs (target\debug\deps\resume-6861c871d96c2e1a.exe)
+
+running 17 tests
+test dependency_listed_after_dependent_is_rejected ... ok
+test dependency_order_violation_is_rejected ... ok
+test duplicate_stage_in_plan_is_rejected ... ok
+test run_rejects_leftover_job_dir_without_manifest ... ok
+test resume_with_altered_definition_is_rejected ... ok
+test leftover_lock_file_does_not_block_run ... ok
+test resume_after_full_success_is_a_noop ... ok
+test manifest_exists_for_failed_first_stage_and_resume_works ... ok
+test manifest_reconstructs_artifact_lineage ... ok
+test resume_regenerates_truncated_byte_len_artifact ... ok
+test resume_regenerates_dir_artifact_with_missing_member ... ok
+test concurrent_resume_of_same_job_is_rejected ... ok
+test rerun_of_same_job_id_is_rejected ... ok
+test resume_regenerates_missing_completed_artifact ... ok
+test failed_stage_preserves_completed_artifacts_and_resume_completes ... ok
+test duration_ms_is_recorded_and_resume_overwrites_only_rerun_stages ... ok
+test reexecution_issues_a_new_job_id_and_manifest ... ok
+
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+     Running tests\ruviform_deps.rs (target\debug\deps\ruviform_deps-bf02b1ebc1a407ee.exe)
+
+running 1 test
+test exec_offline_types ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests al_job
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+mbx[cache]: 0 hits, 0 misses, 1 bypassed; 0 B downloaded, 0 B uploaded, 0 B stored locally
+mbx[savings]: cleaned up 12.6 TiB logical after checkouts that left without saying goodbye.

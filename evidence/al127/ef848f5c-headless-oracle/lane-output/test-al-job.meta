@@ -1,0 +1,3 @@
+command=mise run test al-job
+exit=0
+wall_seconds=2

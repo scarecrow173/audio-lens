@@ -1,0 +1,37 @@
+trim trailing whitespace.................................................Passed
+fix end of files.........................................................Passed
+mixed line ending........................................................Passed
+fix utf-8 byte order marker..............................................Failed
+- hook id: fix-byte-order-marker
+- description: Removes UTF-8 byte order marker
+- exit code: 1
+- files were modified by this hook
+
+  evidence/al127/ef848f5c-headless-oracle/lane-output/bench-frozen-process-memory.json: removed byte-order marker
+check yaml...............................................................Passed
+check toml...............................................................Passed
+detect private key.......................................................Passed
+check illegal windows names..........................(no files to check)Skipped
+biome check --write......................................................Failed
+- hook id: biome-check
+- files were modified by this hook
+
+  Checked 25 files in 74ms. No fixes applied.
+  Checked 25 files in 63ms. No fixes applied.
+  Checked 25 files in 51ms. No fixes applied.
+  Checked 24 files in 50ms. No fixes applied.
+  Checked 24 files in 43ms. No fixes applied.
+  Checked 24 files in 41ms. Fixed 1 file.
+  Checked 24 files in 46ms. Fixed 1 file.
+  Checked 24 files in 49ms. No fixes applied.
+  Checked 24 files in 35ms. No fixes applied.
+  Checked 24 files in 37ms. No fixes applied.
+  Checked 24 files in 42ms. No fixes applied.
+  Checked 24 files in 52ms. No fixes applied.
+  Checked 24 files in 38ms. No fixes applied.
+  Checked 24 files in 36ms. No fixes applied.
+  Checked 24 files in 22ms. No fixes applied.
+  Checked 24 files in 45ms. No fixes applied.
+actionlint (changed workflows)...........................................Passed
+check-ci-workflow........................................................Passed
+check-ci-tracker-workflows...............................................Passed

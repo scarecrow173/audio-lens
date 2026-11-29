@@ -1,0 +1,53 @@
+[test] $ cargo test --locked -p al-analysis ruviform_stamp
+   Compiling al-media v0.1.0 (G:\orca\workspaces\audio-lens\al127-headless-oracle\crates\al-media)
+   Compiling al-dataset v0.1.0 (G:\orca\workspaces\audio-lens\al127-headless-oracle\crates\al-dataset)
+   Compiling al-locate v0.1.0 (G:\orca\workspaces\audio-lens\al127-headless-oracle\crates\al-locate)
+   Compiling al-analysis v0.1.0 (G:\orca\workspaces\audio-lens\al127-headless-oracle\crates\al-analysis)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 13.45s
+     Running unittests src\lib.rs (target\debug\deps\al_analysis-a1f3e3898e368a99.exe)
+
+running 2 tests
+test records::tests::with_ruviform_stamp_requires_object_params ... ok
+test records::tests::ruviform_stamp_records_dependency_identity ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 94 filtered out; finished in 0.00s
+
+     Running tests\avsync.rs (target\debug\deps\avsync-d9b4f45617446ac4.exe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 7 filtered out; finished in 0.00s
+
+     Running tests\expensive.rs (target\debug\deps\expensive-f59b32e496f40408.exe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.00s
+
+     Running tests\golden.rs (target\debug\deps\golden-8c61b902fe8d3b34.exe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 19 filtered out; finished in 0.00s
+
+     Running tests\reference.rs (target\debug\deps\reference-630326f0b55eb556.exe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 12 filtered out; finished in 0.00s
+
+     Running tests\rf628_oracle.rs (target\debug\deps\rf628_oracle-1bc9000088d3b21d.exe)
+mbx[progress]: 15s elapsed; 0 hits, 1 misses, 0 bypassed, 10 not looked up; ~0s compiler work saved
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 7 filtered out; finished in 0.00s
+
+     Running tests\ruviform_deps.rs (target\debug\deps\ruviform_deps-179e08e78e6265bf.exe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.00s
+
+mbx[cache]: 0 hits, 1 misses, 10 not looked up, 11 incremental; 0 B downloaded, 0 B uploaded, 0 B stored locally
+mbx[savings]: 695.5 GiB of outputs materialized without a copy. the copy machine stays off.

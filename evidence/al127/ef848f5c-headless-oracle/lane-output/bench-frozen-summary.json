@@ -1,0 +1,337 @@
+{
+  "schema": "al127.bench-frozen-summary/v1",
+  "run": {
+    "mode": "run",
+    "reps": 7,
+    "measured_env": {
+      "arch": "x86_64",
+      "cores": 16,
+      "cpu": "Intel64 Family 6 Model 158 Stepping 13, GenuineIntel",
+      "note": "repin は機器/toolchain/al* コード・入力 asset・ruviform SHA の変更時に検討する",
+      "os": "windows",
+      "repo_sha": "184c7bd0d5b2bb2c3398e492e18a20cd00b49ee9",
+      "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+      "ruviform_sha": "ef848f5c12a7b31a86c4c8a7196c22a1517a1f11"
+    }
+  },
+  "ref_kernel": {
+    "max_ns": 1686280300,
+    "median_ns": 1656291250,
+    "min_ns": 1646102400,
+    "reps": 28
+  },
+  "cells": [
+    {
+      "arm": "kernel",
+      "cell": "kernel/full_ncc",
+      "verdict": "pass",
+      "errors": 0,
+      "error_detail": {
+        "lag_mismatch": 0,
+        "peak_deviation": 0,
+        "validity_reject": 0
+      },
+      "ratio": 69.0461079943899,
+      "min_ratio": 32.186,
+      "reasons": [],
+      "production_stats": {
+        "max_ns": 38254600,
+        "median_ns": 23956800,
+        "min_ns": 22218000,
+        "reps": 7
+      }
+    },
+    {
+      "arm": "kernel",
+      "cell": "kernel/band_ncc",
+      "verdict": "pass",
+      "errors": 0,
+      "error_detail": {
+        "lag_mismatch": 0,
+        "peak_deviation": 0,
+        "validity_reject": 0
+      },
+      "ratio": 11.952228868301084,
+      "min_ratio": 6.627,
+      "reasons": [],
+      "production_stats": {
+        "max_ns": 157355900,
+        "median_ns": 138895600,
+        "min_ns": 114816400,
+        "reps": 7
+      }
+    },
+    {
+      "arm": "kernel",
+      "cell": "kernel/gcc_phat",
+      "verdict": "pass",
+      "errors": 0,
+      "error_detail": {
+        "lag_mismatch": 0,
+        "peak_deviation": 0,
+        "validity_reject": 0
+      },
+      "ratio": 59.45143899123154,
+      "min_ratio": 23.649,
+      "reasons": [],
+      "production_stats": {
+        "max_ns": 38592700,
+        "median_ns": 27804200,
+        "min_ns": 26173600,
+        "reps": 7
+      }
+    },
+    {
+      "arm": "kernel",
+      "cell": "kernel/spectral_envelope",
+      "verdict": "pass",
+      "errors": 0,
+      "error_detail": {
+        "lag_mismatch": 0,
+        "peak_deviation": 0,
+        "validity_reject": 0
+      },
+      "ratio": 10.633697323850958,
+      "min_ratio": 6.322,
+      "reasons": [],
+      "production_stats": {
+        "max_ns": 171096400,
+        "median_ns": 155727500,
+        "min_ns": 147799400,
+        "reps": 7
+      }
+    },
+    {
+      "arm": "pipeline",
+      "cell": "pipeline/e2e",
+      "container": "wav",
+      "verdict": "fail",
+      "errors": 11,
+      "error_detail": {
+        "fingerprint_pin_diffs": 11,
+        "fingerprint_rep_divergence": 0,
+        "lag_mismatch": 0,
+        "stage_failed": 0
+      },
+      "norm_ratio_e2e": 5.708763057221971,
+      "max_norm_ratio": 7.93,
+      "locate_norm_ratio": 3.2132029919254843,
+      "max_norm_ratio_locate": 4.64,
+      "wall": {
+        "max_ns": 9934413800,
+        "median_ns": 9455374300,
+        "min_ns": 8973436400,
+        "reps": 7
+      },
+      "stage_walls_ns": {
+        "cheap_analysis": {
+          "max_ns": 886000000,
+          "median_ns": 749000000,
+          "min_ns": 716000000,
+          "reps": 7
+        },
+        "dataset": {
+          "max_ns": 73000000,
+          "median_ns": 69000000,
+          "min_ns": 64000000,
+          "reps": 7
+        },
+        "expensive_analysis": {
+          "max_ns": 799000000,
+          "median_ns": 781000000,
+          "min_ns": 741000000,
+          "reps": 7
+        },
+        "export": {
+          "max_ns": 2257000000,
+          "median_ns": 2000000000,
+          "min_ns": 1957000000,
+          "reps": 7
+        },
+        "ingest": {
+          "max_ns": 122000000,
+          "median_ns": 120000000,
+          "min_ns": 117000000,
+          "reps": 7
+        },
+        "locate": {
+          "max_ns": 5436000000,
+          "median_ns": 5322000000,
+          "min_ns": 4778000000,
+          "reps": 7
+        },
+        "reference_analysis": {
+          "max_ns": 500000000,
+          "median_ns": 429000000,
+          "min_ns": 409000000,
+          "reps": 7
+        }
+      },
+      "fingerprint": {
+        "digest": "cfd3c76059f07823ac66cb5dbf7454479f434bdca5cb872c104e3801eeca128a",
+        "files": 18,
+        "quant_grid": {
+          "abs": 1e-12,
+          "rel": 1e-9
+        }
+      },
+      "reasons": ["errors>0"]
+    },
+    {
+      "arm": "pipeline",
+      "cell": "pipeline/avi",
+      "container": "avi",
+      "verdict": "fail",
+      "errors": 11,
+      "error_detail": {
+        "fingerprint_pin_diffs": 11,
+        "fingerprint_rep_divergence": 0,
+        "lag_mismatch": 0,
+        "stage_failed": 0
+      },
+      "norm_ratio_e2e": 5.885207870294551,
+      "max_norm_ratio": 7.96,
+      "locate_norm_ratio": 3.33878476988875,
+      "max_norm_ratio_locate": 4.69,
+      "wall": {
+        "max_ns": 10371755600,
+        "median_ns": 9747618300,
+        "min_ns": 9427494500,
+        "reps": 7
+      },
+      "stage_walls_ns": {
+        "cheap_analysis": {
+          "max_ns": 945000000,
+          "median_ns": 781000000,
+          "min_ns": 724000000,
+          "reps": 7
+        },
+        "dataset": {
+          "max_ns": 113000000,
+          "median_ns": 83000000,
+          "min_ns": 75000000,
+          "reps": 7
+        },
+        "expensive_analysis": {
+          "max_ns": 874000000,
+          "median_ns": 761000000,
+          "min_ns": 712000000,
+          "reps": 7
+        },
+        "export": {
+          "max_ns": 2250000000,
+          "median_ns": 2086000000,
+          "min_ns": 2026000000,
+          "reps": 7
+        },
+        "ingest": {
+          "max_ns": 138000000,
+          "median_ns": 132000000,
+          "min_ns": 131000000,
+          "reps": 7
+        },
+        "locate": {
+          "max_ns": 5733000000,
+          "median_ns": 5530000000,
+          "min_ns": 4853000000,
+          "reps": 7
+        },
+        "reference_analysis": {
+          "max_ns": 469000000,
+          "median_ns": 429000000,
+          "min_ns": 412000000,
+          "reps": 7
+        }
+      },
+      "fingerprint": {
+        "digest": "0978c0980ac5e804bd29a1ed7b490e6d47d2fe5e5c27bd48350498b53164ba6e",
+        "files": 24,
+        "quant_grid": {
+          "abs": 1e-12,
+          "rel": 1e-9
+        }
+      },
+      "reasons": ["errors>0"]
+    },
+    {
+      "arm": "pipeline",
+      "cell": "pipeline/mp4",
+      "container": "mp4",
+      "verdict": "fail",
+      "errors": 11,
+      "error_detail": {
+        "fingerprint_pin_diffs": 11,
+        "fingerprint_rep_divergence": 0,
+        "lag_mismatch": 0,
+        "stage_failed": 0
+      },
+      "norm_ratio_e2e": 8.649696603782699,
+      "max_norm_ratio": 13.05,
+      "locate_norm_ratio": 3.3031630155626313,
+      "max_norm_ratio_locate": 5.67,
+      "wall": {
+        "max_ns": 14907272700,
+        "median_ns": 14326416800,
+        "min_ns": 13864329900,
+        "reps": 7
+      },
+      "stage_walls_ns": {
+        "cheap_analysis": {
+          "max_ns": 1241000000,
+          "median_ns": 1126000000,
+          "min_ns": 1085000000,
+          "reps": 7
+        },
+        "dataset": {
+          "max_ns": 877000000,
+          "median_ns": 722000000,
+          "min_ns": 699000000,
+          "reps": 7
+        },
+        "expensive_analysis": {
+          "max_ns": 1321000000,
+          "median_ns": 1128000000,
+          "min_ns": 1045000000,
+          "reps": 7
+        },
+        "export": {
+          "max_ns": 3519000000,
+          "median_ns": 3278000000,
+          "min_ns": 3165000000,
+          "reps": 7
+        },
+        "ingest": {
+          "max_ns": 2195000000,
+          "median_ns": 1936000000,
+          "min_ns": 1864000000,
+          "reps": 7
+        },
+        "locate": {
+          "max_ns": 6152000000,
+          "median_ns": 5471000000,
+          "min_ns": 5304000000,
+          "reps": 7
+        },
+        "reference_analysis": {
+          "max_ns": 471000000,
+          "median_ns": 424000000,
+          "min_ns": 412000000,
+          "reps": 7
+        }
+      },
+      "fingerprint": {
+        "digest": "84e883d1e6010cad9a78b755a32169d8ddeaef7a63d2b6c4374848ef544695df",
+        "files": 18,
+        "quant_grid": {
+          "abs": 1e-12,
+          "rel": 1e-9
+        }
+      },
+      "reasons": ["errors>0"]
+    }
+  ],
+  "gate": {
+    "verdict": "fail",
+    "reasons": ["pipeline/e2e:errors>0", "pipeline/avi:errors>0", "pipeline/mp4:errors>0"]
+  }
+}
