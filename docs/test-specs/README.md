@@ -82,6 +82,8 @@ Directory: `docs/test-specs`
 | TSPEC-034AaE4bOFBcUsOjs95C7G | 映像フレーム特徴と A/V 同期の検証 | proposed | [video-av-features.md](./video-av-features.md) |
 | TSPEC-IRsd8bYu51nBjXIjYYEPMS | al-gui webview host API 移行のテスト仕様 | approved | [webview-host-api-migration.md](./webview-host-api-migration.md) |
 
+| TSPEC-wrJKlvvRSBIBiCNRBUkfYN | ruviform ef848f5c pin 追従の検証仕様 | approved | [ruviform-ef848f5c-rev-watch.md](./ruviform-ef848f5c-rev-watch.md) |
+
 ## Settled <!-- doc-suite:settled-index -->
 
 | ID | Title | Status | File |
