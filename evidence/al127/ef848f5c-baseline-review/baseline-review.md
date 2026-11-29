@@ -151,6 +151,14 @@ repin 後に `mise run bench-frozen` を実行した。exit 0、wall time 339,22
 
 pipeline 3 cell とも `stage_failed=0`、`lag_mismatch=0`、`fingerprint_rep_divergence=0` だった。AVI と MP4 の一部 rep では wall が最大 20.854s / 16.868s まで増えたが、median と normalized ratio は新 pin 閾値内であり、7-cell gate は pass だった。初回 candidate の AVI 分散と同じく、単発の wall 増加を production 退行と断定はしない。一方で、この最終 run は repin 後 pin に対する fingerprint/performance/correctness gate を通過したという本 slice の最終確認である。
 
+## pstack Verification
+
+| 種別 | 結果 | 理由・根拠 |
+| --- | --- | --- |
+| Runtime Verification | Pass | `mise run bench-frozen` が production `al run` と同じ `JobService::run` 経路・既定 plan を通る actual benchmark lane として exit 0、7 cells pass だった |
+| Formal Verification | NotApplicable | 本 slice は baseline/evidence/docs の review・repinであり、production code、formal/property invariant、proof harness、fixture 生成 logic を変更していない。Kani/proptest の対象となる新規 proof obligation は追加していない |
+| pstack subagent review/verification | NotRun | Coordinator directive と本 slice のユーザー指定に従い、worker は direct session で作業し subagent/swarm/poteto-agent を使わなかった。subagent verification の代わりに canonical mise lane、artifact hash reverse-check、prek を実走した。この NotRun を review panel Pass へ繰り上げない |
+
 ## 残 gate と follow-up
 
 - 3OS CI、macOS/Linux OS-L1、merge 後 main SHA の CI 証拠は本 slice のローカル検証では代替しない。
