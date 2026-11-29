@@ -1,0 +1,8 @@
+# command: gh run list --repo scarecrow173/audio-lens --branch feature/274-mp4-pcm-extraction-proof --workflow ci.yml --limit 10 --json databaseId,status,conclusion,event,workflowName,headSha
+# checked_at: 2026-11-29T16:46:07+09:00
+[]
+# exit_code: 0
+# command: gh pr checks 305 --repo scarecrow173/audio-lens
+no checks reported on the 'feature/274-mp4-pcm-extraction-proof' branch
+# exit_code: 1
+# note: empty JSON array means no ci.yml run exists for this branch; empty gh pr checks is not treated as CI pass.

@@ -1,0 +1,11 @@
+# static runner registry extraction
+registry_count=61
+mp4_pcm_extraction_count=5
+mp4_pcm_extraction_members=mp4_sample_byte_range_exact,mp4_pcm_integer_sample_width8_exact,mp4_pcm_integer_sample_width16_exact,mp4_pcm_integer_sample_width24_exact,mp4_pcm_integer_sample_width32_exact
+group_members_missing_from_registry=
+docs/specs/formal-verification.md: has_mp4_pcm_extraction=true has_61=true
+docs/specs/formal-verification-boundary.md: has_mp4_pcm_extraction=false has_61=true
+docs/designs/al274-formal-verification-boundary.md: has_mp4_pcm_extraction=true has_61=true
+docs/knowledge/formal-verification.md: has_mp4_pcm_extraction=false has_61=true
+.agents/skills/verify-audio-lens/SKILL.md: has_mp4_pcm_extraction=true has_61=true
+mise.toml: has_mp4_pcm_extraction=true has_61=true

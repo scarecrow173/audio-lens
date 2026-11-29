@@ -1,0 +1,482 @@
+{
+  "schema": "audio-lens.formal-verification-ledger.al274-mp4-pcm-extraction-proof.v1",
+  "issue": "https://github.com/scarecrow173/audio-lens/issues/274",
+  "slice": "MP4-PCM-EXTRACT-007 scalar/fixed-width subboundary (not the whole Issue)",
+  "branch": "feature/274-mp4-pcm-extraction-proof",
+  "base_sha": "1425a28ee25b131019886c2d200f387c385845e8",
+  "initial_verification_subject_sha": "b9326012061c3a012d93d99a95ca03e9fb98da2c",
+  "pre_gate_fix_pr_head_sha": "38d703ecbfae889409b372e0eef1a003eb19c58d",
+  "property": "MP4-PCM-EXTRACT-007a/b: sample byte range exact complement and integer PCM 1 sample fixed-width conversion",
+  "assurance": "selective exact formal verification over full scalar byte-range inputs and fixed-width integer conversion matrix",
+  "requirement": "Required",
+  "verdict": "Pass",
+  "boundary_design": "boundary-analysis.md",
+  "input_domain": {
+    "sample_byte_range": "offset: full u64; size: full u32; data_len: full usize",
+    "integer_conversion": "fixed symbolic byte storage widths 1/2/3/4 bytes; signed and big_endian full bool; widths cover 8/16/24/32 bits",
+    "coverage_matrix": "8/16/24/32-bit x LE/BE x signed/unsigned-offset = 16 combinations, structurally split across four width proofs"
+  },
+  "exact_complement": {
+    "sample_byte_range": "u128-widened oracle checks offset+size overflow, usize representability, end<=data_len, accept/reject complement, and exact start/end on accept",
+    "integer_conversion": "positional-weight u128 oracle checks wire-byte to integer-scale value independently from production shift/sign-extension implementation"
+  },
+  "assumptions": [],
+  "unwinding_assertions": "enabled by canonical invocation; width proofs use fixed structural unwind bounds width+1, not input narrowing",
+  "stubs": [],
+  "production_seams": ["mp4_sample_byte_range", "decode_pcm_integer_sample"],
+  "production_connection": "extract_sample_bytes calls mp4_sample_byte_range; decode_pcm_bytes integer path calls decode_pcm_integer_sample. No proof-only production replacement or cfg(kani) product substitution.",
+  "execution": {
+    "runner": "tools/run-formal-kani.mjs via mise run test-formal-kani",
+    "group": "mp4-pcm-extraction",
+    "harnesses": [
+      "mp4_sample_byte_range_exact",
+      "mp4_pcm_integer_sample_width8_exact",
+      "mp4_pcm_integer_sample_width16_exact",
+      "mp4_pcm_integer_sample_width24_exact",
+      "mp4_pcm_integer_sample_width32_exact"
+    ],
+    "registry_size": 61,
+    "environment": "environment.txt",
+    "timeout_ms": 600000,
+    "design_budget_ms_per_proof": 600000,
+    "rss_ceiling_kib_exclusive": 4194304,
+    "canonical_command": "AL_KANI_HARNESS_GROUP=mp4-pcm-extraction AL_KANI_TIMEOUT_MS=600000 AL_KANI_LOG_DIR=evidence/al274-mp4-pcm-extraction-proof/kani-canonical mise run test-formal-kani",
+    "post_revert_command": "AL_KANI_HARNESS_GROUP=mp4-pcm-extraction AL_KANI_TIMEOUT_MS=600000 AL_KANI_LOG_DIR=evidence/al274-mp4-pcm-extraction-proof/kani-post-revert mise run test-formal-kani"
+  },
+  "formal": {
+    "initial_canonical": {
+      "raw_dir": "kani-canonical/",
+      "exit": 0,
+      "lane_verdict": "pass",
+      "reason": "all 5 kani harness(es) verified",
+      "selected_proofs": 5,
+      "verified_proofs": 5,
+      "total_elapsed_ms": 179887,
+      "max_observed_rss_kb": 429548,
+      "rss_measured_proofs": 5,
+      "peak_memory_measurement": "/usr/bin/time -v",
+      "proofs": [
+        {
+          "name": "mp4_sample_byte_range_exact",
+          "verdict": "pass",
+          "raw_result": "VERIFICATION:- SUCCESSFUL",
+          "elapsed_ms": 25404,
+          "max_rss_kb": 314208,
+          "peak_memory_measurement": "/usr/bin/time -v"
+        },
+        {
+          "name": "mp4_pcm_integer_sample_width8_exact",
+          "verdict": "pass",
+          "raw_result": "VERIFICATION:- SUCCESSFUL",
+          "elapsed_ms": 31172,
+          "max_rss_kb": 429548,
+          "peak_memory_measurement": "/usr/bin/time -v"
+        },
+        {
+          "name": "mp4_pcm_integer_sample_width16_exact",
+          "verdict": "pass",
+          "raw_result": "VERIFICATION:- SUCCESSFUL",
+          "elapsed_ms": 36959,
+          "max_rss_kb": 429248,
+          "peak_memory_measurement": "/usr/bin/time -v"
+        },
+        {
+          "name": "mp4_pcm_integer_sample_width24_exact",
+          "verdict": "pass",
+          "raw_result": "VERIFICATION:- SUCCESSFUL",
+          "elapsed_ms": 41714,
+          "max_rss_kb": 428720,
+          "peak_memory_measurement": "/usr/bin/time -v"
+        },
+        {
+          "name": "mp4_pcm_integer_sample_width32_exact",
+          "verdict": "pass",
+          "raw_result": "VERIFICATION:- SUCCESSFUL",
+          "elapsed_ms": 44638,
+          "max_rss_kb": 428564,
+          "peak_memory_measurement": "/usr/bin/time -v"
+        }
+      ]
+    },
+    "post_revert_canonical": {
+      "raw_dir": "kani-post-revert/",
+      "transcript": "native/kani-post-revert-run.txt",
+      "exit": 0,
+      "authoritative_after_gate_fix": true,
+      "lane_verdict": "pass",
+      "reason": "all 5 kani harness(es) verified",
+      "selected_proofs": 5,
+      "verified_proofs": 5,
+      "total_elapsed_ms": 39997,
+      "max_observed_rss_kb": 429148,
+      "rss_measured_proofs": 5,
+      "peak_memory_measurement": "/usr/bin/time -v",
+      "proofs": [
+        {
+          "name": "mp4_sample_byte_range_exact",
+          "verdict": "pass",
+          "raw_result": "VERIFICATION:- SUCCESSFUL",
+          "elapsed_ms": 8140,
+          "max_rss_kb": 311596,
+          "peak_memory_measurement": "/usr/bin/time -v"
+        },
+        {
+          "name": "mp4_pcm_integer_sample_width8_exact",
+          "verdict": "pass",
+          "raw_result": "VERIFICATION:- SUCCESSFUL",
+          "elapsed_ms": 7444,
+          "max_rss_kb": 428588,
+          "peak_memory_measurement": "/usr/bin/time -v"
+        },
+        {
+          "name": "mp4_pcm_integer_sample_width16_exact",
+          "verdict": "pass",
+          "raw_result": "VERIFICATION:- SUCCESSFUL",
+          "elapsed_ms": 7614,
+          "max_rss_kb": 429060,
+          "peak_memory_measurement": "/usr/bin/time -v"
+        },
+        {
+          "name": "mp4_pcm_integer_sample_width24_exact",
+          "verdict": "pass",
+          "raw_result": "VERIFICATION:- SUCCESSFUL",
+          "elapsed_ms": 8023,
+          "max_rss_kb": 428608,
+          "peak_memory_measurement": "/usr/bin/time -v"
+        },
+        {
+          "name": "mp4_pcm_integer_sample_width32_exact",
+          "verdict": "pass",
+          "raw_result": "VERIFICATION:- SUCCESSFUL",
+          "elapsed_ms": 8776,
+          "max_rss_kb": 429148,
+          "peak_memory_measurement": "/usr/bin/time -v"
+        }
+      ]
+    },
+    "regressions": {
+      "mp4-table-chunk-map": {
+        "raw_dir": "kani-mp4-table-chunk-map-regression/",
+        "lane_verdict": "pass",
+        "reason": "all 14 kani harness(es) verified",
+        "selected_proofs": 14,
+        "verified_proofs": 14,
+        "total_elapsed_ms": 384924,
+        "max_observed_rss_kb": 2600988,
+        "rss_measured_proofs": 14,
+        "peak_memory_measurement": "/usr/bin/time -v",
+        "proofs": [
+          {
+            "name": "mp4_stsc_chunk_samples_len0_bounded_exact",
+            "verdict": "pass",
+            "raw_result": "VERIFICATION:- SUCCESSFUL",
+            "elapsed_ms": 32453,
+            "max_rss_kb": 373832,
+            "peak_memory_measurement": "/usr/bin/time -v"
+          },
+          {
+            "name": "mp4_stsc_chunk_samples_len1_bounded_exact",
+            "verdict": "pass",
+            "raw_result": "VERIFICATION:- SUCCESSFUL",
+            "elapsed_ms": 101305,
+            "max_rss_kb": 616872,
+            "peak_memory_measurement": "/usr/bin/time -v"
+          },
+          {
+            "name": "mp4_stsc_chunk_samples_len2_chunks0_bounded_exact",
+            "verdict": "pass",
+            "raw_result": "VERIFICATION:- SUCCESSFUL",
+            "elapsed_ms": 63717,
+            "max_rss_kb": 834332,
+            "peak_memory_measurement": "/usr/bin/time -v"
+          },
+          {
+            "name": "mp4_stsc_chunk_samples_len2_chunks1_bounded_exact",
+            "verdict": "pass",
+            "raw_result": "VERIFICATION:- SUCCESSFUL",
+            "elapsed_ms": 42168,
+            "max_rss_kb": 1409612,
+            "peak_memory_measurement": "/usr/bin/time -v"
+          },
+          {
+            "name": "mp4_stsc_chunk_samples_len2_chunks2_bounded_exact",
+            "verdict": "pass",
+            "raw_result": "VERIFICATION:- SUCCESSFUL",
+            "elapsed_ms": 15466,
+            "max_rss_kb": 774816,
+            "peak_memory_measurement": "/usr/bin/time -v"
+          },
+          {
+            "name": "mp4_stsc_chunk_samples_len2_chunks3_bounded_exact",
+            "verdict": "pass",
+            "raw_result": "VERIFICATION:- SUCCESSFUL",
+            "elapsed_ms": 37476,
+            "max_rss_kb": 2600988,
+            "peak_memory_measurement": "/usr/bin/time -v"
+          },
+          {
+            "name": "mp4_chunk_map_helper_spc1_len0_reject_bounded_exact",
+            "verdict": "pass",
+            "raw_result": "VERIFICATION:- SUCCESSFUL",
+            "elapsed_ms": 7926,
+            "max_rss_kb": 371772,
+            "peak_memory_measurement": "/usr/bin/time -v"
+          },
+          {
+            "name": "mp4_chunk_map_helper_spc1_len1_bounded_exact",
+            "verdict": "pass",
+            "raw_result": "VERIFICATION:- SUCCESSFUL",
+            "elapsed_ms": 9402,
+            "max_rss_kb": 373764,
+            "peak_memory_measurement": "/usr/bin/time -v"
+          },
+          {
+            "name": "mp4_chunk_map_helper_spc2_len1_reject_bounded_exact",
+            "verdict": "pass",
+            "raw_result": "VERIFICATION:- SUCCESSFUL",
+            "elapsed_ms": 8647,
+            "max_rss_kb": 373748,
+            "peak_memory_measurement": "/usr/bin/time -v"
+          },
+          {
+            "name": "mp4_chunk_map_helper_spc2_len2_bounded_exact",
+            "verdict": "pass",
+            "raw_result": "VERIFICATION:- SUCCESSFUL",
+            "elapsed_ms": 9364,
+            "max_rss_kb": 374852,
+            "peak_memory_measurement": "/usr/bin/time -v"
+          },
+          {
+            "name": "mp4_chunk_map_end_to_end_empty_bounded_exact",
+            "verdict": "pass",
+            "raw_result": "VERIFICATION:- SUCCESSFUL",
+            "elapsed_ms": 9460,
+            "max_rss_kb": 575564,
+            "peak_memory_measurement": "/usr/bin/time -v"
+          },
+          {
+            "name": "mp4_chunk_map_end_to_end_single_sample_bounded_exact",
+            "verdict": "pass",
+            "raw_result": "VERIFICATION:- SUCCESSFUL",
+            "elapsed_ms": 16488,
+            "max_rss_kb": 437396,
+            "peak_memory_measurement": "/usr/bin/time -v"
+          },
+          {
+            "name": "mp4_chunk_map_end_to_end_short_sizes_reject_bounded_exact",
+            "verdict": "pass",
+            "raw_result": "VERIFICATION:- SUCCESSFUL",
+            "elapsed_ms": 11955,
+            "max_rss_kb": 399128,
+            "peak_memory_measurement": "/usr/bin/time -v"
+          },
+          {
+            "name": "mp4_chunk_map_end_to_end_overlong_sizes_reject_bounded_exact",
+            "verdict": "pass",
+            "raw_result": "VERIFICATION:- SUCCESSFUL",
+            "elapsed_ms": 19097,
+            "max_rss_kb": 440528,
+            "peak_memory_measurement": "/usr/bin/time -v"
+          }
+        ],
+        "rerun_in_gate_fix": false,
+        "rerun_reason": "committed PR head evidence already passes; gate-fix changes do not modify production code, runner semantics, or proof code"
+      },
+      "mp4-pcm-declaration": {
+        "raw_dir": "kani-mp4-pcm-declaration-regression/",
+        "lane_verdict": "pass",
+        "reason": "all 2 kani harness(es) verified",
+        "selected_proofs": 2,
+        "verified_proofs": 2,
+        "total_elapsed_ms": 13526,
+        "max_observed_rss_kb": 322000,
+        "rss_measured_proofs": 2,
+        "peak_memory_measurement": "/usr/bin/time -v",
+        "proofs": [
+          {
+            "name": "mp4_pcm_declaration_classification_exact",
+            "verdict": "pass",
+            "raw_result": "VERIFICATION:- SUCCESSFUL",
+            "elapsed_ms": 6511,
+            "max_rss_kb": 318564,
+            "peak_memory_measurement": "/usr/bin/time -v"
+          },
+          {
+            "name": "mp4_pcm_capability_width_exact",
+            "verdict": "pass",
+            "raw_result": "VERIFICATION:- SUCCESSFUL",
+            "elapsed_ms": 7015,
+            "max_rss_kb": 322000,
+            "peak_memory_measurement": "/usr/bin/time -v"
+          }
+        ],
+        "rerun_in_gate_fix": false,
+        "rerun_reason": "committed PR head evidence already passes; gate-fix changes do not modify production code, runner semantics, or proof code"
+      },
+      "mp4-scan": {
+        "raw_dir": "kani-mp4-scan-regression/",
+        "lane_verdict": "pass",
+        "reason": "all 1 kani harness(es) verified",
+        "selected_proofs": 1,
+        "verified_proofs": 1,
+        "total_elapsed_ms": 27911,
+        "max_observed_rss_kb": 323488,
+        "rss_measured_proofs": 1,
+        "peak_memory_measurement": "/usr/bin/time -v",
+        "proofs": [
+          {
+            "name": "mp4_box_scan_progress_bounded_exact",
+            "verdict": "pass",
+            "raw_result": "VERIFICATION:- SUCCESSFUL",
+            "elapsed_ms": 27911,
+            "max_rss_kb": 323488,
+            "peak_memory_measurement": "/usr/bin/time -v"
+          }
+        ],
+        "rerun_in_gate_fix": false,
+        "rerun_reason": "committed PR head evidence already passes; gate-fix changes do not modify production code, runner semantics, or proof code"
+      },
+      "mp4-avi-boundary": {
+        "raw_dir": "kani-mp4-avi-boundary-regression/",
+        "lane_verdict": "pass",
+        "reason": "all 2 kani harness(es) verified",
+        "selected_proofs": 2,
+        "verified_proofs": 2,
+        "total_elapsed_ms": 20777,
+        "max_observed_rss_kb": 321488,
+        "rss_measured_proofs": 2,
+        "peak_memory_measurement": "/usr/bin/time -v",
+        "proofs": [
+          {
+            "name": "mp4_box_header_step_exact",
+            "verdict": "pass",
+            "raw_result": "VERIFICATION:- SUCCESSFUL",
+            "elapsed_ms": 12485,
+            "max_rss_kb": 321488,
+            "peak_memory_measurement": "/usr/bin/time -v"
+          },
+          {
+            "name": "avi_chunk_step_exact",
+            "verdict": "pass",
+            "raw_result": "VERIFICATION:- SUCCESSFUL",
+            "elapsed_ms": 8292,
+            "max_rss_kb": 319032,
+            "peak_memory_measurement": "/usr/bin/time -v"
+          }
+        ],
+        "rerun_in_gate_fix": false,
+        "rerun_reason": "committed PR head evidence already passes; gate-fix changes do not modify production code, runner semantics, or proof code"
+      }
+    },
+    "all_harnesses": "NotRun: unselected legacy and other proof groups are outside this slice"
+  },
+  "mutation": {
+    "primary": {
+      "raw_dir": "kani-mutation/",
+      "edit": "production decode_pcm_integer_sample unsigned centering subtraction removed (raw as f64 - midpoint changed to raw as f64)",
+      "lane_exit": 1,
+      "lane_verdict": "fail",
+      "reason": "4 harness(es) failed verification (1 verified): mp4_pcm_integer_sample_width8_exact, mp4_pcm_integer_sample_width16_exact, mp4_pcm_integer_sample_width24_exact, mp4_pcm_integer_sample_width32_exact",
+      "selected_proofs": 5,
+      "verified_proofs": 1,
+      "total_elapsed_ms": 163969,
+      "max_observed_rss_kb": 429896,
+      "rss_measured_proofs": 5,
+      "peak_memory_measurement": "/usr/bin/time -v",
+      "failed_harnesses": [
+        "mp4_pcm_integer_sample_width8_exact",
+        "mp4_pcm_integer_sample_width16_exact",
+        "mp4_pcm_integer_sample_width24_exact",
+        "mp4_pcm_integer_sample_width32_exact"
+      ],
+      "range_proof": "mp4_sample_byte_range_exact remained successful because the mutation is outside its ownership"
+    },
+    "supplemental_dirty_state_rerun": {
+      "raw_dir": "kani-mutation-rerun/",
+      "transcript": "native/kani-mutation-rerun.txt",
+      "lane_exit": 1,
+      "lane_verdict": "fail",
+      "reason": "4 harness(es) failed verification (1 verified): mp4_pcm_integer_sample_width8_exact, mp4_pcm_integer_sample_width16_exact, mp4_pcm_integer_sample_width24_exact, mp4_pcm_integer_sample_width32_exact",
+      "selected_proofs": 5,
+      "verified_proofs": 1,
+      "total_elapsed_ms": 34407,
+      "max_observed_rss_kb": 429980,
+      "rss_measured_proofs": 5,
+      "peak_memory_measurement": "/usr/bin/time -v",
+      "note": "valid supplemental detection record from the dirty residual state; not canonical evidence"
+    },
+    "restore_method_initial": "byte-for-byte copy from mp4.rs.before-mutation; cmp exit 0; CRLF worktree sha256 392e221c82ddeb43e37da473b4e1b6b9fdfb917876d671e861a0472358ffd25c",
+    "residual_dirty_restore": "dirty diff saved to dirty-worktree-20261129/mp4-rs-residual-mutation.diff, then git checkout restored HEAD; git diff -- crates/al-media/src/mp4.rs empty in native/post-restore-check.txt",
+    "post_revert_lane": "kani-post-revert/verdict.json"
+  },
+  "runtime": {
+    "fmt": {
+      "command": "mise run fmt",
+      "exit": 0,
+      "log": "native/fmt-final.txt"
+    },
+    "check": {
+      "command": "mise run check al-media",
+      "exit": 0,
+      "log": "native/check-final.txt"
+    },
+    "lint": {
+      "command": "mise run lint al-media",
+      "exit": 0,
+      "log": "native/lint-final.txt"
+    },
+    "test": {
+      "command": "mise run test al-media",
+      "exit": 0,
+      "log": "native/test-final.txt",
+      "summary": "lib 132 passed; MP4 integration 32 passed; all targeted suites passed"
+    },
+    "test_formal": {
+      "command": "mise run test-formal",
+      "exit": 0,
+      "log": "native/test-formal-final.txt",
+      "summary": "formal_containers 7 passed; formal_wav 7 passed"
+    },
+    "node_check": {
+      "command": "mise exec -- node --check tools/run-formal-kani.mjs",
+      "exit": 0,
+      "log": "native/node-check-final.txt"
+    },
+    "prek": {
+      "command": "mise exec -- prek run --all-files",
+      "exit": 0,
+      "log": "native/prek-final.txt",
+      "note": "staged normalization runs exited 1 while hooks normalized whitespace/end-of-file/JSON formatting (native/prek-staged-normalize-first.txt and native/prek-staged-biome-second.txt); restaged final run passed"
+    }
+  },
+  "residual_notrun_scope": [
+    "MP4-PCM-EXTRACT-007 Property whole",
+    "dynamic Vec concatenation and payload copy",
+    "multi-sample ordering/copy and 3+ samples",
+    "float32/float64 conversion, NaN/Infinity",
+    "frame alignment/channel interleaving",
+    "parser integration, compressed codec semantics, diagnostics, I/O, allocation, public API whole no-panic",
+    "multi-chunk end-to-end materialization, spc 3/4, sizes len 3/4, stts/ctts, box parser completeness",
+    "AVI/WAV residual, shared PCM conversion, Lean/runner tactical redesign, legacy proof retirement, complete cost matrix"
+  ],
+  "branch_ci": {
+    "result": "NotApplicable/NotRun",
+    "evidence": "native/gh-run-list.txt",
+    "reason": "ci.yml is workflow_dispatch-only; gh run list returned [] and no manual dispatch was started. Empty gh pr checks is not treated as CI pass."
+  },
+  "integrated_ci": {
+    "result": "NotRun",
+    "reason": "integration validation requires post-merge CI evidence for the main SHA and is Coordinator-owned"
+  },
+  "pr281": {
+    "touched": false,
+    "evidence": "native/pr281-readonly-check.txt",
+    "note": "read-only gh pr view only; no checkout/update/push/close/comment/merge/rebase"
+  },
+  "ruviform": {
+    "inherited_assets": "no new Ruviform verification asset; existing formal-verification policy and cost-recording knowledge were reused read-only",
+    "reduction_candidate": "fixed-width PCM byte conversion may be reusable, but current semantics are tied to AudioLens WAV pre-normalization integer-scale contract and no Ruviform byte-decode-helper ownership exists",
+    "action": "no Ruviform file or Issue changed; candidate and rationale are handed to Coordinator in PR/evidence"
+  },
+  "docs_index": "not edited; Coordinator owns integration-time index synchronization"
+}

@@ -17,7 +17,7 @@
 
 ## 今回の proof family
 
-post-revert canonical lane（`kani-canonical/verdict.json`）:
+初回 canonical lane（`kani-canonical/verdict.json`）は clean production に対する 5/5 passである。
 
 | harness | elapsed | max RSS | verdict |
 | --- | ---: | ---: | --- |
@@ -28,13 +28,26 @@ post-revert canonical lane（`kani-canonical/verdict.json`）:
 | `mp4_pcm_integer_sample_width32_exact` | 44.638 s | 428564 KiB | SUCCESSFUL |
 | 合計/最大 | 179.887 s | 429548 KiB | pass |
 
-初回 canonical lane は compile 修正後の完全な 5 proof passで、合計 193.075 s、最大 RSS 429752 KiBだった。post-revert lane は byte-for-byte revert 後の clean tree に対する canonical evidenceである。時間には Cargo と Kani を含み、runner の env-detect と WSL mirror 準備は含まない。いずれも 1 proof 600 秒以内・ピーク RSS 4 GiB 未満の設計予算内である。
+Gate 修正で dirty mutation を復元した後に再実行した post-revert canonical lane（`kani-post-revert/verdict.json`）は次のとおりである。
 
-mutation lane は検出能力確認用であり、canonical evidence として使わない。unsigned centering subtraction除去に対し、4 件の integer conversion proofが fail、range proofは pass、lane 合計は 163.969 s、最大 RSS 429896 KiBだった。
+| harness | elapsed | max RSS | verdict |
+| --- | ---: | ---: | --- |
+| `mp4_sample_byte_range_exact` | 8.140 s | 311596 KiB | SUCCESSFUL |
+| `mp4_pcm_integer_sample_width8_exact` | 7.444 s | 428588 KiB | SUCCESSFUL |
+| `mp4_pcm_integer_sample_width16_exact` | 7.614 s | 429060 KiB | SUCCESSFUL |
+| `mp4_pcm_integer_sample_width24_exact` | 8.023 s | 428608 KiB | SUCCESSFUL |
+| `mp4_pcm_integer_sample_width32_exact` | 8.776 s | 429148 KiB | SUCCESSFUL |
+| 合計/最大 | 39.997 s | 429148 KiB | pass |
+
+post-revert lane の時間が短いのは WSL mirror 内の Cargo/Kani cache が温まっているためであり、proof verdict や対象範囲の違いではない。時間には Cargo と Kani を含み、runner の env-detect と WSL mirror 準備は含まない。いずれも 1 proof 600 秒以内・ピーク RSS 4 GiB 未満の設計予算内である。
+
+## Mutation cost
+
+mutation lane は検出能力確認用であり、canonical evidence として使わない。unsigned centering subtraction 除去に対し、committed `kani-mutation/` では 4 件の integer conversion proofが fail、range proofは pass、lane 合計は 163.969 s、最大 RSS 429896 KiBだった。dirty worktree 整理時の supplemental rerun（`kani-mutation-rerun/`）でも同じ semantic verdict で、lane 合計 34.407 s、最大 RSS 429980 KiBだった。
 
 ## 再実行コスト
 
-`mp4-pcm-extraction` group は 5 proof だけを選択できるため、sample byte range / integer scalar conversion 変更時の再実行は全 61 件ではなく約 3 分級である。MP4 table/scan/boundary/declaration を共有する変更では、本 slice と同じく対応する regression group を選択再実行する。
+`mp4-pcm-extraction` group は 5 proof だけを選択できるため、sample byte range / integer scalar conversion 変更時の再実行は全 61 件ではなく、初回 canonical で約 3 分、cache が効いた post-revert で約 40 秒だった。MP4 table/scan/boundary/declaration を共有する変更では、本 slice と同じく対応する regression group を選択再実行する。
 
 | regression group | proofs | total elapsed | max RSS |
 | --- | ---: | ---: | ---: |
@@ -43,4 +56,4 @@ mutation lane は検出能力確認用であり、canonical evidence として�
 | `mp4-scan` | 1/1 | 27.911 s | 323488 KiB |
 | `mp4-avi-boundary` | 2/2 | 20.777 s | 321488 KiB |
 
-完全な旧新 cost matrix は後続 sliceに残す。
+これらの regression group は PR head committed evidence で既に Pass であるため、Gate 修正では再実行していない。再実行しない判断は `actions.jsonl` に記録する。完全な旧新 cost matrix は後続 sliceに残す。

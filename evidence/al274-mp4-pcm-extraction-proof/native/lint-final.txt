@@ -1,0 +1,12 @@
+# command: mise run lint al-media
+# started_at: 2026-11-29T16:45:45+09:00
+[lint] $ if [ "$#" -lt 1 ]; then
+   Compiling al-core v0.1.0 (G:\orca\workspaces\audio-lens\al274-mp4-pcm-extraction-proof\crates\al-core)
+    Checking al-testkit v0.1.0 (G:\orca\workspaces\audio-lens\al274-mp4-pcm-extraction-proof\crates\al-testkit)
+    Checking al-job v0.1.0 (G:\orca\workspaces\audio-lens\al274-mp4-pcm-extraction-proof\crates\al-job)
+    Checking al-media v0.1.0 (G:\orca\workspaces\audio-lens\al274-mp4-pcm-extraction-proof\crates\al-media)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 4.63s
+mbx[cache]: 4 hits, 3 misses, 8 not looked up, 10 incremental; 0 B downloaded, 0 B uploaded, 0 B stored locally
+mbx[savings]: disposed of 21.0 TiB logical without being asked. that is rather the point.
+# exit_code: 0
+# finished_at: 2026-11-29T16:45:51+09:00
