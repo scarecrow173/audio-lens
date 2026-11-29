@@ -483,6 +483,63 @@ fn signed_8bit_pcm_decodes_as_pcm_s8() {
 }
 
 #[test]
+fn raw_unsigned_8bit_pcm_uses_centered_integer_scale() {
+    let pcm: Vec<u8> = vec![0x00, 0x80, 0xff];
+    let mut t = soun_pcm_track(1, *b"raw ", 1, 8000, &pcm);
+    t.table = Mp4TableSpec::uniform(pcm, 3, 1, 1);
+    let m = decode_mp4(&write_mp4(&base_spec(vec![t]))).unwrap();
+    let a = m.audio.as_ref().expect("raw u8 decoded");
+    assert_eq!(a.codec, "pcm_u8");
+    assert_eq!(a.sample_format, SampleFormat::PcmU8);
+    assert_eq!(a.samples, vec![-128.0, 0.0, 127.0]);
+}
+
+#[test]
+fn in24_and_in32_decode_big_endian_signed_pcm() {
+    let pcm24: Vec<u8> = vec![0x80, 0x00, 0x00, 0x7f, 0xff, 0xff, 0x00, 0x00, 0x00];
+    let mut t24 = soun_pcm_track(1, *b"in24", 1, 8000, &pcm24);
+    t24.table = Mp4TableSpec::uniform(pcm24, 3, 3, 1);
+    let m = decode_mp4(&write_mp4(&base_spec(vec![t24]))).unwrap();
+    let a = m.audio.as_ref().expect("in24 decoded");
+    assert_eq!(a.codec, "pcm_s24be");
+    assert_eq!(a.sample_format, SampleFormat::PcmS24);
+    assert_eq!(a.samples, vec![-8_388_608.0, 8_388_607.0, 0.0]);
+
+    let pcm32: Vec<u8> = vec![
+        0x80, 0x00, 0x00, 0x00, 0x7f, 0xff, 0xff, 0xff, 0x00, 0x00, 0x00, 0x00,
+    ];
+    let mut t32 = soun_pcm_track(1, *b"in32", 1, 8000, &pcm32);
+    t32.table = Mp4TableSpec::uniform(pcm32, 3, 4, 1);
+    let m = decode_mp4(&write_mp4(&base_spec(vec![t32]))).unwrap();
+    let a = m.audio.as_ref().expect("in32 decoded");
+    assert_eq!(a.codec, "pcm_s32be");
+    assert_eq!(a.sample_format, SampleFormat::PcmS32);
+    assert_eq!(a.samples, vec![-2_147_483_648.0, 2_147_483_647.0, 0.0]);
+}
+
+#[test]
+fn lpcm_unsigned_integer_uses_centered_integer_scale() {
+    let values: Vec<u16> = vec![0, 32768, 65535];
+    let pcm: Vec<u8> = values.iter().flat_map(|v| v.to_le_bytes()).collect();
+    let mut t = soun_pcm_track(1, *b"lpcm", 1, 8000, &pcm);
+    let Mp4EntrySpec::Sound {
+        version,
+        lpcm_flags,
+        ..
+    } = &mut t.entry
+    else {
+        unreachable!()
+    };
+    *version = 2;
+    *lpcm_flags = 8; // packed, little-endian, unsigned integer
+    let m = decode_mp4(&write_mp4(&base_spec(vec![t]))).unwrap();
+    let a = m.audio.as_ref().expect("unsigned lpcm decoded");
+    assert_eq!(a.codec, "pcm_s16le");
+    assert_eq!(a.sample_format, SampleFormat::PcmS16);
+    assert_eq!(a.samples, vec![-32768.0, 0.0, 32767.0]);
+}
+
+#[test]
 fn unsupported_pcm_width_is_integrity_observation_not_failure() {
     // twos with a 12-bit entry: the layout resolves but the width is
     // unsupported — metadata and timing survive as observations.

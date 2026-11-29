@@ -946,6 +946,25 @@ fn first_pcm_declaration(sound: &[SoundEntry]) -> Option<(usize, &SoundEntry, Pc
         .find_map(|(index, entry)| pcm_layout(entry).map(|layout| (index, entry, layout)))
 }
 
+/// Decode one fixed-width integer PCM sample to the same integer scale
+/// that `decode_pcm_bytes` returns as `f64`.
+fn decode_pcm_integer_sample(bytes: &[u8], signed: bool, big_endian: bool, bits: u16) -> f64 {
+    let raw = if big_endian {
+        bytes.iter().fold(0u64, |v, &b| (v << 8) | u64::from(b))
+    } else {
+        bytes
+            .iter()
+            .rev()
+            .fold(0u64, |v, &b| (v << 8) | u64::from(b))
+    };
+    if signed {
+        let shift = 64 - bits;
+        ((raw << shift) as i64 >> shift) as f64
+    } else {
+        raw as f64 - (1u64 << (bits - 1)) as f64
+    }
+}
+
 /// Decode raw PCM bytes to integer-scale `f64` under `layout`, keeping
 /// the WAV pre-normalization contract: unsigned input is offset to a
 /// signed integer scale (u8 → −128..127 like WAV `PcmU8`; wider
@@ -965,11 +984,6 @@ fn decode_pcm_bytes(
     {
         return Err(MediaError::malformed("PCM sample data ends mid-frame"));
     }
-    let signed_int = |raw: u64, bits: u16| -> f64 {
-        let shift = 64 - bits;
-        ((raw << shift) as i64 >> shift) as f64
-    };
-    let unsigned_int = |raw: u64, bits: u16| -> f64 { raw as f64 - (1u64 << (bits - 1)) as f64 };
     let mut samples = Vec::with_capacity(data.len() / width);
     for s in data.chunks_exact(width) {
         let v = if layout.float {
@@ -989,16 +1003,7 @@ fn decode_pcm_bytes(
                 }
             }
         } else {
-            let raw = if layout.big_endian {
-                s.iter().fold(0u64, |v, &b| (v << 8) | u64::from(b))
-            } else {
-                s.iter().rev().fold(0u64, |v, &b| (v << 8) | u64::from(b))
-            };
-            if layout.signed {
-                signed_int(raw, layout.bits)
-            } else {
-                unsigned_int(raw, layout.bits)
-            }
+            decode_pcm_integer_sample(s, layout.signed, layout.big_endian, layout.bits)
         };
         samples.push(v);
     }
@@ -1032,6 +1037,29 @@ fn pcm_codec_name(layout: &PcmLayout, format: SampleFormat) -> String {
     }
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Mp4SampleRangeError {
+    OffsetOverflow,
+    ExtendsPastEnd,
+}
+
+/// Validate one sample's byte range and map it to `usize` slice indices.
+fn mp4_sample_byte_range(
+    offset: u64,
+    size: u32,
+    data_len: usize,
+) -> Result<std::ops::Range<usize>, Mp4SampleRangeError> {
+    let end = offset
+        .checked_add(u64::from(size))
+        .ok_or(Mp4SampleRangeError::OffsetOverflow)?;
+    let end = usize::try_from(end).map_err(|_| Mp4SampleRangeError::ExtendsPastEnd)?;
+    if end > data_len {
+        return Err(Mp4SampleRangeError::ExtendsPastEnd);
+    }
+    let start = usize::try_from(offset).map_err(|_| Mp4SampleRangeError::ExtendsPastEnd)?;
+    Ok(start..end)
+}
+
 /// Extract the bytes of every sample mapped to `sd_index`, in decode
 /// order, concatenated — the PCM sample stream.
 fn extract_sample_bytes(data: &[u8], map: &ChunkMap, sd_index: u32) -> Result<Vec<u8>, MediaError> {
@@ -1040,13 +1068,13 @@ fn extract_sample_bytes(data: &[u8], map: &ChunkMap, sd_index: u32) -> Result<Ve
         if sd != sd_index {
             continue;
         }
-        let end = offset
-            .checked_add(u64::from(size))
-            .ok_or_else(|| MediaError::malformed("sample offset overflows"))?;
-        let body = data
-            .get(offset as usize..end as usize)
-            .ok_or_else(|| MediaError::malformed("sample extends past end of file"))?;
-        out.extend_from_slice(body);
+        let range = mp4_sample_byte_range(offset, size, data.len()).map_err(|error| {
+            MediaError::malformed(match error {
+                Mp4SampleRangeError::OffsetOverflow => "sample offset overflows",
+                Mp4SampleRangeError::ExtendsPastEnd => "sample extends past end of file",
+            })
+        })?;
+        out.extend_from_slice(&data[range]);
     }
     Ok(out)
 }
@@ -2232,6 +2260,101 @@ mod proofs {
         });
         assert_eq!(actual, expected);
     }
+
+    #[kani::proof]
+    fn mp4_sample_byte_range_exact() {
+        let offset: u64 = kani::any();
+        let size: u32 = kani::any();
+        let data_len: usize = kani::any();
+        let actual = mp4_sample_byte_range(offset, size, data_len);
+
+        let end_wide = u128::from(offset) + u128::from(size);
+        let overflows_u64 = end_wide > u128::from(u64::MAX);
+        let fits_usize = end_wide <= usize::MAX as u128;
+        let end_in_len = end_wide <= data_len as u128;
+        let accept = !overflows_u64 && fits_usize && end_in_len;
+
+        assert_eq!(actual.is_ok(), accept);
+        assert_eq!(actual.is_err(), !accept);
+        match actual {
+            Ok(range) => {
+                assert_eq!(range.start as u128, u128::from(offset));
+                assert_eq!(range.end as u128, end_wide);
+                assert!(range.start <= range.end);
+                assert!(range.end <= data_len);
+            }
+            Err(error) => {
+                assert_eq!(error == Mp4SampleRangeError::OffsetOverflow, overflows_u64);
+                assert_eq!(error == Mp4SampleRangeError::ExtendsPastEnd, !overflows_u64);
+            }
+        }
+    }
+
+    fn expected_pcm_integer_sample<const WIDTH: usize>(
+        storage: [u8; 4],
+        signed: bool,
+        big_endian: bool,
+    ) -> f64 {
+        let mut raw = 0u128;
+        let mut weight = 1u128;
+        for position in 0..WIDTH {
+            let index = if big_endian {
+                WIDTH - 1 - position
+            } else {
+                position
+            };
+            raw += u128::from(storage[index]) * weight;
+            weight *= 256;
+        }
+        let bits = (WIDTH * 8) as u32;
+        if signed {
+            let sign_bit = 1u128 << (bits - 1);
+            let modulus = 1i128 << bits;
+            let raw = raw as i128;
+            let value = if raw as u128 & sign_bit != 0 {
+                raw - modulus
+            } else {
+                raw
+            };
+            value as f64
+        } else {
+            raw as f64 - (1u128 << (bits - 1)) as f64
+        }
+    }
+
+    fn verify_pcm_integer_sample_width<const WIDTH: usize>() {
+        let storage: [u8; 4] = kani::any();
+        let signed: bool = kani::any();
+        let big_endian: bool = kani::any();
+        let actual =
+            decode_pcm_integer_sample(&storage[..WIDTH], signed, big_endian, (WIDTH * 8) as u16);
+        let expected = expected_pcm_integer_sample::<WIDTH>(storage, signed, big_endian);
+        assert_eq!(actual, expected);
+    }
+
+    #[kani::proof]
+    #[kani::unwind(2)]
+    fn mp4_pcm_integer_sample_width8_exact() {
+        verify_pcm_integer_sample_width::<1>();
+    }
+
+    #[kani::proof]
+    #[kani::unwind(3)]
+    fn mp4_pcm_integer_sample_width16_exact() {
+        verify_pcm_integer_sample_width::<2>();
+    }
+
+    #[kani::proof]
+    #[kani::unwind(4)]
+    fn mp4_pcm_integer_sample_width24_exact() {
+        verify_pcm_integer_sample_width::<3>();
+    }
+
+    #[kani::proof]
+    #[kani::unwind(5)]
+    fn mp4_pcm_integer_sample_width32_exact() {
+        verify_pcm_integer_sample_width::<4>();
+    }
 }
 
 #[cfg(test)]
@@ -2548,5 +2671,126 @@ mod tests {
         assert_eq!(index, 1);
         assert_eq!(&entry.format, b"sowt");
         assert_eq!(pcm_supported_width(&layout), None);
+    }
+
+    #[test]
+    fn sample_byte_range_accepts_exact_end_and_zero_width_at_end() {
+        assert_eq!(mp4_sample_byte_range(2, 3, 10), Ok(2..5));
+        assert_eq!(mp4_sample_byte_range(10, 0, 10), Ok(10..10));
+        assert_eq!(
+            mp4_sample_byte_range(u64::MAX - 3, 3, usize::MAX),
+            Ok((u64::MAX - 3) as usize..u64::MAX as usize)
+        );
+    }
+
+    #[test]
+    fn sample_byte_range_rejects_overflow_and_past_end_complement() {
+        assert_eq!(
+            mp4_sample_byte_range(u64::MAX, 1, usize::MAX),
+            Err(Mp4SampleRangeError::OffsetOverflow)
+        );
+        assert_eq!(
+            mp4_sample_byte_range(9, 2, 10),
+            Err(Mp4SampleRangeError::ExtendsPastEnd)
+        );
+        assert_eq!(
+            mp4_sample_byte_range(11, 0, 10),
+            Err(Mp4SampleRangeError::ExtendsPastEnd)
+        );
+    }
+
+    #[test]
+    fn extract_sample_bytes_preserves_decode_order_and_range_error_mapping() {
+        let data: Vec<u8> = (0u8..20).collect();
+        let map = ChunkMap {
+            samples: vec![(2, 3, 1), (8, 2, 2), (5, 4, 1)],
+        };
+        assert_eq!(
+            extract_sample_bytes(&data, &map, 1).unwrap(),
+            vec![2, 3, 4, 5, 6, 7, 8]
+        );
+
+        let overflowing = ChunkMap {
+            samples: vec![(u64::MAX, 1, 1)],
+        };
+        let error = extract_sample_bytes(&data, &overflowing, 1).unwrap_err();
+        assert!(matches!(
+            error,
+            MediaError::Malformed { ref reason } if reason == "sample offset overflows"
+        ));
+
+        let past_end = ChunkMap {
+            samples: vec![(19, 2, 1)],
+        };
+        let error = extract_sample_bytes(&data, &past_end, 1).unwrap_err();
+        assert!(matches!(
+            error,
+            MediaError::Malformed { ref reason } if reason == "sample extends past end of file"
+        ));
+    }
+
+    #[test]
+    fn pcm_integer_sample_decodes_signed_width_and_endianness() {
+        assert_eq!(decode_pcm_integer_sample(&[0x80], true, true, 8), -128.0);
+        assert_eq!(decode_pcm_integer_sample(&[0x7f], true, false, 8), 127.0);
+        assert_eq!(
+            decode_pcm_integer_sample(&[0x00, 0x80], true, false, 16),
+            -32768.0
+        );
+        assert_eq!(
+            decode_pcm_integer_sample(&[0x7f, 0xff], true, true, 16),
+            32767.0
+        );
+        assert_eq!(
+            decode_pcm_integer_sample(&[0x80, 0x00, 0x00], true, true, 24),
+            -8_388_608.0
+        );
+        assert_eq!(
+            decode_pcm_integer_sample(&[0x00, 0x00, 0x80], true, false, 24),
+            -8_388_608.0
+        );
+        assert_eq!(
+            decode_pcm_integer_sample(&[0xff, 0xff, 0x7f], true, false, 24),
+            8_388_607.0
+        );
+        assert_eq!(
+            decode_pcm_integer_sample(&[0x80, 0x00, 0x00, 0x00], true, true, 32),
+            -2_147_483_648.0
+        );
+        assert_eq!(
+            decode_pcm_integer_sample(&[0xff, 0xff, 0xff, 0x7f], true, false, 32),
+            2_147_483_647.0
+        );
+    }
+
+    #[test]
+    fn pcm_integer_sample_decodes_unsigned_offset_widths() {
+        assert_eq!(decode_pcm_integer_sample(&[0x00], false, true, 8), -128.0);
+        assert_eq!(decode_pcm_integer_sample(&[0x80], false, false, 8), 0.0);
+        assert_eq!(decode_pcm_integer_sample(&[0xff], false, true, 8), 127.0);
+        assert_eq!(
+            decode_pcm_integer_sample(&[0x00, 0x00], false, false, 16),
+            -32768.0
+        );
+        assert_eq!(
+            decode_pcm_integer_sample(&[0xff, 0xff], false, true, 16),
+            32767.0
+        );
+        assert_eq!(
+            decode_pcm_integer_sample(&[0x00, 0x00, 0x00], false, true, 24),
+            -8_388_608.0
+        );
+        assert_eq!(
+            decode_pcm_integer_sample(&[0xff, 0xff, 0xff], false, false, 24),
+            8_388_607.0
+        );
+        assert_eq!(
+            decode_pcm_integer_sample(&[0x00, 0x00, 0x00, 0x00], false, true, 32),
+            -2_147_483_648.0
+        );
+        assert_eq!(
+            decode_pcm_integer_sample(&[0xff, 0xff, 0xff, 0xff], false, false, 32),
+            2_147_483_647.0
+        );
     }
 }
