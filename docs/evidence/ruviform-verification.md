@@ -4,7 +4,7 @@ type: "evidence"
 status: "approved"
 title: "検証記録: Ruviform 移行・pin 更新・契約 API・消費者 oracle"
 created: "2026-11-19"
-updated: "2026-11-28"
+updated: "2026-11-30"
 owners: []
 relations:
   source: []
@@ -100,6 +100,10 @@ Ruviform 依存・pin 更新・契約 API 採用・consumer oracle に関する�
 - 差分評価: rf#1015 の `SampleFormat::ALL` additive inventory/io-wav formal 整理、rf#1070 `HostError::PermissionDenied`、rf#1071 scoped offline render attestation、rf#1072 coordinated state capture foundation（wire v11）を分類。AL direct use は `al-media` の `SampleFormat` map と rf628 oracle の `ruviform-audio-test`/`SampleRate` のみで、plugin/offline/state capture API は direct use 0 件。`ruviform-audio`/plugin chain は `al-analysis` の dev-dependency `ruviform-audio-test` 経由の transitive compile surface。詳細は `evidence/al127/ef848f5c-verification.md`。
 - 検証: pin guard、`cargo fetch --locked`、analysis/service/CLI/GUI check/test、UI typecheck/test、GPUI check/lint/test/build、real-headless blocked-probe、prek が全て exit 0。`test al-analysis` は rf628 oracle を含む 151 tests pass、`test-ui` は 113 tests pass、`test-ui-gpui` は 118 tests pass、OBS noninterference oracle は 2 tests pass、`build-ui-gpui` は gpui fork 経由の `al-desktop` Native Build/Link 合格。
 - target `ef848f5c` exact の upstream `ci`/`consumer-verify` run は未観測で NotRun/unknown。ancestor `0cd61a31` の upstream `ci` run 46240110193 success と `e3f65016` head の consumer-verify run 46175125070 success は参考証拠であり target exact Pass に昇格しない。interactive real GUI/pixel/IME、macOS/Linux、外部実機、cross-consumer tuple は Deferred/後続。
+- PR #308 の direct consumer oracle lane（`evidence/al127/ef848f5c-headless-oracle/headless-oracle.md`）では、ruviform target `ef848f5c` に対する Windows/headless lane で `test al-media` 223 pass、`test al-locate` 95 pass + 2 ignored、`test al-job` 40 pass、`test al-dataset` 46 pass を記録した。media ingest の無音独立 fixture、device underrun、ignored test、real GUI-L2、macOS/Linux、cross-consumer exact verify は Pass へ繰り上げない。
+- 同 lane の repin前 `mise run bench-frozen` は exit 1 で、kernel 4 cell pass・pipeline の lag/stage/rep divergence 0・性能閾値内だったが、pipeline 3 cell で fingerprint pin diff 各 11 のため fail だった。当時は candidate review 未実施であり、behavior diff の有無は未確定と記録した。
+- 本 baseline review slice（`evidence/al127/ef848f5c-baseline-review/baseline-review.md`）では、candidate を生成して pinned baseline と file-level で比較し、11件/cell の fingerprint diff が decoder/feature provenance rev stamp に完全帰属することを artifact hash reverse-check で確認した。added/missing path 0、lag/stage/rep divergence 0、decision path/artifact 構造の未説明差 0、性能は旧 pin 閾値内だったため、runbook に従って approval 付きで repin した。
+- repin後の `mise run bench-frozen` は exit 0、wall time 339,222ms で、kernel 4 cell と pipeline 3 cell の 7 cell がすべて pass、pipeline fingerprint pin diff は 0 だった。これは Windows/headless のローカル検証であり、merge 後 main SHA の CI 証拠、3OS CI、real GUI/EXT、cross-consumer exact verify、次回 pin bump は引き続き後続とする。
 
 
 ## 未検証・制約

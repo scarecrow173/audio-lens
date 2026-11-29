@@ -1,0 +1,5 @@
+command=mise exec -- prek run --all-files
+exit_code=0
+start_utc=2026-11-29T18:52:27Z
+end_utc=2026-11-29T18:52:36Z
+wall_ms=8182

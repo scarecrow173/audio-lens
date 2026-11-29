@@ -1,0 +1,5 @@
+command=mise run bench-frozen pipeline/avi
+exit_code=1
+start_utc=2026-11-29T18:35:06Z
+end_utc=2026-11-29T18:36:40Z
+wall_ms=93743

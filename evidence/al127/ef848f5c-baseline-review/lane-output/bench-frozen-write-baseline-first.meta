@@ -1,0 +1,5 @@
+command=mise run bench-frozen --write-baseline evidence/al127/ef848f5c-baseline-review/baseline-candidate.json
+exit_code=0
+start_utc=2026-11-29T18:19:37Z
+end_utc=2026-11-29T18:27:01Z
+wall_ms=443703
