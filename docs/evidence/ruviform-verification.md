@@ -92,6 +92,16 @@ Ruviform 依存・pin 更新・契約 API 採用・consumer oracle に関する�
 - 検証: pin guard、`cargo fetch --locked`、analysis/service/CLI/GUI check/test、UI typecheck/test、GPUI check/lint/test/build、real-headless blocked-probe、prek が全て exit 0。`test al-analysis` は rf628 oracle を含む 151 tests pass、`test-ui-gpui` は 118 tests pass、`build-ui-gpui` は gpui fork 経由の `al-desktop` Native Build/Link 合格。
 - upstream `eea9e209` では `ci` run 46134393707 が success。`consumer-verify` run 46144010070 は verify-audiolens success / verify-synvelis failure / summary failure で、cross-consumer tuple は未解決のまま後続。interactive real GUI/pixel/IME、macOS/Linux、外部実機は Deferred/後続。
 
+## AL#127 ruviform pin ef848f5c 追従
+
+- candidate tuple: ruviform `ef848f5c12a7b31a86c4c8a7196c22a1517a1f11` / AL pin bump commit `7ba93586d62f7e60a26659efb03bcc75dfdc4dea` / lockfile resolved `ef848f5c12a7b31a86c4c8a7196c22a1517a1f11`。25 個の ruviform package が単一 SHA に解決され、manifest 非変更を維持。
+- 起稿後に upstream main は `697f7377de1abdaa9e2586134d52625aaf9b70e5` まで進行したが、read-only clone で実測した `ef848f5c..697f7377` は 1 commit/4 files の docs/evidence-only drift であり、Coordinator 決定どおり target freeze `ef848f5c` を維持。
+- `Cargo.lock` 差分は 25 個の ruviform source fragment のみ。package 追加・削除や無関係 version bump はなく、`gpui` fork source は前 slice から既存で本 slice の新規差分ではない。
+- 差分評価: rf#1015 の `SampleFormat::ALL` additive inventory/io-wav formal 整理、rf#1070 `HostError::PermissionDenied`、rf#1071 scoped offline render attestation、rf#1072 coordinated state capture foundation（wire v11）を分類。AL direct use は `al-media` の `SampleFormat` map と rf628 oracle の `ruviform-audio-test`/`SampleRate` のみで、plugin/offline/state capture API は direct use 0 件。`ruviform-audio`/plugin chain は `al-analysis` の dev-dependency `ruviform-audio-test` 経由の transitive compile surface。詳細は `evidence/al127/ef848f5c-verification.md`。
+- 検証: pin guard、`cargo fetch --locked`、analysis/service/CLI/GUI check/test、UI typecheck/test、GPUI check/lint/test/build、real-headless blocked-probe、prek が全て exit 0。`test al-analysis` は rf628 oracle を含む 151 tests pass、`test-ui` は 113 tests pass、`test-ui-gpui` は 118 tests pass、OBS noninterference oracle は 2 tests pass、`build-ui-gpui` は gpui fork 経由の `al-desktop` Native Build/Link 合格。
+- target `ef848f5c` exact の upstream `ci`/`consumer-verify` run は未観測で NotRun/unknown。ancestor `0cd61a31` の upstream `ci` run 46240110193 success と `e3f65016` head の consumer-verify run 46175125070 success は参考証拠であり target exact Pass に昇格しない。interactive real GUI/pixel/IME、macOS/Linux、外部実機、cross-consumer tuple は Deferred/後続。
+
+
 ## 未検証・制約
 
 - canonical e2e +10%/locate +17% の net 回帰(#133)は未解消。ruviform 側の `prefers_direct` 係数 8.0 が pow2 radix-4 前提で誤判定すること、Full mode で tpl≈sig の smooth 化恩恵が薄いことを ruviform Issue として起票提案。
