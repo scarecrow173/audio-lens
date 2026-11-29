@@ -1,0 +1,198 @@
+{
+  "cells": {
+    "pipeline/avi": {
+      "actual_vs_candidate": {
+        "diff_count": 0,
+        "diffs": []
+      },
+      "container": "avi",
+      "job": "JOB-c1mzyrhacsXsn2vT65ikhk",
+      "pinned_vs_candidate_files": [
+        "analysis/features/cheap/IN-#1.json",
+        "analysis/features/cheap/IN-#2.json",
+        "analysis/features/expensive/IN-#1__r000.json",
+        "analysis/features/expensive/IN-#2__r000.json",
+        "analysis/features/reference/IN-#2__IN-#1.json",
+        "analysis/inputs/IN-#1.metadata.json",
+        "analysis/inputs/IN-#2.metadata.json",
+        "analysis/manifest.json",
+        "inputs/IN-#1/metadata.json",
+        "inputs/IN-#2/metadata.json",
+        "manifest.json"
+      ],
+      "rev_json_paths_by_file": {
+        "analysis/features/cheap/IN-#1.json": ["records[*].params.ruviform.rev"],
+        "analysis/features/cheap/IN-#2.json": ["records[*].params.ruviform.rev"],
+        "analysis/features/expensive/IN-#1__r000.json": ["records[*].params.ruviform.rev"],
+        "analysis/features/expensive/IN-#2__r000.json": ["records[*].params.ruviform.rev"],
+        "analysis/features/reference/IN-#2__IN-#1.json": ["records[*].params.ruviform.rev"],
+        "analysis/inputs/IN-#1.metadata.json": [
+          "decoder.attempts[*].version",
+          "decoder.settings.ruviform.rev",
+          "decoder.version"
+        ],
+        "analysis/inputs/IN-#2.metadata.json": [
+          "decoder.attempts[*].version",
+          "decoder.settings.ruviform.rev",
+          "decoder.version"
+        ],
+        "analysis/manifest.json": [
+          "artifacts[*].provenance.params.decoder.attempts[*].version",
+          "artifacts[*].provenance.params.decoder.settings.ruviform.rev",
+          "artifacts[*].provenance.params.decoder.version",
+          "artifacts[*].provenance.params.ruviform.rev"
+        ],
+        "inputs/IN-#1/metadata.json": [
+          "decoder.attempts[*].version",
+          "decoder.settings.ruviform.rev",
+          "decoder.version"
+        ],
+        "inputs/IN-#2/metadata.json": [
+          "decoder.attempts[*].version",
+          "decoder.settings.ruviform.rev",
+          "decoder.version"
+        ],
+        "manifest.json": [
+          "artifacts[*].params.decoder.attempts[*].version",
+          "artifacts[*].params.decoder.settings.ruviform.rev",
+          "artifacts[*].params.decoder.version",
+          "artifacts[*].params.ruviform.rev"
+        ]
+      },
+      "rewritten_old_rev_vs_pinned": {
+        "diff_count": 0,
+        "diffs": []
+      }
+    },
+    "pipeline/e2e": {
+      "actual_vs_candidate": {
+        "diff_count": 0,
+        "diffs": []
+      },
+      "container": "wav",
+      "job": "JOB-BjAt88JDWcVRiW60MYL5bz",
+      "pinned_vs_candidate_files": [
+        "analysis/features/cheap/IN-#1.json",
+        "analysis/features/cheap/IN-#2.json",
+        "analysis/features/expensive/IN-#1__r000.json",
+        "analysis/features/expensive/IN-#2__r000.json",
+        "analysis/features/reference/IN-#2__IN-#1.json",
+        "analysis/inputs/IN-#1.metadata.json",
+        "analysis/inputs/IN-#2.metadata.json",
+        "analysis/manifest.json",
+        "inputs/IN-#1/metadata.json",
+        "inputs/IN-#2/metadata.json",
+        "manifest.json"
+      ],
+      "rev_json_paths_by_file": {
+        "analysis/features/cheap/IN-#1.json": ["records[*].params.ruviform.rev"],
+        "analysis/features/cheap/IN-#2.json": ["records[*].params.ruviform.rev"],
+        "analysis/features/expensive/IN-#1__r000.json": ["records[*].params.ruviform.rev"],
+        "analysis/features/expensive/IN-#2__r000.json": ["records[*].params.ruviform.rev"],
+        "analysis/features/reference/IN-#2__IN-#1.json": ["records[*].params.ruviform.rev"],
+        "analysis/inputs/IN-#1.metadata.json": [
+          "decoder.attempts[*].version",
+          "decoder.settings.ruviform.rev",
+          "decoder.version"
+        ],
+        "analysis/inputs/IN-#2.metadata.json": [
+          "decoder.attempts[*].version",
+          "decoder.settings.ruviform.rev",
+          "decoder.version"
+        ],
+        "analysis/manifest.json": [
+          "artifacts[*].provenance.params.decoder.attempts[*].version",
+          "artifacts[*].provenance.params.decoder.settings.ruviform.rev",
+          "artifacts[*].provenance.params.decoder.version",
+          "artifacts[*].provenance.params.ruviform.rev"
+        ],
+        "inputs/IN-#1/metadata.json": [
+          "decoder.attempts[*].version",
+          "decoder.settings.ruviform.rev",
+          "decoder.version"
+        ],
+        "inputs/IN-#2/metadata.json": [
+          "decoder.attempts[*].version",
+          "decoder.settings.ruviform.rev",
+          "decoder.version"
+        ],
+        "manifest.json": [
+          "artifacts[*].params.decoder.attempts[*].version",
+          "artifacts[*].params.decoder.settings.ruviform.rev",
+          "artifacts[*].params.decoder.version",
+          "artifacts[*].params.ruviform.rev"
+        ]
+      },
+      "rewritten_old_rev_vs_pinned": {
+        "diff_count": 0,
+        "diffs": []
+      }
+    },
+    "pipeline/mp4": {
+      "actual_vs_candidate": {
+        "diff_count": 0,
+        "diffs": []
+      },
+      "container": "mp4",
+      "job": "JOB-3rdLvm0atcSQlFyCzaiOU3",
+      "pinned_vs_candidate_files": [
+        "analysis/features/cheap/IN-#1.json",
+        "analysis/features/cheap/IN-#2.json",
+        "analysis/features/expensive/IN-#1__r000.json",
+        "analysis/features/expensive/IN-#2__r000.json",
+        "analysis/features/reference/IN-#2__IN-#1.json",
+        "analysis/inputs/IN-#1.metadata.json",
+        "analysis/inputs/IN-#2.metadata.json",
+        "analysis/manifest.json",
+        "inputs/IN-#1/metadata.json",
+        "inputs/IN-#2/metadata.json",
+        "manifest.json"
+      ],
+      "rev_json_paths_by_file": {
+        "analysis/features/cheap/IN-#1.json": ["records[*].params.ruviform.rev"],
+        "analysis/features/cheap/IN-#2.json": ["records[*].params.ruviform.rev"],
+        "analysis/features/expensive/IN-#1__r000.json": ["records[*].params.ruviform.rev"],
+        "analysis/features/expensive/IN-#2__r000.json": ["records[*].params.ruviform.rev"],
+        "analysis/features/reference/IN-#2__IN-#1.json": ["records[*].params.ruviform.rev"],
+        "analysis/inputs/IN-#1.metadata.json": [
+          "decoder.attempts[*].version",
+          "decoder.settings.ruviform.rev",
+          "decoder.version"
+        ],
+        "analysis/inputs/IN-#2.metadata.json": [
+          "decoder.attempts[*].version",
+          "decoder.settings.ruviform.rev",
+          "decoder.version"
+        ],
+        "analysis/manifest.json": [
+          "artifacts[*].provenance.params.decoder.attempts[*].version",
+          "artifacts[*].provenance.params.decoder.settings.ruviform.rev",
+          "artifacts[*].provenance.params.decoder.version",
+          "artifacts[*].provenance.params.ruviform.rev"
+        ],
+        "inputs/IN-#1/metadata.json": [
+          "decoder.attempts[*].version",
+          "decoder.settings.ruviform.rev",
+          "decoder.version"
+        ],
+        "inputs/IN-#2/metadata.json": [
+          "decoder.attempts[*].version",
+          "decoder.settings.ruviform.rev",
+          "decoder.version"
+        ],
+        "manifest.json": [
+          "artifacts[*].params.decoder.attempts[*].version",
+          "artifacts[*].params.decoder.settings.ruviform.rev",
+          "artifacts[*].params.decoder.version",
+          "artifacts[*].params.ruviform.rev"
+        ]
+      },
+      "rewritten_old_rev_vs_pinned": {
+        "diff_count": 0,
+        "diffs": []
+      }
+    }
+  },
+  "new_rev": "ef848f5c12a7b31a86c4c8a7196c22a1517a1f11",
+  "old_rev": "e4c9f6f0715da3ac479f8c437d21a021327e51da"
+}

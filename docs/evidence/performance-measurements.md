@@ -4,7 +4,7 @@ type: "evidence"
 status: "approved"
 title: "検証記録: 性能計測・最適化・baseline 管理"
 created: "2026-11-19"
-updated: "2026-11-19"
+updated: "2026-11-30"
 owners: []
 relations:
   source: []
@@ -58,6 +58,14 @@ relations:
 - AL#101: e2e ネット -1.7%(124612→122529ms)。locate -2.8%、reference_analysis +24.8%(band_gain 3rd-octave×窓 NCC ~380ms/pair + f0 corr0 sweep)、expensive_analysis +18.6%。カーネル単位は corr0 sweep 4.0x、NCC plan +23%、conv +45% 等の scalar 化トレードオフ。
 - AL#104: e2e 8/9 run で中立〜改善(-8.2%〜+0%)。`bench_dsp` legacy_fft 4M 325.0ms→ruviform fft 184.6ms/plan 再利用 120.6ms/rfft 68.5ms、`bench_residual` sub_scaled 1src -19%・2src -53%。
 - AL#133 mixed-radix: canonical e2e +10.2%/locate +17.1% の net 回帰。変換長 narrow_lo 65536→64000(-2.3%)、narrow_hi 262144→135000(-48.5%)、widen_mid 1048576→583200(-44.4%)、widen_hi 2097152→1062882(-49.3%)、full 4194304→2430000(-42.1%)。tpl≈sig メソッドは direct→FFT 反転で ncc 134.38→218.61ms(+63%)。
+
+## frozen benchmark baseline review（AL#127 / ruviform `ef848f5c`）
+
+- 対象 tuple: AudioLens `6b5c2e662c1ec450861fb9109d49ffce2dcf4209` / ruviform `ef848f5c12a7b31a86c4c8a7196c22a1517a1f11` / Windows x86_64 / rustc 1.99.1 / 16 cores。詳細は `evidence/al127/ef848f5c-baseline-review/baseline-review.md`。
+- repin前 `bench-frozen` は pipeline 3 cell で fingerprint pin diff 各 11 により fail だった。本 review で 11件/cell が decoder/feature provenance rev stamp に完全帰属することを artifact hash reverse-check で確認し、added/missing path 0、lag/stage/rep divergence 0、artifact 構造・decision path の未説明差 0 を確認した。
+- candidate（promotion 採用 run、wall 316,739ms）の measured は kernel ratio 69.967/11.005/54.734/12.176（full_ncc/band_ncc/gcc_phat/spectral_envelope）、pipeline norm ratio 6.190/5.779/8.779（e2e/avi/mp4）、locate norm ratio 3.469/3.085/3.693。いずれも旧 pinned baseline の閾値内だった。
+- 初回 candidate の AVI cell は wall median 18.880s・最大 30.837s と分散が大きかったが、filtered probe では median 10.394s、再実行 candidate では 9.632s だった。初回を持続的退行と断定せず、promotion には再実行 candidate を採用した。
+- repin後 `mise run bench-frozen` は exit 0、wall time 339,222ms、7 cells pass。pipeline wall median は e2e 9.938s、AVI 10.644s、MP4 16.078s。norm ratio は 6.005/6.431/9.714、locate norm ratio は 3.295/3.551/3.454 で、repin後 pin の閾値内だった。pipeline fingerprint pin diff は 0、lag/stage/rep divergence 0。
 
 ## PcmView 計測
 

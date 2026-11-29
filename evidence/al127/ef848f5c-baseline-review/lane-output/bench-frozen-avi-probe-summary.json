@@ -1,0 +1,180 @@
+{
+  "schema": "al127.bench-frozen-summary/v1",
+  "source_log": "evidence/al127/ef848f5c-baseline-review/lane-output/bench-frozen-avi-probe.log.txt",
+  "run": {
+    "fixture": {
+      "kernel": {
+        "embed_offset": 120000,
+        "embedded": true,
+        "naive_stride": 6,
+        "signal_len": 288000,
+        "template_len": 48000
+      },
+      "pipeline": {
+        "avi": {
+          "fps": 10,
+          "frames": 30,
+          "height": 48,
+          "width": 64
+        },
+        "capture_len": 2400000,
+        "cells": [
+          {
+            "cell": "pipeline/e2e",
+            "container": "wav"
+          },
+          {
+            "cell": "pipeline/avi",
+            "container": "avi"
+          },
+          {
+            "cell": "pipeline/mp4",
+            "container": "mp4"
+          }
+        ],
+        "embed_offset": 960000,
+        "embedded": true,
+        "inputs": [
+          {
+            "input_id": "IN-0000000000000000000001",
+            "role": "capture_bug"
+          },
+          {
+            "input_id": "IN-0000000000000000000002",
+            "role": "source_asset"
+          }
+        ],
+        "stages": [
+          "ingest",
+          "locate",
+          "cheap_analysis",
+          "reference_analysis",
+          "expensive_analysis",
+          "dataset",
+          "export"
+        ],
+        "template_len": 48000
+      },
+      "rate": 48000
+    },
+    "issue": "https://github.com/scarecrow173/audio-lens/issues/257",
+    "kind": "run",
+    "measured_env": {
+      "arch": "x86_64",
+      "cores": 16,
+      "cpu": "Intel64 Family 6 Model 158 Stepping 13, GenuineIntel",
+      "note": "repin は機器/toolchain/al* コード・入力 asset・ruviform SHA の変更時に検討する",
+      "os": "windows",
+      "repo_sha": "6b5c2e662c1ec450861fb9109d49ffce2dcf4209",
+      "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+      "ruviform_sha": "ef848f5c12a7b31a86c4c8a7196c22a1517a1f11"
+    },
+    "metric": "kernel: in-process A/B median(A)/median(B); pipeline: wall/ref_kernel_median (per-container cells)",
+    "mode": "run",
+    "reps": 7,
+    "schema": "al.frozen-pipeline-bench/v1"
+  },
+  "ref_kernel": {
+    "max_ns": 1765995900,
+    "median_ns": 1699639300,
+    "min_ns": 1654084700,
+    "reps": 7
+  },
+  "cells": [
+    {
+      "arm": "pipeline",
+      "cell": "pipeline/avi",
+      "container": "avi",
+      "verdict": "fail",
+      "errors": 11,
+      "error_detail": {
+        "fingerprint_pin_diffs": 11,
+        "fingerprint_rep_divergence": 0,
+        "lag_mismatch": 0,
+        "stage_failed": 0
+      },
+      "reasons": ["errors>0"],
+      "work": 3900996111,
+      "norm_ratio_e2e": 6.115650773667095,
+      "max_norm_ratio": 7.96,
+      "locate_norm_ratio": 3.3895427106210123,
+      "max_norm_ratio_locate": 4.69,
+      "wall": {
+        "max_ns": 12359200900,
+        "median_ns": 10394400400,
+        "min_ns": 10144019400,
+        "reps": 7
+      },
+      "stage_walls_ns": {
+        "cheap_analysis": {
+          "max_ns": 1160000000,
+          "median_ns": 863000000,
+          "min_ns": 756000000,
+          "reps": 7
+        },
+        "dataset": {
+          "max_ns": 107000000,
+          "median_ns": 90000000,
+          "min_ns": 82000000,
+          "reps": 7
+        },
+        "expensive_analysis": {
+          "max_ns": 1061000000,
+          "median_ns": 822000000,
+          "min_ns": 780000000,
+          "reps": 7
+        },
+        "export": {
+          "max_ns": 2458000000,
+          "median_ns": 2260000000,
+          "min_ns": 2079000000,
+          "reps": 7
+        },
+        "ingest": {
+          "max_ns": 164000000,
+          "median_ns": 142000000,
+          "min_ns": 138000000,
+          "reps": 7
+        },
+        "locate": {
+          "max_ns": 7139000000,
+          "median_ns": 5761000000,
+          "min_ns": 5497000000,
+          "reps": 7
+        },
+        "reference_analysis": {
+          "max_ns": 596000000,
+          "median_ns": 459000000,
+          "min_ns": 417000000,
+          "reps": 7
+        }
+      },
+      "fingerprint": {
+        "digest": "0978c0980ac5e804bd29a1ed7b490e6d47d2fe5e5c27bd48350498b53164ba6e",
+        "files": 24,
+        "quant_grid": {
+          "abs": 1e-12,
+          "rel": 1e-9
+        }
+      }
+    }
+  ],
+  "gate": {
+    "baseline": "G:\\orca\\workspaces\\audio-lens\\al127-baseline-review\\crates\\al-service\\benches/frozen/baseline.al257.json",
+    "cells": [
+      {
+        "cell": "pipeline/avi",
+        "reasons": ["errors>0"],
+        "verdict": "fail"
+      }
+    ],
+    "kind": "gate",
+    "limiter": [
+      "kernel: naive NCC は single-thread scalar(CPU bound)。本番 method は FFT+pool 再利用で支配的に速い — ratio は 10x-70x 帯",
+      "pipeline: locate stage が支配(本番 baseline で e2e の 69-79%)。export stage は dataset 複写の I/O で次点級。disk I/O・s16 PCM decode・AVI/MP4 demux は小さい",
+      "relevance: pipeline arm は production `al run` と同じ JobService::run 経路 + 同じ既定 plan(export 込み)— e2e 応答時間そのもの。kernel arm はその支配 stage の hot kernel"
+    ],
+    "reasons": ["pipeline/avi:errors>0"],
+    "verdict": "fail"
+  }
+}

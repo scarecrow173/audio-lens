@@ -1,0 +1,5 @@
+command=mise run bench-frozen
+exit_code=0
+start_utc=2026-11-29T18:43:26Z
+end_utc=2026-11-29T18:49:06Z
+wall_ms=339222
