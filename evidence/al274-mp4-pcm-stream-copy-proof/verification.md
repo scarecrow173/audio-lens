@@ -88,6 +88,10 @@ evidence の text file は staged pre-commit hook が trailing whitespace と JS
 
 branch CI は NotApplicable/NotRun。`ci.yml` は workflow_dispatch-only で、push 後の `gh run list --branch feature/274-mp4-pcm-stream-copy-proof --limit 5` は空だった。手動 dispatch は開始していない。空の checks を CI pass とみなさない。integrated CI は merge 後の対象 main SHA に対する Coordinator 側検証であり、この slice では NotRunである。
 
+## Completion Gate correction
+
+needs-fix 指摘に対し、design の mutation 記述を実測どおり production `extract_sample_bytes` の sample-description filter removal へ修正し、PR 本文へ実測 mutation、byte-for-byte revert、production mutation 不在、canonical/post-revert 結果、residual scope、workflow_dispatch-only branch CI の理由を追記した。production `crates/al-media/src/mp4.rs` はこの修正で変更していない。docs-only verification として `mise exec -- prek run --all-files` を実行し、exit 0 で Pass した（`native/prek-completion-gate.txt`）。
+
 ## NotRun / residual scope
 
 MP4-PCM-EXTRACT-007 Property 全体、4+ entries、任意長/大容量 stream、任意 byte alphabet、multi-chunk end-to-end materialization、float conversion、frame alignment/interleaving、parser integration、compressed codec semantics、diagnostics、I/O、allocation、公開 API 全体 no-panic は未証明のまま残す。全件 Kani lane もこの slice の Required evidence ではない。

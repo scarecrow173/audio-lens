@@ -448,7 +448,7 @@ explicit unwind は 3 entry production loop を覆う 4 とし、unwinding asser
 
 `AL_KANI_HARNESS_GROUP=mp4-pcm-stream-copy AL_KANI_TIMEOUT_MS=600000 mise run test-formal-kani`
 で 2 proof を選択する。registry は 63 件。1 proof の予算は 600 秒以内・
-ピーク RSS 4 GiB 未満とする。mutation は sample copy の decode-order を壊して lane
+ピーク RSS 4 GiB 未満とする。mutation は production `extract_sample_bytes` の sample-description filterを外して lane
 failure を確認し、byte-for-byte revert 後に同じ laneを再実行する。境界、oracle、
 除外範囲、実行結果、変異、費用は
 [境界分析](../../evidence/al274-mp4-pcm-stream-copy-proof/boundary-analysis.md)
