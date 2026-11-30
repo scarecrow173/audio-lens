@@ -1,0 +1,2 @@
+audiolens_download_exit=0
+synvelis_download_exit=0

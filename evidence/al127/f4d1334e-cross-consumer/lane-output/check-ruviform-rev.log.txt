@@ -1,0 +1,2 @@
+[check-ruviform-rev] $ node tools/check-ruviform-rev.mjs
+check-ruviform-rev: resolved f4d1334ef22af7b9781b27166c763512e8b1f44c (25 lockfile sources, lockfile-primary, no vendor tree)

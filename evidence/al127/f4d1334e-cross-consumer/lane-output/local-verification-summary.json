@@ -1,0 +1,63 @@
+{
+  "schema": "al127-local-verification-summary/v1",
+  "environment": {
+    "os": "Windows x86_64 headless (MINGW64_NT-10.0-26300)",
+    "audioLensCommit": "365053ba2f44b655e7a1b19572635ac5951a1ab6",
+    "ruviformResolvedSha": "f4d1334ef22af7b9781b27166c763512e8b1f44c",
+    "canonicalRunner": "mise"
+  },
+  "lanes": [
+    {
+      "name": "check-ruviform-lock",
+      "command": "mise run check-ruviform-lock",
+      "exitCode": 0,
+      "wallMs": 490,
+      "result": "Pass",
+      "evidence": "lane-output/check-ruviform-lock.log.txt",
+      "observed": "25 packages resolved to f4d1334ef22af7b9781b27166c763512e8b1f44c"
+    },
+    {
+      "name": "check-ruviform-rev",
+      "command": "mise run check-ruviform-rev",
+      "exitCode": 0,
+      "wallMs": 641,
+      "result": "Pass",
+      "evidence": "lane-output/check-ruviform-rev.log.txt",
+      "observed": "25 lockfile sources, lockfile-primary, no vendor tree"
+    },
+    {
+      "name": "test-al-cli-observability",
+      "command": "mise run test al-cli --test observability",
+      "exitCode": 0,
+      "wallMs": 20193,
+      "result": "Pass",
+      "evidence": "lane-output/test-al-cli-observability.log.txt",
+      "observed": "13 passed / 0 failed"
+    },
+    {
+      "name": "test-al-cli-obs-noninterference",
+      "command": "mise run test al-cli --test obs_noninterference",
+      "exitCode": 0,
+      "wallMs": 20730,
+      "result": "Pass",
+      "evidence": "lane-output/test-al-cli-obs-noninterference.log.txt",
+      "observed": "2 passed / 0 failed"
+    },
+    {
+      "name": "prek-run-all-files",
+      "command": "mise exec -- prek run --all-files",
+      "exitCode": 0,
+      "wallMs": 6989,
+      "result": "Pass",
+      "evidence": "lane-output/prek-run-all-files.log.txt",
+      "observed": "all hooks passed on the pre-document tree; final-tree rerun is recorded separately"
+    }
+  ],
+  "boundaries": [
+    "Windows local/headless OS-L1 evidence only",
+    "not GUI-L2 real-window evidence",
+    "not EXT-L3 evidence",
+    "not macOS/Linux OS-L1 evidence",
+    "not merge-after-main CI evidence"
+  ]
+}

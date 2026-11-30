@@ -1,0 +1,45 @@
+{
+  "total_count": 2,
+  "artifacts": [
+    {
+      "id": 15407450107,
+      "node_id": "MDg6QXJ0aWZhY3QxNTQwNzQ1MDEwNw==",
+      "name": "consumer-evidence-synvelis-attempt-1",
+      "size_in_bytes": 2535,
+      "url": "https://api.github.com/repos/scarecrow173/ruviform/actions/artifacts/15407450107",
+      "archive_download_url": "https://api.github.com/repos/scarecrow173/ruviform/actions/artifacts/15407450107/zip",
+      "expired": false,
+      "digest": "sha256:6d6376b277d2e8667e478be01ac146439042df510440c9ba42fb8746f7e43b4e",
+      "created_at": "2026-11-30T17:57:01Z",
+      "updated_at": "2026-11-30T17:57:01Z",
+      "expires_at": "2027-02-28T17:46:20Z",
+      "workflow_run": {
+        "id": 46477000731,
+        "repository_id": 1424653280,
+        "head_repository_id": 1424653280,
+        "head_branch": "main",
+        "head_sha": "6d1a121acfcd788dd323719f7ad5d4765c64a14e"
+      }
+    },
+    {
+      "id": 15406338596,
+      "node_id": "MDg6QXJ0aWZhY3QxNTQwNjMzODU5Ng==",
+      "name": "consumer-evidence-audiolens-attempt-1",
+      "size_in_bytes": 2203,
+      "url": "https://api.github.com/repos/scarecrow173/ruviform/actions/artifacts/15406338596",
+      "archive_download_url": "https://api.github.com/repos/scarecrow173/ruviform/actions/artifacts/15406338596/zip",
+      "expired": false,
+      "digest": "sha256:37ac930abeb60aeed5458eae7f5c72398baa07e6127858605198f32f4582c04b",
+      "created_at": "2026-11-30T17:59:03Z",
+      "updated_at": "2026-11-30T17:59:03Z",
+      "expires_at": "2027-02-28T17:46:20Z",
+      "workflow_run": {
+        "id": 46477000731,
+        "repository_id": 1424653280,
+        "head_repository_id": 1424653280,
+        "head_branch": "main",
+        "head_sha": "6d1a121acfcd788dd323719f7ad5d4765c64a14e"
+      }
+    }
+  ]
+}
