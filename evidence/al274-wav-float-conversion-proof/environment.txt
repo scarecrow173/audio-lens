@@ -1,0 +1,13 @@
+date_utc=2026-11-30T18:20:00Z
+host_os=Windows
+uname=MINGW64_NT-10.0-26300 DESKTOP-NH00KUI 3.6.7-fb42d713.x86_64 2026-03-29 11:44 UTC x86_64 Msys
+pwd=/g/orca/workspaces/audio-lens/al274-float-conversion-proof
+git_head=365053ba2f44b655e7a1b19572635ac5951a1ab6
+git_branch=feature/274-wav-float-conversion-proof
+origin_main=365053ba2f44b655e7a1b19572635ac5951a1ab6
+rustc=rustc 1.99.1 (58cf8f9c3 2026-10-13)
+cargo=cargo 1.99.1 (5f94df478 2026-08-27)
+node=v26.12.1
+mise=2026.11.2 windows-x64 (2026-11-05)
+kani_env=runner-detected WSL2 Ubuntu; Kani Rust Verifier 0.68.0; CBMC 6.11.0
+wsl_uname=Linux DESKTOP-NH00KUI 6.6.87.2-microsoft-standard-WSL2

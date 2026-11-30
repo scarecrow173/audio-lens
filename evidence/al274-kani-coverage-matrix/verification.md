@@ -82,8 +82,8 @@ script は `tools/run-formal-kani.mjs`、formal test file、matrix、evidence pa
 
 ## Coverage/cost verification summary
 
-- canonical harness: 74。
-- canonical local proof: 55。matrix に転記した既存 verdict は全件 Pass evidence。
+- canonical harness: 76。
+- canonical local proof: 57。matrix に転記した既存 verdict は全件 Pass evidence。
 - legacy inventory: 19。`detect_format_signature_rules` は small legacy proof として Pass、残り 18 件は timeout/NotRun inventory であり Required assurance に使わない。
 - spike excluded: 12。canonical coverage に混ぜていない。
 - 正規 proptest: 13。deterministic regression: 1。
@@ -105,11 +105,15 @@ script は `tools/run-formal-kani.mjs`、formal test file、matrix、evidence pa
 
 ## 2026-11-30 update: WAV PCM integer conversion proof
 
-`wav-pcm-conversion` group を matrix に追加した。post-revert canonical lane は 4/4 pass、25.610 s、max RSS 320196 KiB。pre-mutation lane は 4/4 pass、31.093 s、max RSS 320680 KiB。mutation lane は production の 24-bit sign extension 除去を `wav_pcm_integer_sample_width24_exact` が `VERIFICATION:- FAILED` で検出し、byte-for-byte revert 後に再 Pass した。validator は `validate-matrix: PASS canonical=74 local=55 legacy=19 spike_excluded=12 proptest=13 deterministic=1 properties=30`。詳細は `../al274-wav-pcm-conversion-proof/verification.md` と `ledger.json` を参照する。float32/float64 conversion、writer encode clamp/round/cast、data length/frame alignment、frame interleaving、Vec decode、parser integration、diagnostics、I/O、allocation、公開 API 全体 no-panic は NotRun のままである。
+`wav-pcm-conversion` group を matrix に追加した。post-revert canonical lane は 4/4 pass、25.610 s、max RSS 320196 KiB。pre-mutation lane は 4/4 pass、31.093 s、max RSS 320680 KiB。mutation lane は production の 24-bit sign extension 除去を `wav_pcm_integer_sample_width24_exact` が `VERIFICATION:- FAILED` で検出し、byte-for-byte revert 後に再 Pass した。validator は `validate-matrix: PASS canonical=74 local=55 legacy=19 spike_excluded=12 proptest=13 deterministic=1 properties=30`。詳細は `../al274-wav-pcm-conversion-proof/verification.md` と `ledger.json` を参照する。f32 NaN payload/sign exactness、writer encode clamp/round/cast、data length/frame alignment、frame interleaving、Vec decode、parser integration、diagnostics、I/O、allocation、公開 API 全体 no-panic は NotRun のままである。
+
+## 2026-11-30 update: WAV PCM float conversion proof
+
+`wav-pcm-float-conversion` group を matrix に追加した。canonical final lane は 2/2 pass、14.427 s、max RSS 317700 KiB。solver-cost spike は f32 0.45607886 s solver / 6.92 s wall / 320296 KiB、f64 0.15849112 s solver / 8.93 s wall / 313784 KiBで、予算内のため canonical 採用した。mutation lane は production f32 byte order reversal を `wav_pcm_float32_sample_exact` が `VERIFICATION:- FAILED` で検出し、byte-for-byte revert 後に 2/2 pass した。validator は `validate-matrix: PASS canonical=76 local=57 legacy=19 spike_excluded=12 proptest=13 deterministic=1 properties=30`。詳細は `../al274-wav-float-conversion-proof/verification.md` と `ledger.json` を参照する。f32 NaN payload/sign exactness、writer encode、frame interleaving、Vec decode、parser integration、公開 API 全体 no-panic は NotRun のままである。
 
 ## 残件
 
-- float conversion bit-exactness の solver cost 評価。
+- writer encode scalar boundary proof。
 - runner/assurance pack/Daily 集約の tactical redesign。
 - 全体 mutation matrix。
 - legacy whole-call proof の retire 判定。

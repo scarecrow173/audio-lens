@@ -1,0 +1,11 @@
+{"ts":"2026-11-30T16:30:00Z","action":"boundary","result":"harness count 2, fixed symbolic byte storage [u8;4]/[u8;8], no assume/stub; f32 NaN exact payload/sign excluded as Rust semantics do not define it"}
+{"ts":"2026-11-30T16:55:00Z","action":"implement","result":"extracted production scalar float conversion helpers, wired decode_samples, added exact/classification Kani proofs and unit regressions"}
+{"ts":"2026-11-30T17:05:00Z","action":"solver-cost-spike","result":"f32 solver 0.45607886 s/wall 6.92 s/320296 KiB, f64 solver 0.15849112 s/wall 8.93 s/313784 KiB; both SUCCESSFUL; canonical adoption approved within budget"}
+{"ts":"2026-11-30T17:12:00Z","action":"canonical-pre-mutation","result":"pass 2/2, 5683 ms, max RSS 91324 KiB"}
+{"ts":"2026-11-30T17:18:00Z","action":"mutation","result":"f32 byte order reversed; lane exit 1; wav_pcm_float32_sample_exact VERIFICATION:- FAILED; f64 remained pass; 12841 ms, max RSS 314172 KiB"}
+{"ts":"2026-11-30T17:21:00Z","action":"revert","result":"byte-for-byte restore; sha256 51c6b8002a0979d6bc49eea858d5edd22ee1215b603a43c8584ecadc249907f6 matched; cmp exit 0"}
+{"ts":"2026-11-30T17:25:00Z","action":"post-revert","result":"pass 2/2, 17262 ms, max RSS 319908 KiB"}
+{"ts":"2026-11-30T17:45:00Z","action":"neighbor-regression","result":"wav-pcm-conversion pass 4/4; wav-pcm-layout pass 1/1"}
+{"ts":"2026-11-30T18:05:00Z","action":"runtime-first","result":"fmt/check/lint passed, but test al-media exit 101 found hex literal digit error in new f32 smallest-subnormal unit expectation"}
+{"ts":"2026-11-30T18:12:00Z","action":"test-fix","result":"corrected unit expectation only to 0x36a0_0000_0000_0000; test al-media pass; final canonical pass 2/2, 14427 ms, max RSS 317700 KiB"}
+{"ts":"2026-11-30T18:20:00Z","action":"runtime-final","result":"fmt/check/lint/test/test-formal/node-check/matrix validator all exit 0"}
