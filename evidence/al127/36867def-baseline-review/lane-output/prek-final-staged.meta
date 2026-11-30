@@ -1,0 +1,6 @@
+command=mise exec -- prek run --all-files
+exit_code=0
+start_utc=2026-11-30T06:44:30Z
+end_utc=2026-11-30T06:44:35Z
+wall_ms=4136
+note=run after staging final evidence/docs/baseline tree so pre-commit file selection includes the evidence files

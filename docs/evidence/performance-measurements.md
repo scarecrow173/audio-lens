@@ -67,6 +67,14 @@ relations:
 - 初回 candidate の AVI cell は wall median 18.880s・最大 30.837s と分散が大きかったが、filtered probe では median 10.394s、再実行 candidate では 9.632s だった。初回を持続的退行と断定せず、promotion には再実行 candidate を採用した。
 - repin後 `mise run bench-frozen` は exit 0、wall time 339,222ms、7 cells pass。pipeline wall median は e2e 9.938s、AVI 10.644s、MP4 16.078s。norm ratio は 6.005/6.431/9.714、locate norm ratio は 3.295/3.551/3.454 で、repin後 pin の閾値内だった。pipeline fingerprint pin diff は 0、lag/stage/rep divergence 0。
 
+## frozen benchmark baseline review（AL#127 / ruviform `36867def`）
+
+- 対象 tuple: AudioLens `1ef0d4534afe8867f86d22343c26ce47a6ea266e` / ruviform `36867defc8db395768ddf397bfe746466dcb8542` / Windows x86_64 / rustc 1.99.1 / 16 cores。詳細は `evidence/al127/36867def-baseline-review/baseline-review.md`。
+- repin前 `bench-frozen --test` は pipeline 3 cell で fingerprint pin diff 各 11 により fail だった。本 review で 11件/cell が decoder/feature provenance rev stamp に完全帰属することを artifact hash reverse-check で確認し、added/missing path 0、lag/stage/rep divergence 0、artifact 構造・decision path の未説明差 0 を確認した。
+- candidate（promotion 採用 run、wall 323,304ms）の measured は kernel ratio 66.480/12.406/58.686/11.681（full_ncc/band_ncc/gcc_phat/spectral_envelope）、pipeline norm ratio 5.897/6.073/9.052（e2e/avi/mp4）、locate norm ratio 3.312/3.378/3.599。いずれも旧 pinned baseline の閾値内だった。
+- 初回 candidate の AVI cell は 1 rep で `Export: アクセスが拒否されました。 (os error 5)` を返し errors=9 だったため採用しなかった。再実行では AVI を含む全 cell errors=0 であり、初回を持続的退行や behavior diff と断定せず、promotion には再実行 candidate を採用した。
+- repin後 `mise run bench-frozen` は exit 0、wall time 295,026ms、7 cells pass。pipeline wall median は e2e 9.171s、AVI 9.177s、MP4 14.234s。norm ratio は 5.526/5.530/8.577、locate norm ratio は 3.001/3.012/3.305 で、repin後 pin の閾値内だった。pipeline fingerprint pin diff は 0、lag/stage/rep divergence 0。
+
 ## PcmView 計測
 
 - mmap `open` p50 81–86µs。全長 materialize(debug、N=30): 36MB baseline 248ms/mmap view 219ms/owned view 161ms、368MB 2548ms/2242ms/1584ms。Owned が mmap より p50 高速だが alloc bytes 半分で mmap-first 維持。
