@@ -6,8 +6,8 @@ baseline `origin/main`: `6b5c2e662c1ec450861fb9109d49ffce2dcf4209`。本表は `
 
 | 集合 | 件数 |
 | --- | ---: |
-| canonical harness | 68 |
-| canonical local proof | 49 |
+| canonical harness | 69 |
+| canonical local proof | 50 |
 | legacy inventory | 19 |
 | spike excluded | 12 |
 | 正規 proptest | 13 |
@@ -18,7 +18,7 @@ baseline `origin/main`: `6b5c2e662c1ec450861fb9109d49ffce2dcf4209`。本表は `
 | Property | 要求状態 | 現行 verdict | Kani exhaustive/bounded model | proptest/integration | Lean candidate / Deferred | 未証明 scope |
 | --- | --- | --- | --- | --- | --- | --- |
 | WAV-SIG-001 RIFF/WAVE signature の受理/拒否 | Required | Pass | scalar/fixed-width/finite compositionの declared local subboundary / 反復を含まない scalar/fixed prefix が中心 | local proofと production integration をつなぐ補完保証 | 現行は候補なしまたは優先度低 / 公開 API 全体 no-panic、dynamic arbitrary length、parser integration全体、diagnostics、I/O、allocationの symbolic whole-call proof | prefix-only 性質の接続証明 |
-| WAV-RIFF-002 RIFF size と入力長の整合 | Required | NotRun | scalar/fixed-width/finite compositionの declared local subboundary / 反復を含まない scalar/fixed prefix が中心 | local proofと production integration をつなぐ補完保証 | 任意長/任意回数の termination・accumulation・overflow invariant。採否は未決定で Required ではない / 公開 API 全体 no-panic、dynamic arbitrary length、parser integration全体、diagnostics、I/O、allocationの symbolic whole-call proof | 実ファイル streaming reader 全経路 |
+| WAV-RIFF-002 RIFF size と入力長の整合 | Required | Pass | scalar/fixed-width/finite compositionの declared local subboundary / 反復を含まない scalar/fixed prefix が中心 | local proofと production integration をつなぐ補完保証 | 任意長/任意回数の termination・accumulation・overflow invariant。採否は未決定で Required ではない / 公開 API 全体 no-panic、dynamic arbitrary length、parser integration全体、diagnostics、I/O、allocationの symbolic whole-call proof | signature/read/seek、chunk scan、fmt/data/PCM、diagnostics、I/O、allocation、公開 API 全体 no-panic、実ファイル streaming reader 全経路 |
 | WAV-CHUNK-003 chunk offset/size/padding の境界安全性 | Required | Pass | scalar/fixed-width/finite compositionの declared local subboundary / 反復を含まない scalar/fixed prefix が中心 | local proofと production integration をつなぐ補完保証 | 現行は候補なしまたは優先度低 / 公開 API 全体 no-panic、dynamic arbitrary length、parser integration全体、diagnostics、I/O、allocationの symbolic whole-call proof | 大きな chunk 数・未知 chunk semantic |
 | WAV-SCAN-004 chunk scan の進行性・終了性・trailing byte 判定 | Required | Pass | scalar/fixed-width/finite compositionの declared local subboundary / 3 entry/chunk/packetやfixed shapeに限る bounded composition。4+・任意長へ拡張しない | local proofと production integration をつなぐ補完保証 | 任意長/任意回数の termination・accumulation・overflow invariant。採否は未決定で Required ではない / 公開 API 全体 no-panic、dynamic arbitrary length、parser integration全体、diagnostics、I/O、allocationの symbolic whole-call proof | 無制限 chunk 数・I/O error 系列 |
 | WAV-FMT-005 fmt/data presence・duplicate・構造整合 | Required | NotRun | selective local subboundary only; whole-call/end-to-end symbolic proofはDeferred / 反復を含まない scalar/fixed prefix が中心 | round-trip/corruption/partial ingest/integration接続の主保証 | 現行は候補なしまたは優先度低 / 公開 API 全体 no-panic、dynamic arbitrary length、parser integration全体、diagnostics、I/O、allocationの symbolic whole-call proof | fmt 拡張・非 PCM 形式の完全適合 |
@@ -61,6 +61,7 @@ baseline `origin/main`: `6b5c2e662c1ec450861fb9109d49ffce2dcf4209`。本表は `
 | `writer_round_trip_pcm_s32` | legacy inventory | WAV-ROUNDTRIP-010 | Deferred | NotRun | None | legacy whole-call bounded input。timeout evidenceを proof 完了コストにしない | legacyのみ | `evidence/al274/verification.md` | proof完了costなし/欠測 |
 | `writer_round_trip_float32` | legacy inventory | WAV-ROUNDTRIP-010 | Deferred | NotRun | None | legacy whole-call bounded input。timeout evidenceを proof 完了コストにしない | legacyのみ | `evidence/al274/verification.md` | proof完了costなし/欠測 |
 | `writer_round_trip_float64` | legacy inventory | WAV-ROUNDTRIP-010 | Deferred | NotRun | None | legacy whole-call bounded input。timeout evidenceを proof 完了コストにしない | legacyのみ | `evidence/al274/verification.md` | proof完了costなし/欠測 |
+| `wav_riff_size_file_len_exact` | canonical local | WAV-RIFF-002 | Required | Pass | Bounded Exhaustive | 反復なし。u32/u64 scalar arithmetic のみ | wav-riff | `evidence/al274-wav-riff-proof/kani-canonical/verdict.json` | 5.867 s / 257712 KiB |
 | `wav_chunk_boundary_step_exact` | canonical local | WAV-CHUNK-003<br>WAV-SCAN-004 | Required | Pass | Bounded Exhaustive | scan は高々 3 valid chunk。4 valid chunk 以上は未証明 | wav-chunk-scan | `evidence/al274-chunk-scan-proof/kani/verdict.json` | 6.922 s / 288164 KiB |
 | `wav_chunk_scan_progress_bounded_exact` | canonical local | WAV-CHUNK-003<br>WAV-SCAN-004 | Required | Pass | Bounded Exhaustive | scan は高々 3 valid chunk。4 valid chunk 以上は未証明 | wav-chunk-scan | `evidence/al274-chunk-scan-proof/kani/verdict.json` | 7.592 s / 300376 KiB |
 | `wav_range_plan_valid_ranges_exact` | canonical local | WAV-RANGE-008 | Required | Pass | Bounded Exhaustive | 反復なし。data extent は RIFF file length boundary 内 | wav-range | `evidence/al274-proof-redesign/kani/verdict.json` | 10.899 s / 279020 KiB |

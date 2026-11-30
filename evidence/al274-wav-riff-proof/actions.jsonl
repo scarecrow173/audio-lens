@@ -1,0 +1,8 @@
+{"ts": "2026-11-30T09:20:40.019524+00:00", "action": "boundary", "result": "harness count 1, full u32/full u64 domain, no assume/stub, production pure helper seam fixed before implementation"}
+{"ts": "2026-11-30T09:20:40.019524+00:00", "action": "implement", "result": "extracted riff_size_matches_file_len and wired wav_layout to it; added exact-complement Kani proof and boundary unit test"}
+{"ts": "2026-11-30T09:20:40.019524+00:00", "action": "canonical-pre-mutation", "result": "pass 1/1, 8795 ms, max RSS 311532 KiB"}
+{"ts": "2026-11-30T09:20:40.019524+00:00", "action": "mutation", "result": "subtraction offset 8->7; lane exit 1; wav_riff_size_file_len_exact VERIFICATION:- FAILED; 6101 ms, max RSS 258132 KiB"}
+{"ts": "2026-11-30T09:20:40.019524+00:00", "action": "revert", "result": "byte-for-byte restore; sha256 matched; cmp exit 0"}
+{"ts": "2026-11-30T09:20:40.019524+00:00", "action": "canonical-post-revert", "result": "pass 1/1, 5867 ms, max RSS 257712 KiB"}
+{"ts": "2026-11-30T09:20:40.019524+00:00", "action": "regression", "result": "wav-chunk-scan pass 2/2 (16425 ms, 328900 KiB); wav-range pass 2/2 (18745 ms, 313952 KiB)"}
+{"ts": "2026-11-30T09:20:40.019524+00:00", "action": "matrix-sync", "result": "coverage matrix/counts/group cost updated to canonical 69/local 50 and validator PASS"}

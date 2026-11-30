@@ -183,8 +183,8 @@ mise run test-formal-kani   # Kani bounded proofs, environment-gated
   `<dir>/kani-<harness>.txt` and the final JSON verdict to
   `<dir>/verdict.json`. Provision inside WSL2:
   `cargo install --locked kani-verifier && cargo kani setup`.
-- The runner's `HARNESSES` array is the registry: 68 harnesses
-  (13 WAV + 1 MP4 scan + 14 MP4 table chunk-map + 2 MP4 PCM declaration/capability + 5 MP4 PCM extraction + 2 MP4 PCM stream-copy + 5 MP4 PCM decode validation/ordering + 2 MP4/AVI boundary + 1 AVI movi tag + 1 AVI movi composition + 1 AVI movi scan + 1 AVI stream kind + 1 AVI strh declaration + 1 AVI video strf declaration + 1 AVI audio strf declaration + 1 format signature + 3 AVI strf capture + 1 AVI `wb` concatenation + 1 AVI `strh` presence + 1 AVI clock start + 10 legacy containers). The consolidated Property/cost matrix is
+- The runner's `HARNESSES` array is the registry: 69 harnesses
+  (14 WAV + 1 MP4 scan + 14 MP4 table chunk-map + 2 MP4 PCM declaration/capability + 5 MP4 PCM extraction + 2 MP4 PCM stream-copy + 5 MP4 PCM decode validation/ordering + 2 MP4/AVI boundary + 1 AVI movi tag + 1 AVI movi composition + 1 AVI movi scan + 1 AVI stream kind + 1 AVI strh declaration + 1 AVI video strf declaration + 1 AVI audio strf declaration + 1 format signature + 3 AVI strf capture + 1 AVI `wb` concatenation + 1 AVI `strh` presence + 1 AVI clock start + 10 legacy containers). The consolidated Property/cost matrix is
   `evidence/al274-kani-coverage-matrix/coverage-matrix.json`; local proof
   Pass applies only to the declared input domain/bound/boundary and must not
   be read as dynamic arbitrary length, parser integration, public API
@@ -192,7 +192,9 @@ mise run test-formal-kani   # Kani bounded proofs, environment-gated
   `-Z stubbing`; this only enables the attribute mechanism, so harnesses
   without stub attributes keep the same verification semantics.
   `AL_KANI_HARNESSES="a,b,c"` selects a comma-separated subset of
-  registered names for a rerun. `AL_KANI_HARNESS_GROUP="wav-chunk-scan"`
+  registered names for a rerun. `AL_KANI_HARNESS_GROUP="wav-riff"`
+  selects the Required WAV-RIFF-002 proof
+  (`wav_riff_size_file_len_exact`); `AL_KANI_HARNESS_GROUP="wav-chunk-scan"`
   selects the two Required WAV-CHUNK-003/WAV-SCAN-004 proofs
   (`wav_chunk_boundary_step_exact` and
   `wav_chunk_scan_progress_bounded_exact`);
@@ -253,7 +255,7 @@ mise run test-formal-kani   # Kani bounded proofs, environment-gated
   `crates/al-media/src/avi.rs`; the format signature proof is registered in
   `crates/al-media/src/format.rs`. The two selection variables are mutually
   exclusive; unregistered names or groups are fail-closed `not_run`,
-  and leaving both unset runs all 63. Treat the unset full lane as the
+  and leaving both unset runs all 69. Treat the unset full lane as the
   current operational registry run, not as the assurance-pack acceptance
   shape: legacy inventory is excluded from Required assurance accounting,
   while Required local proofs are rerun by the property-local groups above.
@@ -264,6 +266,16 @@ mise run test-formal-kani   # Kani bounded proofs, environment-gated
   JSON verdict details, and adds a lane-level `cost_summary` with the
   selected/verified proof counts, total elapsed ms, maximum observed RSS,
   and measurement availability.
+- For a change to RIFF size/input-length validation or the production
+  `riff_size_matches_file_len` helper, run
+  `AL_KANI_HARNESS_GROUP=wav-riff AL_KANI_TIMEOUT_MS=600000 mise run test-formal-kani`.
+  Confirm the raw proof result with unwinding assertions enabled and record
+  elapsed time and peak RSS. The proof covers the full u32 size/full u64
+  file-length scalar domain without input assumptions; it does not prove
+  signature/read/seek behavior, chunk scan, fmt/data semantics, PCM decode,
+  diagnostics, I/O, allocation, or public API no-panic. Rerun the neighboring
+  `wav-chunk-scan` and `wav-range` groups for neighboring behavior. See
+  `evidence/al274-wav-riff-proof/` for the boundary and mutation evidence.
 - For a change to MP4 sample-table `stsc` validation, per-chunk expansion,
   `stsz` count matching, `stco`/`co64` chunk offsets, or chunk-map materialization,
   run `AL_KANI_HARNESS_GROUP=mp4-table-chunk-map AL_KANI_TIMEOUT_MS=600000 mise run test-formal-kani`.
@@ -388,7 +400,8 @@ mise run test-formal-kani   # Kani bounded proofs, environment-gated
   is injected into `crates/al-media/src/`, the failing proptest seed is
   captured, then the edit is reverted — committed product diff stays
   zero. Recorded runs are in `evidence/al256/`; current al#274 boundary
-  evidence is in `evidence/al274/`, WAV-RANGE-008 arithmetic
+  evidence is in `evidence/al274/`, WAV-RIFF-002 mutation evidence is in
+  `evidence/al274-wav-riff-proof/`, WAV-RANGE-008 arithmetic
   mutation evidence is in `evidence/al274-proof-redesign/`, and
   WAV-CHUNK-003/WAV-SCAN-004 boundary/scan mutation evidence is in
   `evidence/al274-chunk-scan-proof/`, AVI movi entry composition
