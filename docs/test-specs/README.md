@@ -83,6 +83,7 @@ Directory: `docs/test-specs`
 | TSPEC-IRsd8bYu51nBjXIjYYEPMS | al-gui webview host API 移行のテスト仕様 | approved | [webview-host-api-migration.md](./webview-host-api-migration.md) |
 
 | TSPEC-wrJKlvvRSBIBiCNRBUkfYN | ruviform ef848f5c pin 追従の検証仕様 | approved | [ruviform-ef848f5c-rev-watch.md](./ruviform-ef848f5c-rev-watch.md) |
+| TSPEC-VnRerVIQNMsYdFtKzXUnYn | ruviform 36867def pin 追従の検証仕様 | approved | [ruviform-36867def-rev-watch.md](./ruviform-36867def-rev-watch.md) |
 
 ## Settled <!-- doc-suite:settled-index -->
 

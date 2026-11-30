@@ -89,6 +89,7 @@ Directory: `docs/specs`
 | SPEC-fgr8er1ZTGCLj1pib4Kj8H | Media Parser Property 起点の形式的検証境界: Kani / Property Test / Lean 検討範囲 (Issue #274) | proposed | [formal-verification-boundary.md](./formal-verification-boundary.md) |
 
 | SPEC-PWbXQpLqdHgEPCAkjGvEZd | ruviform pin ef848f5c 追従評価（AL#127 pin 追従 slice） | approved | [ruviform-ef848f5c-rev-watch.md](./ruviform-ef848f5c-rev-watch.md) |
+| SPEC-daLUDIIQQJcOoCZnGFcerK | ruviform pin 36867def 追従評価（AL#127 pin 追従 slice） | approved | [ruviform-36867def-rev-watch.md](./ruviform-36867def-rev-watch.md) |
 
 ## Settled <!-- doc-suite:settled-index -->
 
