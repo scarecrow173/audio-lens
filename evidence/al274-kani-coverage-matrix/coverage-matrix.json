@@ -1,7 +1,7 @@
 {
   "schema": "al274-kani-coverage-matrix/v1",
   "generated_at": "2026-11-30",
-  "baseline_origin_main": "d4ffe7fc6e1c00a297ac58495577076eb2e26dec",
+  "baseline_origin_main": "365053ba2f44b655e7a1b19572635ac5951a1ab6",
   "issue": "https://github.com/scarecrow173/audio-lens/issues/274",
   "purpose": "canonical Kani registry、legacy inventory、spike exclusion、proptest laneを Property 起点の assurance/cost matrix へ正規化・同期する。runner semantics変更ではない",
   "vocabulary": {
@@ -21,8 +21,8 @@
     ]
   },
   "counts": {
-    "canonical_harnesses": 74,
-    "canonical_local": 55,
+    "canonical_harnesses": 76,
+    "canonical_local": 57,
     "legacy_inventory": 19,
     "deferred_classification": 0,
     "retired_candidate_classification": 0,
@@ -36,7 +36,7 @@
     "selection": "AL_KANI_HARNESS_GROUPまたはAL_KANI_HARNESSES。unknownはfail-closed not_run。groupとsubsetは排他",
     "assurance_pack_shape": "Required local proofをgroupで選択再実行し、legacy inventoryはRequired assurance計算から外す。全件laneはlegacy timeoutを含む運用確認であって assurance pack Passの同義語ではない",
     "daily_aggregation": "Daily Full CIへ集約する設計契約を文書化するだけで、CI/workflowやrunner semanticsはこの sliceで変更しない",
-    "full_lane_note": "未指定全件実行は74件を逐次実行する現行runner semantics。本matrixはそのregistry coverageを照合するが、legacy timeoutを完了コストにしない"
+    "full_lane_note": "未指定全件実行は76件を逐次実行する現行runner semantics。本matrixはそのregistry coverageを照合するが、legacy timeoutを完了コストにしない"
   },
   "properties": [
     {
@@ -192,7 +192,9 @@
         "wav_pcm_integer_sample_width8_exact",
         "wav_pcm_integer_sample_width16_exact",
         "wav_pcm_integer_sample_width24_exact",
-        "wav_pcm_integer_sample_width32_exact"
+        "wav_pcm_integer_sample_width32_exact",
+        "wav_pcm_float32_sample_exact",
+        "wav_pcm_float64_sample_exact"
       ],
       "method_allocation": {
         "kani_exhaustive_scope": "scalar/fixed-width/finite compositionの declared local subboundary",
@@ -201,9 +203,9 @@
         "lean_candidate_scope": "任意長/任意回数の termination・accumulation・overflow invariant。採否は未決定で Required ではない",
         "deferred_scope": "公開 API 全体 no-panic、dynamic arbitrary length、parser integration全体、diagnostics、I/O、allocationの symbolic whole-call proof"
       },
-      "connection_conditions": "decode_samples の integer arm が width ごとの同じ production scalar conversion helper を呼び、layout valid/frame-aligned input の shell 契約、error kind/message、sample format/codec 名を変えないこと",
+      "connection_conditions": "decode_samples の integer/float arm が width ごとの同じ production scalar conversion helper を呼び、layout valid/frame-aligned input の shell 契約、error kind/message、sample format/codec 名を変えないこと",
       "unproven_scope": [
-        "float32/float64 conversion bit-exactness",
+        "f32 NaN payload/sign の exact bit 保存",
         "writer encode clamp/round/cast",
         "data length/frame alignment",
         "frame interleaving/sample loop ordering",
@@ -1559,7 +1561,6 @@
       },
       "connection_conditions": "decode_samples の integer arm が width ごとの同じ production helper を呼び、layout validation、frame alignment、error kind/message、sample format/codec 名を変えないこと",
       "unproven_scope": [
-        "float32/float64 conversion",
         "writer encode clamp/round/cast",
         "data length/frame alignment",
         "frame interleaving/sample loop ordering",
@@ -1611,7 +1612,6 @@
       },
       "connection_conditions": "decode_samples の integer arm が width ごとの同じ production helper を呼び、layout validation、frame alignment、error kind/message、sample format/codec 名を変えないこと",
       "unproven_scope": [
-        "float32/float64 conversion",
         "writer encode clamp/round/cast",
         "data length/frame alignment",
         "frame interleaving/sample loop ordering",
@@ -1663,7 +1663,6 @@
       },
       "connection_conditions": "decode_samples の integer arm が width ごとの同じ production helper を呼び、layout validation、frame alignment、error kind/message、sample format/codec 名を変えないこと",
       "unproven_scope": [
-        "float32/float64 conversion",
         "writer encode clamp/round/cast",
         "data length/frame alignment",
         "frame interleaving/sample loop ordering",
@@ -1715,7 +1714,6 @@
       },
       "connection_conditions": "decode_samples の integer arm が width ごとの同じ production helper を呼び、layout validation、frame alignment、error kind/message、sample format/codec 名を変えないこと",
       "unproven_scope": [
-        "float32/float64 conversion",
         "writer encode clamp/round/cast",
         "data length/frame alignment",
         "frame interleaving/sample loop ordering",
@@ -1747,6 +1745,110 @@
         "note": "同じ WSL/Kani/CBMC/ runner 条件の group内では比較できる。旧 whole-call timeoutや異なる cache 条件との速度比は計算しない"
       },
       "evidence_note": "evidence/al274-wav-pcm-conversion-proof/ の boundary-analysis/verification/ledger に照合"
+    },
+    {
+      "harness": "wav_pcm_float32_sample_exact",
+      "property_ids": ["WAV-PCM-CONV-007"],
+      "production_subject": "decode_wav_pcm_f32_sample / decode_wav_pcm_f64_sample",
+      "canonical_classification": "canonical local",
+      "requirement_state": "Required",
+      "verdict": "Pass",
+      "assurance_kind": "Bounded Exhaustive",
+      "assurance_target": "implementation",
+      "input_state_domain": "f32/f64 は fixed symbolic little-endian byte storage [u8;4]/[u8;8] の全 bit pattern。input narrowing や representative value への分割なし。f32 NaN 入力は NaN classification のみ主張し、NaN payload/sign の exact bit は Rust semantics 上の保証外",
+      "bound": "width ごとの fixed byte storage。f32 oracle の leading-bit loop は unwind 24。dynamic Vec/sample loop/frame interleaving/integer conversion/writer encode は含まない",
+      "assume_stub": "assume・fmt/alloc/IO stub・proof-only production 置換なし。unwinding assertions 有効",
+      "boundary_split": {
+        "Harness": "float width別 conversion exactness/classification の 2 harness",
+        "Input Domain": "fixed byte width ごとの全 bit pattern。assume/input narrowing なし",
+        "Boundary": "production scalar float conversion seam。layout/frame alignment/Vec/integer/writer/parser shell を除外"
+      },
+      "connection_conditions": "decode_samples の float arm が width ごとの同じ production helper を呼び、layout validation、frame alignment、error kind/message、sample format/codec 名を変えないこと",
+      "unproven_scope": [
+        "f32 NaN payload/sign の exact bit 保存",
+        "writer encode clamp/round/cast",
+        "data length/frame alignment",
+        "frame interleaving/sample loop ordering",
+        "dynamic Vec decode/任意長 stream",
+        "chunk scan/parser integration",
+        "diagnostics/I/O/allocation",
+        "公開 API 全体 no-panic"
+      ],
+      "mutation_evidence": {
+        "status": "Pass",
+        "summary": "f32 little-endian byte order を反転する production mutation を float32 proof が VERIFICATION:- FAILED で検出。byte-for-byte revert 後に 2/2 が再 Pass。",
+        "evidence_path": "evidence/al274-wav-float-conversion-proof/"
+      },
+      "rerun_group": "wav-pcm-float-conversion",
+      "evidence_path": "evidence/al274-wav-float-conversion-proof/kani-canonical/verdict.json",
+      "cost": {
+        "comparability": "comparable-within-group",
+        "proof_elapsed_ms": 8366,
+        "proof_max_rss_kb": 317700,
+        "raw_result": "VERIFICATION:- SUCCESSFUL",
+        "timed_out": false,
+        "rerun_cost": {
+          "group": "wav-pcm-float-conversion",
+          "selected_proofs": 2,
+          "verified_proofs": 2,
+          "total_elapsed_ms": 14427,
+          "max_observed_rss_kb": 317700
+        },
+        "note": "同じ WSL/Kani/CBMC/ runner 条件の group内では比較できる。旧 whole-call timeoutや異なる cache 条件との速度比は計算しない"
+      },
+      "evidence_note": "evidence/al274-wav-float-conversion-proof/ の boundary-analysis/verification/ledger に照合"
+    },
+    {
+      "harness": "wav_pcm_float64_sample_exact",
+      "property_ids": ["WAV-PCM-CONV-007"],
+      "production_subject": "decode_wav_pcm_f32_sample / decode_wav_pcm_f64_sample",
+      "canonical_classification": "canonical local",
+      "requirement_state": "Required",
+      "verdict": "Pass",
+      "assurance_kind": "Bounded Exhaustive",
+      "assurance_target": "implementation",
+      "input_state_domain": "f32/f64 は fixed symbolic little-endian byte storage [u8;4]/[u8;8] の全 bit pattern。input narrowing や representative value への分割なし。f32 NaN 入力は NaN classification のみ主張し、NaN payload/sign の exact bit は Rust semantics 上の保証外",
+      "bound": "width ごとの fixed byte storage。f32 oracle の leading-bit loop は unwind 24。dynamic Vec/sample loop/frame interleaving/integer conversion/writer encode は含まない",
+      "assume_stub": "assume・fmt/alloc/IO stub・proof-only production 置換なし。unwinding assertions 有効",
+      "boundary_split": {
+        "Harness": "float width別 conversion exactness/classification の 2 harness",
+        "Input Domain": "fixed byte width ごとの全 bit pattern。assume/input narrowing なし",
+        "Boundary": "production scalar float conversion seam。layout/frame alignment/Vec/integer/writer/parser shell を除外"
+      },
+      "connection_conditions": "decode_samples の float arm が width ごとの同じ production helper を呼び、layout validation、frame alignment、error kind/message、sample format/codec 名を変えないこと",
+      "unproven_scope": [
+        "f32 NaN payload/sign の exact bit 保存",
+        "writer encode clamp/round/cast",
+        "data length/frame alignment",
+        "frame interleaving/sample loop ordering",
+        "dynamic Vec decode/任意長 stream",
+        "chunk scan/parser integration",
+        "diagnostics/I/O/allocation",
+        "公開 API 全体 no-panic"
+      ],
+      "mutation_evidence": {
+        "status": "Pass",
+        "summary": "f32 little-endian byte order を反転する production mutation を float32 proof が VERIFICATION:- FAILED で検出。byte-for-byte revert 後に 2/2 が再 Pass。",
+        "evidence_path": "evidence/al274-wav-float-conversion-proof/"
+      },
+      "rerun_group": "wav-pcm-float-conversion",
+      "evidence_path": "evidence/al274-wav-float-conversion-proof/kani-canonical/verdict.json",
+      "cost": {
+        "comparability": "comparable-within-group",
+        "proof_elapsed_ms": 6061,
+        "proof_max_rss_kb": 314536,
+        "raw_result": "VERIFICATION:- SUCCESSFUL",
+        "timed_out": false,
+        "rerun_cost": {
+          "group": "wav-pcm-float-conversion",
+          "selected_proofs": 2,
+          "verified_proofs": 2,
+          "total_elapsed_ms": 14427,
+          "max_observed_rss_kb": 317700
+        },
+        "note": "同じ WSL/Kani/CBMC/ runner 条件の group内では比較できる。旧 whole-call timeoutや異なる cache 条件との速度比は計算しない"
+      },
+      "evidence_note": "evidence/al274-wav-float-conversion-proof/ の boundary-analysis/verification/ledger に照合"
     },
     {
       "harness": "mp4_box_header_step_exact",
@@ -4727,6 +4829,16 @@
       "rss_measured_proofs": 4,
       "evidence_path": "evidence/al274-wav-pcm-conversion-proof/kani-canonical/verdict.json",
       "lane": "post-revert-canonical"
+    },
+    "wav-pcm-float-conversion": {
+      "verdict": "pass",
+      "selected_proofs": 2,
+      "verified_proofs": 2,
+      "total_elapsed_ms": 14427,
+      "max_observed_rss_kb": 317700,
+      "rss_measured_proofs": 2,
+      "evidence_path": "evidence/al274-wav-float-conversion-proof/kani-canonical/verdict.json",
+      "lane": "canonical-or-final"
     },
     "wav-chunk-scan": {
       "verdict": "pass",

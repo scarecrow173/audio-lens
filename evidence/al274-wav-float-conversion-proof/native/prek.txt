@@ -1,0 +1,37 @@
+trim trailing whitespace.................................................Passed
+fix end of files.........................................................Passed
+mixed line ending........................................................Failed
+- hook id: mixed-line-ending
+- description: Replaces or checks mixed line endings
+- exit code: 1
+- files were modified by this hook
+
+  Fixing evidence/al274-kani-coverage-matrix/actions.jsonl
+fix utf-8 byte order marker..............................................Passed
+check yaml...............................................................Passed
+check toml...............................................................Passed
+detect private key.......................................................Passed
+check illegal windows names..........................(no files to check)Skipped
+biome check --write......................................................Failed
+- hook id: biome-check
+- files were modified by this hook
+
+  Checked 28 files in 104ms. Fixed 1 file.
+  Checked 28 files in 96ms. No fixes applied.
+  Checked 28 files in 68ms. No fixes applied.
+  Checked 28 files in 133ms. No fixes applied.
+  Checked 28 files in 154ms. No fixes applied.
+  Checked 28 files in 59ms. No fixes applied.
+  Checked 28 files in 101ms. Fixed 1 file.
+  Checked 28 files in 67ms. Fixed 1 file.
+  Checked 28 files in 49ms. No fixes applied.
+  Checked 28 files in 55ms. Fixed 1 file.
+  Checked 28 files in 57ms. No fixes applied.
+  Checked 27 files in 103ms. No fixes applied.
+  Checked 27 files in 78ms. No fixes applied.
+  Checked 27 files in 60ms. Fixed 1 file.
+  Checked 27 files in 61ms. No fixes applied.
+  Checked 27 files in 75ms. No fixes applied.
+actionlint (changed workflows)...........................................Passed
+check-ci-workflow........................................................Passed
+check-ci-tracker-workflows...............................................Passed

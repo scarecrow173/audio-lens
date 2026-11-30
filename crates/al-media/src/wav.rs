@@ -253,6 +253,14 @@ fn decode_wav_pcm_s32_sample(bytes: [u8; 4]) -> f64 {
     f64::from(i32::from_le_bytes(bytes))
 }
 
+fn decode_wav_pcm_f32_sample(bytes: [u8; 4]) -> f64 {
+    f64::from(f32::from_le_bytes(bytes))
+}
+
+fn decode_wav_pcm_f64_sample(bytes: [u8; 8]) -> f64 {
+    f64::from_le_bytes(bytes)
+}
+
 pub(crate) fn decode_samples(
     fmt: &FmtChunk,
     data: &[u8],
@@ -271,8 +279,8 @@ pub(crate) fn decode_samples(
             2 => decode_wav_pcm_s16_sample([raw[0], raw[1]]),
             3 => decode_wav_pcm_s24_sample([raw[0], raw[1], raw[2]]),
             4 if fmt.format_tag == 1 => decode_wav_pcm_s32_sample([raw[0], raw[1], raw[2], raw[3]]),
-            4 => f64::from(f32::from_le_bytes([raw[0], raw[1], raw[2], raw[3]])),
-            8 => f64::from_le_bytes([
+            4 => decode_wav_pcm_f32_sample([raw[0], raw[1], raw[2], raw[3]]),
+            8 => decode_wav_pcm_f64_sample([
                 raw[0], raw[1], raw[2], raw[3], raw[4], raw[5], raw[6], raw[7],
             ]),
             _ => unreachable!("bytes_per_sample is fixed per format"),
@@ -734,6 +742,57 @@ mod proofs {
         value as f64
     }
 
+    fn expected_wav_pcm_f32_wire_bits(bytes: [u8; 4]) -> u32 {
+        u32::from(bytes[0])
+            | (u32::from(bytes[1]) << 8)
+            | (u32::from(bytes[2]) << 16)
+            | (u32::from(bytes[3]) << 24)
+    }
+
+    fn expected_wav_pcm_f64_wire_bits(bytes: [u8; 8]) -> u64 {
+        u64::from(bytes[0])
+            | (u64::from(bytes[1]) << 8)
+            | (u64::from(bytes[2]) << 16)
+            | (u64::from(bytes[3]) << 24)
+            | (u64::from(bytes[4]) << 32)
+            | (u64::from(bytes[5]) << 40)
+            | (u64::from(bytes[6]) << 48)
+            | (u64::from(bytes[7]) << 56)
+    }
+
+    fn expected_wav_pcm_f32_widened_non_nan_bits(bytes: [u8; 4]) -> u64 {
+        let wire = expected_wav_pcm_f32_wire_bits(bytes);
+        let sign = u64::from(wire >> 31) << 63;
+        let exponent = (wire >> 23) & 0xff;
+        let fraction = wire & 0x7f_ffff;
+        if exponent == 0xff {
+            return sign | (0x7ffu64 << 52);
+        }
+        if exponent == 0 {
+            if fraction == 0 {
+                return sign;
+            }
+            let mut highest = 0u32;
+            for bit in 1..23 {
+                if fraction & (1u32 << bit) != 0 {
+                    highest = bit;
+                }
+            }
+            let remainder = fraction - (1u32 << highest);
+            let widened_exponent = highest + 874;
+            return sign
+                | (u64::from(widened_exponent) << 52)
+                | (u64::from(remainder) << (52 - highest));
+        }
+        sign | (u64::from(exponent + 896) << 52) | (u64::from(fraction) << 29)
+    }
+
+    fn wav_pcm_f64_bits_are_nan(bits: u64) -> bool {
+        let exponent = (bits >> 52) & 0x7ff;
+        let significand = bits & ((1u64 << 52) - 1);
+        exponent == 0x7ff && significand != 0
+    }
+
     #[kani::proof]
     #[kani::unwind(9)]
     fn wav_pcm_integer_sample_width8_exact() {
@@ -771,6 +830,32 @@ mod proofs {
         assert_eq!(
             decode_wav_pcm_s32_sample(bytes),
             expected_wav_pcm_signed_le_sample(bytes)
+        );
+    }
+
+    #[kani::proof]
+    #[kani::unwind(24)]
+    fn wav_pcm_float32_sample_exact() {
+        let bytes: [u8; 4] = kani::any();
+        let actual = decode_wav_pcm_f32_sample(bytes);
+        let wire = expected_wav_pcm_f32_wire_bits(bytes);
+        let input_is_nan = ((wire >> 23) & 0xff) == 0xff && (wire & 0x7f_ffff) != 0;
+        if input_is_nan {
+            assert!(wav_pcm_f64_bits_are_nan(actual.to_bits()));
+        } else {
+            assert_eq!(
+                actual.to_bits(),
+                expected_wav_pcm_f32_widened_non_nan_bits(bytes)
+            );
+        }
+    }
+
+    #[kani::proof]
+    fn wav_pcm_float64_sample_exact() {
+        let bytes: [u8; 8] = kani::any();
+        assert_eq!(
+            decode_wav_pcm_f64_sample(bytes).to_bits(),
+            expected_wav_pcm_f64_wire_bits(bytes)
         );
     }
 
@@ -1741,6 +1826,40 @@ mod tests {
     }
 
     #[test]
+    fn wav_pcm_float_sample_helpers_decode_edge_patterns() {
+        assert_eq!(
+            decode_wav_pcm_f32_sample([0x00, 0x00, 0x00, 0x00]).to_bits(),
+            0
+        );
+        assert_eq!(
+            decode_wav_pcm_f32_sample([0x00, 0x00, 0x00, 0x80]).to_bits(),
+            0x8000_0000_0000_0000
+        );
+        assert_eq!(
+            decode_wav_pcm_f32_sample([0x00, 0x00, 0x80, 0x3f]).to_bits(),
+            0x3ff0_0000_0000_0000
+        );
+        assert_eq!(
+            decode_wav_pcm_f32_sample([0x01, 0x00, 0x00, 0x00]).to_bits(),
+            0x36a0_0000_0000_0000
+        );
+        assert_eq!(
+            decode_wav_pcm_f32_sample([0x00, 0x00, 0x80, 0x7f]).to_bits(),
+            0x7ff0_0000_0000_0000
+        );
+        assert!(decode_wav_pcm_f32_sample([0x00, 0x00, 0xc0, 0x7f]).is_nan());
+
+        assert_eq!(
+            decode_wav_pcm_f64_sample([0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x80]).to_bits(),
+            0x8000_0000_0000_0001
+        );
+        assert_eq!(
+            decode_wav_pcm_f64_sample([0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xf0, 0x3f]).to_bits(),
+            0x3ff0_0000_0000_0000
+        );
+    }
+
+    #[test]
     fn decode_samples_uses_integer_conversion_helpers_without_contract_change() {
         for (bits, codec, format, bytes_per_sample, data, expected) in [
             (
@@ -1789,6 +1908,43 @@ mod tests {
             assert_eq!(actual_format, format);
             assert_eq!(actual_codec, codec);
             assert_eq!(samples, expected);
+        }
+    }
+
+    #[test]
+    fn decode_samples_uses_float_conversion_helpers_without_contract_change() {
+        for (bits, codec, format, bytes_per_sample, data, expected_bits) in [
+            (
+                32,
+                "pcm_f32le",
+                SampleFormat::Float32,
+                4u16,
+                vec![0x00, 0x00, 0x80, 0x3f],
+                0x3ff0_0000_0000_0000,
+            ),
+            (
+                64,
+                "pcm_f64le",
+                SampleFormat::Float64,
+                8u16,
+                vec![0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xf0, 0x3f],
+                0x3ff0_0000_0000_0000,
+            ),
+        ] {
+            let sample_rate = 48_000;
+            let fmt = scalar_fmt(
+                3,
+                bits,
+                1,
+                sample_rate,
+                sample_rate * u32::from(bytes_per_sample),
+                bytes_per_sample,
+            );
+            let (actual_format, actual_codec, samples) = decode_samples(&fmt, &data).unwrap();
+            assert_eq!(actual_format, format);
+            assert_eq!(actual_codec, codec);
+            assert_eq!(samples.len(), 1);
+            assert_eq!(samples[0].to_bits(), expected_bits);
         }
     }
 
