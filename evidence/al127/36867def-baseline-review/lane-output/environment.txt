@@ -1,0 +1,9 @@
+os=MINGW64_NT-10.0-26300 DESKTOP-NH00KUI 3.6.7-fb42d713.x86_64 2026-03-29 11:44 UTC x86_64 Msys
+cpu=Intel(R) Core(TM) i9-9900K CPU @ 3.60GHz
+rustc=rustc 1.99.1 (58cf8f9c3 2026-10-13)
+cargo=cargo 1.99.1 (5f94df478 2026-08-27)
+mise=2026.11.2 windows-x64 (2026-11-05)
+node=v26.12.1
+git_head=1ef0d4534afe8867f86d22343c26ce47a6ea266e
+git_branch=chore/127-36867def-frozen-baseline-review
+ruviform_lock_sources=ruviform lockfile rev: 36867defc8db395768ddf397bfe746466dcb8542 (25 packages, https://github.com/scarecrow173/ruviform.git)

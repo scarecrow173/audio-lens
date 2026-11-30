@@ -1,0 +1,128 @@
+[bench-frozen] $ cargo bench --locked -p al-service --bench frozen_pipeline -- --test
+mbx[cache]: moved the existing target/ directory under the managed root (256.6 MiB logical)
+   Compiling autocfg v1.5.1
+   Compiling log v0.4.35
+   Compiling strength_reduce v0.2.4
+   Compiling proc-macro2 v1.0.107
+   Compiling smallvec v1.16.4
+   Compiling quote v1.0.47
+   Compiling lazy_static v1.5.1
+   Compiling unicode-ident v1.0.27
+   Compiling bytemuck v1.25.2
+   Compiling bitflags v2.13.2
+   Compiling regex-lite v0.1.9
+   Compiling ruviform-media-core v0.1.0 (https://github.com/scarecrow173/ruviform.git#36867def)
+   Compiling windows-link v0.2.1
+   Compiling serde_core v1.0.229
+   Compiling zmij v1.0.23
+   Compiling serde v1.0.229
+mbx[warning]: prediction was not restored: absolute path has no stable cache mapping: C:\Users\akiyoshi\.cargo\git\checkouts\ruviform-8f0ffdb08acc57df\36867de\crates\ruviform-media-core\src\lib.rs
+   Compiling windows-sys v0.61.2
+   Compiling extended v0.1.0
+   Compiling serde_json v1.0.154
+   Compiling num-traits v0.2.19
+   Compiling al-core v0.1.0 (G:\orca\workspaces\audio-lens\al127-baseline-review-36867\crates\al-core)
+   Compiling once_cell v1.21.4
+   Compiling ruviform-audio-core v0.1.0 (https://github.com/scarecrow173/ruviform.git#36867def)
+   Compiling ruviform-video-core v0.1.0 (https://github.com/scarecrow173/ruviform.git#36867def)
+   Compiling tracing-core v0.1.36
+   Compiling memchr v2.8.3
+   Compiling itoa v1.0.18
+mbx[warning]: prediction was not restored: absolute path has no stable cache mapping: C:\Users\akiyoshi\.cargo\git\checkouts\ruviform-8f0ffdb08acc57df\36867de\crates\ruviform-video-core\src\lib.rs
+mbx[warning]: prediction was not restored: absolute path has no stable cache mapping: C:\Users\akiyoshi\.cargo\git\checkouts\ruviform-8f0ffdb08acc57df\36867de\crates\ruviform-audio-core\src\lib.rs
+   Compiling ruviform-media-io v0.1.0 (https://github.com/scarecrow173/ruviform.git#36867def)
+mbx[warning]: result was not stored: absolute path has no stable cache mapping: C:\Users\akiyoshi\.cargo\git\checkouts\ruviform-8f0ffdb08acc57df\36867de\crates\ruviform-video-core\src\lib.rs
+   Compiling rustversion v1.0.23
+   Compiling pin-project-lite v0.2.17
+mbx[warning]: result was not stored: absolute path has no stable cache mapping: C:\Users\akiyoshi\.cargo\git\checkouts\ruviform-8f0ffdb08acc57df\36867de\crates\ruviform-audio-core\src\lib.rs
+   Compiling fearless_simd v1.2.0
+   Compiling rtrb v0.4.1
+mbx[warning]: result was not stored: absolute path has no stable cache mapping: C:\Users\akiyoshi\.cargo\git\checkouts\ruviform-8f0ffdb08acc57df\36867de\crates\ruviform-media-core\src\lib.rs
+   Compiling ruviform-numeric v0.1.0 (https://github.com/scarecrow173/ruviform.git#36867def)
+   Compiling cfg-if v1.0.5
+   Compiling ruviform-io-file v0.1.0 (https://github.com/scarecrow173/ruviform.git#36867def)
+   Compiling memmap2 v0.9.12
+   Compiling al-testkit v0.1.0 (G:\orca\workspaces\audio-lens\al127-baseline-review-36867\crates\al-testkit)
+mbx[warning]: prediction was not restored: absolute path has no stable cache mapping: C:\Users\akiyoshi\.cargo\git\checkouts\ruviform-8f0ffdb08acc57df\36867de\crates\ruviform-media-io\src\lib.rs
+   Compiling ruviform-io-avi v0.1.0 (https://github.com/scarecrow173/ruviform.git#36867def)
+mbx[warning]: prediction was not restored: absolute path has no stable cache mapping: C:\Users\akiyoshi\.cargo\git\checkouts\ruviform-8f0ffdb08acc57df\36867de\crates\ruviform-numeric\src\lib.rs
+mbx[warning]: prediction was not restored: absolute path has no stable cache mapping: C:\Users\akiyoshi\.cargo\git\checkouts\ruviform-8f0ffdb08acc57df\36867de\crates\ruviform-io-file\src\lib.rs
+mbx[warning]: result was not stored: absolute path has no stable cache mapping: C:\Users\akiyoshi\.cargo\git\checkouts\ruviform-8f0ffdb08acc57df\36867de\crates\ruviform-media-io\src\lib.rs
+mbx[warning]: prediction was not restored: absolute path has no stable cache mapping: C:\Users\akiyoshi\.cargo\git\checkouts\ruviform-8f0ffdb08acc57df\36867de\crates\ruviform-io-avi\src\lib.rs
+   Compiling audio_thread_priority v0.38.0
+   Compiling num-integer v0.1.47
+   Compiling num-complex v0.4.6
+mbx[warning]: result was not stored: absolute path has no stable cache mapping: C:\Users\akiyoshi\.cargo\git\checkouts\ruviform-8f0ffdb08acc57df\36867de\crates\ruviform-io-avi\src\lib.rs
+mbx[warning]: result was not stored: absolute path has no stable cache mapping: C:\Users\akiyoshi\.cargo\git\checkouts\ruviform-8f0ffdb08acc57df\36867de\crates\ruviform-io-file\src\lib.rs
+   Compiling syn v3.0.9
+   Compiling syn v2.0.119
+mbx[warning]: result was not stored: absolute path has no stable cache mapping: C:\Users\akiyoshi\.cargo\git\checkouts\ruviform-8f0ffdb08acc57df\36867de\crates\ruviform-numeric\src\lib.rs
+   Compiling primal-check v0.3.4
+   Compiling transpose v0.2.3
+   Compiling rustfft v6.4.1
+   Compiling arc-swap v1.9.3
+   Compiling ruviform-rt v0.1.0 (https://github.com/scarecrow173/ruviform.git#36867def)
+mbx[warning]: prediction was not restored: absolute path has no stable cache mapping: C:\Users\akiyoshi\.cargo\git\checkouts\ruviform-8f0ffdb08acc57df\36867de\crates\ruviform-rt\src\lib.rs
+   Compiling ruviform-exec v0.1.0 (https://github.com/scarecrow173/ruviform.git#36867def)
+mbx[warning]: prediction was not restored: absolute path has no stable cache mapping: C:\Users\akiyoshi\.cargo\git\checkouts\ruviform-8f0ffdb08acc57df\36867de\crates\ruviform-exec\src\lib.rs
+mbx[warning]: result was not stored: absolute path has no stable cache mapping: C:\Users\akiyoshi\.cargo\git\checkouts\ruviform-8f0ffdb08acc57df\36867de\crates\ruviform-rt\src\lib.rs
+   Compiling ruviform-viz v0.1.0 (https://github.com/scarecrow173/ruviform.git#36867def)
+mbx[warning]: prediction was not restored: absolute path has no stable cache mapping: C:\Users\akiyoshi\.cargo\git\checkouts\ruviform-8f0ffdb08acc57df\36867de\crates\ruviform-viz\src\lib.rs
+mbx[warning]: result was not stored: absolute path has no stable cache mapping: C:\Users\akiyoshi\.cargo\git\checkouts\ruviform-8f0ffdb08acc57df\36867de\crates\ruviform-exec\src\lib.rs
+mbx[warning]: result was not stored: absolute path has no stable cache mapping: C:\Users\akiyoshi\.cargo\git\checkouts\ruviform-8f0ffdb08acc57df\36867de\crates\ruviform-viz\src\lib.rs
+   Compiling serde_derive v1.0.229
+   Compiling fearless_simd_macros v0.1.0
+   Compiling tracing-attributes v0.1.31
+   Compiling tracing v0.1.44
+   Compiling symphonia-core v0.6.1
+   Compiling al-job v0.1.0 (G:\orca\workspaces\audio-lens\al127-baseline-review-36867\crates\al-job)
+   Compiling symphonia-metadata v0.6.1
+   Compiling symphonia-codec-pcm v0.6.1
+   Compiling symphonia-codec-adpcm v0.6.1
+   Compiling ruviform-math v0.1.0 (https://github.com/scarecrow173/ruviform.git#36867def)
+mbx[warning]: prediction was not restored: absolute path has no stable cache mapping: C:\Users\akiyoshi\.cargo\git\checkouts\ruviform-8f0ffdb08acc57df\36867de\crates\ruviform-math\src\lib.rs
+   Compiling ruviform-dsp v0.1.0 (https://github.com/scarecrow173/ruviform.git#36867def)
+mbx[warning]: prediction was not restored: absolute path has no stable cache mapping: C:\Users\akiyoshi\.cargo\git\checkouts\ruviform-8f0ffdb08acc57df\36867de\crates\ruviform-dsp\src\lib.rs
+   Compiling ruviform-audio-analysis v0.1.0 (https://github.com/scarecrow173/ruviform.git#36867def)
+mbx[warning]: prediction was not restored: absolute path has no stable cache mapping: C:\Users\akiyoshi\.cargo\git\checkouts\ruviform-8f0ffdb08acc57df\36867de\crates\ruviform-audio-analysis\src\lib.rs
+   Compiling symphonia-common v0.6.1
+   Compiling symphonia-format-riff v0.6.1
+mbx[warning]: result was not stored: absolute path has no stable cache mapping: C:\Users\akiyoshi\.cargo\git\checkouts\ruviform-8f0ffdb08acc57df\36867de\crates\ruviform-dsp\src\lib.rs
+   Compiling symphonia-format-ogg v0.6.1
+mbx[warning]: result was not stored: absolute path has no stable cache mapping: C:\Users\akiyoshi\.cargo\git\checkouts\ruviform-8f0ffdb08acc57df\36867de\crates\ruviform-audio-analysis\src\lib.rs
+   Compiling symphonia-format-mkv v0.6.1
+   Compiling symphonia-codec-vorbis v0.6.1
+   Compiling symphonia-codec-aac v0.6.1
+   Compiling symphonia-bundle-flac v0.6.1
+   Compiling symphonia-format-isomp4 v0.6.1
+mbx[warning]: result was not stored: absolute path has no stable cache mapping: C:\Users\akiyoshi\.cargo\git\checkouts\ruviform-8f0ffdb08acc57df\36867de\crates\ruviform-math\src\lib.rs
+   Compiling symphonia v0.6.1
+   Compiling ruviform-io-symphonia v0.1.0 (https://github.com/scarecrow173/ruviform.git#36867def)
+mbx[warning]: prediction was not restored: absolute path has no stable cache mapping: C:\Users\akiyoshi\.cargo\git\checkouts\ruviform-8f0ffdb08acc57df\36867de\crates\ruviform-io-symphonia\src\lib.rs
+   Compiling al-media v0.1.0 (G:\orca\workspaces\audio-lens\al127-baseline-review-36867\crates\al-media)
+mbx[warning]: result was not stored: absolute path has no stable cache mapping: C:\Users\akiyoshi\.cargo\git\checkouts\ruviform-8f0ffdb08acc57df\36867de\crates\ruviform-io-symphonia\src\lib.rs
+   Compiling al-dataset v0.1.0 (G:\orca\workspaces\audio-lens\al127-baseline-review-36867\crates\al-dataset)
+   Compiling al-locate v0.1.0 (G:\orca\workspaces\audio-lens\al127-baseline-review-36867\crates\al-locate)
+   Compiling al-analysis v0.1.0 (G:\orca\workspaces\audio-lens\al127-baseline-review-36867\crates\al-analysis)
+   Compiling al-service v0.1.0 (G:\orca\workspaces\audio-lens\al127-baseline-review-36867\crates\al-service)
+    Finished `bench` profile [optimized + debuginfo] target(s) in 56.75s
+     Running benches\frozen_pipeline.rs (target\release\deps\frozen_pipeline-e11f4a5bf1300dec.exe)
+{"fixture":{"kernel":{"embed_offset":120000,"embedded":true,"naive_stride":6,"signal_len":288000,"template_len":48000},"pipeline":{"avi":{"fps":10,"frames":30,"height":48,"width":64},"capture_len":2400000,"cells":[{"cell":"pipeline/e2e","container":"wav"},{"cell":"pipeline/avi","container":"avi"},{"cell":"pipeline/mp4","container":"mp4"}],"embed_offset":960000,"embedded":true,"inputs":[{"input_id":"IN-0000000000000000000001","role":"capture_bug"},{"input_id":"IN-0000000000000000000002","role":"source_asset"}],"stages":["ingest","locate","cheap_analysis","reference_analysis","expensive_analysis","dataset","export"],"template_len":48000},"rate":48000},"issue":"https://github.com/scarecrow173/audio-lens/issues/257","kind":"run","measured_env":{"arch":"x86_64","cores":16,"cpu":"Intel64 Family 6 Model 158 Stepping 13, GenuineIntel","note":"repin は機器/toolchain/al* コード・入力 asset・ruviform SHA の変更時に検討する","os":"windows","repo_sha":"1ef0d4534afe8867f86d22343c26ce47a6ea266e","rustc":"rustc 1.99.1 (58cf8f9c3 2026-10-13)","ruviform_sha":"36867defc8db395768ddf397bfe746466dcb8542"},"metric":"kernel: in-process A/B median(A)/median(B); pipeline: wall/ref_kernel_median (per-container cells)","mode":"test","reps":1,"schema":"al.frozen-pipeline-bench/v1"}
+{"desc":"frozen naive NCC — pipeline normalized ratio の分母","kind":"ref_kernel","stats":{"max_ns":1655918400,"median_ns":1653794700,"min_ns":1646798600,"reps":4}}
+{"a":{"desc":"frozen naive NCC (coarse stride + refine)","stats":{"max_ns":1655918400,"median_ns":1655918400,"min_ns":1655918400,"reps":1}},"arm":"kernel","b":{"desc":"production kernel/full_ncc","stats":{"max_ns":32571800,"median_ns":32571800,"min_ns":32571800,"reps":1}},"cell":"kernel/full_ncc","error_detail":{"lag_mismatch":0,"peak_deviation":0,"validity_reject":0},"errors":0,"kind":"cell","metric":"median(A)/median(B)","min_ratio":35.484,"ratio":50.83902025678655,"reasons":[],"verdict":"pass","work":3841584001}
+{"a":{"desc":"frozen naive NCC (coarse stride + refine)","stats":{"max_ns":1652434000,"median_ns":1652434000,"min_ns":1652434000,"reps":1}},"arm":"kernel","b":{"desc":"production kernel/band_ncc","stats":{"max_ns":126603300,"median_ns":126603300,"min_ns":126603300,"reps":1}},"cell":"kernel/band_ncc","error_detail":{"lag_mismatch":0,"peak_deviation":0,"validity_reject":0},"errors":0,"kind":"cell","metric":"median(A)/median(B)","min_ratio":6.003,"ratio":13.052061044222386,"reasons":[],"verdict":"pass","work":3841584001}
+{"a":{"desc":"frozen naive NCC (coarse stride + refine)","stats":{"max_ns":1655155400,"median_ns":1655155400,"min_ns":1655155400,"reps":1}},"arm":"kernel","b":{"desc":"production kernel/gcc_phat","stats":{"max_ns":37644500,"median_ns":37644500,"min_ns":37644500,"reps":1}},"cell":"kernel/gcc_phat","error_detail":{"lag_mismatch":0,"peak_deviation":0,"validity_reject":0},"errors":0,"kind":"cell","metric":"median(A)/median(B)","min_ratio":27.868,"ratio":43.96805376615442,"reasons":[],"verdict":"pass","work":3841584001}
+{"a":{"desc":"frozen naive NCC (coarse stride + refine)","stats":{"max_ns":1646798600,"median_ns":1646798600,"min_ns":1646798600,"reps":1}},"arm":"kernel","b":{"desc":"production kernel/spectral_envelope","stats":{"max_ns":131672400,"median_ns":131672400,"min_ns":131672400,"reps":1}},"cell":"kernel/spectral_envelope","error_detail":{"lag_mismatch":0,"peak_deviation":0,"validity_reject":0},"errors":0,"kind":"cell","metric":"median(A)/median(B)","min_ratio":6.589,"ratio":12.506786539927882,"reasons":[],"verdict":"pass","work":3841584001}
+{"arm":"pipeline","cell":"pipeline/e2e","container":"wav","error_detail":{"fingerprint_pin_diffs":11,"fingerprint_rep_divergence":0,"lag_mismatch":0,"stage_failed":0},"errors":11,"fingerprint":{"digest":"de613d2e4d60b366d164fab9d740d307d28cda813e96a70984a5782b4a6e604c","files":18,"quant_grid":{"abs":1e-12,"rel":1e-9}},"kind":"cell","locate_norm_ratio":2.99674439638729,"max_norm_ratio":9.29,"max_norm_ratio_locate":5.21,"metric":"wall_ns/ref_kernel_median_ns","norm_ratio_e2e":5.703633226058833,"reasons":["errors>0"],"ref_kernel_median_ns":1653794700,"reps_detail":[{"artifacts":29,"fingerprint_files":18,"output_bytes":555025447,"run_error":null,"stage_walls":{"cheap_analysis":744000000,"dataset":73000000,"expensive_analysis":793000000,"export":2259000000,"ingest":124000000,"locate":4956000000,"reference_analysis":435000000},"wall_ns":9432638400}],"stage_walls_ns":{"cheap_analysis":{"max_ns":744000000,"median_ns":744000000,"min_ns":744000000,"reps":1},"dataset":{"max_ns":73000000,"median_ns":73000000,"min_ns":73000000,"reps":1},"expensive_analysis":{"max_ns":793000000,"median_ns":793000000,"min_ns":793000000,"reps":1},"export":{"max_ns":2259000000,"median_ns":2259000000,"min_ns":2259000000,"reps":1},"ingest":{"max_ns":124000000,"median_ns":124000000,"min_ns":124000000,"reps":1},"locate":{"max_ns":4956000000,"median_ns":4956000000,"min_ns":4956000000,"reps":1},"reference_analysis":{"max_ns":435000000,"median_ns":435000000,"min_ns":435000000,"reps":1}},"verdict":"fail","wall":{"max_ns":9432638400,"median_ns":9432638400,"min_ns":9432638400,"reps":1},"work":555025476}
+{"arm":"pipeline","cell":"pipeline/avi","container":"avi","error_detail":{"fingerprint_pin_diffs":11,"fingerprint_rep_divergence":0,"lag_mismatch":0,"stage_failed":0},"errors":11,"fingerprint":{"digest":"c33748a6a759623ff097c12bbcebc1422bc9e70a1b6758d435d0b796a4216e70","files":24,"quant_grid":{"abs":1e-12,"rel":1e-9}},"kind":"cell","locate_norm_ratio":2.9247886693553924,"max_norm_ratio":8.67,"max_norm_ratio_locate":4.63,"metric":"wall_ns/ref_kernel_median_ns","norm_ratio_e2e":5.47192562656054,"reasons":["errors>0"],"ref_kernel_median_ns":1653794700,"reps_detail":[{"artifacts":33,"fingerprint_files":24,"output_bytes":557285125,"run_error":null,"stage_walls":{"cheap_analysis":762000000,"dataset":78000000,"expensive_analysis":761000000,"export":2012000000,"ingest":131000000,"locate":4837000000,"reference_analysis":412000000},"wall_ns":9049441600}],"stage_walls_ns":{"cheap_analysis":{"max_ns":762000000,"median_ns":762000000,"min_ns":762000000,"reps":1},"dataset":{"max_ns":78000000,"median_ns":78000000,"min_ns":78000000,"reps":1},"expensive_analysis":{"max_ns":761000000,"median_ns":761000000,"min_ns":761000000,"reps":1},"export":{"max_ns":2012000000,"median_ns":2012000000,"min_ns":2012000000,"reps":1},"ingest":{"max_ns":131000000,"median_ns":131000000,"min_ns":131000000,"reps":1},"locate":{"max_ns":4837000000,"median_ns":4837000000,"min_ns":4837000000,"reps":1},"reference_analysis":{"max_ns":412000000,"median_ns":412000000,"min_ns":412000000,"reps":1}},"verdict":"fail","wall":{"max_ns":9049441600,"median_ns":9049441600,"min_ns":9049441600,"reps":1},"work":557285158}
+{"arm":"pipeline","cell":"pipeline/mp4","container":"mp4","error_detail":{"fingerprint_pin_diffs":11,"fingerprint_rep_divergence":0,"lag_mismatch":0,"stage_failed":0},"errors":11,"fingerprint":{"digest":"7234a1c1beaf06c0eba07679f5c3ec6a329314ef9d200b68e2b3506533c7d71e","files":18,"quant_grid":{"abs":1e-12,"rel":1e-9}},"kind":"cell","locate_norm_ratio":3.1847967586303185,"max_norm_ratio":13.17,"max_norm_ratio_locate":5.54,"metric":"wall_ns/ref_kernel_median_ns","norm_ratio_e2e":8.277407528274217,"reasons":["errors>0"],"ref_kernel_median_ns":1653794700,"reps_detail":[{"artifacts":29,"fingerprint_files":18,"output_bytes":852483371,"run_error":null,"stage_walls":{"cheap_analysis":1064000000,"dataset":704000000,"expensive_analysis":1106000000,"export":3213000000,"ingest":1874000000,"locate":5267000000,"reference_analysis":413000000},"wall_ns":13689132700}],"stage_walls_ns":{"cheap_analysis":{"max_ns":1064000000,"median_ns":1064000000,"min_ns":1064000000,"reps":1},"dataset":{"max_ns":704000000,"median_ns":704000000,"min_ns":704000000,"reps":1},"expensive_analysis":{"max_ns":1106000000,"median_ns":1106000000,"min_ns":1106000000,"reps":1},"export":{"max_ns":3213000000,"median_ns":3213000000,"min_ns":3213000000,"reps":1},"ingest":{"max_ns":1874000000,"median_ns":1874000000,"min_ns":1874000000,"reps":1},"locate":{"max_ns":5267000000,"median_ns":5267000000,"min_ns":5267000000,"reps":1},"reference_analysis":{"max_ns":413000000,"median_ns":413000000,"min_ns":413000000,"reps":1}},"verdict":"fail","wall":{"max_ns":13689132700,"median_ns":13689132700,"min_ns":13689132700,"reps":1},"work":852483400}
+{"baseline":"G:\\orca\\workspaces\\audio-lens\\al127-baseline-review-36867\\crates\\al-service\\benches/frozen/baseline.al257.json","cells":[{"cell":"kernel/full_ncc","reasons":[],"verdict":"pass"},{"cell":"kernel/band_ncc","reasons":[],"verdict":"pass"},{"cell":"kernel/gcc_phat","reasons":[],"verdict":"pass"},{"cell":"kernel/spectral_envelope","reasons":[],"verdict":"pass"},{"cell":"pipeline/e2e","reasons":["errors>0"],"verdict":"fail"},{"cell":"pipeline/avi","reasons":["errors>0"],"verdict":"fail"},{"cell":"pipeline/mp4","reasons":["errors>0"],"verdict":"fail"}],"kind":"gate","limiter":["kernel: naive NCC は single-thread scalar(CPU bound)。本番 method は FFT+pool 再利用で支配的に速い — ratio は 10x-70x 帯","pipeline: locate stage が支配(本番 baseline で e2e の 69-79%)。export stage は dataset 複写の I/O で次点級。disk I/O・s16 PCM decode・AVI/MP4 demux は小さい","relevance: pipeline arm は production `al run` と同じ JobService::run 経路 + 同じ既定 plan(export 込み)— e2e 応答時間そのもの。kernel arm はその支配 stage の hot kernel"],"reasons":["pipeline/e2e:errors>0","pipeline/avi:errors>0","pipeline/mp4:errors>0"],"verdict":"fail"}
+{"detail":"decision.tsv 行(id/hypothesis/change/before/after/delta/tests/kept/status) — ledger への追記は operator が行う(hillclimb schema)","kind":"hint"}
+FAIL: pipeline/e2e:errors>0, pipeline/avi:errors>0, pipeline/mp4:errors>0
+error: bench failed, to rerun pass `-p al-service --bench frozen_pipeline`
+
+Caused by:
+  process didn't exit successfully: `G:\orca\workspaces\audio-lens\al127-baseline-review-36867\target\release\deps\frozen_pipeline-e11f4a5bf1300dec.exe --test --bench` (exit code: 1)
+mbx[cache]: 0 hits, 80 misses, 5 bypassed; 0 B downloaded, 0 B uploaded, 376.2 MiB stored locally
+mbx[savings]: the sweep found 23.0 TiB logical nobody would miss. nobody has.
+[bench-frozen] ERROR task failed
