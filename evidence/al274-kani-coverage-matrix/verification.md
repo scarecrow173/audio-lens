@@ -75,15 +75,15 @@ script は `tools/run-formal-kani.mjs`、formal test file、matrix、evidence pa
 
 | 検証 | verdict | 理由と後続 |
 | --- | --- | --- |
-| `mise run test-formal-kani` | NotRun | 本 slice は新規 proof/harness/runner semantics を変更しない consolidation slice。既存 evidence の verdict/cost を matrix へ転記・照合し、未再実行を Pass と書かない。Required 検証の実走完遂は後続 slice。 |
-| `mise run check al-media` / `mise run lint al-media` / `mise run test al-media` | NotApplicable | Rust production/test code を変更しない。変更範囲比例上 NotApplicable。formal property lane は matrix の正規 test 数と lane構成を確認するため別途実走した。 |
+| `mise run test-formal-kani` | selected groups Pass / full lane NotRun | 初回 consolidation slice では再実行しなかったが、後続 implementation slice で変更 group を実走した。最新 `wav-pcm-conversion` は post-revert 4/4 Pass、近傍 `wav-pcm-layout` 1/1・`wav-range` 2/2 Pass。未変更 group と全件 laneを Pass と書かない。 |
+| `mise run check al-media` / `mise run lint al-media` / `mise run test al-media` | Pass for wav-pcm-conversion / NotApplicable for doc-only consolidation | 初回 consolidation は Rust code 非変更のため NotApplicable。最新 WAV PCM conversion slice は production helper extraction を含み、3 lane とも exit 0。formal property lane も exit 0。 |
 | post-merge CI / Daily | NotRun | workflow_dispatch-only の CI 形態であり、branch push evidence を統合証拠としない。merge後対象 SHA の CI/Daily は Coordinator が確認する。 |
 | Lean solver/proof | Unsupported / NotRun | Lean 採否は open decision。本 slice は候補範囲を記録するだけで実施しない。 |
 
 ## Coverage/cost verification summary
 
-- canonical harness: 70。
-- canonical local proof: 51。matrix に転記した既存 verdict は全件 Pass evidence。
+- canonical harness: 74。
+- canonical local proof: 55。matrix に転記した既存 verdict は全件 Pass evidence。
 - legacy inventory: 19。`detect_format_signature_rules` は small legacy proof として Pass、残り 18 件は timeout/NotRun inventory であり Required assurance に使わない。
 - spike excluded: 12。canonical coverage に混ぜていない。
 - 正規 proptest: 13。deterministic regression: 1。
@@ -102,6 +102,10 @@ script は `tools/run-formal-kani.mjs`、formal test file、matrix、evidence pa
 ## 2026-11-30 update: WAV PCM layout scalar validation proof
 
 `wav-pcm-layout` group を matrix に追加した。post-revert canonical lane は 1/1 pass、12.699 s、max RSS 259864 KiB。mutation lane は production helper の byte_rate equality 判定反転を `wav_pcm_layout_validation_exact` が `VERIFICATION:- FAILED` で検出し、byte-for-byte revert 後に再 Pass した。validator は `validate-matrix: PASS canonical=70 local=51 legacy=19 spike_excluded=12 proptest=13 deterministic=1 properties=30`。詳細は `../al274-wav-pcm-layout-proof/verification.md` と `ledger.json` を参照する。data length/frame alignment、PCM conversion、Vec decode、chunk scan、parser integration、diagnostics、I/O、allocation、公開 API 全体 no-panic は NotRun のままである。
+
+## 2026-11-30 update: WAV PCM integer conversion proof
+
+`wav-pcm-conversion` group を matrix に追加した。post-revert canonical lane は 4/4 pass、25.610 s、max RSS 320196 KiB。pre-mutation lane は 4/4 pass、31.093 s、max RSS 320680 KiB。mutation lane は production の 24-bit sign extension 除去を `wav_pcm_integer_sample_width24_exact` が `VERIFICATION:- FAILED` で検出し、byte-for-byte revert 後に再 Pass した。validator は `validate-matrix: PASS canonical=74 local=55 legacy=19 spike_excluded=12 proptest=13 deterministic=1 properties=30`。詳細は `../al274-wav-pcm-conversion-proof/verification.md` と `ledger.json` を参照する。float32/float64 conversion、writer encode clamp/round/cast、data length/frame alignment、frame interleaving、Vec decode、parser integration、diagnostics、I/O、allocation、公開 API 全体 no-panic は NotRun のままである。
 
 ## 残件
 

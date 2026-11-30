@@ -231,6 +231,28 @@ pub(crate) fn sample_layout(fmt: &FmtChunk) -> Result<(SampleFormat, String, usi
     ))
 }
 
+fn decode_wav_pcm_u8_sample(byte: u8) -> f64 {
+    f64::from(i16::from(byte) - 128)
+}
+
+fn decode_wav_pcm_s16_sample(bytes: [u8; 2]) -> f64 {
+    f64::from(i16::from_le_bytes(bytes))
+}
+
+fn decode_wav_pcm_s24_sample(bytes: [u8; 3]) -> f64 {
+    let v = i32::from(bytes[0]) | (i32::from(bytes[1]) << 8) | (i32::from(bytes[2]) << 16);
+    let v = if v & 0x80_0000 != 0 {
+        v | !0xFF_FFFF
+    } else {
+        v
+    };
+    f64::from(v)
+}
+
+fn decode_wav_pcm_s32_sample(bytes: [u8; 4]) -> f64 {
+    f64::from(i32::from_le_bytes(bytes))
+}
+
 pub(crate) fn decode_samples(
     fmt: &FmtChunk,
     data: &[u8],
@@ -245,20 +267,10 @@ pub(crate) fn decode_samples(
         let v = match bytes_per_sample {
             // 8-bit PCM is unsigned offset binary; keep the decoded value
             // as an exact (signed) integer, unscaled.
-            1 if fmt.format_tag == 1 => f64::from(i16::from(raw[0]) - 128),
-            2 => f64::from(i16::from_le_bytes([raw[0], raw[1]])),
-            3 => {
-                let v = i32::from(raw[0]) | (i32::from(raw[1]) << 8) | (i32::from(raw[2]) << 16);
-                let v = if v & 0x80_0000 != 0 {
-                    v | !0xFF_FFFF
-                } else {
-                    v
-                };
-                f64::from(v)
-            }
-            4 if fmt.format_tag == 1 => {
-                f64::from(i32::from_le_bytes([raw[0], raw[1], raw[2], raw[3]]))
-            }
+            1 if fmt.format_tag == 1 => decode_wav_pcm_u8_sample(raw[0]),
+            2 => decode_wav_pcm_s16_sample([raw[0], raw[1]]),
+            3 => decode_wav_pcm_s24_sample([raw[0], raw[1], raw[2]]),
+            4 if fmt.format_tag == 1 => decode_wav_pcm_s32_sample([raw[0], raw[1], raw[2], raw[3]]),
             4 => f64::from(f32::from_le_bytes([raw[0], raw[1], raw[2], raw[3]])),
             8 => f64::from_le_bytes([
                 raw[0], raw[1], raw[2], raw[3], raw[4], raw[5], raw[6], raw[7],
@@ -683,6 +695,83 @@ mod proofs {
             valid_steps,
             next_offset: offset,
         }
+    }
+
+    fn expected_wav_pcm_u8_sample(byte: u8) -> f64 {
+        let mut magnitude = 0i16;
+        for bit in 0..8 {
+            if byte & (1u8 << bit) != 0 {
+                magnitude += 1i16 << bit;
+            }
+        }
+        let centered = if magnitude >= 128 {
+            magnitude - 128
+        } else {
+            -(128 - magnitude)
+        };
+        f64::from(centered)
+    }
+
+    fn expected_wav_pcm_signed_le_sample<const WIDTH: usize>(bytes: [u8; WIDTH]) -> f64 {
+        let mut raw = 0i64;
+        for position in 0..WIDTH {
+            let mut byte_magnitude = 0i64;
+            for bit in 0..8 {
+                if bytes[position] & (1u8 << bit) != 0 {
+                    byte_magnitude += 1i64 << bit;
+                }
+            }
+            raw += byte_magnitude << (position * 8);
+        }
+        let bit_width = WIDTH * 8;
+        let sign_bit = 1i64 << (bit_width - 1);
+        let modulus = 1i64 << bit_width;
+        let value = if raw & sign_bit != 0 {
+            raw - modulus
+        } else {
+            raw
+        };
+        value as f64
+    }
+
+    #[kani::proof]
+    #[kani::unwind(9)]
+    fn wav_pcm_integer_sample_width8_exact() {
+        let byte: u8 = kani::any();
+        assert_eq!(
+            decode_wav_pcm_u8_sample(byte),
+            expected_wav_pcm_u8_sample(byte)
+        );
+    }
+
+    #[kani::proof]
+    #[kani::unwind(9)]
+    fn wav_pcm_integer_sample_width16_exact() {
+        let bytes: [u8; 2] = kani::any();
+        assert_eq!(
+            decode_wav_pcm_s16_sample(bytes),
+            expected_wav_pcm_signed_le_sample(bytes)
+        );
+    }
+
+    #[kani::proof]
+    #[kani::unwind(9)]
+    fn wav_pcm_integer_sample_width24_exact() {
+        let bytes: [u8; 3] = kani::any();
+        assert_eq!(
+            decode_wav_pcm_s24_sample(bytes),
+            expected_wav_pcm_signed_le_sample(bytes)
+        );
+    }
+
+    #[kani::proof]
+    #[kani::unwind(9)]
+    fn wav_pcm_integer_sample_width32_exact() {
+        let bytes: [u8; 4] = kani::any();
+        assert_eq!(
+            decode_wav_pcm_s32_sample(bytes),
+            expected_wav_pcm_signed_le_sample(bytes)
+        );
     }
 
     #[kani::proof]
@@ -1621,6 +1710,86 @@ mod tests {
         // The tail range is still allowed.
         let tail = read_wav_range(&mut c, 1, 3).unwrap();
         assert_eq!(tail.samples, vec![2.0, 3.0]);
+    }
+
+    #[test]
+    fn wav_pcm_integer_sample_helpers_decode_edge_patterns() {
+        assert_eq!(decode_wav_pcm_u8_sample(0x00), -128.0);
+        assert_eq!(decode_wav_pcm_u8_sample(0x80), 0.0);
+        assert_eq!(decode_wav_pcm_u8_sample(0xff), 127.0);
+
+        assert_eq!(decode_wav_pcm_s16_sample([0x00, 0x80]), -32768.0);
+        assert_eq!(decode_wav_pcm_s16_sample([0xff, 0xff]), -1.0);
+        assert_eq!(decode_wav_pcm_s16_sample([0x00, 0x00]), 0.0);
+        assert_eq!(decode_wav_pcm_s16_sample([0xff, 0x7f]), 32767.0);
+
+        assert_eq!(decode_wav_pcm_s24_sample([0x00, 0x00, 0x80]), -8_388_608.0);
+        assert_eq!(decode_wav_pcm_s24_sample([0xff, 0xff, 0xff]), -1.0);
+        assert_eq!(decode_wav_pcm_s24_sample([0x00, 0x00, 0x00]), 0.0);
+        assert_eq!(decode_wav_pcm_s24_sample([0xff, 0xff, 0x7f]), 8_388_607.0);
+
+        assert_eq!(
+            decode_wav_pcm_s32_sample([0x00, 0x00, 0x00, 0x80]),
+            -2_147_483_648.0
+        );
+        assert_eq!(decode_wav_pcm_s32_sample([0xff, 0xff, 0xff, 0xff]), -1.0);
+        assert_eq!(decode_wav_pcm_s32_sample([0x00, 0x00, 0x00, 0x00]), 0.0);
+        assert_eq!(
+            decode_wav_pcm_s32_sample([0xff, 0xff, 0xff, 0x7f]),
+            2_147_483_647.0
+        );
+    }
+
+    #[test]
+    fn decode_samples_uses_integer_conversion_helpers_without_contract_change() {
+        for (bits, codec, format, bytes_per_sample, data, expected) in [
+            (
+                8,
+                "pcm_u8",
+                SampleFormat::PcmU8,
+                1u16,
+                vec![0x00, 0x80, 0xff],
+                vec![-128.0, 0.0, 127.0],
+            ),
+            (
+                16,
+                "pcm_s16le",
+                SampleFormat::PcmS16,
+                2u16,
+                vec![0x00, 0x80, 0xff, 0x7f],
+                vec![-32768.0, 32767.0],
+            ),
+            (
+                24,
+                "pcm_s24le",
+                SampleFormat::PcmS24,
+                3u16,
+                vec![0x00, 0x00, 0x80, 0xff, 0xff, 0x7f],
+                vec![-8_388_608.0, 8_388_607.0],
+            ),
+            (
+                32,
+                "pcm_s32le",
+                SampleFormat::PcmS32,
+                4u16,
+                vec![0x00, 0x00, 0x00, 0x80, 0xff, 0xff, 0xff, 0x7f],
+                vec![-2_147_483_648.0, 2_147_483_647.0],
+            ),
+        ] {
+            let sample_rate = 48_000;
+            let fmt = scalar_fmt(
+                1,
+                bits,
+                1,
+                sample_rate,
+                sample_rate * u32::from(bytes_per_sample),
+                bytes_per_sample,
+            );
+            let (actual_format, actual_codec, samples) = decode_samples(&fmt, &data).unwrap();
+            assert_eq!(actual_format, format);
+            assert_eq!(actual_codec, codec);
+            assert_eq!(samples, expected);
+        }
     }
 
     #[test]

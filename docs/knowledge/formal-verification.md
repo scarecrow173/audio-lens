@@ -114,7 +114,7 @@ open draft PR #281 は main に統合されていないが、WAV-RANGE-008 の r
 
 ## main 統合済み proof slice 群の知見
 
-PR #282 以降、WAV range、chunk scan、PCM layout scalar validation、format signature、MP4 box/scan/table chunk-map/PCM declaration/PCM extraction scalar/stream-copy、AVI chunk/movi/stream/strf/wb/timing arithmetic の local proof が段階的に統合された。現行 registry には 70 件の canonical harness があり、baseline `c91b8ce20c90733fa21098451cb768a74425884d` 以降に追加された local proof は 51 件である。`header_reads_valid_ranges_slice_exact` と `header_reads_invalid_ranges_error` は WAV-RANGE-008 の exact replacement へ置き換えられて退役した。
+PR #282 以降、WAV range、chunk scan、PCM layout scalar validation、format signature、MP4 box/scan/table chunk-map/PCM declaration/PCM extraction scalar/stream-copy、AVI chunk/movi/stream/strf/wb/timing arithmetic の local proof が段階的に統合された。現行 registry には 74 件の canonical harness があり、baseline `c91b8ce20c90733fa21098451cb768a74425884d` 以降に追加された local proof は 55 件である。`header_reads_valid_ranges_slice_exact` と `header_reads_invalid_ranges_error` は WAV-RANGE-008 の exact replacement へ置き換えられて退役した。
 
 主な local proof の最新の非 mutation pass evidence は、概ね次の範囲にある。
 
@@ -162,6 +162,8 @@ explicit construction と fixed-position byte comparison は oracle を弱めず
 local proof へ転用せず residual NotRun として残す。
 
 続く decode validation/ordering slice では、validation を private pure seam へ分け、symbolic shape selector を持つ stream proofが width8 でも 5 分・5.1 GiB を超えることを確認した。入力を `kani::assume` で絞る代わりに、ordering/interleaving の代表境界を width ごとの fixed stereo/two-frame stream へ structural split すると production `decode_pcm_bytes` を直接呼ぶ proof が実用予算内へ収まった。mono、3+ channel、他 frame 数、任意長 stream は証明済みにしない。
+
+WAV integer PCM conversion slice でも同じ functional-core 分解を使った。`decode_samples` 全体や public decoder ではなく、u8 unsigned offset binary と s16/s24/s32 little-endian signed integer conversion を width ごとの production scalar helper へ抽出し、fixed byte storage の全 bit pattern を独立 oracle と照合した。重要なのは、u8 centering と 24-bit sign extension を production と別形の bit/weight oracleで構成することである。24-bit sign extension を除去する mutation は width24 proof だけが検出し、width8/16/32 proofが無関係に Pass したため、ownership も確認できる。float conversion、writer encode、frame interleaving、Vec decode、parser integration はこの local proof へ転用しない。
 
 ### AVI の partial proof は Property 全体 Pass にしない
 
@@ -225,8 +227,8 @@ AL#274 で採用された方向は、whole-call proof を直ちに捨てるの�
 ## 今後に残る論点
 
 - PR #281 で観測された valid proof timeout のような非線形 bitvector 算術に対し、Property 分解・lemma・solver のどれで解くか。
-- MP4 sample table の残り（stts/ctts、より大きな table、parser integration）、MP4 PCM extraction の scalar/stream-copy/decode-validation-ordering subboundary 外、WAV PCM conversion/writer、AVI timing accumulation、AVI PCM decode の Required proof 実装。
-- 任意長 scan/iteration、nested walker、dynamic Vec/copy を small model からどう拡張するか。decode validation/order は fixed small integer subboundary で実施済みであり、WAV-PCM-LAYOUT-006 は full scalar domain の exact-complement proof として実装済みであり、次候補は float conversion bit-exactness の solver cost 評価、mono/他 frame 数や任意長 stream への structural expansion の可否評価である。
+- MP4 sample table の残り（stts/ctts、より大きな table、parser integration）、MP4 PCM extraction の scalar/stream-copy/decode-validation-ordering subboundary 外、WAV PCM float conversion/writer、AVI timing accumulation、AVI PCM decode の Required proof 実装。
+- 任意長 scan/iteration、nested walker、dynamic Vec/copy を small model からどう拡張するか。decode validation/order は fixed small integer subboundary で実施済みであり、WAV-PCM-LAYOUT-006 は full scalar domain の exact-complement proof、WAV-PCM-CONV-007 integer conversion は width別 full bit-pattern exact proofとして実装済みであり、次候補は float conversion bit-exactness の solver cost 評価、mono/他 frame 数や任意長 stream への structural expansion の可否評価である。
 - Lean 等の強い手法の導入可否。対象は任意長・任意回数の算術不変条件に限定して評価する。
 - legacy whole-call proof を registry から物理削除する時期。代替 assurance と requirement state の整理が先である。
 - 旧 `docs/specs/formal-verification.md` との最終統合。

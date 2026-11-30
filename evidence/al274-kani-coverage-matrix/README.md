@@ -2,7 +2,7 @@
 
 対象 Issue: `audio-lens#274`（本 slice は `Refs #274` であり、Issue close ではない）。
 
-baseline `origin/main`: `fadd09be1631114f476208099d7e1f2b6dd9990d`（PR #315 merge commit）。
+baseline `origin/main`: `d4ffe7fc6e1c00a297ac58495577076eb2e26dec`（PR #318 merge commit）。
 
 ## 目的
 
@@ -30,10 +30,10 @@ top-level keys:
 
 - `baseline_origin_main`: matrix を作製した基準 SHA。
 - `vocabulary`: requirement state、verdict、assurance kind、canonical classification の語彙。
-- `counts`: canonical 70、canonical local 51、legacy inventory 19、spike excluded 12、正規 proptest 13、deterministic regression 1、Property 30。
+- `counts`: canonical 74、canonical local 55、legacy inventory 19、spike excluded 12、正規 proptest 13、deterministic regression 1、Property 30。
 - `execution_contract`: registry、選択再実行、assurance pack shape、Daily 集約の実行契約。runner semantics や CI 契約を変更しない。
 - `properties`: 30 Property の要求状態、Property-level verdict、Kani/proptest/Lean/Deferred 分担、接続条件、未証明 scope。
-- `harnesses`: 63 canonical harness の row。
+- `harnesses`: 74 canonical harness の row。
 - `spike_excluded`: canonical coverage へ混ぜない 12 spike harness。
 - `proptest`: 13 正規 proptest。
 - `deterministic_regressions`: proptest 数に含めない deterministic regression 1 件。
@@ -45,7 +45,7 @@ top-level keys:
 - `harness`: runner registry 上の canonical 名。
 - `property_ids`: 対応 Property ID。signature/corruption のように跨る場合は複数 ID を持つ。
 - `production_subject`: 検証対象の production seam または legacy whole-call 対象。
-- `canonical_classification`: `canonical local` / `legacy inventory` / `Deferred` / `retired-candidate` の一意分類。本 baseline では 44 local、19 legacy inventoryであり、`Deferred`/`retired-candidate` 単独 row はない。
+- `canonical_classification`: `canonical local` / `legacy inventory` / `Deferred` / `retired-candidate` の一意分類。本 baseline では 55 local、19 legacy inventoryであり、`Deferred`/`retired-candidate` 単独 row はない。
 - `requirement_state`: `Required` / `Deferred` / `NotApplicable`。
 - `verdict`: `Pass` / `Fail` / `NotRun` / `Unsupported`。timeout、missing environment、exit 0、CI green は Pass にしない。
 - `assurance_kind`: `Bounded Exhaustive` / `Property Tested` / `Model` / `None`。Property Tested Pass と Bounded Exhaustive Pass を同一視しない。
@@ -70,8 +70,8 @@ top-level keys:
 
 ## 分類結果
 
-- canonical harness: 70
-- canonical local proof: 51（23 group、全件 Pass evidence）
+- canonical harness: 74
+- canonical local proof: 55（24 group、全件 Pass evidence）
 - legacy inventory: 19（`detect_format_signature_rules` だけ Pass、残り 18 は timeout/NotRun inventory）
 - spike excluded: 12
 - 正規 proptest: 13
@@ -83,7 +83,7 @@ top-level keys:
 - runner registry は `tools/run-formal-kani.mjs` の `HARNESSES` が正本であり、本 matrix は read-only で照合する。
 - `AL_KANI_HARNESS_GROUP` / `AL_KANI_HARNESSES` は選択再実行の入口である。group と subset は排他、unknown harness は fail-closed `not_run`。
 - Required assurance pack は local proof group で選択再実行する。legacy inventory は Required assurance 計算に入れない。
-- 未指定の全件 lane は現行 runner semantics 上 70 件を逐次実行し、legacy timeout を含む。したがって全件 lane の非ゼロ/timeoutを assurance pack の Fail と読み替えない。
+- 未指定の全件 lane は現行 runner semantics 上 74 件を逐次実行し、legacy timeout を含む。したがって全件 lane の非ゼロ/timeoutを assurance pack の Fail と読み替えない。
 - Daily Full CI への集約は design contract として文書化するだけであり、本 slice は CI/Daily workflow、runner、並列化を変更しない。
 
 ## Validation
@@ -97,7 +97,7 @@ mise exec -- node evidence/al274-kani-coverage-matrix/validate-matrix.mjs
 期待結果:
 
 ```text
-validate-matrix: PASS canonical=70 local=51 legacy=19 spike_excluded=12 proptest=13 deterministic=1 properties=30
+validate-matrix: PASS canonical=74 local=55 legacy=19 spike_excluded=12 proptest=13 deterministic=1 properties=30
 ```
 
-script は runner registry、group membership、matrix Property ID、canonical 63 harness の網羅、spike exclusion、正規 proptest inventory、evidence path existence、unknown harness、matrix 漏れ、重複を fail-closed に検査する。`tools/run-formal-kani.mjs` と formal test file は read-only で解析する。
+script は runner registry、group membership、matrix Property ID、canonical 74 harness の網羅、spike exclusion、正規 proptest inventory、evidence path existence、unknown harness、matrix 漏れ、重複を fail-closed に検査する。`tools/run-formal-kani.mjs` と formal test file は read-only で解析する。

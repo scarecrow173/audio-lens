@@ -1,0 +1,12 @@
+[check] $ cargo check --locked --all-targets -p al-media
+    Checking serde_core v1.0.229
+    Checking serde v1.0.229
+    Checking serde_json v1.0.154
+    Checking al-core v0.1.0 (G:\orca\workspaces\audio-lens\al274-wav-pcm-conversion-proof\crates\al-core)
+    Checking al-job v0.1.0 (G:\orca\workspaces\audio-lens\al274-wav-pcm-conversion-proof\crates\al-job)
+    Checking al-media v0.1.0 (G:\orca\workspaces\audio-lens\al274-wav-pcm-conversion-proof\crates\al-media)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.89s
+mbx[cache]: 15 hits, 0 misses; 0 B downloaded, 0 B uploaded, 0 B stored locally
+mbx[gc]: removed 2 target directories (12.3 GiB logical, 1 abandoned and 1 live, 1 kept for running commands or builds that started meanwhile); 867.7 MiB logical remain
+mbx[gc]: evicted 758 objects and 19 action results (7.9 GiB logical); 255.1 GiB logical remain
+mbx[savings]: 5d 19h refunded over 10417 builds. no receipt necessary.

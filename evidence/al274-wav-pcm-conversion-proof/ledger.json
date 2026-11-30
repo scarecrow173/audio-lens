@@ -1,0 +1,121 @@
+{
+  "schema": "al274-proof-ledger/v1",
+  "run_id": "task_fd406507fba0",
+  "issue": "audio-lens#274",
+  "property": "WAV-PCM-CONV-007 integer PCM byte-to-f64 conversion subboundary",
+  "base_origin_main": "d4ffe7fc6e1c00a297ac58495577076eb2e26dec",
+  "verdict": "pass",
+  "required_proofs": [
+    {
+      "name": "wav_pcm_integer_sample_width8_exact",
+      "verdict": "pass",
+      "raw_result": "VERIFICATION:- SUCCESSFUL",
+      "elapsed_ms": 7468,
+      "max_rss_kb": 314976
+    },
+    {
+      "name": "wav_pcm_integer_sample_width16_exact",
+      "verdict": "pass",
+      "raw_result": "VERIFICATION:- SUCCESSFUL",
+      "elapsed_ms": 5440,
+      "max_rss_kb": 319124
+    },
+    {
+      "name": "wav_pcm_integer_sample_width24_exact",
+      "verdict": "pass",
+      "raw_result": "VERIFICATION:- SUCCESSFUL",
+      "elapsed_ms": 6276,
+      "max_rss_kb": 320196
+    },
+    {
+      "name": "wav_pcm_integer_sample_width32_exact",
+      "verdict": "pass",
+      "raw_result": "VERIFICATION:- SUCCESSFUL",
+      "elapsed_ms": 6426,
+      "max_rss_kb": 319404
+    }
+  ],
+  "canonical": {
+    "raw_dir": "kani-canonical/",
+    "lane_verdict": "pass",
+    "total_elapsed_ms": 25610,
+    "max_observed_rss_kb": 320196,
+    "note": "post-revert canonical lane; pre-mutation pass is preserved in kani-pre-mutation/"
+  },
+  "pre_mutation": {
+    "raw_dir": "kani-pre-mutation/",
+    "lane_verdict": "pass",
+    "total_elapsed_ms": 31093,
+    "max_observed_rss_kb": 320680
+  },
+  "mutation": {
+    "edit": "removed 24-bit sign extension in decode_wav_pcm_s24_sample",
+    "raw_dir": "kani-mutation/",
+    "lane_exit": 1,
+    "lane_verdict": "fail",
+    "verified_proofs": 3,
+    "failed_harnesses": ["wav_pcm_integer_sample_width24_exact"],
+    "failed_raw_result": "VERIFICATION:- FAILED",
+    "total_elapsed_ms": 24961,
+    "max_observed_rss_kb": 319748,
+    "restore": "byte-for-byte copy; sha256 6cf1f4d22acb65a55aa989ac6575fdb9079328d09993b2923c6d7f91d828adc1; cmp exit 0",
+    "post_revert_lane": "kani-canonical/verdict.json"
+  },
+  "regression": {
+    "wav-pcm-layout": {
+      "lane_verdict": "pass",
+      "selected_proofs": 1,
+      "verified_proofs": 1,
+      "total_elapsed_ms": 21987,
+      "max_observed_rss_kb": 323168,
+      "log": "regression-wav-pcm-layout.txt"
+    },
+    "wav-range": {
+      "lane_verdict": "pass",
+      "selected_proofs": 2,
+      "verified_proofs": 2,
+      "total_elapsed_ms": 16022,
+      "max_observed_rss_kb": 316332,
+      "log": "regression-wav-range.txt"
+    }
+  },
+  "runtime_verification": {
+    "fmt": "pass",
+    "check_al_media": "pass",
+    "lint_al_media": "pass",
+    "test_al_media": "pass",
+    "test_formal": "pass",
+    "runner_node_syntax": "pass",
+    "matrix_validator": "pass",
+    "prek": "pass"
+  },
+  "input_domain": {
+    "width8": "full u8",
+    "width16": "all [u8; 2] bit patterns",
+    "width24": "all [u8; 3] bit patterns",
+    "width32": "all [u8; 4] bit patterns",
+    "assume": "none",
+    "stub": "none",
+    "unwind_bound": "9 for oracle bit/weight loops; unwinding assertions enabled"
+  },
+  "production_connection": "decode_samples integer arms call production scalar helpers decode_wav_pcm_u8/s16/s24/s32_sample; no cfg(kani)-only duplicate model or proof-only replacement",
+  "residual_notrun": [
+    "float32/float64 conversion",
+    "writer encode clamp/round/cast",
+    "data length/frame alignment",
+    "frame interleaving/sample loop ordering",
+    "dynamic Vec decode",
+    "chunk scan/parser integration",
+    "diagnostics",
+    "I/O",
+    "allocation",
+    "public API whole no-panic",
+    "WAV-FMT-005",
+    "WAV-WRITER-009",
+    "MP4/AVI residual",
+    "complete cost matrix",
+    "runner tactical redesign",
+    "Issue close"
+  ],
+  "rf_return": "No Ruviform file/Issue changed. The width-specific conversion helpers are AudioLens WAV contract seams; no new reusable-contract candidate was confirmed in this slice."
+}
