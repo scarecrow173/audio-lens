@@ -91,6 +91,7 @@ Directory: `docs/designs`
 | DESIGN-al274FormalVerificationBoundary | Issue #274 media parser の Property 起点形式的検証境界設計 | draft | [al274-formal-verification-boundary.md](./al274-formal-verification-boundary.md) |
 
 | DESIGN-fAUSGsnipiITlgdGIqXeqv | ruviform ef848f5c pin 追従の設計 | approved | [ruviform-ef848f5c-rev-watch.md](./ruviform-ef848f5c-rev-watch.md) |
+| DESIGN-ZtXcfoAlWRdRnRZFYQKLuM | ruviform 36867def pin 追従の設計 | approved | [ruviform-36867def-rev-watch.md](./ruviform-36867def-rev-watch.md) |
 
 ## Settled <!-- doc-suite:settled-index -->
 
