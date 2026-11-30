@@ -116,5 +116,17 @@
     "complete cost matrix",
     "Issue close"
   ],
-  "rf_return": "No Ruviform file/Issue changed. Candidate reusable lesson only: structural split of stream shape is necessary when production Vec loops make symbolic shape composition exceed solver memory budget."
+  "rf_return": "No Ruviform file/Issue changed. Candidate reusable lesson only: structural split of stream shape is necessary when production Vec loops make symbolic shape composition exceed solver memory budget.",
+  "final_sync": {
+    "origin_main": "dd7430babd5ee8afe604a3b9baab6737be9fb703",
+    "merge_commit": "a3bce2f",
+    "lease_file_pre_post_merge_diff": "empty",
+    "runtime": "pass",
+    "mp4_pcm_decode_lane": {
+      "raw_dir": "kani-final-sync/",
+      "lane_verdict": "pass",
+      "total_elapsed_ms": 73226,
+      "max_observed_rss_kb": 409900
+    }
+  }
 }

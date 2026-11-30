@@ -1,0 +1,3 @@
+[check] $ cargo check --locked --all-targets -p al-media
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.68s
+mbx[savings]: found 13.3 TiB logical of target/ whose checkouts left long ago. the estate has been settled.

@@ -1,6 +1,6 @@
 # 検証結果: MP4 PCM decode validation/order proof
 
-基点は `1ef0d4534afe8867f86d22343c26ce47a6ea266e`（作業開始時・最終確認時の `origin/main`）。追加 merge はなかった。`git merge-base --is-ancestor 1ef0d4534afe8867f86d22343c26ce47a6ea266e origin/main` は exit 0。run id は Dispatch preamble/探索 JSON に無く `unspecified` と記録する。[境界分析](boundary-analysis.md) を実装前に確定した。ローカル検証は変更範囲の検証であり、統合検証は merge 後の対象 main SHA に対する CI 証拠で判定する。
+基点は `1ef0d4534afe8867f86d22343c26ce47a6ea266e`（作業開始時の `origin/main`）。最終確認時には `origin/main` が `dd7430babd5ee8afe604a3b9baab6737be9fb703` へ進んでいたため merge commit `a3bce2f` で取り込んだ。upstream diff は al127 baseline/docs/evidence で、lease 内ファイルの pre/post-merge diff は空だった。`git merge-base --is-ancestor 1ef0d4534afe8867f86d22343c26ce47a6ea266e origin/main` は exit 0。run id は Dispatch preamble/探索 JSON に無く `unspecified` と記録する。[境界分析](boundary-analysis.md) を実装前に確定した。ローカル検証は変更範囲の検証であり、統合検証は merge 後の対象 main SHA に対する CI 証拠で判定する。
 
 ## Runtime Verification
 
@@ -16,6 +16,8 @@ Windows x64 / MINGW64、rustc 1.99.1、mise 2026.11.2、node v26.12.1 で実行�
 | `mise exec -- node --check tools/run-formal-kani.mjs` | 0 | Pass（`native/node-check-final.txt`） |
 | `mise exec -- node evidence/al274-kani-coverage-matrix/validate-matrix.mjs` | 0 | Pass。`validate-matrix: PASS canonical=68 local=49 legacy=19 spike_excluded=12 proptest=13 deterministic=1 properties=30`（`native/validate-matrix-final.txt`） |
 | `mise exec -- prek run --all-files` | 0 | Pass。初回/第2回と Branch CI evidence 更新後の1回は hook formatting のため exit 1、最終再実行で fixpoint を確認（`native/prek-final.txt`） |
+
+final-sync Runtime Verification（merge 後）: `mise run fmt`、`mise run check al-media`、`mise run lint al-media`、`mise run test al-media`、`mise run test-formal`、runner syntax、matrix validator はすべて exit 0。生ログは `native/*-final-sync.txt`。
 
 ## Formal Verification
 
@@ -77,6 +79,14 @@ exit 0、lane verdict `pass`。各 raw log に `VERIFICATION:- SUCCESSFUL` が�
 | `mp4_decode_pcm_integer_stream_order_width32_bounded_exact` | SUCCESSFUL | 22.611 s | 507660 KiB |
 
 合計 89.121 s、最大観測 RSS 507660 KiB。
+
+### Final-sync proof group after latest-main merge
+
+```bash
+AL_KANI_HARNESS_GROUP=mp4-pcm-decode AL_KANI_TIMEOUT_MS=600000 AL_KANI_LOG_DIR=evidence/al274-mp4-pcm-decode-proof/kani-final-sync mise run test-formal-kani
+```
+
+exit 0、lane verdict `pass`、5/5 `VERIFICATION:- SUCCESSFUL`。total 73.226 s、max RSS 409900 KiB。per-proof elapsed/RSS は validation 11.568 s/111912 KiB、width8 10.215 s/291756 KiB、width16 13.808 s/331696 KiB、width24 16.812 s/370480 KiB、width32 20.823 s/409900 KiB。これは latest main merge 後の追加確認であり、mutation/revert canonical evidence は post-revert lane のままである。
 
 ## Branch CI / integrated CI
 

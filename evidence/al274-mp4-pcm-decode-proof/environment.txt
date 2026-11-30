@@ -11,3 +11,4 @@ Memory measurement: /usr/bin/time -v wrapping each cargo kani invocation when av
 Base origin/main: 1ef0d4534afe8867f86d22343c26ce47a6ea266e
 Base ancestry check: git merge-base --is-ancestor 1ef0d4534afe8867f86d22343c26ce47a6ea266e origin/main exit 0
 Run id: unspecified (not present in Dispatch preamble or explore JSON)
+Final sync origin/main: dd7430babd5ee8afe604a3b9baab6737be9fb703 (merged in a3bce2f after PR creation)
