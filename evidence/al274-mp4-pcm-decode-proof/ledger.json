@@ -94,8 +94,8 @@
     "matrix_validator": "pass"
   },
   "branch_ci": {
-    "verdict": "NotRun",
-    "note": "pending push/read-only branch CI check at evidence generation time"
+    "verdict": "NotApplicable/NotRun",
+    "reason": "ci.yml is workflow_dispatch-only; gh run list --branch feature/274-mp4-pcm-decode-proof --limit 5 was empty after push; no manual dispatch started"
   },
   "residual_notrun": [
     "MP4-PCM-EXTRACT-007 Property overall",

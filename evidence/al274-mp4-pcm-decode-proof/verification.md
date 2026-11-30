@@ -15,7 +15,7 @@ Windows x64 / MINGW64、rustc 1.99.1、mise 2026.11.2、node v26.12.1 で実行�
 | `mise run test-formal` | 0 | Pass。`formal_containers` 7 件、`formal_wav` 7 件（`native/test-formal-final.txt`） |
 | `mise exec -- node --check tools/run-formal-kani.mjs` | 0 | Pass（`native/node-check-final.txt`） |
 | `mise exec -- node evidence/al274-kani-coverage-matrix/validate-matrix.mjs` | 0 | Pass。`validate-matrix: PASS canonical=68 local=49 legacy=19 spike_excluded=12 proptest=13 deterministic=1 properties=30`（`native/validate-matrix-final.txt`） |
-| `mise exec -- prek run --all-files` | 0 | Pass。初回/第2回は hook formatting のため exit 1、第3回で fixpoint を確認（`native/prek-final.txt`） |
+| `mise exec -- prek run --all-files` | 0 | Pass。初回/第2回と Branch CI evidence 更新後の1回は hook formatting のため exit 1、最終再実行で fixpoint を確認（`native/prek-final.txt`） |
 
 ## Formal Verification
 
@@ -80,7 +80,7 @@ exit 0、lane verdict `pass`。各 raw log に `VERIFICATION:- SUCCESSFUL` が�
 
 ## Branch CI / integrated CI
 
-push/PR 作成前時点では Branch CI は NotRun。push 後に read-only で確認し、結果または存在しない理由をこの節と PR 本文へ記録する。手動 dispatch は開始しない。post-merge integrated CI/Daily は Coordinator が確認する統合証拠であり、この slice では NotRunである。
+Branch CI は NotApplicable/NotRun。push 後の `gh run list --branch feature/274-mp4-pcm-decode-proof --limit 5` は空だった。`.github/workflows/ci.yml` は workflow_dispatch-only で、PR/push では起動しない。手動 dispatch は開始していないため、空の checks を CI pass とみなさない。post-merge integrated CI/Daily は Coordinator が確認する統合証拠であり、この slice では NotRunである。
 
 ## NotRun / residual scope
 
