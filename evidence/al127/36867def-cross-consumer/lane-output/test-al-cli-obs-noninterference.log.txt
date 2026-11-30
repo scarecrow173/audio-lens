@@ -1,0 +1,14 @@
+[test] $ cargo test --locked -p al-cli --test obs_noninterference
+   Compiling al-cli v0.1.0 (G:\orca\workspaces\audio-lens\al127-cross-consumer\crates\al-cli)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.17s
+     Running tests\obs_noninterference.rs (target\debug\deps\obs_noninterference-d3886342bc4c91a2.exe)
+
+running 2 tests
+test canonical_projection_preserves_semantic_difference ... ok
+mbx[progress]: 15s elapsed; 0 hits, 1 misses, 0 bypassed, 0 not looked up; ~0s compiler work saved
+test logging_state_does_not_interfere_with_analysis_cli_or_export ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 19.27s
+
+mbx[cache]: 0 hits, 1 misses; 0 B downloaded, 0 B uploaded, 28.2 MiB stored locally
+mbx[savings]: 23.1 TiB logical of old files removed to date. the broom sends its regards.

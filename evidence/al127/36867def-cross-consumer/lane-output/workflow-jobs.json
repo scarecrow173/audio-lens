@@ -1,0 +1,758 @@
+[
+  {
+    "completedAt": "2026-11-30T08:46:39Z",
+    "conclusion": "success",
+    "databaseId": 141731440901,
+    "name": "preflight",
+    "startedAt": "2026-11-30T08:46:14Z",
+    "status": "completed",
+    "steps": [
+      {
+        "completedAt": "2026-11-30T08:46:16Z",
+        "conclusion": "success",
+        "name": "Set up job",
+        "number": 1,
+        "startedAt": "2026-11-30T08:46:15Z",
+        "status": "completed"
+      },
+      {
+        "completedAt": "2026-11-30T08:46:24Z",
+        "conclusion": "success",
+        "name": "Checkout ruviform (dispatch ref — evidence.mjs source)",
+        "number": 2,
+        "startedAt": "2026-11-30T08:46:16Z",
+        "status": "completed"
+      },
+      {
+        "completedAt": "2026-11-30T08:46:35Z",
+        "conclusion": "success",
+        "name": "Set up mise + node (ruviform toolchain)",
+        "number": 3,
+        "startedAt": "2026-11-30T08:46:24Z",
+        "status": "completed"
+      },
+      {
+        "completedAt": "2026-11-30T08:46:36Z",
+        "conclusion": "success",
+        "name": "Install node",
+        "number": 4,
+        "startedAt": "2026-11-30T08:46:35Z",
+        "status": "completed"
+      },
+      {
+        "completedAt": "2026-11-30T08:46:36Z",
+        "conclusion": "success",
+        "name": "Validate inputs",
+        "number": 5,
+        "startedAt": "2026-11-30T08:46:36Z",
+        "status": "completed"
+      },
+      {
+        "completedAt": "2026-11-30T08:46:36Z",
+        "conclusion": "success",
+        "name": "Self-test ci/consumer-verify evaluator (mise run test-ci-consumer-verify)",
+        "number": 6,
+        "startedAt": "2026-11-30T08:46:36Z",
+        "status": "completed"
+      },
+      {
+        "completedAt": "2026-11-30T08:46:37Z",
+        "conclusion": "success",
+        "name": "Probe credential presence + anonymous access",
+        "number": 7,
+        "startedAt": "2026-11-30T08:46:36Z",
+        "status": "completed"
+      },
+      {
+        "completedAt": "2026-11-30T08:46:37Z",
+        "conclusion": "success",
+        "name": "Post Set up mise + node (ruviform toolchain)",
+        "number": 13,
+        "startedAt": "2026-11-30T08:46:37Z",
+        "status": "completed"
+      },
+      {
+        "completedAt": "2026-11-30T08:46:37Z",
+        "conclusion": "success",
+        "name": "Post Checkout ruviform (dispatch ref — evidence.mjs source)",
+        "number": 14,
+        "startedAt": "2026-11-30T08:46:37Z",
+        "status": "completed"
+      },
+      {
+        "completedAt": "2026-11-30T08:46:37Z",
+        "conclusion": "success",
+        "name": "Complete job",
+        "number": 15,
+        "startedAt": "2026-11-30T08:46:37Z",
+        "status": "completed"
+      }
+    ],
+    "url": "https://github.com/scarecrow173/ruviform/actions/runs/46384534996/job/141731440901"
+  },
+  {
+    "completedAt": "2026-11-30T08:54:14Z",
+    "conclusion": "success",
+    "databaseId": 141731651995,
+    "name": "verify-synvelis",
+    "startedAt": "2026-11-30T08:46:41Z",
+    "status": "completed",
+    "steps": [
+      {
+        "completedAt": "2026-11-30T08:46:43Z",
+        "conclusion": "success",
+        "name": "Set up job",
+        "number": 1,
+        "startedAt": "2026-11-30T08:46:41Z",
+        "status": "completed"
+      },
+      {
+        "completedAt": "2026-11-30T08:46:44Z",
+        "conclusion": "success",
+        "name": "Lane path env",
+        "number": 2,
+        "startedAt": "2026-11-30T08:46:43Z",
+        "status": "completed"
+      },
+      {
+        "completedAt": "2026-11-30T08:46:55Z",
+        "conclusion": "success",
+        "name": "Checkout ruviform (dispatch ref — evidence.mjs source)",
+        "number": 3,
+        "startedAt": "2026-11-30T08:46:44Z",
+        "status": "completed"
+      },
+      {
+        "completedAt": "2026-11-30T08:46:55Z",
+        "conclusion": "success",
+        "name": "Gate on preflight result",
+        "number": 4,
+        "startedAt": "2026-11-30T08:46:55Z",
+        "status": "completed"
+      },
+      {
+        "completedAt": "2026-11-30T08:46:55Z",
+        "conclusion": "skipped",
+        "name": "Install SSH credential",
+        "number": 5,
+        "startedAt": "2026-11-30T08:46:55Z",
+        "status": "completed"
+      },
+      {
+        "completedAt": "2026-11-30T08:47:07Z",
+        "conclusion": "success",
+        "name": "Set up mise",
+        "number": 6,
+        "startedAt": "2026-11-30T08:46:55Z",
+        "status": "completed"
+      },
+      {
+        "completedAt": "2026-11-30T08:47:08Z",
+        "conclusion": "success",
+        "name": "Install node (ruviform toolchain — evidence.mjs)",
+        "number": 7,
+        "startedAt": "2026-11-30T08:47:07Z",
+        "status": "completed"
+      },
+      {
+        "completedAt": "2026-11-30T08:47:09Z",
+        "conclusion": "success",
+        "name": "Clone synvelis (ref/SHA 統一 fetch 経路) + workspace presence check",
+        "number": 8,
+        "startedAt": "2026-11-30T08:47:08Z",
+        "status": "completed"
+      },
+      {
+        "completedAt": "2026-11-30T08:47:09Z",
+        "conclusion": "success",
+        "name": "Resolve consumer SHA + tuple guard",
+        "number": 9,
+        "startedAt": "2026-11-30T08:47:09Z",
+        "status": "completed"
+      },
+      {
+        "completedAt": "2026-11-30T08:47:10Z",
+        "conclusion": "success",
+        "name": "Configure dep access + probe",
+        "number": 10,
+        "startedAt": "2026-11-30T08:47:09Z",
+        "status": "completed"
+      },
+      {
+        "completedAt": "2026-11-30T08:47:10Z",
+        "conclusion": "success",
+        "name": "Pin ruviform rev in manifest",
+        "number": 11,
+        "startedAt": "2026-11-30T08:47:10Z",
+        "status": "completed"
+      },
+      {
+        "completedAt": "2026-11-30T08:47:31Z",
+        "conclusion": "success",
+        "name": "cargo fetch + single-SHA lockfile guard",
+        "number": 12,
+        "startedAt": "2026-11-30T08:47:10Z",
+        "status": "completed"
+      },
+      {
+        "completedAt": "2026-11-30T08:47:31Z",
+        "conclusion": "success",
+        "name": "check-ruviform-rev lane (lockfile 単一 SHA・consumer 側検証)",
+        "number": 13,
+        "startedAt": "2026-11-30T08:47:31Z",
+        "status": "completed"
+      },
+      {
+        "completedAt": "2026-11-30T08:49:05Z",
+        "conclusion": "success",
+        "name": "check-full lane (legacy check fallback)",
+        "number": 14,
+        "startedAt": "2026-11-30T08:47:31Z",
+        "status": "completed"
+      },
+      {
+        "completedAt": "2026-11-30T08:52:04Z",
+        "conclusion": "success",
+        "name": "test-full lane (legacy test fallback; LFS fixtures)",
+        "number": 15,
+        "startedAt": "2026-11-30T08:49:05Z",
+        "status": "completed"
+      },
+      {
+        "completedAt": "2026-11-30T08:52:08Z",
+        "conclusion": "success",
+        "name": "test-rt lane (RT no-alloc)",
+        "number": 16,
+        "startedAt": "2026-11-30T08:52:04Z",
+        "status": "completed"
+      },
+      {
+        "completedAt": "2026-11-30T08:52:10Z",
+        "conclusion": "success",
+        "name": "check-headless-deps lane",
+        "number": 17,
+        "startedAt": "2026-11-30T08:52:08Z",
+        "status": "completed"
+      },
+      {
+        "completedAt": "2026-11-30T08:52:10Z",
+        "conclusion": "success",
+        "name": "rf628 oracle test probe (consumer checkout)",
+        "number": 18,
+        "startedAt": "2026-11-30T08:52:10Z",
+        "status": "completed"
+      },
+      {
+        "completedAt": "2026-11-30T08:52:37Z",
+        "conclusion": "success",
+        "name": "rf628 oracle lane (synvelis-recording --test rf628_oracle)",
+        "number": 19,
+        "startedAt": "2026-11-30T08:52:10Z",
+        "status": "completed"
+      },
+      {
+        "completedAt": "2026-11-30T08:52:37Z",
+        "conclusion": "success",
+        "name": "rf628 oracle RT-alloc lane (synvelis-recording --test rf628_oracle_rt_alloc)",
+        "number": 20,
+        "startedAt": "2026-11-30T08:52:37Z",
+        "status": "completed"
+      },
+      {
+        "completedAt": "2026-11-30T08:52:37Z",
+        "conclusion": "success",
+        "name": "OBS oracle test probe (consumer checkout)",
+        "number": 21,
+        "startedAt": "2026-11-30T08:52:37Z",
+        "status": "completed"
+      },
+      {
+        "completedAt": "2026-11-30T08:53:31Z",
+        "conclusion": "success",
+        "name": "OBS logging oracle lane (synvelis-app --test logging)",
+        "number": 22,
+        "startedAt": "2026-11-30T08:52:37Z",
+        "status": "completed"
+      },
+      {
+        "completedAt": "2026-11-30T08:53:31Z",
+        "conclusion": "success",
+        "name": "sync-ui-deps (vendor を候補 SHA で再生成)",
+        "number": 23,
+        "startedAt": "2026-11-30T08:53:31Z",
+        "status": "completed"
+      },
+      {
+        "completedAt": "2026-11-30T08:53:33Z",
+        "conclusion": "success",
+        "name": "setup-ui (npm ci)",
+        "number": 24,
+        "startedAt": "2026-11-30T08:53:31Z",
+        "status": "completed"
+      },
+      {
+        "completedAt": "2026-11-30T08:53:35Z",
+        "conclusion": "success",
+        "name": "check-ui (headless typecheck + vendor 照合)",
+        "number": 25,
+        "startedAt": "2026-11-30T08:53:33Z",
+        "status": "completed"
+      },
+      {
+        "completedAt": "2026-11-30T08:53:37Z",
+        "conclusion": "success",
+        "name": "test-ui (vitest / happy-dom 実 SolidJS render)",
+        "number": 26,
+        "startedAt": "2026-11-30T08:53:35Z",
+        "status": "completed"
+      },
+      {
+        "completedAt": "2026-11-30T08:53:38Z",
+        "conclusion": "success",
+        "name": "build-ui (vite build + assets manifest)",
+        "number": 27,
+        "startedAt": "2026-11-30T08:53:37Z",
+        "status": "completed"
+      },
+      {
+        "completedAt": "2026-11-30T08:53:38Z",
+        "conclusion": "success",
+        "name": "check-ruviform-rev --require-vendor (lock+REV+manifest 完全整合)",
+        "number": 28,
+        "startedAt": "2026-11-30T08:53:38Z",
+        "status": "completed"
+      },
+      {
+        "completedAt": "2026-11-30T08:53:48Z",
+        "conclusion": "success",
+        "name": "Checkout ruviform candidate + GUI task probe + dep fetch (RUVIFORM_REV)",
+        "number": 29,
+        "startedAt": "2026-11-30T08:53:38Z",
+        "status": "completed"
+      },
+      {
+        "completedAt": "2026-11-30T08:54:04Z",
+        "conclusion": "success",
+        "name": "GUI-CONTRACT boundary guard (candidate tree)",
+        "number": 30,
+        "startedAt": "2026-11-30T08:53:48Z",
+        "status": "completed"
+      },
+      {
+        "completedAt": "2026-11-30T08:54:10Z",
+        "conclusion": "success",
+        "name": "GUI-SEMANTIC fake driver contract (candidate tree)",
+        "number": 31,
+        "startedAt": "2026-11-30T08:54:04Z",
+        "status": "completed"
+      },
+      {
+        "completedAt": "2026-11-30T08:54:10Z",
+        "conclusion": "skipped",
+        "name": "extra tasks (dispatch 入力接続点)",
+        "number": 32,
+        "startedAt": "2026-11-30T08:54:10Z",
+        "status": "completed"
+      },
+      {
+        "completedAt": "2026-11-30T08:54:10Z",
+        "conclusion": "success",
+        "name": "Record evidence + status",
+        "number": 33,
+        "startedAt": "2026-11-30T08:54:10Z",
+        "status": "completed"
+      },
+      {
+        "completedAt": "2026-11-30T08:54:11Z",
+        "conclusion": "success",
+        "name": "Upload evidence artifact",
+        "number": 34,
+        "startedAt": "2026-11-30T08:54:10Z",
+        "status": "completed"
+      },
+      {
+        "completedAt": "2026-11-30T08:54:11Z",
+        "conclusion": "skipped",
+        "name": "Cleanup credential",
+        "number": 35,
+        "startedAt": "2026-11-30T08:54:11Z",
+        "status": "completed"
+      },
+      {
+        "completedAt": "2026-11-30T08:54:12Z",
+        "conclusion": "success",
+        "name": "Post Set up mise",
+        "number": 69,
+        "startedAt": "2026-11-30T08:54:11Z",
+        "status": "completed"
+      },
+      {
+        "completedAt": "2026-11-30T08:54:12Z",
+        "conclusion": "success",
+        "name": "Post Checkout ruviform (dispatch ref — evidence.mjs source)",
+        "number": 70,
+        "startedAt": "2026-11-30T08:54:12Z",
+        "status": "completed"
+      },
+      {
+        "completedAt": "2026-11-30T08:54:12Z",
+        "conclusion": "success",
+        "name": "Complete job",
+        "number": 71,
+        "startedAt": "2026-11-30T08:54:12Z",
+        "status": "completed"
+      }
+    ],
+    "url": "https://github.com/scarecrow173/ruviform/actions/runs/46384534996/job/141731651995"
+  },
+  {
+    "completedAt": "2026-11-30T08:55:01Z",
+    "conclusion": "success",
+    "databaseId": 141731652029,
+    "name": "verify-audiolens",
+    "startedAt": "2026-11-30T08:46:41Z",
+    "status": "completed",
+    "steps": [
+      {
+        "completedAt": "2026-11-30T08:46:44Z",
+        "conclusion": "success",
+        "name": "Set up job",
+        "number": 1,
+        "startedAt": "2026-11-30T08:46:42Z",
+        "status": "completed"
+      },
+      {
+        "completedAt": "2026-11-30T08:46:44Z",
+        "conclusion": "success",
+        "name": "Lane path env",
+        "number": 2,
+        "startedAt": "2026-11-30T08:46:44Z",
+        "status": "completed"
+      },
+      {
+        "completedAt": "2026-11-30T08:46:55Z",
+        "conclusion": "success",
+        "name": "Checkout ruviform (dispatch ref — evidence.mjs source)",
+        "number": 3,
+        "startedAt": "2026-11-30T08:46:44Z",
+        "status": "completed"
+      },
+      {
+        "completedAt": "2026-11-30T08:46:55Z",
+        "conclusion": "success",
+        "name": "Gate on preflight result",
+        "number": 4,
+        "startedAt": "2026-11-30T08:46:55Z",
+        "status": "completed"
+      },
+      {
+        "completedAt": "2026-11-30T08:46:55Z",
+        "conclusion": "skipped",
+        "name": "Install SSH credential",
+        "number": 5,
+        "startedAt": "2026-11-30T08:46:55Z",
+        "status": "completed"
+      },
+      {
+        "completedAt": "2026-11-30T08:47:11Z",
+        "conclusion": "success",
+        "name": "Set up mise",
+        "number": 6,
+        "startedAt": "2026-11-30T08:46:55Z",
+        "status": "completed"
+      },
+      {
+        "completedAt": "2026-11-30T08:47:11Z",
+        "conclusion": "success",
+        "name": "Install node (ruviform toolchain — evidence.mjs)",
+        "number": 7,
+        "startedAt": "2026-11-30T08:47:11Z",
+        "status": "completed"
+      },
+      {
+        "completedAt": "2026-11-30T08:47:14Z",
+        "conclusion": "success",
+        "name": "Clone audio-lens (ref/SHA 統一 fetch 経路)",
+        "number": 8,
+        "startedAt": "2026-11-30T08:47:11Z",
+        "status": "completed"
+      },
+      {
+        "completedAt": "2026-11-30T08:47:14Z",
+        "conclusion": "success",
+        "name": "Resolve consumer SHA + tuple guard",
+        "number": 9,
+        "startedAt": "2026-11-30T08:47:14Z",
+        "status": "completed"
+      },
+      {
+        "completedAt": "2026-11-30T08:47:15Z",
+        "conclusion": "success",
+        "name": "Configure dep access + probe",
+        "number": 10,
+        "startedAt": "2026-11-30T08:47:14Z",
+        "status": "completed"
+      },
+      {
+        "completedAt": "2026-11-30T08:47:16Z",
+        "conclusion": "success",
+        "name": "Pin ruviform rev in manifest",
+        "number": 11,
+        "startedAt": "2026-11-30T08:47:15Z",
+        "status": "completed"
+      },
+      {
+        "completedAt": "2026-11-30T08:47:35Z",
+        "conclusion": "success",
+        "name": "cargo fetch + single-SHA lockfile guard",
+        "number": 12,
+        "startedAt": "2026-11-30T08:47:16Z",
+        "status": "completed"
+      },
+      {
+        "completedAt": "2026-11-30T08:47:35Z",
+        "conclusion": "success",
+        "name": "check-ruviform-lock lane (consumer 側単一 SHA 検証)",
+        "number": 13,
+        "startedAt": "2026-11-30T08:47:35Z",
+        "status": "completed"
+      },
+      {
+        "completedAt": "2026-11-30T08:47:57Z",
+        "conclusion": "success",
+        "name": "check-full lane (legacy check-ci fallback)",
+        "number": 14,
+        "startedAt": "2026-11-30T08:47:35Z",
+        "status": "completed"
+      },
+      {
+        "completedAt": "2026-11-30T08:48:11Z",
+        "conclusion": "success",
+        "name": "smoke lane (al-cli ci profile build)",
+        "number": 15,
+        "startedAt": "2026-11-30T08:47:57Z",
+        "status": "completed"
+      },
+      {
+        "completedAt": "2026-11-30T08:48:13Z",
+        "conclusion": "success",
+        "name": "smoke lane (check-cli-headless)",
+        "number": 16,
+        "startedAt": "2026-11-30T08:48:11Z",
+        "status": "completed"
+      },
+      {
+        "completedAt": "2026-11-30T08:51:18Z",
+        "conclusion": "success",
+        "name": "test-full lane (legacy test-ci fallback; LFS fixtures)",
+        "number": 17,
+        "startedAt": "2026-11-30T08:48:13Z",
+        "status": "completed"
+      },
+      {
+        "completedAt": "2026-11-30T08:51:18Z",
+        "conclusion": "success",
+        "name": "rf628 oracle test probe (consumer checkout)",
+        "number": 18,
+        "startedAt": "2026-11-30T08:51:18Z",
+        "status": "completed"
+      },
+      {
+        "completedAt": "2026-11-30T08:53:46Z",
+        "conclusion": "success",
+        "name": "rf628 oracle lane (al-analysis --test rf628_oracle)",
+        "number": 19,
+        "startedAt": "2026-11-30T08:51:18Z",
+        "status": "completed"
+      },
+      {
+        "completedAt": "2026-11-30T08:53:46Z",
+        "conclusion": "success",
+        "name": "OBS oracle test probe (consumer checkout)",
+        "number": 20,
+        "startedAt": "2026-11-30T08:53:46Z",
+        "status": "completed"
+      },
+      {
+        "completedAt": "2026-11-30T08:54:01Z",
+        "conclusion": "success",
+        "name": "OBS logging oracle lane (al-cli --test observability)",
+        "number": 21,
+        "startedAt": "2026-11-30T08:53:46Z",
+        "status": "completed"
+      },
+      {
+        "completedAt": "2026-11-30T08:54:11Z",
+        "conclusion": "success",
+        "name": "OBS non-interference oracle lane (al-cli --test obs_noninterference)",
+        "number": 22,
+        "startedAt": "2026-11-30T08:54:01Z",
+        "status": "completed"
+      },
+      {
+        "completedAt": "2026-11-30T08:54:18Z",
+        "conclusion": "success",
+        "name": "sync-ui-deps (vendor を候補 SHA で再生成)",
+        "number": 23,
+        "startedAt": "2026-11-30T08:54:11Z",
+        "status": "completed"
+      },
+      {
+        "completedAt": "2026-11-30T08:54:18Z",
+        "conclusion": "success",
+        "name": "check-ruviform-rev --require-vendor (lock+REV 整合)",
+        "number": 24,
+        "startedAt": "2026-11-30T08:54:18Z",
+        "status": "completed"
+      },
+      {
+        "completedAt": "2026-11-30T08:54:19Z",
+        "conclusion": "success",
+        "name": "setup-ui (npm ci)",
+        "number": 25,
+        "startedAt": "2026-11-30T08:54:18Z",
+        "status": "completed"
+      },
+      {
+        "completedAt": "2026-11-30T08:54:21Z",
+        "conclusion": "success",
+        "name": "check-ui (headless typecheck + vendor 照合)",
+        "number": 26,
+        "startedAt": "2026-11-30T08:54:19Z",
+        "status": "completed"
+      },
+      {
+        "completedAt": "2026-11-30T08:54:24Z",
+        "conclusion": "success",
+        "name": "test-ui (headless node:test / happy-dom)",
+        "number": 27,
+        "startedAt": "2026-11-30T08:54:21Z",
+        "status": "completed"
+      },
+      {
+        "completedAt": "2026-11-30T08:54:35Z",
+        "conclusion": "success",
+        "name": "Checkout ruviform candidate + GUI task probe + dep fetch (RUVIFORM_REV)",
+        "number": 28,
+        "startedAt": "2026-11-30T08:54:24Z",
+        "status": "completed"
+      },
+      {
+        "completedAt": "2026-11-30T08:54:50Z",
+        "conclusion": "success",
+        "name": "GUI-CONTRACT boundary guard (candidate tree)",
+        "number": 29,
+        "startedAt": "2026-11-30T08:54:35Z",
+        "status": "completed"
+      },
+      {
+        "completedAt": "2026-11-30T08:54:56Z",
+        "conclusion": "success",
+        "name": "GUI-SEMANTIC fake driver contract (candidate tree)",
+        "number": 30,
+        "startedAt": "2026-11-30T08:54:50Z",
+        "status": "completed"
+      },
+      {
+        "completedAt": "2026-11-30T08:54:56Z",
+        "conclusion": "skipped",
+        "name": "extra tasks (dispatch 入力接続点)",
+        "number": 31,
+        "startedAt": "2026-11-30T08:54:56Z",
+        "status": "completed"
+      },
+      {
+        "completedAt": "2026-11-30T08:54:56Z",
+        "conclusion": "success",
+        "name": "Record evidence + status",
+        "number": 32,
+        "startedAt": "2026-11-30T08:54:56Z",
+        "status": "completed"
+      },
+      {
+        "completedAt": "2026-11-30T08:54:58Z",
+        "conclusion": "success",
+        "name": "Upload evidence artifact",
+        "number": 33,
+        "startedAt": "2026-11-30T08:54:56Z",
+        "status": "completed"
+      },
+      {
+        "completedAt": "2026-11-30T08:54:58Z",
+        "conclusion": "skipped",
+        "name": "Cleanup credential",
+        "number": 34,
+        "startedAt": "2026-11-30T08:54:58Z",
+        "status": "completed"
+      },
+      {
+        "completedAt": "2026-11-30T08:54:58Z",
+        "conclusion": "success",
+        "name": "Post Set up mise",
+        "number": 67,
+        "startedAt": "2026-11-30T08:54:58Z",
+        "status": "completed"
+      },
+      {
+        "completedAt": "2026-11-30T08:54:58Z",
+        "conclusion": "success",
+        "name": "Post Checkout ruviform (dispatch ref — evidence.mjs source)",
+        "number": 68,
+        "startedAt": "2026-11-30T08:54:58Z",
+        "status": "completed"
+      },
+      {
+        "completedAt": "2026-11-30T08:54:58Z",
+        "conclusion": "success",
+        "name": "Complete job",
+        "number": 69,
+        "startedAt": "2026-11-30T08:54:58Z",
+        "status": "completed"
+      }
+    ],
+    "url": "https://github.com/scarecrow173/ruviform/actions/runs/46384534996/job/141731652029"
+  },
+  {
+    "completedAt": "2026-11-30T08:55:06Z",
+    "conclusion": "success",
+    "databaseId": 141735628515,
+    "name": "summary",
+    "startedAt": "2026-11-30T08:55:03Z",
+    "status": "completed",
+    "steps": [
+      {
+        "completedAt": "2026-11-30T08:55:04Z",
+        "conclusion": "success",
+        "name": "Set up job",
+        "number": 1,
+        "startedAt": "2026-11-30T08:55:04Z",
+        "status": "completed"
+      },
+      {
+        "completedAt": "2026-11-30T08:55:04Z",
+        "conclusion": "success",
+        "name": "Aggregate evidence table",
+        "number": 2,
+        "startedAt": "2026-11-30T08:55:04Z",
+        "status": "completed"
+      },
+      {
+        "completedAt": "2026-11-30T08:55:04Z",
+        "conclusion": "success",
+        "name": "Enforce not-run-is-not-pass",
+        "number": 3,
+        "startedAt": "2026-11-30T08:55:04Z",
+        "status": "completed"
+      },
+      {
+        "completedAt": "2026-11-30T08:55:04Z",
+        "conclusion": "success",
+        "name": "Complete job",
+        "number": 4,
+        "startedAt": "2026-11-30T08:55:04Z",
+        "status": "completed"
+      }
+    ],
+    "url": "https://github.com/scarecrow173/ruviform/actions/runs/46384534996/job/141735628515"
+  }
+]
