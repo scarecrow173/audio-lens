@@ -1,0 +1,145 @@
+{
+  "approval": null,
+  "arms": {
+    "kernel/<method>": "A=凍結 naive NCC(stride grid+refine) vs B=al_locate 本番 method — in-process A/B、計測系で吸収しきれない回帰を比で検出",
+    "pipeline/<container>": "JobService::run(既定 plan: PIPELINE_ORDER 全 stage、export 込み)e2e+stage wall を同一セッションの naive ref median で正規化 + analysis payload fingerprint(JobId/時刻/record-only 除く)を cell 毎に exact-match。pipeline/e2e=WAV pair、pipeline/avi=非圧縮 AVI+PCM s16、pipeline/mp4=sowt PCM — 同一 embed・bit 等価 s16 PCM"
+  },
+  "cells": {
+    "kernel/band_ncc": {
+      "errors": 0,
+      "measured_ratio": 12.40594071201575,
+      "min_ratio": 6.703,
+      "work": 26891088007
+    },
+    "kernel/full_ncc": {
+      "errors": 0,
+      "measured_ratio": 66.47998731392417,
+      "min_ratio": 33.74,
+      "work": 26891088007
+    },
+    "kernel/gcc_phat": {
+      "errors": 0,
+      "measured_ratio": 58.68601456219699,
+      "min_ratio": 29.844,
+      "work": 26891088007
+    },
+    "kernel/spectral_envelope": {
+      "errors": 0,
+      "measured_ratio": 11.680889674419392,
+      "min_ratio": 6.341,
+      "work": 26891088007
+    },
+    "pipeline/avi": {
+      "errors": 0,
+      "fingerprint": {
+        "analysis/features/cheap/IN-#1.json": "0541fe34646eab3a9a97ce3b94bbef9ed4957d3aad234dc036596cfbae3ec0ef",
+        "analysis/features/cheap/IN-#2.json": "0261982fca8bdb1efe9c9ea78d023131ee86ae2857d57d3696a7fcc5377dc746",
+        "analysis/features/expensive/IN-#1__r000.json": "c8553107b20f20bfb50f84dd8244b2ea721e6e2b87a48d8884c08b2808d780dc",
+        "analysis/features/expensive/IN-#2__r000.json": "2ae6f1b65348c4cf610a9f60997de8da0ffee3eec7b7c6191023e7214b357eed",
+        "analysis/features/reference/IN-#2__IN-#1.json": "940a739801d632d21ef2c2b7bd0c692a0492319caf4e93872037498d6266b994",
+        "analysis/inputs/IN-#1.metadata.json": "2e4ee384020ef0f71b1770cea73d7051622bca369af0db3649b1123993365043",
+        "analysis/inputs/IN-#1.video_features.json": "006a836588b482563a66a9440f110428c5dde4b3b75357b236bc075257fccd52",
+        "analysis/inputs/IN-#1.video_thumbs.json": "1b6834eaebb1c3c1b412af32e817acab29e88985ac25d096df99f1d84ec9aa3c",
+        "analysis/inputs/IN-#2.metadata.json": "9665be2b7809ac7867ed2c1396ac7c6003762aa08c87cdfa7f102e3f98e71f7e",
+        "analysis/inputs/IN-#2.video_features.json": "4c78484026bce6d8dc5749ecca4c02470e9552b733db7ff73d1ef2851aca9cea",
+        "analysis/inputs/IN-#2.video_thumbs.json": "51e5b9639b35b9dc682a0f4b6a4ec18437287de3f9ce16466c510f0a28aef526",
+        "analysis/inputs/declared.json": "c3470c871e7eb54a2715c44710451e40ad41c2a89fa5fd8d945d723f09b0dea3",
+        "analysis/locate/IN-#2/IN-#1.json": "80fc24a990edfb44f933e2403142463c0f90fa2b739189bd91a5d412ef83288c",
+        "analysis/locate/IN-#2/IN-#1/time_map.json": "f8db076bbd15dbc0c3ecd957fd1448f1a3874e197538e0451d60df74b4e897f0",
+        "analysis/manifest.json": "2b0f376e3fa488ef3d1032545a0385b98b71cf736fd21502d144b8400f263c64",
+        "inputs/IN-#1/metadata.json": "2e4ee384020ef0f71b1770cea73d7051622bca369af0db3649b1123993365043",
+        "inputs/IN-#1/video_features.json": "006a836588b482563a66a9440f110428c5dde4b3b75357b236bc075257fccd52",
+        "inputs/IN-#2/metadata.json": "9665be2b7809ac7867ed2c1396ac7c6003762aa08c87cdfa7f102e3f98e71f7e",
+        "inputs/IN-#2/video_features.json": "4c78484026bce6d8dc5749ecca4c02470e9552b733db7ff73d1ef2851aca9cea",
+        "locate/IN-#2/IN-#1/evidence.json": "13643297f4fbc6b881d1c28cac772cf78c7e6b50c451a54974de775d2bd710ce",
+        "locate/IN-#2/IN-#1/residual_IN-#2.json": "b0a2a009325c49366b35b410cb252675c10c26e47c1218bd1deb90db9cc0be84",
+        "locate/IN-#2/IN-#1/result.json": "80fc24a990edfb44f933e2403142463c0f90fa2b739189bd91a5d412ef83288c",
+        "locate/IN-#2/IN-#1/time_map.json": "f8db076bbd15dbc0c3ecd957fd1448f1a3874e197538e0451d60df74b4e897f0",
+        "manifest.json": "88f87e2a1405fe83f25ec225e8600d4aabf3c3da9ec8f06115123a89dd021924"
+      },
+      "fingerprint_files": 24,
+      "max_norm_ratio": 9.11,
+      "max_norm_ratio_locate": 5.07,
+      "measured_norm_ratio": 6.072755271704112,
+      "measured_norm_ratio_locate": 3.37761432745169,
+      "work": 3900996106
+    },
+    "pipeline/e2e": {
+      "errors": 0,
+      "fingerprint": {
+        "analysis/features/cheap/IN-#1.json": "58c08e33e47ab94da78be0ecbf4203dd44eb22d56074e633cbbf1ca31ad3b8a2",
+        "analysis/features/cheap/IN-#2.json": "4ba3ec36cbd7bcf7df5cb6fdce02f127d24301d68fb53bf6803b841286acd365",
+        "analysis/features/expensive/IN-#1__r000.json": "c8553107b20f20bfb50f84dd8244b2ea721e6e2b87a48d8884c08b2808d780dc",
+        "analysis/features/expensive/IN-#2__r000.json": "2ae6f1b65348c4cf610a9f60997de8da0ffee3eec7b7c6191023e7214b357eed",
+        "analysis/features/reference/IN-#2__IN-#1.json": "940a739801d632d21ef2c2b7bd0c692a0492319caf4e93872037498d6266b994",
+        "analysis/inputs/IN-#1.metadata.json": "c8e352c634c78c144b0ba68f1e3e34e2d5b24f12d782198c912684faa635e343",
+        "analysis/inputs/IN-#2.metadata.json": "5a8e65d9a008d712d37c2c8e12583198119f975cc4bb74a64e72af670fbe9355",
+        "analysis/inputs/declared.json": "8bc414232fafb9f5d2f3bd3d91cd7eece03edd123f5fe8ff46f8ff98ae15addb",
+        "analysis/locate/IN-#2/IN-#1.json": "696803f46aa9b503388a18158ec1149baa18248a88f35a3a28f0084e5e46ec62",
+        "analysis/locate/IN-#2/IN-#1/time_map.json": "601cbaebcf5e0fa4a6b8cb8363881a9c13579e7dbc72887ec8e3b51510f5597c",
+        "analysis/manifest.json": "d6a74200ae3356c89d885abfb1ddb236e2951eacc45b26d04600667c03642efe",
+        "inputs/IN-#1/metadata.json": "c8e352c634c78c144b0ba68f1e3e34e2d5b24f12d782198c912684faa635e343",
+        "inputs/IN-#2/metadata.json": "5a8e65d9a008d712d37c2c8e12583198119f975cc4bb74a64e72af670fbe9355",
+        "locate/IN-#2/IN-#1/evidence.json": "13643297f4fbc6b881d1c28cac772cf78c7e6b50c451a54974de775d2bd710ce",
+        "locate/IN-#2/IN-#1/residual_IN-#2.json": "d67f0a5eb7b573bf6965d564dc0666bf2b7cfa1a1050a7cb64736847e11b8151",
+        "locate/IN-#2/IN-#1/result.json": "696803f46aa9b503388a18158ec1149baa18248a88f35a3a28f0084e5e46ec62",
+        "locate/IN-#2/IN-#1/time_map.json": "601cbaebcf5e0fa4a6b8cb8363881a9c13579e7dbc72887ec8e3b51510f5597c",
+        "manifest.json": "ee8ffdae8d97951d093fba9dc81e6343eec722a8cfecc8f5bdbbdd3384140429"
+      },
+      "fingerprint_files": 18,
+      "max_norm_ratio": 8.85,
+      "max_norm_ratio_locate": 4.97,
+      "measured_norm_ratio": 5.8973770792872955,
+      "measured_norm_ratio_locate": 3.312497878439769,
+      "work": 3885178332
+    },
+    "pipeline/mp4": {
+      "errors": 0,
+      "fingerprint": {
+        "analysis/features/cheap/IN-#1.json": "58c08e33e47ab94da78be0ecbf4203dd44eb22d56074e633cbbf1ca31ad3b8a2",
+        "analysis/features/cheap/IN-#2.json": "4ba3ec36cbd7bcf7df5cb6fdce02f127d24301d68fb53bf6803b841286acd365",
+        "analysis/features/expensive/IN-#1__r000.json": "c8553107b20f20bfb50f84dd8244b2ea721e6e2b87a48d8884c08b2808d780dc",
+        "analysis/features/expensive/IN-#2__r000.json": "2ae6f1b65348c4cf610a9f60997de8da0ffee3eec7b7c6191023e7214b357eed",
+        "analysis/features/reference/IN-#2__IN-#1.json": "940a739801d632d21ef2c2b7bd0c692a0492319caf4e93872037498d6266b994",
+        "analysis/inputs/IN-#1.metadata.json": "3ea9ee36519a0275efe2fd3f46f24a99a7f902534c37f7c615c032d18dc48d6d",
+        "analysis/inputs/IN-#2.metadata.json": "2093e521edb3e76c86bf2dd5f91e6affc6ba2c1fed359f4d0bb0e2cf5dc70b03",
+        "analysis/inputs/declared.json": "40d58f38e09e50559b6cdf41cfbb9c22ceef2a2baab5cc3691b41f95bee4799e",
+        "analysis/locate/IN-#2/IN-#1.json": "696803f46aa9b503388a18158ec1149baa18248a88f35a3a28f0084e5e46ec62",
+        "analysis/locate/IN-#2/IN-#1/time_map.json": "601cbaebcf5e0fa4a6b8cb8363881a9c13579e7dbc72887ec8e3b51510f5597c",
+        "analysis/manifest.json": "602054563efa3fe486dd383d5b4f89445f693e9d8030d79b2704a00829b4ba57",
+        "inputs/IN-#1/metadata.json": "3ea9ee36519a0275efe2fd3f46f24a99a7f902534c37f7c615c032d18dc48d6d",
+        "inputs/IN-#2/metadata.json": "2093e521edb3e76c86bf2dd5f91e6affc6ba2c1fed359f4d0bb0e2cf5dc70b03",
+        "locate/IN-#2/IN-#1/evidence.json": "13643297f4fbc6b881d1c28cac772cf78c7e6b50c451a54974de775d2bd710ce",
+        "locate/IN-#2/IN-#1/residual_IN-#2.json": "d67f0a5eb7b573bf6965d564dc0666bf2b7cfa1a1050a7cb64736847e11b8151",
+        "locate/IN-#2/IN-#1/result.json": "696803f46aa9b503388a18158ec1149baa18248a88f35a3a28f0084e5e46ec62",
+        "locate/IN-#2/IN-#1/time_map.json": "601cbaebcf5e0fa4a6b8cb8363881a9c13579e7dbc72887ec8e3b51510f5597c",
+        "manifest.json": "e5162b6f2b8064ca83dd030b4feeaac6374a6331a19545ab867604ba6295d1ea"
+      },
+      "fingerprint_files": 18,
+      "max_norm_ratio": 13.58,
+      "max_norm_ratio_locate": 5.4,
+      "measured_norm_ratio": 9.052164485838409,
+      "measured_norm_ratio_locate": 3.599492598158977,
+      "work": 5967383800
+    }
+  },
+  "issue": "https://github.com/scarecrow173/audio-lens/issues/257",
+  "limiter": {
+    "kernel": "naive NCC は single-thread scalar — CPU bound。production method は FFT(plan reuse)+prepared 入力で支配的に速い",
+    "pipeline": "locate stage が支配(本番 baseline で e2e の 69-79%)。export stage は dataset 複写の I/O で次点級。disk I/O・s16 PCM decode・AVI/MP4 demux は小さい",
+    "relevance": "production `al run` と同じ JobService::run 経路 + 同じ既定 plan(export 込み)— e2e 応答時間そのもの。kernel arm はその支配 stage の hot kernel"
+  },
+  "measured_env": {
+    "arch": "x86_64",
+    "cores": 16,
+    "cpu": "Intel64 Family 6 Model 158 Stepping 13, GenuineIntel",
+    "note": "repin は機器/toolchain/al* コード・入力 asset・ruviform SHA の変更時に検討する",
+    "os": "windows",
+    "repo_sha": "1ef0d4534afe8867f86d22343c26ce47a6ea266e",
+    "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+    "ruviform_sha": "36867defc8db395768ddf397bfe746466dcb8542"
+  },
+  "metric": "kernel: median(A)/median(B) ratio >= min_ratio; pipeline: wall/ref_kernel <= max_norm_ratio (+ per-cell fingerprint exact match)",
+  "schema": "al.frozen-pipeline-baseline/v2",
+  "threshold_rule": "kernel: min_ratio = ceil(1+(measured-1)*0.5, 0.001); pipeline: max_norm = ceil(measured*1.5, 0.01)"
+}
