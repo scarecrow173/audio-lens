@@ -107,18 +107,18 @@ if (matrix) {
   }
   for (const n of diff(names, runnerHarnesses)) fail(`matrix unknown harness: ${n}`);
   for (const n of diff(runnerHarnesses, names)) fail(`matrix missing canonical harness: ${n}`);
-  if (runnerHarnesses.length !== 63)
+  if (runnerHarnesses.length !== 68)
     fail(`runner canonical harness count mismatch: ${runnerHarnesses.length}`);
-  if (matrix.counts?.canonical_harnesses !== 63)
+  if (matrix.counts?.canonical_harnesses !== 68)
     fail(`matrix canonical count mismatch: ${matrix.counts?.canonical_harnesses}`);
 
   const classifications = rows.map((r) => r.canonical_classification);
   const countOf = (x) => classifications.filter((c) => c === x).length;
-  if (countOf("canonical local") !== 44)
+  if (countOf("canonical local") !== 49)
     fail(`canonical local count mismatch: ${countOf("canonical local")}`);
   if (countOf("legacy inventory") !== 19)
     fail(`legacy inventory count mismatch: ${countOf("legacy inventory")}`);
-  if (matrix.counts?.canonical_local !== 44) fail("matrix.counts.canonical_local mismatch");
+  if (matrix.counts?.canonical_local !== 49) fail("matrix.counts.canonical_local mismatch");
   if (matrix.counts?.legacy_inventory !== 19) fail("matrix.counts.legacy_inventory mismatch");
 
   const allowedClassification = new Set([
@@ -296,5 +296,5 @@ if (errors.length) {
   process.exit(1);
 }
 console.log(
-  `validate-matrix: PASS canonical=63 local=44 legacy=19 spike_excluded=12 proptest=13 deterministic=1 properties=30`,
+  `validate-matrix: PASS canonical=${matrix.counts?.canonical_harnesses} local=${matrix.counts?.canonical_local} legacy=${matrix.counts?.legacy_inventory} spike_excluded=${matrix.counts?.spike_excluded} proptest=${matrix.counts?.proptest} deterministic=${matrix.counts?.deterministic_regressions} properties=${matrix.counts?.properties}`,
 );

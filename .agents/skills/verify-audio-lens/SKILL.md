@@ -183,8 +183,8 @@ mise run test-formal-kani   # Kani bounded proofs, environment-gated
   `<dir>/kani-<harness>.txt` and the final JSON verdict to
   `<dir>/verdict.json`. Provision inside WSL2:
   `cargo install --locked kani-verifier && cargo kani setup`.
-- The runner's `HARNESSES` array is the registry: 63 harnesses
-  (13 WAV + 1 MP4 scan + 14 MP4 table chunk-map + 2 MP4 PCM declaration/capability + 5 MP4 PCM extraction + 2 MP4 PCM stream-copy + 2 MP4/AVI boundary + 1 AVI movi tag + 1 AVI movi composition + 1 AVI movi scan + 1 AVI stream kind + 1 AVI strh declaration + 1 AVI video strf declaration + 1 AVI audio strf declaration + 1 format signature + 3 AVI strf capture + 1 AVI `wb` concatenation + 1 AVI `strh` presence + 1 AVI clock start + 10 legacy containers). The consolidated Property/cost matrix is
+- The runner's `HARNESSES` array is the registry: 68 harnesses
+  (13 WAV + 1 MP4 scan + 14 MP4 table chunk-map + 2 MP4 PCM declaration/capability + 5 MP4 PCM extraction + 2 MP4 PCM stream-copy + 5 MP4 PCM decode validation/ordering + 2 MP4/AVI boundary + 1 AVI movi tag + 1 AVI movi composition + 1 AVI movi scan + 1 AVI stream kind + 1 AVI strh declaration + 1 AVI video strf declaration + 1 AVI audio strf declaration + 1 format signature + 3 AVI strf capture + 1 AVI `wb` concatenation + 1 AVI `strh` presence + 1 AVI clock start + 10 legacy containers). The consolidated Property/cost matrix is
   `evidence/al274-kani-coverage-matrix/coverage-matrix.json`; local proof
   Pass applies only to the declared input domain/bound/boundary and must not
   be read as dynamic arbitrary length, parser integration, public API
@@ -219,6 +219,10 @@ mise run test-formal-kani   # Kani bounded proofs, environment-gated
   MP4-PCM-EXTRACT-007 stream-copy subboundary proofs
   (`mp4_extract_sample_bytes_copy_order_bounded_exact` and
   `mp4_extract_sample_bytes_first_error_bounded_exact`);
+  `AL_KANI_HARNESS_GROUP="mp4-pcm-decode"` selects the five Required
+  MP4-PCM-EXTRACT-007 decode validation/ordering subboundary proofs
+  (`mp4_decode_pcm_validation_bounded_exact` and
+  `mp4_decode_pcm_integer_stream_order_width8/16/24/32_bounded_exact`);
   `AL_KANI_HARNESS_GROUP="avi-movi-tag"`
   selects the Required AVI-MOVI-003 tag identity proof
   (`avi_movi_packet_tag_exact`); `AL_KANI_HARNESS_GROUP="avi-movi-composition"`
@@ -310,6 +314,18 @@ mise run test-formal-kani   # Kani bounded proofs, environment-gated
   `mp4-scan`, `mp4-avi-boundary`, and `mp4-pcm-declaration` groups for
   neighboring behavior. See `evidence/al274-mp4-pcm-stream-copy-proof/` for
   the boundary and mutation evidence.
+- For a change to MP4 PCM decode mid-sample/mid-frame validation, frame
+  stride, channel interleaving, byte ordering, or the fixed small integer
+  output sample order, run
+  `AL_KANI_HARNESS_GROUP=mp4-pcm-decode AL_KANI_TIMEOUT_MS=600000 mise run test-formal-kani`.
+  The validation proof covers full bool/u16 scalar axes paired with eight
+  structural representative data lengths, including explicit zero-channel
+  behavior. The four width-specific stream proofs cover production
+  `decode_pcm_bytes` on fixed stereo/two-frame integer streams with a bounded
+  byte alphabet. They do not prove mono or 3+ channel streams, other frame
+  counts, arbitrary-length streams, float conversion, parser integration,
+  compressed codecs, diagnostics, I/O, allocation, or public API no-panic.
+  See `evidence/al274-mp4-pcm-decode-proof/` for boundary and mutation evidence.
 - For a change to AVI audio selection or append order, run
   `AL_KANI_HARNESS_GROUP=avi-wb-concatenation AL_KANI_TIMEOUT_MS=600000 mise run test-formal-kani`
   and check both the verdict and the raw proof result. Unlike the `strf`

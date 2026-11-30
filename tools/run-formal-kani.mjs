@@ -8,6 +8,7 @@
 // MP4-PCM-DECL-006 の PCM declaration/capability、
 // MP4-PCM-EXTRACT-007 scalar subboundary の sample byte range/integer conversion、
 // MP4-PCM-EXTRACT-007 stream copy subboundary の bounded materialization/copy composition、
+// MP4-PCM-EXTRACT-007 decode validation/ordering subboundary の validation composition/fixed small integer stream、
 // AVI-TIME-004 の stream start tick
 // については src/mp4.rs/src/avi.rs、
 // audio strf WAVEFORMATEX declaration については src/wav.rs、
@@ -231,6 +232,13 @@ const MP4_PCM_STREAM_COPY_HARNESSES = [
   "mp4_extract_sample_bytes_copy_order_bounded_exact",
   "mp4_extract_sample_bytes_first_error_bounded_exact",
 ];
+const MP4_PCM_DECODE_HARNESSES = [
+  "mp4_decode_pcm_validation_bounded_exact",
+  "mp4_decode_pcm_integer_stream_order_width8_bounded_exact",
+  "mp4_decode_pcm_integer_stream_order_width16_bounded_exact",
+  "mp4_decode_pcm_integer_stream_order_width24_bounded_exact",
+  "mp4_decode_pcm_integer_stream_order_width32_bounded_exact",
+];
 const AVI_MOVI_TAG_HARNESSES = ["avi_movi_packet_tag_exact"];
 const AVI_MOVI_COMPOSITION_HARNESSES = ["avi_movi_entry_decision_exact"];
 const AVI_MOVI_SCAN_HARNESSES = ["avi_movi_scan_collection_bounded_exact"];
@@ -257,6 +265,7 @@ const HARNESS_GROUPS = {
   "mp4-pcm-declaration": MP4_PCM_DECLARATION_HARNESSES,
   "mp4-pcm-extraction": MP4_PCM_EXTRACTION_HARNESSES,
   "mp4-pcm-stream-copy": MP4_PCM_STREAM_COPY_HARNESSES,
+  "mp4-pcm-decode": MP4_PCM_DECODE_HARNESSES,
   "avi-movi-tag": AVI_MOVI_TAG_HARNESSES,
   "avi-movi-composition": AVI_MOVI_COMPOSITION_HARNESSES,
   "avi-movi-scan": AVI_MOVI_SCAN_HARNESSES,
@@ -289,6 +298,7 @@ const HARNESSES = [
   ...MP4_PCM_DECLARATION_HARNESSES,
   ...MP4_PCM_EXTRACTION_HARNESSES,
   ...MP4_PCM_STREAM_COPY_HARNESSES,
+  ...MP4_PCM_DECODE_HARNESSES,
   ...AVI_MOVI_TAG_HARNESSES,
   ...AVI_MOVI_COMPOSITION_HARNESSES,
   ...AVI_MOVI_SCAN_HARNESSES,

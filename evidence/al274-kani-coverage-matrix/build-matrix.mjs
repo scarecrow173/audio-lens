@@ -60,6 +60,7 @@ const verdictPath = {
     "evidence/al274-mp4-table-chunk-map-proof/kani-canonical-entrypoint/verdict.json",
   "mp4-pcm-extraction": "evidence/al274-mp4-pcm-extraction-proof/kani-post-revert/verdict.json",
   "mp4-pcm-stream-copy": "evidence/al274-mp4-pcm-stream-copy-proof/kani-post-revert/verdict.json",
+  "mp4-pcm-decode": "evidence/al274-mp4-pcm-decode-proof/kani-post-revert/verdict.json",
 };
 const costByHarness = new Map();
 const groupCost = {};
@@ -330,6 +331,32 @@ const groupMeta = {
     ],
     "evidence/al274-mp4-pcm-stream-copy-proof/",
     "sample-description filter removal を両 proof が検出。",
+  ),
+  "mp4-pcm-decode": meta(
+    ["MP4-PCM-EXTRACT-007"],
+    "pcm_decode_validation / decode_pcm_bytes fixed small integer stream",
+    "validation は full bool float・full u16 bits/channelsと width/channelsから構成する8 structural data length。stream ordering は 8/16/24/32-bit integer、2 channel/2 frame/4 sample、byte alphabet {00,01,7f,80,fe,ff,55,aa} の fixed small stream",
+    "validation data lengthは8 representative shape。streamはwidth別に固定2 channel/2 frame。任意長 Vec、mono/other frame count、3+ channel/frameは未証明",
+    "assume・fmt/alloc/IO stub・proof-only production 置換なし。unwinding assertions 有効。byte alphabetへの selector mappingは exact reparameterization",
+    [
+      "validation composition 1 + width別 stream ordering 4 の 5 harness",
+      "scalar axisは full symbolic、data length/stream shapeだけ structural representative",
+      "production decode validation seam と production decode_pcm_bytes。parser integration・float conversion・dynamic lengthを除外",
+    ],
+    "pcm_decode_validation が production decode_pcm_bytes から呼ばれ、stream proof が同じ production decode_pcm_bytes を直接呼ぶこと。scalar conversion写像は既存 width別 proof と接続する",
+    [
+      "monoや3+ channel",
+      "1 frameや3+ frame",
+      "任意長/大容量 stream",
+      "multi-chunk end-to-end materialization",
+      "float32/float64 conversion",
+      "parser integration",
+      "compressed codec semantics",
+      "diagnostics/I/O/allocation",
+      "公開 API 全体 no-panic",
+    ],
+    "evidence/al274-mp4-pcm-decode-proof/",
+    "frame strideをwidthへ縮めるmutationを validation proof が検出。",
   ),
   "avi-movi-tag": meta(
     ["AVI-MOVI-003"],
@@ -912,7 +939,7 @@ const unprovenOverride = {
     "任意長/大容量 stream",
     "multi-chunk end-to-end materialization",
     "float32/float64 conversion",
-    "frame alignment/interleaving",
+    "mono/3+ channelや1/3+ frameなど fixed stereo two-frame 外の frame alignment/interleaving",
     "parser integration",
     "compressed codec semantics",
     "diagnostics",
@@ -1145,7 +1172,7 @@ const matrix = {
 };
 
 fs.mkdirSync(outDir, { recursive: true });
-fs.writeFileSync(path.join(outDir, "coverage-matrix.json"), JSON.stringify(matrix, null, 2) + "\n");
+fs.writeFileSync(path.join(outDir, "coverage-matrix.json"), `${JSON.stringify(matrix, null, 2)}\n`);
 
 function esc(s) {
   return String(s).replaceAll("|", "\\|").replaceAll("\n", "<br>");
@@ -1172,7 +1199,8 @@ let cost = `# AL#274 assurance-cost matrix\n\nこの表は保証範囲の等価�
 for (const [g, c] of Object.entries(groupCost)) {
   cost += `| \`${g}\` | ${c.lane} | ${c.verdict} | ${c.verified_proofs}/${c.selected_proofs} | ${(c.total_elapsed_ms / 1000).toFixed(3)} s | ${c.max_observed_rss_kb} KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |\n`;
 }
-cost += `\n## PR #300〜#306 familyの要点\n\n| family | canonical/post-revert cost | cost判断 |\n| --- | --- | --- |\n| MP4 PCM declaration/capability | initial 21.483 s / 336772 KiB、post-revert 19.373 s / 315984 KiB | cache条件差は保証差ではない。選択再実行は約20秒級 |\n| MP4 table chunk-map | canonical entrypoint 580.185 s / 2596916 KiB、post-revert direct runner 151.571 s / 2596700 KiB | compositional familyはpassするが、len2/chunks3 proofが高cost。direct dynamic trialのabort値は完了costにしない |\n| MP4 PCM scalar extraction/integer conversion | initial 179.887 s / 429548 KiB、post-revert 39.997 s / 429148 KiB | cacheが温まったpost-revertは約40秒。両条件を混ぜた速度比は計算しない |\n| MP4 PCM stream-copy | canonical 254.409 s / 3525628 KiB、post-revert 383.199 s / 3526920 KiB | first-error proofがcost cliff。3 entry/10 byte/最大6 byte outputでも max RSS 3526920 KiB(約3.53 GB、約3.36 GiB)に達した |\n\n## stream-copy cost cliff\n\n\`mp4_extract_sample_bytes_first_error_bounded_exact\` は post-revert で 259.420 s・3526920 KiBだった。Specで「約3.53 GiB」と呼ばれている値は、正確には 3526920 KiB、十進では約3.53 GB、二進では約3.36 GiBである。重要なのは単位の丸めではなく、3 entry・10 byte data・選択ごと最大2 byteという小さい bounded streamでも 4 GiB未満の設計天井へ比較的近いことである。\n\nこの事実から、4+ entries、任意長 Vec、multi-chunk table materialization、float conversion、frame/interleaving、parser integrationへ直接拡張しない。拡張には、memoryを支配する cross product/oracle/production loop分解の再設計が先である。\n\n## 旧 whole-call proofとの比較不能条件\n\n- 旧 canonical laneは 1500 秒/proofで 20/21 が timeoutした。timeout到達は proof完了コストではない。\n- trial capは 600/900/1200 秒、canonical capは1500秒であり、条件が異なる。\n- 旧RSSの多くは進行中サンプルで、新規local proofは \`/usr/bin/time -v\` のmax RSSである。\n- 保証範囲も違う。旧proofはwriter/container/allocation/fmtを含むwhole-callで、新規proofは狭いlocal seamである。\n- したがって速度比・メモリ削減率は計算しない。comparableなのは同一group内の選択再実行costだけである。partialなのはdetect_format small proof程度で、boundary差を考慮しても直接比較はしない。\n\n## 次のimplementation candidate(実装しない前提の優先順位)\n\n1. bounded/exactに分解できることが確認できれば、production \`decode_pcm_bytes\` の mid-sample/mid-frame validationと、fixed small integer stream order/interleaving proof。\n2. float conversion bit-exactnessのsolver cost評価。float pathはsymbolic floating-point costが未測定なので、まず小さいspikeでsolver支配を測る。\n\nいずれも本sliceでは実装しない。4+ entriesや任意長streamの直接拡張はcost cliffを踏まえて候補から外す。\n`;
+cost += `\n## PR #300〜#306 familyの要点\n\n| family | canonical/post-revert cost | cost判断 |\n| --- | --- | --- |\n| MP4 PCM declaration/capability | initial 21.483 s / 336772 KiB、post-revert 19.373 s / 315984 KiB | cache条件差は保証差ではない。選択再実行は約20秒級 |\n| MP4 table chunk-map | canonical entrypoint 580.185 s / 2596916 KiB、post-revert direct runner 151.571 s / 2596700 KiB | compositional familyはpassするが、len2/chunks3 proofが高cost。direct dynamic trialのabort値は完了costにしない |\n| MP4 PCM scalar extraction/integer conversion | initial 179.887 s / 429548 KiB、post-revert 39.997 s / 429148 KiB | cacheが温まったpost-revertは約40秒。両条件を混ぜた速度比は計算しない |\n| MP4 PCM stream-copy | canonical 254.409 s / 3525628 KiB、post-revert 383.199 s / 3526920 KiB | first-error proofがcost cliff。3 entry/10 byte/最大6 byte outputでも max RSS 3526920 KiB(約3.53 GB、約3.36 GiB)に達した |
+| MP4 PCM decode validation/ordering | canonical 84.794 s / 507316 KiB、post-revert 89.121 s / 507660 KiB | symbolic shape selector を固定 stereo/two-frame へ structural split したことで production decode stream proof が予算内に入った。mono/他 frame 数・任意長は未証明 |\n\n## stream-copy cost cliff\n\n\`mp4_extract_sample_bytes_first_error_bounded_exact\` は post-revert で 259.420 s・3526920 KiBだった。Specで「約3.53 GiB」と呼ばれている値は、正確には 3526920 KiB、十進では約3.53 GB、二進では約3.36 GiBである。重要なのは単位の丸めではなく、3 entry・10 byte data・選択ごと最大2 byteという小さい bounded streamでも 4 GiB未満の設計天井へ比較的近いことである。\n\nこの事実から、4+ entries、任意長 Vec、multi-chunk table materialization、float conversion、frame/interleaving、parser integrationへ直接拡張しない。拡張には、memoryを支配する cross product/oracle/production loop分解の再設計が先である。\n\n## 旧 whole-call proofとの比較不能条件\n\n- 旧 canonical laneは 1500 秒/proofで 20/21 が timeoutした。timeout到達は proof完了コストではない。\n- trial capは 600/900/1200 秒、canonical capは1500秒であり、条件が異なる。\n- 旧RSSの多くは進行中サンプルで、新規local proofは \`/usr/bin/time -v\` のmax RSSである。\n- 保証範囲も違う。旧proofはwriter/container/allocation/fmtを含むwhole-callで、新規proofは狭いlocal seamである。\n- したがって速度比・メモリ削減率は計算しない。comparableなのは同一group内の選択再実行costだけである。partialなのはdetect_format small proof程度で、boundary差を考慮しても直接比較はしない。\n\n## 次のimplementation candidate(実装しない前提の優先順位)\n\n1. bounded/exactに分解できることが確認できれば、production \`decode_pcm_bytes\` の mid-sample/mid-frame validationと、fixed small integer stream order/interleaving proof。\n2. float conversion bit-exactnessのsolver cost評価。float pathはsymbolic floating-point costが未測定なので、まず小さいspikeでsolver支配を測る。\n\nいずれも本sliceでは実装しない。4+ entriesや任意長streamの直接拡張はcost cliffを踏まえて候補から外す。\n`;
 fs.writeFileSync(path.join(outDir, "cost-comparison.md"), cost);
 console.log(
   `wrote matrix: harnesses=${rows.length}, local=${matrix.counts.canonical_local}, legacy=${matrix.counts.legacy_inventory}, spike=${spike.length}, proptest=${proptest.length}`,
