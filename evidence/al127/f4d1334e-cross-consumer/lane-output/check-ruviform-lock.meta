@@ -1,0 +1,7 @@
+name=check-ruviform-lock
+command=mise run check-ruviform-lock
+exit_code=0
+wall_ms=490
+captured_at_utc=2026-11-30T17:47:48Z
+head=365053ba2f44b655e7a1b19572635ac5951a1ab6
+branch=chore/127-f4d1334e-cross-consumer

@@ -1,0 +1,12 @@
+dispatch_requested_at_utc=2026-11-30T17:46:15Z
+workflow=consumer-verify.yml
+dispatch_ref=main
+ruviform_rev=f4d1334ef22af7b9781b27166c763512e8b1f44c
+audiolens_ref=365053ba2f44b655e7a1b19572635ac5951a1ab6
+audiolens_expected_sha=365053ba2f44b655e7a1b19572635ac5951a1ab6
+synvelis_ref=e4296c688270daf0e0189c671bd1c1931618cbf6
+synvelis_expected_sha=e4296c688270daf0e0189c671bd1c1931618cbf6
+audiolens_extra_tasks=<omitted: default empty>
+synvelis_extra_tasks=<omitted: default empty>
+https://github.com/scarecrow173/ruviform/actions/runs/46477000731
+dispatch exit=0
