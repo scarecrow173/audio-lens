@@ -1,0 +1,13 @@
+--- a/crates/al-media/src/wav.rs
++++ b/crates/al-media/src/wav.rs
+@@ -1276,8 +1276,8 @@
+
+ fn encode_pcm_s24(v: f64) -> [u8; 3] {
+     let s = v.round().clamp(-8_388_608.0, 8_388_607.0) as i32;
+-    let [lo, mid, hi, _] = s.to_le_bytes();
+-    [lo, mid, hi]
++    let [_, mid, hi, top] = s.to_le_bytes();
++    [mid, hi, top]
+ }
+
+ fn encode_pcm_s32(v: f64) -> [u8; 4] {

@@ -1,23 +1,23 @@
 {
   "schema": "al274-kani-coverage-matrix-ledger/v1",
   "issue": "https://github.com/scarecrow173/audio-lens/issues/274",
-  "baseline_origin_main": "365053ba2f44b655e7a1b19572635ac5951a1ab6",
-  "branch": "feature/274-wav-float-conversion-proof",
+  "baseline_origin_main": "0771c8d90f1cae4223d112b5994fd744f24830dd",
+  "branch": "feature/274-wav-writer-integer-encode-proof",
   "slice_verdict": "local verification pass; integration verification pending post-merge CI/Daily evidence",
   "counts": {
-    "canonical_harnesses": 76,
-    "canonical_local": 57,
+    "canonical_harnesses": 79,
+    "canonical_local": 60,
     "legacy_inventory": 19,
     "spike_excluded": 12,
     "proptest": 13,
     "deterministic_regressions": 1,
     "properties": 30
   },
-  "classification_note": "76 canonical harness は 57 canonical local proof と 19 legacy inventory に一意分類。Deferred/retired-candidate の独立 registry row はない。legacy inventory 内の requirement state は detect_format_signature_rules が Required、他 18 件が Deferred",
+  "classification_note": "79 canonical harness は 60 canonical local proof と 19 legacy inventory に一意分類。Deferred/retired-candidate の独立 registry row はない。legacy inventory 内の requirement state は detect_format_signature_rules が Required、他 18 件が Deferred",
   "matrix_validation": {
     "command": "mise exec -- node evidence/al274-kani-coverage-matrix/validate-matrix.mjs",
     "verdict": "Pass",
-    "output": "validate-matrix: PASS canonical=76 local=57 legacy=19 spike_excluded=12 proptest=13 deterministic=1 properties=30"
+    "output": "validate-matrix: PASS canonical=79 local=60 legacy=19 spike_excluded=12 proptest=13 deterministic=1 properties=30"
   },
   "formal_lane": {
     "command": "mise run test-formal",
@@ -25,14 +25,15 @@
     "detail": "formal_containers 7/7, formal_wav 7/7。13 正規 proptest + 1 deterministic regression"
   },
   "kani_reexecution": {
-    "verdict": "Pass for wav-pcm-float-conversion slice",
-    "reason": "WAV-PCM-CONV-007 float conversion subboundary implementation slice で solver-cost spike、canonical、mutation、byte-for-byte revert、post-revert lane を実走した。未実行 lane を Pass と書かない",
+    "verdict": "Pass for wav-writer-integer-encode scalar slice",
+    "reason": "未登録 trial、S24 mutation 検出、byte-for-byte revert、post-revert lane を実走した。Property 全体は NotRun",
     "wav_pcm_float_conversion": "canonical final pass 2/2, 14.427 s, max RSS 317700 KiB; pre-mutation pass 5.683 s/91324 KiB; mutation detected as VERIFICATION:- FAILED; post-revert pass 17.262 s/319908 KiB",
-    "neighbors": "wav-pcm-conversion pass 4/4; wav-pcm-layout pass 1/1"
+    "wav_writer_integer_encode": "post-revert canonical 3/3 pass, 37.871 s, max RSS 632612 KiB",
+    "neighbors": "wav-pcm-conversion pass 4/4; wav-pcm-float-conversion pass 2/2; wav-pcm-layout pass 1/1"
   },
   "runtime_checks": {
     "verdict": "Pass",
-    "detail": "mise run fmt/check al-media/lint al-media/test al-media/test-formal all exit 0 in wav-float-conversion slice; production helper extraction covered by crate regression"
+    "detail": "mise run fmt/check al-media/lint al-media/test al-media/test-formal all exit 0 in wav-writer-integer-encode slice"
   },
   "assurance_boundary": {
     "kani": "scalar/fixed-width/finite composition、fixed prefix、single-step boundary、小さい finite composition",
@@ -48,12 +49,14 @@
     "mp4_pcm_decode": "mp4-pcm-decode post-revert は 5/5 pass、89.121 s、max RSS 507660 KiB。validation 14.090 s/315848 KiB、stream ordering width8/16/24/32 は 13.682-22.611 s/505692-507660 KiB。symbolic shape selector probe は 5分/5.1 GiB超で abort し、fixed stereo/two-frame へ structural split した",
     "wav_pcm_layout": "wav-pcm-layout post-revert は 1/1 pass、12.699 s、max RSS 259864 KiB。pre-mutation pass 16.574 s/337520 KiB、byte_rate equality inversion mutation fail 11.205 s/260188 KiB。",
     "wav_pcm_conversion": "wav-pcm-conversion post-revert は 4/4 pass、25.610 s、max RSS 320196 KiB。pre-mutation pass 31.093 s/320680 KiB、24-bit sign extension mutation fail 24.961 s/319748 KiB。",
-    "wav_pcm_float_conversion": "wav-pcm-float-conversion canonical final は 2/2 pass、14.427 s、max RSS 317700 KiB。solver-cost spike は f32 0.456 s solver/6.92 s wall/320296 KiB、f64 0.158 s solver/8.93 s wall/313784 KiB。"
+    "wav_pcm_float_conversion": "wav-pcm-float-conversion canonical final は 2/2 pass、14.427 s、max RSS 317700 KiB。solver-cost spike は f32 0.456 s solver/6.92 s wall/320296 KiB、f64 0.158 s solver/8.93 s wall/313784 KiB。",
+    "wav_writer_integer_encode": "3/3 post-revert pass、37.871 s / 632612 KiB。近傍 3 group の選択再実行は計 44.969 s。旧 round-trip timeout は完了コストと比較しない。"
   },
   "approval_required_decisions": [],
   "approval_required_note": "既存 Required を弱める再分類は適用していない",
   "remaining_work": [
-    "writer encode scalar boundary proof",
+    "float writer encode scalar boundary proof と f32 NaN payload/sign",
+    "WAV-WRITER-009、MP4/AVI residual、完全 cost matrix",
     "runner/assurance pack/Daily 集約の tactical redesign",
     "全体 mutation matrix",
     "legacy retire",
@@ -88,7 +91,10 @@
     "evidence/al274-wav-float-conversion-proof/README.md",
     "evidence/al274-wav-float-conversion-proof/boundary-analysis.md",
     "evidence/al274-wav-float-conversion-proof/ledger.json",
-    "evidence/al274-wav-float-conversion-proof/verification.md"
+    "evidence/al274-wav-float-conversion-proof/verification.md",
+    "evidence/al274-wav-writer-integer-encode-proof/boundary-analysis.md",
+    "evidence/al274-wav-writer-integer-encode-proof/ledger.json",
+    "evidence/al274-wav-writer-integer-encode-proof/verification.md"
   ],
   "verification": {
     "fmt": {
@@ -131,18 +137,18 @@
       "command": "mise exec -- prek run --all-files",
       "exit_code": 0,
       "verdict": "Pass",
-      "note": "初回 formatting failure は lease内 evidence/matrix 生成物を biome に従って修正し、再実行 exit 0"
+      "evidence": "evidence/al274-wav-writer-integer-encode-proof/native/prek.txt"
     }
   },
   "pstack_verification": {
     "mode": "direct-session; no pstack subagent verification spawned per dispatch directive",
     "runtime_verification": {
       "verdict": "Pass",
-      "detail": "正規 mise runtime/formal property lanes are recorded in evidence/al274-wav-pcm-conversion-proof/verification.md"
+      "detail": "正規 mise runtime/formal property lanes are recorded in evidence/al274-wav-writer-integer-encode-proof/verification.md"
     },
     "formal_verification": {
       "verdict": "Pass",
-      "kani_reexecution": "wav-pcm-conversion post-revert 4/4 pass; mutation detected; wav-pcm-layout/wav-range regression pass",
+      "kani_reexecution": "wav-writer-integer-encode post-revert 3/3 pass; S24 mutation detected; neighboring decode and layout groups pass",
       "matrix_validation": "Pass: validate-matrix.mjs exit 0"
     }
   }

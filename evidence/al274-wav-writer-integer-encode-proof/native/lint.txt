@@ -1,0 +1,8 @@
+[lint] $ if [ "$#" -lt 1 ]; then
+   Compiling al-core v0.1.0 (G:\orca\workspaces\audio-lens\al274-writer-integer-proof\crates\al-core)
+    Checking al-testkit v0.1.0 (G:\orca\workspaces\audio-lens\al274-writer-integer-proof\crates\al-testkit)
+    Checking al-job v0.1.0 (G:\orca\workspaces\audio-lens\al274-writer-integer-proof\crates\al-job)
+    Checking al-media v0.1.0 (G:\orca\workspaces\audio-lens\al274-writer-integer-proof\crates\al-media)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 5.35s
+mbx[cache]: 5 hits, 10 misses; 0 B downloaded, 0 B uploaded, 1.0 MiB stored locally
+mbx[savings]: 14.1 TiB logical of target/ belonged to checkouts that no longer exist. neither does it.
