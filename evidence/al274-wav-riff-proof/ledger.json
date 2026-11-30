@@ -1,0 +1,96 @@
+{
+  "schema": "al274-proof-ledger/v1",
+  "run_id": "task_a8a59a775071",
+  "issue": "audio-lens#274",
+  "property": "WAV-RIFF-002 RIFF size/input length scalar helper",
+  "base_origin_main": "19cde3dac6468dd189fe242d533edddfc7dae9e8",
+  "verdict": "pass",
+  "required_proofs": [
+    {
+      "name": "wav_riff_size_file_len_exact",
+      "verdict": "pass",
+      "raw_result": "VERIFICATION:- SUCCESSFUL",
+      "elapsed_ms": 5867,
+      "max_rss_kb": 257712
+    }
+  ],
+  "canonical": {
+    "raw_dir": "kani-canonical/",
+    "lane_verdict": "pass",
+    "total_elapsed_ms": 5867,
+    "max_observed_rss_kb": 257712,
+    "note": "post-revert canonical lane; pre-mutation pass is preserved in kani-pre-mutation/"
+  },
+  "pre_mutation": {
+    "raw_dir": "kani-pre-mutation/",
+    "lane_verdict": "pass",
+    "total_elapsed_ms": 8795,
+    "max_observed_rss_kb": 311532
+  },
+  "mutation": {
+    "edit": "changed production riff_size_matches_file_len subtraction offset from file_len - 8 to file_len - 7",
+    "raw_dir": "kani-mutation/",
+    "lane_exit": 1,
+    "lane_verdict": "fail",
+    "verified_proofs": 0,
+    "failed_harnesses": ["wav_riff_size_file_len_exact"],
+    "failed_raw_result": "VERIFICATION:- FAILED",
+    "restore": "byte-for-byte copy; sha256 72bd87a8d00e8d63e3359466a9ddf52d6fbe1bf74e5aee4817b9407cdeb6df0b; cmp exit 0",
+    "post_revert_lane": "kani-canonical/verdict.json"
+  },
+  "regression": {
+    "wav-chunk-scan": {
+      "lane_verdict": "pass",
+      "selected_proofs": 2,
+      "verified_proofs": 2,
+      "total_elapsed_ms": 16425,
+      "max_observed_rss_kb": 328900,
+      "log": "regression-wav-chunk-scan.txt"
+    },
+    "wav-range": {
+      "lane_verdict": "pass",
+      "selected_proofs": 2,
+      "verified_proofs": 2,
+      "total_elapsed_ms": 18745,
+      "max_observed_rss_kb": 313952,
+      "log": "regression-wav-range.txt"
+    }
+  },
+  "runtime_verification": {
+    "fmt": "pass",
+    "check_al_media": "pass",
+    "lint_al_media": "pass",
+    "test_al_media": "pass",
+    "test_formal": "pass",
+    "runner_node_syntax": "pass",
+    "matrix_validator": "pass",
+    "prek": "pass"
+  },
+  "input_domain": {
+    "riff_size": "full u32",
+    "file_len": "full u64",
+    "assume": "none",
+    "stub": "none",
+    "unwind_bound": "none"
+  },
+  "production_connection": "wav_layout calls production private pure helper riff_size_matches_file_len; no cfg(kani)-only duplicate model or proof-only replacement",
+  "residual_notrun": [
+    "signature/read/seek",
+    "chunk scan",
+    "fmt/data chunk semantics",
+    "PCM layout/conversion/decode",
+    "diagnostics",
+    "I/O",
+    "allocation",
+    "public API whole no-panic",
+    "dynamic arbitrary length parser integration",
+    "WAV-FMT-005",
+    "WAV-PCM-LAYOUT-006",
+    "WAV-PCM-CONV-007",
+    "WAV-WRITER-009",
+    "MP4/AVI residual",
+    "complete cost matrix",
+    "Issue close"
+  ],
+  "rf_return": "No Ruviform file/Issue changed; no new reusable-contract candidate identified in this slice."
+}

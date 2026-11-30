@@ -93,13 +93,14 @@ Kani local proof の第一候補は次の性質である。
 
 ### 現行 assurance pack の成立状況
 
-現行 registry には 68 件の canonical harness がある。うち baseline `c91b8ce20c90733fa21098451cb768a74425884d` 以降に追加された local proof は 49 件で、対応 evidence は Pass を記録している。残り 19 件は legacy inventory であり、`detect_format_signature_rules` だけが small legacy proof として Pass、他は timeout/NotRun evidence である。`spike_` 12 件は canonical registry に混ぜない。正規 proptest は 13 件で、formal lane 内の deterministic regression `terminal_chunk_boundaries_follow_pad_and_exact_end_contract` は proptest 件数に含めない。
+現行 registry には 69 件の canonical harness がある。うち baseline `c91b8ce20c90733fa21098451cb768a74425884d` 以降に追加された local proof は 50 件で、対応 evidence は Pass を記録している。残り 19 件は legacy inventory であり、`detect_format_signature_rules` だけが small legacy proof として Pass、他は timeout/NotRun evidence である。`spike_` 12 件は canonical registry に混ぜない。正規 proptest は 13 件で、formal lane 内の deterministic regression `terminal_chunk_boundaries_follow_pad_and_exact_end_contract` は proptest 件数に含めない。
 
 2026-11-30 時点の照合正本は `evidence/al274-kani-coverage-matrix/coverage-matrix.json` / `coverage-matrix.md` / `cost-comparison.md` である。matrix は各 harness の Property ID、production subject、requirement state、verdict、assurance kind、input/state domain、bound、assume/stub、boundary split、接続条件、未証明 scope、mutation evidence、rerun group、evidence path、cost comparability を保持し、`validate-matrix.mjs` が runner registry・group・spike exclusion・proptest inventory・evidence path existence を fail-closed で照合する。
 
 | Property / 代表 proof | 証明範囲 | 現行 verdict | 明示された残り |
 | --- | --- | --- | --- |
 | WAV-SIG-001 / `format_signature_detection_bounded_exact` | len と固定 12 byte prefix、RIFF precedence、non-fallback、public shell matrix | Pass | signature は decode capability を意味しない |
+| WAV-RIFF-002 / `wav_riff_size_file_len_exact` | full u32 RIFF size/full u64 file length、minimum header length、checked subtraction、valid/invalid exact complement | Pass | signature/read/seek、chunk scan、fmt/data/PCM、diagnostics、I/O、allocation、公開 API 全体 no-panic |
 | WAV-CHUNK-003 / `wav_chunk_boundary_step_exact` | chunk size/pad/end、region containment、progress | Pass | 大きな chunk 数、未知 chunk semantic、I/O、allocation |
 | WAV-SCAN-004 / `wav_chunk_scan_progress_bounded_exact` | 3 valid chunk までの small scan model、strict progress/terminal/trailing | Pass | 4 valid chunk 以上、無制限 scan termination |
 | WAV-RANGE-008 / `wav_range_plan_valid_ranges_exact`, `wav_range_plan_invalid_ranges_error` | constructor-admitted layout の valid/invalid exact complement、frame/byte extent | Pass | I/O、allocation、PCM decode、diagnostic formatting |
@@ -123,13 +124,13 @@ Required local proof が Pass した項目でも、上表の残りは証明済�
 
 | 残り scope の種別 | 置く手法 | 対象例 | 現行 verdict |
 | --- | --- | --- | --- |
-| scalar/fixed-width/finite composition に分解できる算術・validation | Kani Bounded Exhaustive local | WAV-RIFF-002 の RIFF size/input length、WAV-PCM-LAYOUT-006 の format/layout validation、WAV-PCM-CONV-007 の固定幅 PCM conversion、MP4-TABLE-005 の spc 3/4・sizes 3..4・小さい追加 shape、MP4-PCM-EXTRACT-007 の mid-sample/mid-frame validation、AVI-TIME-004 の remainder/one-step arithmetic、AVI-PCM-005 の固定幅 PCM conversion | NotRun |
-| 3 entry/chunk/packet を超えるが、さらに小さい独立 seam へ分解できる有限 composition | cost 計測付きの bounded Kani local model。直接拡張しない | multi-chunk end-to-end materialization、4 entry 以上の stream-copy、複数 stsc entry跨ぎ、fixed small integer stream order/interleaving | NotRun / cost evaluation required |
+| scalar/fixed-width/finite composition に分解できる算術・validation | Kani Bounded Exhaustive local | WAV-PCM-LAYOUT-006 の format/layout validation、WAV-PCM-CONV-007 の固定幅 PCM conversion、MP4-TABLE-005 の spc 3/4・sizes 3..4・小さい追加 shape、AVI-TIME-004 の remainder/one-step arithmetic、AVI-PCM-005 の固定幅 PCM conversion | NotRun |
+| 3 entry/chunk/packet を超えるが、さらに小さい独立 seam へ分解できる有限 composition | cost 計測付きの bounded Kani local model。直接拡張しない | multi-chunk end-to-end materialization、4 entry 以上の stream-copy、複数 stsc entry跨ぎ | NotRun / cost evaluation required |
 | 広い生成空間・parser integration・writer/reader round-trip・破損入力 | proptest/Fuzzing/統合テスト | MP4 full integer table と parser integration、PCM payload integration、長尺入力、writer output decode、corruption/truncation | Property Tested Pass のものと、接続条件不足で NotRun のものを区別する |
 | 任意長・任意回数の termination/accumulation/overflow invariant | Lean 等の候補。採否は未決定で Required assurance にはしない | 無制限 scan、長い packet 列の timing accumulation、u64 全域の不変条件、bit-level PCM conversion の数学的性質 | Unsupported / evaluation not run |
 | 公開 API 全体 no-panic、diagnostics、I/O、allocation、formatter、深い walker、dynamic arbitrary length Vec の symbolic whole-call proof | 形式的検証を直接適用しない / Deferred | legacy whole-call proof が狙った範囲 | Deferred または NotRun。legacy timeout を Pass にしない |
 
-第一候補は、bounded/exact に分解できることが確認できれば、production `decode_pcm_bytes` の mid-sample/mid-frame validation と fixed small integer stream order/interleaving proof である。第二候補は float conversion bit-exactness の solver cost 評価である。どちらも実装は後続 slice であり、ここでは優先順位だけを記録する。`mp4_extract_sample_bytes_first_error_bounded_exact` が 3 entry/10 byte/最大 6 byte output で max RSS 3526920 KiB に達した cost cliff を踏まえ、4 entry 以上・任意長 Vec・multi-chunk・parser integration へ直接拡張しない。
+production `decode_pcm_bytes` の mid-sample/mid-frame validation と fixed small integer stream order/interleaving proof は PR #313 で実装済みである。次の implementation candidate は float conversion bit-exactness の solver cost 評価であり、実装は後続 sliceである。mono/他 frame 数・任意長 stream への structural expansion は decode validation/ordering proof の residual として別途評価する。`mp4_extract_sample_bytes_first_error_bounded_exact` が 3 entry/10 byte/最大 6 byte output で max RSS 3526920 KiB に達した cost cliff を踏まえ、4 entry 以上・任意長 Vec・multi-chunk・parser integration へ直接拡張しない。
 
 ## proptest/Fuzzing/統合テストに委ねる範囲
 
@@ -193,7 +194,7 @@ Lean の導入候補は、Kani の bounded model checking では任意長・任�
 | ID / Property | 主な手法 | 現行 verdict | 未証明・残留リスク |
 | --- | --- | --- | --- |
 | WAV-SIG-001 RIFF/WAVE signature | Kani local + proptest | Pass | signature は decode capability を意味しない |
-| WAV-RIFF-002 RIFF size/input length | Kani local | NotRun | proof 未実装 |
+| WAV-RIFF-002 RIFF size/input length | Kani local | Pass | signature/read/seek、chunk scan、fmt/data/PCM、diagnostics、I/O、allocation、公開 API 全体 no-panic |
 | WAV-CHUNK-003 chunk boundary | Kani local + proptest mutation | Pass | 大きな chunk 数、未知 chunk semantic |
 | WAV-SCAN-004 scan progress | Kani local | Pass | 4 valid chunk 以上、無制限 scan termination |
 | WAV-FMT-005 fmt/data presence/order | proptest primary + selective Kani | NotRun | selective formal proof 未実装 |

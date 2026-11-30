@@ -1,7 +1,7 @@
 // Issue #256 (D 層 formal verification): al-media WAV codec(第 1 標的)
 // と MP4/AVI container parse(第 2 標的)の #[cfg(kani)] bounded proof
 // harness(tests/formal_wav.rs・tests/formal_containers.rs と、
-// WAV-CHUNK-003/WAV-SCAN-004/WAV-RANGE-008 replacement については
+// WAV-RIFF-002/WAV-CHUNK-003/WAV-SCAN-004/WAV-RANGE-008 replacement については
 // src/wav.rs、MP4-BOX-002/MP4-SCAN-003/AVI-CHUNK-001/AVI-MOVI-003
 // tag identity/movi entry composition/movi scan collection/stream kind
 // classification/strh declaration/strh presence/strf declaration/strf capture/wb concatenation、
@@ -191,6 +191,7 @@ if (missing.length > 0) {
 // `mod kani_proofs` blocks in tests/formal_wav.rs and
 // tests/formal_containers.rs, and the `mod proofs` blocks in src/wav.rs,
 // src/mp4.rs, src/avi.rs, and src/format.rs.
+const WAV_RIFF_HARNESSES = ["wav_riff_size_file_len_exact"];
 const WAV_CHUNK_SCAN_HARNESSES = [
   "wav_chunk_boundary_step_exact",
   "wav_chunk_scan_progress_bounded_exact",
@@ -257,6 +258,7 @@ const AVI_STRF_CAPTURE_HARNESSES = [
 const AVI_WB_CONCATENATION_HARNESSES = ["avi_audio_wb_concatenation_bounded_exact"];
 
 const HARNESS_GROUPS = {
+  "wav-riff": WAV_RIFF_HARNESSES,
   "wav-chunk-scan": WAV_CHUNK_SCAN_HARNESSES,
   "wav-range": WAV_RANGE_HARNESSES,
   "mp4-avi-boundary": MP4_AVI_BOUNDARY_HARNESSES,
@@ -290,6 +292,7 @@ const HARNESSES = [
   "writer_round_trip_pcm_s32",
   "writer_round_trip_float32",
   "writer_round_trip_float64",
+  ...WAV_RIFF_HARNESSES,
   ...WAV_CHUNK_SCAN_HARNESSES,
   ...WAV_RANGE_HARNESSES,
   ...MP4_AVI_BOUNDARY_HARNESSES,

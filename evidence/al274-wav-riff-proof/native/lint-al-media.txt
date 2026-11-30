@@ -1,0 +1,8 @@
+[lint] $ if [ "$#" -lt 1 ]; then
+   Compiling al-core v0.1.0 (G:\orca\workspaces\audio-lens\al274-wav-riff-proof\crates\al-core)
+    Checking al-testkit v0.1.0 (G:\orca\workspaces\audio-lens\al274-wav-riff-proof\crates\al-testkit)
+    Checking al-job v0.1.0 (G:\orca\workspaces\audio-lens\al274-wav-riff-proof\crates\al-job)
+    Checking al-media v0.1.0 (G:\orca\workspaces\audio-lens\al274-wav-riff-proof\crates\al-media)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.78s
+mbx[cache]: 15 hits, 0 misses; 0 B downloaded, 0 B uploaded, 0 B stored locally
+mbx[savings]: has saved 5d 17h across 10141 builds. this line is the only thanks it needs.

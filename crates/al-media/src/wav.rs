@@ -342,6 +342,10 @@ pub(crate) struct WavLayout {
     data: WavDataLayout,
 }
 
+fn riff_size_matches_file_len(riff_size: u32, file_len: u64) -> bool {
+    file_len >= 12 && u64::from(riff_size) == file_len - 8
+}
+
 /// Walk RIFF chunk headers from a seekable source. Only the `fmt `
 /// body is read; `data` and unknown chunks are skipped by offset.
 pub(crate) fn wav_layout<R: Read + Seek>(r: &mut R) -> Result<WavLayout, MediaError> {
@@ -359,8 +363,8 @@ pub(crate) fn wav_layout<R: Read + Seek>(r: &mut R) -> Result<WavLayout, MediaEr
         return Err(MediaError::input_unavailable("not a RIFF/WAVE file"));
     }
     // The RIFF size field declares the whole file minus its own header.
-    let riff_size = u64::from(u32::from_le_bytes(head[4..8].try_into().unwrap()));
-    if file_len < 12 || riff_size != file_len - 8 {
+    let riff_size = u32::from_le_bytes(head[4..8].try_into().unwrap());
+    if !riff_size_matches_file_len(riff_size, file_len) {
         return Err(MediaError::malformed(
             "RIFF size does not match file length",
         ));
@@ -586,6 +590,30 @@ mod proofs {
         ScanModelOutcome::NeedsMore {
             valid_steps,
             next_offset: offset,
+        }
+    }
+
+    #[kani::proof]
+    fn wav_riff_size_file_len_exact() {
+        let riff_size: u32 = kani::any();
+        let file_len: u64 = kani::any();
+
+        let actual = riff_size_matches_file_len(riff_size, file_len);
+        let expected = match file_len.checked_sub(8) {
+            Some(payload_len) if file_len >= 12 => u64::from(riff_size) == payload_len,
+            _ => false,
+        };
+
+        assert_eq!(actual, expected);
+        if actual {
+            assert!(file_len >= 12);
+            let payload_len = file_len - 8;
+            assert_eq!(u64::from(riff_size), payload_len);
+            assert!(payload_len <= u64::from(u32::MAX));
+        } else if file_len >= 12 {
+            assert_ne!(u64::from(riff_size), file_len - 8);
+        } else {
+            assert!(file_len < 12);
         }
     }
 
@@ -1071,6 +1099,24 @@ mod tests {
         assert_eq!(fmt.byte_rate, 1);
         assert_eq!(fmt.block_align, 0);
         assert_eq!(fmt.bits_per_sample, 99);
+    }
+
+    #[test]
+    fn riff_size_matches_file_len_exact_boundaries() {
+        assert!(!riff_size_matches_file_len(0, 0));
+        assert!(!riff_size_matches_file_len(3, 11));
+        assert!(riff_size_matches_file_len(4, 12));
+        assert!(!riff_size_matches_file_len(3, 12));
+        assert!(riff_size_matches_file_len(36, 44));
+        assert!(!riff_size_matches_file_len(35, 44));
+        assert!(riff_size_matches_file_len(
+            u32::MAX,
+            u64::from(u32::MAX) + 8
+        ));
+        assert!(!riff_size_matches_file_len(
+            u32::MAX,
+            u64::from(u32::MAX) + 9
+        ));
     }
 
     #[test]

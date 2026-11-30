@@ -21,8 +21,8 @@
     ]
   },
   "counts": {
-    "canonical_harnesses": 68,
-    "canonical_local": 49,
+    "canonical_harnesses": 69,
+    "canonical_local": 50,
     "legacy_inventory": 19,
     "deferred_classification": 0,
     "retired_candidate_classification": 0,
@@ -36,7 +36,7 @@
     "selection": "AL_KANI_HARNESS_GROUPまたはAL_KANI_HARNESSES。unknownはfail-closed not_run。groupとsubsetは排他",
     "assurance_pack_shape": "Required local proofをgroupで選択再実行し、legacy inventoryはRequired assurance計算から外す。全件laneはlegacy timeoutを含む運用確認であって assurance pack Passの同義語ではない",
     "daily_aggregation": "Daily Full CIへ集約する設計契約を文書化するだけで、CI/workflowやrunner semanticsはこの sliceで変更しない",
-    "full_lane_note": "未指定全件実行は63件を逐次実行する現行runner semantics。本matrixはそのregistry coverageを照合するが、legacy timeoutを完了コストにしない"
+    "full_lane_note": "未指定全件実行は69件を逐次実行する現行runner semantics。本matrixはそのregistry coverageを照合するが、legacy timeoutを完了コストにしない"
   },
   "properties": [
     {
@@ -66,13 +66,13 @@
       "family": "WAV",
       "property": "RIFF size と入力長の整合",
       "requirement_state": "Required",
-      "overall_verdict": "NotRun",
+      "overall_verdict": "Pass",
       "required_assurance": "Bounded Exhaustive local arithmetic",
       "method": "Kani local",
       "granularity": "header arithmetic helper",
       "boundary": "u32 size/u64 length/checked arithmetic",
       "execution_budget": "proof 5分以内・4GiB未満",
-      "implemented_proofs": [],
+      "implemented_proofs": ["wav_riff_size_file_len_exact"],
       "method_allocation": {
         "kani_exhaustive_scope": "scalar/fixed-width/finite compositionの declared local subboundary",
         "bounded_model_scope": "反復を含まない scalar/fixed prefix が中心",
@@ -80,8 +80,8 @@
         "lean_candidate_scope": "任意長/任意回数の termination・accumulation・overflow invariant。採否は未決定で Required ではない",
         "deferred_scope": "公開 API 全体 no-panic、dynamic arbitrary length、parser integration全体、diagnostics、I/O、allocationの symbolic whole-call proof"
       },
-      "connection_conditions": "wav_layout が helper の事前条件を満たすことを接続",
-      "unproven_scope": "実ファイル streaming reader 全経路"
+      "connection_conditions": "wav_layout が signature 確認後に同じ helper を呼び、error kind/message を変えないこと",
+      "unproven_scope": "signature/read/seek、chunk scan、fmt/data/PCM、diagnostics、I/O、allocation、公開 API 全体 no-panic、実ファイル streaming reader 全経路"
     },
     {
       "id": "WAV-CHUNK-003",
@@ -1224,6 +1224,56 @@
         "note": "1500秒/proof canonical laneでtimeout。wall clockはtimeout到達でありproof完了コストではない"
       },
       "evidence_note": "evidence/al274/verification.md の trial/canonical timeout inventoryを引用"
+    },
+    {
+      "harness": "wav_riff_size_file_len_exact",
+      "property_ids": ["WAV-RIFF-002"],
+      "production_subject": "crates/al-media/src/wav.rs riff_size_matches_file_len",
+      "canonical_classification": "canonical local",
+      "requirement_state": "Required",
+      "verdict": "Pass",
+      "assurance_kind": "Bounded Exhaustive",
+      "assurance_target": "implementation",
+      "input_state_domain": "full u32 RIFF size と full u64 file length。input narrowing や representative value への分割なし",
+      "bound": "反復なし。u32/u64 scalar arithmetic のみ",
+      "assume_stub": "assume・stub なし。fmt/alloc/IO stub なし",
+      "boundary_split": {
+        "Harness": "valid/invalid exact complement の 1 harness",
+        "Input Domain": "full u32 size × full u64 file length",
+        "Boundary": "production pure helper のみ。signature/read/seek/chunk scan/fmt/data/PCM/diagnostic shell を除外"
+      },
+      "connection_conditions": "wav_layout が signature 確認後に同じ helper を呼び、error kind/message を変えないこと",
+      "unproven_scope": [
+        "signature/read/seek",
+        "chunk scan",
+        "fmt/data chunk semantics",
+        "PCM decode",
+        "I/O/allocation/diagnostic",
+        "公開 API 全体 no-panic"
+      ],
+      "mutation_evidence": {
+        "status": "Pass",
+        "summary": "subtraction offset を 8 から 7 へ壊す production mutation を proof が VERIFICATION:- FAILED で検出。byte-for-byte revert 後に再 Pass。",
+        "evidence_path": "evidence/al274-wav-riff-proof/"
+      },
+      "rerun_group": "wav-riff",
+      "evidence_path": "evidence/al274-wav-riff-proof/kani-canonical/verdict.json",
+      "cost": {
+        "comparability": "comparable-within-group",
+        "proof_elapsed_ms": 5867,
+        "proof_max_rss_kb": 257712,
+        "raw_result": "VERIFICATION:- SUCCESSFUL",
+        "timed_out": false,
+        "rerun_cost": {
+          "group": "wav-riff",
+          "selected_proofs": 1,
+          "verified_proofs": 1,
+          "total_elapsed_ms": 5867,
+          "max_observed_rss_kb": 257712
+        },
+        "note": "同じ WSL/Kani/CBMC/ runner 条件の group内では比較できる。旧 whole-call timeoutや異なる cache 条件との速度比は計算しない"
+      },
+      "evidence_note": "evidence/al274-wav-riff-proof/ の boundary-analysis/verification/ledger に照合"
     },
     {
       "harness": "wav_chunk_boundary_step_exact",
@@ -4363,6 +4413,16 @@
     }
   ],
   "group_costs": {
+    "wav-riff": {
+      "verdict": "pass",
+      "selected_proofs": 1,
+      "verified_proofs": 1,
+      "total_elapsed_ms": 5867,
+      "max_observed_rss_kb": 257712,
+      "rss_measured_proofs": 1,
+      "evidence_path": "evidence/al274-wav-riff-proof/kani-canonical/verdict.json",
+      "lane": "post-revert-canonical"
+    },
     "wav-range": {
       "verdict": "pass",
       "selected_proofs": 2,

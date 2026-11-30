@@ -1,0 +1,11 @@
+host_os: Windows (git-bash execution environment)
+workspace: G:/orca/workspaces/audio-lens/al274-wav-riff-proof
+base_origin_main: 19cde3dac6468dd189fe242d533edddfc7dae9e8
+mise: 2026.11.2 windows-x64 (2026-11-05)
+rustc: rustc 1.99.1 (58cf8f9c3 2026-10-13)
+cargo: cargo 1.99.1 (5f94df478 2026-08-27)
+node: v26.12.1
+kani_env: WSL2 Ubuntu via tools/run-formal-kani.mjs
+kani: Kani Rust Verifier 0.68.0 (cargo plugin)
+cbmc: CBMC 6.11.0
+canonical_entrypoint: mise run test-formal-kani

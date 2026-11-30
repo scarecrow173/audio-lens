@@ -65,7 +65,7 @@ Kani、TLA+、Lean は固定された昇格路ではなく、Property・保証�
 実行予算に応じて選ぶ補完的な手法である。Issue #274 における検証境界の
 正本は `docs/specs/formal-verification-boundary.md`、現行 registry と
 Property/cost の照合正本は `evidence/al274-kani-coverage-matrix/` である。
-2026-11-30 時点で canonical harness は 68 件、その内訳は 49 local proof
+2026-11-30 時点で canonical harness は 69 件、その内訳は 50 local proof
 (Pass evidence)と 19 legacy inventory、spike excluded は 12 件、正規
 proptest は 13 件、formal lane 内 deterministic regression は 1 件である。
 本文書は Property ごとの詳細な旧来仕様と設計経緯を保持するが、実行分類、
@@ -123,6 +123,7 @@ checked_add・範囲照合で任意入力への耐性を意図して書かれて
 | `kani_proofs::read_wav_range_never_panics_signed` | 同入力 + u8 由来の任意 start/end で `read_wav_range` が panic しない |
 | `kani_proofs::wav_reads_never_panics_unsigned` | signature を持たない入力で 3 read 入口が panic せず早期 reject する — signed 3 proof と合わせて全入力領域を網羅 |
 | `kani_proofs::writer_round_trip_pcm_s16` / `_pcm_s24` / `_pcm_s32` / `_float32` / `_float64` | symbolic params の writer 出力が正確に往復する — encoding 別に 1 proof ずつ(al#274 で 5 択 symbolic encoding を分割) |
+| `wav_riff_size_file_len_exact` | full u32 RIFF size/full u64 file length について、minimum header length、checked subtraction、accept 時の `riff_size == file_len - 8`、reject 側 exact complement、算術安全性を検証する。input narrowing assume は置かない |
 | `wav_range_plan_valid_ranges_exact` | constructor-admitted WAV data layout 全域と valid public u64 frame index について、受理・frame count・byte offset/byte length/exclusive byte end・data extent containment・算術安全性を検証する。input は start/frame_count/tail constructive decomposition で exact に表す |
 | `wav_range_plan_invalid_ranges_error` | invalid exact complement(`start>=end` または `end>total`)を full u64 frame index で全件拒否し、compact error payload の total frames が一致することを検証する。valid proof と分岐空間が exact complement である |
 | `wav_chunk_boundary_step_exact` | full u64 の chunk offset/file length と full u32 の chunk size について、boundary helper が全入力を valid/invalid/terminal の exact complement へ写すこと、`body_start`/`body_end`/pad/next offset/file length containment/少なくとも 8 byte の進行/残余量減少/算術安全性を検証する |
@@ -172,6 +173,17 @@ Pass を Kani の bounded exhaustive proof と同値に扱わない。
   「countable だが decodable でない」ファイルが存在しうる —
   これは不具合ではなく契約の形であり、suite はその区別を
   property として固定している。
+- **WAV-RIFF-002 exact proof**: `crates/al-media/src/wav.rs` の
+  production pure helper `riff_size_matches_file_len` を symbolic scalar
+  だけで検査する。input narrowing assume は置かず、RIFF size は full
+  u32、file length は full u64 を対象にする。`file_len < 12` の reject、
+  header がある場合の checked subtraction、accept 時の
+  `riff_size == file_len - 8`、reject 側 exact complement を独立 oracle
+  と照合する。production `wav_layout` は signature 確認後に同じ helper
+  を呼び、error kind/message、chunk scan、fmt/data semantic を shell に
+  残す。I/O、allocation、PCM decode、diagnostic formatting、公開 API
+  全体 no-panic は保証外である。詳細な境界と coverage は
+  `evidence/al274-wav-riff-proof/boundary-analysis.md` を正本とする。
 - **WAV-RANGE-008 exact proof**: `crates/al-media/src/wav.rs` の
   production pure helper `WavDataLayout::range_plan` を symbolic
   scalar だけで検査する。input domain は decode 可能 encoding に
@@ -771,14 +783,15 @@ RawVec/Layout/capacity 計算である。これらは検証対象の安全性・
   formal_containers`)。
 - `mise run test-formal-kani`: Kani lane。env-detect の結果に
   応じて pass/fail/not_run/unsupported を JSON verdict で返す。
-  登録 harness は 68 件(WAV 13 +
+  登録 harness は 69 件(WAV 14 +
   MP4 scan 1 + MP4 table chunk-map 14 + MP4 PCM declaration/capability 2 + MP4 PCM extraction 5 + MP4 PCM stream copy 2 + MP4 PCM decode validation/ordering 5 + MP4/AVI boundary 2 +
   AVI movi tag 1 + AVI movi composition 1 +
   AVI movi scan 1 + AVI stream kind 1 + AVI strh declaration 1 + AVI video strf declaration 1 +
   AVI audio strf declaration 1 + format signature 1 + AVI strf capture 3 +
   AVI `wb` concatenation 1 + AVI `strh` presence 1 + AVI clock start 1 +
   legacy containers 10)。
-  `AL_KANI_HARNESS_GROUP="wav-chunk-scan"` は
+  `AL_KANI_HARNESS_GROUP="wav-riff"` は WAV-RIFF-002 の
+  1 proof、`"wav-chunk-scan"` は
   WAV-CHUNK-003/WAV-SCAN-004 の 2 proof、`"wav-range"` は
   WAV-RANGE-008 の 2 proof、`"mp4-avi-boundary"` は
   MP4-BOX-002/AVI-CHUNK-001 の 2 proof、`"mp4-scan"` は MP4-SCAN-003
@@ -806,6 +819,10 @@ RawVec/Layout/capacity 計算である。これらは検証対象の安全性・
   per-harness detail に加え、選択 proof 数・verified proof 数・
   total elapsed ms・max observed RSS KiB・計測可否を持つ additive
   `cost_summary` を返す。
+- `AL_KANI_HARNESS_GROUP=wav-riff AL_KANI_TIMEOUT_MS=600000 mise run test-formal-kani`:
+  WAV RIFF size/input length の scalar exact complement を再実行する。
+  raw log の `VERIFICATION:- SUCCESSFUL`、300 秒以内、ピーク RSS 4 GiB 未満を確認する。
+  変更時は `wav-chunk-scan`、`wav-range` と `al-media` の回帰テストも実行する。
 - `AL_KANI_HARNESS_GROUP=mp4-table-chunk-map AL_KANI_TIMEOUT_MS=600000 mise run test-formal-kani`:
   MP4 sample table の stsc expansion/chunk-map materialization 局所契約を再実行する。
   raw log の proof 結果、unwinding assertion、600 秒以内、ピーク RSS 4 GiB 未満を確認する。
