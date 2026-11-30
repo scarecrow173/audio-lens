@@ -9,6 +9,7 @@
 | `wav-riff` | post-revert-canonical | pass | 1/1 | 5.867 s | 257712 KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |
 | `wav-range` | canonical-or-final | pass | 2/2 | 15.389 s | 279020 KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |
 | `wav-pcm-layout` | canonical-or-final | pass | 1/1 | 12.699 s | 259864 KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |
+| `wav-pcm-conversion` | post-revert-canonical | pass | 4/4 | 25.610 s | 320196 KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |
 | `wav-chunk-scan` | canonical-or-final | pass | 2/2 | 14.514 s | 300376 KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |
 | `mp4-avi-boundary` | canonical-or-final | pass | 2/2 | 18.370 s | 294528 KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |
 | `mp4-scan` | canonical-or-final | pass | 1/1 | 36.060 s | 243584 KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |
@@ -30,10 +31,11 @@
 | `mp4-pcm-stream-copy` | post-revert | pass | 2/2 | 383.199 s | 3526920 KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |
 | `mp4-pcm-decode` | post-revert | pass | 5/5 | 89.121 s | 507660 KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |
 
-## PR #300〜#306 familyの要点
+## 実装済み proof familyの要点
 
 | family | canonical/post-revert cost | cost判断 |
 | --- | --- | --- |
+| WAV PCM integer conversion | pre-mutation 31.093 s / 320680 KiB、post-revert 25.610 s / 320196 KiB | width別 4 proof の選択再実行は約26秒級。cache条件差を速度比へ使わない |
 | MP4 PCM declaration/capability | initial 21.483 s / 336772 KiB、post-revert 19.373 s / 315984 KiB | cache条件差は保証差ではない。選択再実行は約20秒級 |
 | MP4 table chunk-map | canonical entrypoint 580.185 s / 2596916 KiB、post-revert direct runner 151.571 s / 2596700 KiB | compositional familyはpassするが、len2/chunks3 proofが高cost。direct dynamic trialのabort値は完了costにしない |
 | MP4 PCM scalar extraction/integer conversion | initial 179.887 s / 429548 KiB、post-revert 39.997 s / 429148 KiB | cacheが温まったpost-revertは約40秒。両条件を混ぜた速度比は計算しない |
@@ -56,6 +58,6 @@
 
 ## 次のimplementation candidate(実装しない前提の優先順位)
 
-production `decode_pcm_bytes` の mid-sample/mid-frame validationと fixed small integer stream order/interleaving proofは PR #313 で、WAV-PCM-LAYOUT-006 scalar validation proofは本 slice で実装済みである。次候補は float conversion bit-exactness の solver cost 評価であり、float path は symbolic floating-point cost が未測定なので、まず小さい spike で solver 支配を測る。mono/他 frame 数・任意長 stream への structural expansion は decode validation/ordering proof の residual として別途評価する。
+production `decode_pcm_bytes` の mid-sample/mid-frame validationと fixed small integer stream order/interleaving proofは PR #313 で、WAV-PCM-LAYOUT-006 scalar validation proofは PR #316 で、WAV-PCM-CONV-007 integer conversion subboundary proofは本 slice で実装済みである。次候補は float conversion bit-exactness の solver cost 評価であり、float path は symbolic floating-point cost が未測定なので、まず小さい spike で solver 支配を測る。mono/他 frame 数・任意長 stream への structural expansion は decode validation/ordering proof の residual として別途評価する。
 
 本sliceでは実装しない。4+ entriesや任意長streamの直接拡張はcost cliffを踏まえて候補から外す。

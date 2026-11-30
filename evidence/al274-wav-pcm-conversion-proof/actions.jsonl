@@ -1,0 +1,8 @@
+{"ts":"2026-11-30T00:00:00Z","action":"boundary","result":"harness count 4, width-specific fixed symbolic byte storage, no assume/stub, production scalar integer conversion helper seams fixed before implementation"}
+{"ts":"2026-11-30T14:20:00Z","action":"implement","result":"extracted width-specific production scalar integer conversion helpers, wired decode_samples, added exact-complement Kani proofs and unit regressions"}
+{"ts":"2026-11-30T14:30:00Z","action":"canonical-pre-mutation","result":"pass 4/4, 31093 ms, max RSS 320680 KiB"}
+{"ts":"2026-11-30T14:38:00Z","action":"mutation","result":"24-bit sign extension removed; lane exit 1; wav_pcm_integer_sample_width24_exact VERIFICATION:- FAILED; width8/16/32 remained pass; 24961 ms, max RSS 319748 KiB"}
+{"ts":"2026-11-30T14:40:00Z","action":"revert","result":"byte-for-byte restore; sha256 matched; cmp exit 0"}
+{"ts":"2026-11-30T14:45:00Z","action":"canonical-post-revert","result":"pass 4/4, 25610 ms, max RSS 320196 KiB"}
+{"ts":"2026-11-30T15:05:00Z","action":"native-and-regression","result":"fmt/check/lint/test/test-formal/node-check/matrix validator all exit 0; wav-pcm-layout 1/1, wav-range 2/2 pass"}
+{"ts":"2026-11-30T15:20:00Z","action":"prek","result":"first run formatted lease-internal generated evidence and exited 1; rerun passed all hooks exit 0"}

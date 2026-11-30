@@ -1,8 +1,8 @@
 // Issue #256 (D 層 formal verification): al-media WAV codec(第 1 標的)
 // と MP4/AVI container parse(第 2 標的)の #[cfg(kani)] bounded proof
 // harness(tests/formal_wav.rs・tests/formal_containers.rs と、
-// WAV-RIFF-002/WAV-CHUNK-003/WAV-SCAN-004/WAV-RANGE-008 replacement と
-// WAV-PCM-LAYOUT-006 scalar validation については
+// WAV-RIFF-002/WAV-CHUNK-003/WAV-SCAN-004/WAV-RANGE-008 replacement、
+// WAV-PCM-LAYOUT-006 scalar validation、WAV-PCM-CONV-007 integer conversion については
 // src/wav.rs、MP4-BOX-002/MP4-SCAN-003/AVI-CHUNK-001/AVI-MOVI-003
 // tag identity/movi entry composition/movi scan collection/stream kind
 // classification/strh declaration/strh presence/strf declaration/strf capture/wb concatenation、
@@ -202,6 +202,12 @@ const WAV_RANGE_HARNESSES = [
   "wav_range_plan_invalid_ranges_error",
 ];
 const WAV_PCM_LAYOUT_HARNESSES = ["wav_pcm_layout_validation_exact"];
+const WAV_PCM_CONVERSION_HARNESSES = [
+  "wav_pcm_integer_sample_width8_exact",
+  "wav_pcm_integer_sample_width16_exact",
+  "wav_pcm_integer_sample_width24_exact",
+  "wav_pcm_integer_sample_width32_exact",
+];
 const MP4_AVI_BOUNDARY_HARNESSES = ["mp4_box_header_step_exact", "avi_chunk_step_exact"];
 const MP4_SCAN_HARNESSES = ["mp4_box_scan_progress_bounded_exact"];
 const MP4_TABLE_CHUNK_MAP_HARNESSES = [
@@ -264,6 +270,7 @@ const HARNESS_GROUPS = {
   "wav-chunk-scan": WAV_CHUNK_SCAN_HARNESSES,
   "wav-range": WAV_RANGE_HARNESSES,
   "wav-pcm-layout": WAV_PCM_LAYOUT_HARNESSES,
+  "wav-pcm-conversion": WAV_PCM_CONVERSION_HARNESSES,
   "mp4-avi-boundary": MP4_AVI_BOUNDARY_HARNESSES,
   "mp4-scan": MP4_SCAN_HARNESSES,
   "mp4-table-chunk-map": MP4_TABLE_CHUNK_MAP_HARNESSES,
@@ -299,6 +306,7 @@ const HARNESSES = [
   ...WAV_CHUNK_SCAN_HARNESSES,
   ...WAV_RANGE_HARNESSES,
   ...WAV_PCM_LAYOUT_HARNESSES,
+  ...WAV_PCM_CONVERSION_HARNESSES,
   ...MP4_AVI_BOUNDARY_HARNESSES,
   ...MP4_SCAN_HARNESSES,
   ...MP4_TABLE_CHUNK_MAP_HARNESSES,

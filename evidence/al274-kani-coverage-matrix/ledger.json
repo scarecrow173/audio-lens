@@ -1,23 +1,23 @@
 {
   "schema": "al274-kani-coverage-matrix-ledger/v1",
   "issue": "https://github.com/scarecrow173/audio-lens/issues/274",
-  "baseline_origin_main": "fadd09be1631114f476208099d7e1f2b6dd9990d",
-  "branch": "feature/274-kani-coverage-matrix",
+  "baseline_origin_main": "d4ffe7fc6e1c00a297ac58495577076eb2e26dec",
+  "branch": "feature/274-wav-pcm-conversion-proof",
   "slice_verdict": "local verification pass; integration verification pending post-merge CI/Daily evidence",
   "counts": {
-    "canonical_harnesses": 70,
-    "canonical_local": 51,
+    "canonical_harnesses": 74,
+    "canonical_local": 55,
     "legacy_inventory": 19,
     "spike_excluded": 12,
     "proptest": 13,
     "deterministic_regressions": 1,
     "properties": 30
   },
-  "classification_note": "70 canonical harness は 51 canonical local proof と 19 legacy inventory に一意分類。Deferred/retired-candidate の独立 registry row はない。legacy inventory 内の requirement state は detect_format_signature_rules が Required、他 18 件が Deferred",
+  "classification_note": "74 canonical harness は 55 canonical local proof と 19 legacy inventory に一意分類。Deferred/retired-candidate の独立 registry row はない。legacy inventory 内の requirement state は detect_format_signature_rules が Required、他 18 件が Deferred",
   "matrix_validation": {
     "command": "mise exec -- node evidence/al274-kani-coverage-matrix/validate-matrix.mjs",
     "verdict": "Pass",
-    "output": "validate-matrix: PASS canonical=70 local=51 legacy=19 spike_excluded=12 proptest=13 deterministic=1 properties=30"
+    "output": "validate-matrix: PASS canonical=74 local=55 legacy=19 spike_excluded=12 proptest=13 deterministic=1 properties=30"
   },
   "formal_lane": {
     "command": "mise run test-formal",
@@ -25,13 +25,14 @@
     "detail": "formal_containers 7/7, formal_wav 7/7。13 正規 proptest + 1 deterministic regression"
   },
   "kani_reexecution": {
-    "verdict": "Pass for wav-pcm-layout slice",
-    "reason": "WAV-PCM-LAYOUT-006 implementation slice で canonical/mutation/revert/post-revert lane を実走した。未実行 lane を Pass と書かない",
-    "wav_pcm_layout": "post-revert pass 1/1, 12.699 s, max RSS 259864 KiB; mutation detected as VERIFICATION:- FAILED"
+    "verdict": "Pass for wav-pcm-conversion slice",
+    "reason": "WAV-PCM-CONV-007 integer conversion subboundary implementation slice で canonical/mutation/revert/post-revert lane を実走した。未実行 lane を Pass と書かない",
+    "wav_pcm_conversion": "post-revert pass 4/4, 25.610 s, max RSS 320196 KiB; pre-mutation pass 31.093 s/320680 KiB; mutation detected as VERIFICATION:- FAILED",
+    "neighbors": "wav-pcm-layout pass 1/1; wav-range pass 2/2"
   },
   "runtime_checks": {
-    "verdict": "NotApplicable",
-    "reason": "Rust production/test code を変更しない。check/lint/test al-media は変更範囲比例上 NotApplicable"
+    "verdict": "Pass",
+    "detail": "mise run fmt/check al-media/lint al-media/test al-media/test-formal all exit 0 in wav-pcm-conversion slice; production helper extraction covered by crate regression"
   },
   "assurance_boundary": {
     "kani": "scalar/fixed-width/finite composition、fixed prefix、single-step boundary、小さい finite composition",
@@ -45,7 +46,8 @@
     "comparability": "旧 whole-call timeout は proof 完了コストではない。canonical/direct/post-revert/cache条件をまたぐ速度比・メモリ削減率は計算しない",
     "details": "cost-comparison.md",
     "mp4_pcm_decode": "mp4-pcm-decode post-revert は 5/5 pass、89.121 s、max RSS 507660 KiB。validation 14.090 s/315848 KiB、stream ordering width8/16/24/32 は 13.682-22.611 s/505692-507660 KiB。symbolic shape selector probe は 5分/5.1 GiB超で abort し、fixed stereo/two-frame へ structural split した",
-    "wav_pcm_layout": "wav-pcm-layout post-revert は 1/1 pass、12.699 s、max RSS 259864 KiB。pre-mutation pass 16.574 s/337520 KiB、byte_rate equality inversion mutation fail 11.205 s/260188 KiB。"
+    "wav_pcm_layout": "wav-pcm-layout post-revert は 1/1 pass、12.699 s、max RSS 259864 KiB。pre-mutation pass 16.574 s/337520 KiB、byte_rate equality inversion mutation fail 11.205 s/260188 KiB。",
+    "wav_pcm_conversion": "wav-pcm-conversion post-revert は 4/4 pass、25.610 s、max RSS 320196 KiB。pre-mutation pass 31.093 s/320680 KiB、24-bit sign extension mutation fail 24.961 s/319748 KiB。"
   },
   "approval_required_decisions": [],
   "approval_required_note": "既存 Required を弱める再分類は適用していない",
@@ -78,11 +80,30 @@
     "evidence/al274-wav-pcm-layout-proof/README.md",
     "evidence/al274-wav-pcm-layout-proof/boundary-analysis.md",
     "evidence/al274-wav-pcm-layout-proof/ledger.json",
-    "evidence/al274-wav-pcm-layout-proof/verification.md"
+    "evidence/al274-wav-pcm-layout-proof/verification.md",
+    "evidence/al274-wav-pcm-conversion-proof/README.md",
+    "evidence/al274-wav-pcm-conversion-proof/boundary-analysis.md",
+    "evidence/al274-wav-pcm-conversion-proof/ledger.json",
+    "evidence/al274-wav-pcm-conversion-proof/verification.md"
   ],
   "verification": {
     "fmt": {
       "command": "mise run fmt",
+      "exit_code": 0,
+      "verdict": "Pass"
+    },
+    "check_al_media": {
+      "command": "mise run check al-media",
+      "exit_code": 0,
+      "verdict": "Pass"
+    },
+    "lint_al_media": {
+      "command": "mise run lint al-media",
+      "exit_code": 0,
+      "verdict": "Pass"
+    },
+    "test_al_media": {
+      "command": "mise run test al-media",
       "exit_code": 0,
       "verdict": "Pass"
     },
@@ -97,37 +118,28 @@
       "exit_code": 0,
       "verdict": "Pass"
     },
+    "node_check": {
+      "command": "mise exec -- node --check tools/run-formal-kani.mjs",
+      "exit_code": 0,
+      "verdict": "Pass"
+    },
     "prek": {
       "command": "mise exec -- prek run --all-files",
       "exit_code": 0,
       "verdict": "Pass",
-      "note": "初回 formatting failure と Completion Gate 後の test-formal.txt EOF failure はいずれも lease内 evidence/script を修正し、最終再実行 exit 0"
-    },
-    "lease_diff": {
-      "command": "git diff --name-only origin/main...HEAD",
-      "verdict": "Pass",
-      "file_count": 25,
-      "note": "補助証拠。canonical=mise/prek。初期 two-dot/23件は verification.md と lease-diff.txt 追加前の途中記録で、最終 triple-dot/25件が追跡根拠"
-    },
-    "completion_gate_reverification": {
-      "fmt": "Pass exit 0",
-      "test_formal": "Pass exit 0",
-      "validate_matrix": "Pass exit 0",
-      "prek": "Pass exit 0",
-      "scope": "evidence-only completion-gate clarification"
+      "note": "初回 formatting failure は lease内 evidence/matrix 生成物を biome に従って修正し、再実行 exit 0"
     }
   },
   "pstack_verification": {
     "mode": "direct-session; no pstack subagent verification spawned per dispatch directive",
     "runtime_verification": {
-      "verdict": "NotApplicable",
-      "reason": "production/runtime executable path、GUI/CLI 動作、製品契約を変更しないため。verify-audio-lens runtime user-path verification は変更範囲比例上 NotApplicable"
+      "verdict": "Pass",
+      "detail": "正規 mise runtime/formal property lanes are recorded in evidence/al274-wav-pcm-conversion-proof/verification.md"
     },
     "formal_verification": {
-      "verdict": "mixed",
-      "property_lane": "Pass: mise run test-formal exit 0; 13 proptest + 1 deterministic regression",
-      "matrix_validation": "Pass: validate-matrix.mjs exit 0",
-      "kani_reexecution": "NotRun: no new/changed proof or runner semantics; existing evidence transcribed, not newly claimed"
+      "verdict": "Pass",
+      "kani_reexecution": "wav-pcm-conversion post-revert 4/4 pass; mutation detected; wav-pcm-layout/wav-range regression pass",
+      "matrix_validation": "Pass: validate-matrix.mjs exit 0"
     }
   }
 }

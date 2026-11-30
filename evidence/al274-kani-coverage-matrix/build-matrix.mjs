@@ -6,7 +6,7 @@ import path from "node:path";
 
 const repo = process.cwd();
 const outDir = "evidence/al274-kani-coverage-matrix";
-const baseline = "fadd09be1631114f476208099d7e1f2b6dd9990d";
+const baseline = "d4ffe7fc6e1c00a297ac58495577076eb2e26dec";
 const runnerPath = "tools/run-formal-kani.mjs";
 const runner = fs.readFileSync(path.join(repo, runnerPath), "utf8");
 
@@ -42,6 +42,7 @@ const verdictPath = {
   "wav-riff": "evidence/al274-wav-riff-proof/kani-canonical/verdict.json",
   "wav-range": "evidence/al274-proof-redesign/kani/verdict.json",
   "wav-pcm-layout": "evidence/al274-wav-pcm-layout-proof/kani-canonical/verdict.json",
+  "wav-pcm-conversion": "evidence/al274-wav-pcm-conversion-proof/kani-canonical/verdict.json",
   "wav-chunk-scan": "evidence/al274-chunk-scan-proof/kani/verdict.json",
   "mp4-avi-boundary": "evidence/al274-mp4-avi-proof/kani/verdict.json",
   "mp4-scan": "evidence/al274-mp4-scan-proof/kani/verdict.json",
@@ -96,7 +97,7 @@ for (const [group, p] of Object.entries(verdictPath)) {
       details.filter((d) => typeof d.max_rss_kb === "number").length,
     evidence_path: p,
     lane:
-      group === "wav-riff"
+      group === "wav-riff" || group === "wav-pcm-conversion"
         ? "post-revert-canonical"
         : p.includes("post-revert")
           ? "post-revert"
@@ -235,6 +236,31 @@ const groupMeta = {
     ],
     "evidence/al274-wav-pcm-layout-proof/",
     "byte_rate equality comparison を反転する production mutation を proof が VERIFICATION:- FAILED で検出。byte-for-byte revert 後に再 Pass。",
+  ),
+  "wav-pcm-conversion": meta(
+    ["WAV-PCM-CONV-007"],
+    "decode_wav_pcm_u8_sample / decode_wav_pcm_s16_sample / decode_wav_pcm_s24_sample / decode_wav_pcm_s32_sample",
+    "u8 は full u8、s16/s24/s32 は fixed symbolic little-endian byte storage [u8;2]/[u8;3]/[u8;4] の全 bit pattern。input narrowing や representative value への分割なし",
+    "width ごとの fixed byte storage。oracle の bit/weight loop は unwind 9。dynamic Vec/sample loop/frame interleaving/float conversion/writer encode は含まない",
+    "assume・fmt/alloc/IO stub・proof-only production 置換なし。unwinding assertions 有効",
+    [
+      "width別 conversion exactness の 4 harness",
+      "fixed byte width ごとの全 bit pattern。assume/input narrowing なし",
+      "production scalar integer conversion seam。layout/frame alignment/Vec/float/writer/parser shell を除外",
+    ],
+    "decode_samples の integer arm が width ごとの同じ production helper を呼び、layout validation、frame alignment、error kind/message、sample format/codec 名を変えないこと",
+    [
+      "float32/float64 conversion",
+      "writer encode clamp/round/cast",
+      "data length/frame alignment",
+      "frame interleaving/sample loop ordering",
+      "dynamic Vec decode/任意長 stream",
+      "chunk scan/parser integration",
+      "diagnostics/I/O/allocation",
+      "公開 API 全体 no-panic",
+    ],
+    "evidence/al274-wav-pcm-conversion-proof/",
+    "24-bit sign extension を除去する production mutation を width24 proof が VERIFICATION:- FAILED で検出。byte-for-byte revert 後に 4/4 が再 Pass。",
   ),
   "mp4-avi-boundary": meta(
     ["MP4-BOX-002", "AVI-CHUNK-001"],
@@ -906,7 +932,7 @@ const verdictOverride = {
   "WAV-SCAN-004": "Pass",
   "WAV-FMT-005": "NotRun",
   "WAV-PCM-LAYOUT-006": "Pass",
-  "WAV-PCM-CONV-007": "NotRun",
+  "WAV-PCM-CONV-007": "local proof Pass / Property overall NotRun",
   "WAV-RANGE-008": "Pass",
   "WAV-WRITER-009": "Property Tested Pass / selective formal NotRun",
   "WAV-ROUNDTRIP-010": "Property Tested Pass / formal Deferred",
@@ -964,8 +990,22 @@ const connectionOverride = {
     "wav_layout が signature 確認後に同じ helper を呼び、error kind/message を変えないこと",
   "WAV-PCM-LAYOUT-006":
     "sample_layout/decode_samples/decode_waveformatex/decoder 経路が同じ scalar validation helper を使い、error kind/message/precedence を変えないこと",
+  "WAV-PCM-CONV-007":
+    "decode_samples の integer arm が width ごとの同じ production scalar conversion helper を呼び、layout valid/frame-aligned input の shell 契約、error kind/message、sample format/codec 名を変えないこと",
 };
 const unprovenOverride = {
+  "WAV-PCM-CONV-007": [
+    "float32/float64 conversion bit-exactness",
+    "writer encode clamp/round/cast",
+    "data length/frame alignment",
+    "frame interleaving/sample loop ordering",
+    "dynamic Vec decode/任意長 stream",
+    "chunk scan/parser integration",
+    "diagnostics",
+    "I/O",
+    "allocation",
+    "公開 API 全体 no-panic",
+  ],
   "WAV-PCM-LAYOUT-006":
     "data length/frame alignment、PCM conversion、Vec decode、chunk scan、parser integration、diagnostics、I/O、allocation、公開 API 全体 no-panic",
   "WAV-RIFF-002":
@@ -1176,7 +1216,7 @@ const matrix = {
   baseline_origin_main: baseline,
   issue: "https://github.com/scarecrow173/audio-lens/issues/274",
   purpose:
-    "canonical Kani registry、legacy inventory、spike exclusion、proptest laneを Property 起点の assurance/cost matrix へ正規化する。新規 proof 実装やrunner semantics変更ではない",
+    "canonical Kani registry、legacy inventory、spike exclusion、proptest laneを Property 起点の assurance/cost matrix へ正規化・同期する。runner semantics変更ではない",
   vocabulary: {
     requirement_states: ["Required", "Deferred", "NotApplicable"],
     verdicts: ["Pass", "Fail", "NotRun", "Unsupported"],
@@ -1260,10 +1300,11 @@ let cost = `# AL#274 assurance-cost matrix\n\nこの表は保証範囲の等価�
 for (const [g, c] of Object.entries(groupCost)) {
   cost += `| \`${g}\` | ${c.lane} | ${c.verdict} | ${c.verified_proofs}/${c.selected_proofs} | ${(c.total_elapsed_ms / 1000).toFixed(3)} s | ${c.max_observed_rss_kb} KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |\n`;
 }
-cost += `\n## PR #300〜#306 familyの要点\n\n| family | canonical/post-revert cost | cost判断 |\n| --- | --- | --- |\n| MP4 PCM declaration/capability | initial 21.483 s / 336772 KiB、post-revert 19.373 s / 315984 KiB | cache条件差は保証差ではない。選択再実行は約20秒級 |\n| MP4 table chunk-map | canonical entrypoint 580.185 s / 2596916 KiB、post-revert direct runner 151.571 s / 2596700 KiB | compositional familyはpassするが、len2/chunks3 proofが高cost。direct dynamic trialのabort値は完了costにしない |\n| MP4 PCM scalar extraction/integer conversion | initial 179.887 s / 429548 KiB、post-revert 39.997 s / 429148 KiB | cacheが温まったpost-revertは約40秒。両条件を混ぜた速度比は計算しない |\n| MP4 PCM stream-copy | canonical 254.409 s / 3525628 KiB、post-revert 383.199 s / 3526920 KiB | first-error proofがcost cliff。3 entry/10 byte/最大6 byte outputでも max RSS 3526920 KiB(約3.53 GB、約3.36 GiB)に達した |
+cost += `\n## 実装済み proof familyの要点\n\n| family | canonical/post-revert cost | cost判断 |\n| --- | --- | --- |\n| WAV PCM integer conversion | pre-mutation 31.093 s / 320680 KiB、post-revert 25.610 s / 320196 KiB | width別 4 proof の選択再実行は約26秒級。cache条件差を速度比へ使わない |
+| MP4 PCM declaration/capability | initial 21.483 s / 336772 KiB、post-revert 19.373 s / 315984 KiB | cache条件差は保証差ではない。選択再実行は約20秒級 |\n| MP4 table chunk-map | canonical entrypoint 580.185 s / 2596916 KiB、post-revert direct runner 151.571 s / 2596700 KiB | compositional familyはpassするが、len2/chunks3 proofが高cost。direct dynamic trialのabort値は完了costにしない |\n| MP4 PCM scalar extraction/integer conversion | initial 179.887 s / 429548 KiB、post-revert 39.997 s / 429148 KiB | cacheが温まったpost-revertは約40秒。両条件を混ぜた速度比は計算しない |\n| MP4 PCM stream-copy | canonical 254.409 s / 3525628 KiB、post-revert 383.199 s / 3526920 KiB | first-error proofがcost cliff。3 entry/10 byte/最大6 byte outputでも max RSS 3526920 KiB(約3.53 GB、約3.36 GiB)に達した |
 | MP4 PCM decode validation/ordering | canonical 84.794 s / 507316 KiB、post-revert 89.121 s / 507660 KiB | symbolic shape selector を固定 stereo/two-frame へ structural split したことで production decode stream proof が予算内に入った。mono/他 frame 数・任意長は未証明 |\n\n## stream-copy cost cliff\n\n\`mp4_extract_sample_bytes_first_error_bounded_exact\` は post-revert で 259.420 s・3526920 KiBだった。Specで「約3.53 GiB」と呼ばれている値は、正確には 3526920 KiB、十進では約3.53 GB、二進では約3.36 GiBである。重要なのは単位の丸めではなく、3 entry・10 byte data・選択ごと最大2 byteという小さい bounded streamでも 4 GiB未満の設計天井へ比較的近いことである。\n\nこの事実から、4+ entries、任意長 Vec、multi-chunk table materialization、float conversion、frame/interleaving、parser integrationへ直接拡張しない。拡張には、memoryを支配する cross product/oracle/production loop分解の再設計が先である。\n\n## 旧 whole-call proofとの比較不能条件\n\n- 旧 canonical laneは 1500 秒/proofで 20/21 が timeoutした。timeout到達は proof完了コストではない。\n- trial capは 600/900/1200 秒、canonical capは1500秒であり、条件が異なる。\n- 旧RSSの多くは進行中サンプルで、新規local proofは \`/usr/bin/time -v\` のmax RSSである。\n- 保証範囲も違う。旧proofはwriter/container/allocation/fmtを含むwhole-callで、新規proofは狭いlocal seamである。\n- したがって速度比・メモリ削減率は計算しない。comparableなのは同一group内の選択再実行costだけである。partialなのはdetect_format small proof程度で、boundary差を考慮しても直接比較はしない。\n\n## 次のimplementation candidate(実装しない前提の優先順位)
 
-production \`decode_pcm_bytes\` の mid-sample/mid-frame validationと fixed small integer stream order/interleaving proofは PR #313 で、WAV-PCM-LAYOUT-006 scalar validation proofは本 slice で実装済みである。次候補は float conversion bit-exactness の solver cost 評価であり、float path は symbolic floating-point cost が未測定なので、まず小さい spike で solver 支配を測る。mono/他 frame 数・任意長 stream への structural expansion は decode validation/ordering proof の residual として別途評価する。
+production \`decode_pcm_bytes\` の mid-sample/mid-frame validationと fixed small integer stream order/interleaving proofは PR #313 で、WAV-PCM-LAYOUT-006 scalar validation proofは PR #316 で、WAV-PCM-CONV-007 integer conversion subboundary proofは本 slice で実装済みである。次候補は float conversion bit-exactness の solver cost 評価であり、float path は symbolic floating-point cost が未測定なので、まず小さい spike で solver 支配を測る。mono/他 frame 数・任意長 stream への structural expansion は decode validation/ordering proof の residual として別途評価する。
 
 本sliceでは実装しない。4+ entriesや任意長streamの直接拡張はcost cliffを踏まえて候補から外す。
 `;

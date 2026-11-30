@@ -1,0 +1,8 @@
+[lint] $ if [ "$#" -lt 1 ]; then
+   Compiling al-core v0.1.0 (G:\orca\workspaces\audio-lens\al274-wav-pcm-conversion-proof\crates\al-core)
+    Checking al-testkit v0.1.0 (G:\orca\workspaces\audio-lens\al274-wav-pcm-conversion-proof\crates\al-testkit)
+    Checking al-job v0.1.0 (G:\orca\workspaces\audio-lens\al274-wav-pcm-conversion-proof\crates\al-job)
+    Checking al-media v0.1.0 (G:\orca\workspaces\audio-lens\al274-wav-pcm-conversion-proof\crates\al-media)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 5.59s
+mbx[cache]: 1 hits, 14 misses; 0 B downloaded, 0 B uploaded, 1.7 MiB stored locally
+mbx[savings]: 5d 19h of rustc's calendar cleared across 10418 builds.
