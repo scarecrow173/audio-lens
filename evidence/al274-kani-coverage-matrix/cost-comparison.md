@@ -8,6 +8,7 @@
 | --- | --- | --- | ---: | ---: | ---: | --- | --- |
 | `wav-riff` | post-revert-canonical | pass | 1/1 | 5.867 s | 257712 KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |
 | `wav-range` | canonical-or-final | pass | 2/2 | 15.389 s | 279020 KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |
+| `wav-pcm-layout` | canonical-or-final | pass | 1/1 | 12.699 s | 259864 KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |
 | `wav-chunk-scan` | canonical-or-final | pass | 2/2 | 14.514 s | 300376 KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |
 | `mp4-avi-boundary` | canonical-or-final | pass | 2/2 | 18.370 s | 294528 KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |
 | `mp4-scan` | canonical-or-final | pass | 1/1 | 36.060 s | 243584 KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |
@@ -55,6 +56,6 @@
 
 ## 次のimplementation candidate(実装しない前提の優先順位)
 
-production `decode_pcm_bytes` の mid-sample/mid-frame validationと fixed small integer stream order/interleaving proofは PR #313 で実装済みである。次候補は float conversion bit-exactness の solver cost 評価であり、float path は symbolic floating-point cost が未測定なので、まず小さい spike で solver 支配を測る。mono/他 frame 数・任意長 stream への structural expansion は decode validation/ordering proof の residual として別途評価する。
+production `decode_pcm_bytes` の mid-sample/mid-frame validationと fixed small integer stream order/interleaving proofは PR #313 で、WAV-PCM-LAYOUT-006 scalar validation proofは本 slice で実装済みである。次候補は float conversion bit-exactness の solver cost 評価であり、float path は symbolic floating-point cost が未測定なので、まず小さい spike で solver 支配を測る。mono/他 frame 数・任意長 stream への structural expansion は decode validation/ordering proof の residual として別途評価する。
 
 本sliceでは実装しない。4+ entriesや任意長streamの直接拡張はcost cliffを踏まえて候補から外す。

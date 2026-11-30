@@ -1,23 +1,23 @@
 {
   "schema": "al274-kani-coverage-matrix-ledger/v1",
   "issue": "https://github.com/scarecrow173/audio-lens/issues/274",
-  "baseline_origin_main": "6b5c2e662c1ec450861fb9109d49ffce2dcf4209",
+  "baseline_origin_main": "fadd09be1631114f476208099d7e1f2b6dd9990d",
   "branch": "feature/274-kani-coverage-matrix",
   "slice_verdict": "local verification pass; integration verification pending post-merge CI/Daily evidence",
   "counts": {
-    "canonical_harnesses": 68,
-    "canonical_local": 49,
+    "canonical_harnesses": 70,
+    "canonical_local": 51,
     "legacy_inventory": 19,
     "spike_excluded": 12,
     "proptest": 13,
     "deterministic_regressions": 1,
     "properties": 30
   },
-  "classification_note": "68 canonical harness は 49 canonical local proof と 19 legacy inventory に一意分類。Deferred/retired-candidate の独立 registry row はない。legacy inventory 内の requirement state は detect_format_signature_rules が Required、他 18 件が Deferred",
+  "classification_note": "70 canonical harness は 51 canonical local proof と 19 legacy inventory に一意分類。Deferred/retired-candidate の独立 registry row はない。legacy inventory 内の requirement state は detect_format_signature_rules が Required、他 18 件が Deferred",
   "matrix_validation": {
     "command": "mise exec -- node evidence/al274-kani-coverage-matrix/validate-matrix.mjs",
     "verdict": "Pass",
-    "output": "validate-matrix: PASS canonical=68 local=49 legacy=19 spike_excluded=12 proptest=13 deterministic=1 properties=30"
+    "output": "validate-matrix: PASS canonical=70 local=51 legacy=19 spike_excluded=12 proptest=13 deterministic=1 properties=30"
   },
   "formal_lane": {
     "command": "mise run test-formal",
@@ -25,8 +25,9 @@
     "detail": "formal_containers 7/7, formal_wav 7/7。13 正規 proptest + 1 deterministic regression"
   },
   "kani_reexecution": {
-    "verdict": "NotRun",
-    "reason": "新規 proof/harness/runner semantics を変更しない consolidation slice のため、既存 verdict/cost を matrix へ転記・照合する。未再実行を Pass と書かない"
+    "verdict": "Pass for wav-pcm-layout slice",
+    "reason": "WAV-PCM-LAYOUT-006 implementation slice で canonical/mutation/revert/post-revert lane を実走した。未実行 lane を Pass と書かない",
+    "wav_pcm_layout": "post-revert pass 1/1, 12.699 s, max RSS 259864 KiB; mutation detected as VERIFICATION:- FAILED"
   },
   "runtime_checks": {
     "verdict": "NotApplicable",
@@ -43,7 +44,8 @@
     "stream_copy_cost_cliff": "mp4_extract_sample_bytes_first_error_bounded_exact は 3 entry/10 byte/最大6 byte outputで post-revert 259.420 s・max RSS 3526920 KiB。4+ entries・任意長 Vec・multi-chunk・parser integrationへ直接拡張しない",
     "comparability": "旧 whole-call timeout は proof 完了コストではない。canonical/direct/post-revert/cache条件をまたぐ速度比・メモリ削減率は計算しない",
     "details": "cost-comparison.md",
-    "mp4_pcm_decode": "mp4-pcm-decode post-revert は 5/5 pass、89.121 s、max RSS 507660 KiB。validation 14.090 s/315848 KiB、stream ordering width8/16/24/32 は 13.682-22.611 s/505692-507660 KiB。symbolic shape selector probe は 5分/5.1 GiB超で abort し、fixed stereo/two-frame へ structural split した"
+    "mp4_pcm_decode": "mp4-pcm-decode post-revert は 5/5 pass、89.121 s、max RSS 507660 KiB。validation 14.090 s/315848 KiB、stream ordering width8/16/24/32 は 13.682-22.611 s/505692-507660 KiB。symbolic shape selector probe は 5分/5.1 GiB超で abort し、fixed stereo/two-frame へ structural split した",
+    "wav_pcm_layout": "wav-pcm-layout post-revert は 1/1 pass、12.699 s、max RSS 259864 KiB。pre-mutation pass 16.574 s/337520 KiB、byte_rate equality inversion mutation fail 11.205 s/260188 KiB。"
   },
   "approval_required_decisions": [],
   "approval_required_note": "既存 Required を弱める再分類は適用していない",
@@ -72,7 +74,11 @@
     "evidence/al274-mp4-pcm-decode-proof/verification.md",
     "ledger.json",
     "validate-matrix.mjs",
-    "verification.md"
+    "verification.md",
+    "evidence/al274-wav-pcm-layout-proof/README.md",
+    "evidence/al274-wav-pcm-layout-proof/boundary-analysis.md",
+    "evidence/al274-wav-pcm-layout-proof/ledger.json",
+    "evidence/al274-wav-pcm-layout-proof/verification.md"
   ],
   "verification": {
     "fmt": {

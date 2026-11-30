@@ -96,47 +96,139 @@ pub(crate) fn parse_fmt(chunk: &[u8]) -> Result<FmtChunk, MediaError> {
     Ok(waveformatex_declaration_fields(&prefix))
 }
 
-pub(crate) fn sample_layout(fmt: &FmtChunk) -> Result<(SampleFormat, String, usize), MediaError> {
-    let (sample_format, codec, bytes_per_sample): (SampleFormat, &str, usize) =
-        match (fmt.format_tag, fmt.bits_per_sample) {
-            (1, 8) => (SampleFormat::PcmU8, "pcm_u8", 1),
-            (1, 16) => (SampleFormat::PcmS16, "pcm_s16le", 2),
-            (1, 24) => (SampleFormat::PcmS24, "pcm_s24le", 3),
-            (1, 32) => (SampleFormat::PcmS32, "pcm_s32le", 4),
-            (3, 32) => (SampleFormat::Float32, "pcm_f32le", 4),
-            (3, 64) => (SampleFormat::Float64, "pcm_f64le", 8),
-            (tag, bits) => {
-                return Err(MediaError::input_unavailable(format!(
-                    "unsupported WAV encoding: format_tag={tag} bits={bits}"
-                )));
-            }
-        };
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum WavSampleLayoutKind {
+    PcmU8,
+    PcmS16,
+    PcmS24,
+    PcmS32,
+    Float32,
+    Float64,
+}
+
+impl WavSampleLayoutKind {
+    fn supported(format_tag: u16, bits_per_sample: u16) -> Option<Self> {
+        match (format_tag, bits_per_sample) {
+            (1, 8) => Some(Self::PcmU8),
+            (1, 16) => Some(Self::PcmS16),
+            (1, 24) => Some(Self::PcmS24),
+            (1, 32) => Some(Self::PcmS32),
+            (3, 32) => Some(Self::Float32),
+            (3, 64) => Some(Self::Float64),
+            _ => None,
+        }
+    }
+
+    fn sample_format(self) -> SampleFormat {
+        match self {
+            Self::PcmU8 => SampleFormat::PcmU8,
+            Self::PcmS16 => SampleFormat::PcmS16,
+            Self::PcmS24 => SampleFormat::PcmS24,
+            Self::PcmS32 => SampleFormat::PcmS32,
+            Self::Float32 => SampleFormat::Float32,
+            Self::Float64 => SampleFormat::Float64,
+        }
+    }
+
+    fn codec(self) -> &'static str {
+        match self {
+            Self::PcmU8 => "pcm_u8",
+            Self::PcmS16 => "pcm_s16le",
+            Self::PcmS24 => "pcm_s24le",
+            Self::PcmS32 => "pcm_s32le",
+            Self::Float32 => "pcm_f32le",
+            Self::Float64 => "pcm_f64le",
+        }
+    }
+
+    fn bytes_per_sample(self) -> u16 {
+        match self {
+            Self::PcmU8 => 1,
+            Self::PcmS16 => 2,
+            Self::PcmS24 => 3,
+            Self::PcmS32 | Self::Float32 => 4,
+            Self::Float64 => 8,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum WavSampleLayoutError {
+    UnsupportedEncoding,
+    ZeroLayout,
+    BlockAlignMismatch { expected_block: u32 },
+    ByteRateMismatch,
+}
+
+impl WavSampleLayoutError {
+    fn into_media_error(self, fmt: &FmtChunk) -> MediaError {
+        match self {
+            Self::UnsupportedEncoding => MediaError::input_unavailable(format!(
+                "unsupported WAV encoding: format_tag={} bits={}",
+                fmt.format_tag, fmt.bits_per_sample
+            )),
+            Self::ZeroLayout => MediaError::malformed(format!(
+                "fmt declares channels={} sample_rate={} block_align={}",
+                fmt.channels, fmt.sample_rate, fmt.block_align
+            )),
+            Self::BlockAlignMismatch { expected_block } => MediaError::malformed(format!(
+                "block_align {} does not match channels*bytes_per_sample {expected_block}",
+                fmt.block_align
+            )),
+            Self::ByteRateMismatch => MediaError::malformed(format!(
+                "byte_rate {} does not match sample_rate*block_align",
+                fmt.byte_rate
+            )),
+        }
+    }
+}
+
+fn validate_wav_sample_layout(
+    format_tag: u16,
+    bits_per_sample: u16,
+    channels: u16,
+    sample_rate: u32,
+    byte_rate: u32,
+    block_align: u16,
+) -> Result<WavSampleLayoutKind, WavSampleLayoutError> {
+    let Some(kind) = WavSampleLayoutKind::supported(format_tag, bits_per_sample) else {
+        return Err(WavSampleLayoutError::UnsupportedEncoding);
+    };
 
     // A header declaring no channels, no rate, or a zero frame size
     // cannot describe a decodable stream — corrupt, not merely empty.
-    if fmt.channels == 0 || fmt.sample_rate == 0 || fmt.block_align == 0 {
-        return Err(MediaError::malformed(format!(
-            "fmt declares channels={} sample_rate={} block_align={}",
-            fmt.channels, fmt.sample_rate, fmt.block_align
-        )));
+    if channels == 0 || sample_rate == 0 || block_align == 0 {
+        return Err(WavSampleLayoutError::ZeroLayout);
     }
     // Cross-check the declared frame layout: a header that contradicts
     // itself is corrupt, not merely unusual.
-    let expected_block = fmt.channels as usize * bytes_per_sample;
-    if usize::from(fmt.block_align) != expected_block {
-        return Err(MediaError::malformed(format!(
-            "block_align {} does not match channels*bytes_per_sample {expected_block}",
-            fmt.block_align
-        )));
+    let expected_block = u32::from(channels) * u32::from(kind.bytes_per_sample());
+    if u32::from(block_align) != expected_block {
+        return Err(WavSampleLayoutError::BlockAlignMismatch { expected_block });
     }
-    if u64::from(fmt.byte_rate) != u64::from(fmt.sample_rate) * u64::from(fmt.block_align) {
-        return Err(MediaError::malformed(format!(
-            "byte_rate {} does not match sample_rate*block_align",
-            fmt.byte_rate
-        )));
+    if u64::from(byte_rate) != u64::from(sample_rate) * u64::from(block_align) {
+        return Err(WavSampleLayoutError::ByteRateMismatch);
     }
 
-    Ok((sample_format, codec.to_owned(), bytes_per_sample))
+    Ok(kind)
+}
+
+pub(crate) fn sample_layout(fmt: &FmtChunk) -> Result<(SampleFormat, String, usize), MediaError> {
+    let kind = validate_wav_sample_layout(
+        fmt.format_tag,
+        fmt.bits_per_sample,
+        fmt.channels,
+        fmt.sample_rate,
+        fmt.byte_rate,
+        fmt.block_align,
+    )
+    .map_err(|err| err.into_media_error(fmt))?;
+
+    Ok((
+        kind.sample_format(),
+        kind.codec().to_owned(),
+        usize::from(kind.bytes_per_sample()),
+    ))
 }
 
 pub(crate) fn decode_samples(
@@ -798,6 +890,129 @@ mod proofs {
     }
 
     #[kani::proof]
+    fn wav_pcm_layout_validation_exact() {
+        let format_tag: u16 = kani::any();
+        let bits_per_sample: u16 = kani::any();
+        let channels: u16 = kani::any();
+        let sample_rate: u32 = kani::any();
+        let byte_rate: u32 = kani::any();
+        let block_align: u16 = kani::any();
+
+        let actual = validate_wav_sample_layout(
+            format_tag,
+            bits_per_sample,
+            channels,
+            sample_rate,
+            byte_rate,
+            block_align,
+        );
+
+        let matrix = match (format_tag, bits_per_sample) {
+            (1, 8) => Some((WavSampleLayoutKind::PcmU8, 1u16)),
+            (1, 16) => Some((WavSampleLayoutKind::PcmS16, 2u16)),
+            (1, 24) => Some((WavSampleLayoutKind::PcmS24, 3u16)),
+            (1, 32) => Some((WavSampleLayoutKind::PcmS32, 4u16)),
+            (3, 32) => Some((WavSampleLayoutKind::Float32, 4u16)),
+            (3, 64) => Some((WavSampleLayoutKind::Float64, 8u16)),
+            _ => None,
+        };
+        let expected = match matrix {
+            None => Err(WavSampleLayoutError::UnsupportedEncoding),
+            Some((kind, bytes_per_sample)) => {
+                if channels == 0 || sample_rate == 0 || block_align == 0 {
+                    Err(WavSampleLayoutError::ZeroLayout)
+                } else {
+                    let expected_block = u32::from(channels) * u32::from(bytes_per_sample);
+                    if u32::from(block_align) != expected_block {
+                        Err(WavSampleLayoutError::BlockAlignMismatch { expected_block })
+                    } else if u64::from(byte_rate)
+                        != u64::from(sample_rate) * u64::from(block_align)
+                    {
+                        Err(WavSampleLayoutError::ByteRateMismatch)
+                    } else {
+                        Ok(kind)
+                    }
+                }
+            }
+        };
+
+        assert_eq!(actual, expected);
+        let byte_rate_product = u64::from(sample_rate) * u64::from(block_align);
+        if byte_rate_product > u64::from(u32::MAX) {
+            assert!(!matches!(actual, Ok(_)));
+        }
+
+        match (matrix, actual) {
+            (None, Err(WavSampleLayoutError::UnsupportedEncoding)) => {}
+            (Some((kind, bytes_per_sample)), Ok(actual_kind)) => {
+                assert_eq!(actual_kind, kind);
+                assert!(channels != 0);
+                assert!(sample_rate != 0);
+                assert!(block_align != 0);
+                assert_eq!(
+                    u32::from(block_align),
+                    u32::from(channels) * u32::from(bytes_per_sample)
+                );
+                assert_eq!(u64::from(byte_rate), byte_rate_product);
+                assert_eq!(kind.bytes_per_sample(), bytes_per_sample);
+                match kind {
+                    WavSampleLayoutKind::PcmU8 => {
+                        assert_eq!(kind.sample_format(), SampleFormat::PcmU8);
+                        assert_eq!(bytes_per_sample, 1);
+                    }
+                    WavSampleLayoutKind::PcmS16 => {
+                        assert_eq!(kind.sample_format(), SampleFormat::PcmS16);
+                        assert_eq!(bytes_per_sample, 2);
+                    }
+                    WavSampleLayoutKind::PcmS24 => {
+                        assert_eq!(kind.sample_format(), SampleFormat::PcmS24);
+                        assert_eq!(bytes_per_sample, 3);
+                    }
+                    WavSampleLayoutKind::PcmS32 => {
+                        assert_eq!(kind.sample_format(), SampleFormat::PcmS32);
+                        assert_eq!(bytes_per_sample, 4);
+                    }
+                    WavSampleLayoutKind::Float32 => {
+                        assert_eq!(kind.sample_format(), SampleFormat::Float32);
+                        assert_eq!(bytes_per_sample, 4);
+                    }
+                    WavSampleLayoutKind::Float64 => {
+                        assert_eq!(kind.sample_format(), SampleFormat::Float64);
+                        assert_eq!(bytes_per_sample, 8);
+                    }
+                }
+            }
+            (Some(_), Err(WavSampleLayoutError::ZeroLayout)) => {
+                assert!(channels == 0 || sample_rate == 0 || block_align == 0);
+            }
+            (
+                Some((_, bytes_per_sample)),
+                Err(WavSampleLayoutError::BlockAlignMismatch { expected_block }),
+            ) => {
+                assert!(channels != 0);
+                assert!(sample_rate != 0);
+                assert!(block_align != 0);
+                assert_eq!(
+                    expected_block,
+                    u32::from(channels) * u32::from(bytes_per_sample)
+                );
+                assert_ne!(u32::from(block_align), expected_block);
+            }
+            (Some((_, bytes_per_sample)), Err(WavSampleLayoutError::ByteRateMismatch)) => {
+                assert!(channels != 0);
+                assert!(sample_rate != 0);
+                assert!(block_align != 0);
+                assert_eq!(
+                    u32::from(block_align),
+                    u32::from(channels) * u32::from(bytes_per_sample)
+                );
+                assert_ne!(u64::from(byte_rate), byte_rate_product);
+            }
+            _ => unreachable!("actual and exact-complement oracle disagree"),
+        }
+    }
+
+    #[kani::proof]
     fn avi_audio_strf_declaration_bounded_exact() {
         let body_len: usize = kani::any();
         let prefix: [u8; WAVEFORMATEX_HEADER_LEN] = kani::any();
@@ -1099,6 +1314,100 @@ mod tests {
         assert_eq!(fmt.byte_rate, 1);
         assert_eq!(fmt.block_align, 0);
         assert_eq!(fmt.bits_per_sample, 99);
+    }
+
+    fn scalar_fmt(
+        format_tag: u16,
+        bits_per_sample: u16,
+        channels: u16,
+        sample_rate: u32,
+        byte_rate: u32,
+        block_align: u16,
+    ) -> FmtChunk {
+        FmtChunk {
+            format_tag,
+            channels,
+            sample_rate,
+            byte_rate,
+            block_align,
+            bits_per_sample,
+        }
+    }
+
+    #[test]
+    fn sample_layout_accepts_exact_supported_matrix() {
+        for (format_tag, bits, sample_format, codec, bytes) in [
+            (1, 8, SampleFormat::PcmU8, "pcm_u8", 1u16),
+            (1, 16, SampleFormat::PcmS16, "pcm_s16le", 2u16),
+            (1, 24, SampleFormat::PcmS24, "pcm_s24le", 3u16),
+            (1, 32, SampleFormat::PcmS32, "pcm_s32le", 4u16),
+            (3, 32, SampleFormat::Float32, "pcm_f32le", 4u16),
+            (3, 64, SampleFormat::Float64, "pcm_f64le", 8u16),
+        ] {
+            let channels = 2;
+            let block_align = channels * bytes;
+            let sample_rate = 48_000;
+            let byte_rate = sample_rate * u32::from(block_align);
+            let fmt = scalar_fmt(
+                format_tag,
+                bits,
+                channels,
+                sample_rate,
+                byte_rate,
+                block_align,
+            );
+            let (actual_format, actual_codec, actual_bytes) = sample_layout(&fmt).unwrap();
+            assert_eq!(actual_format, sample_format);
+            assert_eq!(actual_codec, codec);
+            assert_eq!(actual_bytes, usize::from(bytes));
+        }
+    }
+
+    #[test]
+    fn sample_layout_preserves_error_precedence_and_text() {
+        let unsupported = scalar_fmt(99, 0, 0, 0, 0, 0);
+        assert!(matches!(
+            sample_layout(&unsupported),
+            Err(MediaError::InputUnavailable { ref reason })
+                if reason == "unsupported WAV encoding: format_tag=99 bits=0"
+        ));
+
+        let zero = scalar_fmt(1, 16, 0, 0, 0, 0);
+        assert!(matches!(
+            sample_layout(&zero),
+            Err(MediaError::Malformed { ref reason })
+                if reason == "fmt declares channels=0 sample_rate=0 block_align=0"
+        ));
+
+        let block_mismatch = scalar_fmt(1, 16, 2, 48_000, 144_000, 3);
+        assert!(matches!(
+            sample_layout(&block_mismatch),
+            Err(MediaError::Malformed { ref reason })
+                if reason == "block_align 3 does not match channels*bytes_per_sample 4"
+        ));
+
+        let rate_mismatch = scalar_fmt(1, 16, 2, 48_000, 192_001, 4);
+        assert!(matches!(
+            sample_layout(&rate_mismatch),
+            Err(MediaError::Malformed { ref reason })
+                if reason == "byte_rate 192001 does not match sample_rate*block_align"
+        ));
+    }
+
+    #[test]
+    fn sample_layout_rejects_byte_rate_products_that_do_not_fit_u32() {
+        let fmt = scalar_fmt(1, 16, 1, u32::MAX, u32::MAX, 2);
+        assert_eq!(
+            validate_wav_sample_layout(
+                fmt.format_tag,
+                fmt.bits_per_sample,
+                fmt.channels,
+                fmt.sample_rate,
+                fmt.byte_rate,
+                fmt.block_align,
+            ),
+            Err(WavSampleLayoutError::ByteRateMismatch)
+        );
     }
 
     #[test]

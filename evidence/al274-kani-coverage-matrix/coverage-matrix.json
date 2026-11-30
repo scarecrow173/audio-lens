@@ -1,7 +1,7 @@
 {
   "schema": "al274-kani-coverage-matrix/v1",
   "generated_at": "2026-11-30",
-  "baseline_origin_main": "6b5c2e662c1ec450861fb9109d49ffce2dcf4209",
+  "baseline_origin_main": "fadd09be1631114f476208099d7e1f2b6dd9990d",
   "issue": "https://github.com/scarecrow173/audio-lens/issues/274",
   "purpose": "canonical Kani registry、legacy inventory、spike exclusion、proptest laneを Property 起点の assurance/cost matrix へ正規化する。新規 proof 実装やrunner semantics変更ではない",
   "vocabulary": {
@@ -21,8 +21,8 @@
     ]
   },
   "counts": {
-    "canonical_harnesses": 69,
-    "canonical_local": 50,
+    "canonical_harnesses": 70,
+    "canonical_local": 51,
     "legacy_inventory": 19,
     "deferred_classification": 0,
     "retired_candidate_classification": 0,
@@ -36,7 +36,7 @@
     "selection": "AL_KANI_HARNESS_GROUPまたはAL_KANI_HARNESSES。unknownはfail-closed not_run。groupとsubsetは排他",
     "assurance_pack_shape": "Required local proofをgroupで選択再実行し、legacy inventoryはRequired assurance計算から外す。全件laneはlegacy timeoutを含む運用確認であって assurance pack Passの同義語ではない",
     "daily_aggregation": "Daily Full CIへ集約する設計契約を文書化するだけで、CI/workflowやrunner semanticsはこの sliceで変更しない",
-    "full_lane_note": "未指定全件実行は69件を逐次実行する現行runner semantics。本matrixはそのregistry coverageを照合するが、legacy timeoutを完了コストにしない"
+    "full_lane_note": "未指定全件実行は70件を逐次実行する現行runner semantics。本matrixはそのregistry coverageを照合するが、legacy timeoutを完了コストにしない"
   },
   "properties": [
     {
@@ -160,13 +160,13 @@
       "family": "WAV",
       "property": "format tag/bits/channels/rate/block_align/byte_rate 検証",
       "requirement_state": "Required",
-      "overall_verdict": "NotRun",
+      "overall_verdict": "Pass",
       "required_assurance": "Bounded Exhaustive local",
       "method": "Kani local + proptest mutation",
       "granularity": "sample_layout validation",
       "boundary": "format/bits/channel/rate/align/rate product gate",
       "execution_budget": "proof 5分以内・4GiB未満",
-      "implemented_proofs": [],
+      "implemented_proofs": ["wav_pcm_layout_validation_exact"],
       "method_allocation": {
         "kani_exhaustive_scope": "scalar/fixed-width/finite compositionの declared local subboundary",
         "bounded_model_scope": "反復を含まない scalar/fixed prefix が中心",
@@ -174,8 +174,8 @@
         "lean_candidate_scope": "現行は候補なしまたは優先度低",
         "deferred_scope": "公開 API 全体 no-panic、dynamic arbitrary length、parser integration全体、diagnostics、I/O、allocationの symbolic whole-call proof"
       },
-      "connection_conditions": "layout valid は data len/frame 整列と合成して decode 可能条件になる",
-      "unproven_scope": "未対応 codec capability 判定全体"
+      "connection_conditions": "sample_layout/decode_samples/decode_waveformatex/decoder 経路が同じ scalar validation helper を使い、error kind/message/precedence を変えないこと",
+      "unproven_scope": "data length/frame alignment、PCM conversion、Vec decode、chunk scan、parser integration、diagnostics、I/O、allocation、公開 API 全体 no-panic"
     },
     {
       "id": "WAV-PCM-CONV-007",
@@ -1472,6 +1472,57 @@
         "note": "同じ WSL/Kani/CBMC/ runner 条件の group内では比較できる。旧 whole-call timeoutや異なる cache 条件との速度比は計算しない"
       },
       "evidence_note": "evidence/al274-proof-redesign/ の boundary-analysis/verification/ledger に照合"
+    },
+    {
+      "harness": "wav_pcm_layout_validation_exact",
+      "property_ids": ["WAV-PCM-LAYOUT-006"],
+      "production_subject": "crates/al-media/src/wav.rs validate_wav_sample_layout",
+      "canonical_classification": "canonical local",
+      "requirement_state": "Required",
+      "verdict": "Pass",
+      "assurance_kind": "Bounded Exhaustive",
+      "assurance_target": "implementation",
+      "input_state_domain": "full u16 format_tag/bits_per_sample/channels/block_align と full u32 sample_rate/byte_rate の scalar domain。input narrowing や representative value への分割なし",
+      "bound": "反復なし。fixed scalar validation のみ",
+      "assume_stub": "assume・stub なし。fmt/alloc/IO stub なし",
+      "boundary_split": {
+        "Harness": "supported/unsupported/malformed exact complement の 1 harness",
+        "Input Domain": "full u16/u16/u16/u32/u32/u16 scalar domain",
+        "Boundary": "production scalar validation helper のみ。data length/frame alignment/PCM conversion/Vec/chunk scan/parser shell を除外"
+      },
+      "connection_conditions": "sample_layout が同じ helper を呼び、decode_samples/decode_waveformatex/decoder 経路が同じ契約を使い、error kind/message/precedence を変えないこと",
+      "unproven_scope": [
+        "data length/frame alignment",
+        "PCM byte-to-f64 conversion",
+        "Vec decode/allocation",
+        "chunk scan/parser integration",
+        "diagnostic formatting",
+        "I/O",
+        "公開 API 全体 no-panic"
+      ],
+      "mutation_evidence": {
+        "status": "Pass",
+        "summary": "byte_rate equality comparison を反転する production mutation を proof が VERIFICATION:- FAILED で検出。byte-for-byte revert 後に再 Pass。",
+        "evidence_path": "evidence/al274-wav-pcm-layout-proof/"
+      },
+      "rerun_group": "wav-pcm-layout",
+      "evidence_path": "evidence/al274-wav-pcm-layout-proof/kani-canonical/verdict.json",
+      "cost": {
+        "comparability": "comparable-within-group",
+        "proof_elapsed_ms": 12699,
+        "proof_max_rss_kb": 259864,
+        "raw_result": "VERIFICATION:- SUCCESSFUL",
+        "timed_out": false,
+        "rerun_cost": {
+          "group": "wav-pcm-layout",
+          "selected_proofs": 1,
+          "verified_proofs": 1,
+          "total_elapsed_ms": 12699,
+          "max_observed_rss_kb": 259864
+        },
+        "note": "同じ WSL/Kani/CBMC/ runner 条件の group内では比較できる。旧 whole-call timeoutや異なる cache 条件との速度比は計算しない"
+      },
+      "evidence_note": "evidence/al274-wav-pcm-layout-proof/ の boundary-analysis/verification/ledger に照合"
     },
     {
       "harness": "mp4_box_header_step_exact",
@@ -4431,6 +4482,16 @@
       "max_observed_rss_kb": 279020,
       "rss_measured_proofs": 2,
       "evidence_path": "evidence/al274-proof-redesign/kani/verdict.json",
+      "lane": "canonical-or-final"
+    },
+    "wav-pcm-layout": {
+      "verdict": "pass",
+      "selected_proofs": 1,
+      "verified_proofs": 1,
+      "total_elapsed_ms": 12699,
+      "max_observed_rss_kb": 259864,
+      "rss_measured_proofs": 1,
+      "evidence_path": "evidence/al274-wav-pcm-layout-proof/kani-canonical/verdict.json",
       "lane": "canonical-or-final"
     },
     "wav-chunk-scan": {

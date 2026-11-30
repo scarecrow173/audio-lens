@@ -1,13 +1,13 @@
 # AL#274 Kani coverage/assurance-cost matrix
 
-baseline `origin/main`: `6b5c2e662c1ec450861fb9109d49ffce2dcf4209`。本表は `coverage-matrix.json` の人間向け写しであり、schema/語彙の正本は同 JSONと `README.md` にある。
+baseline `origin/main`: `fadd09be1631114f476208099d7e1f2b6dd9990d`。本表は `coverage-matrix.json` の人間向け写しであり、schema/語彙の正本は同 JSONと `README.md` にある。
 
 ## 件数
 
 | 集合 | 件数 |
 | --- | ---: |
-| canonical harness | 69 |
-| canonical local proof | 50 |
+| canonical harness | 70 |
+| canonical local proof | 51 |
 | legacy inventory | 19 |
 | spike excluded | 12 |
 | 正規 proptest | 13 |
@@ -22,7 +22,7 @@ baseline `origin/main`: `6b5c2e662c1ec450861fb9109d49ffce2dcf4209`。本表は `
 | WAV-CHUNK-003 chunk offset/size/padding の境界安全性 | Required | Pass | scalar/fixed-width/finite compositionの declared local subboundary / 反復を含まない scalar/fixed prefix が中心 | local proofと production integration をつなぐ補完保証 | 現行は候補なしまたは優先度低 / 公開 API 全体 no-panic、dynamic arbitrary length、parser integration全体、diagnostics、I/O、allocationの symbolic whole-call proof | 大きな chunk 数・未知 chunk semantic |
 | WAV-SCAN-004 chunk scan の進行性・終了性・trailing byte 判定 | Required | Pass | scalar/fixed-width/finite compositionの declared local subboundary / 3 entry/chunk/packetやfixed shapeに限る bounded composition。4+・任意長へ拡張しない | local proofと production integration をつなぐ補完保証 | 任意長/任意回数の termination・accumulation・overflow invariant。採否は未決定で Required ではない / 公開 API 全体 no-panic、dynamic arbitrary length、parser integration全体、diagnostics、I/O、allocationの symbolic whole-call proof | 無制限 chunk 数・I/O error 系列 |
 | WAV-FMT-005 fmt/data presence・duplicate・構造整合 | Required | NotRun | selective local subboundary only; whole-call/end-to-end symbolic proofはDeferred / 反復を含まない scalar/fixed prefix が中心 | round-trip/corruption/partial ingest/integration接続の主保証 | 現行は候補なしまたは優先度低 / 公開 API 全体 no-panic、dynamic arbitrary length、parser integration全体、diagnostics、I/O、allocationの symbolic whole-call proof | fmt 拡張・非 PCM 形式の完全適合 |
-| WAV-PCM-LAYOUT-006 format tag/bits/channels/rate/block_align/byte_rate 検証 | Required | NotRun | scalar/fixed-width/finite compositionの declared local subboundary / 反復を含まない scalar/fixed prefix が中心 | local proofと production integration をつなぐ補完保証 | 現行は候補なしまたは優先度低 / 公開 API 全体 no-panic、dynamic arbitrary length、parser integration全体、diagnostics、I/O、allocationの symbolic whole-call proof | 未対応 codec capability 判定全体 |
+| WAV-PCM-LAYOUT-006 format tag/bits/channels/rate/block_align/byte_rate 検証 | Required | Pass | scalar/fixed-width/finite compositionの declared local subboundary / 反復を含まない scalar/fixed prefix が中心 | local proofと production integration をつなぐ補完保証 | 現行は候補なしまたは優先度低 / 公開 API 全体 no-panic、dynamic arbitrary length、parser integration全体、diagnostics、I/O、allocationの symbolic whole-call proof | data length/frame alignment、PCM conversion、Vec decode、chunk scan、parser integration、diagnostics、I/O、allocation、公開 API 全体 no-panic |
 | WAV-PCM-CONV-007 PCM byte→f64変換と writer encode の clamp/round/cast | Required | NotRun | scalar/fixed-width/finite compositionの declared local subboundary / 反復を含まない scalar/fixed prefix が中心 | local proofと production integration をつなぐ補完保証 | 任意長/任意回数の termination・accumulation・overflow invariant。採否は未決定で Required ではない / 公開 API 全体 no-panic、dynamic arbitrary length、parser integration全体、diagnostics、I/O、allocationの symbolic whole-call proof | 長尺 sample loop の性能・allocation |
 | WAV-RANGE-008 frame count/range validation/byte offset/sample slice | Required | Pass | scalar/fixed-width/finite compositionの declared local subboundary / 反復を含まない scalar/fixed prefix が中心 | round-trip/corruption/partial ingest/integration接続の主保証 | 現行は候補なしまたは優先度低 / 公開 API 全体 no-panic、dynamic arbitrary length、parser integration全体、diagnostics、I/O、allocationの symbolic whole-call proof | 実 I/O short read・allocation 失敗 |
 | WAV-WRITER-009 writer parameter/header/backpatch/padding | Required | Property Tested Pass / selective formal NotRun | selective local subboundary only; whole-call/end-to-end symbolic proofはDeferred / 反復を含まない scalar/fixed prefix が中心 | round-trip/corruption/partial ingest/integration接続の主保証 | 現行は候補なしまたは優先度低 / 公開 API 全体 no-panic、dynamic arbitrary length、parser integration全体、diagnostics、I/O、allocationの symbolic whole-call proof | 長尺 streaming write・filesystem 永続化 |
@@ -66,6 +66,7 @@ baseline `origin/main`: `6b5c2e662c1ec450861fb9109d49ffce2dcf4209`。本表は `
 | `wav_chunk_scan_progress_bounded_exact` | canonical local | WAV-CHUNK-003<br>WAV-SCAN-004 | Required | Pass | Bounded Exhaustive | scan は高々 3 valid chunk。4 valid chunk 以上は未証明 | wav-chunk-scan | `evidence/al274-chunk-scan-proof/kani/verdict.json` | 7.592 s / 300376 KiB |
 | `wav_range_plan_valid_ranges_exact` | canonical local | WAV-RANGE-008 | Required | Pass | Bounded Exhaustive | 反復なし。data extent は RIFF file length boundary 内 | wav-range | `evidence/al274-proof-redesign/kani/verdict.json` | 10.899 s / 279020 KiB |
 | `wav_range_plan_invalid_ranges_error` | canonical local | WAV-RANGE-008 | Required | Pass | Bounded Exhaustive | 反復なし。data extent は RIFF file length boundary 内 | wav-range | `evidence/al274-proof-redesign/kani/verdict.json` | 4.490 s / 276720 KiB |
+| `wav_pcm_layout_validation_exact` | canonical local | WAV-PCM-LAYOUT-006 | Required | Pass | Bounded Exhaustive | 反復なし。fixed scalar validation のみ | wav-pcm-layout | `evidence/al274-wav-pcm-layout-proof/kani-canonical/verdict.json` | 12.699 s / 259864 KiB |
 | `mp4_box_header_step_exact` | canonical local | MP4-BOX-002<br>AVI-CHUNK-001 | Required | Pass | Bounded Exhaustive | single-step total correctness。largesize は size32==1 でだけ観測される exact reparameterization | mp4-avi-boundary | `evidence/al274-mp4-avi-proof/kani/verdict.json` | 12.251 s / 293580 KiB |
 | `avi_chunk_step_exact` | canonical local | MP4-BOX-002<br>AVI-CHUNK-001 | Required | Pass | Bounded Exhaustive | single-step total correctness。largesize は size32==1 でだけ観測される exact reparameterization | mp4-avi-boundary | `evidence/al274-mp4-avi-proof/kani/verdict.json` | 6.119 s / 294528 KiB |
 | `mp4_box_scan_progress_bounded_exact` | canonical local | MP4-SCAN-003 | Required | Pass | Bounded Exhaustive | small scan model は 3 valid box まで。4 valid box 以上は未証明 | mp4-scan | `evidence/al274-mp4-scan-proof/kani/verdict.json` | 36.060 s / 243584 KiB |

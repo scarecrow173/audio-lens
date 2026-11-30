@@ -1,0 +1,112 @@
+{
+  "schema": "al274-proof-ledger/v1",
+  "run_id": "task_2742dfb88b54",
+  "issue": "audio-lens#274",
+  "property": "WAV-PCM-LAYOUT-006 sample_layout scalar validation",
+  "base_origin_main": "fadd09be1631114f476208099d7e1f2b6dd9990d",
+  "verdict": "pass",
+  "required_proofs": [
+    {
+      "name": "wav_pcm_layout_validation_exact",
+      "verdict": "pass",
+      "raw_result": "VERIFICATION:- SUCCESSFUL",
+      "elapsed_ms": 12699,
+      "max_rss_kb": 259864
+    }
+  ],
+  "canonical": {
+    "raw_dir": "kani-canonical/",
+    "lane_verdict": "pass",
+    "total_elapsed_ms": 12699,
+    "max_observed_rss_kb": 259864,
+    "note": "post-revert canonical lane; pre-mutation pass is preserved in kani-pre-mutation/"
+  },
+  "pre_mutation": {
+    "raw_dir": "kani-pre-mutation/",
+    "lane_verdict": "pass",
+    "total_elapsed_ms": 16574,
+    "max_observed_rss_kb": 337520
+  },
+  "mutation": {
+    "edit": "inverted production byte_rate equality comparison in validate_wav_sample_layout",
+    "raw_dir": "kani-mutation/",
+    "lane_exit": 1,
+    "lane_verdict": "fail",
+    "verified_proofs": 0,
+    "failed_harnesses": ["wav_pcm_layout_validation_exact"],
+    "failed_raw_result": "VERIFICATION:- FAILED",
+    "total_elapsed_ms": 11205,
+    "max_observed_rss_kb": 260188,
+    "restore": "byte-for-byte copy; sha256 1340a08034dafcb28c4a0a82a0862f2d4ad322e82e75be0fa716d55423d2b6d3; cmp exit 0",
+    "post_revert_lane": "kani-canonical/verdict.json"
+  },
+  "regression": {
+    "wav-riff": {
+      "lane_verdict": "pass",
+      "selected_proofs": 1,
+      "verified_proofs": 1,
+      "total_elapsed_ms": 14907,
+      "max_observed_rss_kb": 311200,
+      "log": "regression-wav-riff.txt"
+    },
+    "wav-chunk-scan": {
+      "lane_verdict": "pass",
+      "selected_proofs": 2,
+      "verified_proofs": 2,
+      "total_elapsed_ms": 39254,
+      "max_observed_rss_kb": 330124,
+      "log": "regression-wav-chunk-scan.txt"
+    },
+    "wav-range": {
+      "lane_verdict": "pass",
+      "selected_proofs": 2,
+      "verified_proofs": 2,
+      "total_elapsed_ms": 21797,
+      "max_observed_rss_kb": 315432,
+      "log": "regression-wav-range.txt"
+    }
+  },
+  "runtime_verification": {
+    "fmt": "pass",
+    "check_al_media": "pass",
+    "lint_al_media": "pass",
+    "test_al_media": "pass",
+    "test_formal": "pass",
+    "runner_node_syntax": "pass",
+    "matrix_validator": "pass",
+    "prek": "pass",
+    "prek_note": "first run failed only on lease-internal evidence formatting/EOF/mixed-line-ending/biome issues; corrected and final rerun passed"
+  },
+  "input_domain": {
+    "format_tag": "full u16",
+    "bits_per_sample": "full u16",
+    "channels": "full u16",
+    "sample_rate": "full u32",
+    "byte_rate": "full u32",
+    "block_align": "full u16",
+    "assume": "none",
+    "stub": "none",
+    "unwind_bound": "none"
+  },
+  "production_connection": "sample_layout calls production scalar helper validate_wav_sample_layout; decode_samples/decode_waveformatex/decoder paths retain the same contract; no cfg(kani)-only duplicate model or proof-only replacement",
+  "residual_notrun": [
+    "data length/frame alignment",
+    "PCM conversion",
+    "Vec decode",
+    "chunk scan",
+    "fmt/data presence/order",
+    "parser integration",
+    "diagnostics",
+    "I/O",
+    "allocation",
+    "public API whole no-panic",
+    "writer round-trip",
+    "WAV-FMT-005",
+    "WAV-PCM-CONV-007",
+    "WAV-WRITER-009",
+    "MP4/AVI residual",
+    "complete cost matrix",
+    "Issue close"
+  ],
+  "rf_return": "No Ruviform file/Issue changed; no new reusable-contract candidate identified in this slice."
+}
