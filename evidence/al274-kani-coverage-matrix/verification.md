@@ -82,8 +82,8 @@ script は `tools/run-formal-kani.mjs`、formal test file、matrix、evidence pa
 
 ## Coverage/cost verification summary
 
-- canonical harness: 63。
-- canonical local proof: 44。matrix に転記した既存 verdict は全件 Pass evidence。
+- canonical harness: 68。
+- canonical local proof: 49。matrix に転記した既存 verdict は全件 Pass evidence。
 - legacy inventory: 19。`detect_format_signature_rules` は small legacy proof として Pass、残り 18 件は timeout/NotRun inventory であり Required assurance に使わない。
 - spike excluded: 12。canonical coverage に混ぜていない。
 - 正規 proptest: 13。deterministic regression: 1。
@@ -95,9 +95,12 @@ script は `tools/run-formal-kani.mjs`、formal test file、matrix、evidence pa
 
 既存 Required を弱める再分類は適用していない。`coverage-matrix.json` の `approval_required_decisions` は空である。dynamic arbitrary length・parser integration・公開 API 全体 no-panic・diagnostics・I/O・allocation を local proof Pass の範囲から外す記述は、既存 boundary rule に従う手法適合の明確化であり、Property requirement state の引き下げではない。
 
+## 2026-11-30 update: MP4 PCM decode validation/order proof
+
+`mp4-pcm-decode` group を matrix に追加した。post-revert canonical lane は 5/5 pass、89.121 s、max RSS 507660 KiB。mutation lane は validation frame stride を `width` へ縮める変更を `mp4_decode_pcm_validation_bounded_exact` が `VERIFICATION:- FAILED` で検出し、byte-for-byte revert 後に再 Pass した。validator は `validate-matrix: PASS canonical=68 local=49 legacy=19 spike_excluded=12 proptest=13 deterministic=1 properties=30`。詳細は `../al274-mp4-pcm-decode-proof/verification.md` と `ledger.json` を参照する。Property 全体、mono/3+ channel、1/3+ frame、任意長 stream、float conversion、parser integration、公開 API 全体 no-panic は NotRun のままである。
+
 ## 残件
 
-- MP4 decode stream validation/order proof。
 - float conversion bit-exactness の solver cost 評価。
 - runner/assurance pack/Daily 集約の tactical redesign。
 - 全体 mutation matrix。

@@ -930,13 +930,30 @@ fn pcm_supported_width(layout: &PcmLayout) -> Option<usize> {
     pcm_sample_width_value(layout.float, layout.bits)
 }
 
-fn pcm_sample_width(layout: &PcmLayout) -> Result<usize, MediaError> {
-    pcm_sample_width_value(layout.float, layout.bits).ok_or_else(|| {
-        MediaError::input_unavailable(format!(
-            "unsupported PCM width {}-bit float={}",
-            layout.bits, layout.float
-        ))
-    })
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum PcmDecodeValidation {
+    Accept { width: usize },
+    UnsupportedWidth,
+    MidSample,
+    MidFrame,
+}
+
+fn pcm_decode_validation(
+    float: bool,
+    bits: u16,
+    channels: u16,
+    data_len: usize,
+) -> PcmDecodeValidation {
+    let Some(width) = pcm_sample_width_value(float, bits) else {
+        return PcmDecodeValidation::UnsupportedWidth;
+    };
+    if !data_len.is_multiple_of(width) {
+        return PcmDecodeValidation::MidSample;
+    }
+    if !data_len.is_multiple_of(width * usize::from(channels)) {
+        return PcmDecodeValidation::MidFrame;
+    }
+    PcmDecodeValidation::Accept { width }
 }
 
 fn first_pcm_declaration(sound: &[SoundEntry]) -> Option<(usize, &SoundEntry, PcmLayout)> {
@@ -974,16 +991,22 @@ fn decode_pcm_bytes(
     layout: &PcmLayout,
     data: &[u8],
 ) -> Result<(Vec<f64>, SampleFormat), MediaError> {
-    let width = pcm_sample_width(layout)?;
-    if !data.len().is_multiple_of(width) {
-        return Err(MediaError::malformed("PCM sample data ends mid-sample"));
-    }
-    if !data
-        .len()
-        .is_multiple_of(width * usize::from(layout.channels))
+    let width = match pcm_decode_validation(layout.float, layout.bits, layout.channels, data.len())
     {
-        return Err(MediaError::malformed("PCM sample data ends mid-frame"));
-    }
+        PcmDecodeValidation::Accept { width } => width,
+        PcmDecodeValidation::UnsupportedWidth => {
+            return Err(MediaError::input_unavailable(format!(
+                "unsupported PCM width {}-bit float={}",
+                layout.bits, layout.float
+            )));
+        }
+        PcmDecodeValidation::MidSample => {
+            return Err(MediaError::malformed("PCM sample data ends mid-sample"));
+        }
+        PcmDecodeValidation::MidFrame => {
+            return Err(MediaError::malformed("PCM sample data ends mid-frame"));
+        }
+    };
     let mut samples = Vec::with_capacity(data.len() / width);
     for s in data.chunks_exact(width) {
         let v = if layout.float {
@@ -2637,6 +2660,199 @@ mod proofs {
     fn mp4_pcm_integer_sample_width32_exact() {
         verify_pcm_integer_sample_width::<4>();
     }
+
+    fn expected_decode_pcm_validation(
+        float: bool,
+        bits: u16,
+        channels: u16,
+        data_len: usize,
+    ) -> PcmDecodeValidation {
+        let Some(width) = expected_pcm_width(float, bits) else {
+            return PcmDecodeValidation::UnsupportedWidth;
+        };
+        if (data_len as u128) % (width as u128) != 0 {
+            return PcmDecodeValidation::MidSample;
+        }
+        if channels == 0 {
+            return if data_len == 0 {
+                PcmDecodeValidation::Accept { width }
+            } else {
+                PcmDecodeValidation::MidFrame
+            };
+        }
+        let frame_width = (width as u128) * u128::from(channels);
+        if (data_len as u128) % frame_width != 0 {
+            PcmDecodeValidation::MidFrame
+        } else {
+            PcmDecodeValidation::Accept { width }
+        }
+    }
+
+    #[kani::proof]
+    fn mp4_decode_pcm_validation_bounded_exact() {
+        let float: bool = kani::any();
+        let bits: u16 = kani::any();
+        let channels: u16 = kani::any();
+        let shape_selector: u8 = kani::any();
+        let shape_width = expected_pcm_width(float, bits).unwrap_or(1);
+        let ch = usize::from(channels);
+        let data_len = match shape_selector & 7 {
+            0 => 0,
+            1 => 1,
+            2 => shape_width,
+            3 => shape_width + 1,
+            4 => shape_width * ch,
+            5 => shape_width * (ch + 1),
+            6 => shape_width * ch * 2,
+            _ => shape_width * ch * 2 + 1,
+        };
+
+        let actual = pcm_decode_validation(float, bits, channels, data_len);
+        let expected = expected_decode_pcm_validation(float, bits, channels, data_len);
+        assert_eq!(actual, expected);
+    }
+
+    const PCM_STREAM_BYTE_ALPHABET: [u8; 8] = [0x00, 0x01, 0x7f, 0x80, 0xfe, 0xff, 0x55, 0xaa];
+
+    fn pcm_stream_byte(selector: u8) -> u8 {
+        PCM_STREAM_BYTE_ALPHABET[usize::from(selector & 7)]
+    }
+
+    fn symbolic_pcm_stream_storage() -> [u8; 16] {
+        let selectors: [u8; 16] = kani::any();
+        [
+            pcm_stream_byte(selectors[0]),
+            pcm_stream_byte(selectors[1]),
+            pcm_stream_byte(selectors[2]),
+            pcm_stream_byte(selectors[3]),
+            pcm_stream_byte(selectors[4]),
+            pcm_stream_byte(selectors[5]),
+            pcm_stream_byte(selectors[6]),
+            pcm_stream_byte(selectors[7]),
+            pcm_stream_byte(selectors[8]),
+            pcm_stream_byte(selectors[9]),
+            pcm_stream_byte(selectors[10]),
+            pcm_stream_byte(selectors[11]),
+            pcm_stream_byte(selectors[12]),
+            pcm_stream_byte(selectors[13]),
+            pcm_stream_byte(selectors[14]),
+            pcm_stream_byte(selectors[15]),
+        ]
+    }
+
+    const PCM_STREAM_CHANNELS: u16 = 2;
+    const PCM_STREAM_FRAMES: usize = 2;
+    const PCM_STREAM_SAMPLES: usize = 4;
+
+    fn expected_pcm_stream_sample<const WIDTH: usize>(
+        storage: &[u8; 16],
+        sample_index: usize,
+        signed: bool,
+        big_endian: bool,
+    ) -> f64 {
+        let mut sample_storage = [0u8; 4];
+        for byte_index in 0..WIDTH {
+            sample_storage[byte_index] = storage[sample_index * WIDTH + byte_index];
+        }
+        expected_pcm_integer_sample::<WIDTH>(sample_storage, signed, big_endian)
+    }
+
+    fn assert_pcm_stream_position<const WIDTH: usize>(
+        samples: &[f64],
+        storage: &[u8; 16],
+        channels: u16,
+        frame: usize,
+        channel: usize,
+        signed: bool,
+        big_endian: bool,
+    ) {
+        let sample_index = frame * usize::from(channels) + channel;
+        assert_eq!(
+            samples[sample_index],
+            expected_pcm_stream_sample::<WIDTH>(storage, sample_index, signed, big_endian)
+        );
+    }
+
+    fn verify_pcm_integer_stream_order_width<const WIDTH: usize>() {
+        let storage = symbolic_pcm_stream_storage();
+        let signed: bool = kani::any();
+        let big_endian: bool = kani::any();
+        let data_len = WIDTH * usize::from(PCM_STREAM_CHANNELS) * PCM_STREAM_FRAMES;
+        let layout = PcmLayout {
+            float: false,
+            signed,
+            big_endian,
+            bits: (WIDTH * 8) as u16,
+            channels: PCM_STREAM_CHANNELS,
+            sample_rate: 48_000,
+        };
+
+        let actual = decode_pcm_bytes(&layout, &storage[..data_len]);
+        let Ok((samples, _)) = actual else {
+            panic!("valid fixed small integer stream must be accepted")
+        };
+        assert_eq!(samples.len(), PCM_STREAM_SAMPLES);
+        assert_pcm_stream_position::<WIDTH>(
+            &samples,
+            &storage,
+            PCM_STREAM_CHANNELS,
+            0,
+            0,
+            signed,
+            big_endian,
+        );
+        assert_pcm_stream_position::<WIDTH>(
+            &samples,
+            &storage,
+            PCM_STREAM_CHANNELS,
+            0,
+            1,
+            signed,
+            big_endian,
+        );
+        assert_pcm_stream_position::<WIDTH>(
+            &samples,
+            &storage,
+            PCM_STREAM_CHANNELS,
+            1,
+            0,
+            signed,
+            big_endian,
+        );
+        assert_pcm_stream_position::<WIDTH>(
+            &samples,
+            &storage,
+            PCM_STREAM_CHANNELS,
+            1,
+            1,
+            signed,
+            big_endian,
+        );
+    }
+
+    #[kani::proof]
+    #[kani::unwind(5)]
+    fn mp4_decode_pcm_integer_stream_order_width8_bounded_exact() {
+        verify_pcm_integer_stream_order_width::<1>();
+    }
+
+    #[kani::proof]
+    #[kani::unwind(5)]
+    fn mp4_decode_pcm_integer_stream_order_width16_bounded_exact() {
+        verify_pcm_integer_stream_order_width::<2>();
+    }
+
+    #[kani::proof]
+    #[kani::unwind(5)]
+    fn mp4_decode_pcm_integer_stream_order_width24_bounded_exact() {
+        verify_pcm_integer_stream_order_width::<3>();
+    }
+
+    #[kani::proof]
+    #[kani::unwind(5)]
+    fn mp4_decode_pcm_integer_stream_order_width32_bounded_exact() {
+        verify_pcm_integer_stream_order_width::<4>();
+    }
 }
 
 #[cfg(test)]
@@ -3091,5 +3307,72 @@ mod tests {
             decode_pcm_integer_sample(&[0xff, 0xff, 0xff, 0xff], false, false, 32),
             2_147_483_647.0
         );
+    }
+
+    fn pcm_decode_layout(
+        float: bool,
+        signed: bool,
+        big_endian: bool,
+        bits: u16,
+        channels: u16,
+    ) -> PcmLayout {
+        PcmLayout {
+            float,
+            signed,
+            big_endian,
+            bits,
+            channels,
+            sample_rate: 48_000,
+        }
+    }
+
+    #[test]
+    fn decode_pcm_validation_preserves_error_precedence_and_zero_channel_behavior() {
+        let unsupported = pcm_decode_layout(false, true, false, 12, 2);
+        match decode_pcm_bytes(&unsupported, &[0]) {
+            Err(MediaError::InputUnavailable { reason }) => {
+                assert_eq!(reason, "unsupported PCM width 12-bit float=false")
+            }
+            other => panic!("expected unsupported width input unavailable, got {other:?}"),
+        }
+
+        let s16le2ch = pcm_decode_layout(false, true, false, 16, 2);
+        match decode_pcm_bytes(&s16le2ch, &[0, 0, 0]) {
+            Err(MediaError::Malformed { reason }) => {
+                assert_eq!(reason, "PCM sample data ends mid-sample")
+            }
+            other => panic!("expected mid-sample malformed error, got {other:?}"),
+        }
+        match decode_pcm_bytes(&s16le2ch, &[0, 0]) {
+            Err(MediaError::Malformed { reason }) => {
+                assert_eq!(reason, "PCM sample data ends mid-frame")
+            }
+            other => panic!("expected mid-frame malformed error, got {other:?}"),
+        }
+        assert!(decode_pcm_bytes(&s16le2ch, &[0, 0, 0, 0]).is_ok());
+
+        let zero_channels = pcm_decode_layout(false, true, false, 16, 0);
+        let (samples, _) = decode_pcm_bytes(&zero_channels, &[]).unwrap();
+        assert!(samples.is_empty());
+        match decode_pcm_bytes(&zero_channels, &[0, 0]) {
+            Err(MediaError::Malformed { reason }) => {
+                assert_eq!(reason, "PCM sample data ends mid-frame")
+            }
+            other => panic!("expected zero-channel positive length mid-frame, got {other:?}"),
+        }
+    }
+
+    #[test]
+    fn decode_pcm_integer_stream_preserves_frame_channel_order() {
+        let s16le2ch = pcm_decode_layout(false, true, false, 16, 2);
+        let wire = [1, 0, 2, 0, 3, 0, 4, 0];
+        let (samples, format) = decode_pcm_bytes(&s16le2ch, &wire).unwrap();
+        assert_eq!(format, SampleFormat::PcmS16);
+        assert_eq!(samples, vec![1.0, 2.0, 3.0, 4.0]);
+
+        let u8_2ch = pcm_decode_layout(false, false, false, 8, 2);
+        let (samples, format) = decode_pcm_bytes(&u8_2ch, &[0, 128, 255, 64]).unwrap();
+        assert_eq!(format, SampleFormat::PcmU8);
+        assert_eq!(samples, vec![-128.0, 0.0, 127.0, -64.0]);
     }
 }

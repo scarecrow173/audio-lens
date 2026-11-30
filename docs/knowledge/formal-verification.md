@@ -114,7 +114,7 @@ open draft PR #281 は main に統合されていないが、WAV-RANGE-008 の r
 
 ## main 統合済み proof slice 群の知見
 
-PR #282 以降、WAV range、chunk scan、format signature、MP4 box/scan/table chunk-map/PCM declaration/PCM extraction scalar/stream-copy、AVI chunk/movi/stream/strf/wb/timing arithmetic の local proof が段階的に統合された。現行 registry には 63 件の canonical harness があり、baseline `c91b8ce20c90733fa21098451cb768a74425884d` 以降に追加された local proof は 44 件である。`header_reads_valid_ranges_slice_exact` と `header_reads_invalid_ranges_error` は WAV-RANGE-008 の exact replacement へ置き換えられて退役した。
+PR #282 以降、WAV range、chunk scan、format signature、MP4 box/scan/table chunk-map/PCM declaration/PCM extraction scalar/stream-copy、AVI chunk/movi/stream/strf/wb/timing arithmetic の local proof が段階的に統合された。現行 registry には 68 件の canonical harness があり、baseline `c91b8ce20c90733fa21098451cb768a74425884d` 以降に追加された local proof は 49 件である。`header_reads_valid_ranges_slice_exact` と `header_reads_invalid_ranges_error` は WAV-RANGE-008 の exact replacement へ置き換えられて退役した。
 
 主な local proof の最新の非 mutation pass evidence は、概ね次の範囲にある。
 
@@ -159,6 +159,8 @@ explicit construction と fixed-position byte comparison は oracle を弱めず
 有効な形だった。それでも dynamic Vec concatenation、4+ entries、float conversion、frame alignmentは
 local proof へ転用せず residual NotRun として残す。
 
+続く decode validation/ordering slice では、validation を private pure seam へ分け、symbolic shape selector を持つ stream proofが width8 でも 5 分・5.1 GiB を超えることを確認した。入力を `kani::assume` で絞る代わりに、ordering/interleaving の代表境界を width ごとの fixed stereo/two-frame stream へ structural split すると production `decode_pcm_bytes` を直接呼ぶ proof が実用予算内へ収まった。mono、3+ channel、他 frame 数、任意長 stream は証明済みにしない。
+
 ### AVI の partial proof は Property 全体 Pass にしない
 
 AVI では、tag、entry decision、scan collection、stream kind、strh declaration、strh presence、video/audio strf declaration、strf capture、wb concatenation、start tick の local proof が個別に Pass している。しかし、AVI-STREAM-002、AVI-MOVI-003、AVI-TIME-004、AVI-PCM-005 の Property 全体はまだ Pass としない。
@@ -186,7 +188,7 @@ mutation evidence が重要なのは、proof が単に何も検査していな�
 
 ## spike harness と正式 proof の分離
 
-`spike_` 12 件は runner registryの canonical 63 件に含まれない。spike は ablation、solver 実験、no-stub baseline、stub 組合せの比較に使う。正式 proof と同じ表に混ぜると、採用済み保証と実験結果の区別が失われる。
+`spike_` 12 件は runner registryの canonical 68 件に含まれない。spike は ablation、solver 実験、no-stub baseline、stub 組合せの比較に使う。正式 proof と同じ表に混ぜると、採用済み保証と実験結果の区別が失われる。
 
 分離の運用は次である。
 
@@ -221,8 +223,8 @@ AL#274 で採用された方向は、whole-call proof を直ちに捨てるの�
 ## 今後に残る論点
 
 - PR #281 で観測された valid proof timeout のような非線形 bitvector 算術に対し、Property 分解・lemma・solver のどれで解くか。
-- MP4 sample table の残り（stts/ctts、より大きな table、parser integration）、MP4 PCM extraction の scalar/stream-copy subboundary 外、WAV PCM/layout/writer、AVI timing accumulation、AVI PCM decode の Required proof 実装。
-- 任意長 scan/iteration、nested walker、dynamic Vec/copy を small model からどう拡張するか。第一候補は bounded/exact に分解できる場合の production `decode_pcm_bytes` mid-sample/mid-frame validation と fixed small integer stream order/interleaving proof、第二候補は float conversion bit-exactness の solver cost 評価である。
+- MP4 sample table の残り（stts/ctts、より大きな table、parser integration）、MP4 PCM extraction の scalar/stream-copy/decode-validation-ordering subboundary 外、WAV PCM/layout/writer、AVI timing accumulation、AVI PCM decode の Required proof 実装。
+- 任意長 scan/iteration、nested walker、dynamic Vec/copy を small model からどう拡張するか。decode validation/order は fixed small integer subboundary で実施済みであり、次候補は float conversion bit-exactness の solver cost 評価、mono/他 frame 数や任意長 stream への structural expansion の可否評価である。
 - Lean 等の強い手法の導入可否。対象は任意長・任意回数の算術不変条件に限定して評価する。
 - legacy whole-call proof を registry から物理削除する時期。代替 assurance と requirement state の整理が先である。
 - 旧 `docs/specs/formal-verification.md` との最終統合。

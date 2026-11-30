@@ -1,0 +1,13 @@
+Host: Windows x64 worktree G:/orca/workspaces/audio-lens/al274-mp4-pcm-decode-proof
+Shell: MINGW64/Git Bash
+mise: 2026.11.2 windows-x64 (2026-11-05)
+node: v26.12.1
+rustc: rustc 1.99.1 (58cf8f9c3 2026-10-13)
+cargo: cargo 1.99.1 (5f94df478 2026-08-27)
+Kani environment: WSL2 Ubuntu 24.04.4 LTS
+Kani: Kani Rust Verifier 0.68.0 (cargo plugin)
+CBMC: 6.11.0 (reported by cargo kani --version; cbmc is not independently on PATH)
+Memory measurement: /usr/bin/time -v wrapping each cargo kani invocation when available
+Base origin/main: 1ef0d4534afe8867f86d22343c26ce47a6ea266e
+Base ancestry check: git merge-base --is-ancestor 1ef0d4534afe8867f86d22343c26ce47a6ea266e origin/main exit 0
+Run id: unspecified (not present in Dispatch preamble or explore JSON)

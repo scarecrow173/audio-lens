@@ -447,13 +447,32 @@ input narrowing `kani::assume`、fmt/alloc/IO stub、proof-only production 置�
 explicit unwind は 3 entry production loop を覆う 4 とし、unwinding assertion を残す。
 
 `AL_KANI_HARNESS_GROUP=mp4-pcm-stream-copy AL_KANI_TIMEOUT_MS=600000 mise run test-formal-kani`
-で 2 proof を選択する。registry は 63 件。1 proof の予算は 600 秒以内・
+で 2 proof を選択する。当時の registry は 63 件だった。1 proof の予算は 600 秒以内・
 ピーク RSS 4 GiB 未満とする。mutation は production `extract_sample_bytes` の sample-description filterを外して lane
 failure を確認し、byte-for-byte revert 後に同じ laneを再実行する。境界、oracle、
 除外範囲、実行結果、変異、費用は
 [境界分析](../../evidence/al274-mp4-pcm-stream-copy-proof/boundary-analysis.md)
 と同ディレクトリの証跡に記録する。
 
+
+### MP4-PCM-EXTRACT-007 decode validation/ordering implementation boundary
+
+この slice は production `decode_pcm_bytes` が所有する validation composition と fixed small integer stream ordering/interleaving に限定する。mid-sample/mid-frame 判定は private pure seam `pcm_decode_validation` へ分解し、production `decode_pcm_bytes` はその verdict を現行どおりの `InputUnavailable`/`Malformed` error 種別と文言へ写像する。公開 API、precision、対応形式、decode/extraction semantics は変えない。proof-only copy や `cfg(kani)` production 置換は作らない。
+
+proof family は 5 件である。`mp4_decode_pcm_validation_bounded_exact` は full bool `float`、full u16 `bits`/`channels` と、width/channels から構成する 8 個の structural representative data length を使い、unsupported width、mid-sample、mid-frame、accept の exact complement と precedence を u128 arithmetic の independent oracle と比較する。zero channel は private seam の現行契約として、zero length accept・positive length mid-frame を独立にモデル化する。`mp4_decode_pcm_integer_stream_order_width8/16/24/32_bounded_exact` は 2 channel/2 frame/4 sample の fixed stereo streamで、production `decode_pcm_bytes` の output index `frame * channels + channel`、wire byte offset、endianness、signed/unsigned-offset を independent oracle と照合する。byte alphabet は `{00,01,7f,80,fe,ff,55,aa}` の representative set に限定し、scalar conversion の全 byte 域は既存 width別 proof に残す。`kani::assume`、fmt/alloc/IO stub、unwinding assertion 無効化は使わない。
+
+`AL_KANI_HARNESS_GROUP=mp4-pcm-decode AL_KANI_TIMEOUT_MS=600000 mise run test-formal-kani`
+で 5 proof を選択する。registry は 68 件。1 proof の予算は 600 秒以内・
+ピーク RSS 4 GiB 未満とする。shape selector を持つ初期 stream probe は width8 でも
+5 分時点で RSS 5.1 GiB を超えたため、mono/1 frame を含む shape を structural split
+せずに 1 proof へ入れる構成は採用しない。固定 stereo/two-frame へ分けたのは
+入力 narrowing ではなく cost cliff への境界分解であり、mono、3+ channel、
+1/3+ frame、任意長 stream、float conversion、multi-chunk、parser integration は
+未証明 scope に残す。mutation は frame stride を width へ縮めて lane failure を確認し、
+byte-for-byte revert 後に同じ lane を再実行する。境界、oracle、除外範囲、実行結果、
+変異、費用は
+[境界分析](../../evidence/al274-mp4-pcm-decode-proof/boundary-analysis.md)
+と同ディレクトリの証跡に記録する。
 
 ## canonical 21 proof の disposition 要約
 
@@ -583,7 +602,7 @@ Cross-repo Issue の起票または更新が必要と判断した場合は、実
 1. **pure helper への責務抽出をどこまで行うか。** True to the Code を最も強くするには実装から純粋算術/walker を切り出す。一方、製品コードの refactor を最小化するなら test-side model を作る。後者は接続条件が弱い。推奨は「小さい責務抽出を優先し、製品契約を変えない範囲で行う」である。
 2. **lazy diagnostic を独立した製品改善として採用するか。** Kani を通すためだけに診断実装を変えるべきではない。診断コスト自体が製品上も問題なら別 Issue で採用し、proof では diagnostic 契約を明示する。
 3. **固定長 sink/concrete matrix をどこまで使うか。** writer round-trip の symbolic end-to-end を維持するより、serialization/pcm conversion を symbolic local proof にし、integration は concrete matrix に寄せる案を推奨する。採用範囲は実装 slice で決める。
-4. **実行予算の確定値。** 本書では各 local proof 10 分以内・4GiB 未満、選択実行 10〜20 分、Daily sequential pack 60 分以内を設計予算とする。実測後に厳しすぎる/緩すぎる場合は証跡付きで調整する。2026-11-30 の cost matrix では、`mp4_extract_sample_bytes_first_error_bounded_exact` が 3 entry/10 byte/最大 6 byte output で max RSS 3526920 KiB に達した cost cliff を記録した。4 entry 以上・任意長 Vec・multi-chunk・parser integration へ直接拡張せず、次候補は production `decode_pcm_bytes` の mid-sample/mid-frame validation と fixed small integer stream order/interleaving proof、その次は float conversion bit-exactness の solver cost 評価とする。実施は後続 slice である。
+4. **実行予算の確定値。** 本書では各 local proof 10 分以内・4GiB 未満、選択実行 10〜20 分、Daily sequential pack 60 分以内を設計予算とする。実測後に厳しすぎる/緩すぎる場合は証跡付きで調整する。2026-11-30 の cost matrix では、`mp4_extract_sample_bytes_first_error_bounded_exact` が 3 entry/10 byte/最大 6 byte output で max RSS 3526920 KiB に達した cost cliff を記録した。4 entry 以上・任意長 Vec・multi-chunk・parser integration へ直接拡張しない。production `decode_pcm_bytes` の mid-sample/mid-frame validation と fixed small integer stream order/interleaving proof は本 slice で fixed stereo/two-frame boundary として実施し、その次は float conversion bit-exactness の solver cost 評価とする。
 5. **現行 legacy proof の retire 条件。** 代替 Required proof が Pass し、proptest と未証明領域の対応表が更新された時点で廃止/統合する。それまでは registry から外さないか、外す場合も NotRun/Deferred を明示するかを決める。
 
 ## 後続 slice に残す作業
@@ -599,4 +618,4 @@ Cross-repo Issue の起票または更新が必要と判断した場合は、実
 
 ## 完了時の検証境界
 
-元の設計/ledger slice では、ローカル検証を lease 内ファイルの markdown/JSON/照合に比例させ、`mise run fmt` と `mise exec -- prek run --all-files` を canonical hygiene とした。`check`/`lint`/`test`/`test-formal`/`test-formal-kani` はコード変更を伴わないため NotApplicable とした。後続 implementation slice では別途、対象クレートの `check`/`lint`/`test`/`test-formal` と選択 Kani assurance group を必須検証とする。MP4/AVI boundary slice の実行結果は `evidence/al274-mp4-avi-proof/verification.md`、MP4 scan slice の実行結果は `evidence/al274-mp4-scan-proof/verification.md`、AVI movi tag slice の実行結果は `evidence/al274-avi-movi-tag-proof/verification.md`、AVI movi scan collection slice の実行結果は `evidence/al274-avi-movi-scan-proof/verification.md`、AVI stream existence/kind classification slice の実行結果は `evidence/al274-avi-stream-kind-proof/verification.md`、AVI strh declaration slice の実行結果は `evidence/al274-avi-strh-declaration-proof/verification.md`、AVI video strf declaration slice の実行結果は `evidence/al274-avi-strf-declaration-proof2/verification.md`、AVI audio strf declaration slice の実行結果は `evidence/al274-avi-strf-audio-proof/verification.md`、format signature detection slice の実行結果は `evidence/al274-format-signature-proof/verification.md`、AVI strf capture slice の実行結果は `evidence/al274-avi-strf-capture-proof/verification.md`、MP4 PCM declaration/capability slice の実行結果は `evidence/al274-mp4-pcm-declaration-proof/verification.md`、MP4 table chunk-map slice の実行結果は `evidence/al274-mp4-table-chunk-map-proof/verification.md`、MP4 PCM extraction scalar slice の実行結果は `evidence/al274-mp4-pcm-extraction-proof/verification.md`、MP4 PCM stream-copy slice の実行結果は `evidence/al274-mp4-pcm-stream-copy-proof/verification.md` に記録する。統合検証は merge 後の対象 SHA に対する CI 証拠で確認する。
+元の設計/ledger slice では、ローカル検証を lease 内ファイルの markdown/JSON/照合に比例させ、`mise run fmt` と `mise exec -- prek run --all-files` を canonical hygiene とした。`check`/`lint`/`test`/`test-formal`/`test-formal-kani` はコード変更を伴わないため NotApplicable とした。後続 implementation slice では別途、対象クレートの `check`/`lint`/`test`/`test-formal` と選択 Kani assurance group を必須検証とする。MP4/AVI boundary slice の実行結果は `evidence/al274-mp4-avi-proof/verification.md`、MP4 scan slice の実行結果は `evidence/al274-mp4-scan-proof/verification.md`、AVI movi tag slice の実行結果は `evidence/al274-avi-movi-tag-proof/verification.md`、AVI movi scan collection slice の実行結果は `evidence/al274-avi-movi-scan-proof/verification.md`、AVI stream existence/kind classification slice の実行結果は `evidence/al274-avi-stream-kind-proof/verification.md`、AVI strh declaration slice の実行結果は `evidence/al274-avi-strh-declaration-proof/verification.md`、AVI video strf declaration slice の実行結果は `evidence/al274-avi-strf-declaration-proof2/verification.md`、AVI audio strf declaration slice の実行結果は `evidence/al274-avi-strf-audio-proof/verification.md`、format signature detection slice の実行結果は `evidence/al274-format-signature-proof/verification.md`、AVI strf capture slice の実行結果は `evidence/al274-avi-strf-capture-proof/verification.md`、MP4 PCM declaration/capability slice の実行結果は `evidence/al274-mp4-pcm-declaration-proof/verification.md`、MP4 table chunk-map slice の実行結果は `evidence/al274-mp4-table-chunk-map-proof/verification.md`、MP4 PCM extraction scalar slice の実行結果は `evidence/al274-mp4-pcm-extraction-proof/verification.md`、MP4 PCM stream-copy slice の実行結果は `evidence/al274-mp4-pcm-stream-copy-proof/verification.md`、MP4 PCM decode validation/ordering slice の実行結果は `evidence/al274-mp4-pcm-decode-proof/verification.md` に記録する。統合検証は merge 後の対象 SHA に対する CI 証拠で確認する。

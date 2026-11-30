@@ -1,0 +1,8 @@
+[lint] $ if [ "$#" -lt 1 ]; then
+   Compiling al-core v0.1.0 (G:\orca\workspaces\audio-lens\al274-mp4-pcm-decode-proof\crates\al-core)
+    Checking al-testkit v0.1.0 (G:\orca\workspaces\audio-lens\al274-mp4-pcm-decode-proof\crates\al-testkit)
+    Checking al-job v0.1.0 (G:\orca\workspaces\audio-lens\al274-mp4-pcm-decode-proof\crates\al-job)
+    Checking al-media v0.1.0 (G:\orca\workspaces\audio-lens\al274-mp4-pcm-decode-proof\crates\al-media)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 8.25s
+mbx[cache]: 0 hits, 15 misses; 0 B downloaded, 0 B uploaded, 1.7 MiB stored locally
+mbx[savings]: worktrees come and go. their 13.3 TiB logical now goes with them.

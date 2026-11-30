@@ -1,0 +1,120 @@
+{
+  "schema": "al274-proof-ledger/v1",
+  "run_id": "unspecified",
+  "issue": "audio-lens#274",
+  "property": "MP4-PCM-EXTRACT-007 decode validation/ordering subboundary",
+  "base_origin_main": "1ef0d4534afe8867f86d22343c26ce47a6ea266e",
+  "verdict": "pass",
+  "required_proofs": [
+    {
+      "name": "mp4_decode_pcm_validation_bounded_exact",
+      "verdict": "pass",
+      "raw_result": "VERIFICATION:- SUCCESSFUL",
+      "elapsed_ms": 14090,
+      "max_rss_kb": 315848
+    },
+    {
+      "name": "mp4_decode_pcm_integer_stream_order_width8_bounded_exact",
+      "verdict": "pass",
+      "raw_result": "VERIFICATION:- SUCCESSFUL",
+      "elapsed_ms": 13682,
+      "max_rss_kb": 505692
+    },
+    {
+      "name": "mp4_decode_pcm_integer_stream_order_width16_bounded_exact",
+      "verdict": "pass",
+      "raw_result": "VERIFICATION:- SUCCESSFUL",
+      "elapsed_ms": 18165,
+      "max_rss_kb": 507396
+    },
+    {
+      "name": "mp4_decode_pcm_integer_stream_order_width24_bounded_exact",
+      "verdict": "pass",
+      "raw_result": "VERIFICATION:- SUCCESSFUL",
+      "elapsed_ms": 20573,
+      "max_rss_kb": 507660
+    },
+    {
+      "name": "mp4_decode_pcm_integer_stream_order_width32_bounded_exact",
+      "verdict": "pass",
+      "raw_result": "VERIFICATION:- SUCCESSFUL",
+      "elapsed_ms": 22611,
+      "max_rss_kb": 507660
+    }
+  ],
+  "canonical": {
+    "raw_dir": "kani-canonical/",
+    "lane_verdict": "pass",
+    "total_elapsed_ms": 84794,
+    "max_observed_rss_kb": 507316
+  },
+  "post_revert": {
+    "raw_dir": "kani-post-revert/",
+    "lane_verdict": "pass",
+    "total_elapsed_ms": 89121,
+    "max_observed_rss_kb": 507660
+  },
+  "regression": {
+    "mp4-pcm-extraction": {
+      "lane_verdict": "pass",
+      "selected_proofs": 5,
+      "verified_proofs": 5,
+      "total_elapsed_ms": 38005,
+      "max_observed_rss_kb": 432664
+    },
+    "mp4-pcm-stream-copy": {
+      "lane_verdict": "pass",
+      "selected_proofs": 2,
+      "verified_proofs": 2,
+      "total_elapsed_ms": 192814,
+      "max_observed_rss_kb": 3526952
+    }
+  },
+  "mutation": {
+    "edit": "collapsed production pcm_decode_validation frame stride from width * channels to width",
+    "raw_dir": "kani-mutation/",
+    "lane_exit": 1,
+    "lane_verdict": "fail",
+    "verified_proofs": 4,
+    "failed_harnesses": ["mp4_decode_pcm_validation_bounded_exact"],
+    "restore": "byte-for-byte copy; sha256 c895c0499be8bbbd7e0db80d60574d2050cfd8ca16fc6c88c2f0f143087a999b; cmp exit 0",
+    "post_revert_lane": "kani-post-revert/verdict.json"
+  },
+  "cost_boundary": {
+    "aborted_probe": "symbolic 1-or-2 channel/frame shape selector width8 probe exceeded 5.1 GiB after about 5 minutes",
+    "adopted_boundary": "fixed stereo/two-frame width-split production stream proofs"
+  },
+  "runtime_verification": {
+    "fmt": "pass",
+    "check_al_media": "pass",
+    "lint_al_media": "pass",
+    "test_al_media": "pass",
+    "test_formal": "pass",
+    "runner_node_syntax": "pass",
+    "matrix_validator": "pass"
+  },
+  "branch_ci": {
+    "verdict": "NotRun",
+    "note": "pending push/read-only branch CI check at evidence generation time"
+  },
+  "residual_notrun": [
+    "MP4-PCM-EXTRACT-007 Property overall",
+    "mono/3+ channel",
+    "1/3+ frame",
+    "arbitrary length stream",
+    "float conversion bit-exactness",
+    "4+ entry stream-copy",
+    "multi-chunk materialization",
+    "parser integration",
+    "compressed codec semantics",
+    "diagnostics",
+    "I/O",
+    "allocation",
+    "public API whole no-panic",
+    "runner/Daily tactical redesign",
+    "WAV/AVI residual",
+    "complete cost matrix",
+    "Issue close"
+  ],
+  "rf_return": "No Ruviform file/Issue changed. Candidate reusable lesson only: structural split of stream shape is necessary when production Vec loops make symbolic shape composition exceed solver memory budget."
+}

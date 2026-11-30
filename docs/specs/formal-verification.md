@@ -65,7 +65,7 @@ Kani、TLA+、Lean は固定された昇格路ではなく、Property・保証�
 実行予算に応じて選ぶ補完的な手法である。Issue #274 における検証境界の
 正本は `docs/specs/formal-verification-boundary.md`、現行 registry と
 Property/cost の照合正本は `evidence/al274-kani-coverage-matrix/` である。
-2026-11-30 時点で canonical harness は 63 件、その内訳は 44 local proof
+2026-11-30 時点で canonical harness は 68 件、その内訳は 49 local proof
 (Pass evidence)と 19 legacy inventory、spike excluded は 12 件、正規
 proptest は 13 件、formal lane 内 deterministic regression は 1 件である。
 本文書は Property ごとの詳細な旧来仕様と設計経緯を保持するが、実行分類、
@@ -359,6 +359,24 @@ suite と `#[cfg(kani)]` bounded proof harness を同居させる。
   integration、compressed codec semantics、diagnostics、I/O、allocation、
   公開 API 全体 no-panic は保証外である。詳細な境界と coverage は
   `evidence/al274-mp4-pcm-stream-copy-proof/boundary-analysis.md` を正本とする。
+- **MP4-PCM-EXTRACT-007 decode validation/ordering subboundary exact proof**:
+  `crates/al-media/src/mp4.rs` の production `decode_pcm_bytes` が呼ぶ private
+  pure seam `pcm_decode_validation` と、同じ production decode path の fixed small
+  integer stream ordering/interleaving を検査する。validation proof は full bool
+  `float`、full u16 `bits`/`channels`、width/channels から構成する 8 個の
+  structural representative data length を使い、unsupported width、mid-sample、
+  mid-frame、accept の exact complement と precedence を u128 arithmetic の
+  independent oracle と比較する。zero channel の zero length accept/positive length
+  mid-frame は private seam の現行契約として独立 oracleへ明示する。stream ordering
+  proof は 2 channel/2 frame/4 sample、8/16/24/32-bit integer、representative byte
+  alphabet で production `decode_pcm_bytes` を直接呼び、output sample index
+  `frame * channels + channel`、wire byte offset、endianness、signed/unsigned-offset
+  を independent oracle と照合する。input narrowing assume、fmt/alloc/IO stub、
+  proof-only production 置換は使わない。mono/3+ channel、1/3+ frame、任意長 stream、
+  float conversion、multi-chunk、parser integration、compressed codec semantics、
+  diagnostics、I/O、allocation、公開 API 全体 no-panic は保証外である。詳細な
+  境界と coverage は `evidence/al274-mp4-pcm-decode-proof/boundary-analysis.md`
+  を正本とする。
 - **AVI-MOVI-003 tag identity exact proof**: `crates/al-media/src/avi.rs`
   の production pure helper `avi_movi_packet_tag` を symbolic full
   `[u8; 4]` chunk id だけで検査する。input narrowing assume は置かず、
@@ -753,8 +771,8 @@ RawVec/Layout/capacity 計算である。これらは検証対象の安全性・
   formal_containers`)。
 - `mise run test-formal-kani`: Kani lane。env-detect の結果に
   応じて pass/fail/not_run/unsupported を JSON verdict で返す。
-  登録 harness は 63 件(WAV 13 +
-  MP4 scan 1 + MP4 table chunk-map 14 + MP4 PCM declaration/capability 2 + MP4 PCM extraction 5 + MP4 PCM stream copy 2 + MP4/AVI boundary 2 +
+  登録 harness は 68 件(WAV 13 +
+  MP4 scan 1 + MP4 table chunk-map 14 + MP4 PCM declaration/capability 2 + MP4 PCM extraction 5 + MP4 PCM stream copy 2 + MP4 PCM decode validation/ordering 5 + MP4/AVI boundary 2 +
   AVI movi tag 1 + AVI movi composition 1 +
   AVI movi scan 1 + AVI stream kind 1 + AVI strh declaration 1 + AVI video strf declaration 1 +
   AVI audio strf declaration 1 + format signature 1 + AVI strf capture 3 +
@@ -768,7 +786,9 @@ RawVec/Layout/capacity 計算である。これらは検証対象の安全性・
   materialization subboundary の compositional split 14 proof、`"mp4-pcm-declaration"` は MP4-PCM-DECL-006 declaration/capability
   の 2 proof、`"mp4-pcm-extraction"` は MP4-PCM-EXTRACT-007 scalar subboundary
   の 5 proof、`"mp4-pcm-stream-copy"` は MP4-PCM-EXTRACT-007 stream-copy subboundary
-  の 2 proof、`"avi-movi-tag"` は AVI-MOVI-003 tag identity の 1 proof、
+  の 2 proof、`"mp4-pcm-decode"` は MP4-PCM-EXTRACT-007 decode validation composition
+  と fixed stereo/two-frame integer stream ordering/interleaving subboundary の 5 proof、
+  `"avi-movi-tag"` は AVI-MOVI-003 tag identity の 1 proof、
   `"avi-movi-composition"` は AVI-MOVI-003 movi entry composition の 1 proof、
   `"avi-movi-scan"` は AVI-MOVI-003 movi scan collection の 1 proof、
   `"avi-stream-kind"` は AVI stream existence/kind classification の 1 proof、
@@ -798,6 +818,10 @@ RawVec/Layout/capacity 計算である。これらは検証対象の安全性・
   MP4 bounded sample-stream materialization/copy composition の局所契約を再実行する。
   raw log の proof 結果、unwinding assertion、600 秒以内、ピーク RSS 4 GiB 未満を確認する。
   変更時は `mp4-pcm-extraction`、`mp4-table-chunk-map`、`mp4-scan`、`mp4-avi-boundary`、`mp4-pcm-declaration` と native parser test も確認する。
+- `AL_KANI_HARNESS_GROUP=mp4-pcm-decode AL_KANI_TIMEOUT_MS=600000 mise run test-formal-kani`:
+  MP4 decode validation composition と fixed small integer stream ordering/interleaving の局所契約を再実行する。
+  raw log の proof 結果、unwinding assertion、600 秒以内、ピーク RSS 4 GiB 未満を確認する。
+  変更時は `mp4-pcm-extraction`、`mp4-pcm-stream-copy`、`mp4-table-chunk-map`、`mp4-pcm-declaration` と native parser test も確認する。
 - `AL_KANI_HARNESS_GROUP=avi-wb-concatenation AL_KANI_TIMEOUT_MS=600000 mise run test-formal-kani`:
   この局所契約の再実行。`AL_KANI_LOG_DIR` で raw log と verdict を保持し、
   exit 0 だけでなく `pass` と `VERIFICATION:- SUCCESSFUL` を確認する。
