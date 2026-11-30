@@ -1,0 +1,5 @@
+[check] $ cargo check --locked --all-targets -p al-media
+    Checking al-media v0.1.0 (G:\orca\workspaces\audio-lens\al274-wav-pcm-layout-proof\crates\al-media)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.85s
+mbx[cache]: 10 hits, 0 misses; 0 B downloaded, 0 B uploaded, 0 B stored locally
+mbx[savings]: swept up 23.6 TiB logical so far. the broom is content-addressed.

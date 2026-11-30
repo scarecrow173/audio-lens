@@ -241,7 +241,7 @@ run = "cargo test --locked -p al-media --test formal_wav --test formal_container
 # Issue #256/#274: Kani bounded proof lane。Windows native では cargo kani が
 # 動かないため tools/run-formal-kani.mjs が実行環境を検出し(native
 # linux/macOS または WSL2)利用可能なら `cargo kani` を実行する。
-# 登録 harness は runner の HARNESSES が正本で、WAV 14 件 +
+# 登録 harness は runner の HARNESSES が正本で、WAV 15 件 +
 # MP4 scan 1 件 + MP4 table chunk-map 14 件 +
 # MP4 PCM declaration/capability 2 件 +
 # MP4 PCM extraction scalar 5 件 + MP4 PCM stream copy 2 件 +
@@ -252,7 +252,7 @@ run = "cargo test --locked -p al-media --test formal_wav --test formal_container
 # AVI strh declaration 1 件 + AVI video strf declaration 1 件 +
 # AVI audio strf declaration 1 件 + format signature 1 件 +
 # AVI strf capture 3 件 + AVI wb concatenation 1 件 + AVI strh presence 1 件 +
-# AVI clock start 1 件 + legacy containers 10 件の計 69 件。
+# AVI clock start 1 件 + legacy containers 10 件の計 70 件。
 # runner は全 harness に `-Z stubbing`
 # を渡して stub attribute 機構を有効化するが、stub attribute を
 # 持たない harness の検証意味論は変わらない。
@@ -264,7 +264,8 @@ run = "cargo test --locked -p al-media --test formal_wav --test formal_container
 # `AL_KANI_HARNESS_GROUP="wav-riff"` は WAV-RIFF-002 の
 # 1 proof、`"wav-chunk-scan"` は WAV-CHUNK-003 /
 # WAV-SCAN-004 の 2 proof、`"wav-range"` は WAV-RANGE-008 の
-# 2 proof、`"mp4-avi-boundary"` は MP4-BOX-002 / AVI-CHUNK-001 の
+# 2 proof、`"wav-pcm-layout"` は WAV-PCM-LAYOUT-006 scalar validation の
+# 1 proof、`"mp4-avi-boundary"` は MP4-BOX-002 / AVI-CHUNK-001 の
 # 2 proof、`"mp4-scan"` は MP4-SCAN-003 の 1 proof、
 # `"mp4-table-chunk-map"` は MP4-TABLE-005 stsc expansion/chunk-map
 # materialization subboundary の compositional split 14 proof、
@@ -295,7 +296,7 @@ run = "cargo test --locked -p al-media --test formal_wav --test formal_container
 # 上記 group は Required local proof の選択再実行単位として使う。
 # 19 件の legacy inventory は Required assurance 計算に含めず、
 # spike_ harness は canonical registry/coverage に混ぜない。
-# 未指定の全件 lane は現行 runner semantics 上 69 件を逐次実行する
+# 未指定の全件 lane は現行 runner semantics 上 70 件を逐次実行する
 # 運用確認であり、legacy timeout を含むため assurance pack Pass の
 # 同義語ではない。Daily Full CI への集約は design contract として
 # 維持するが、この task/workflow/runner semantics は変更しない。
@@ -307,7 +308,7 @@ run = "cargo test --locked -p al-media --test formal_wav --test formal_container
 # (環境不在は lane 失敗ではない — POLICIES §3)。実走して
 # verification 結果が出れば pass/fail で exit 0/1 の fail-closed。
 [tasks.test-formal-kani]
-description = "al-media WAV+MP4/AVI Kani bounded proofs via env-detect (69 harnesses, Issue #256/#274)"
+description = "al-media WAV+MP4/AVI Kani bounded proofs via env-detect (70 harnesses, Issue #256/#274)"
 run = "node tools/run-formal-kani.mjs"
 
 [tasks.verify-full]

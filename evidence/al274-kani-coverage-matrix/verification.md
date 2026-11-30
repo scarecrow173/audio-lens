@@ -2,7 +2,7 @@
 
 対象 Issue: `audio-lens#274`（`Refs #274`。Issue close ではない）。
 
-baseline `origin/main`: `6b5c2e662c1ec450861fb9109d49ffce2dcf4209`。
+baseline `origin/main`: `fadd09be1631114f476208099d7e1f2b6dd9990d`。
 branch: `feature/274-kani-coverage-matrix`。
 実施日: 2026-11-30（JST）。環境は `environment.txt`。
 
@@ -82,8 +82,8 @@ script は `tools/run-formal-kani.mjs`、formal test file、matrix、evidence pa
 
 ## Coverage/cost verification summary
 
-- canonical harness: 68。
-- canonical local proof: 49。matrix に転記した既存 verdict は全件 Pass evidence。
+- canonical harness: 70。
+- canonical local proof: 51。matrix に転記した既存 verdict は全件 Pass evidence。
 - legacy inventory: 19。`detect_format_signature_rules` は small legacy proof として Pass、残り 18 件は timeout/NotRun inventory であり Required assurance に使わない。
 - spike excluded: 12。canonical coverage に混ぜていない。
 - 正規 proptest: 13。deterministic regression: 1。
@@ -97,7 +97,11 @@ script は `tools/run-formal-kani.mjs`、formal test file、matrix、evidence pa
 
 ## 2026-11-30 update: MP4 PCM decode validation/order proof
 
-`mp4-pcm-decode` group を matrix に追加した。post-revert canonical lane は 5/5 pass、89.121 s、max RSS 507660 KiB。mutation lane は validation frame stride を `width` へ縮める変更を `mp4_decode_pcm_validation_bounded_exact` が `VERIFICATION:- FAILED` で検出し、byte-for-byte revert 後に再 Pass した。validator は `validate-matrix: PASS canonical=68 local=49 legacy=19 spike_excluded=12 proptest=13 deterministic=1 properties=30`。詳細は `../al274-mp4-pcm-decode-proof/verification.md` と `ledger.json` を参照する。Property 全体、mono/3+ channel、1/3+ frame、任意長 stream、float conversion、parser integration、公開 API 全体 no-panic は NotRun のままである。
+`mp4-pcm-decode` group を matrix に追加した。post-revert canonical lane は 5/5 pass、89.121 s、max RSS 507660 KiB。mutation lane は validation frame stride を `width` へ縮める変更を `mp4_decode_pcm_validation_bounded_exact` が `VERIFICATION:- FAILED` で検出し、byte-for-byte revert 後に再 Pass した。当時の validator は `validate-matrix: PASS canonical=68 local=49 legacy=19 spike_excluded=12 proptest=13 deterministic=1 properties=30`。詳細は `../al274-mp4-pcm-decode-proof/verification.md` と `ledger.json` を参照する。Property 全体、mono/3+ channel、1/3+ frame、任意長 stream、float conversion、parser integration、公開 API 全体 no-panic は NotRun のままである。
+
+## 2026-11-30 update: WAV PCM layout scalar validation proof
+
+`wav-pcm-layout` group を matrix に追加した。post-revert canonical lane は 1/1 pass、12.699 s、max RSS 259864 KiB。mutation lane は production helper の byte_rate equality 判定反転を `wav_pcm_layout_validation_exact` が `VERIFICATION:- FAILED` で検出し、byte-for-byte revert 後に再 Pass した。validator は `validate-matrix: PASS canonical=70 local=51 legacy=19 spike_excluded=12 proptest=13 deterministic=1 properties=30`。詳細は `../al274-wav-pcm-layout-proof/verification.md` と `ledger.json` を参照する。data length/frame alignment、PCM conversion、Vec decode、chunk scan、parser integration、diagnostics、I/O、allocation、公開 API 全体 no-panic は NotRun のままである。
 
 ## 残件
 
