@@ -1,0 +1,7 @@
+dispatched_at_utc=2026-11-30T08:46:09Z
+command=gh workflow run consumer-verify.yml -R scarecrow173/ruviform --ref main -f ruviform_rev=36867defc8db395768ddf397bfe746466dcb8542 -f audiolens_ref=19cde3dac6468dd189fe242d533edddfc7dae9e8 -f audiolens_expected_sha=19cde3dac6468dd189fe242d533edddfc7dae9e8 -f synvelis_ref=4d0ce65ecb9efef5ea58b7d73df207cacf598461 -f synvelis_expected_sha=4d0ce65ecb9efef5ea58b7d73df207cacf598461
+extra_tasks=(omitted: default empty for both consumers)
+run_url=https://github.com/scarecrow173/ruviform/actions/runs/46384534996
+run_id=46384534996
+dispatch_ref=main
+dispatch_head_sha=c6cee58f516e285abdc043413eb0516a6132c3eb
