@@ -84,6 +84,7 @@ Directory: `docs/test-specs`
 
 | TSPEC-wrJKlvvRSBIBiCNRBUkfYN | ruviform ef848f5c pin 追従の検証仕様 | approved | [ruviform-ef848f5c-rev-watch.md](./ruviform-ef848f5c-rev-watch.md) |
 | TSPEC-VnRerVIQNMsYdFtKzXUnYn | ruviform 36867def pin 追従の検証仕様 | approved | [ruviform-36867def-rev-watch.md](./ruviform-36867def-rev-watch.md) |
+| TSPEC-XupYfPTJQIxWSvyOMGVrm | ruviform f4d1334e pin 追従の検証仕様 | approved | [ruviform-f4d1334e-rev-watch.md](./ruviform-f4d1334e-rev-watch.md) |
 
 ## Settled <!-- doc-suite:settled-index -->
 
