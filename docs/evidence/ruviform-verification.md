@@ -106,6 +106,17 @@ Ruviform 依存・pin 更新・契約 API 採用・consumer oracle に関する�
 - repin後の `mise run bench-frozen` は exit 0、wall time 339,222ms で、kernel 4 cell と pipeline 3 cell の 7 cell がすべて pass、pipeline fingerprint pin diff は 0 だった。これは Windows/headless のローカル検証であり、merge 後 main SHA の CI 証拠、3OS CI、real GUI/EXT、cross-consumer exact verify、次回 pin bump は引き続き後続とする。
 
 
+## AL#127 ruviform pin 36867def 追従
+
+- candidate tuple: ruviform `36867defc8db395768ddf397bfe746466dcb8542` / lockfile resolved `36867defc8db395768ddf397bfe746466dcb8542` / branch `chore/127-ruviform-pin-36867def-new`。25 個の ruviform package が単一 SHA に解決され、manifest 非変更を維持。Worker 開始時・最終確認とも upstream main は target と一致し drift なし。
+- base lockfile pin は起稿前提の `eea9e209` ではなく `ef848f5c`（rf#1072 merge commit）だったため、指定全量 `eea9e209..36867def`（25 commits/275 files）を再分類しつつ、新規 consumer 差分は `ef848f5c..36867def`（16 commits/179 files）として評価した。起稿メモの `36867def..697f7377` drift は実測では成立せず、`697f7377` は target の ancestor。
+- `Cargo.lock` 差分は 25 個の ruviform source fragment のみ。package 追加・削除や無関係 version bump はない。
+- 差分評価: 新規導入層で AL lock 内 production src diff を持つのは `ruviform-audio-plugin-bridge` のみで、capture provenance 付き offline render attestation（`OfflineRenderScope::capture`/`OfflineRenderEvidenceRef::capture`、positive Verified は Agreed capture/VerifiedAgreement/stable boundary/CoordinatedCapture/ExactEchoConsumed/SaveState byte oracle を要求）が入る。rf#1083 の scoped capability `Verified` は fixture-private opt-in seam の測定条件に限定。rf#1081 は upstream consumer-verify workflow の OBS oracle wiring、rf#1085 は fixed tuple ruviform `ef848f5c` の evidence で target exact ではない。AL direct use は従来どおり `SampleFormat` map と rf628 oracle のみで、plugin/offline/state capture API direct use 0 件。transitive compile surface（dev-dependency `ruviform-audio-test` 経由）として非退行を確認。詳細は `evidence/al127/36867def-verification.md`。
+- 検証: pin guard、`cargo fetch --locked`、analysis/service/CLI/GUI check/test、UI typecheck/test（113 pass）、GPUI check/lint/test（118 pass）/build、real-headless blocked-probe（fail-closed 維持）、test-formal（14 pass）、prek が全て exit 0。`test al-analysis` は rf628 oracle を含む 151 tests pass、OBS noninterference oracle は 2 tests pass（candidate SHA 紐づけ）。
+- target `36867def` exact の upstream `ci` run 46342654418 は success（23/23 jobs）だが upstream covering evidence であり AL 受入の代用にしない。target exact の upstream `consumer-verify` run は未観測で NotRun/unknown。interactive real GUI/pixel/IME、macOS/Linux、外部実機、cross-consumer tuple、rf#1071/rf#1072 API の AL 側消費は Deferred/後続。rollback 条件は直前 pin `ef848f5c` への lockfile-primary 復帰手順として evidence に記録。
+
+
+
 ## 未検証・制約
 
 - canonical e2e +10%/locate +17% の net 回帰(#133)は未解消。ruviform 側の `prefers_direct` 係数 8.0 が pow2 radix-4 前提で誤判定すること、Full mode で tpl≈sig の smooth 化恩恵が薄いことを ruviform Issue として起票提案。
