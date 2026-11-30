@@ -1,7 +1,7 @@
 {
   "schema": "al274-kani-coverage-matrix/v1",
-  "generated_at": "2026-11-30",
-  "baseline_origin_main": "365053ba2f44b655e7a1b19572635ac5951a1ab6",
+  "generated_at": "2026-12-01",
+  "baseline_origin_main": "0771c8d90f1cae4223d112b5994fd744f24830dd",
   "issue": "https://github.com/scarecrow173/audio-lens/issues/274",
   "purpose": "canonical Kani registry、legacy inventory、spike exclusion、proptest laneを Property 起点の assurance/cost matrix へ正規化・同期する。runner semantics変更ではない",
   "vocabulary": {
@@ -21,8 +21,8 @@
     ]
   },
   "counts": {
-    "canonical_harnesses": 76,
-    "canonical_local": 57,
+    "canonical_harnesses": 79,
+    "canonical_local": 60,
     "legacy_inventory": 19,
     "deferred_classification": 0,
     "retired_candidate_classification": 0,
@@ -36,7 +36,7 @@
     "selection": "AL_KANI_HARNESS_GROUPまたはAL_KANI_HARNESSES。unknownはfail-closed not_run。groupとsubsetは排他",
     "assurance_pack_shape": "Required local proofをgroupで選択再実行し、legacy inventoryはRequired assurance計算から外す。全件laneはlegacy timeoutを含む運用確認であって assurance pack Passの同義語ではない",
     "daily_aggregation": "Daily Full CIへ集約する設計契約を文書化するだけで、CI/workflowやrunner semanticsはこの sliceで変更しない",
-    "full_lane_note": "未指定全件実行は76件を逐次実行する現行runner semantics。本matrixはそのregistry coverageを照合するが、legacy timeoutを完了コストにしない"
+    "full_lane_note": "未指定全件実行は79件を逐次実行する現行runner semantics。本matrixはそのregistry coverageを照合するが、legacy timeoutを完了コストにしない"
   },
   "properties": [
     {
@@ -194,7 +194,10 @@
         "wav_pcm_integer_sample_width24_exact",
         "wav_pcm_integer_sample_width32_exact",
         "wav_pcm_float32_sample_exact",
-        "wav_pcm_float64_sample_exact"
+        "wav_pcm_float64_sample_exact",
+        "wav_writer_integer_sample_width16_exact",
+        "wav_writer_integer_sample_width24_exact",
+        "wav_writer_integer_sample_width32_exact"
       ],
       "method_allocation": {
         "kani_exhaustive_scope": "scalar/fixed-width/finite compositionの declared local subboundary",
@@ -203,10 +206,12 @@
         "lean_candidate_scope": "任意長/任意回数の termination・accumulation・overflow invariant。採否は未決定で Required ではない",
         "deferred_scope": "公開 API 全体 no-panic、dynamic arbitrary length、parser integration全体、diagnostics、I/O、allocationの symbolic whole-call proof"
       },
-      "connection_conditions": "decode_samples の integer/float arm が width ごとの同じ production scalar conversion helper を呼び、layout valid/frame-aligned input の shell 契約、error kind/message、sample format/codec 名を変えないこと",
+      "connection_conditions": "decode_samples の integer/float arm と、WavWriter::write_samples が使う WavEncoding::encode_sample の整数分岐が、それぞれ同じ production scalar helper を呼ぶこと。layout/frame alignment、error kind/message、sample format/codec 名、writer output を変えないこと",
       "unproven_scope": [
         "f32 NaN payload/sign の exact bit 保存",
-        "writer encode clamp/round/cast",
+        "float writer encode と NaN payload/sign",
+        "WAV-WRITER-009 parameter/header/backpatch/padding",
+        "writer/reader round-trip 全体",
         "data length/frame alignment",
         "frame interleaving/sample loop ordering",
         "dynamic Vec decode/任意長 stream",
@@ -1849,6 +1854,156 @@
         "note": "同じ WSL/Kani/CBMC/ runner 条件の group内では比較できる。旧 whole-call timeoutや異なる cache 条件との速度比は計算しない"
       },
       "evidence_note": "evidence/al274-wav-float-conversion-proof/ の boundary-analysis/verification/ledger に照合"
+    },
+    {
+      "harness": "wav_writer_integer_sample_width16_exact",
+      "property_ids": ["WAV-PCM-CONV-007"],
+      "production_subject": "encode_pcm_s16 / encode_pcm_s24 / encode_pcm_s32",
+      "canonical_classification": "canonical local",
+      "requirement_state": "Required",
+      "verdict": "Pass",
+      "assurance_kind": "Bounded Exhaustive",
+      "assurance_target": "implementation",
+      "input_state_domain": "native-scale f64 の全 2^64 bit pattern。NaN は 0、±Inf は対応する飽和端点、±0 と subnormal は 0。有限値の half-away rounding・幅別 clamp・two's complement little-endian byte 列を独立 oracle と厳密照合",
+      "bound": "1 sample、固定 2/3/4 byte 出力。oracle は無反復。Vec/sample loop、frame interleaving、float writer を除外",
+      "assume_stub": "assume・stub・proof-only production 置換なし。unwinding assertions 有効",
+      "boundary_split": {
+        "Harness": "writer integer encode の width 別 3 harness",
+        "Input Domain": "各 width で f64 全 bit pattern。入力分割なし",
+        "Boundary": "production scalar integer encode seam。writer parameter/header/backpatch/padding と writer/reader round-trip 全体を除外"
+      },
+      "connection_conditions": "WavWriter::write_samples → WavEncoding::encode_sample の整数分岐 → 同じ固定長 helper。Vec への連結は native regression で確認し、形式 proof は scalar byte 列に限る",
+      "unproven_scope": [
+        "float writer encode と NaN payload/sign",
+        "WAV-WRITER-009 parameter/header/backpatch/padding",
+        "frame interleaving/Vec/sample loop",
+        "writer/reader round-trip 全体",
+        "parser integration/diagnostics/I/O/allocation",
+        "公開 API 全体 no-panic"
+      ],
+      "mutation_evidence": {
+        "status": "Pass",
+        "summary": "S24 の 4 byte 中の取得位置を下位 3 byte から上位 3 byte に変え、width24 proof の byte/weight equality が VERIFICATION:- FAILED。width16/32 は Pass、byte-for-byte revert 後 3/3 Pass。",
+        "evidence_path": "evidence/al274-wav-writer-integer-encode-proof/"
+      },
+      "rerun_group": "wav-writer-integer-encode",
+      "evidence_path": "evidence/al274-wav-writer-integer-encode-proof/kani-canonical/verdict.json",
+      "cost": {
+        "comparability": "comparable-within-group",
+        "proof_elapsed_ms": 11887,
+        "proof_max_rss_kb": 631808,
+        "raw_result": "VERIFICATION:- SUCCESSFUL",
+        "timed_out": false,
+        "rerun_cost": {
+          "group": "wav-writer-integer-encode",
+          "selected_proofs": 3,
+          "verified_proofs": 3,
+          "total_elapsed_ms": 37871,
+          "max_observed_rss_kb": 632612
+        },
+        "note": "同じ WSL/Kani/CBMC/ runner 条件の group内では比較できる。旧 whole-call timeoutや異なる cache 条件との速度比は計算しない"
+      },
+      "evidence_note": "evidence/al274-wav-writer-integer-encode-proof/ の boundary-analysis/verification/ledger に照合"
+    },
+    {
+      "harness": "wav_writer_integer_sample_width24_exact",
+      "property_ids": ["WAV-PCM-CONV-007"],
+      "production_subject": "encode_pcm_s16 / encode_pcm_s24 / encode_pcm_s32",
+      "canonical_classification": "canonical local",
+      "requirement_state": "Required",
+      "verdict": "Pass",
+      "assurance_kind": "Bounded Exhaustive",
+      "assurance_target": "implementation",
+      "input_state_domain": "native-scale f64 の全 2^64 bit pattern。NaN は 0、±Inf は対応する飽和端点、±0 と subnormal は 0。有限値の half-away rounding・幅別 clamp・two's complement little-endian byte 列を独立 oracle と厳密照合",
+      "bound": "1 sample、固定 2/3/4 byte 出力。oracle は無反復。Vec/sample loop、frame interleaving、float writer を除外",
+      "assume_stub": "assume・stub・proof-only production 置換なし。unwinding assertions 有効",
+      "boundary_split": {
+        "Harness": "writer integer encode の width 別 3 harness",
+        "Input Domain": "各 width で f64 全 bit pattern。入力分割なし",
+        "Boundary": "production scalar integer encode seam。writer parameter/header/backpatch/padding と writer/reader round-trip 全体を除外"
+      },
+      "connection_conditions": "WavWriter::write_samples → WavEncoding::encode_sample の整数分岐 → 同じ固定長 helper。Vec への連結は native regression で確認し、形式 proof は scalar byte 列に限る",
+      "unproven_scope": [
+        "float writer encode と NaN payload/sign",
+        "WAV-WRITER-009 parameter/header/backpatch/padding",
+        "frame interleaving/Vec/sample loop",
+        "writer/reader round-trip 全体",
+        "parser integration/diagnostics/I/O/allocation",
+        "公開 API 全体 no-panic"
+      ],
+      "mutation_evidence": {
+        "status": "Pass",
+        "summary": "S24 の 4 byte 中の取得位置を下位 3 byte から上位 3 byte に変え、width24 proof の byte/weight equality が VERIFICATION:- FAILED。width16/32 は Pass、byte-for-byte revert 後 3/3 Pass。",
+        "evidence_path": "evidence/al274-wav-writer-integer-encode-proof/"
+      },
+      "rerun_group": "wav-writer-integer-encode",
+      "evidence_path": "evidence/al274-wav-writer-integer-encode-proof/kani-canonical/verdict.json",
+      "cost": {
+        "comparability": "comparable-within-group",
+        "proof_elapsed_ms": 11371,
+        "proof_max_rss_kb": 631212,
+        "raw_result": "VERIFICATION:- SUCCESSFUL",
+        "timed_out": false,
+        "rerun_cost": {
+          "group": "wav-writer-integer-encode",
+          "selected_proofs": 3,
+          "verified_proofs": 3,
+          "total_elapsed_ms": 37871,
+          "max_observed_rss_kb": 632612
+        },
+        "note": "同じ WSL/Kani/CBMC/ runner 条件の group内では比較できる。旧 whole-call timeoutや異なる cache 条件との速度比は計算しない"
+      },
+      "evidence_note": "evidence/al274-wav-writer-integer-encode-proof/ の boundary-analysis/verification/ledger に照合"
+    },
+    {
+      "harness": "wav_writer_integer_sample_width32_exact",
+      "property_ids": ["WAV-PCM-CONV-007"],
+      "production_subject": "encode_pcm_s16 / encode_pcm_s24 / encode_pcm_s32",
+      "canonical_classification": "canonical local",
+      "requirement_state": "Required",
+      "verdict": "Pass",
+      "assurance_kind": "Bounded Exhaustive",
+      "assurance_target": "implementation",
+      "input_state_domain": "native-scale f64 の全 2^64 bit pattern。NaN は 0、±Inf は対応する飽和端点、±0 と subnormal は 0。有限値の half-away rounding・幅別 clamp・two's complement little-endian byte 列を独立 oracle と厳密照合",
+      "bound": "1 sample、固定 2/3/4 byte 出力。oracle は無反復。Vec/sample loop、frame interleaving、float writer を除外",
+      "assume_stub": "assume・stub・proof-only production 置換なし。unwinding assertions 有効",
+      "boundary_split": {
+        "Harness": "writer integer encode の width 別 3 harness",
+        "Input Domain": "各 width で f64 全 bit pattern。入力分割なし",
+        "Boundary": "production scalar integer encode seam。writer parameter/header/backpatch/padding と writer/reader round-trip 全体を除外"
+      },
+      "connection_conditions": "WavWriter::write_samples → WavEncoding::encode_sample の整数分岐 → 同じ固定長 helper。Vec への連結は native regression で確認し、形式 proof は scalar byte 列に限る",
+      "unproven_scope": [
+        "float writer encode と NaN payload/sign",
+        "WAV-WRITER-009 parameter/header/backpatch/padding",
+        "frame interleaving/Vec/sample loop",
+        "writer/reader round-trip 全体",
+        "parser integration/diagnostics/I/O/allocation",
+        "公開 API 全体 no-panic"
+      ],
+      "mutation_evidence": {
+        "status": "Pass",
+        "summary": "S24 の 4 byte 中の取得位置を下位 3 byte から上位 3 byte に変え、width24 proof の byte/weight equality が VERIFICATION:- FAILED。width16/32 は Pass、byte-for-byte revert 後 3/3 Pass。",
+        "evidence_path": "evidence/al274-wav-writer-integer-encode-proof/"
+      },
+      "rerun_group": "wav-writer-integer-encode",
+      "evidence_path": "evidence/al274-wav-writer-integer-encode-proof/kani-canonical/verdict.json",
+      "cost": {
+        "comparability": "comparable-within-group",
+        "proof_elapsed_ms": 14613,
+        "proof_max_rss_kb": 632612,
+        "raw_result": "VERIFICATION:- SUCCESSFUL",
+        "timed_out": false,
+        "rerun_cost": {
+          "group": "wav-writer-integer-encode",
+          "selected_proofs": 3,
+          "verified_proofs": 3,
+          "total_elapsed_ms": 37871,
+          "max_observed_rss_kb": 632612
+        },
+        "note": "同じ WSL/Kani/CBMC/ runner 条件の group内では比較できる。旧 whole-call timeoutや異なる cache 条件との速度比は計算しない"
+      },
+      "evidence_note": "evidence/al274-wav-writer-integer-encode-proof/ の boundary-analysis/verification/ledger に照合"
     },
     {
       "harness": "mp4_box_header_step_exact",
@@ -4839,6 +4994,16 @@
       "rss_measured_proofs": 2,
       "evidence_path": "evidence/al274-wav-float-conversion-proof/kani-canonical/verdict.json",
       "lane": "canonical-or-final"
+    },
+    "wav-writer-integer-encode": {
+      "verdict": "pass",
+      "selected_proofs": 3,
+      "verified_proofs": 3,
+      "total_elapsed_ms": 37871,
+      "max_observed_rss_kb": 632612,
+      "rss_measured_proofs": 3,
+      "evidence_path": "evidence/al274-wav-writer-integer-encode-proof/kani-canonical/verdict.json",
+      "lane": "post-revert-canonical"
     },
     "wav-chunk-scan": {
       "verdict": "pass",

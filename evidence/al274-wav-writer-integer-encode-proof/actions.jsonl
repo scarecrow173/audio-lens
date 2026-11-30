@@ -1,0 +1,8 @@
+{"ts":"2026-11-30T19:10Z","action":"boundary-design","result":"native-scale f64 の全 bit pattern、整数 bit/weight oracle、幅別固定出力を実装前に決定","evidence":"boundary-analysis.md"}
+{"ts":"2026-11-30T19:14Z","action":"solver-spike","result":"未登録の 3 候補が budget 内で SUCCESSFUL。正規 assurance 集計には含めない","evidence":"spike-solver-cost/"}
+{"ts":"2026-11-30T19:14Z","action":"pre-mutation","result":"候補 group は exit 0 / pass 3/3","evidence":"kani-pre-mutation/verdict.json"}
+{"ts":"2026-11-30T19:15Z","action":"mutation","result":"S24 の byte window を上位にずらし、width24 の equality だけが VERIFICATION:- FAILED。Windows の writer 回帰も検出","evidence":"kani-mutation/verdict.json"}
+{"ts":"2026-11-30T19:16Z","action":"revert","result":"cmp exit 0 と SHA-256 一致。final verification 前に main 0771c8d へ fast-forward","evidence":"mutation-revert/restore.txt"}
+{"ts":"2026-11-30T19:17Z","action":"post-revert","result":"canonical exit 0 / pass 3/3、37871 ms、632612 KiB。Windows 対象 crate と formal property 回帰も Pass","evidence":"kani-canonical/verdict.json"}
+{"ts":"2026-11-30T19:18Z","action":"neighbor-regression","result":"wav-pcm-conversion 4/4、wav-pcm-float-conversion 2/2、wav-pcm-layout 1/1 Pass","evidence":"verification.md"}
+{"ts":"2026-11-30T19:20Z","action":"matrix-sync","result":"canonical 79 / local 60 に更新。WAV-PCM-CONV-007 Property 全体は NotRun","evidence":"native/matrix-validator.txt"}

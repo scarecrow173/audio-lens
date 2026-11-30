@@ -1,0 +1,91 @@
+{
+  "schema": "al274-proof-ledger/v1",
+  "run_id": "task_8214e2177605",
+  "issue": "audio-lens#274",
+  "property": "WAV-PCM-CONV-007 writer integer encode scalar",
+  "dispatch_base": "a1caf4b0273362e3efb6e34aab3d03aa1a4dc613",
+  "base_origin_main": "0771c8d90f1cae4223d112b5994fd744f24830dd",
+  "sync_commit": "9ad912cc8700b8568179df16adf672f44f98b0ff",
+  "requirement_state": "Required",
+  "assurance_kind": "Bounded Exhaustive",
+  "assurance_target": "implementation",
+  "verdict": "Pass",
+  "property_overall_verdict": "NotRun",
+  "input_domain": {
+    "bits": "all u64 bit patterns reinterpreted as IEEE 754 binary64",
+    "oracle": "sign, exponent and fraction yield a rounded saturated integer; signed byte weights reconstruct the integer from observed output",
+    "assume": "none",
+    "stub": "none",
+    "split": "one harness per width; no input-domain split",
+    "unwind": "no loops in the production helpers or oracle; unwinding assertions remain enabled"
+  },
+  "canonical": {
+    "group": "wav-writer-integer-encode",
+    "lane": "post-revert",
+    "evidence": "kani-canonical/verdict.json",
+    "exit_code": 0,
+    "lane_verdict": "pass",
+    "verified_proofs": 3,
+    "total_elapsed_ms": 37871,
+    "max_observed_rss_kb": 632612
+  },
+  "required_proofs": [
+    {
+      "name": "wav_writer_integer_sample_width16_exact",
+      "raw_result": "VERIFICATION:- SUCCESSFUL",
+      "elapsed_ms": 11887,
+      "max_rss_kb": 631808
+    },
+    {
+      "name": "wav_writer_integer_sample_width24_exact",
+      "raw_result": "VERIFICATION:- SUCCESSFUL",
+      "elapsed_ms": 11371,
+      "max_rss_kb": 631212
+    },
+    {
+      "name": "wav_writer_integer_sample_width32_exact",
+      "raw_result": "VERIFICATION:- SUCCESSFUL",
+      "elapsed_ms": 14613,
+      "max_rss_kb": 632612
+    }
+  ],
+  "solver_cost_spike": {
+    "evidence": "spike-solver-cost/",
+    "classification": "unregistered candidates; excluded from assurance counts",
+    "budget_target_ms": 300000,
+    "budget_ceiling_ms": 600000,
+    "rss_limit_kib_exclusive": 4194304,
+    "max_wall_ms": 11152,
+    "max_observed_rss_kb": 632172
+  },
+  "mutation": {
+    "patch": "mutation-revert/s24-byte-window.patch",
+    "evidence": "kani-mutation/verdict.json",
+    "exit_code": 1,
+    "lane_verdict": "fail",
+    "detected_by": "wav_writer_integer_sample_width24_exact",
+    "failed_check": "actual == expected_sample::<24>(bits)",
+    "raw_result": "VERIFICATION:- FAILED",
+    "controls": "width16 and width32 remained successful",
+    "native_exit_code": 101,
+    "revert_cmp_exit_code": 0,
+    "restored_source_sha256": "2e7c1a0d3f5a0b30ca6f4c3e7ad4c61b3d0bc8325592ed7de4362b21a8d25cf8",
+    "revert_evidence": "mutation-revert/restore.txt"
+  },
+  "regression": {
+    "wav-pcm-conversion": "exit 0 / pass 4/4 / 22011 ms / 321300 KiB",
+    "wav-pcm-float-conversion": "exit 0 / pass 2/2 / 10755 ms / 321272 KiB",
+    "wav-pcm-layout": "exit 0 / pass 1/1 / 12203 ms / 327928 KiB"
+  },
+  "environment": "environment.txt",
+  "runtime_verification": "native/ and verification.md",
+  "rf_return": "No reusable contract candidate identified; no Ruviform issue or code change.",
+  "residual_notrun": [
+    "float writer encode and writer NaN payload/sign; f32 decode NaN payload/sign",
+    "WAV-WRITER-009 parameters, headers, backpatch and padding",
+    "frame interleaving, Vec/sample loop, reader/writer round-trip composition",
+    "parser integration, diagnostics, I/O, allocation, public API whole-call no-panic",
+    "MP4/AVI residual"
+  ],
+  "follow_up": "Complete cost matrix, legacy proof retirement, runner/Daily tactical redesign, Issue 278 document boundaries, Coordinator-managed docs indexes and integrated CI evidence."
+}

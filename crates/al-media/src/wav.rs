@@ -1260,22 +1260,81 @@ impl WavEncoding {
 
     fn encode_sample(self, v: f64, out: &mut Vec<u8>) {
         match self {
-            Self::PcmS16 => {
-                let s = v.round().clamp(f64::from(i16::MIN), f64::from(i16::MAX)) as i16;
-                out.extend_from_slice(&s.to_le_bytes());
-            }
-            Self::PcmS24 => {
-                let s = v.round().clamp(-8_388_608.0, 8_388_607.0) as i32;
-                let b = s.to_le_bytes();
-                out.extend_from_slice(&b[..3]);
-            }
-            Self::PcmS32 => {
-                let s = v.round().clamp(f64::from(i32::MIN), f64::from(i32::MAX)) as i32;
-                out.extend_from_slice(&s.to_le_bytes());
-            }
+            Self::PcmS16 => out.extend_from_slice(&encode_pcm_s16(v)),
+            Self::PcmS24 => out.extend_from_slice(&encode_pcm_s24(v)),
+            Self::PcmS32 => out.extend_from_slice(&encode_pcm_s32(v)),
             Self::Float32 => out.extend_from_slice(&(v as f32).to_le_bytes()),
             Self::Float64 => out.extend_from_slice(&v.to_le_bytes()),
         }
+    }
+}
+
+fn encode_pcm_s16(v: f64) -> [u8; 2] {
+    let s = v.round().clamp(f64::from(i16::MIN), f64::from(i16::MAX)) as i16;
+    s.to_le_bytes()
+}
+
+fn encode_pcm_s24(v: f64) -> [u8; 3] {
+    let s = v.round().clamp(-8_388_608.0, 8_388_607.0) as i32;
+    let [lo, mid, hi, _] = s.to_le_bytes();
+    [lo, mid, hi]
+}
+
+fn encode_pcm_s32(v: f64) -> [u8; 4] {
+    let s = v.round().clamp(f64::from(i32::MIN), f64::from(i32::MAX)) as i32;
+    s.to_le_bytes()
+}
+
+#[cfg(kani)]
+mod writer_integer_proofs {
+    use super::{encode_pcm_s16, encode_pcm_s24, encode_pcm_s32};
+
+    fn expected_sample<const WIDTH: u32>(bits: u64) -> i64 {
+        let exponent = ((bits >> 52) & 0x7ff) as u32;
+        let fraction = bits & ((1_u64 << 52) - 1);
+        if (exponent == 0x7ff && fraction != 0) || exponent < 1022 {
+            return 0;
+        }
+
+        let negative = bits >> 63 != 0;
+        let limit = 1_i64 << (WIDTH - 1);
+        let cap = if negative { limit } else { limit - 1 };
+        let magnitude = if exponent >= 1023 + WIDTH - 1 {
+            cap
+        } else {
+            // Shift the half-unit bit to bit zero before separating it.
+            let half_units = ((1_u64 << 52) | fraction) >> (1074 - exponent);
+            let rounded = ((half_units >> 1) + (half_units & 1)) as i64;
+            rounded.min(cap)
+        };
+        if negative { -magnitude } else { magnitude }
+    }
+
+    #[kani::proof]
+    fn wav_writer_integer_sample_width16_exact() {
+        let bits = kani::any();
+        let [lo, hi] = encode_pcm_s16(f64::from_bits(bits));
+        let actual = i64::from(lo) + 256 * i64::from(hi as i8);
+        assert_eq!(actual, expected_sample::<16>(bits));
+    }
+
+    #[kani::proof]
+    fn wav_writer_integer_sample_width24_exact() {
+        let bits = kani::any();
+        let [lo, mid, hi] = encode_pcm_s24(f64::from_bits(bits));
+        let actual = i64::from(lo) + 256 * i64::from(mid) + 65_536 * i64::from(hi as i8);
+        assert_eq!(actual, expected_sample::<24>(bits));
+    }
+
+    #[kani::proof]
+    fn wav_writer_integer_sample_width32_exact() {
+        let bits = kani::any();
+        let [lo, mid, hi, top] = encode_pcm_s32(f64::from_bits(bits));
+        let actual = i64::from(lo)
+            + 256 * i64::from(mid)
+            + 65_536 * i64::from(hi)
+            + 16_777_216 * i64::from(top as i8);
+        assert_eq!(actual, expected_sample::<32>(bits));
     }
 }
 
@@ -2158,6 +2217,43 @@ mod tests {
         let wav = encode(WavEncoding::PcmS16, 1, 48000, &[40_000.0, -40_000.0]);
         let audio = decode_wav(&wav).unwrap();
         assert_eq!(audio.samples, vec![32767.0, -32768.0]);
+    }
+
+    #[test]
+    fn integer_writer_emits_native_scale_pcm_bytes() {
+        let samples = [
+            4660.5,
+            -1.5,
+            f64::from_bits(0.5_f64.to_bits() - 1),
+            f64::NAN,
+            f64::INFINITY,
+            f64::NEG_INFINITY,
+        ];
+        let cases: [(WavEncoding, &[u8]); 3] = [
+            (
+                WavEncoding::PcmS16,
+                &[0x35, 0x12, 0xfe, 0xff, 0, 0, 0, 0, 0xff, 0x7f, 0, 0x80],
+            ),
+            (
+                WavEncoding::PcmS24,
+                &[
+                    0x35, 0x12, 0, 0xfe, 0xff, 0xff, 0, 0, 0, 0, 0, 0, 0xff, 0xff, 0x7f, 0, 0, 0x80,
+                ],
+            ),
+            (
+                WavEncoding::PcmS32,
+                &[
+                    0x35, 0x12, 0, 0, 0xfe, 0xff, 0xff, 0xff, 0, 0, 0, 0, 0, 0, 0, 0, 0xff, 0xff,
+                    0xff, 0x7f, 0, 0, 0, 0x80,
+                ],
+            ),
+        ];
+        for (encoding, expected) in cases {
+            let wav = encode(encoding, 1, 48000, &samples);
+            let data = wav_layout(&mut io::Cursor::new(&wav)).unwrap().data;
+            let end = data.data_offset + data.data_len;
+            assert_eq!(&wav[data.data_offset as usize..end as usize], expected);
+        }
     }
 
     #[test]

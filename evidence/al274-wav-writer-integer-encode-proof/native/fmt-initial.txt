@@ -1,0 +1,12 @@
+[fmt] $ cargo fmt --all -- --check
+Diff in \\?\G:\orca\workspaces\audio-lens\al274-writer-integer-proof\crates\al-media\src\wav.rs:2237:
+             (
+                 WavEncoding::PcmS24,
+                 &[
+[31m-                    0x35, 0x12, 0, 0xfe, 0xff, 0xff, 0, 0, 0, 0, 0, 0, 0xff, 0xff, 0x7f, 0, 0,
+[0m[31m-                    0x80,
+[0m[32m+                    0x35, 0x12, 0, 0xfe, 0xff, 0xff, 0, 0, 0, 0, 0, 0, 0xff, 0xff, 0x7f, 0, 0, 0x80,
+[0m                 ],
+             ),
+             (
+[fmt] ERROR task failed

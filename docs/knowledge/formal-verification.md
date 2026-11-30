@@ -114,7 +114,7 @@ open draft PR #281 は main に統合されていないが、WAV-RANGE-008 の r
 
 ## main 統合済み proof slice 群の知見
 
-PR #282 以降、WAV range、chunk scan、PCM layout scalar validation、format signature、MP4 box/scan/table chunk-map/PCM declaration/PCM extraction scalar/stream-copy、AVI chunk/movi/stream/strf/wb/timing arithmetic の local proof が段階的に統合された。現行 registry には 76 件の canonical harness があり、baseline `c91b8ce20c90733fa21098451cb768a74425884d` 以降に追加された local proof は 57 件である。`header_reads_valid_ranges_slice_exact` と `header_reads_invalid_ranges_error` は WAV-RANGE-008 の exact replacement へ置き換えられて退役した。
+PR #282 以降、WAV range、chunk scan、PCM layout scalar validation、format signature、MP4 box/scan/table chunk-map/PCM declaration/PCM extraction scalar/stream-copy、AVI chunk/movi/stream/strf/wb/timing arithmetic の local proof が段階的に統合された。現行 registry には 79 件の canonical harness があり、baseline `c91b8ce20c90733fa21098451cb768a74425884d` 以降に追加された local proof は 60 件である。`header_reads_valid_ranges_slice_exact` と `header_reads_invalid_ranges_error` は WAV-RANGE-008 の exact replacement へ置き換えられて退役した。
 
 主な local proof の最新の非 mutation pass evidence は、概ね次の範囲にある。
 
@@ -166,6 +166,8 @@ local proof へ転用せず residual NotRun として残す。
 WAV integer PCM conversion slice でも同じ functional-core 分解を使った。`decode_samples` 全体や public decoder ではなく、u8 unsigned offset binary と s16/s24/s32 little-endian signed integer conversion を width ごとの production scalar helper へ抽出し、fixed byte storage の全 bit pattern を独立 oracle と照合した。重要なのは、u8 centering と 24-bit sign extension を production と別形の bit/weight oracleで構成することである。24-bit sign extension を除去する mutation は width24 proof だけが検出し、width8/16/32 proofが無関係に Pass したため、ownership も確認できる。float conversion、writer encode、frame interleaving、Vec decode、parser integration はこの local proof へ転用しない。
 
 WAV float conversion slice では、同じ seam で f32/f64 wire byte conversion を production scalar helper へ抽出した。f64 は `{from,to}_bytes` の bit 保存意味論に乗るため NaN payload を含む全 bit pattern で exact equality を示せるが、f32 は `f64` widening が NaN sign/quiet bit/payload を exact に固定しない。したがって f32 proof は非 NaN input の widened output bits を integer oracleで exact equalityし、NaN input では NaN classification だけを検査する。これは証明の弱体化ではなく、Rust semantics 上主張できる範囲の分離である。byte order反転 mutation は float32 proof だけが検出し、writer encode、frame interleaving、Vec decode、parser integration は残る。
+
+writer integer encode では、production の `round` / `clamp` / cast を繰り返す代わりに、binary64 仮数の半単位 bit と符号別端点から期待値を算出した。出力 byte を位置ごとの重みで復元すれば、符号付き整数との等値で幅内の全 byte を確定できる。これにより `f64` の全 bit pattern を分割せずに 3 幅で実走し、S24 の byte 抽出位置をずらす mutation を検出した（`evidence/al274-wav-writer-integer-encode-proof/`）。同じ方法で float writer の NaN payload/sign や writer/reader の合成を証明したわけではない。
 
 ### AVI の partial proof は Property 全体 Pass にしない
 
@@ -230,7 +232,7 @@ AL#274 で採用された方向は、whole-call proof を直ちに捨てるの�
 
 - PR #281 で観測された valid proof timeout のような非線形 bitvector 算術に対し、Property 分解・lemma・solver のどれで解くか。
 - MP4 sample table の残り（stts/ctts、より大きな table、parser integration）、MP4 PCM extraction の scalar/stream-copy/decode-validation-ordering subboundary 外、WAV PCM writer、AVI timing accumulation、AVI PCM decode の Required proof 実装。
-- 任意長 scan/iteration、nested walker、dynamic Vec/copy を small model からどう拡張するか。decode validation/order は fixed small integer subboundary で実施済みであり、WAV-PCM-LAYOUT-006 は full scalar domain の exact-complement proof、WAV-PCM-CONV-007 integer/float conversion は width別 full bit-pattern exact/classification proofとして実装済みであり、次候補は writer encode scalar boundary、mono/他 frame 数や任意長 stream への structural expansion の可否評価である。
+- 任意長 scan/iteration、nested walker、dynamic Vec/copy を small model からどう拡張するか。WAV-PCM-LAYOUT-006 の scalar validation と WAV-PCM-CONV-007 の integer/float decode・writer integer encode は実施済み。次候補は float writer encode scalar と、decode validation/order の mono/他 frame 数や任意長 stream への拡張可否である。
 - Lean 等の強い手法の導入可否。対象は任意長・任意回数の算術不変条件に限定して評価する。
 - legacy whole-call proof を registry から物理削除する時期。代替 assurance と requirement state の整理が先である。
 - 旧 `docs/specs/formal-verification.md` との最終統合。

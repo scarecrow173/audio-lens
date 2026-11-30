@@ -113,10 +113,22 @@ script は `tools/run-formal-kani.mjs`、formal test file、matrix、evidence pa
 
 ## 残件
 
-- writer encode scalar boundary proof。
+- float writer encode scalar と f32 NaN payload/sign、WAV-WRITER-009。
+- MP4/AVI residual と完全 cost matrix。
 - runner/assurance pack/Daily 集約の tactical redesign。
 - 全体 mutation matrix。
 - legacy whole-call proof の retire 判定。
 - Lean 採否。
 - Required 検証の実走完遂と Issue close 判定。
 - docs index（`docs/**/README.md`）は Worker が編集せず、Coordinator が統合時に整備する。
+
+## 2026-12-01 update: WAV writer integer encode proof
+
+`wav-writer-integer-encode` を追加し、79 canonical / 60 local に同期した。
+post-revert canonical は 3/3 Pass、37.871 s、632612 KiB。
+S24 byte window の mutation では width24 の scalar equality が
+`VERIFICATION:- FAILED` となり、byte-for-byte revert 後に再 Pass した。
+validator は `validate-matrix: PASS canonical=79 local=60 legacy=19 spike_excluded=12 proptest=13 deterministic=1 properties=30`。
+[今回の検証](../al274-wav-writer-integer-encode-proof/verification.md) に
+Windows native、WSL2 の raw proof と近傍再実行、旧 whole-call との限定的な比較を記録した。
+WAV-PCM-CONV-007 Property 全体は NotRun を維持する。

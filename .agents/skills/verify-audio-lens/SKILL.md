@@ -183,8 +183,8 @@ mise run test-formal-kani   # Kani bounded proofs, environment-gated
   `<dir>/kani-<harness>.txt` and the final JSON verdict to
   `<dir>/verdict.json`. Provision inside WSL2:
   `cargo install --locked kani-verifier && cargo kani setup`.
-- The runner's `HARNESSES` array is the registry: 76 harnesses
-  (21 WAV + 1 MP4 scan + 14 MP4 table chunk-map + 2 MP4 PCM declaration/capability + 5 MP4 PCM extraction + 2 MP4 PCM stream-copy + 5 MP4 PCM decode validation/ordering + 2 MP4/AVI boundary + 1 AVI movi tag + 1 AVI movi composition + 1 AVI movi scan + 1 AVI stream kind + 1 AVI strh declaration + 1 AVI video strf declaration + 1 AVI audio strf declaration + 1 format signature + 3 AVI strf capture + 1 AVI `wb` concatenation + 1 AVI `strh` presence + 1 AVI clock start + 10 legacy containers). The consolidated Property/cost matrix is
+- The runner's `HARNESSES` array is the registry: 79 harnesses
+  (24 WAV + 1 MP4 scan + 14 MP4 table chunk-map + 2 MP4 PCM declaration/capability + 5 MP4 PCM extraction + 2 MP4 PCM stream-copy + 5 MP4 PCM decode validation/ordering + 2 MP4/AVI boundary + 1 AVI movi tag + 1 AVI movi composition + 1 AVI movi scan + 1 AVI stream kind + 1 AVI strh declaration + 1 AVI video strf declaration + 1 AVI audio strf declaration + 1 format signature + 3 AVI strf capture + 1 AVI `wb` concatenation + 1 AVI `strh` presence + 1 AVI clock start + 10 legacy containers). The consolidated Property/cost matrix is
   `evidence/al274-kani-coverage-matrix/coverage-matrix.json`; local proof
   Pass applies only to the declared input domain/bound/boundary and must not
   be read as dynamic arbitrary length, parser integration, public API
@@ -210,6 +210,9 @@ mise run test-formal-kani   # Kani bounded proofs, environment-gated
   `AL_KANI_HARNESS_GROUP="wav-pcm-float-conversion"` selects the two Required
   WAV-PCM-CONV-007 float conversion subboundary proofs
   (`wav_pcm_float32_sample_exact` and `wav_pcm_float64_sample_exact`);
+  `AL_KANI_HARNESS_GROUP="wav-writer-integer-encode"` selects the three Required
+  WAV-PCM-CONV-007 writer integer scalar proofs
+  (`wav_writer_integer_sample_width16/24/32_exact`);
   `AL_KANI_HARNESS_GROUP="mp4-avi-boundary"` selects the two Required
   MP4-BOX-002/AVI-CHUNK-001 proofs (`mp4_box_header_step_exact` and
   `avi_chunk_step_exact`); `AL_KANI_HARNESS_GROUP="mp4-scan"` selects
@@ -309,6 +312,16 @@ mise run test-formal-kani   # Kani bounded proofs, environment-gated
   parser integration, diagnostics, I/O, allocation, or public API no-panic.
   See `evidence/al274-wav-pcm-conversion-proof/` and
   `evidence/al274-wav-float-conversion-proof/` for boundary and mutation evidence.
+- For a change to WAV S16/S24/S32 writer sample conversion, run
+  `AL_KANI_HARNESS_GROUP=wav-writer-integer-encode AL_KANI_TIMEOUT_MS=600000 mise run test-formal-kani`.
+  Require a `pass` lane and `VERIFICATION:- SUCCESSFUL` from each raw log;
+  record elapsed time and peak RSS. The proofs cover all native-scale `f64`
+  bit patterns without assumptions, including rounding, saturation, NaN-to-zero,
+  and exact little-endian bytes. They do not cover float encode, writer headers,
+  sample loops, interleaving, or whole writer/reader round-trips. Rerun
+  `wav-pcm-conversion`, `wav-pcm-float-conversion`, `wav-pcm-layout`,
+  `mise run test al-media`, and `mise run test-formal`. See
+  `evidence/al274-wav-writer-integer-encode-proof/` for mutation and revert evidence.
 - For a change to MP4 sample-table `stsc` validation, per-chunk expansion,
   `stsz` count matching, `stco`/`co64` chunk offsets, or chunk-map materialization,
   run `AL_KANI_HARNESS_GROUP=mp4-table-chunk-map AL_KANI_TIMEOUT_MS=600000 mise run test-formal-kani`.

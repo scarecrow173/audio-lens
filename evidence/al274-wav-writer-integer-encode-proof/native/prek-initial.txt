@@ -1,0 +1,67 @@
+trim trailing whitespace.................................................Failed
+- hook id: trailing-whitespace
+- description: Trims trailing whitespace
+- exit code: 1
+- files were modified by this hook
+
+  Fixing evidence/al274-wav-writer-integer-encode-proof/kani-pre-mutation/kani-wav_writer_integer_sample_width16_exact.txt
+  Fixing evidence/al274-wav-writer-integer-encode-proof/kani-canonical/kani-wav_writer_integer_sample_width16_exact.txt
+  Fixing evidence/al274-wav-writer-integer-encode-proof/kani-mutation/kani-wav_writer_integer_sample_width16_exact.txt
+  Fixing evidence/al274-wav-writer-integer-encode-proof/kani-neighbor-wav-pcm-conversion/kani-wav_pcm_integer_sample_width32_exact.txt
+  Fixing evidence/al274-wav-writer-integer-encode-proof/kani-neighbor-wav-pcm-conversion/kani-wav_pcm_integer_sample_width16_exact.txt
+  Fixing evidence/al274-wav-writer-integer-encode-proof/kani-neighbor-wav-pcm-conversion/kani-wav_pcm_integer_sample_width24_exact.txt
+  Fixing evidence/al274-wav-writer-integer-encode-proof/spike-solver-cost/wav_writer_integer_sample_width16_exact.txt
+  Fixing evidence/al274-wav-writer-integer-encode-proof/kani-mutation/kani-wav_writer_integer_sample_width24_exact.txt
+  Fixing evidence/al274-wav-writer-integer-encode-proof/kani-canonical/kani-wav_writer_integer_sample_width32_exact.txt
+  Fixing evidence/al274-wav-writer-integer-encode-proof/kani-neighbor-wav-pcm-float-conversion/kani-wav_pcm_float32_sample_exact.txt
+  Fixing evidence/al274-wav-writer-integer-encode-proof/mutation-revert/s24-byte-window.patch
+  Fixing evidence/al274-wav-writer-integer-encode-proof/kani-pre-mutation/kani-wav_writer_integer_sample_width24_exact.txt
+  Fixing evidence/al274-wav-writer-integer-encode-proof/spike-solver-cost/wav_writer_integer_sample_width32_exact.txt
+  Fixing evidence/al274-wav-writer-integer-encode-proof/kani-neighbor-wav-pcm-conversion/kani-wav_pcm_integer_sample_width8_exact.txt
+  Fixing evidence/al274-wav-writer-integer-encode-proof/spike-solver-cost/wav_writer_integer_sample_width24_exact.txt
+  Fixing evidence/al274-wav-writer-integer-encode-proof/kani-mutation/kani-wav_writer_integer_sample_width32_exact.txt
+  Fixing evidence/al274-wav-writer-integer-encode-proof/kani-canonical/kani-wav_writer_integer_sample_width24_exact.txt
+  Fixing evidence/al274-wav-writer-integer-encode-proof/kani-pre-mutation/kani-wav_writer_integer_sample_width32_exact.txt
+  Fixing evidence/al274-wav-writer-integer-encode-proof/spike-solver-cost/layout-mirror/lane.txt
+fix end of files.........................................................Failed
+- hook id: end-of-file-fixer
+- description: Ensures that a file is either empty, or ends with one newline
+- exit code: 1
+- files were modified by this hook
+
+  Fixing evidence/al274-wav-writer-integer-encode-proof/native/test-formal.txt
+mixed line ending........................................................Failed
+- hook id: mixed-line-ending
+- description: Replaces or checks mixed line endings
+- exit code: 1
+- files were modified by this hook
+
+  Fixing evidence/al274-wav-writer-integer-encode-proof/environment.txt
+fix utf-8 byte order marker..............................................Passed
+check yaml...............................................................Passed
+check toml...............................................................Passed
+detect private key.......................................................Passed
+check illegal windows names..........................(no files to check)Skipped
+biome check --write......................................................Failed
+- hook id: biome-check
+- files were modified by this hook
+
+  Checked 30 files in 44ms. No fixes applied.
+  Checked 29 files in 62ms. No fixes applied.
+  Checked 29 files in 61ms. No fixes applied.
+  Checked 29 files in 87ms. Fixed 1 file.
+  Checked 29 files in 87ms. No fixes applied.
+  Checked 29 files in 46ms. Fixed 1 file.
+  Checked 29 files in 75ms. No fixes applied.
+  Checked 29 files in 93ms. Fixed 2 files.
+  Checked 29 files in 80ms. Fixed 1 file.
+  Checked 29 files in 79ms. No fixes applied.
+  Checked 29 files in 69ms. Fixed 1 file.
+  Checked 29 files in 89ms. No fixes applied.
+  Checked 29 files in 64ms. No fixes applied.
+  Checked 29 files in 58ms. Fixed 1 file.
+  Checked 29 files in 44ms. No fixes applied.
+  Checked 29 files in 47ms. No fixes applied.
+actionlint (changed workflows)...........................................Passed
+check-ci-workflow........................................................Passed
+check-ci-tracker-workflows...............................................Passed
