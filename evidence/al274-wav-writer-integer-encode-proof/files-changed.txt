@@ -50,6 +50,7 @@ evidence/al274-wav-writer-integer-encode-proof/kani-pre-mutation/kani-wav_writer
 evidence/al274-wav-writer-integer-encode-proof/kani-pre-mutation/kani-wav_writer_integer_sample_width32_exact.txt
 evidence/al274-wav-writer-integer-encode-proof/kani-pre-mutation/lane.txt
 evidence/al274-wav-writer-integer-encode-proof/kani-pre-mutation/verdict.json
+evidence/al274-wav-writer-integer-encode-proof/ledger.json
 evidence/al274-wav-writer-integer-encode-proof/mutation-revert/before.sha256
 evidence/al274-wav-writer-integer-encode-proof/mutation-revert/mutated.sha256
 evidence/al274-wav-writer-integer-encode-proof/mutation-revert/restore.txt

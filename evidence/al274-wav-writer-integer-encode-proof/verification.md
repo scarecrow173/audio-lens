@@ -5,6 +5,7 @@ Required / Bounded Exhaustive / Pass（3/3）。Property 全体は NotRun。
 dispatch 起点は `a1caf4b0273362e3efb6e34aab3d03aa1a4dc613`。
 最終検証前に `0771c8d90f1cae4223d112b5994fd744f24830dd` へ fast-forward した。
 増えた upstream 差分は別 Issue の cross-consumer evidence とその文書のみ。
+Sync Commit は `9ad912cc8700b8568179df16adf672f44f98b0ff`。
 ローカル検証は変更範囲に限る。統合受入には merge 後の対象 SHA の CI 証拠が必要。
 
 ## Runtime Verification

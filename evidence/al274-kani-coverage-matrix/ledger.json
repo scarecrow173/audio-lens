@@ -3,6 +3,7 @@
   "issue": "https://github.com/scarecrow173/audio-lens/issues/274",
   "baseline_origin_main": "0771c8d90f1cae4223d112b5994fd744f24830dd",
   "branch": "feature/274-wav-writer-integer-encode-proof",
+  "sync_commit": "9ad912cc8700b8568179df16adf672f44f98b0ff",
   "slice_verdict": "local verification pass; integration verification pending post-merge CI/Daily evidence",
   "counts": {
     "canonical_harnesses": 79,
