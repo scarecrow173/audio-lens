@@ -145,6 +145,12 @@ Ruviform 依存・pin 更新・契約 API 採用・consumer oracle に関する�
 - AudioLens 側再確認（Windows x86_64 headless、canonical = mise）: `mise run check-ruviform-lock` exit 0（25 packages・単一 SHA）、`mise run check-ruviform-rev` exit 0、`mise run test al-cli --test observability` exit 0（13 passed/0 failed）、`mise run test al-cli --test obs_noninterference` exit 0（2 passed/0 failed）。`mise exec -- prek run --all-files` も exit 0。詳細は `evidence/al127/f4d1334e-cross-consumer/cross-consumer-evidence.md`。
 - この cross-consumer exact evidence は ubuntu-latest 上の workflow 証拠であり、GUI-L2 real window、EXT-L3 native dock、macOS/Linux OS-L1、consumer-local Full CI、rf#281 acceptance Pass、merge 後 main SHA の CI 証拠には昇格しない。ruviform `6d1a121` 以降への pin bump、rf#1071/#1072/rf#1090 系 API の AL 側消費、real GUI/EXT、macOS/Linux、consumer-local Full CI、rf#281 close 判定、Issue close は residual work として残る。
 
+## AL#127 Ruviform pin ffc2aecb 追従
+
+- 固定候補 `ffc2aecb03355c5eaecc90373d5441e33a27ee17` を AL `dfa778dc22bb19900173b78df00f2a5200114441` で検証した。`Cargo.lock` の Ruviform 25 source fragment のみ更新し、manifest は未変更。vendor `REV` も一致した。上流 main は検証中に `4ad7e1e1` へ進んだため、固定候補と区別する。
+- rf1072 の capture 証拠、rf1090 の host/wire・bridge・adapter、rf1009 の driver/xrun 差分を分類した。AL は Plugin/Device の新 API を利用しない。plugin-core/host/bridge は分析テストの推移依存としてコンパイルを確認した。
+- Windows headless の既存 oracle、CLI 非依存性、GPUI Native Build/Link と blocked-probe、OBS 個別 lane（2 件）を確認し、この検証範囲で採用と判断した。exact upstream CI/consumer-verify は未観測。実 GUI・外部実機・他 OS・cross-consumer の受入は別 gate とする。コマンド、採否、復帰条件は[実行記録](../../evidence/al127/ffc2aecb-verification.md)を参照。
+
 ## 未検証・制約
 
 - canonical e2e +10%/locate +17% の net 回帰(#133)は未解消。ruviform 側の `prefers_direct` 係数 8.0 が pow2 radix-4 前提で誤判定すること、Full mode で tpl≈sig の smooth 化恩恵が薄いことを ruviform Issue として起票提案。
