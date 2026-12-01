@@ -92,6 +92,7 @@ Directory: `docs/specs`
 | SPEC-daLUDIIQQJcOoCZnGFcerK | ruviform pin 36867def 追従評価（AL#127 pin 追従 slice） | approved | [ruviform-36867def-rev-watch.md](./ruviform-36867def-rev-watch.md) |
 | SPEC-eSNMYqSsiqUlWyjfftTcF | ruviform pin f4d1334e 追従評価（AL#127 pin 追従 slice） | approved | [ruviform-f4d1334e-rev-watch.md](./ruviform-f4d1334e-rev-watch.md) |
 | SPEC-BQ4aFyd0Pc8kV2nM6wLe | Ruviform ffc2aecb pin の追従評価 | approved | [ruviform-ffc2aecb-rev-watch.md](./ruviform-ffc2aecb-rev-watch.md) |
+| SPEC-J2qM7eL4sN9xR5fV8kPt | Ruviform 4ad7e1e1 pin の追従評価 | approved | [ruviform-4ad7e1e1-rev-watch.md](./ruviform-4ad7e1e1-rev-watch.md) |
 
 ## Settled <!-- doc-suite:settled-index -->
 
