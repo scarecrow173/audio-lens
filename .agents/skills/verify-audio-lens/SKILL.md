@@ -183,8 +183,8 @@ mise run test-formal-kani   # Kani bounded proofs, environment-gated
   `<dir>/kani-<harness>.txt` and the final JSON verdict to
   `<dir>/verdict.json`. Provision inside WSL2:
   `cargo install --locked kani-verifier && cargo kani setup`.
-- The runner's `HARNESSES` array is the registry: 81 harnesses
-  (24 WAV + 1 MP4 scan + 14 MP4 table chunk-map + 2 MP4 PCM declaration/capability + 5 MP4 PCM extraction + 2 MP4 PCM stream-copy + 5 MP4 PCM decode validation/ordering + 2 MP4/AVI boundary + 1 AVI movi tag + 1 AVI movi composition + 1 AVI movi scan + 1 AVI stream kind + 1 AVI strh declaration + 1 AVI video strf declaration + 1 AVI audio strf declaration + 1 format signature + 3 AVI strf capture + 1 AVI `wb` concatenation + 1 AVI `strh` presence + 1 AVI clock start + 10 legacy containers). The consolidated Property/cost matrix is
+- The runner's `HARNESSES` array is the registry: 83 harnesses
+  (64 local proofs + 19 legacy inventory). The consolidated Property/cost matrix is
   `evidence/al274-kani-coverage-matrix/coverage-matrix.json`; local proof
   Pass applies only to the declared input domain/bound/boundary and must not
   be read as dynamic arbitrary length, parser integration, public API
@@ -240,6 +240,9 @@ mise run test-formal-kani   # Kani bounded proofs, environment-gated
   MP4-PCM-EXTRACT-007 decode validation/ordering subboundary proofs
   (`mp4_decode_pcm_validation_bounded_exact` and
   `mp4_decode_pcm_integer_stream_order_width8/16/24/32_bounded_exact`);
+  `AL_KANI_HARNESS_GROUP="mp4-pcm-float-conversion"` selects the two Required
+  MP4-PCM-EXTRACT-007 float scalar conversion proofs
+  (`mp4_pcm_float32_sample_exact` and `mp4_pcm_float64_sample_exact`);
   `AL_KANI_HARNESS_GROUP="avi-movi-tag"`
   selects the Required AVI-MOVI-003 tag identity proof
   (`avi_movi_packet_tag_exact`); `AL_KANI_HARNESS_GROUP="avi-movi-composition"`
@@ -397,6 +400,14 @@ mise run test-formal-kani   # Kani bounded proofs, environment-gated
   counts, arbitrary-length streams, float conversion, parser integration,
   compressed codecs, diagnostics, I/O, allocation, or public API no-panic.
   See `evidence/al274-mp4-pcm-decode-proof/` for boundary and mutation evidence.
+- MP4 PCM float の読み取りを変更した場合は
+  `AL_KANI_HARNESS_GROUP=mp4-pcm-float-conversion AL_KANI_TIMEOUT_MS=600000 mise run test-formal-kani`
+  を実行し、raw success、lane `pass`、600 秒以内、peak RSS 4 GiB 未満を確認する。
+  両 endian の全 bit pattern を幅別に検査するが、f32 NaN は分類のみで、
+  sign/payload/quiet bit と parser integration は保証外である。
+  近傍の `mp4-pcm-decode` と `mp4-pcm-extraction`、`mise run test al-media` と
+  `mise run test-formal` も実行する。証跡は
+  `evidence/al274-mp4-pcm-float-conversion-proof/` を参照する。
 - For a change to AVI audio selection or append order, run
   `AL_KANI_HARNESS_GROUP=avi-wb-concatenation AL_KANI_TIMEOUT_MS=600000 mise run test-formal-kani`
   and check both the verdict and the raw proof result. Unlike the `strf`

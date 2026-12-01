@@ -70,6 +70,8 @@ const verdictPath = {
   "mp4-pcm-extraction": "evidence/al274-mp4-pcm-extraction-proof/kani-post-revert/verdict.json",
   "mp4-pcm-stream-copy": "evidence/al274-mp4-pcm-stream-copy-proof/kani-post-revert/verdict.json",
   "mp4-pcm-decode": "evidence/al274-mp4-pcm-decode-proof/kani-post-revert/verdict.json",
+  "mp4-pcm-float-conversion":
+    "evidence/al274-mp4-pcm-float-conversion-proof/kani-canonical/verdict.json",
 };
 const costByHarness = new Map();
 const groupCost = {};
@@ -106,7 +108,8 @@ for (const [group, p] of Object.entries(verdictPath)) {
       group === "wav-riff" ||
       group === "wav-pcm-conversion" ||
       group === "wav-writer-integer-encode" ||
-      group === "wav-writer-float-encode"
+      group === "wav-writer-float-encode" ||
+      group === "mp4-pcm-float-conversion"
         ? "post-revert-canonical"
         : p.includes("post-revert")
           ? "post-revert"
@@ -515,6 +518,29 @@ const groupMeta = {
     ],
     "evidence/al274-mp4-pcm-decode-proof/",
     "frame strideをwidthへ縮めるmutationを validation proof が検出。",
+  ),
+  "mp4-pcm-float-conversion": meta(
+    ["MP4-PCM-EXTRACT-007"],
+    "decode_pcm_f32_sample / decode_pcm_f64_sample",
+    "[u8; 4] / [u8; 8] の全 bit pattern と全 bool endian。f64 は NaN を含む wire bit 同一性、f32 は非 NaN の widened bit 同一性と NaN 分類",
+    "固定 byte storage。oracle の反復は 4 / 8 回、unwind は 5 / 9",
+    "assume・stub・proof-only production 置換なし。unwinding assertions 有効",
+    [
+      "float 幅別 2 harness",
+      "分割なし。各幅で全 byte pattern × 全 endian",
+      "production scalar helper。slice 変換、sample loop と parser integration を除外",
+    ],
+    "decode_pcm_bytes の float 分岐が幅ごとに同じ production helper を呼ぶこと",
+    [
+      "f32 NaN sign/payload/quiet bit",
+      "float frame alignment/interleaving",
+      "任意長 Vec/stream と multi-chunk",
+      "parser integration / compressed codec semantics",
+      "diagnostics/I/O/allocation",
+      "公開 API 全体 no-panic",
+    ],
+    "evidence/al274-mp4-pcm-float-conversion-proof/",
+    "各幅の big-endian 分岐を little-endian 読み取りに置換すると、両 proof が独立 oracle の assertion で失敗した。",
   ),
   "avi-movi-tag": meta(
     ["AVI-MOVI-003"],
@@ -1122,7 +1148,8 @@ const unprovenOverride = {
     "4+ entries",
     "任意長/大容量 stream",
     "multi-chunk end-to-end materialization",
-    "float32/float64 conversion",
+    "f32 NaN sign/payload/quiet bit",
+    "float frame alignment/interleaving",
     "mono/3+ channelや1/3+ frameなど fixed stereo two-frame 外の frame alignment/interleaving",
     "parser integration",
     "compressed codec semantics",
@@ -1390,6 +1417,8 @@ cost += `\n## 実装済み proof familyの要点\n\n| family | canonical/post-re
 | MP4 PCM decode validation/ordering | canonical 84.794 s / 507316 KiB、post-revert 89.121 s / 507660 KiB | symbolic shape selector を固定 stereo/two-frame へ structural split したことで production decode stream proof が予算内に入った。mono/他 frame 数・任意長は未証明 |\n\n## stream-copy cost cliff\n\n\`mp4_extract_sample_bytes_first_error_bounded_exact\` は post-revert で 259.420 s・3526920 KiBだった。Specで「約3.53 GiB」と呼ばれている値は、正確には 3526920 KiB、十進では約3.53 GB、二進では約3.36 GiBである。重要なのは単位の丸めではなく、3 entry・10 byte data・選択ごと最大2 byteという小さい bounded streamでも 4 GiB未満の設計天井へ比較的近いことである。\n\nこの事実から、4+ entries、任意長 Vec、multi-chunk table materialization、float conversion、frame/interleaving、parser integrationへ直接拡張しない。拡張には、memoryを支配する cross product/oracle/production loop分解の再設計が先である。\n\n## 旧 whole-call proofとの比較不能条件\n\n- 旧 canonical laneは 1500 秒/proofで 20/21 が timeoutした。timeout到達は proof完了コストではない。\n- trial capは 600/900/1200 秒、canonical capは1500秒であり、条件が異なる。\n- 旧RSSの多くは進行中サンプルで、新規local proofは \`/usr/bin/time -v\` のmax RSSである。\n- 保証範囲も違う。旧proofはwriter/container/allocation/fmtを含むwhole-callで、新規proofは狭いlocal seamである。\n- したがって速度比・メモリ削減率は計算しない。comparableなのは同一group内の選択再実行costだけである。partialなのはdetect_format small proof程度で、boundary差を考慮しても直接比較はしない。\n\n## 次のimplementation candidate(実装しない前提の優先順位)
 
 production \`decode_pcm_bytes\` の mid-sample/mid-frame validation と fixed small integer stream order/interleaving proof は PR #313 で実装済み。WAV-PCM-LAYOUT-006 scalar validation は PR #316、WAV-PCM-CONV-007 integer decode は PR #319、float decode は PR #321 で実証した。writer integer / float encode scalar は全 \`f64\` bit pattern を実用予算内で照合できた。次候補は MP4/AVI residual の個別 boundary analysis である。mono/他 frame 数・任意長 stream は decode validation/ordering の residual として別途評価する。
+
+MP4 float scalar decode は既存 integer/stream-copy proof へ合成せず、独立した 2 proof で両 endian を検証した。選択再実行コストは上表、spike・mutation・近傍との限定比較は [slice verification](../al274-mp4-pcm-float-conversion-proof/verification.md) を参照する。旧 MP4 whole-call proof の timeout を完了時間として速度比に使わない。
 
 後続 slice でも、4+ entriesや任意長streamの直接拡張はcost cliffを踏まえて候補から外す。
 `;

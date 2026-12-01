@@ -1,0 +1,9 @@
+{"date":"2026-12-01","action":"boundary","result":"main 67b2f465、両 endian 全域・幅別 2 proof・独立整数 oracle・違反検出・600 秒 / 4 GiB 未満を定義","evidence":"boundary-analysis.md"}
+{"date":"2026-12-01","action":"spike","exit_code":0,"lane_verdict":"pass","result":"正式 registry 外で 2/2 proof 成功","evidence":"spike-solver-cost/verdict.json"}
+{"date":"2026-12-01","action":"candidate-mutation","exit_code":1,"lane_verdict":"fail","result":"両 helper の endian 変更を検出","evidence":"kani-mutation-candidate/verdict.json"}
+{"date":"2026-12-01","action":"candidate-revert","exit_code":0,"lane_verdict":"pass","result":"SHA-256 一致、復元後 2/2 成功","evidence":"kani-post-revert-candidate/verdict.json"}
+{"date":"2026-12-01","action":"canonical-mutation","exit_code":1,"lane_verdict":"fail","result":"正式 group で同じ mutation を 2/2 検出","evidence":"kani-mutation/verdict.json"}
+{"date":"2026-12-01","action":"canonical-revert","exit_code":0,"lane_verdict":"pass","result":"SHA-256 一致、正式 group 2/2 成功","evidence":"kani-canonical/verdict.json"}
+{"date":"2026-12-01","action":"runtime","exit_code":0,"result":"fmt / check al-media / lint al-media / test al-media / test-formal 完了","evidence":"native/"}
+{"date":"2026-12-01","action":"neighbors","exit_code":0,"result":"decode 5/5 と extraction 5/5 成功","evidence":"verification.md"}
+{"date":"2026-12-01","action":"matrix-sync","exit_code":0,"result":"83 canonical / 64 local / 19 legacy、validator Pass","evidence":"native/validate-matrix.txt"}

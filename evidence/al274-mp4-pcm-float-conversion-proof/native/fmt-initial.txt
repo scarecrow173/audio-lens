@@ -1,0 +1,39 @@
+[fmt] $ cargo fmt --all -- --check
+Diff in \\?\G:\orca\workspaces\audio-lens\al274-mp4-float-proof\crates\al-media\src\mp4.rs:2667:
+         verify_pcm_integer_sample_width::<4>();
+     }
+
+[31m-    fn expected_float_wire_bits<const WIDTH: usize>(
+[0m[31m-        bytes: [u8; WIDTH],
+[0m[31m-        big_endian: bool,
+[0m[31m-    ) -> u64 {
+[0m[32m+    fn expected_float_wire_bits<const WIDTH: usize>(bytes: [u8; WIDTH], big_endian: bool) -> u64 {
+[0m         let mut bits = 0;
+         for digit in 0..WIDTH {
+             let index = if big_endian { WIDTH - 1 - digit } else { digit };
+Diff in \\?\G:\orca\workspaces\audio-lens\al274-mp4-float-proof\crates\al-media\src\mp4.rs:2706:
+             assert_eq!((actual >> 52) & 0x7ff, 0x7ff);
+             assert_ne!(actual & ((1u64 << 52) - 1), 0);
+         } else {
+[31m-            assert_eq!(actual, expected_widened_non_nan_bits(sign, exponent, fraction));
+[0m[32m+            assert_eq!(
+[0m[32m+                actual,
+[0m[32m+                expected_widened_non_nan_bits(sign, exponent, fraction)
+[0m[32m+            );
+[0m         }
+     }
+
+Diff in \\?\G:\orca\workspaces\audio-lens\al274-mp4-float-proof\crates\al-media\src\mp4.rs:3440:
+     fn decode_pcm_float_samples_preserve_endianness_and_precision() {
+         for big_endian in [false, true] {
+             let f32_layout = pcm_decode_layout(true, true, big_endian, 32, 1);
+[31m-            let f32_wire = if big_endian { [0x80, 0, 0, 1] } else { [1, 0, 0, 0x80] };
+[0m[32m+            let f32_wire = if big_endian {
+[0m[32m+                [0x80, 0, 0, 1]
+[0m[32m+            } else {
+[0m[32m+                [1, 0, 0, 0x80]
+[0m[32m+            };
+[0m             let (samples, format) = decode_pcm_bytes(&f32_layout, &f32_wire).unwrap();
+             assert_eq!(format, SampleFormat::Float32);
+             assert_eq!(samples[0].to_bits(), 0xb6a0_0000_0000_0000);
+[fmt] ERROR task failed
