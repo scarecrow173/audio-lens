@@ -1,0 +1,61 @@
+{
+  "schema": "al274-proof-ledger/v1",
+  "issue": "audio-lens#274",
+  "run_id": "task_0c9b450cb833",
+  "property": "WAV-PCM-CONV-007 writer float encode scalar",
+  "branch": "feature/274-wav-writer-float-encode-proof",
+  "base_origin_main": "a5adf7ac64bf6cf2c6722b99fb726ec1c3abac03",
+  "sync_commit": "39104b5df9fd90e20424dc26db5b5c2eb3e8661d",
+  "requirement_state": "Required",
+  "assurance_kind": "Bounded Exhaustive",
+  "assurance_target": "implementation",
+  "verdict": "Pass",
+  "property_overall_verdict": "NotRun",
+  "integrated_verdict": "NotRun",
+  "input_domain": {
+    "bits": "各幅で native-scale binary64 の全 2^64 bit pattern",
+    "assume": "なし",
+    "stub": "なし",
+    "split": "幅別 2 proof。入力領域の分割なし",
+    "oracle": "byte の位置重みで復元し、Float64 は入力整数と比較。Float32 は非 NaN の ties-to-even を整数演算で計算し、NaN は分類のみ",
+    "scope": "boundary-analysis.md"
+  },
+  "canonical": {
+    "group": "wav-writer-float-encode",
+    "evidence": "kani-canonical/verdict.json",
+    "exit_code": 0,
+    "lane_verdict": "pass",
+    "verified_proofs": 2,
+    "total_elapsed_ms": 56483,
+    "max_observed_rss_kb": 317640
+  },
+  "solver_cost_spike": {
+    "evidence": "spike-solver-cost/verdict.json",
+    "classification": "canonical assurance に含めない登録前試行",
+    "budget_target_ms": 300000,
+    "budget_ceiling_ms": 600000,
+    "rss_limit_kib_exclusive": 4194304,
+    "max_wall_ms": 14945,
+    "max_observed_rss_kb": 316980
+  },
+  "mutation": {
+    "patch": "mutation-revert/byte-order.patch",
+    "evidence": "kani-mutation/verdict.json",
+    "exit_code": 1,
+    "lane_verdict": "fail",
+    "raw_result": "両 proof の VERIFICATION:- FAILED（意図的）",
+    "before_and_restored_sha256": "6067881399e5634d16c05bbd02af32e1dbb35b43c10a732fceee8714523ccb68",
+    "mutated_sha256": "d22badd18141a3dd6ff75af3fdfd51a622136600d46f1bff3c758302883cbe0b",
+    "revert_evidence": "mutation-revert/canonical-restore.txt",
+    "revert_cmp_exit_code": 0
+  },
+  "regression": {
+    "wav-writer-integer-encode": "exit 0 / pass 3/3 / 78708 ms / 633236 KiB",
+    "wav-pcm-float-conversion": "exit 0 / pass 2/2 / 63602 ms / 321396 KiB",
+    "wav-pcm-layout": "exit 0 / pass 1/1 / 55108 ms / 327708 KiB"
+  },
+  "environment": "environment.txt",
+  "runtime_verification": "native/ および verification.md",
+  "rf_return": "還元候補なし。Issue は未起票",
+  "follow_up": "WAV-PCM-CONV-007 全体、WAV-WRITER-009、MP4/AVI residual、完全 cost matrix、legacy retire、runner/Daily redesign、audio-lens#278、統合検証"
+}

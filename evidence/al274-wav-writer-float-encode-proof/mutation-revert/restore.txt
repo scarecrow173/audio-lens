@@ -1,0 +1,2 @@
+crates/al-media/src/wav.rs: OK
+reverse patch, cmp and SHA-256 verification: exit 0

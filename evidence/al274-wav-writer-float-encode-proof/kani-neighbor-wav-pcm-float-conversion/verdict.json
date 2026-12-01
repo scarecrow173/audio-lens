@@ -1,0 +1,38 @@
+{
+  "lane": "test-formal-kani",
+  "verdict": "pass",
+  "reason": "all 2 kani harness(es) verified",
+  "env": "Ubuntu",
+  "details": [
+    {
+      "harness": "wav_pcm_float32_sample_exact",
+      "ok": true,
+      "bad": false,
+      "timedOut": false,
+      "status": 0,
+      "elapsed_ms": 29519,
+      "max_rss_kb": 321396,
+      "peak_memory_measurement": "/usr/bin/time -v",
+      "tail": "\tSwaps: 0\n\tFile system inputs: 1000\n\tFile system outputs: 60568\n\tSocket messages sent: 0\n\tSocket messages received: 0\n\tSignals delivered: 0\n\tPage size (bytes): 4096\n\tExit status: 0"
+    },
+    {
+      "harness": "wav_pcm_float64_sample_exact",
+      "ok": true,
+      "bad": false,
+      "timedOut": false,
+      "status": 0,
+      "elapsed_ms": 34083,
+      "max_rss_kb": 315996,
+      "peak_memory_measurement": "/usr/bin/time -v",
+      "tail": "\tSwaps: 0\n\tFile system inputs: 784\n\tFile system outputs: 59296\n\tSocket messages sent: 0\n\tSocket messages received: 0\n\tSignals delivered: 0\n\tPage size (bytes): 4096\n\tExit status: 0"
+    }
+  ],
+  "cost_summary": {
+    "selected_proofs": 2,
+    "verified_proofs": 2,
+    "total_elapsed_ms": 63602,
+    "max_observed_rss_kb": 321396,
+    "rss_measured_proofs": 2,
+    "peak_memory_measurement": "/usr/bin/time -v"
+  }
+}

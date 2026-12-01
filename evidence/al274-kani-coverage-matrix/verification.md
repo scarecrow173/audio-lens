@@ -132,3 +132,14 @@ validator は `validate-matrix: PASS canonical=79 local=60 legacy=19 spike_exclu
 [今回の検証](../al274-wav-writer-integer-encode-proof/verification.md) に
 Windows native、WSL2 の raw proof と近傍再実行、旧 whole-call との限定的な比較を記録した。
 WAV-PCM-CONV-007 Property 全体は NotRun を維持する。
+
+## 2026-12-01 update: WAV writer float encode proof
+
+`wav-writer-float-encode` を追加し、81 canonical / 62 local に同期した。
+post-revert canonical は 2/2 Pass、56.483 s、317640 KiB。
+両幅の byte 順反転を `VERIFICATION:- FAILED` で検出し、完全復元後に再 Pass。
+Windows x86_64 で `mise exec -- node evidence/al274-kani-coverage-matrix/validate-matrix.mjs`
+は exit 0（[出力](../al274-wav-writer-float-encode-proof/native/validate-matrix.txt)）。
+[今回の検証](../al274-wav-writer-float-encode-proof/verification.md) に
+WSL2 の raw proof・近傍再実行・限定的な旧新比較を記録した。
+WAV-PCM-CONV-007 Property 全体は NotRun を維持する。

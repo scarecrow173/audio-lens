@@ -1,0 +1,47 @@
+trim trailing whitespace.................................................Failed
+- hook id: trailing-whitespace
+- description: Trims trailing whitespace
+- exit code: 1
+- files were modified by this hook
+
+  Fixing evidence/al274-wav-writer-float-encode-proof/kani-neighbor-wav-writer-integer-encode/kani-wav_writer_integer_sample_width24_exact.txt
+  Fixing evidence/al274-wav-writer-float-encode-proof/kani-neighbor-wav-pcm-float-conversion/kani-wav_pcm_float32_sample_exact.txt
+  Fixing evidence/al274-wav-writer-float-encode-proof/kani-neighbor-wav-writer-integer-encode/kani-wav_writer_integer_sample_width32_exact.txt
+  Fixing evidence/al274-wav-writer-float-encode-proof/mutation-revert/byte-order.patch
+  Fixing evidence/al274-wav-writer-float-encode-proof/kani-neighbor-wav-writer-integer-encode/kani-wav_writer_integer_sample_width16_exact.txt
+fix end of files.........................................................Failed
+- hook id: end-of-file-fixer
+- description: Ensures that a file is either empty, or ends with one newline
+- exit code: 1
+- files were modified by this hook
+
+  Fixing evidence/al274-wav-writer-float-encode-proof/native/test-formal.txt
+mixed line ending........................................................Passed
+fix utf-8 byte order marker..............................................Passed
+check yaml...............................................................Passed
+check toml...............................................................Passed
+detect private key.......................................................Passed
+check illegal windows names..........................(no files to check)Skipped
+biome check --write......................................................Failed
+- hook id: biome-check
+- files were modified by this hook
+
+  Checked 30 files in 160ms. No fixes applied.
+  Checked 30 files in 84ms. Fixed 1 file.
+  Checked 30 files in 61ms. No fixes applied.
+  Checked 30 files in 76ms. Fixed 1 file.
+  Checked 30 files in 72ms. No fixes applied.
+  Checked 30 files in 56ms. Fixed 1 file.
+  Checked 30 files in 84ms. No fixes applied.
+  Checked 30 files in 75ms. Fixed 2 files.
+  Checked 30 files in 55ms. Fixed 1 file.
+  Checked 30 files in 85ms. No fixes applied.
+  Checked 30 files in 117ms. Fixed 1 file.
+  Checked 30 files in 105ms. Fixed 1 file.
+  Checked 30 files in 66ms. No fixes applied.
+  Checked 29 files in 83ms. Fixed 1 file.
+  Checked 29 files in 66ms. No fixes applied.
+  Checked 29 files in 71ms. No fixes applied.
+actionlint (changed workflows)...........................................Passed
+check-ci-workflow........................................................Passed
+check-ci-tracker-workflows...............................................Passed

@@ -169,6 +169,14 @@ WAV float conversion slice では、同じ seam で f32/f64 wire byte conversion
 
 writer integer encode では、production の `round` / `clamp` / cast を繰り返す代わりに、binary64 仮数の半単位 bit と符号別端点から期待値を算出した。出力 byte を位置ごとの重みで復元すれば、符号付き整数との等値で幅内の全 byte を確定できる。これにより `f64` の全 bit pattern を分割せずに 3 幅で実走し、S24 の byte 抽出位置をずらす mutation を検出した（`evidence/al274-wav-writer-integer-encode-proof/`）。同じ方法で float writer の NaN payload/sign や writer/reader の合成を証明したわけではない。
 
+writer float encode では、independent oracle が binary64 の仮数の商・余りから
+ties-to-even を判定し、binary32 の非 NaN 出力を求める。丸めの桁上がりで
+subnormal から normal、および有限値から無限大への境界も検査できる。
+Float32 の NaN は分類のみ、Float64 は算術変換を伴わない局所ワイヤ同一性と
+した。入力領域を分割せず 2 proof が予算内で完了し、各 writer 関数の byte 順
+反転を検出した（`evidence/al274-wav-writer-float-encode-proof/`）。
+これらの局所 proof から、writer 全体の NaN ビット保存や round-trip 合成は導かない。
+
 ### AVI の partial proof は Property 全体 Pass にしない
 
 AVI では、tag、entry decision、scan collection、stream kind、strh declaration、strh presence、video/audio strf declaration、strf capture、wb concatenation、start tick の local proof が個別に Pass している。しかし、AVI-STREAM-002、AVI-MOVI-003、AVI-TIME-004、AVI-PCM-005 の Property 全体はまだ Pass としない。
@@ -232,7 +240,7 @@ AL#274 で採用された方向は、whole-call proof を直ちに捨てるの�
 
 - PR #281 で観測された valid proof timeout のような非線形 bitvector 算術に対し、Property 分解・lemma・solver のどれで解くか。
 - MP4 sample table の残り（stts/ctts、より大きな table、parser integration）、MP4 PCM extraction の scalar/stream-copy/decode-validation-ordering subboundary 外、WAV PCM writer、AVI timing accumulation、AVI PCM decode の Required proof 実装。
-- 任意長 scan/iteration、nested walker、dynamic Vec/copy を small model からどう拡張するか。WAV-PCM-LAYOUT-006 の scalar validation と WAV-PCM-CONV-007 の integer/float decode・writer integer encode は実施済み。次候補は float writer encode scalar と、decode validation/order の mono/他 frame 数や任意長 stream への拡張可否である。
+- 任意長 scan/iteration、nested walker、dynamic Vec/copy を small model からどう拡張するか。WAV-PCM-LAYOUT-006 の scalar validation と WAV-PCM-CONV-007 の integer/float decode・writer encode の scalar proof は実施済み。次候補は decode validation/order の mono/他 frame 数や任意長 stream への拡張可否である。
 - Lean 等の強い手法の導入可否。対象は任意長・任意回数の算術不変条件に限定して評価する。
 - legacy whole-call proof を registry から物理削除する時期。代替 assurance と requirement state の整理が先である。
 - 旧 `docs/specs/formal-verification.md` との最終統合。

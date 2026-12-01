@@ -1,0 +1,15 @@
+diff --git a/crates/al-media/src/wav.rs b/crates/al-media/src/wav.rs
+--- a/crates/al-media/src/wav.rs
++++ b/crates/al-media/src/wav.rs
+@@ -1288,9 +1288,9 @@
+ fn encode_pcm_f32(v: f64) -> [u8; 4] {
+-    (v as f32).to_le_bytes()
++    (v as f32).to_be_bytes()
+ }
+
+ fn encode_pcm_f64(v: f64) -> [u8; 8] {
+-    v.to_le_bytes()
++    v.to_be_bytes()
+ }
+
+ #[cfg(kani)]
