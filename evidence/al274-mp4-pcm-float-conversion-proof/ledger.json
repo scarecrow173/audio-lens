@@ -5,7 +5,8 @@
   "property": "MP4-PCM-EXTRACT-007 float scalar conversion",
   "branch": "feature/274-mp4-pcm-float-conversion-proof",
   "base_origin_main": "67b2f465f0eabb843ea59521a09ed178ca99aad2",
-  "sync_commit": "40ad47d877cfb847067b7393885c790f4abdbbf0",
+  "sync_commit": "17c094450fad6e4c103a6a69a8dcd800def2b449",
+  "final_origin_main": "45f5c1d7451e943b64043a93522e78a64264cbdd",
   "requirement_state": "Required",
   "assurance_kind": "Bounded Exhaustive",
   "assurance_target": "implementation",
@@ -22,12 +23,12 @@
   },
   "canonical": {
     "group": "mp4-pcm-float-conversion",
-    "evidence": "kani-canonical/verdict.json",
+    "evidence": "recheck-main-45f5c1d/kani-canonical/verdict.json",
     "exit_code": 0,
     "lane_verdict": "pass",
     "verified_proofs": 2,
-    "total_elapsed_ms": 13687,
-    "max_observed_rss_kb": 321780
+    "total_elapsed_ms": 17085,
+    "max_observed_rss_kb": 322620
   },
   "solver_cost_spike": {
     "evidence": "spike-solver-cost/verdict.json",
@@ -36,17 +37,17 @@
     "rss_limit_kib_exclusive": 4194304
   },
   "mutation": {
-    "evidence": "kani-mutation/verdict.json",
+    "evidence": "recheck-main-45f5c1d/kani-mutation/verdict.json",
     "exit_code": 1,
     "lane_verdict": "fail",
     "raw_result": "両 proof の VERIFICATION:- FAILED（意図的）",
-    "revert_evidence": "mutation-revert/kani-mutation.sha256.txt",
+    "revert_evidence": "recheck-main-45f5c1d/mutation-revert/kani-mutation.sha256.txt",
     "byte_for_byte": true
   },
   "environment": "environment.txt",
   "regression": {
-    "mp4-pcm-decode": "exit 0 / pass 5/5 / 231478 ms / 511400 KiB",
-    "mp4-pcm-extraction": "exit 0 / pass 5/5 / 55675 ms / 436252 KiB"
+    "mp4-pcm-decode": "exit 0 / pass 5/5 / 258725 ms / 511980 KiB",
+    "mp4-pcm-extraction": "exit 0 / pass 5/5 / 96786 ms / 437088 KiB"
   },
   "verification": "verification.md",
   "rf_return": "候補なし、Issue 未起票"

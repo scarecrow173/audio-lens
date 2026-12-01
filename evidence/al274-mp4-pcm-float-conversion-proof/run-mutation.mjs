@@ -5,7 +5,10 @@ import { fileURLToPath } from "node:url";
 
 const evidence = new URL("./", import.meta.url);
 const source = new URL("../../crates/al-media/src/mp4.rs", evidence);
-const record = new URL("mutation-revert/", evidence);
+const output = process.argv.includes("--recheck")
+  ? new URL("recheck-main-45f5c1d/", evidence)
+  : evidence;
+const record = new URL("mutation-revert/", output);
 const canonical = process.argv[2] === "--canonical";
 const lane = canonical ? "kani-mutation" : "kani-mutation-candidate";
 const before = fs.readFileSync(source);
@@ -51,22 +54,22 @@ try {
           ? ""
           : "mp4_pcm_float32_sample_exact,mp4_pcm_float64_sample_exact",
         AL_KANI_TIMEOUT_MS: "600000",
-        AL_KANI_LOG_DIR: fileURLToPath(new URL(`${lane}/`, evidence)),
+        AL_KANI_LOG_DIR: fileURLToPath(new URL(`${lane}/`, output)),
       },
     },
   );
-  fs.mkdirSync(new URL(`${lane}/`, evidence), { recursive: true });
+  fs.mkdirSync(new URL(`${lane}/`, output), { recursive: true });
   fs.writeFileSync(
-    new URL(`${lane}/command.txt`, evidence),
+    new URL(`${lane}/command.txt`, output),
     `${result.stdout ?? ""}${result.stderr ?? ""}`,
   );
   status = result.status;
-  fs.writeFileSync(new URL(`${lane}/command.exitcode`, evidence), `${status}\n`);
+  fs.writeFileSync(new URL(`${lane}/command.exitcode`, output), `${status}\n`);
   if (result.error) throw result.error;
 } finally {
   restore();
 }
-const verdict = JSON.parse(fs.readFileSync(new URL(`${lane}/verdict.json`, evidence), "utf8"));
+const verdict = JSON.parse(fs.readFileSync(new URL(`${lane}/verdict.json`, output), "utf8"));
 const detected =
   status === 1 &&
   verdict.verdict === "fail" &&

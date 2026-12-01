@@ -7,3 +7,5 @@
 {"date":"2026-12-01","action":"runtime","exit_code":0,"result":"fmt / check al-media / lint al-media / test al-media / test-formal 完了","evidence":"native/"}
 {"date":"2026-12-01","action":"neighbors","exit_code":0,"result":"decode 5/5 と extraction 5/5 成功","evidence":"verification.md"}
 {"date":"2026-12-01","action":"matrix-sync","exit_code":0,"result":"83 canonical / 64 local / 19 legacy、validator Pass","evidence":"native/validate-matrix.txt"}
+{"date":"2026-12-01","action":"main-recheck","exit_code":0,"result":"main 45f5c1d 取り込み後に mutation / 完全復元 / 正規 lane、native、matrix 検証を再実行","evidence":"recheck-main-45f5c1d/"}
+{"date":"2026-12-01","action":"main-neighbors-recheck","exit_code":0,"result":"decode 5/5 と extraction 5/5。両 lane の raw success を確認","evidence":"recheck-main-45f5c1d/"}

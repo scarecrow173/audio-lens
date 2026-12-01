@@ -71,7 +71,7 @@ const verdictPath = {
   "mp4-pcm-stream-copy": "evidence/al274-mp4-pcm-stream-copy-proof/kani-post-revert/verdict.json",
   "mp4-pcm-decode": "evidence/al274-mp4-pcm-decode-proof/kani-post-revert/verdict.json",
   "mp4-pcm-float-conversion":
-    "evidence/al274-mp4-pcm-float-conversion-proof/kani-canonical/verdict.json",
+    "evidence/al274-mp4-pcm-float-conversion-proof/recheck-main-45f5c1d/kani-canonical/verdict.json",
 };
 const costByHarness = new Map();
 const groupCost = {};

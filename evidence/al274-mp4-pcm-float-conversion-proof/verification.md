@@ -1,6 +1,6 @@
 # MP4 PCM float scalar conversion 検証
 
-`Refs #274`。対象は [境界設計](boundary-analysis.md) の 2 局所契約。検証対象の実装・runner・mise の Sync Commit は `40ad47d877cfb847067b7393885c790f4abdbbf0`。開始時と最終実装検証前の `origin/main` はいずれも `67b2f465f0eabb843ea59521a09ed178ca99aad2`。
+`Refs #274`。対象は [境界設計](boundary-analysis.md) の 2 局所契約。実装は `40ad47d877cfb847067b7393885c790f4abdbbf0`。以下の初回実行のベースは `67b2f465f0eabb843ea59521a09ed178ca99aad2`。検証中に更新された `origin/main` の取り込み後の再実行を末尾に記録した。
 
 ## Runtime Verification
 
@@ -50,3 +50,25 @@ Windows ホスト → WSL2 Ubuntu 24.04、Kani 0.68.0 / CBMC 6.11.0。正規コ�
 f64 の NaN を含む wire bit 同一性、f32 の非 NaN bit 同一性と NaN 分類のみ Pass。f32 NaN sign/payload/quiet bit は未証明。Property 全体、AVI residual、MP4 table/stts/ctts、multi-chunk、frame/interleaving、writer NaN bit 保存、WAV-WRITER-009、任意長 Vec/stream、parser integration、compressed codec、diagnostics、I/O、allocation、公開 API 全体 no-panic はこの結果に含めない。
 
 完全 cost matrix、legacy proof retire、runner/Daily CI redesign、audio-lens#278 の文書責務分離は別作業。Ruviform への還元候補なし、Issue 未起票。docs index は Coordinator が統合時に整備する。ローカル検証は変更範囲のみ。merge 後の対象 SHA の CI/Daily 証拠による統合検証は Coordinator が別途確認する（NotRun）。
+
+## 更新後の main での最終検証
+
+`origin/main` が Ruviform pin を更新した `45f5c1d7451e943b64043a93522e78a64264cbdd` を取り込み、Sync Commit `17c094450fad6e4c103a6a69a8dcd800def2b449` で再実行した。`Cargo.lock` は取り込んだ main と同一。上の表のコマンドと OS は同じで、証跡は `recheck-main-45f5c1d/` に分離した。
+
+| 検証 | exit / 結果 | 証跡 |
+| --- | --- | --- |
+| `mise run fmt` | 0 / Pass | [fmt](recheck-main-45f5c1d/native/fmt.txt) |
+| `mise run check al-media` | 0 / Pass | [check](recheck-main-45f5c1d/native/check.txt) |
+| `mise run lint al-media` | 0 / Pass | [lint](recheck-main-45f5c1d/native/lint.txt) |
+| `mise run test al-media` | 0 / Pass | [test](recheck-main-45f5c1d/native/test.txt) |
+| `mise run test-formal` | 0 / Pass、両 suite 7/7 | [test-formal](recheck-main-45f5c1d/native/test-formal.txt) |
+| runner syntax / matrix build / validator | 0 / Pass | [syntax exit](recheck-main-45f5c1d/native/runner-syntax.exitcode)、[build](recheck-main-45f5c1d/native/build-matrix.txt)、[validate](recheck-main-45f5c1d/native/validate-matrix.txt) |
+| `mise exec -- prek run --all-files` | 0 / Pass | [prek](recheck-main-45f5c1d/native/prek.txt)。新規ログはフックに従い末尾空白・改行、verdict JSON は整形のみ変更した |
+| `mp4-pcm-float-conversion` mutation（意図的失敗） | 1 / fail、2/2 検出、19.833 s / 322,292 KiB | [verdict](recheck-main-45f5c1d/kani-mutation/verdict.json)、[SHA-256](recheck-main-45f5c1d/mutation-revert/kani-mutation.sha256.txt) |
+| `mp4-pcm-float-conversion` 復元後 | 0 / pass 2/2、17.085 s / 322,620 KiB | [verdict](recheck-main-45f5c1d/kani-canonical/verdict.json)、[f32 raw](recheck-main-45f5c1d/kani-canonical/kani-mp4_pcm_float32_sample_exact.txt)、[f64 raw](recheck-main-45f5c1d/kani-canonical/kani-mp4_pcm_float64_sample_exact.txt) |
+| `mp4-pcm-decode` 近傍 | 0 / pass 5/5、258.725 s / 511,980 KiB | [verdict](recheck-main-45f5c1d/kani-neighbor-mp4-pcm-decode/verdict.json) |
+| `mp4-pcm-extraction` 近傍 | 0 / pass 5/5、96.786 s / 437,088 KiB | [verdict](recheck-main-45f5c1d/kani-neighbor-mp4-pcm-extraction/verdict.json) |
+
+再実行の f32 は 9.803 s / 322,620 KiB、f64 は 7.282 s / 320,020 KiB。各 raw log は `VERIFICATION:- SUCCESSFUL`。mutation は `run-mutation.mjs --canonical --recheck` で実行し、変更前・変更中・復元後の SHA-256 と失敗 assertion が初回と同じであることを確認した。後続の test と正規 proof は復元後に実施した。
+
+近傍 2 lane は計 355.511 s で、10 件すべての raw success を確認した。ベース・cache 条件の異なる初回との速度比は算出しない。

@@ -142,6 +142,10 @@ Windows の `mise exec -- node evidence/al274-kani-coverage-matrix/validate-matr
 は exit 0（[出力](../al274-mp4-pcm-float-conversion-proof/native/validate-matrix.txt)）。
 [検証結果](../al274-mp4-pcm-float-conversion-proof/verification.md) に近傍と限定比較を記録した。
 MP4-PCM-EXTRACT-007 Property 全体は NotRun を維持する。
+更新後の `origin/main`（`45f5c1d`）を取り込んで再実行し、復元後の
+正規 lane は 2/2 Pass、17.085 s / 322,620 KiB。現在の matrix は
+[再実行 verdict](../al274-mp4-pcm-float-conversion-proof/recheck-main-45f5c1d/kani-canonical/verdict.json)
+を参照する。
 
 ## 2026-12-01 update: WAV writer float encode proof
 

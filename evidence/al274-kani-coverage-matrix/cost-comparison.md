@@ -33,7 +33,7 @@
 | `mp4-pcm-extraction` | post-revert | pass | 5/5 | 39.997 s | 429148 KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |
 | `mp4-pcm-stream-copy` | post-revert | pass | 2/2 | 383.199 s | 3526920 KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |
 | `mp4-pcm-decode` | post-revert | pass | 5/5 | 89.121 s | 507660 KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |
-| `mp4-pcm-float-conversion` | post-revert-canonical | pass | 2/2 | 13.687 s | 321780 KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |
+| `mp4-pcm-float-conversion` | post-revert-canonical | pass | 2/2 | 17.085 s | 322620 KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |
 
 ## 実装済み proof familyの要点
 
