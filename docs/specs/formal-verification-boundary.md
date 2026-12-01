@@ -93,7 +93,7 @@ Kani local proof の第一候補は次の性質である。
 
 ### 現行 assurance pack の成立状況
 
-現行 registry には 81 件の canonical harness がある。うち baseline `c91b8ce20c90733fa21098451cb768a74425884d` 以降に追加された local proof は 62 件で、対応 evidence は Pass を記録している。残り 19 件は legacy inventory であり、`detect_format_signature_rules` だけが small legacy proof として Pass、他は timeout/NotRun evidence である。`spike_` 12 件は canonical registry に混ぜない。正規 proptest は 13 件で、formal lane 内の deterministic regression `terminal_chunk_boundaries_follow_pad_and_exact_end_contract` は proptest 件数に含めない。
+現行 registry には 83 件の canonical harness がある。うち baseline `c91b8ce20c90733fa21098451cb768a74425884d` 以降に追加された local proof は 64 件で、対応 evidence は Pass を記録している。PR #327 の MP4 float scalar proof 2 件が従来の 81/62 件に加わった。残り 19 件は legacy inventory であり、`detect_format_signature_rules` だけが small legacy proof として Pass、他は timeout/NotRun evidence である。`spike_` 12 件は canonical registry に混ぜない。30 Property の coverage matrix では正規 proptest は 13 件で、formal lane 内の deterministic regression `terminal_chunk_boundaries_follow_pad_and_exact_end_contract` 1 件は proptest 件数に含めない。
 
 2026-11-30 時点の照合正本は `evidence/al274-kani-coverage-matrix/coverage-matrix.json` / `coverage-matrix.md` / `cost-comparison.md` である。matrix は各 harness の Property ID、production subject、requirement state、verdict、assurance kind、input/state domain、bound、assume/stub、boundary split、接続条件、未証明 scope、mutation evidence、rerun group、evidence path、cost comparability を保持し、`validate-matrix.mjs` が runner registry・group・spike exclusion・proptest inventory・evidence path existence を fail-closed で照合する。
 
@@ -123,6 +123,8 @@ Kani local proof の第一候補は次の性質である。
 | AVI-PCM-005 / audio strf declaration、wb concatenation proof | WAVEFORMATEX fixed header extraction、3 packet/0..2 byte modelでの first-audio wb copy ordering | local proof は Pass、Property 全体は NotRun | PCM conversion semantics、任意長 copy、dynamic Vec、missing/empty behavior |
 
 Required local proof が Pass した項目でも、上表の残りは証明済みにしない。WAV-PCM-CONV-007、MP4-TABLE-005、MP4-PCM-EXTRACT-007、AVI-MOVI-003、AVI-STREAM-002、AVI-TIME-004、AVI-PCM-005 のように一部 local proof だけが揃っている Property は、Property 全体 verdict として NotRun を維持する。MP4 float scalar conversion の後に評価するのは container/table・frame 接続と AVI residual であり、f32 NaN payload/sign/quiet bit の保存を既存製品契約には加えない。
+
+MP4-PCM-EXTRACT-007 の [接続条件 C1–C6](../../evidence/al274-mp4-pcm-extract-boundary/boundary-analysis.md) では、範囲・固定幅変換と順序の一遷移を形式境界とし、有限形状、生成入力、実 parser 統合を区別する。f32 NaN のビット同一性は Accepted residual として未証明のまま管理する。局所の f32 NaN 分類と f64 ワイヤ同一性を弱める変更ではない。
 
 ### 未実装 Required の手法配分
 

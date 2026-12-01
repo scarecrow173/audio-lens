@@ -464,6 +464,15 @@ suite と `#[cfg(kani)]` bounded proof harness を同居させる。
   この 2 local proof の Pass は float frame/interleaving や parser integration、
   Property 全体の Pass を意味しない。
   [境界・mutation・実測](../../evidence/al274-mp4-pcm-float-conversion-proof/verification.md)。
+- **MP4-PCM-EXTRACT-007 の完了条件**: sample table/chunk-map、抽出・コピー、
+  decode validation、整数・浮動小数点変換、frame/channel 順序、
+  parser による先頭 PCM 選択の各接続で、前段の事後条件が後段の事前条件を
+  満たし、合成結果が要求された保証を満たすことを示す。
+  有限モデル、生成テスト、統合テストは、それぞれが検証した領域に限って
+  記録する。f32 NaN の sign/payload/quiet bit の同一性は現行契約外の
+  Accepted residual であり、NaN 分類と f64 のワイヤ同一性は維持する。
+  接続条件の実走証拠は未完のため、Required / Property overall NotRun を維持する。
+  [接続条件と手法の分担](../../evidence/al274-mp4-pcm-extract-boundary/boundary-analysis.md)。
 - **AVI-MOVI-003 tag identity exact proof**: `crates/al-media/src/avi.rs`
   の production pure helper `avi_movi_packet_tag` を symbolic full
   `[u8; 4]` chunk id だけで検査する。input narrowing assume は置かず、

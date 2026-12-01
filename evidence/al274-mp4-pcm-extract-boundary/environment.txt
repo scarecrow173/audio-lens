@@ -1,0 +1,16 @@
+repo=https://github.com/scarecrow173/audio-lens
+branch=feature/274-verification-boundary
+baseline_origin_main=968caa96d6f45a68dc26e0fb66dc1373147dc813
+float_scalar_proof_merge=45e683feefcbf186dbd6a97e9c4daaf9adedd2cd
+ruviform_resolved_rev_observed=4ad7e1e1bbadbac4c018fdd01689bf765eb5b491
+date_local=2026-12-01
+os=Microsoft Windows 10.0.26300
+architecture=X64
+shell=Windows PowerShell 5.1.26100.9818
+lane=local native; formal Rust property-test lane; new Kani proof not run
+git=2.54.0.windows.1
+mise=2026.11.2 windows-x64
+node=v26.12.1
+rustc=1.99.1 (58cf8f9c3 2026-10-13)
+prek=0.5.7 (8569a4ac5 2026-08-21)
+target=mbx managed target; no target override
