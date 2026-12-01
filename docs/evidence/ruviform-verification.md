@@ -4,7 +4,7 @@ type: "evidence"
 status: "approved"
 title: "検証記録: Ruviform 移行・pin 更新・契約 API・消費者 oracle"
 created: "2026-11-19"
-updated: "2026-11-30"
+updated: "2026-12-01"
 owners: []
 relations:
   source: []
@@ -150,6 +150,12 @@ Ruviform 依存・pin 更新・契約 API 採用・consumer oracle に関する�
 - 固定候補 `ffc2aecb03355c5eaecc90373d5441e33a27ee17` を AL `dfa778dc22bb19900173b78df00f2a5200114441` で検証した。`Cargo.lock` の Ruviform 25 source fragment のみ更新し、manifest は未変更。vendor `REV` も一致した。上流 main は検証中に `4ad7e1e1` へ進んだため、固定候補と区別する。
 - rf1072 の capture 証拠、rf1090 の host/wire・bridge・adapter、rf1009 の driver/xrun 差分を分類した。AL は Plugin/Device の新 API を利用しない。plugin-core/host/bridge は分析テストの推移依存としてコンパイルを確認した。
 - Windows headless の既存 oracle、CLI 非依存性、GPUI Native Build/Link と blocked-probe、OBS 個別 lane（2 件）を確認し、この検証範囲で採用と判断した。exact upstream CI/consumer-verify は未観測。実 GUI・外部実機・他 OS・cross-consumer の受入は別 gate とする。コマンド、採否、復帰条件は[実行記録](../../evidence/al127/ffc2aecb-verification.md)を参照。
+
+## AL#127 Ruviform pin 4ad7e1e1 追従
+
+- 固定候補 `4ad7e1e1bbadbac4c018fdd01689bf765eb5b491` を AL `14ac8829cf5942945c5723e251a92c096e62f880` で検証した。`Cargo.lock` は Ruviform 25 source fragment のみ更新し、manifest は未変更。vendor `REV` は固定候補と一致した。
+- 上流差分は RFDP の CLAP/VST3 テスト fixture と関連 lane・文書。fixture は AL lock 外、本番 adapter・wire・共有メモリと AL の直接利用 API は未変更。
+- Windows headless の既存 oracle、OBS 個別 lane 2 件、CLI 非依存性、GPUI Native Build/Link と blocked-probe を確認し、本 slice の範囲で採用。exact upstream CI/consumer-verify は未観測。実 GUI・外部実機・3OS 統合 CI・cross-consumer は別の判定である。コマンド、対象 SHA、復帰条件は[実行記録](../../evidence/al127/4ad7e1e1-verification.md)を参照。
 
 ## 未検証・制約
 
