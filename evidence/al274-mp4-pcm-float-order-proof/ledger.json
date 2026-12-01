@@ -6,6 +6,7 @@
   "branch": "feature/274-mp4-pcm-float-order-proof",
   "base_origin_main": "8ee585ab5895fa2118439eb31c91293935ab7bc0",
   "final_origin_main": "8ee585ab5895fa2118439eb31c91293935ab7bc0",
+  "sync_commit": "d34cc8ce9962db6eb6be24f62ffb118dab09bed8",
   "verified_source_sha256": "26b482b8b3976e72df690f8fe7fe87d7c602aba0c4f4e5f60fba307bfe5496b8",
   "property": "MP4-PCM-EXTRACT-007 C4/C5 fixed small float ordering",
   "requirement_state": "Required",
@@ -46,5 +47,11 @@
     "mp4-pcm-extraction": "exit 0 / pass 5/5 / 34825 ms / 436884 KiB"
   },
   "rf_return": "候補なし、Issue 未起票",
+  "branch_ci": {
+    "pr": "https://github.com/scarecrow173/audio-lens/pull/330",
+    "observed_head": "d34cc8ce9962db6eb6be24f62ffb118dab09bed8",
+    "verdict": "NotRun",
+    "reason": "branch runs and PR check rollup empty; no automatic push/PR trigger; no manual dispatch"
+  },
   "verification": "verification.md"
 }

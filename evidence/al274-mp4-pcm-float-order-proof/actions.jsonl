@@ -12,3 +12,4 @@
 {"at_utc":"2026-12-01T16:09:10Z","action":"matrix_validation","exit_code":0,"result":"85 canonical, 66 local, 19 legacy; validator Pass (also rechecked after hook formatting)","evidence":"native/validate-matrix.txt"}
 {"at_utc":"2026-12-01T16:11:51Z","action":"hooks_first","exit_code":1,"result":"format-only fixes within lease; preserved 31 original captures byte-for-byte from the index and compared normalized content","evidence":"native/prek-first.txt"}
 {"at_utc":"2026-12-01T16:13:05Z","action":"hooks_rerun","exit_code":0,"result":"Pass after formatting; Cargo.lock unchanged","evidence":"native/prek.txt"}
+{"at_utc":"2026-12-01T16:14:37Z","action":"branch_ci_read_only","exit_code":0,"result":"PR #330 open, head d34cc8ce9962db6eb6be24f62ffb118dab09bed8, runs and statusCheckRollup empty; no push/PR trigger or dispatch"}

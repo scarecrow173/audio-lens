@@ -4,6 +4,7 @@
   "latest_sync": {
     "branch": "feature/274-mp4-pcm-float-order-proof",
     "baseline_origin_main": "8ee585ab5895fa2118439eb31c91293935ab7bc0",
+    "sync_commit": "d34cc8ce9962db6eb6be24f62ffb118dab09bed8",
     "counts": { "canonical_harnesses": 85, "canonical_local": 66, "legacy_inventory": 19 },
     "matrix_validation": "validate-matrix: PASS canonical=85 local=66 legacy=19 spike_excluded=12 proptest=13 deterministic=1 properties=30",
     "slice_verdict": "MP4 C4/C5 fixed small float ordering 2/2 Pass、post-revert mp4-pcm-decode 7/7 Pass。Property 全体・統合検証は NotRun",

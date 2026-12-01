@@ -50,3 +50,5 @@ production loop の float 分岐だけで、反復 `index` に対して後端 `d
 保証は 2 channel × 2 frame、両 endian、有限 alphabet の全組合せでの Float32 / Float64 C4/C5 のみ。NaN のビット同一性や NaN 同士の交換を証明しない。C1/C2 の任意長 chunk-map/stream-copy、multi-chunk、mono/3+ channel、1/3+ frame、任意長 Vec/stream、parser integration/C6、compressed codec semantics、diagnostics、I/O、allocation、公開 API 全体 no-panic は NotRun。AVI residual、MP4-TABLE-005 closure、WAV-FMT-005、WAV-WRITER-009、legacy proof retire、runner/Daily CI、文書責務の再構成（`audio-lens#278`）は後続。
 
 Ruviform に還元する汎用実装は追加せず、Issue 未起票。docs index と merge 後の main 対象 SHA の CI/Daily は Coordinator が担当する。局所結果から MP4-PCM-EXTRACT-007 全体や統合検証の Pass は導かない。
+
+PR #330 作成後、2026-12-01 16:14 UTC に `gh run list --branch feature/274-mp4-pcm-float-order-proof` と `gh pr view 330 --json headRefOid,statusCheckRollup` を read-only で確認した。検証対象コミット `d34cc8ce9962db6eb6be24f62ffb118dab09bed8` に branch run / PR check はなかった。`ci.yml` は手動 dispatch、`daily-ci.yml` は schedule または手動 dispatch が入口で、push / pull request の trigger はない。手動 dispatch は行わず branch CI は NotRun。
