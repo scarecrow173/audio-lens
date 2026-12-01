@@ -231,7 +231,17 @@ AL#274 で採用された方向は、whole-call proof を直ちに捨てるの�
 - Kani が強いのは、純粋算術、境界、分類、短い合成の exact complement である。
 - local proof が増えるほど、保証範囲・assumption・Bound・residual risk の ledger が必要になる。
 
+MP4 PCM の例では、scalar/copy/validation の proof が Pass しても、前段の出力が
+後段の事前条件を満たす証拠と、先頭 PCM の parser 選択の証拠がなければ Property は
+NotRun のままである。[接続条件 C1–C6](../../evidence/al274-mp4-pcm-extract-boundary/boundary-analysis.md)
+は各段の仮定と実装の対応を分ける。f32 NaN のビット同一性のような現行契約外の
+Accepted residual は、Required な接続の未実施と区別する。
+
 ## コスト比較の現状と未解決事項
+
+[集計設計](../../evidence/al274-kani-coverage-matrix/cost-matrix-design.md)では、
+proof 間で共有する計測を Property/assurance pack で二重計上しない。
+timeout の経過時間、途中の RSS、欠測の peak RSS は完了時の計測に置き換えない。
 
 旧 proof の多くは 600〜1500 秒級の timeout で verdict を返さなかった。新しい local proof は数秒〜数十秒で Pass している。2026-11-30 の `evidence/al274-kani-coverage-matrix/cost-comparison.md` は、local proof group 別の elapsed/max RSS/選択再実行 cost を集約した。ただし、これは旧新 proof の等価比較ではない。
 

@@ -517,18 +517,18 @@
         "mp4_pcm_float64_sample_exact"
       ],
       "method_allocation": {
-        "kani_exhaustive_scope": "scalar/fixed-width/finite compositionの declared local subboundary",
-        "bounded_model_scope": "3 entry/chunk/packetやfixed shapeに限る bounded composition。4+・任意長へ拡張しない",
-        "proptest_integration_scope": "local proofと production integration をつなぐ補完保証",
-        "lean_candidate_scope": "現行は候補なしまたは優先度低",
-        "deferred_scope": "公開 API 全体 no-panic、dynamic arbitrary length、parser integration全体、diagnostics、I/O、allocationの symbolic whole-call proof"
+        "kani_exhaustive_scope": "固定幅 scalar と range、validation/dispatch 算術、順序・prefix の一遷移（既存 Pass は宣言済み領域のみ）",
+        "bounded_model_scope": "table/copy/frame の有限形状。4+ entries・複数 chunk・任意長の不変条件は別途接続を示す",
+        "proptest_integration_scope": "独立 oracle による stream/shape/順序、実 parser の選択・伝播、Fuzzing による異常入力探索。Required な形式的接続の代替にはしない",
+        "lean_candidate_scope": "Lean: 任意長 prefix/連結/index。TLA+: track 選択遷移。採否未決定",
+        "deferred_scope": "任意長 Vec の確保・I/O・診断・公開 API 全体 no-panic・圧縮 codec 復号の直接 whole-call proof は設計境界外"
       },
-      "connection_conditions": "sample table boundary proofと合成",
+      "connection_conditions": "C1 table→map、C2 description index→filter/copy、C3 bytes/layout→validation、C4 width/layout→scalar、C5 sample index→frame/channel、C6 parser→first PCM selection。各 Required 接続の事前条件成立・事後条件の合成・所定強度の実走 verdict が揃うまで Property overall NotRun",
       "unproven_scope": [
         "4+ entries",
         "任意長/大容量 stream",
         "multi-chunk end-to-end materialization",
-        "f32 NaN sign/payload/quiet bit",
+        "f32 NaN sign/payload/quiet bit（Accepted residual、NaN 分類は維持）",
         "float frame alignment/interleaving",
         "mono/3+ channelや1/3+ frameなど fixed stereo two-frame 外の frame alignment/interleaving",
         "parser integration",
@@ -5432,6 +5432,19 @@
       "evidence_path": "evidence/al274-mp4-pcm-float-conversion-proof/recheck-main-45f5c1d/kani-canonical/verdict.json",
       "lane": "post-revert-canonical"
     }
+  },
+  "boundary_designs": {
+    "MP4-PCM-EXTRACT-007": {
+      "evidence_path": "evidence/al274-mp4-pcm-extract-boundary/boundary-analysis.md",
+      "f32_nan_bits": "Accepted residual"
+    }
+  },
+  "cost_matrix_design": {
+    "evidence_path": "evidence/al274-kani-coverage-matrix/cost-matrix-design.md",
+    "comparability": ["comparable", "partial", "not-comparable"],
+    "property_measurements": null,
+    "assurance_pack_measurements": null,
+    "missing_reason": "Property/pack の完全集計を実測していない。既存 proof/group 記録から補間しない"
   },
   "approval_required_decisions": [],
   "approval_required_note": "既存 Requiredを弱める再分類は適用していない。dynamic/parser integrationをKani local proofの保証範囲から外す記述は、POLICIES §6.2-6.4と既存boundary ruleにある手法適合の明確化であり、Property自体の Required stateは維持する。今後 Bounded Exhaustive Requiredを Property Tested/Deferredへ下げる提案が必要になった場合は、適用せず別途承認対象として記録する"

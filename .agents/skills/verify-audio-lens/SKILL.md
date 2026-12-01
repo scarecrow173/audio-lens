@@ -408,6 +408,11 @@ mise run test-formal-kani   # Kani bounded proofs, environment-gated
   近傍の `mp4-pcm-decode` と `mp4-pcm-extraction`、`mise run test al-media` と
   `mise run test-formal` も実行する。証跡は
   `evidence/al274-mp4-pcm-float-conversion-proof/` を参照する。
+- MP4 PCM の接続を変更する場合は
+  [接続条件 C1–C6](../../../evidence/al274-mp4-pcm-extract-boundary/boundary-analysis.md)
+  から再検証する proof と統合ケースを選ぶ。局所 proof や正規 proptest の
+  Pass だけで Property を Pass にしない。f32 NaN のビット同一性は現行契約外の
+  Accepted residual だが、NaN 分類と f64 のワイヤ同一性は維持する。
 - For a change to AVI audio selection or append order, run
   `AL_KANI_HARNESS_GROUP=avi-wb-concatenation AL_KANI_TIMEOUT_MS=600000 mise run test-formal-kani`
   and check both the verdict and the raw proof result. Unlike the `strf`

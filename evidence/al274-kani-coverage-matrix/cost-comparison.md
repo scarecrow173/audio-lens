@@ -1,6 +1,6 @@
 # AL#274 assurance-cost matrix
 
-この表は保証範囲の等価比較ではない。旧 whole-call timeoutをproof完了コストにせず、同じ runner条件で観測された local proof groupの elapsed/max RSS/再実行costを集計する。
+この表は観測済み proof/group の費用を記録する。[完全 cost matrix の設計](cost-matrix-design.md)は Property/assurance pack、legacy inventory、mutation、cache/lane、再実行シナリオと比較条件を定義する。Property/pack は未計測で、欠測を補間しない。旧 whole-call timeout は proof 完了時間に含めない。
 
 ## Group別 canonical/post-revert cost
 
@@ -69,4 +69,4 @@ production `decode_pcm_bytes` の mid-sample/mid-frame validation と fixed smal
 
 MP4 float scalar decode は既存 integer/stream-copy proof へ合成せず、独立した 2 proof で両 endian を検証した。選択再実行コストは上表、spike・mutation・近傍との限定比較は [slice verification](../al274-mp4-pcm-float-conversion-proof/verification.md) を参照する。旧 MP4 whole-call proof の timeout を完了時間として速度比に使わない。
 
-後続 slice でも、4+ entriesや任意長streamの直接拡張はcost cliffを踏まえて候補から外す。
+4+ entries や任意長 stream への直接拡張は今回実装しない。必要な接続条件を先に定義し、実行戦術は後続 slice で評価する。

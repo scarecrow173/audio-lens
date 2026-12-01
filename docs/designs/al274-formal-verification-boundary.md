@@ -474,6 +474,21 @@ byte-for-byte revert 後に同じ lane を再実行する。境界、oracle、�
 [境界分析](../../evidence/al274-mp4-pcm-decode-proof/boundary-analysis.md)
 と同ディレクトリの証跡に記録する。
 
+### MP4-PCM-EXTRACT-007 float scalar conversion と接続条件
+
+PR #327 では、production `decode_pcm_bytes` が呼ぶ f32/f64 scalar helper を、
+幅ごとの全 wire bits と両 endian について独立整数 oracle と照合した。
+f64 は NaN を含むワイヤ同一性、f32 は非 NaN の widened bit 同一性と NaN 分類を
+証明した。assume、stub、入力分割はない。[既存証拠](../../evidence/al274-mp4-pcm-float-conversion-proof/verification.md)の
+2 件の Pass を引き継ぐが、この設計変更で proof を再実行したわけではない。
+
+[接続条件 C1–C6](../../evidence/al274-mp4-pcm-extract-boundary/boundary-analysis.md) の証拠が
+揃うまで、Property は Required / NotRun とする。内部 PCM の native-scale `f64` は
+f32 NaN の符号・ペイロード・quiet bit の写像を定めないため、その同一性は
+Accepted residual とする。4+ entries、任意長 Vec、multi-chunk、parser integration の
+直接 proof、AVI residual、MP4-TABLE-005、WAV-WRITER-009 はこの設計 slice の対象外である。
+runner/Daily と bounded/lazy/分割の実行戦術は、必要な保証と接続条件に照らして後続で評価する。
+
 ## canonical 21 proof の disposition 要約
 
 - **Kani に残す/再構成:** `detect_format_signature_rules`。small pure property に適合するが、len 0,7,8,11,12,13 と RIFF/ftyp 競合の boundary matrix に再構成する。
@@ -555,6 +570,10 @@ Kani は `detect_format` 級の small pure proof に限定し、parser 安全性
 | mutation/truncation | mutation-only/truncation-only whole-parser proof は 900〜1200秒 trial でも timeout。複合入力は従来から proptest | walker boundary proof + proptest multi-edit/truncate coverage。whole-parser corruption proof は Deferred/統合 | corruption dimension を形式的に網羅する主張を縮小し、walker 境界を形式化、複合 corruption は Property Tested として明示 | walker/property 単位で再実行可能。proptest は現行 lane 内に留める |
 
 この比較は「新構成の方が保証が常に広い」という意味ではない。旧構成が取得できていなかった保証を成功扱いせず、製品リスクの高い局所 Property に必要な保証を集中させ、残りを Property Tested/Deferred/未証明として明示する点が変更である。
+
+[完全 cost matrix の設計](../../evidence/al274-kani-coverage-matrix/cost-matrix-design.md)では、
+proof/group の観測値と Property/assurance pack の構成費用を区別する。
+legacy と mutation は別集計とし、cache・lane・計測範囲が不明な値や timeout から完了費用を推定しない。
 
 ## 推奨案
 

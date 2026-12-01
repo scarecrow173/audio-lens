@@ -1,0 +1,39 @@
+{
+  "schema": "al274-mp4-pcm-extract-boundary/v1",
+  "baseline": "968caa96d6f45a68dc26e0fb66dc1373147dc813",
+  "property_id": "MP4-PCM-EXTRACT-007",
+  "requirement_state": "Required",
+  "overall_verdict": "NotRun",
+  "reason": "C1–C6 の Required な接続証拠が未完。局所 proof・実装・Sync Commit は変更していない",
+  "connections": {
+    "C1": "sample table → chunk map",
+    "C2": "chunk map → extraction/copy",
+    "C3": "copied bytes → decode validation",
+    "C4": "validation → integer/float scalar",
+    "C5": "scalar → frame alignment/interleaving",
+    "C6": "declaration/parser → first PCM selection"
+  },
+  "boundary_analysis": "boundary-analysis.md",
+  "f32_nan_bits": {
+    "decision": "Accepted residual",
+    "scope": "binary32→binary64 の NaN sign/payload/quiet bit の同一性",
+    "product_contract_changed": false
+  },
+  "approval_required_decisions": [],
+  "cost_design": {
+    "reference": "../al274-kani-coverage-matrix/cost-matrix-design.md",
+    "new_measurements": false,
+    "property_and_pack_completion_measurements": null
+  },
+  "inventory": {
+    "canonical": 83,
+    "local": 64,
+    "legacy": 19,
+    "spike_excluded": 12,
+    "proptest": 13,
+    "deterministic": 1,
+    "properties": 30
+  },
+  "verification": "verification.md",
+  "unsupported": []
+}

@@ -296,6 +296,28 @@ if (matrix) {
   if (!Array.isArray(matrix.approval_required_decisions))
     fail("approval_required_decisions is not an array");
 
+  const extract = matrix.properties?.find((p) => p.id === "MP4-PCM-EXTRACT-007");
+  const extractDesign = matrix.boundary_designs?.["MP4-PCM-EXTRACT-007"];
+  if (
+    extract?.requirement_state !== "Required" ||
+    extract?.overall_verdict !== "local proof Pass / Property overall NotRun" ||
+    extractDesign?.f32_nan_bits !== "Accepted residual" ||
+    !extractDesign.evidence_path ||
+    !exists(extractDesign.evidence_path)
+  ) {
+    fail("MP4-PCM-EXTRACT-007 design evidence or requirement/verdict mismatch");
+  }
+  const costDesign = matrix.cost_matrix_design;
+  if (
+    !costDesign?.evidence_path ||
+    !exists(costDesign.evidence_path) ||
+    costDesign.property_measurements !== null ||
+    costDesign.assurance_pack_measurements !== null ||
+    !costDesign.missing_reason
+  ) {
+    fail("cost matrix design evidence or missing-measurement marker mismatch");
+  }
+
   // 明示的な過剰保証の禁止: local Pass が dynamic/parser integration/public API no-panic を
   // 保証した形になっていないかを、語彙レベルで検査する。
   for (const row of rows.filter((r) => r.canonical_classification === "canonical local")) {

@@ -1072,6 +1072,19 @@ for (const r of rows)
     }
   }
 function allocationFor(id) {
+  if (id === "MP4-PCM-EXTRACT-007") {
+    return {
+      kani_exhaustive_scope:
+        "固定幅 scalar と range、validation/dispatch 算術、順序・prefix の一遷移（既存 Pass は宣言済み領域のみ）",
+      bounded_model_scope:
+        "table/copy/frame の有限形状。4+ entries・複数 chunk・任意長の不変条件は別途接続を示す",
+      proptest_integration_scope:
+        "独立 oracle による stream/shape/順序、実 parser の選択・伝播、Fuzzing による異常入力探索。Required な形式的接続の代替にはしない",
+      lean_candidate_scope: "Lean: 任意長 prefix/連結/index。TLA+: track 選択遷移。採否未決定",
+      deferred_scope:
+        "任意長 Vec の確保・I/O・診断・公開 API 全体 no-panic・圧縮 codec 復号の直接 whole-call proof は設計境界外",
+    };
+  }
   const roundtripOrCorrupt = /ROUNDTRIP|CORRUPT|PARTIAL|STRUCT|VIDEO|WRITER|FMT/.test(id);
   return {
     kani_exhaustive_scope: roundtripOrCorrupt
@@ -1098,6 +1111,8 @@ const connectionOverride = {
     "sample_layout/decode_samples/decode_waveformatex/decoder 経路が同じ scalar validation helper を使い、error kind/message/precedence を変えないこと",
   "WAV-PCM-CONV-007":
     "decode_samples の integer/float arm と、WavWriter::write_samples が使う WavEncoding::encode_sample の integer/float 分岐が、それぞれ同じ production scalar helper を呼ぶこと。layout/frame alignment、error kind/message、sample format/codec 名、writer output を変えないこと",
+  "MP4-PCM-EXTRACT-007":
+    "C1 table→map、C2 description index→filter/copy、C3 bytes/layout→validation、C4 width/layout→scalar、C5 sample index→frame/channel、C6 parser→first PCM selection。各 Required 接続の事前条件成立・事後条件の合成・所定強度の実走 verdict が揃うまで Property overall NotRun",
 };
 const unprovenOverride = {
   "WAV-PCM-CONV-007": [
@@ -1148,7 +1163,7 @@ const unprovenOverride = {
     "4+ entries",
     "任意長/大容量 stream",
     "multi-chunk end-to-end materialization",
-    "f32 NaN sign/payload/quiet bit",
+    "f32 NaN sign/payload/quiet bit（Accepted residual、NaN 分類は維持）",
     "float frame alignment/interleaving",
     "mono/3+ channelや1/3+ frameなど fixed stereo two-frame 外の frame alignment/interleaving",
     "parser integration",
@@ -1376,6 +1391,19 @@ const matrix = {
   proptest,
   deterministic_regressions: deterministic,
   group_costs: groupCost,
+  boundary_designs: {
+    "MP4-PCM-EXTRACT-007": {
+      evidence_path: "evidence/al274-mp4-pcm-extract-boundary/boundary-analysis.md",
+      f32_nan_bits: "Accepted residual",
+    },
+  },
+  cost_matrix_design: {
+    evidence_path: "evidence/al274-kani-coverage-matrix/cost-matrix-design.md",
+    comparability: ["comparable", "partial", "not-comparable"],
+    property_measurements: null,
+    assurance_pack_measurements: null,
+    missing_reason: "Property/pack の完全集計を実測していない。既存 proof/group 記録から補間しない",
+  },
   approval_required_decisions: [],
   approval_required_note:
     "既存 Requiredを弱める再分類は適用していない。dynamic/parser integrationをKani local proofの保証範囲から外す記述は、POLICIES §6.2-6.4と既存boundary ruleにある手法適合の明確化であり、Property自体の Required stateは維持する。今後 Bounded Exhaustive Requiredを Property Tested/Deferredへ下げる提案が必要になった場合は、適用せず別途承認対象として記録する",
@@ -1388,11 +1416,13 @@ function esc(s) {
   return String(s).replaceAll("|", "\\|").replaceAll("\n", "<br>");
 }
 let md = `# AL#274 Kani coverage/assurance-cost matrix\n\nbaseline \`origin/main\`: \`${baseline}\`。本表は \`coverage-matrix.json\` の人間向け写しであり、schema/語彙の正本は同 JSONと \`README.md\` にある。\n\n`;
-md += `## 件数\n\n| 集合 | 件数 |\n| --- | ---: |\n| canonical harness | ${matrix.counts.canonical_harnesses} |\n| canonical local proof | ${matrix.counts.canonical_local} |\n| legacy inventory | ${matrix.counts.legacy_inventory} |\n| spike excluded | ${matrix.counts.spike_excluded} |\n| 正規 proptest | ${matrix.counts.proptest} |\n| deterministic regression | ${matrix.counts.deterministic_regressions} |\n\n`;
+md += `## 件数\n\n| 集合 | 件数 |\n| --- | ---: |\n| canonical harness | ${matrix.counts.canonical_harnesses} |\n| canonical local proof | ${matrix.counts.canonical_local} |\n| legacy inventory | ${matrix.counts.legacy_inventory} |\n| spike excluded | ${matrix.counts.spike_excluded} |\n| 正規 proptest | ${matrix.counts.proptest} |\n| deterministic regression | ${matrix.counts.deterministic_regressions} |\n| Property | ${matrix.counts.properties} |\n\n`;
 md += `## Property別の分担\n\n| Property | 要求状態 | 現行 verdict | Kani exhaustive/bounded model | proptest/integration | Lean candidate / Deferred | 未証明 scope |\n| --- | --- | --- | --- | --- | --- | --- |\n`;
 for (const p of properties) {
   md += `| ${p.id} ${esc(p.property)} | ${p.requirement_state} | ${esc(p.overall_verdict)} | ${esc(p.method_allocation.kani_exhaustive_scope)} / ${esc(p.method_allocation.bounded_model_scope)} | ${esc(p.method_allocation.proptest_integration_scope)} | ${esc(p.method_allocation.lean_candidate_scope)} / ${esc(p.method_allocation.deferred_scope)} | ${esc(p.unproven_scope)} |\n`;
 }
+const mp4ExtractDesign = matrix.boundary_designs["MP4-PCM-EXTRACT-007"];
+md += `\n[MP4-PCM-EXTRACT-007 の接続条件と NaN 判定](../../${mp4ExtractDesign.evidence_path})。既存 float scalar proof 2 件の Pass を Property 全体へ転用しない。\n`;
 md += `\n## Harness matrix\n\n| harness | class | Property | req | verdict | assurance | bound/domain | rerun | evidence | cost |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |\n`;
 for (const r of rows) {
   const cost =
@@ -1405,7 +1435,7 @@ md += `\n## Spike exclusion\n\n\`spike_\` harness ${spike.length}件は ablation
 md += `\n## 境界の要約\n\n- Kaniで網羅的に証明するのは、scalar/fixed-width/finite composition、fixed prefix extraction、single-step boundary、3要素程度までの finite compositionである。\n- bounded modelに留めるのは、scan、movi/strl/packet/table/capture/copy の small compositionである。4件以上、任意長、dynamic Vec、深いwalkerへ拡張しない。\n- proptest/integration/fuzzingへ委ねるのは、writer/reader round-trip、corruption/truncation、partial ingest、構造facts、広い生成空間である。Fuzzingは現行 Required laneではない。\n- Lean candidateは任意長 scan termination、timing accumulation、u64 overflow invariant、bit-level PCM conversionの数学的性質に限定して評価する。採否は未決定で Required assuranceではない。\n- dynamic arbitrary length、parser integration、公開 API 全体 no-panic、diagnostics、I/O、allocationは local proof Passの範囲に含めない。\n`;
 fs.writeFileSync(path.join(outDir, "coverage-matrix.md"), md);
 
-let cost = `# AL#274 assurance-cost matrix\n\nこの表は保証範囲の等価比較ではない。旧 whole-call timeoutをproof完了コストにせず、同じ runner条件で観測された local proof groupの elapsed/max RSS/再実行costを集計する。\n\n## Group別 canonical/post-revert cost\n\n| group | lane | verdict | proofs | total elapsed | max RSS | 再実行costの解釈 | comparability |\n| --- | --- | --- | ---: | ---: | ---: | --- | --- |\n`;
+let cost = `# AL#274 assurance-cost matrix\n\nこの表は観測済み proof/group の費用を記録する。[完全 cost matrix の設計](cost-matrix-design.md)は Property/assurance pack、legacy inventory、mutation、cache/lane、再実行シナリオと比較条件を定義する。Property/pack は未計測で、欠測を補間しない。旧 whole-call timeout は proof 完了時間に含めない。\n\n## Group別 canonical/post-revert cost\n\n| group | lane | verdict | proofs | total elapsed | max RSS | 再実行costの解釈 | comparability |\n| --- | --- | --- | ---: | ---: | ---: | --- | --- |\n`;
 for (const [g, c] of Object.entries(groupCost)) {
   cost += `| \`${g}\` | ${c.lane} | ${c.verdict} | ${c.verified_proofs}/${c.selected_proofs} | ${(c.total_elapsed_ms / 1000).toFixed(3)} s | ${c.max_observed_rss_kb} KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |\n`;
 }
@@ -1420,7 +1450,7 @@ production \`decode_pcm_bytes\` の mid-sample/mid-frame validation と fixed sm
 
 MP4 float scalar decode は既存 integer/stream-copy proof へ合成せず、独立した 2 proof で両 endian を検証した。選択再実行コストは上表、spike・mutation・近傍との限定比較は [slice verification](../al274-mp4-pcm-float-conversion-proof/verification.md) を参照する。旧 MP4 whole-call proof の timeout を完了時間として速度比に使わない。
 
-後続 slice でも、4+ entriesや任意長streamの直接拡張はcost cliffを踏まえて候補から外す。
+4+ entries や任意長 stream への直接拡張は今回実装しない。必要な接続条件を先に定義し、実行戦術は後続 slice で評価する。
 `;
 fs.writeFileSync(path.join(outDir, "cost-comparison.md"), cost);
 console.log(
