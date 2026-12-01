@@ -107,18 +107,18 @@ if (matrix) {
   }
   for (const n of diff(names, runnerHarnesses)) fail(`matrix unknown harness: ${n}`);
   for (const n of diff(runnerHarnesses, names)) fail(`matrix missing canonical harness: ${n}`);
-  if (runnerHarnesses.length !== 83)
+  if (runnerHarnesses.length !== 85)
     fail(`runner canonical harness count mismatch: ${runnerHarnesses.length}`);
-  if (matrix.counts?.canonical_harnesses !== 83)
+  if (matrix.counts?.canonical_harnesses !== 85)
     fail(`matrix canonical count mismatch: ${matrix.counts?.canonical_harnesses}`);
 
   const classifications = rows.map((r) => r.canonical_classification);
   const countOf = (x) => classifications.filter((c) => c === x).length;
-  if (countOf("canonical local") !== 64)
+  if (countOf("canonical local") !== 66)
     fail(`canonical local count mismatch: ${countOf("canonical local")}`);
   if (countOf("legacy inventory") !== 19)
     fail(`legacy inventory count mismatch: ${countOf("legacy inventory")}`);
-  if (matrix.counts?.canonical_local !== 64) fail("matrix.counts.canonical_local mismatch");
+  if (matrix.counts?.canonical_local !== 66) fail("matrix.counts.canonical_local mismatch");
   if (matrix.counts?.legacy_inventory !== 19) fail("matrix.counts.legacy_inventory mismatch");
 
   const allowedClassification = new Set([
@@ -261,13 +261,24 @@ if (matrix) {
     if (typeof gc.max_observed_rss_kb !== "number")
       fail(`group_costs missing max RSS for ${group}`);
   }
-  for (const floatGroup of ["wav-writer-float-encode", "mp4-pcm-float-conversion"]) {
+  for (const floatGroup of [
+    "wav-writer-float-encode",
+    "mp4-pcm-float-conversion",
+    "mp4-pcm-decode",
+  ]) {
     const floatVerdictPath = matrix.group_costs?.[floatGroup]?.evidence_path;
     if (!floatVerdictPath || !exists(floatVerdictPath)) {
       fail(`${floatGroup}: missing canonical lane verdict`);
     } else {
       const lane = JSON.parse(read(floatVerdictPath));
       if (lane.verdict !== "pass") fail(`${floatGroup}: canonical lane is not pass`);
+      if (
+        floatGroup === "mp4-pcm-decode" &&
+        (groups[floatGroup]?.length !== 7 ||
+          !sameSet(lane.details?.map((d) => d.harness) ?? [], groups[floatGroup]) ||
+          lane.cost_summary?.verified_proofs !== 7)
+      )
+        fail(`${floatGroup}: selected lane must verify the seven registered proofs`);
       if (
         floatGroup === "mp4-pcm-float-conversion" &&
         (!(
@@ -302,6 +313,9 @@ if (matrix) {
     extract?.requirement_state !== "Required" ||
     extract?.overall_verdict !== "local proof Pass / Property overall NotRun" ||
     extractDesign?.f32_nan_bits !== "Accepted residual" ||
+    extractDesign?.float_ordering?.rerun_group !== "mp4-pcm-decode" ||
+    !extractDesign?.float_ordering?.evidence_path ||
+    !exists(extractDesign.float_ordering.evidence_path) ||
     !extractDesign.evidence_path ||
     !exists(extractDesign.evidence_path)
   ) {

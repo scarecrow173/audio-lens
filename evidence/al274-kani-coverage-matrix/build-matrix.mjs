@@ -6,7 +6,7 @@ import path from "node:path";
 
 const repo = process.cwd();
 const outDir = "evidence/al274-kani-coverage-matrix";
-const baseline = "0771c8d90f1cae4223d112b5994fd744f24830dd";
+const baseline = "8ee585ab5895fa2118439eb31c91293935ab7bc0";
 const runnerPath = "tools/run-formal-kani.mjs";
 const runner = fs.readFileSync(path.join(repo, runnerPath), "utf8");
 
@@ -37,6 +37,7 @@ const groupOf = new Map();
 for (const [group, members] of Object.entries(groups)) {
   for (const h of members) groupOf.set(h, group);
 }
+const floatOrderEvidence = "evidence/al274-mp4-pcm-float-order-proof/";
 
 const verdictPath = {
   "wav-riff": "evidence/al274-wav-riff-proof/kani-canonical/verdict.json",
@@ -69,7 +70,7 @@ const verdictPath = {
     "evidence/al274-mp4-table-chunk-map-proof/kani-canonical-entrypoint/verdict.json",
   "mp4-pcm-extraction": "evidence/al274-mp4-pcm-extraction-proof/kani-post-revert/verdict.json",
   "mp4-pcm-stream-copy": "evidence/al274-mp4-pcm-stream-copy-proof/kani-post-revert/verdict.json",
-  "mp4-pcm-decode": "evidence/al274-mp4-pcm-decode-proof/kani-post-revert/verdict.json",
+  "mp4-pcm-decode": `${floatOrderEvidence}kani-post-revert/verdict.json`,
   "mp4-pcm-float-conversion":
     "evidence/al274-mp4-pcm-float-conversion-proof/recheck-main-45f5c1d/kani-canonical/verdict.json",
 };
@@ -500,7 +501,7 @@ const groupMeta = {
     "validation data lengthは8 representative shape。streamはwidth別に固定2 channel/2 frame。任意長 Vec、mono/other frame count、3+ channel/frameは未証明",
     "assume・fmt/alloc/IO stub・proof-only production 置換なし。unwinding assertions 有効。byte alphabetへの selector mappingは exact reparameterization",
     [
-      "validation composition 1 + width別 stream ordering 4 の 5 harness",
+      "lane 全体は validation 1 + width 別 integer ordering 4 + width 別 float ordering 2。ここでは validation と integer ordering の 5 harness",
       "scalar axisは full symbolic、data length/stream shapeだけ structural representative",
       "production decode validation seam と production decode_pcm_bytes。parser integration・float conversion・dynamic lengthを除外",
     ],
@@ -834,6 +835,29 @@ const groupMeta = {
   ),
 };
 
+const floatOrderMeta = meta(
+  ["MP4-PCM-EXTRACT-007"],
+  "decode_pcm_bytes fixed stereo/two-frame float stream",
+  "Float32 16 byte / Float64 32 byte。2 channel × 2 frame、各バイトは独立に {00,01,7f,80,fe,ff,55,aa}、endian は全 bool、signed=true、rate=48000",
+  "4 sample。production ループ 4 回、oracle の整数組み立て 4/8 回、unwind 5/9",
+  "assume・stub・proof-only production 置換なし。unwinding assertions 有効、NaN 除外なし",
+  [
+    "float 幅別 2 harness、mp4-pcm-decode の 7 件中 2 件",
+    "幅で互いに素に分割。各幅の全 alphabet 組合せと両 endian を照合",
+    "production decode_pcm_bytes で幅別 dispatch、型ラベル、要素数、各 frame/channel の値または NaN 分類を照合",
+  ],
+  "C4/C5 fixed small: 受理幅と宣言の endian で production scalar helper に接続し、frame * 2 + channel に対応する wire offset の値を照合する。mp4_pcm_float32_sample_exact / mp4_pcm_float64_sample_exact が固定幅全 wire bits の scalar correctness を担う",
+  [
+    "alphabet 外の stream byte 組合せ",
+    "NaN 同士の区別と stream の NaN bit 同一性",
+    "mono/3+ channel、1/3+ frame、任意長 Vec/stream、multi-chunk",
+    "C1/C2 任意長接続、parser integration/C6、compressed codec semantics",
+    "diagnostics/I/O/allocation、公開 API 全体 no-panic",
+  ],
+  floatOrderEvidence,
+  "production の float sample 順反転を新 proof が検出。byte-for-byte revert 後の lane で再 Pass。",
+);
+
 const legacyProperty = {
   decode_wav_never_panics_signed: ["WAV-CORRUPT-011"],
   wav_frame_count_never_panics_signed: ["WAV-CORRUPT-011"],
@@ -989,7 +1013,9 @@ for (const harness of harnesses) {
     continue;
   }
   const group = groupOf.get(harness);
-  const m = groupMeta[group];
+  const m = harness.startsWith("mp4_decode_pcm_float_stream_order_")
+    ? floatOrderMeta
+    : groupMeta[group];
   const c = costByHarness.get(harness) ?? {};
   rows.push({
     harness,
@@ -1075,7 +1101,7 @@ function allocationFor(id) {
   if (id === "MP4-PCM-EXTRACT-007") {
     return {
       kani_exhaustive_scope:
-        "固定幅 scalar と range、validation/dispatch 算術、順序・prefix の一遷移（既存 Pass は宣言済み領域のみ）",
+        "固定幅 scalar と range、validation/dispatch 算術、fixed stereo/two-frame float C4/C5 を含む局所有界順序（Pass は宣言済み領域のみ）",
       bounded_model_scope:
         "table/copy/frame の有限形状。4+ entries・複数 chunk・任意長の不変条件は別途接続を示す",
       proptest_integration_scope:
@@ -1164,7 +1190,7 @@ const unprovenOverride = {
     "任意長/大容量 stream",
     "multi-chunk end-to-end materialization",
     "f32 NaN sign/payload/quiet bit（Accepted residual、NaN 分類は維持）",
-    "float frame alignment/interleaving",
+    "float stream の alphabet 外のバイト組合せと NaN bit 同一性",
     "mono/3+ channelや1/3+ frameなど fixed stereo two-frame 外の frame alignment/interleaving",
     "parser integration",
     "compressed codec semantics",
@@ -1395,6 +1421,10 @@ const matrix = {
     "MP4-PCM-EXTRACT-007": {
       evidence_path: "evidence/al274-mp4-pcm-extract-boundary/boundary-analysis.md",
       f32_nan_bits: "Accepted residual",
+      float_ordering: {
+        evidence_path: `${floatOrderEvidence}boundary-analysis.md`,
+        rerun_group: "mp4-pcm-decode",
+      },
     },
   },
   cost_matrix_design: {
@@ -1423,6 +1453,7 @@ for (const p of properties) {
 }
 const mp4ExtractDesign = matrix.boundary_designs["MP4-PCM-EXTRACT-007"];
 md += `\n[MP4-PCM-EXTRACT-007 の接続条件と NaN 判定](../../${mp4ExtractDesign.evidence_path})。既存 float scalar proof 2 件の Pass を Property 全体へ転用しない。\n`;
+md += `\n[fixed small float C4/C5 の接続と入力領域](../../${mp4ExtractDesign.float_ordering.evidence_path})。全 wire bits の scalar proof と有限 alphabet の stream proof は別の保証である。\n`;
 md += `\n## Harness matrix\n\n| harness | class | Property | req | verdict | assurance | bound/domain | rerun | evidence | cost |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |\n`;
 for (const r of rows) {
   const cost =
@@ -1449,6 +1480,8 @@ cost += `\n## 実装済み proof familyの要点\n\n| family | canonical/post-re
 production \`decode_pcm_bytes\` の mid-sample/mid-frame validation と fixed small integer stream order/interleaving proof は PR #313 で実装済み。WAV-PCM-LAYOUT-006 scalar validation は PR #316、WAV-PCM-CONV-007 integer decode は PR #319、float decode は PR #321 で実証した。writer integer / float encode scalar は全 \`f64\` bit pattern を実用予算内で照合できた。次候補は MP4/AVI residual の個別 boundary analysis である。mono/他 frame 数・任意長 stream は decode validation/ordering の residual として別途評価する。
 
 MP4 float scalar decode は既存 integer/stream-copy proof へ合成せず、独立した 2 proof で両 endian を検証した。選択再実行コストは上表、spike・mutation・近傍との限定比較は [slice verification](../al274-mp4-pcm-float-conversion-proof/verification.md) を参照する。旧 MP4 whole-call proof の timeout を完了時間として速度比に使わない。
+
+MP4 float C4/C5 ordering は \`mp4-pcm-decode\` の選択再実行に 2 件を追加した。上表は post-revert の 7 件の費用であり、旧 validation/integer の 5 件や float scalar の 2 件とは保証範囲が異なる。幅別の費用と近傍 regression は [slice verification](../al274-mp4-pcm-float-order-proof/verification.md) を参照する。
 
 4+ entries や任意長 stream への直接拡張は今回実装しない。必要な接続条件を先に定義し、実行戦術は後続 slice で評価する。
 `;

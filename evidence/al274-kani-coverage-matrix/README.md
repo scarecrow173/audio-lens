@@ -4,6 +4,8 @@
 
 baseline `origin/main`: `365053ba2f44b655e7a1b19572635ac5951a1ab6`（PR #319 merge commit）。
 
+以下の件数は初版の記録。現行は 85 canonical / 66 local / 19 legacy で、`mp4-pcm-decode` は validation 1、integer ordering 4、float ordering 2 の計 7 件。現行の base と件数は [coverage matrix](coverage-matrix.json)、float ordering の証跡は [slice verification](../al274-mp4-pcm-float-order-proof/verification.md) を参照。
+
 ## 目的
 
 本 directory は、PR #306 時点で増えた Media Parser assurance pack を、新規 proof や runner 変更を行わずに Property 起点の coverage matrix と assurance-cost matrix へ正規化した evidence である。`tools/run-formal-kani.mjs` は read-only で解析し、製品コード、proof harness、runner semantics、CI/workflow、proptest/test semantics は変更しない。

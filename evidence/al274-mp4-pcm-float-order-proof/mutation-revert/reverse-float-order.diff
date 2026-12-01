@@ -1,0 +1,16 @@
+diff --git a/evidence/al274-mp4-pcm-float-order-proof/mutation-revert/mp4.rs.saved b/crates/al-media/src/mp4.rs
+index 805c64e..214845d 100644
+--- a/evidence/al274-mp4-pcm-float-order-proof/mutation-revert/mp4.rs.saved
++++ b/crates/al-media/src/mp4.rs
+@@ -1024,8 +1024,10 @@ fn decode_pcm_bytes(
+         }
+     };
+     let mut samples = Vec::with_capacity(data.len() / width);
+-    for s in data.chunks_exact(width) {
++    for (index, s) in data.chunks_exact(width).enumerate() {
+         let v = if layout.float {
++            let end = data.len() - index * width;
++            let s = &data[end - width..end];
+             if width == 4 {
+                 decode_pcm_f32_sample(s.try_into().unwrap(), layout.big_endian)
+             } else {

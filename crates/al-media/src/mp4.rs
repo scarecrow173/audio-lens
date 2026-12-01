@@ -2913,6 +2913,93 @@ mod proofs {
     fn mp4_decode_pcm_integer_stream_order_width32_bounded_exact() {
         verify_pcm_integer_stream_order_width::<4>();
     }
+
+    fn symbolic_float_wire32() -> [u8; 4] {
+        let [a, b, c, d]: [u8; 4] = kani::any();
+        [
+            pcm_stream_byte(a),
+            pcm_stream_byte(b),
+            pcm_stream_byte(c),
+            pcm_stream_byte(d),
+        ]
+    }
+
+    fn symbolic_float_wire64() -> [u8; 8] {
+        let [a, b, c, d] = symbolic_float_wire32();
+        let [e, f, g, h] = symbolic_float_wire32();
+        [a, b, c, d, e, f, g, h]
+    }
+
+    fn verify_pcm_float_stream_order<const WIDTH: usize>(
+        storage: [[u8; WIDTH]; PCM_STREAM_SAMPLES],
+        format: SampleFormat,
+        expected_non_nan_bits: impl Fn(u64) -> Option<u64>,
+    ) {
+        let big_endian: bool = kani::any();
+        let layout = PcmLayout {
+            float: true,
+            signed: true,
+            big_endian,
+            bits: (WIDTH * 8) as u16,
+            channels: PCM_STREAM_CHANNELS,
+            sample_rate: 48_000,
+        };
+        let wire = storage.as_flattened();
+        let Ok((samples, actual_format)) = decode_pcm_bytes(&layout, wire) else {
+            panic!("valid fixed small float stream must be accepted")
+        };
+        assert_eq!(samples.len(), PCM_STREAM_SAMPLES);
+        assert_eq!(actual_format, format);
+        for (frame, channel) in [(0, 0), (0, 1), (1, 0), (1, 1)] {
+            let i = frame * usize::from(PCM_STREAM_CHANNELS) + channel;
+            let start = i * WIDTH;
+            let bytes: [u8; WIDTH] = wire[start..start + WIDTH].try_into().unwrap();
+            let expected = expected_non_nan_bits(expected_float_wire_bits(bytes, big_endian));
+            match expected {
+                Some(bits) => assert_eq!(samples[i].to_bits(), bits, "float stream sample bits"),
+                None => assert!(samples[i].is_nan(), "float stream sample NaN class"),
+            }
+        }
+    }
+
+    #[kani::proof]
+    #[kani::unwind(5)]
+    fn mp4_decode_pcm_float_stream_order_width32_bounded_exact() {
+        verify_pcm_float_stream_order(
+            [
+                symbolic_float_wire32(),
+                symbolic_float_wire32(),
+                symbolic_float_wire32(),
+                symbolic_float_wire32(),
+            ],
+            SampleFormat::Float32,
+            |wire| {
+                let exponent = ((wire >> 23) & 0xff) as u32;
+                let fraction = (wire & 0x7f_ffff) as u32;
+                if exponent == 0xff && fraction != 0 {
+                    None
+                } else {
+                    let sign = (wire >> 31) << 63;
+                    Some(expected_widened_non_nan_bits(sign, exponent, fraction))
+                }
+            },
+        );
+    }
+
+    #[kani::proof]
+    #[kani::unwind(9)]
+    fn mp4_decode_pcm_float_stream_order_width64_bounded_exact() {
+        verify_pcm_float_stream_order(
+            [
+                symbolic_float_wire64(),
+                symbolic_float_wire64(),
+                symbolic_float_wire64(),
+                symbolic_float_wire64(),
+            ],
+            SampleFormat::Float64,
+            |wire| ((wire & 0x7fff_ffff_ffff_ffff) <= 0x7ff0_0000_0000_0000).then_some(wire),
+        );
+    }
 }
 
 #[cfg(test)]

@@ -183,8 +183,8 @@ mise run test-formal-kani   # Kani bounded proofs, environment-gated
   `<dir>/kani-<harness>.txt` and the final JSON verdict to
   `<dir>/verdict.json`. Provision inside WSL2:
   `cargo install --locked kani-verifier && cargo kani setup`.
-- The runner's `HARNESSES` array is the registry: 83 harnesses
-  (64 local proofs + 19 legacy inventory). The consolidated Property/cost matrix is
+- The runner's `HARNESSES` array is the registry: 85 harnesses
+  (66 local proofs + 19 legacy inventory). The consolidated Property/cost matrix is
   `evidence/al274-kani-coverage-matrix/coverage-matrix.json`; local proof
   Pass applies only to the declared input domain/bound/boundary and must not
   be read as dynamic arbitrary length, parser integration, public API
@@ -236,10 +236,11 @@ mise run test-formal-kani   # Kani bounded proofs, environment-gated
   MP4-PCM-EXTRACT-007 stream-copy subboundary proofs
   (`mp4_extract_sample_bytes_copy_order_bounded_exact` and
   `mp4_extract_sample_bytes_first_error_bounded_exact`);
-  `AL_KANI_HARNESS_GROUP="mp4-pcm-decode"` selects the five Required
+  `AL_KANI_HARNESS_GROUP="mp4-pcm-decode"` selects the seven Required
   MP4-PCM-EXTRACT-007 decode validation/ordering subboundary proofs
   (`mp4_decode_pcm_validation_bounded_exact` and
-  `mp4_decode_pcm_integer_stream_order_width8/16/24/32_bounded_exact`);
+  `mp4_decode_pcm_integer_stream_order_width8/16/24/32_bounded_exact` and
+  `mp4_decode_pcm_float_stream_order_width32/64_bounded_exact`);
   `AL_KANI_HARNESS_GROUP="mp4-pcm-float-conversion"` selects the two Required
   MP4-PCM-EXTRACT-007 float scalar conversion proofs
   (`mp4_pcm_float32_sample_exact` and `mp4_pcm_float64_sample_exact`);
@@ -389,17 +390,20 @@ mise run test-formal-kani   # Kani bounded proofs, environment-gated
   neighboring behavior. See `evidence/al274-mp4-pcm-stream-copy-proof/` for
   the boundary and mutation evidence.
 - For a change to MP4 PCM decode mid-sample/mid-frame validation, frame
-  stride, channel interleaving, byte ordering, or the fixed small integer
+  stride, channel interleaving, byte ordering, or the fixed small integer/float
   output sample order, run
   `AL_KANI_HARNESS_GROUP=mp4-pcm-decode AL_KANI_TIMEOUT_MS=600000 mise run test-formal-kani`.
   The validation proof covers full bool/u16 scalar axes paired with eight
   structural representative data lengths, including explicit zero-channel
-  behavior. The four width-specific stream proofs cover production
-  `decode_pcm_bytes` on fixed stereo/two-frame integer streams with a bounded
-  byte alphabet. They do not prove mono or 3+ channel streams, other frame
-  counts, arbitrary-length streams, float conversion, parser integration,
+  behavior. The six width-specific stream proofs cover production
+  `decode_pcm_bytes` on fixed stereo/two-frame integer/float streams with a bounded
+  byte alphabet. Float proofs check count, type label, and values at each position
+  in both byte orders, comparing NaN by class only. Full wire-domain float
+  conversion belongs to the separate scalar group. Stream proofs do not prove
+  mono or 3+ channel streams, other frame counts, arbitrary-length streams, parser integration,
   compressed codecs, diagnostics, I/O, allocation, or public API no-panic.
-  See `evidence/al274-mp4-pcm-decode-proof/` for boundary and mutation evidence.
+  See `evidence/al274-mp4-pcm-decode-proof/` and
+  `evidence/al274-mp4-pcm-float-order-proof/` for boundaries, mutation, and cost.
 - MP4 PCM float の読み取りを変更した場合は
   `AL_KANI_HARNESS_GROUP=mp4-pcm-float-conversion AL_KANI_TIMEOUT_MS=600000 mise run test-formal-kani`
   を実行し、raw success、lane `pass`、600 秒以内、peak RSS 4 GiB 未満を確認する。

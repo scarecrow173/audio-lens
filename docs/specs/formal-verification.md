@@ -65,7 +65,7 @@ Kani、TLA+、Lean は固定された昇格路ではなく、Property・保証�
 実行予算に応じて選ぶ補完的な手法である。Issue #274 における検証境界の
 正本は `docs/specs/formal-verification-boundary.md`、現行 registry と
 Property/cost の照合正本は `evidence/al274-kani-coverage-matrix/` である。
-現行の canonical harness は 83 件、その内訳は 64 local proof
+現行の canonical harness は 85 件、その内訳は 66 local proof
 (Pass evidence)と 19 legacy inventory、spike excluded は 12 件、正規
 proptest は 13 件、formal lane 内 deterministic regression は 1 件である。
 本文書は Property ごとの詳細な旧来仕様と設計経緯を保持するが、実行分類、
@@ -464,6 +464,19 @@ suite と `#[cfg(kani)]` bounded proof harness を同居させる。
   この 2 local proof の Pass は float frame/interleaving や parser integration、
   Property 全体の Pass を意味しない。
   [境界・mutation・実測](../../evidence/al274-mp4-pcm-float-conversion-proof/verification.md)。
+- **MP4-PCM-EXTRACT-007 C4/C5 fixed small float stream ordering**:
+  幅別の 2 proof が production `decode_pcm_bytes` を直接呼ぶ。2 channel × 2 frame
+  の Float32 16 byte / Float64 32 byte について、各バイトが独立な
+  `{00, 01, 7f, 80, fe, ff, 55, aa}` の全組合せと両 endian を検査する。
+  受理、4 sample、幅に対応する format、各 `i = frame * 2 + channel` の
+  wire offset `i * width` に由来する値を独立整数 oracle と照合する。
+  非 NaN は bit 同一性、NaN は位置ごとの分類までを要求する。固定幅全 wire bits の
+  scalar correctness は既存 `mp4_pcm_float32_sample_exact` /
+  `mp4_pcm_float64_sample_exact` が担う。assume・stub・production 置換なし。
+  別形状、alphabet 外の stream、任意長 Vec/stream、multi-chunk、C1/C2 任意長接続、
+  parser integration/C6、compressed codec semantics、diagnostics、I/O、allocation、
+  公開 API 全体 no-panic は未証明で、Property 全体は NotRun。
+  [境界・mutation・実測](../../evidence/al274-mp4-pcm-float-order-proof/verification.md)。
 - **MP4-PCM-EXTRACT-007 の完了条件**: sample table/chunk-map、抽出・コピー、
   decode validation、整数・浮動小数点変換、frame/channel 順序、
   parser による先頭 PCM 選択の各接続で、前段の事後条件が後段の事前条件を
@@ -867,8 +880,8 @@ RawVec/Layout/capacity 計算である。これらは検証対象の安全性・
   formal_containers`)。
 - `mise run test-formal-kani`: Kani lane。env-detect の結果に
   応じて pass/fail/not_run/unsupported を JSON verdict で返す。
-  登録 harness は 83 件(WAV 26 +
-  MP4 scan 1 + MP4 table chunk-map 14 + MP4 PCM declaration/capability 2 + MP4 PCM extraction 5 + MP4 PCM stream copy 2 + MP4 PCM decode validation/ordering 5 + MP4 PCM float conversion 2 + MP4/AVI boundary 2 +
+  登録 harness は 85 件(WAV 26 +
+  MP4 scan 1 + MP4 table chunk-map 14 + MP4 PCM declaration/capability 2 + MP4 PCM extraction 5 + MP4 PCM stream copy 2 + MP4 PCM decode validation/ordering 7 + MP4 PCM float conversion 2 + MP4/AVI boundary 2 +
   AVI movi tag 1 + AVI movi composition 1 +
   AVI movi scan 1 + AVI stream kind 1 + AVI strh declaration 1 + AVI video strf declaration 1 +
   AVI audio strf declaration 1 + format signature 1 + AVI strf capture 3 +
@@ -890,7 +903,7 @@ RawVec/Layout/capacity 計算である。これらは検証対象の安全性・
   の 2 proof、`"mp4-pcm-extraction"` は MP4-PCM-EXTRACT-007 scalar subboundary
   の 5 proof、`"mp4-pcm-stream-copy"` は MP4-PCM-EXTRACT-007 stream-copy subboundary
   の 2 proof、`"mp4-pcm-decode"` は MP4-PCM-EXTRACT-007 decode validation composition
-  と fixed stereo/two-frame integer stream ordering/interleaving subboundary の 5 proof、
+  と fixed stereo/two-frame integer/float stream ordering/interleaving の 7 proof、
   `"mp4-pcm-float-conversion"` は MP4-PCM-EXTRACT-007 float scalar conversion の 2 proof、
   `"avi-movi-tag"` は AVI-MOVI-003 tag identity の 1 proof、
   `"avi-movi-composition"` は AVI-MOVI-003 movi entry composition の 1 proof、
@@ -948,9 +961,9 @@ RawVec/Layout/capacity 計算である。これらは検証対象の安全性・
   raw log の proof 結果、unwinding assertion、600 秒以内、ピーク RSS 4 GiB 未満を確認する。
   変更時は `mp4-pcm-extraction`、`mp4-table-chunk-map`、`mp4-scan`、`mp4-avi-boundary`、`mp4-pcm-declaration` と native parser test も確認する。
 - `AL_KANI_HARNESS_GROUP=mp4-pcm-decode AL_KANI_TIMEOUT_MS=600000 mise run test-formal-kani`:
-  MP4 decode validation composition と fixed small integer stream ordering/interleaving の局所契約を再実行する。
+  MP4 decode validation composition と fixed small integer/float stream ordering/interleaving の 7 proof を再実行する。
   raw log の proof 結果、unwinding assertion、600 秒以内、ピーク RSS 4 GiB 未満を確認する。
-  変更時は `mp4-pcm-extraction`、`mp4-pcm-stream-copy`、`mp4-table-chunk-map`、`mp4-pcm-declaration` と native parser test も確認する。
+  変更時は `mp4-pcm-float-conversion`、`mp4-pcm-extraction` および変更範囲に応じた `mp4-pcm-stream-copy`、`mp4-table-chunk-map`、`mp4-pcm-declaration` と native parser test も確認する。
 - `AL_KANI_HARNESS_GROUP=mp4-pcm-float-conversion AL_KANI_TIMEOUT_MS=600000 mise run test-formal-kani`:
   MP4 float scalar conversion の 2 proof を再実行する。raw success と
   lane `pass`、600 秒以内・peak RSS 4 GiB 未満を確認する。

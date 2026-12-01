@@ -9,7 +9,7 @@
 // MP4-PCM-DECL-006 の PCM declaration/capability、
 // MP4-PCM-EXTRACT-007 scalar subboundary の sample byte range/integer conversion、
 // MP4-PCM-EXTRACT-007 stream copy subboundary の bounded materialization/copy composition、
-// MP4-PCM-EXTRACT-007 decode validation/ordering subboundary の validation composition/fixed small integer stream、
+// MP4-PCM-EXTRACT-007 decode validation/ordering subboundary の validation composition/fixed small integer/float stream、
 // AVI-TIME-004 の stream start tick
 // については src/mp4.rs/src/avi.rs、
 // audio strf WAVEFORMATEX declaration については src/wav.rs、
@@ -260,6 +260,8 @@ const MP4_PCM_DECODE_HARNESSES = [
   "mp4_decode_pcm_integer_stream_order_width16_bounded_exact",
   "mp4_decode_pcm_integer_stream_order_width24_bounded_exact",
   "mp4_decode_pcm_integer_stream_order_width32_bounded_exact",
+  "mp4_decode_pcm_float_stream_order_width32_bounded_exact",
+  "mp4_decode_pcm_float_stream_order_width64_bounded_exact",
 ];
 const MP4_PCM_FLOAT_CONVERSION_HARNESSES = [
   "mp4_pcm_float32_sample_exact",
