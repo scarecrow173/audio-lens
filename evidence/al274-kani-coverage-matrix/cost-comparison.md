@@ -12,6 +12,7 @@
 | `wav-pcm-conversion` | post-revert-canonical | pass | 4/4 | 25.610 s | 320196 KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |
 | `wav-pcm-float-conversion` | canonical-or-final | pass | 2/2 | 14.427 s | 317700 KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |
 | `wav-writer-integer-encode` | post-revert-canonical | pass | 3/3 | 37.871 s | 632612 KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |
+| `wav-writer-float-encode` | post-revert-canonical | pass | 2/2 | 56.483 s | 317640 KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |
 | `wav-chunk-scan` | canonical-or-final | pass | 2/2 | 14.514 s | 300376 KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |
 | `mp4-avi-boundary` | canonical-or-final | pass | 2/2 | 18.370 s | 294528 KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |
 | `mp4-scan` | canonical-or-final | pass | 1/1 | 36.060 s | 243584 KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |
@@ -40,6 +41,7 @@
 | WAV PCM integer conversion | pre-mutation 31.093 s / 320680 KiB、post-revert 25.610 s / 320196 KiB | width別 4 proof の選択再実行は約26秒級。cache条件差を速度比へ使わない |
 | WAV PCM float conversion | spike f32 0.456 s solver / 6.92 s wall / 320296 KiB、f64 0.158 s solver / 8.93 s wall / 313784 KiB。canonical final 14.427 s / 317700 KiB | fixed symbolic byte storage の全 bit patternでも solver cost は小さく、5分/4GiB予算内。f32 NaN は payload/sign exactness を主張しない分類証明 |
 | WAV writer integer encode | 上表の post-revert 3 proof。単独 solver spike と decode 3 group の近傍再実行コストは [slice verification](../al274-wav-writer-integer-encode-proof/verification.md) | 全 f64 bit pattern の scalar encode と wire byte exactness を照合。legacy S16/S24/S32 writer whole-call は表現可能値での round-trip を対象とし、600 s trial は 631–632 s で timeout（symex 中の RSS 2.1–2.2 GiB、peak ではない）。保証も計測条件も違い、速度比は算出しない |
+| WAV writer float encode | 上表の post-revert 2 proof。spike と近傍再実行コストは [slice verification](../al274-wav-writer-float-encode-proof/verification.md) | 全 f64 bit pattern の scalar encode を照合。legacy Float32 whole-call round-trip trial は 947 s で timeout（symex 中の 2.4 GiB は peak ではない）、Float64 trial の完了値はない。保証と計測条件が異なるため速度比は算出しない |
 | MP4 PCM declaration/capability | initial 21.483 s / 336772 KiB、post-revert 19.373 s / 315984 KiB | cache条件差は保証差ではない。選択再実行は約20秒級 |
 | MP4 table chunk-map | canonical entrypoint 580.185 s / 2596916 KiB、post-revert direct runner 151.571 s / 2596700 KiB | compositional familyはpassするが、len2/chunks3 proofが高cost。direct dynamic trialのabort値は完了costにしない |
 | MP4 PCM scalar extraction/integer conversion | initial 179.887 s / 429548 KiB、post-revert 39.997 s / 429148 KiB | cacheが温まったpost-revertは約40秒。両条件を混ぜた速度比は計算しない |
@@ -62,6 +64,6 @@
 
 ## 次のimplementation candidate(実装しない前提の優先順位)
 
-production `decode_pcm_bytes` の mid-sample/mid-frame validation と fixed small integer stream order/interleaving proof は PR #313 で実装済み。WAV-PCM-LAYOUT-006 scalar validation は PR #316、WAV-PCM-CONV-007 integer decode は PR #319、float decode は PR #321 で実証した。writer integer encode も全 `f64` bit pattern を実用予算内で照合できた。次候補は float writer encode scalar または MP4/AVI residual の個別 boundary analysis である。mono/他 frame 数・任意長 stream は decode validation/ordering の residual として別途評価する。
+production `decode_pcm_bytes` の mid-sample/mid-frame validation と fixed small integer stream order/interleaving proof は PR #313 で実装済み。WAV-PCM-LAYOUT-006 scalar validation は PR #316、WAV-PCM-CONV-007 integer decode は PR #319、float decode は PR #321 で実証した。writer integer / float encode scalar は全 `f64` bit pattern を実用予算内で照合できた。次候補は MP4/AVI residual の個別 boundary analysis である。mono/他 frame 数・任意長 stream は decode validation/ordering の residual として別途評価する。
 
 後続 slice でも、4+ entriesや任意長streamの直接拡張はcost cliffを踏まえて候補から外す。

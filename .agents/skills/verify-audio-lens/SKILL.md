@@ -183,7 +183,7 @@ mise run test-formal-kani   # Kani bounded proofs, environment-gated
   `<dir>/kani-<harness>.txt` and the final JSON verdict to
   `<dir>/verdict.json`. Provision inside WSL2:
   `cargo install --locked kani-verifier && cargo kani setup`.
-- The runner's `HARNESSES` array is the registry: 79 harnesses
+- The runner's `HARNESSES` array is the registry: 81 harnesses
   (24 WAV + 1 MP4 scan + 14 MP4 table chunk-map + 2 MP4 PCM declaration/capability + 5 MP4 PCM extraction + 2 MP4 PCM stream-copy + 5 MP4 PCM decode validation/ordering + 2 MP4/AVI boundary + 1 AVI movi tag + 1 AVI movi composition + 1 AVI movi scan + 1 AVI stream kind + 1 AVI strh declaration + 1 AVI video strf declaration + 1 AVI audio strf declaration + 1 format signature + 3 AVI strf capture + 1 AVI `wb` concatenation + 1 AVI `strh` presence + 1 AVI clock start + 10 legacy containers). The consolidated Property/cost matrix is
   `evidence/al274-kani-coverage-matrix/coverage-matrix.json`; local proof
   Pass applies only to the declared input domain/bound/boundary and must not
@@ -213,6 +213,9 @@ mise run test-formal-kani   # Kani bounded proofs, environment-gated
   `AL_KANI_HARNESS_GROUP="wav-writer-integer-encode"` selects the three Required
   WAV-PCM-CONV-007 writer integer scalar proofs
   (`wav_writer_integer_sample_width16/24/32_exact`);
+  `AL_KANI_HARNESS_GROUP="wav-writer-float-encode"` selects the two Required
+  WAV-PCM-CONV-007 writer float scalar proofs
+  (`wav_writer_float32_sample_exact` and `wav_writer_float64_sample_exact`);
   `AL_KANI_HARNESS_GROUP="mp4-avi-boundary"` selects the two Required
   MP4-BOX-002/AVI-CHUNK-001 proofs (`mp4_box_header_step_exact` and
   `avi_chunk_step_exact`); `AL_KANI_HARNESS_GROUP="mp4-scan"` selects
@@ -322,6 +325,16 @@ mise run test-formal-kani   # Kani bounded proofs, environment-gated
   `wav-pcm-conversion`, `wav-pcm-float-conversion`, `wav-pcm-layout`,
   `mise run test al-media`, and `mise run test-formal`. See
   `evidence/al274-wav-writer-integer-encode-proof/` for mutation and revert evidence.
+- Float32 / Float64 writer のスカラー変換を変更したら、
+  `AL_KANI_HARNESS_GROUP=wav-writer-float-encode AL_KANI_TIMEOUT_MS=600000 mise run test-formal-kani`
+  を実行する。各 raw log の `VERIFICATION:- SUCCESSFUL`、lane `pass`、
+  経過時間と peak RSS を照合する。対象は assume なしの全 `f64` bit pattern。
+  Float64 は局所ワイヤ同一性、Float32 は非 NaN の丸めと NaN 分類のみを
+  検証する。writer 全体の NaN ビット保存、header、sample loop、
+  interleaving、round-trip 合成は保証しない。`wav-writer-integer-encode`、
+  `wav-pcm-float-conversion`、`wav-pcm-layout`、`mise run test al-media`、
+  `mise run test-formal` も再実行する。境界・mutation・復元の証跡は
+  `evidence/al274-wav-writer-float-encode-proof/` を参照する。
 - For a change to MP4 sample-table `stsc` validation, per-chunk expansion,
   `stsz` count matching, `stco`/`co64` chunk offsets, or chunk-map materialization,
   run `AL_KANI_HARNESS_GROUP=mp4-table-chunk-map AL_KANI_TIMEOUT_MS=600000 mise run test-formal-kani`.

@@ -107,18 +107,18 @@ if (matrix) {
   }
   for (const n of diff(names, runnerHarnesses)) fail(`matrix unknown harness: ${n}`);
   for (const n of diff(runnerHarnesses, names)) fail(`matrix missing canonical harness: ${n}`);
-  if (runnerHarnesses.length !== 79)
+  if (runnerHarnesses.length !== 81)
     fail(`runner canonical harness count mismatch: ${runnerHarnesses.length}`);
-  if (matrix.counts?.canonical_harnesses !== 79)
+  if (matrix.counts?.canonical_harnesses !== 81)
     fail(`matrix canonical count mismatch: ${matrix.counts?.canonical_harnesses}`);
 
   const classifications = rows.map((r) => r.canonical_classification);
   const countOf = (x) => classifications.filter((c) => c === x).length;
-  if (countOf("canonical local") !== 60)
+  if (countOf("canonical local") !== 62)
     fail(`canonical local count mismatch: ${countOf("canonical local")}`);
   if (countOf("legacy inventory") !== 19)
     fail(`legacy inventory count mismatch: ${countOf("legacy inventory")}`);
-  if (matrix.counts?.canonical_local !== 60) fail("matrix.counts.canonical_local mismatch");
+  if (matrix.counts?.canonical_local !== 62) fail("matrix.counts.canonical_local mismatch");
   if (matrix.counts?.legacy_inventory !== 19) fail("matrix.counts.legacy_inventory mismatch");
 
   const allowedClassification = new Set([
@@ -260,6 +260,29 @@ if (matrix) {
     if (typeof gc.total_elapsed_ms !== "number") fail(`group_costs missing elapsed for ${group}`);
     if (typeof gc.max_observed_rss_kb !== "number")
       fail(`group_costs missing max RSS for ${group}`);
+  }
+  const floatGroup = "wav-writer-float-encode";
+  const floatVerdictPath = matrix.group_costs?.[floatGroup]?.evidence_path;
+  if (!floatVerdictPath || !exists(floatVerdictPath)) {
+    fail(`${floatGroup}: missing canonical lane verdict`);
+  } else {
+    const lane = JSON.parse(read(floatVerdictPath));
+    if (lane.verdict !== "pass") fail(`${floatGroup}: canonical lane is not pass`);
+    for (const harness of groups[floatGroup] ?? []) {
+      const detail = lane.details?.find((d) => d.harness === harness);
+      const rawPath = path.join(path.dirname(floatVerdictPath), `kani-${harness}.txt`);
+      if (
+        !detail?.ok ||
+        detail.status !== 0 ||
+        detail.timedOut ||
+        !(detail.elapsed_ms > 0 && detail.elapsed_ms <= 600000) ||
+        !(detail.max_rss_kb > 0 && detail.max_rss_kb < 4194304) ||
+        !exists(rawPath) ||
+        !/^VERIFICATION:- SUCCESSFUL\r?$/m.test(read(rawPath))
+      ) {
+        fail(`${harness}: missing successful raw result or proof exceeded budget`);
+      }
+    }
   }
   if (!Array.isArray(matrix.approval_required_decisions))
     fail("approval_required_decisions is not an array");

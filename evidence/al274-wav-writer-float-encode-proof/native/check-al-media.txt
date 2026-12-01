@@ -1,0 +1,8 @@
+[check] $ cargo check --locked --all-targets -p al-media
+    Blocking waiting for file lock on package cache
+mbx[progress]: 15s elapsed; 0 hits, 0 misses, 0 bypassed, 0 not looked up; ~0s compiler work saved
+    Blocking waiting for file lock on package cache
+    Checking al-media v0.1.0 (G:\orca\workspaces\audio-lens\al274-float-writer-proof\crates\al-media)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 16.84s
+mbx[cache]: 10 hits, 0 misses; 0 B downloaded, 0 B uploaded, 0 B stored locally
+mbx[savings]: found 14.1 TiB logical of target/ whose checkouts left long ago. the estate has been settled.
