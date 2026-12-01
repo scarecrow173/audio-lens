@@ -157,6 +157,13 @@ Ruviform 依存・pin 更新・契約 API 採用・consumer oracle に関する�
 - 上流差分は RFDP の CLAP/VST3 テスト fixture と関連 lane・文書。fixture は AL lock 外、本番 adapter・wire・共有メモリと AL の直接利用 API は未変更。
 - Windows headless の既存 oracle、OBS 個別 lane 2 件、CLI 非依存性、GPUI Native Build/Link と blocked-probe を確認し、本 slice の範囲で採用。exact upstream CI/consumer-verify は未観測。実 GUI・外部実機・3OS 統合 CI・cross-consumer は別の判定である。コマンド、対象 SHA、復帰条件は[実行記録](../../evidence/al127/4ad7e1e1-verification.md)を参照。
 
+## AL#127 Ruviform pin 8c1db4a3 追従
+
+- 候補 `8c1db4a30af5190730aa67efac5379e19ffd167b` を AudioLens base `8028f7e45fef6dbd72fe34d3408203888439e767` で検証。候補の `Cargo.lock` は Ruviform 25 source fragment のみを更新し、vendor `REV` と一致した。
+- 上流 8 commits / 138 files のうち、本番変更は GPUI の Input 実装と Plugin の非活性化・実 ABI 接続である。AudioLens は Input と実 Plugin ABI を利用しないが、既存 GPUI 実装を直接利用し、Plugin core/host を分析テストの推移依存に持つ。仮想 Audio driver の診断と MIDI 比較は製品実行経路外。
+- Windows headless の pin guard、fmt/check/test、UI/GPUI test と `al-desktop` の Native Build/Link、property test、OBS noninterference、prek が通過し、この slice では採用。blocked-probe の実 Window 9 件は NotRun。
+- [設計](../designs/ruviform-8c1db4a3-rev-watch.md)・[仕様](../specs/ruviform-8c1db4a3-rev-watch.md)・[検証仕様](../test-specs/ruviform-8c1db4a3-rev-watch.md)・[実行記録](../../evidence/al127/8c1db4a3-verification.md)。実 GUI・外部接続・macOS/Linux・exact upstream CI/consumer-verify・cross-consumer は別判定。
+
 ## 未検証・制約
 
 - canonical e2e +10%/locate +17% の net 回帰(#133)は未解消。ruviform 側の `prefers_direct` 係数 8.0 が pow2 radix-4 前提で誤判定すること、Full mode で tpl≈sig の smooth 化恩恵が薄いことを ruviform Issue として起票提案。
