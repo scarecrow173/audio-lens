@@ -2,6 +2,15 @@
   "schema": "al274-kani-coverage-matrix-ledger/v1",
   "issue": "https://github.com/scarecrow173/audio-lens/issues/274",
   "latest_sync": {
+    "branch": "feature/274-mp4-pcm-float-order-proof",
+    "baseline_origin_main": "8ee585ab5895fa2118439eb31c91293935ab7bc0",
+    "sync_commit": "d34cc8ce9962db6eb6be24f62ffb118dab09bed8",
+    "counts": { "canonical_harnesses": 85, "canonical_local": 66, "legacy_inventory": 19 },
+    "matrix_validation": "validate-matrix: PASS canonical=85 local=66 legacy=19 spike_excluded=12 proptest=13 deterministic=1 properties=30",
+    "slice_verdict": "MP4 C4/C5 fixed small float ordering 2/2 Pass、post-revert mp4-pcm-decode 7/7 Pass。Property 全体・統合検証は NotRun",
+    "evidence": "evidence/al274-mp4-pcm-float-order-proof/ledger.json"
+  },
+  "previous_mp4_float_scalar_sync": {
     "branch": "feature/274-mp4-pcm-float-conversion-proof",
     "baseline_origin_main": "45f5c1d7451e943b64043a93522e78a64264cbdd",
     "sync_commit": "17c094450fad6e4c103a6a69a8dcd800def2b449",

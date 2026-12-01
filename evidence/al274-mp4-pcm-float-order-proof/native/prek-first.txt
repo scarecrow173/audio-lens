@@ -1,0 +1,67 @@
+trim trailing whitespace.................................................Failed
+- hook id: trailing-whitespace
+- description: Trims trailing whitespace
+- exit code: 1
+- files were modified by this hook
+
+  Fixing evidence/al274-mp4-pcm-float-order-proof/kani-canonical/kani-mp4_decode_pcm_integer_stream_order_width8_bounded_exact.txt
+  Fixing evidence/al274-mp4-pcm-float-order-proof/kani-canonical/kani-mp4_decode_pcm_integer_stream_order_width32_bounded_exact.txt
+  Fixing evidence/al274-mp4-pcm-float-order-proof/kani-post-revert/kani-mp4_decode_pcm_integer_stream_order_width24_bounded_exact.txt
+  Fixing evidence/al274-mp4-pcm-float-order-proof/kani-post-revert/kani-mp4_decode_pcm_integer_stream_order_width8_bounded_exact.txt
+  Fixing evidence/al274-mp4-pcm-float-order-proof/kani-regression-float-conversion/kani-mp4_pcm_float32_sample_exact.txt
+  Fixing evidence/al274-mp4-pcm-float-order-proof/kani-post-revert/kani-mp4_decode_pcm_float_stream_order_width64_bounded_exact.txt
+  Fixing evidence/al274-mp4-pcm-float-order-proof/kani-post-revert/kani-mp4_decode_pcm_integer_stream_order_width16_bounded_exact.txt
+  Fixing evidence/al274-mp4-pcm-float-order-proof/kani-post-revert/kani-mp4_decode_pcm_integer_stream_order_width32_bounded_exact.txt
+  Fixing evidence/al274-mp4-pcm-float-order-proof/kani-canonical/kani-mp4_decode_pcm_float_stream_order_width64_bounded_exact.txt
+  Fixing evidence/al274-mp4-pcm-float-order-proof/kani-canonical/kani-mp4_decode_pcm_integer_stream_order_width24_bounded_exact.txt
+  Fixing evidence/al274-mp4-pcm-float-order-proof/kani-regression-extraction/kani-mp4_pcm_integer_sample_width24_exact.txt
+  Fixing evidence/al274-mp4-pcm-float-order-proof/kani-mutation/kani-mp4_decode_pcm_integer_stream_order_width16_bounded_exact.txt
+  Fixing evidence/al274-mp4-pcm-float-order-proof/kani-regression-extraction/kani-mp4_pcm_integer_sample_width32_exact.txt
+  Fixing evidence/al274-mp4-pcm-float-order-proof/kani-regression-extraction/kani-mp4_pcm_integer_sample_width16_exact.txt
+  Fixing evidence/al274-mp4-pcm-float-order-proof/kani-regression-float-conversion/kani-mp4_pcm_float64_sample_exact.txt
+  Fixing evidence/al274-mp4-pcm-float-order-proof/kani-canonical/kani-mp4_decode_pcm_float_stream_order_width32_bounded_exact.txt
+  Fixing evidence/al274-mp4-pcm-float-order-proof/kani-canonical/kani-mp4_decode_pcm_integer_stream_order_width16_bounded_exact.txt
+  Fixing evidence/al274-mp4-pcm-float-order-proof/kani-mutation/kani-mp4_decode_pcm_integer_stream_order_width32_bounded_exact.txt
+  Fixing evidence/al274-mp4-pcm-float-order-proof/kani-regression-extraction/kani-mp4_pcm_integer_sample_width8_exact.txt
+  Fixing evidence/al274-mp4-pcm-float-order-proof/kani-mutation/kani-mp4_decode_pcm_float_stream_order_width32_bounded_exact.txt
+  Fixing evidence/al274-mp4-pcm-float-order-proof/kani-post-revert/kani-mp4_decode_pcm_float_stream_order_width32_bounded_exact.txt
+  Fixing evidence/al274-mp4-pcm-float-order-proof/kani-mutation/kani-mp4_decode_pcm_integer_stream_order_width8_bounded_exact.txt
+  Fixing evidence/al274-mp4-pcm-float-order-proof/kani-mutation/kani-mp4_decode_pcm_integer_stream_order_width24_bounded_exact.txt
+  Fixing evidence/al274-mp4-pcm-float-order-proof/kani-mutation/kani-mp4_decode_pcm_float_stream_order_width64_bounded_exact.txt
+fix end of files.........................................................Failed
+- hook id: end-of-file-fixer
+- description: Ensures that a file is either empty, or ends with one newline
+- exit code: 1
+- files were modified by this hook
+
+  Fixing evidence/al274-mp4-pcm-float-order-proof/native/test-formal.txt
+  Fixing evidence/al274-mp4-pcm-float-order-proof/native/post-revert-test-formal.txt
+mixed line ending........................................................Passed
+fix utf-8 byte order marker..............................................Passed
+check yaml...............................................................Passed
+check toml...............................................................Passed
+detect private key.......................................................Passed
+check illegal windows names..........................(no files to check)Skipped
+biome check --write......................................................Failed
+- hook id: biome-check
+- files were modified by this hook
+
+  Checked 32 files in 78ms. Fixed 1 file.
+  Checked 32 files in 100ms. No fixes applied.
+  Checked 31 files in 53ms. No fixes applied.
+  Checked 31 files in 59ms. No fixes applied.
+  Checked 31 files in 39ms. No fixes applied.
+  Checked 31 files in 61ms. No fixes applied.
+  Checked 31 files in 51ms. No fixes applied.
+  Checked 31 files in 69ms. No fixes applied.
+  Checked 31 files in 38ms. No fixes applied.
+  Checked 31 files in 40ms. Fixed 1 file.
+  Checked 31 files in 60ms. No fixes applied.
+  Checked 31 files in 60ms. Fixed 2 files.
+  Checked 31 files in 59ms. Fixed 1 file.
+  Checked 31 files in 71ms. No fixes applied.
+  Checked 31 files in 46ms. Fixed 1 file.
+  Checked 31 files in 36ms. Fixed 1 file.
+actionlint (changed workflows)...........................................Passed
+check-ci-workflow........................................................Passed
+check-ci-tracker-workflows...............................................Passed

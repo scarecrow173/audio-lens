@@ -114,7 +114,7 @@ open draft PR #281 は main に統合されていないが、WAV-RANGE-008 の r
 
 ## main 統合済み proof slice 群の知見
 
-PR #282 以降、WAV range、chunk scan、PCM layout scalar validation、format signature、MP4 box/scan/table chunk-map/PCM declaration/PCM extraction scalar/stream-copy、AVI chunk/movi/stream/strf/wb/timing arithmetic の local proof が段階的に統合された。現行 registry は canonical harness 83 件（local proof 64 件、legacy inventory 19 件）である。`header_reads_valid_ranges_slice_exact` と `header_reads_invalid_ranges_error` は WAV-RANGE-008 の exact replacement へ置き換えられて退役した。
+PR #282 以降、WAV range、chunk scan、PCM layout scalar validation、format signature、MP4 box/scan/table chunk-map/PCM declaration/PCM extraction scalar/stream-copy、AVI chunk/movi/stream/strf/wb/timing arithmetic の local proof が段階的に統合された。現行 registry は canonical harness 85 件（local proof 66 件、legacy inventory 19 件）である。`header_reads_valid_ranges_slice_exact` と `header_reads_invalid_ranges_error` は WAV-RANGE-008 の exact replacement へ置き換えられて退役した。
 
 主な local proof の最新の非 mutation pass evidence は、概ね次の範囲にある。
 
@@ -183,6 +183,13 @@ f32 は非 NaN の全 widened bits と NaN 分類を照合した。両幅の big
 little-endian 読み取りに置き換えると、それぞれの proof が失敗した。
 f32 NaN のビット保存や float の container integration は未証明である。
 [実測と境界](../../evidence/al274-mp4-pcm-float-conversion-proof/verification.md)。
+
+float stream の順序は、scalar の全 wire bits とは別の入力軸で検査する。
+`mp4-pcm-decode` の幅別 2 proof は、fixed stereo/two-frame の各 wire byte を
+独立な有限 alphabet とし、座標から算出した開始 offset で値を照合する。
+NaN は位置ごとの分類しか比較しないため、NaN 同士の交換を区別しない。
+production の float sample 順反転を検出したが、別形状や parser 統合には外挿しない。
+[ms/RSS の実測と再実行方法](../../evidence/al274-mp4-pcm-float-order-proof/verification.md)。
 
 ### AVI の partial proof は Property 全体 Pass にしない
 

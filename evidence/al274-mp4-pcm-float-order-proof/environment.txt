@@ -1,0 +1,11 @@
+Host: Windows x86_64, Microsoft Windows 10.0.26300.9974
+Workspace: G:/orca/workspaces/audio-lens/al274-float-order-proof
+Branch: feature/274-mp4-pcm-float-order-proof
+Initial origin/main: 8ee585ab5895fa2118439eb31c91293935ab7bc0
+Initial dispatch-base ancestor check: exit 0
+Windows tools: mise 2026.11.2; rustc 1.99.1; Node v26.12.1; prek 0.5.7
+Formal backend: WSL2 Ubuntu 24.04.4 LTS; 6.6.87.2-microsoft-standard-WSL2
+Formal tools: Kani Rust Verifier 0.68.0; CBMC 6.11.0; /usr/bin/time -v
+Formal invocation: Windows mise; stock runner WSL native source mirror and sequential harness runs
+Formal timeout: AL_KANI_TIMEOUT_MS=600000 per harness; no environment provisioning or target-dir changes
+Timestamps: UTC (local date during these runs was 2026-12-02 JST)

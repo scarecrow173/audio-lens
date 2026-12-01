@@ -133,6 +133,12 @@ validator は `validate-matrix: PASS canonical=79 local=60 legacy=19 spike_exclu
 Windows native、WSL2 の raw proof と近傍再実行、旧 whole-call との限定的な比較を記録した。
 WAV-PCM-CONV-007 Property 全体は NotRun を維持する。
 
+## 2026-12-02 JST update: MP4 PCM fixed small float ordering
+
+`mp4-pcm-decode` が validation 1、integer ordering 4、float ordering 2 の計 7 件になった。post-revert は 7/7 Pass、106.755 秒、517,060 KiB。float sample 順を反転すると幅別 2 件がともに値と NaN 分類の assertion で失敗した。従来の全域 float scalar proof と、有限 alphabet を使う stream proof は別の保証であり、MP4-PCM-EXTRACT-007 全体は NotRun。
+
+Windows x86_64 で `mise exec -- node evidence/al274-kani-coverage-matrix/validate-matrix.mjs` は exit 0、85 canonical / 66 local / 19 legacy。[検証結果](../al274-mp4-pcm-float-order-proof/verification.md) と [validator 出力](../al274-mp4-pcm-float-order-proof/native/validate-matrix.txt) を参照。
+
 ## 2026-12-01 update: MP4 PCM float scalar decode
 
 `mp4-pcm-float-conversion` を追加し、83 canonical / 64 local に同期した。

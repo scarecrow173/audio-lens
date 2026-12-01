@@ -1,0 +1,57 @@
+{
+  "schema": "al274-proof-ledger/v1",
+  "issue": "audio-lens#274",
+  "task_id": "task_407411afdbb2",
+  "dispatch_id": "ctx_08bc983b8178",
+  "branch": "feature/274-mp4-pcm-float-order-proof",
+  "base_origin_main": "8ee585ab5895fa2118439eb31c91293935ab7bc0",
+  "final_origin_main": "8ee585ab5895fa2118439eb31c91293935ab7bc0",
+  "sync_commit": "d34cc8ce9962db6eb6be24f62ffb118dab09bed8",
+  "verified_source_sha256": "26b482b8b3976e72df690f8fe7fe87d7c602aba0c4f4e5f60fba307bfe5496b8",
+  "property": "MP4-PCM-EXTRACT-007 C4/C5 fixed small float ordering",
+  "requirement_state": "Required",
+  "assurance_kind": "Bounded Exhaustive",
+  "assurance_target": "implementation",
+  "verdict": "Pass",
+  "property_overall_verdict": "NotRun",
+  "integrated_verdict": "NotRun",
+  "boundary": "boundary-analysis.md",
+  "environment": "environment.txt",
+  "per_harness_budget": { "elapsed_ms_inclusive": 600000, "max_rss_kib_exclusive": 4194304 },
+  "canonical": {
+    "group": "mp4-pcm-decode",
+    "exit_code": 0,
+    "lane_verdict": "pass",
+    "verified_proofs": 7,
+    "total_elapsed_ms": 106755,
+    "max_observed_rss_kb": 517060,
+    "pre_mutation_evidence": "kani-canonical/verdict.json",
+    "evidence": "kani-post-revert/verdict.json",
+    "new_proofs": [
+      { "width": 32, "elapsed_ms": 13672, "max_rss_kb": 516928, "status": 0, "timed_out": false },
+      { "width": 64, "elapsed_ms": 11271, "max_rss_kb": 517060, "status": 0, "timed_out": false }
+    ]
+  },
+  "mutation": {
+    "exit_code": 1,
+    "lane_verdict": "fail",
+    "expected_failure": true,
+    "new_proofs_failed": 2,
+    "failed_assertions": ["float stream sample bits", "float stream sample NaN class"],
+    "evidence": "kani-mutation/verdict.json",
+    "revert_evidence": "mutation-revert/sha256.txt",
+    "byte_for_byte": true
+  },
+  "regression": {
+    "mp4-pcm-float-conversion": "exit 0 / pass 2/2 / 10600 ms / 322400 KiB",
+    "mp4-pcm-extraction": "exit 0 / pass 5/5 / 34825 ms / 436884 KiB"
+  },
+  "rf_return": "候補なし、Issue 未起票",
+  "branch_ci": {
+    "pr": "https://github.com/scarecrow173/audio-lens/pull/330",
+    "observed_head": "d34cc8ce9962db6eb6be24f62ffb118dab09bed8",
+    "verdict": "NotRun",
+    "reason": "branch runs and PR check rollup empty; no automatic push/PR trigger; no manual dispatch"
+  },
+  "verification": "verification.md"
+}
