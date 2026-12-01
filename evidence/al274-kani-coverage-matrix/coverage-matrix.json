@@ -21,8 +21,8 @@
     ]
   },
   "counts": {
-    "canonical_harnesses": 81,
-    "canonical_local": 62,
+    "canonical_harnesses": 83,
+    "canonical_local": 64,
     "legacy_inventory": 19,
     "deferred_classification": 0,
     "retired_candidate_classification": 0,
@@ -36,7 +36,7 @@
     "selection": "AL_KANI_HARNESS_GROUPまたはAL_KANI_HARNESSES。unknownはfail-closed not_run。groupとsubsetは排他",
     "assurance_pack_shape": "Required local proofをgroupで選択再実行し、legacy inventoryはRequired assurance計算から外す。全件laneはlegacy timeoutを含む運用確認であって assurance pack Passの同義語ではない",
     "daily_aggregation": "Daily Full CIへ集約する設計契約を文書化するだけで、CI/workflowやrunner semanticsはこの sliceで変更しない",
-    "full_lane_note": "未指定全件実行は81件を逐次実行する現行runner semantics。本matrixはそのregistry coverageを照合するが、legacy timeoutを完了コストにしない"
+    "full_lane_note": "未指定全件実行は83件を逐次実行する現行runner semantics。本matrixはそのregistry coverageを照合するが、legacy timeoutを完了コストにしない"
   },
   "properties": [
     {
@@ -512,7 +512,9 @@
         "mp4_decode_pcm_integer_stream_order_width8_bounded_exact",
         "mp4_decode_pcm_integer_stream_order_width16_bounded_exact",
         "mp4_decode_pcm_integer_stream_order_width24_bounded_exact",
-        "mp4_decode_pcm_integer_stream_order_width32_bounded_exact"
+        "mp4_decode_pcm_integer_stream_order_width32_bounded_exact",
+        "mp4_pcm_float32_sample_exact",
+        "mp4_pcm_float64_sample_exact"
       ],
       "method_allocation": {
         "kani_exhaustive_scope": "scalar/fixed-width/finite compositionの declared local subboundary",
@@ -526,7 +528,8 @@
         "4+ entries",
         "任意長/大容量 stream",
         "multi-chunk end-to-end materialization",
-        "float32/float64 conversion",
+        "f32 NaN sign/payload/quiet bit",
+        "float frame alignment/interleaving",
         "mono/3+ channelや1/3+ frameなど fixed stereo two-frame 外の frame alignment/interleaving",
         "parser integration",
         "compressed codec semantics",
@@ -3749,6 +3752,106 @@
       "evidence_note": "evidence/al274-mp4-pcm-decode-proof/ の boundary-analysis/verification/ledger に照合"
     },
     {
+      "harness": "mp4_pcm_float32_sample_exact",
+      "property_ids": ["MP4-PCM-EXTRACT-007"],
+      "production_subject": "decode_pcm_f32_sample / decode_pcm_f64_sample",
+      "canonical_classification": "canonical local",
+      "requirement_state": "Required",
+      "verdict": "Pass",
+      "assurance_kind": "Bounded Exhaustive",
+      "assurance_target": "implementation",
+      "input_state_domain": "[u8; 4] / [u8; 8] の全 bit pattern と全 bool endian。f64 は NaN を含む wire bit 同一性、f32 は非 NaN の widened bit 同一性と NaN 分類",
+      "bound": "固定 byte storage。oracle の反復は 4 / 8 回、unwind は 5 / 9",
+      "assume_stub": "assume・stub・proof-only production 置換なし。unwinding assertions 有効",
+      "boundary_split": {
+        "Harness": "float 幅別 2 harness",
+        "Input Domain": "分割なし。各幅で全 byte pattern × 全 endian",
+        "Boundary": "production scalar helper。slice 変換、sample loop と parser integration を除外"
+      },
+      "connection_conditions": "decode_pcm_bytes の float 分岐が幅ごとに同じ production helper を呼ぶこと",
+      "unproven_scope": [
+        "f32 NaN sign/payload/quiet bit",
+        "float frame alignment/interleaving",
+        "任意長 Vec/stream と multi-chunk",
+        "parser integration / compressed codec semantics",
+        "diagnostics/I/O/allocation",
+        "公開 API 全体 no-panic"
+      ],
+      "mutation_evidence": {
+        "status": "Pass",
+        "summary": "各幅の big-endian 分岐を little-endian 読み取りに置換すると、両 proof が独立 oracle の assertion で失敗した。",
+        "evidence_path": "evidence/al274-mp4-pcm-float-conversion-proof/"
+      },
+      "rerun_group": "mp4-pcm-float-conversion",
+      "evidence_path": "evidence/al274-mp4-pcm-float-conversion-proof/recheck-main-45f5c1d/kani-canonical/verdict.json",
+      "cost": {
+        "comparability": "comparable-within-group",
+        "proof_elapsed_ms": 9803,
+        "proof_max_rss_kb": 322620,
+        "raw_result": "VERIFICATION:- SUCCESSFUL",
+        "timed_out": false,
+        "rerun_cost": {
+          "group": "mp4-pcm-float-conversion",
+          "selected_proofs": 2,
+          "verified_proofs": 2,
+          "total_elapsed_ms": 17085,
+          "max_observed_rss_kb": 322620
+        },
+        "note": "同じ WSL/Kani/CBMC/ runner 条件の group内では比較できる。旧 whole-call timeoutや異なる cache 条件との速度比は計算しない"
+      },
+      "evidence_note": "evidence/al274-mp4-pcm-float-conversion-proof/ の boundary-analysis/verification/ledger に照合"
+    },
+    {
+      "harness": "mp4_pcm_float64_sample_exact",
+      "property_ids": ["MP4-PCM-EXTRACT-007"],
+      "production_subject": "decode_pcm_f32_sample / decode_pcm_f64_sample",
+      "canonical_classification": "canonical local",
+      "requirement_state": "Required",
+      "verdict": "Pass",
+      "assurance_kind": "Bounded Exhaustive",
+      "assurance_target": "implementation",
+      "input_state_domain": "[u8; 4] / [u8; 8] の全 bit pattern と全 bool endian。f64 は NaN を含む wire bit 同一性、f32 は非 NaN の widened bit 同一性と NaN 分類",
+      "bound": "固定 byte storage。oracle の反復は 4 / 8 回、unwind は 5 / 9",
+      "assume_stub": "assume・stub・proof-only production 置換なし。unwinding assertions 有効",
+      "boundary_split": {
+        "Harness": "float 幅別 2 harness",
+        "Input Domain": "分割なし。各幅で全 byte pattern × 全 endian",
+        "Boundary": "production scalar helper。slice 変換、sample loop と parser integration を除外"
+      },
+      "connection_conditions": "decode_pcm_bytes の float 分岐が幅ごとに同じ production helper を呼ぶこと",
+      "unproven_scope": [
+        "f32 NaN sign/payload/quiet bit",
+        "float frame alignment/interleaving",
+        "任意長 Vec/stream と multi-chunk",
+        "parser integration / compressed codec semantics",
+        "diagnostics/I/O/allocation",
+        "公開 API 全体 no-panic"
+      ],
+      "mutation_evidence": {
+        "status": "Pass",
+        "summary": "各幅の big-endian 分岐を little-endian 読み取りに置換すると、両 proof が独立 oracle の assertion で失敗した。",
+        "evidence_path": "evidence/al274-mp4-pcm-float-conversion-proof/"
+      },
+      "rerun_group": "mp4-pcm-float-conversion",
+      "evidence_path": "evidence/al274-mp4-pcm-float-conversion-proof/recheck-main-45f5c1d/kani-canonical/verdict.json",
+      "cost": {
+        "comparability": "comparable-within-group",
+        "proof_elapsed_ms": 7282,
+        "proof_max_rss_kb": 320020,
+        "raw_result": "VERIFICATION:- SUCCESSFUL",
+        "timed_out": false,
+        "rerun_cost": {
+          "group": "mp4-pcm-float-conversion",
+          "selected_proofs": 2,
+          "verified_proofs": 2,
+          "total_elapsed_ms": 17085,
+          "max_observed_rss_kb": 322620
+        },
+        "note": "同じ WSL/Kani/CBMC/ runner 条件の group内では比較できる。旧 whole-call timeoutや異なる cache 条件との速度比は計算しない"
+      },
+      "evidence_note": "evidence/al274-mp4-pcm-float-conversion-proof/ の boundary-analysis/verification/ledger に照合"
+    },
+    {
       "harness": "avi_movi_packet_tag_exact",
       "property_ids": ["AVI-MOVI-003"],
       "production_subject": "avi_movi_packet_tag",
@@ -5318,6 +5421,16 @@
       "rss_measured_proofs": 5,
       "evidence_path": "evidence/al274-mp4-pcm-decode-proof/kani-post-revert/verdict.json",
       "lane": "post-revert"
+    },
+    "mp4-pcm-float-conversion": {
+      "verdict": "pass",
+      "selected_proofs": 2,
+      "verified_proofs": 2,
+      "total_elapsed_ms": 17085,
+      "max_observed_rss_kb": 322620,
+      "rss_measured_proofs": 2,
+      "evidence_path": "evidence/al274-mp4-pcm-float-conversion-proof/recheck-main-45f5c1d/kani-canonical/verdict.json",
+      "lane": "post-revert-canonical"
     }
   },
   "approval_required_decisions": [],

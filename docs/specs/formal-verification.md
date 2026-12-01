@@ -65,7 +65,7 @@ Kani、TLA+、Lean は固定された昇格路ではなく、Property・保証�
 実行予算に応じて選ぶ補完的な手法である。Issue #274 における検証境界の
 正本は `docs/specs/formal-verification-boundary.md`、現行 registry と
 Property/cost の照合正本は `evidence/al274-kani-coverage-matrix/` である。
-現行の canonical harness は 81 件、その内訳は 62 local proof
+現行の canonical harness は 83 件、その内訳は 64 local proof
 (Pass evidence)と 19 legacy inventory、spike excluded は 12 件、正規
 proptest は 13 件、formal lane 内 deterministic regression は 1 件である。
 本文書は Property ごとの詳細な旧来仕様と設計経緯を保持するが、実行分類、
@@ -456,6 +456,14 @@ suite と `#[cfg(kani)]` bounded proof harness を同居させる。
   diagnostics、I/O、allocation、公開 API 全体 no-panic は保証外である。詳細な
   境界と coverage は `evidence/al274-mp4-pcm-decode-proof/boundary-analysis.md`
   を正本とする。
+- **MP4-PCM-EXTRACT-007 float scalar conversion**: `decode_pcm_bytes` が呼ぶ
+  `decode_pcm_f32_sample` / `decode_pcm_f64_sample` を、幅別の全固定長バイト列と
+  全 `bool` endian で検査する。独立整数 oracle により、f64 は NaN を含む
+  wire bit 同一性、f32 は非 NaN の widened bit 同一性と NaN 分類を確認する。
+  f32 NaN の sign/payload/quiet bit は保証しない。assume・stub・入力分割なし。
+  この 2 local proof の Pass は float frame/interleaving や parser integration、
+  Property 全体の Pass を意味しない。
+  [境界・mutation・実測](../../evidence/al274-mp4-pcm-float-conversion-proof/verification.md)。
 - **AVI-MOVI-003 tag identity exact proof**: `crates/al-media/src/avi.rs`
   の production pure helper `avi_movi_packet_tag` を symbolic full
   `[u8; 4]` chunk id だけで検査する。input narrowing assume は置かず、
@@ -677,7 +685,7 @@ suite と `#[cfg(kani)]` bounded proof harness を同居させる。
   `stsz` は未生成)。`fpcm`/`fl32`/`fl64` の PCM
   復号は未生成。`in24`/`in32` と unsigned `lpcm` の integer decode は
   deterministic integration matrix に追加済みだが、multi-channel/frame
-  interleaving と float conversion は残る。AVI は先頭 `vids`/`auds`
+  interleaving と float の container integration は残る。AVI は先頭 `vids`/`auds`
   各 1 本(`dc`/`pc` kind・`idx1`・非 DIB 圧縮・`dwLength` ずれは
   未生成)。free/mdat 先頭 MP4 の `detect_format` 非認識は
   signature-rule property の分岐に依存する。
@@ -850,8 +858,8 @@ RawVec/Layout/capacity 計算である。これらは検証対象の安全性・
   formal_containers`)。
 - `mise run test-formal-kani`: Kani lane。env-detect の結果に
   応じて pass/fail/not_run/unsupported を JSON verdict で返す。
-  登録 harness は 81 件(WAV 26 +
-  MP4 scan 1 + MP4 table chunk-map 14 + MP4 PCM declaration/capability 2 + MP4 PCM extraction 5 + MP4 PCM stream copy 2 + MP4 PCM decode validation/ordering 5 + MP4/AVI boundary 2 +
+  登録 harness は 83 件(WAV 26 +
+  MP4 scan 1 + MP4 table chunk-map 14 + MP4 PCM declaration/capability 2 + MP4 PCM extraction 5 + MP4 PCM stream copy 2 + MP4 PCM decode validation/ordering 5 + MP4 PCM float conversion 2 + MP4/AVI boundary 2 +
   AVI movi tag 1 + AVI movi composition 1 +
   AVI movi scan 1 + AVI stream kind 1 + AVI strh declaration 1 + AVI video strf declaration 1 +
   AVI audio strf declaration 1 + format signature 1 + AVI strf capture 3 +
@@ -874,6 +882,7 @@ RawVec/Layout/capacity 計算である。これらは検証対象の安全性・
   の 5 proof、`"mp4-pcm-stream-copy"` は MP4-PCM-EXTRACT-007 stream-copy subboundary
   の 2 proof、`"mp4-pcm-decode"` は MP4-PCM-EXTRACT-007 decode validation composition
   と fixed stereo/two-frame integer stream ordering/interleaving subboundary の 5 proof、
+  `"mp4-pcm-float-conversion"` は MP4-PCM-EXTRACT-007 float scalar conversion の 2 proof、
   `"avi-movi-tag"` は AVI-MOVI-003 tag identity の 1 proof、
   `"avi-movi-composition"` は AVI-MOVI-003 movi entry composition の 1 proof、
   `"avi-movi-scan"` は AVI-MOVI-003 movi scan collection の 1 proof、
@@ -933,6 +942,11 @@ RawVec/Layout/capacity 計算である。これらは検証対象の安全性・
   MP4 decode validation composition と fixed small integer stream ordering/interleaving の局所契約を再実行する。
   raw log の proof 結果、unwinding assertion、600 秒以内、ピーク RSS 4 GiB 未満を確認する。
   変更時は `mp4-pcm-extraction`、`mp4-pcm-stream-copy`、`mp4-table-chunk-map`、`mp4-pcm-declaration` と native parser test も確認する。
+- `AL_KANI_HARNESS_GROUP=mp4-pcm-float-conversion AL_KANI_TIMEOUT_MS=600000 mise run test-formal-kani`:
+  MP4 float scalar conversion の 2 proof を再実行する。raw success と
+  lane `pass`、600 秒以内・peak RSS 4 GiB 未満を確認する。
+  変更時は `mp4-pcm-decode`、`mp4-pcm-extraction`、`mise run test al-media`、
+  `mise run test-formal` も実行する。
 - `AL_KANI_HARNESS_GROUP=avi-wb-concatenation AL_KANI_TIMEOUT_MS=600000 mise run test-formal-kani`:
   この局所契約の再実行。`AL_KANI_LOG_DIR` で raw log と verdict を保持し、
   exit 0 だけでなく `pass` と `VERIFICATION:- SUCCESSFUL` を確認する。

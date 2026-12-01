@@ -1,0 +1,7 @@
+[lint] $ if [ "$#" -lt 1 ]; then
+   Compiling al-core v0.1.0 (G:\orca\workspaces\audio-lens\al274-mp4-float-proof\crates\al-core)
+    Checking al-job v0.1.0 (G:\orca\workspaces\audio-lens\al274-mp4-float-proof\crates\al-job)
+    Checking al-media v0.1.0 (G:\orca\workspaces\audio-lens\al274-mp4-float-proof\crates\al-media)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 5.16s
+mbx[cache]: 1 hits, 1 misses, 11 not looked up, 12 incremental; 0 B downloaded, 0 B uploaded, 0 B stored locally
+mbx[savings]: 5d 23h not spent compiling, over 10724 builds. what you did instead is between you and the terminal.

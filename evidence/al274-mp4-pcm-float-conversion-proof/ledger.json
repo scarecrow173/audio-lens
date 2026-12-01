@@ -1,0 +1,54 @@
+{
+  "schema": "al274-proof-ledger/v1",
+  "issue": "audio-lens#274",
+  "run_id": "task_9aaa8cd19d80",
+  "property": "MP4-PCM-EXTRACT-007 float scalar conversion",
+  "branch": "feature/274-mp4-pcm-float-conversion-proof",
+  "base_origin_main": "67b2f465f0eabb843ea59521a09ed178ca99aad2",
+  "sync_commit": "17c094450fad6e4c103a6a69a8dcd800def2b449",
+  "final_origin_main": "45f5c1d7451e943b64043a93522e78a64264cbdd",
+  "requirement_state": "Required",
+  "assurance_kind": "Bounded Exhaustive",
+  "assurance_target": "implementation",
+  "verdict": "Pass",
+  "property_overall_verdict": "NotRun",
+  "integrated_verdict": "NotRun",
+  "input_domain": {
+    "f32": "全 [u8; 4] × 全 bool endian",
+    "f64": "全 [u8; 8] × 全 bool endian",
+    "assume": false,
+    "stub": false,
+    "input_split": false,
+    "scope": "boundary-analysis.md"
+  },
+  "canonical": {
+    "group": "mp4-pcm-float-conversion",
+    "evidence": "recheck-main-45f5c1d/kani-canonical/verdict.json",
+    "exit_code": 0,
+    "lane_verdict": "pass",
+    "verified_proofs": 2,
+    "total_elapsed_ms": 17085,
+    "max_observed_rss_kb": 322620
+  },
+  "solver_cost_spike": {
+    "evidence": "spike-solver-cost/verdict.json",
+    "classification": "登録前試行、canonical 保証の集計外",
+    "budget_ceiling_ms": 600000,
+    "rss_limit_kib_exclusive": 4194304
+  },
+  "mutation": {
+    "evidence": "recheck-main-45f5c1d/kani-mutation/verdict.json",
+    "exit_code": 1,
+    "lane_verdict": "fail",
+    "raw_result": "両 proof の VERIFICATION:- FAILED（意図的）",
+    "revert_evidence": "recheck-main-45f5c1d/mutation-revert/kani-mutation.sha256.txt",
+    "byte_for_byte": true
+  },
+  "environment": "environment.txt",
+  "regression": {
+    "mp4-pcm-decode": "exit 0 / pass 5/5 / 258725 ms / 511980 KiB",
+    "mp4-pcm-extraction": "exit 0 / pass 5/5 / 96786 ms / 437088 KiB"
+  },
+  "verification": "verification.md",
+  "rf_return": "候補なし、Issue 未起票"
+}

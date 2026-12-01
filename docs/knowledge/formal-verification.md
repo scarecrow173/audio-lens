@@ -114,7 +114,7 @@ open draft PR #281 は main に統合されていないが、WAV-RANGE-008 の r
 
 ## main 統合済み proof slice 群の知見
 
-PR #282 以降、WAV range、chunk scan、PCM layout scalar validation、format signature、MP4 box/scan/table chunk-map/PCM declaration/PCM extraction scalar/stream-copy、AVI chunk/movi/stream/strf/wb/timing arithmetic の local proof が段階的に統合された。現行 registry には 79 件の canonical harness があり、baseline `c91b8ce20c90733fa21098451cb768a74425884d` 以降に追加された local proof は 60 件である。`header_reads_valid_ranges_slice_exact` と `header_reads_invalid_ranges_error` は WAV-RANGE-008 の exact replacement へ置き換えられて退役した。
+PR #282 以降、WAV range、chunk scan、PCM layout scalar validation、format signature、MP4 box/scan/table chunk-map/PCM declaration/PCM extraction scalar/stream-copy、AVI chunk/movi/stream/strf/wb/timing arithmetic の local proof が段階的に統合された。現行 registry は canonical harness 83 件（local proof 64 件、legacy inventory 19 件）である。`header_reads_valid_ranges_slice_exact` と `header_reads_invalid_ranges_error` は WAV-RANGE-008 の exact replacement へ置き換えられて退役した。
 
 主な local proof の最新の非 mutation pass evidence は、概ね次の範囲にある。
 
@@ -176,6 +176,13 @@ Float32 の NaN は分類のみ、Float64 は算術変換を伴わない局所�
 した。入力領域を分割せず 2 proof が予算内で完了し、各 writer 関数の byte 順
 反転を検出した（`evidence/al274-wav-writer-float-encode-proof/`）。
 これらの局所 proof から、writer 全体の NaN ビット保存や round-trip 合成は導かない。
+
+MP4 float decode では幅ごとに `bool` を symbolic にし、両 endian を単一 proof で検査した。
+oracle は byte の桁重みと IEEE 754 の整数演算で構成し、f64 は全 wire bits、
+f32 は非 NaN の全 widened bits と NaN 分類を照合した。両幅の big-endian 分岐を
+little-endian 読み取りに置き換えると、それぞれの proof が失敗した。
+f32 NaN のビット保存や float の container integration は未証明である。
+[実測と境界](../../evidence/al274-mp4-pcm-float-conversion-proof/verification.md)。
 
 ### AVI の partial proof は Property 全体 Pass にしない
 

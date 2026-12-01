@@ -2,6 +2,15 @@
   "schema": "al274-kani-coverage-matrix-ledger/v1",
   "issue": "https://github.com/scarecrow173/audio-lens/issues/274",
   "latest_sync": {
+    "branch": "feature/274-mp4-pcm-float-conversion-proof",
+    "baseline_origin_main": "45f5c1d7451e943b64043a93522e78a64264cbdd",
+    "sync_commit": "17c094450fad6e4c103a6a69a8dcd800def2b449",
+    "counts": { "canonical_harnesses": 83, "canonical_local": 64, "legacy_inventory": 19 },
+    "matrix_validation": "validate-matrix: PASS canonical=83 local=64 legacy=19 spike_excluded=12 proptest=13 deterministic=1 properties=30",
+    "slice_verdict": "MP4 float scalar conversion 2/2 Pass。MP4-PCM-EXTRACT-007 全体と統合検証は NotRun",
+    "evidence": "evidence/al274-mp4-pcm-float-conversion-proof/ledger.json"
+  },
+  "previous_sync": {
     "branch": "feature/274-wav-writer-float-encode-proof",
     "baseline_origin_main": "a5adf7ac64bf6cf2c6722b99fb726ec1c3abac03",
     "sync_commit": "39104b5df9fd90e20424dc26db5b5c2eb3e8661d",

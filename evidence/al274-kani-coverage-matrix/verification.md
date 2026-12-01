@@ -133,6 +133,20 @@ validator は `validate-matrix: PASS canonical=79 local=60 legacy=19 spike_exclu
 Windows native、WSL2 の raw proof と近傍再実行、旧 whole-call との限定的な比較を記録した。
 WAV-PCM-CONV-007 Property 全体は NotRun を維持する。
 
+## 2026-12-01 update: MP4 PCM float scalar decode
+
+`mp4-pcm-float-conversion` を追加し、83 canonical / 64 local に同期した。
+復元後の正規 lane は 2/2 Pass、13.687 s / 321,780 KiB。両 helper の
+endian mutation を検出し、バイト単位の復元を確認した。
+Windows の `mise exec -- node evidence/al274-kani-coverage-matrix/validate-matrix.mjs`
+は exit 0（[出力](../al274-mp4-pcm-float-conversion-proof/native/validate-matrix.txt)）。
+[検証結果](../al274-mp4-pcm-float-conversion-proof/verification.md) に近傍と限定比較を記録した。
+MP4-PCM-EXTRACT-007 Property 全体は NotRun を維持する。
+更新後の `origin/main`（`45f5c1d`）を取り込んで再実行し、復元後の
+正規 lane は 2/2 Pass、17.085 s / 322,620 KiB。現在の matrix は
+[再実行 verdict](../al274-mp4-pcm-float-conversion-proof/recheck-main-45f5c1d/kani-canonical/verdict.json)
+を参照する。
+
 ## 2026-12-01 update: WAV writer float encode proof
 
 `wav-writer-float-encode` を追加し、81 canonical / 62 local に同期した。

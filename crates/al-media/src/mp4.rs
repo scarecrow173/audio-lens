@@ -982,7 +982,23 @@ fn decode_pcm_integer_sample(bytes: &[u8], signed: bool, big_endian: bool, bits:
     }
 }
 
-/// Decode raw PCM bytes to integer-scale `f64` under `layout`, keeping
+fn decode_pcm_f32_sample(bytes: [u8; 4], big_endian: bool) -> f64 {
+    f64::from(if big_endian {
+        f32::from_be_bytes(bytes)
+    } else {
+        f32::from_le_bytes(bytes)
+    })
+}
+
+fn decode_pcm_f64_sample(bytes: [u8; 8], big_endian: bool) -> f64 {
+    if big_endian {
+        f64::from_be_bytes(bytes)
+    } else {
+        f64::from_le_bytes(bytes)
+    }
+}
+
+/// Decode raw PCM bytes to `f64` under `layout`, keeping
 /// the WAV pre-normalization contract: unsigned input is offset to a
 /// signed integer scale (u8 → −128..127 like WAV `PcmU8`; wider
 /// unsigned input maps onto the signed format of the same width so
@@ -1011,19 +1027,9 @@ fn decode_pcm_bytes(
     for s in data.chunks_exact(width) {
         let v = if layout.float {
             if width == 4 {
-                let b: [u8; 4] = s.try_into().unwrap();
-                f64::from(if layout.big_endian {
-                    f32::from_be_bytes(b)
-                } else {
-                    f32::from_le_bytes(b)
-                })
+                decode_pcm_f32_sample(s.try_into().unwrap(), layout.big_endian)
             } else {
-                let b: [u8; 8] = s.try_into().unwrap();
-                if layout.big_endian {
-                    f64::from_be_bytes(b)
-                } else {
-                    f64::from_le_bytes(b)
-                }
+                decode_pcm_f64_sample(s.try_into().unwrap(), layout.big_endian)
             }
         } else {
             decode_pcm_integer_sample(s, layout.signed, layout.big_endian, layout.bits)
@@ -2661,6 +2667,60 @@ mod proofs {
         verify_pcm_integer_sample_width::<4>();
     }
 
+    fn expected_float_wire_bits<const WIDTH: usize>(bytes: [u8; WIDTH], big_endian: bool) -> u64 {
+        let mut bits = 0;
+        for digit in 0..WIDTH {
+            let index = if big_endian { WIDTH - 1 - digit } else { digit };
+            bits |= u64::from(bytes[index]) << (8 * digit);
+        }
+        bits
+    }
+
+    fn expected_widened_non_nan_bits(sign: u64, exponent: u32, fraction: u32) -> u64 {
+        match (exponent, fraction) {
+            (0xff, _) => sign | (0x7ffu64 << 52),
+            (0, 0) => sign,
+            (0, _) => {
+                let highest = 31 - fraction.leading_zeros();
+                let remainder = fraction ^ (1 << highest);
+                sign | (u64::from(highest + 874) << 52) | (u64::from(remainder) << (52 - highest))
+            }
+            _ => sign | (u64::from(exponent + 896) << 52) | (u64::from(fraction) << 29),
+        }
+    }
+
+    #[kani::proof]
+    #[kani::unwind(5)]
+    fn mp4_pcm_float32_sample_exact() {
+        let bytes: [u8; 4] = kani::any();
+        let big_endian: bool = kani::any();
+        let actual = decode_pcm_f32_sample(bytes, big_endian).to_bits();
+        let wire = expected_float_wire_bits(bytes, big_endian) as u32;
+        let sign = u64::from(wire >> 31) << 63;
+        let exponent = (wire >> 23) & 0xff;
+        let fraction = wire & 0x7f_ffff;
+        if exponent == 0xff && fraction != 0 {
+            assert_eq!((actual >> 52) & 0x7ff, 0x7ff);
+            assert_ne!(actual & ((1u64 << 52) - 1), 0);
+        } else {
+            assert_eq!(
+                actual,
+                expected_widened_non_nan_bits(sign, exponent, fraction)
+            );
+        }
+    }
+
+    #[kani::proof]
+    #[kani::unwind(9)]
+    fn mp4_pcm_float64_sample_exact() {
+        let bytes: [u8; 8] = kani::any();
+        let big_endian: bool = kani::any();
+        assert_eq!(
+            decode_pcm_f64_sample(bytes, big_endian).to_bits(),
+            expected_float_wire_bits(bytes, big_endian)
+        );
+    }
+
     fn expected_decode_pcm_validation(
         float: bool,
         bits: u16,
@@ -3374,5 +3434,30 @@ mod tests {
         let (samples, format) = decode_pcm_bytes(&u8_2ch, &[0, 128, 255, 64]).unwrap();
         assert_eq!(format, SampleFormat::PcmU8);
         assert_eq!(samples, vec![-128.0, 0.0, 127.0, -64.0]);
+    }
+
+    #[test]
+    fn decode_pcm_float_samples_preserve_endianness_and_precision() {
+        for big_endian in [false, true] {
+            let f32_layout = pcm_decode_layout(true, true, big_endian, 32, 1);
+            let f32_wire = if big_endian {
+                [0x80, 0, 0, 1]
+            } else {
+                [1, 0, 0, 0x80]
+            };
+            let (samples, format) = decode_pcm_bytes(&f32_layout, &f32_wire).unwrap();
+            assert_eq!(format, SampleFormat::Float32);
+            assert_eq!(samples[0].to_bits(), 0xb6a0_0000_0000_0000);
+
+            let f64_layout = pcm_decode_layout(true, true, big_endian, 64, 1);
+            let f64_wire = if big_endian {
+                [0x3f, 0xf0, 0, 0, 0, 0, 0, 1]
+            } else {
+                [1, 0, 0, 0, 0, 0, 0xf0, 0x3f]
+            };
+            let (samples, format) = decode_pcm_bytes(&f64_layout, &f64_wire).unwrap();
+            assert_eq!(format, SampleFormat::Float64);
+            assert_eq!(samples[0].to_bits(), 0x3ff0_0000_0000_0001);
+        }
     }
 }

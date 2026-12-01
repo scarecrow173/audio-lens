@@ -261,6 +261,10 @@ const MP4_PCM_DECODE_HARNESSES = [
   "mp4_decode_pcm_integer_stream_order_width24_bounded_exact",
   "mp4_decode_pcm_integer_stream_order_width32_bounded_exact",
 ];
+const MP4_PCM_FLOAT_CONVERSION_HARNESSES = [
+  "mp4_pcm_float32_sample_exact",
+  "mp4_pcm_float64_sample_exact",
+];
 const AVI_MOVI_TAG_HARNESSES = ["avi_movi_packet_tag_exact"];
 const AVI_MOVI_COMPOSITION_HARNESSES = ["avi_movi_entry_decision_exact"];
 const AVI_MOVI_SCAN_HARNESSES = ["avi_movi_scan_collection_bounded_exact"];
@@ -294,6 +298,7 @@ const HARNESS_GROUPS = {
   "mp4-pcm-extraction": MP4_PCM_EXTRACTION_HARNESSES,
   "mp4-pcm-stream-copy": MP4_PCM_STREAM_COPY_HARNESSES,
   "mp4-pcm-decode": MP4_PCM_DECODE_HARNESSES,
+  "mp4-pcm-float-conversion": MP4_PCM_FLOAT_CONVERSION_HARNESSES,
   "avi-movi-tag": AVI_MOVI_TAG_HARNESSES,
   "avi-movi-composition": AVI_MOVI_COMPOSITION_HARNESSES,
   "avi-movi-scan": AVI_MOVI_SCAN_HARNESSES,
@@ -333,6 +338,7 @@ const HARNESSES = [
   ...MP4_PCM_EXTRACTION_HARNESSES,
   ...MP4_PCM_STREAM_COPY_HARNESSES,
   ...MP4_PCM_DECODE_HARNESSES,
+  ...MP4_PCM_FLOAT_CONVERSION_HARNESSES,
   ...AVI_MOVI_TAG_HARNESSES,
   ...AVI_MOVI_COMPOSITION_HARNESSES,
   ...AVI_MOVI_SCAN_HARNESSES,

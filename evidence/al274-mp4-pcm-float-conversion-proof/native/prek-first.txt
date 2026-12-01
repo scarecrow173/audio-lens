@@ -1,0 +1,67 @@
+trim trailing whitespace.................................................Failed
+- hook id: trailing-whitespace
+- description: Trims trailing whitespace
+- exit code: 1
+- files were modified by this hook
+
+  Fixing evidence/al274-mp4-pcm-float-conversion-proof/kani-neighbor-mp4-pcm-decode/kani-mp4_decode_pcm_integer_stream_order_width24_bounded_exact.txt
+  Fixing evidence/al274-mp4-pcm-float-conversion-proof/native/fmt-initial.txt
+  Fixing evidence/al274-mp4-pcm-float-conversion-proof/kani-mutation/kani-mp4_pcm_float64_sample_exact.txt
+  Fixing evidence/al274-mp4-pcm-float-conversion-proof/kani-post-revert-candidate/kani-mp4_pcm_float64_sample_exact.txt
+  Fixing evidence/al274-mp4-pcm-float-conversion-proof/kani-mutation-candidate/kani-mp4_pcm_float32_sample_exact.txt
+  Fixing evidence/al274-mp4-pcm-float-conversion-proof/kani-neighbor-mp4-pcm-extraction/kani-mp4_pcm_integer_sample_width8_exact.txt
+  Fixing evidence/al274-mp4-pcm-float-conversion-proof/kani-canonical/kani-mp4_pcm_float32_sample_exact.txt
+  Fixing evidence/al274-mp4-pcm-float-conversion-proof/spike-solver-cost/kani-mp4_pcm_float64_sample_exact.txt
+  Fixing evidence/al274-mp4-pcm-float-conversion-proof/kani-neighbor-mp4-pcm-decode/kani-mp4_decode_pcm_integer_stream_order_width16_bounded_exact.txt
+  Fixing evidence/al274-mp4-pcm-float-conversion-proof/kani-mutation/kani-mp4_pcm_float32_sample_exact.txt
+  Fixing evidence/al274-mp4-pcm-float-conversion-proof/kani-neighbor-mp4-pcm-extraction/kani-mp4_pcm_integer_sample_width32_exact.txt
+  Fixing evidence/al274-mp4-pcm-float-conversion-proof/kani-canonical/kani-mp4_pcm_float64_sample_exact.txt
+  Fixing evidence/al274-mp4-pcm-float-conversion-proof/kani-neighbor-mp4-pcm-extraction/kani-mp4_pcm_integer_sample_width24_exact.txt
+  Fixing evidence/al274-mp4-pcm-float-conversion-proof/kani-neighbor-mp4-pcm-extraction/kani-mp4_pcm_integer_sample_width16_exact.txt
+  Fixing evidence/al274-mp4-pcm-float-conversion-proof/kani-post-revert-candidate/kani-mp4_pcm_float32_sample_exact.txt
+  Fixing evidence/al274-mp4-pcm-float-conversion-proof/kani-neighbor-mp4-pcm-decode/kani-mp4_decode_pcm_integer_stream_order_width8_bounded_exact.txt
+  Fixing evidence/al274-mp4-pcm-float-conversion-proof/kani-neighbor-mp4-pcm-decode/kani-mp4_decode_pcm_integer_stream_order_width32_bounded_exact.txt
+  Fixing evidence/al274-mp4-pcm-float-conversion-proof/spike-solver-cost/kani-mp4_pcm_float32_sample_exact.txt
+  Fixing evidence/al274-mp4-pcm-float-conversion-proof/kani-mutation-candidate/kani-mp4_pcm_float64_sample_exact.txt
+fix end of files.........................................................Failed
+- hook id: end-of-file-fixer
+- description: Ensures that a file is either empty, or ends with one newline
+- exit code: 1
+- files were modified by this hook
+
+  Fixing evidence/al274-mp4-pcm-float-conversion-proof/native/test-formal.txt
+mixed line ending........................................................Failed
+- hook id: mixed-line-ending
+- description: Replaces or checks mixed line endings
+- exit code: 1
+- files were modified by this hook
+
+  Fixing evidence/al274-mp4-pcm-float-conversion-proof/environment.txt
+fix utf-8 byte order marker..............................................Passed
+check yaml...............................................................Passed
+check toml...............................................................Passed
+detect private key.......................................................Passed
+check illegal windows names..........................(no files to check)Skipped
+biome check --write......................................................Failed
+- hook id: biome-check
+- files were modified by this hook
+
+  Checked 31 files in 107ms. No fixes applied.
+  Checked 31 files in 60ms. No fixes applied.
+  Checked 31 files in 162ms. No fixes applied.
+  Checked 31 files in 66ms. Fixed 1 file.
+  Checked 31 files in 73ms. No fixes applied.
+  Checked 31 files in 148ms. No fixes applied.
+  Checked 31 files in 66ms. No fixes applied.
+  Checked 30 files in 89ms. Fixed 1 file.
+  Checked 30 files in 81ms. No fixes applied.
+  Checked 30 files in 53ms. Fixed 1 file.
+  Checked 30 files in 113ms. Fixed 1 file.
+  Checked 30 files in 119ms. No fixes applied.
+  Checked 30 files in 141ms. Fixed 1 file.
+  Checked 30 files in 148ms. No fixes applied.
+  Checked 30 files in 98ms. Fixed 2 files.
+  Checked 30 files in 109ms. No fixes applied.
+actionlint (changed workflows)...........................................Passed
+check-ci-workflow........................................................Passed
+check-ci-tracker-workflows...............................................Passed
