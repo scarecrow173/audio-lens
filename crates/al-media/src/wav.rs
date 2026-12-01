@@ -1263,8 +1263,8 @@ impl WavEncoding {
             Self::PcmS16 => out.extend_from_slice(&encode_pcm_s16(v)),
             Self::PcmS24 => out.extend_from_slice(&encode_pcm_s24(v)),
             Self::PcmS32 => out.extend_from_slice(&encode_pcm_s32(v)),
-            Self::Float32 => out.extend_from_slice(&(v as f32).to_le_bytes()),
-            Self::Float64 => out.extend_from_slice(&v.to_le_bytes()),
+            Self::Float32 => out.extend_from_slice(&encode_pcm_f32(v)),
+            Self::Float64 => out.extend_from_slice(&encode_pcm_f64(v)),
         }
     }
 }
@@ -1283,6 +1283,68 @@ fn encode_pcm_s24(v: f64) -> [u8; 3] {
 fn encode_pcm_s32(v: f64) -> [u8; 4] {
     let s = v.round().clamp(f64::from(i32::MIN), f64::from(i32::MAX)) as i32;
     s.to_le_bytes()
+}
+
+fn encode_pcm_f32(v: f64) -> [u8; 4] {
+    (v as f32).to_le_bytes()
+}
+
+fn encode_pcm_f64(v: f64) -> [u8; 8] {
+    v.to_le_bytes()
+}
+
+#[cfg(kani)]
+mod writer_float_proofs {
+    use super::{encode_pcm_f32, encode_pcm_f64};
+
+    fn round_ties_to_even(significand: u64, shift: u32) -> u32 {
+        let quotient = significand >> shift;
+        let half = 1_u64 << (shift - 1);
+        let remainder = significand & ((half << 1) - 1);
+        quotient as u32 + u32::from(remainder > half || (remainder == half && quotient & 1 != 0))
+    }
+
+    fn expected_binary32_magnitude(exponent: u32, fraction: u64) -> u32 {
+        let significand = (1_u64 << 52) | fraction;
+        match exponent {
+            0..=872 => 0,
+            873..=896 => round_ties_to_even(significand, 926 - exponent),
+            // 暗黙の先頭 1 を含むため、指数を 1 小さくして加算する。
+            897..=1150 => ((exponent - 897) << 23) + round_ties_to_even(significand, 29),
+            _ => 0x7f80_0000,
+        }
+    }
+
+    #[kani::proof]
+    fn wav_writer_float32_sample_exact() {
+        let bits: u64 = kani::any();
+        let [a, b, c, d] = encode_pcm_f32(f64::from_bits(bits));
+        let wire = u32::from(a) | (u32::from(b) << 8) | (u32::from(c) << 16) | (u32::from(d) << 24);
+        let exponent = ((bits >> 52) & 0x7ff) as u32;
+        let fraction = bits & ((1_u64 << 52) - 1);
+        if exponent == 0x7ff && fraction != 0 {
+            assert_eq!(wire & 0x7f80_0000, 0x7f80_0000);
+            assert_ne!(wire & 0x007f_ffff, 0);
+        } else {
+            let sign = ((bits >> 63) as u32) << 31;
+            assert_eq!(wire, sign | expected_binary32_magnitude(exponent, fraction));
+        }
+    }
+
+    #[kani::proof]
+    fn wav_writer_float64_sample_exact() {
+        let bits: u64 = kani::any();
+        let [a, b, c, d, e, f, g, h] = encode_pcm_f64(f64::from_bits(bits));
+        let wire = u64::from(a)
+            | (u64::from(b) << 8)
+            | (u64::from(c) << 16)
+            | (u64::from(d) << 24)
+            | (u64::from(e) << 32)
+            | (u64::from(f) << 40)
+            | (u64::from(g) << 48)
+            | (u64::from(h) << 56);
+        assert_eq!(wire, bits);
+    }
 }
 
 #[cfg(kani)]
