@@ -94,6 +94,7 @@ Directory: `docs/designs`
 | DESIGN-ZtXcfoAlWRdRnRZFYQKLuM | ruviform 36867def pin 追従の設計 | approved | [ruviform-36867def-rev-watch.md](./ruviform-36867def-rev-watch.md) |
 | DESIGN-ePSeRjqQjfccNtLIYTkSu | ruviform f4d1334e pin 追従の設計 | approved | [ruviform-f4d1334e-rev-watch.md](./ruviform-f4d1334e-rev-watch.md) |
 | DESIGN-P7w4JrB8sNd2UeA0kx6V | Ruviform ffc2aecb pin の更新と復帰 | approved | [ruviform-ffc2aecb-rev-watch.md](./ruviform-ffc2aecb-rev-watch.md) |
+| DESIGN-C8tQ5nH2rV6bW3kF9zLe | Ruviform 4ad7e1e1 pin の更新と復帰 | approved | [ruviform-4ad7e1e1-rev-watch.md](./ruviform-4ad7e1e1-rev-watch.md) |
 
 ## Settled <!-- doc-suite:settled-index -->
 

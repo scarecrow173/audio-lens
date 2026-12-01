@@ -86,6 +86,7 @@ Directory: `docs/test-specs`
 | TSPEC-VnRerVIQNMsYdFtKzXUnYn | ruviform 36867def pin 追従の検証仕様 | approved | [ruviform-36867def-rev-watch.md](./ruviform-36867def-rev-watch.md) |
 | TSPEC-XupYfPTJQIxWSvyOMGVrm | ruviform f4d1334e pin 追従の検証仕様 | approved | [ruviform-f4d1334e-rev-watch.md](./ruviform-f4d1334e-rev-watch.md) |
 | TSPEC-L6mQ3vN9aRe2Pj0ywX7K | Ruviform ffc2aecb pin の Consumer 回帰検証仕様 | approved | [ruviform-ffc2aecb-rev-watch.md](./ruviform-ffc2aecb-rev-watch.md) |
+| TSPEC-X6hP3vA8mG2cY5jR7nKu | Ruviform 4ad7e1e1 pin の Consumer 回帰検証仕様 | approved | [ruviform-4ad7e1e1-rev-watch.md](./ruviform-4ad7e1e1-rev-watch.md) |
 
 ## Settled <!-- doc-suite:settled-index -->
 
