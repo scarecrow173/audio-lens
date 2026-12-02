@@ -1,0 +1,14 @@
+.agents/skills/verify-audio-lens/SKILL.md
+crates/al-media/src/avi.rs
+docs/knowledge/formal-verification.md
+docs/specs/formal-verification-boundary.md
+docs/specs/formal-verification.md
+evidence/al274-kani-coverage-matrix/build-matrix-run.txt
+evidence/al274-kani-coverage-matrix/build-matrix.mjs
+evidence/al274-kani-coverage-matrix/cost-comparison.md
+evidence/al274-kani-coverage-matrix/coverage-matrix.json
+evidence/al274-kani-coverage-matrix/coverage-matrix.md
+evidence/al274-kani-coverage-matrix/validate-matrix.mjs
+evidence/al274-kani-coverage-matrix/validate-matrix.txt
+mise.toml
+tools/run-formal-kani.mjs

@@ -65,7 +65,7 @@ Kani、TLA+、Lean は固定された昇格路ではなく、Property・保証�
 実行予算に応じて選ぶ補完的な手法である。Issue #274 における検証境界の
 正本は `docs/specs/formal-verification-boundary.md`、現行 registry と
 Property/cost の照合正本は `evidence/al274-kani-coverage-matrix/` である。
-現行の canonical harness は 87 件、その内訳は 68 local proof
+現行の canonical harness は 90 件、その内訳は 71 local proof
 (Pass evidence)と 19 legacy inventory、spike excluded は 12 件、正規
 proptest は 13 件、formal lane 内 deterministic regression は 1 件である。
 本文書は Property ごとの詳細な旧来仕様と設計経緯を保持するが、実行分類、
@@ -721,6 +721,24 @@ suite と `#[cfg(kani)]` bounded proof harness を同居させる。
   複数 packet の累積、stream 間の分離、開始 tick との合成、PCM、
   parser 全体は証明対象外。詳細は
   [境界分析](../../evidence/al274-avi-clock-advance-proof/boundary-analysis.md)。
+- **AVI-TIME-004 stream clock state composition**:
+  Required の局所 state proof 3 件。production `packet_ticks` が使う
+  scalar seam `avi_stream_clock_initial` / `avi_stream_clock_step` を対象に、
+  全 `u32` `dwStart`/`dwScale` の初期 tick 受理/拒否と初期 remainder 0、
+  `dwSampleSize != 0` / `== 0` exact complement の 1 packet step を照合する。
+  step 側は full `u32 scale`/`sample_size`/payload length、full `i64` current
+  tick、sampled の内部 state 事前条件 `remainder < dwSampleSize` を使い、
+  返却 pre-tick、post-state `checked_add`、remainder 受け渡し、商 overflow
+  と加算 overflow の拒否 complement を独立 oracle と照合する。payload
+  length は AVI chunk size 由来の `u32` 全域で、current tick を非負へ
+  narrow しない。error は allocation のない scalar variant で検証し、
+  `packet_ticks` が既存の `Malformed` 文言へ 1 箇所で写像する。
+  sampled step は clock advance と同じ全 symbolic 変数除数除算を含むため
+  `#[kani::solver(bitwuzla)]` を宣言する。solver は証明技術であり入力
+  領域・oracle・境界を変えない。複数 packet の累積 invariant、任意長
+  packet 列、stream separation/interleaving、PCM、parser 全体は証明対象外。
+  詳細は
+  [境界分析](../../evidence/al274-avi-clock-composition-proof/boundary-analysis.md)。
 - **coverage の残り**: sample table は単一 chunk の uniform 形のみ
   (multi-chunk `stsc`・複数 `stts` run・`elst`/`edts`・配列形
   `stsz` は未生成)。`fpcm`/`fl32`/`fl64` の PCM
@@ -899,13 +917,13 @@ RawVec/Layout/capacity 計算である。これらは検証対象の安全性・
   formal_containers`)。
 - `mise run test-formal-kani`: Kani lane。env-detect の結果に
   応じて pass/fail/not_run/unsupported を JSON verdict で返す。
-  登録 harness は 87 件(WAV 26 +
+  登録 harness は 90 件(WAV 26 +
   MP4 scan 1 + MP4 table chunk-map 14 + MP4 PCM declaration/capability 2 + MP4 PCM extraction 5 + MP4 PCM stream copy 2 + MP4 PCM decode validation/ordering 7 + MP4 PCM float conversion 2 + MP4/AVI boundary 2 +
   AVI movi tag 1 + AVI movi composition 1 +
   AVI movi scan 1 + AVI stream kind 1 + AVI strh declaration 1 + AVI video strf declaration 1 +
   AVI audio strf declaration 1 + format signature 1 + AVI strf capture 3 +
   AVI `wb` concatenation 1 + AVI `strh` presence 1 + AVI clock start 1 +
-  AVI clock advance 2 +
+  AVI clock advance 2 + AVI clock composition 3 +
   legacy containers 10)。
   `AL_KANI_HARNESS_GROUP="wav-riff"` は WAV-RIFF-002 の
   1 proof、`"wav-chunk-scan"` は
@@ -939,7 +957,8 @@ RawVec/Layout/capacity 計算である。これらは検証対象の安全性・
   first-audio `wb` selection/order/copy の 1 proof、`"avi-strh-presence"` は
   AVI `strh` presence と最初の不正 entry の位置の 1 proof、
   `"avi-clock-start"` は AVI-TIME-004 の開始 tick の 1 proof、`"avi-clock-advance"` は
-  AVI-TIME-004 の packet clock advance の 2 proof を選択する。group と subset
+  AVI-TIME-004 の packet clock advance の 2 proof、`"avi-clock-composition"` は
+  AVI-TIME-004 の stream clock state composition の 3 proof を選択する。group と subset
   指定は排他で、未指定は全件の既定挙動である。lane verdict は
   per-harness detail に加え、選択 proof 数・verified proof 数・
   total elapsed ms・max observed RSS KiB・計測可否を持つ additive
@@ -1008,6 +1027,13 @@ RawVec/Layout/capacity 計算である。これらは検証対象の安全性・
   PATH にない環境では fail-closed の not_run になる。
   advance 算術の変更時は `avi-clock-start` と `al-media` の回帰テストも
   実行する。複数 packet 累積・stream 分離・parser 全体へは拡張しない。
+- `AL_KANI_HARNESS_GROUP=avi-clock-composition AL_KANI_TIMEOUT_MS=600000 mise run test-formal-kani`:
+  stream clock state composition の 3 proof を再実行する。raw log の proof
+  結果、600 秒以内、ピーク RSS 4 GiB 未満を確認する。sampled step proof は
+  `#[kani::solver(bitwuzla)]` を宣言しており、bitwuzla binary が PATH に
+  ない環境では fail-closed の not_run になる。state composition の変更時は
+  `avi-clock-start`、`avi-clock-advance` と `al-media` の回帰テストも実行する。
+  複数 packet 累積・stream 分離・parser 全体へは拡張しない。
 - 変異 fail 証拠・実行環境・sync commit SHA・verdict 表は
   `evidence/al256/verification.md` と `actions.jsonl`、al#274
   の分析・分割・再実走記録は `evidence/al274/` が持つ。
@@ -1037,6 +1063,7 @@ RawVec/Layout/capacity 計算である。これらは検証対象の安全性・
   `evidence/al274-avi-strf-capture-proof/`・
   `evidence/al274-avi-wb-concatenation-proof/`・
   `evidence/al274-avi-strh-presence-proof/`・
-  `evidence/al274-avi-clock-start-proof/`
+  `evidence/al274-avi-clock-start-proof/`・
+  `evidence/al274-avi-clock-composition-proof/`
 - 関連 skill: `.agents/skills/verify-audio-lens/SKILL.md` の
   Formal verification 節

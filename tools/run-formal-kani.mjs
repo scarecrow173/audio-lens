@@ -10,8 +10,8 @@
 // MP4-PCM-EXTRACT-007 scalar subboundary の sample byte range/integer conversion、
 // MP4-PCM-EXTRACT-007 stream copy subboundary の bounded materialization/copy composition、
 // MP4-PCM-EXTRACT-007 decode validation/ordering subboundary の validation composition/fixed small integer/float stream、
-// AVI-TIME-004 の stream start tick と packet clock advance
-// については src/mp4.rs/src/avi.rs、
+// AVI-TIME-004 の stream start tick、packet clock advance、
+// stream clock state composition については src/mp4.rs/src/avi.rs、
 // audio strf WAVEFORMATEX declaration については src/wav.rs、
 // format signature detection については src/format.rs)を
 // `cargo kani` で実行する lane runner。`mise run test-formal-kani`
@@ -278,6 +278,11 @@ const AVI_CLOCK_ADVANCE_HARNESSES = [
   "avi_tick_advance_sampled_exact",
   "avi_tick_advance_unsampled_exact",
 ];
+const AVI_CLOCK_COMPOSITION_HARNESSES = [
+  "avi_stream_clock_initial_exact",
+  "avi_stream_clock_step_sampled_exact",
+  "avi_stream_clock_step_unsampled_exact",
+];
 const AVI_STRF_DECLARATION_HARNESSES = ["avi_video_strf_declaration_bounded_exact"];
 const AVI_STRF_AUDIO_DECLARATION_HARNESSES = ["avi_audio_strf_declaration_bounded_exact"];
 const FORMAT_SIGNATURE_HARNESSES = ["format_signature_detection_bounded_exact"];
@@ -313,6 +318,7 @@ const HARNESS_GROUPS = {
   "avi-strh-presence": AVI_STRH_PRESENCE_HARNESSES,
   "avi-clock-start": AVI_CLOCK_START_HARNESSES,
   "avi-clock-advance": AVI_CLOCK_ADVANCE_HARNESSES,
+  "avi-clock-composition": AVI_CLOCK_COMPOSITION_HARNESSES,
   "avi-strf-declaration": AVI_STRF_DECLARATION_HARNESSES,
   "avi-strf-audio-declaration": AVI_STRF_AUDIO_DECLARATION_HARNESSES,
   "format-signature": FORMAT_SIGNATURE_HARNESSES,
@@ -354,6 +360,7 @@ const HARNESSES = [
   ...AVI_STRH_PRESENCE_HARNESSES,
   ...AVI_CLOCK_START_HARNESSES,
   ...AVI_CLOCK_ADVANCE_HARNESSES,
+  ...AVI_CLOCK_COMPOSITION_HARNESSES,
   ...AVI_STRF_DECLARATION_HARNESSES,
   ...AVI_STRF_AUDIO_DECLARATION_HARNESSES,
   ...FORMAT_SIGNATURE_HARNESSES,

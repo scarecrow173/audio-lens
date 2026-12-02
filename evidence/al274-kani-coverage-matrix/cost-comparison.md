@@ -29,6 +29,7 @@
 | `avi-strh-presence` | canonical-or-final | pass | 1/1 | 13.402 s | 401280 KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |
 | `avi-clock-start` | canonical-or-final | pass | 1/1 | 13.097 s | 255816 KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |
 | `avi-clock-advance` | canonical-or-final | pass | 2/2 | 19.375 s | 356252 KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |
+| `avi-clock-composition` | post-revert | pass | 3/3 | 47.137 s | 323176 KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |
 | `mp4-pcm-declaration` | post-revert | pass | 2/2 | 19.373 s | 315984 KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |
 | `mp4-table-chunk-map` | canonical-entrypoint | pass | 14/14 | 580.185 s | 2596916 KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |
 | `mp4-pcm-extraction` | post-revert | pass | 5/5 | 39.997 s | 429148 KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |

@@ -1,0 +1,16 @@
+host: MINGW64_NT-10.0-26300 DESKTOP-NH00KUI 3.6.7-fb42d713.x86_64 2026-03-29 11:44 UTC x86_64 Msys
+windows: Microsoft Windows [Version 10.0.26300.9974]
+(c) Microsoft Corporation. All rights reserved.
+
+G:\orca\workspaces\audio-lens\al274-next-proof>
+mise: 2026.11.2 windows-x64 (2026-11-05)
+node: v26.12.1
+rustc: rustc 1.99.1 (58cf8f9c3 2026-10-13)
+cargo: cargo 1.99.1 (5f94df478 2026-08-27)
+wsl kani: Kani Rust Verifier 0.68.0 (cargo plugin)
+CBMC 6.11.0
+wsl cbmc:
+wsl bitwuzla: 0.9.1
+wsl os: Ubuntu 24.04.4 LTS x86_64
+git head: 9d7684565bc9f94cefe1ebb8fb5ba7c239809410
+branch: feature/274-next-media-proof
