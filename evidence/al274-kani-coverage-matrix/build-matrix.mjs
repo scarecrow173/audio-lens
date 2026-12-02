@@ -65,6 +65,7 @@ const verdictPath = {
   "avi-wb-concatenation": "evidence/al274-avi-wb-concatenation-proof/kani/verdict.json",
   "avi-strh-presence": "evidence/al274-avi-strh-presence-proof/avi-strh-presence/verdict.json",
   "avi-clock-start": "evidence/al274-avi-clock-start-proof/avi-clock-start/verdict.json",
+  "avi-clock-advance": "evidence/al274-avi-clock-advance-proof/avi-clock-advance/verdict.json",
   "mp4-pcm-declaration": "evidence/al274-mp4-pcm-declaration-proof/kani-post-revert/verdict.json",
   "mp4-table-chunk-map":
     "evidence/al274-mp4-table-chunk-map-proof/kani-canonical-entrypoint/verdict.json",
@@ -832,6 +833,30 @@ const groupMeta = {
     ],
     "evidence/al274-avi-clock-start-proof/",
     "overflowするi64積をwrappingで許す mutationを検出。",
+  ),
+  "avi-clock-advance": meta(
+    ["AVI-TIME-004"],
+    "crates/al-media/src/avi.rs tick_advance",
+    "full u32 dwScale/dwSampleSize/payload length。sampled 側の初期 remainder は dwSampleSize 未満の全 u128 値(caller の事前条件)、unsampled 側は読まれない length/remainder の全値",
+    "反復なし。1 packet の scalar arithmetic のみ",
+    "assume は remainder < dwSampleSize の caller 事前条件のみ。stub・proof-only production 置換なし",
+    [
+      "dwSampleSize != 0 / == 0 の exact complement 2 harness",
+      "payload length は AVI chunk size 由来の全 u32。全 usize へは広げない",
+      "production tick_advance を直接呼ぶ。multi-packet accumulation/stream separation/start tick 合成を除外",
+    ],
+    "packet length が Chunks/avi_chunk_step の u32 chunk size 由来であること。remainder が packet_ticks で 0 初期化され毎回 dwSampleSize 未満へ正規化されること。累積・stream 分離は proptest integration と avi-clock-start proof に委ねる",
+    [
+      "複数 packet の累積 invariant",
+      "stream separation",
+      "start tick との合成",
+      "parser integration",
+      "PCM/video",
+      "I/O/allocation/diagnostic",
+      "公開 API 全体 no-panic",
+    ],
+    "evidence/al274-avi-clock-advance-proof/",
+    "remainder carryを外す mutationを検出。byte-for-byte revert 後の lane で再 Pass。",
   ),
 };
 

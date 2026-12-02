@@ -1738,6 +1738,60 @@ mod proofs {
     }
 
     #[kani::proof]
+    #[kani::solver(bitwuzla)]
+    fn avi_tick_advance_sampled_exact() {
+        let scale: u32 = kani::any();
+        let sample_size: u32 = kani::any();
+        kani::assume(sample_size != 0);
+        let body_len32: u32 = kani::any();
+        let initial_remainder: u128 = kani::any();
+        kani::assume(initial_remainder < u128::from(sample_size));
+        let head = StreamHead {
+            fcc_type: *b"auds",
+            scale,
+            rate: 1,
+            start: 0,
+            length: 0,
+            sample_size,
+            format: Vec::new(),
+        };
+        let mut remainder = initial_remainder;
+        let actual = tick_advance(&head, body_len32 as usize, &mut remainder);
+
+        let numerator = u128::from(body_len32) * u128::from(scale) + initial_remainder;
+        let divisor = u128::from(sample_size);
+        let quotient = numerator / divisor;
+        let expected_remainder = numerator % divisor;
+        assert_eq!(remainder, expected_remainder);
+        if quotient <= i64::MAX as u128 {
+            assert!(matches!(actual, Ok(advance) if advance == quotient as i64));
+        } else {
+            assert!(matches!(actual, Err(MediaError::Malformed { .. })));
+        }
+    }
+
+    #[kani::proof]
+    fn avi_tick_advance_unsampled_exact() {
+        let scale: u32 = kani::any();
+        let body_len: usize = kani::any();
+        let initial_remainder: u128 = kani::any();
+        let head = StreamHead {
+            fcc_type: *b"vids",
+            scale,
+            rate: 1,
+            start: 0,
+            length: 0,
+            sample_size: 0,
+            format: Vec::new(),
+        };
+        let mut remainder = initial_remainder;
+        let actual = tick_advance(&head, body_len, &mut remainder);
+
+        assert!(matches!(actual, Ok(advance) if advance == i64::from(scale)));
+        assert_eq!(remainder, initial_remainder);
+    }
+
+    #[kani::proof]
     fn avi_chunk_step_exact() {
         let offset: u64 = kani::any();
         let region_len: u64 = kani::any();
@@ -2818,6 +2872,42 @@ mod boundary_tests {
         head.format = bih(1, i32::MIN, 32, 0);
         let info = video_info(&head, 0).unwrap();
         assert_eq!(info.height, i32::MIN.unsigned_abs());
+    }
+
+    #[test]
+    fn tick_advance_carries_sample_remainder_across_packets() {
+        let mut head = classification_stream_head(*b"auds", 3);
+        head.sample_size = 2;
+        let mut remainder = 0;
+
+        assert_eq!(tick_advance(&head, 1, &mut remainder).unwrap(), 1);
+        assert_eq!(remainder, 1);
+        assert_eq!(tick_advance(&head, 1, &mut remainder).unwrap(), 2);
+        assert_eq!(remainder, 0);
+    }
+
+    #[test]
+    fn tick_advance_accepts_quotient_at_i64_max() {
+        let mut head = classification_stream_head(*b"auds", 4_042_815_511);
+        head.sample_size = 1;
+        let mut remainder = 0;
+
+        assert_eq!(
+            tick_advance(&head, 2_281_422_937, &mut remainder).unwrap(),
+            i64::MAX
+        );
+    }
+
+    #[test]
+    fn tick_advance_rejects_quotient_above_i64_max() {
+        let mut head = classification_stream_head(*b"auds", 4_042_815_511);
+        head.sample_size = 1;
+        let mut remainder = 0;
+
+        assert!(matches!(
+            tick_advance(&head, 2_281_422_938, &mut remainder),
+            Err(MediaError::Malformed { ref reason }) if reason == "stream clock advance overflows i64"
+        ));
     }
 
     #[test]

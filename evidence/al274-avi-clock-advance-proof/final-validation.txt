@@ -1,0 +1,4 @@
+fmt-exit=0 (実行済み)
+check al-media exit=0
+lint al-media exit=0
+test al-media exit=0

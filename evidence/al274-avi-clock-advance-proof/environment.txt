@@ -1,0 +1,21 @@
+2026-12-02T16:11:32Z
+
+
+2026.11.2 windows-x64 (2026-11-05)
+mise WARN  mise version 2026.11.14 available
+mise WARN  mise was installed by WinGet, update it with:
+
+v26.12.1
+rustc 1.99.1 (58cf8f9c3 2026-10-13)
+branch: feat/274-avi-clock-advance-kani
+base: 278927a53ce57fe7133dac7a709d2dc170912afb
+head-before-commit: 278927a53ce57fe7133dac7a709d2dc170912afb
+
+PRETTY_NAME="Ubuntu 24.04.4 LTS"
+NAME="Ubuntu"
+VERSION_ID="24.04"
+VERSION="24.04.4 LTS (Noble Numbat)"
+Linux 6.6.87.2-microsoft-standard-WSL2 #1 SMP PREEMPT_DYNAMIC Thu Jun  5 18:30:46 UTC 2025 x86_64 GNU/Linux
+Kani Rust Verifier 0.68.0 (cargo plugin)
+bitwuzla 0.9.1 (/home/akiyoshi/.local/bin/bitwuzla, WSL Ubuntu)
+Z3 version 5.3.3 - 64 bit - build hashcode 430d19e697e2ec9bad79ff210d41b4a7a5fcfa3e

@@ -1,0 +1,8 @@
+    avi::boundary_tests::tick_advance_carries_sample_remainder_across_packets
+
+test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 144 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p al-media --lib`
+mbx[cache]: 0 hits, 1 misses, 1 incremental; 0 B downloaded, 0 B uploaded, 0 B stored locally
+mbx[savings]: 818.9 GiB shared among checkouts that each believe they are an only child.
+[test] ERROR task failed

@@ -183,8 +183,15 @@ mise run test-formal-kani   # Kani bounded proofs, environment-gated
   `<dir>/kani-<harness>.txt` and the final JSON verdict to
   `<dir>/verdict.json`. Provision inside WSL2:
   `cargo install --locked kani-verifier && cargo kani setup`.
-- The runner's `HARNESSES` array is the registry: 85 harnesses
-  (66 local proofs + 19 legacy inventory). The consolidated Property/cost matrix is
+  The `avi_tick_advance_sampled_exact` harness additionally declares
+  `#[kani::solver(bitwuzla)]` because fully symbolic variable-divisor
+  division is intractable for bit-blasted CDCL SAT within the proof
+  budget; provision the bitwuzla binary (0.9.1) into the WSL-side
+  `~/.local/bin`. Without it the harness fails closed to `not_run`.
+  The solver is proof technology only — it does not narrow the input
+  domain, oracle, or boundary.
+- The runner's `HARNESSES` array is the registry: 87 harnesses
+  (68 local proofs + 19 legacy inventory). The consolidated Property/cost matrix is
   `evidence/al274-kani-coverage-matrix/coverage-matrix.json`; local proof
   Pass applies only to the declared input domain/bound/boundary and must not
   be read as dynamic arbitrary length, parser integration, public API
@@ -268,13 +275,15 @@ mise run test-formal-kani   # Kani bounded proofs, environment-gated
   `AL_KANI_HARNESS_GROUP="avi-strh-presence"` selects
   `avi_strh_presence_bounded_exact`;
   `AL_KANI_HARNESS_GROUP="avi-clock-start"` selects
-  `avi_stream_start_tick_exact`. The WAV proofs and the audio strf declaration proof are registered in
+  `avi_stream_start_tick_exact`; `AL_KANI_HARNESS_GROUP="avi-clock-advance"`
+  selects the two Required AVI-TIME-004 packet clock advance proofs
+  (`avi_tick_advance_sampled_exact` and `avi_tick_advance_unsampled_exact`). The WAV proofs and the audio strf declaration proof are registered in
   `crates/al-media/src/wav.rs`; the MP4 scan/boundary/table chunk-map/PCM declaration/PCM extraction and AVI boundary/tag/scan/stream declaration proofs are
   registered in `crates/al-media/src/mp4.rs` and
   `crates/al-media/src/avi.rs`; the format signature proof is registered in
   `crates/al-media/src/format.rs`. The two selection variables are mutually
   exclusive; unregistered names or groups are fail-closed `not_run`,
-  and leaving both unset runs all 70. Treat the unset full lane as the
+  and leaving both unset runs all 87. Treat the unset full lane as the
   current operational registry run, not as the assurance-pack acceptance
   shape: legacy inventory is excluded from Required assurance accounting,
   while Required local proofs are rerun by the property-local groups above.
@@ -447,6 +456,17 @@ mise run test-formal-kani   # Kani bounded proofs, environment-gated
   Do not extend this proof to remainder, packet accumulation, stream
   separation, PCM, or the full parser. See
   `evidence/al274-avi-clock-start-proof/` for the boundary and mutation.
+- For changes to AVI packet clock advance arithmetic, run
+  `AL_KANI_HARNESS_GROUP=avi-clock-advance AL_KANI_TIMEOUT_MS=600000 mise run test-formal-kani`.
+  Check the raw proof result and the budget (at most 600 seconds, peak RSS
+  below 4 GiB). The sampled harness checks quotient/remainder exactness,
+  remainder carry, and the i64 accept/reject complement for every `u32`
+  scale/sample-size/payload length with the caller remainder precondition;
+  the unsampled harness covers the `dwSampleSize == 0` complement.
+  Rerun `avi-clock-start` and `mise run test al-media` for the connection
+  to `packet_ticks`. Do not extend these proofs to multi-packet
+  accumulation, stream separation, PCM, or the full parser. See
+  `evidence/al274-avi-clock-advance-proof/` for the boundary and mutation.
 - Two registered WAV proofs —
   `wav_reads_never_panics_unsigned` and
   `read_wav_range_never_panics_signed` — carry

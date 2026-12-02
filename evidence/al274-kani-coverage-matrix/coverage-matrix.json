@@ -21,8 +21,8 @@
     ]
   },
   "counts": {
-    "canonical_harnesses": 85,
-    "canonical_local": 66,
+    "canonical_harnesses": 87,
+    "canonical_local": 68,
     "legacy_inventory": 19,
     "deferred_classification": 0,
     "retired_candidate_classification": 0,
@@ -36,7 +36,7 @@
     "selection": "AL_KANI_HARNESS_GROUPまたはAL_KANI_HARNESSES。unknownはfail-closed not_run。groupとsubsetは排他",
     "assurance_pack_shape": "Required local proofをgroupで選択再実行し、legacy inventoryはRequired assurance計算から外す。全件laneはlegacy timeoutを含む運用確認であって assurance pack Passの同義語ではない",
     "daily_aggregation": "Daily Full CIへ集約する設計契約を文書化するだけで、CI/workflowやrunner semanticsはこの sliceで変更しない",
-    "full_lane_note": "未指定全件実行は85件を逐次実行する現行runner semantics。本matrixはそのregistry coverageを照合するが、legacy timeoutを完了コストにしない"
+    "full_lane_note": "未指定全件実行は87件を逐次実行する現行runner semantics。本matrixはそのregistry coverageを照合するが、legacy timeoutを完了コストにしない"
   },
   "properties": [
     {
@@ -721,7 +721,11 @@
       "granularity": "timing arithmetic",
       "boundary": "dwStart*dwScale・len*scale/sample_size・remainder・stream別累積",
       "execution_budget": "proof 10分以内・4GiB未満",
-      "implemented_proofs": ["avi_stream_start_tick_exact"],
+      "implemented_proofs": [
+        "avi_stream_start_tick_exact",
+        "avi_tick_advance_sampled_exact",
+        "avi_tick_advance_unsampled_exact"
+      ],
       "method_allocation": {
         "kani_exhaustive_scope": "scalar/fixed-width/finite compositionの declared local subboundary",
         "bounded_model_scope": "反復を含まない scalar/fixed prefix が中心",
@@ -4311,6 +4315,108 @@
       "evidence_note": "evidence/al274-avi-clock-start-proof/ の boundary-analysis/verification/ledger に照合"
     },
     {
+      "harness": "avi_tick_advance_sampled_exact",
+      "property_ids": ["AVI-TIME-004"],
+      "production_subject": "crates/al-media/src/avi.rs tick_advance",
+      "canonical_classification": "canonical local",
+      "requirement_state": "Required",
+      "verdict": "Pass",
+      "assurance_kind": "Bounded Exhaustive",
+      "assurance_target": "implementation",
+      "input_state_domain": "full u32 dwScale/dwSampleSize/payload length。sampled 側の初期 remainder は dwSampleSize 未満の全 u128 値(caller の事前条件)、unsampled 側は読まれない length/remainder の全値",
+      "bound": "反復なし。1 packet の scalar arithmetic のみ",
+      "assume_stub": "assume は remainder < dwSampleSize の caller 事前条件のみ。stub・proof-only production 置換なし",
+      "boundary_split": {
+        "Harness": "dwSampleSize != 0 / == 0 の exact complement 2 harness",
+        "Input Domain": "payload length は AVI chunk size 由来の全 u32。全 usize へは広げない",
+        "Boundary": "production tick_advance を直接呼ぶ。multi-packet accumulation/stream separation/start tick 合成を除外"
+      },
+      "connection_conditions": "packet length が Chunks/avi_chunk_step の u32 chunk size 由来であること。remainder が packet_ticks で 0 初期化され毎回 dwSampleSize 未満へ正規化されること。累積・stream 分離は proptest integration と avi-clock-start proof に委ねる",
+      "unproven_scope": [
+        "複数 packet の累積 invariant",
+        "stream separation",
+        "start tick との合成",
+        "parser integration",
+        "PCM/video",
+        "I/O/allocation/diagnostic",
+        "公開 API 全体 no-panic"
+      ],
+      "mutation_evidence": {
+        "status": "Pass",
+        "summary": "remainder carryを外す mutationを検出。byte-for-byte revert 後の lane で再 Pass。",
+        "evidence_path": "evidence/al274-avi-clock-advance-proof/"
+      },
+      "rerun_group": "avi-clock-advance",
+      "evidence_path": "evidence/al274-avi-clock-advance-proof/avi-clock-advance/verdict.json",
+      "cost": {
+        "comparability": "comparable-within-group",
+        "proof_elapsed_ms": 10988,
+        "proof_max_rss_kb": 356252,
+        "raw_result": "VERIFICATION:- SUCCESSFUL",
+        "timed_out": false,
+        "rerun_cost": {
+          "group": "avi-clock-advance",
+          "selected_proofs": 2,
+          "verified_proofs": 2,
+          "total_elapsed_ms": 19375,
+          "max_observed_rss_kb": 356252
+        },
+        "note": "同じ WSL/Kani/CBMC/ runner 条件の group内では比較できる。旧 whole-call timeoutや異なる cache 条件との速度比は計算しない"
+      },
+      "evidence_note": "evidence/al274-avi-clock-advance-proof/ の boundary-analysis/verification/ledger に照合"
+    },
+    {
+      "harness": "avi_tick_advance_unsampled_exact",
+      "property_ids": ["AVI-TIME-004"],
+      "production_subject": "crates/al-media/src/avi.rs tick_advance",
+      "canonical_classification": "canonical local",
+      "requirement_state": "Required",
+      "verdict": "Pass",
+      "assurance_kind": "Bounded Exhaustive",
+      "assurance_target": "implementation",
+      "input_state_domain": "full u32 dwScale/dwSampleSize/payload length。sampled 側の初期 remainder は dwSampleSize 未満の全 u128 値(caller の事前条件)、unsampled 側は読まれない length/remainder の全値",
+      "bound": "反復なし。1 packet の scalar arithmetic のみ",
+      "assume_stub": "assume は remainder < dwSampleSize の caller 事前条件のみ。stub・proof-only production 置換なし",
+      "boundary_split": {
+        "Harness": "dwSampleSize != 0 / == 0 の exact complement 2 harness",
+        "Input Domain": "payload length は AVI chunk size 由来の全 u32。全 usize へは広げない",
+        "Boundary": "production tick_advance を直接呼ぶ。multi-packet accumulation/stream separation/start tick 合成を除外"
+      },
+      "connection_conditions": "packet length が Chunks/avi_chunk_step の u32 chunk size 由来であること。remainder が packet_ticks で 0 初期化され毎回 dwSampleSize 未満へ正規化されること。累積・stream 分離は proptest integration と avi-clock-start proof に委ねる",
+      "unproven_scope": [
+        "複数 packet の累積 invariant",
+        "stream separation",
+        "start tick との合成",
+        "parser integration",
+        "PCM/video",
+        "I/O/allocation/diagnostic",
+        "公開 API 全体 no-panic"
+      ],
+      "mutation_evidence": {
+        "status": "Pass",
+        "summary": "remainder carryを外す mutationを検出。byte-for-byte revert 後の lane で再 Pass。",
+        "evidence_path": "evidence/al274-avi-clock-advance-proof/"
+      },
+      "rerun_group": "avi-clock-advance",
+      "evidence_path": "evidence/al274-avi-clock-advance-proof/avi-clock-advance/verdict.json",
+      "cost": {
+        "comparability": "comparable-within-group",
+        "proof_elapsed_ms": 8387,
+        "proof_max_rss_kb": 355432,
+        "raw_result": "VERIFICATION:- SUCCESSFUL",
+        "timed_out": false,
+        "rerun_cost": {
+          "group": "avi-clock-advance",
+          "selected_proofs": 2,
+          "verified_proofs": 2,
+          "total_elapsed_ms": 19375,
+          "max_observed_rss_kb": 356252
+        },
+        "note": "同じ WSL/Kani/CBMC/ runner 条件の group内では比較できる。旧 whole-call timeoutや異なる cache 条件との速度比は計算しない"
+      },
+      "evidence_note": "evidence/al274-avi-clock-advance-proof/ の boundary-analysis/verification/ledger に照合"
+    },
+    {
       "harness": "avi_video_strf_declaration_bounded_exact",
       "property_ids": ["AVI-STREAM-002", "AVI-VIDEO-006"],
       "production_subject": "video strf BITMAPINFOHEADER extraction",
@@ -5470,6 +5576,16 @@
       "max_observed_rss_kb": 255816,
       "rss_measured_proofs": 1,
       "evidence_path": "evidence/al274-avi-clock-start-proof/avi-clock-start/verdict.json",
+      "lane": "canonical-or-final"
+    },
+    "avi-clock-advance": {
+      "verdict": "pass",
+      "selected_proofs": 2,
+      "verified_proofs": 2,
+      "total_elapsed_ms": 19375,
+      "max_observed_rss_kb": 356252,
+      "rss_measured_proofs": 2,
+      "evidence_path": "evidence/al274-avi-clock-advance-proof/avi-clock-advance/verdict.json",
       "lane": "canonical-or-final"
     },
     "mp4-pcm-declaration": {
