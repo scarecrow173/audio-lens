@@ -66,6 +66,7 @@ const verdictPath = {
   "avi-strh-presence": "evidence/al274-avi-strh-presence-proof/avi-strh-presence/verdict.json",
   "avi-clock-start": "evidence/al274-avi-clock-start-proof/avi-clock-start/verdict.json",
   "avi-clock-advance": "evidence/al274-avi-clock-advance-proof/avi-clock-advance/verdict.json",
+  "avi-clock-composition": "evidence/al274-avi-clock-composition-proof/post-revert/verdict.json",
   "mp4-pcm-declaration": "evidence/al274-mp4-pcm-declaration-proof/kani-post-revert/verdict.json",
   "mp4-table-chunk-map":
     "evidence/al274-mp4-table-chunk-map-proof/kani-canonical-entrypoint/verdict.json",
@@ -845,7 +846,7 @@ const groupMeta = {
       "payload length は AVI chunk size 由来の全 u32。全 usize へは広げない",
       "production tick_advance を直接呼ぶ。multi-packet accumulation/stream separation/start tick 合成を除外",
     ],
-    "packet length が Chunks/avi_chunk_step の u32 chunk size 由来であること。remainder が packet_ticks で 0 初期化され毎回 dwSampleSize 未満へ正規化されること。累積・stream 分離は proptest integration と avi-clock-start proof に委ねる",
+    "packet length が Chunks/avi_chunk_step の u32 chunk size 由来であること。remainder が packet_ticks で 0 初期化され毎回 dwSampleSize 未満へ正規化されること。start tick との 1 packet 合成は avi-clock-composition proof、複数 packet 累積・stream 分離は未証明 scope と proptest integration に残る",
     [
       "複数 packet の累積 invariant",
       "stream separation",
@@ -857,6 +858,30 @@ const groupMeta = {
     ],
     "evidence/al274-avi-clock-advance-proof/",
     "remainder carryを外す mutationを検出。byte-for-byte revert 後の lane で再 Pass。",
+  ),
+  "avi-clock-composition": meta(
+    ["AVI-TIME-004"],
+    "crates/al-media/src/avi.rs avi_stream_clock_initial / avi_stream_clock_step",
+    "initial は full u32 dwStart/dwScale。sampled step は full u32 dwScale/dwSampleSize/payload length、full i64 current tick、内部事前条件 remainder < dwSampleSize を満たす全 remainder。unsampled step は full u32 dwScale、full i64 current tick、読まれない payload length/remainder",
+    "反復なし。初期化と 1 packet state composition のみ",
+    "assume は sampled pre-state remainder < dwSampleSize の内部 state 事前条件のみ。stub・proof-only production 置換なし",
+    [
+      "initial/sampled/unsampled exact complement の 3 harness",
+      "payload length は AVI chunk size 由来の全 u32。current tick は非負 invariant へ narrow しない full i64",
+      "production packet_ticks が使う scalar state seam。multi-packet accumulation/stream separation/parser integrationを除外",
+    ],
+    "packet_ticks が avi_stream_clock_initial/step を呼び、AviStreamClockError を既存 malformed reason へ 1 箇所で写像すること。tick_advance の scalar error 化は private seam の移行であり、公開 error 文言と precedence を変えない",
+    [
+      "複数 packet の accumulation invariant",
+      "任意長 packet 列の termination/overflow invariant",
+      "stream separation/interleaving",
+      "parser integration",
+      "PCM/video",
+      "I/O/allocation/diagnostic",
+      "公開 API 全体 no-panic",
+    ],
+    "evidence/al274-avi-clock-composition-proof/",
+    "post-state 更新の checked_add を wrapping_add へ変える mutationを sampled/unsampled step proof が検出。byte-for-byte revert 後の lane で再 Pass。",
   ),
 };
 
@@ -1164,6 +1189,8 @@ const connectionOverride = {
     "decode_samples の integer/float arm と、WavWriter::write_samples が使う WavEncoding::encode_sample の integer/float 分岐が、それぞれ同じ production scalar helper を呼ぶこと。layout/frame alignment、error kind/message、sample format/codec 名、writer output を変えないこと",
   "MP4-PCM-EXTRACT-007":
     "C1 table→map、C2 description index→filter/copy、C3 bytes/layout→validation、C4 width/layout→scalar、C5 sample index→frame/channel、C6 parser→first PCM selection。各 Required 接続の事前条件成立・事後条件の合成・所定強度の実走 verdict が揃うまで Property overall NotRun",
+  "AVI-TIME-004":
+    "packet_ticks が avi_stream_clock_initial/step の production seam を使い、scalar error を既存 malformed reason へ写像すること。1 packet state composition は Pass、複数 packet accumulation/stream separation/parser integration の接続は未証明",
 };
 const unprovenOverride = {
   "WAV-PCM-CONV-007": [
@@ -1250,10 +1277,9 @@ const unprovenOverride = {
     "公開 API 全体 no-panic",
   ],
   "AVI-TIME-004": [
-    "remainder",
-    "packet increment/accumulation",
-    "stream separation",
-    "長い packet 列の invariant",
+    "複数 packet の accumulation invariant",
+    "任意長 packet 列の termination/overflow invariant",
+    "stream separation/interleaving",
     "PCM/parser integration",
     "diagnostics",
     "I/O",
@@ -1387,7 +1413,7 @@ const deterministic = [
 
 const matrix = {
   schema: "al274-kani-coverage-matrix/v1",
-  generated_at: "2026-12-01",
+  generated_at: "2026-12-03",
   baseline_origin_main: baseline,
   issue: "https://github.com/scarecrow173/audio-lens/issues/274",
   purpose:

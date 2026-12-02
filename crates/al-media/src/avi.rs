@@ -645,29 +645,79 @@ fn video_info(head: &StreamHead, movi_frames: u64) -> Result<VideoInfo, MediaErr
     })
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+struct AviStreamClock {
+    tick: i64,
+    remainder: u128,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum AviStreamClockError {
+    StartProduct,
+    ClockAdvance,
+    ClockAdd,
+}
+
+fn avi_stream_clock_malformed(error: AviStreamClockError) -> MediaError {
+    let reason = match error {
+        AviStreamClockError::StartProduct => "stream start offset overflows i64",
+        AviStreamClockError::ClockAdvance => "stream clock advance overflows i64",
+        AviStreamClockError::ClockAdd => "stream clock overflows i64",
+    };
+    MediaError::malformed(reason)
+}
+
 /// Advance one stream's clock past a `movi` packet, in `strh`-rate
 /// ticks. A `dwSampleSize` stream (PCM audio) covers `len/sample_size`
 /// samples of `dwScale` ticks each; every other packet consumes one slot.
 /// 非フレーム vids (`pc` 等)も slot を消費する。frame index は db/dc のみを
 /// 数えるため index×scale と時刻を同一視せず、persisted ticks を使用する。
 fn tick_advance(
-    head: &StreamHead,
+    scale: u32,
+    sample_size: u32,
     body_len: usize,
     remainder: &mut u128,
-) -> Result<i64, MediaError> {
-    let t = if head.sample_size > 0 {
+) -> Result<i64, AviStreamClockError> {
+    let t = if sample_size > 0 {
         // 分子の余りを stream ごとに保持し、パケット境界で時計を丸めない。
-        let numerator = body_len as u128 * u128::from(head.scale) + *remainder;
-        *remainder = numerator % u128::from(head.sample_size);
-        numerator / u128::from(head.sample_size)
+        let numerator = body_len as u128 * u128::from(scale) + *remainder;
+        *remainder = numerator % u128::from(sample_size);
+        numerator / u128::from(sample_size)
     } else {
-        u128::from(head.scale)
+        u128::from(scale)
     };
-    i64::try_from(t).map_err(|_| MediaError::malformed("stream clock advance overflows i64"))
+    i64::try_from(t).map_err(|_| AviStreamClockError::ClockAdvance)
 }
 
 fn avi_stream_start_tick(start: u32, scale: u32) -> Option<i64> {
     i64::from(start).checked_mul(i64::from(scale))
+}
+
+fn avi_stream_clock_initial(start: u32, scale: u32) -> Result<AviStreamClock, AviStreamClockError> {
+    avi_stream_start_tick(start, scale)
+        .map(|tick| AviStreamClock { tick, remainder: 0 })
+        .ok_or(AviStreamClockError::StartProduct)
+}
+
+fn avi_stream_clock_step(
+    scale: u32,
+    sample_size: u32,
+    body_len: usize,
+    clock: AviStreamClock,
+) -> Result<(i64, AviStreamClock), AviStreamClockError> {
+    let mut remainder = clock.remainder;
+    let advance = tick_advance(scale, sample_size, body_len, &mut remainder)?;
+    let next_tick = clock
+        .tick
+        .checked_add(advance)
+        .ok_or(AviStreamClockError::ClockAdd)?;
+    Ok((
+        clock.tick,
+        AviStreamClock {
+            tick: next_tick,
+            remainder,
+        },
+    ))
 }
 
 /// Stream-clock position of every `movi` packet, in mux order — the
@@ -681,26 +731,23 @@ fn packet_ticks(
     streams: &[StreamHead],
     packets: &[MoviPacket<'_>],
 ) -> Result<Vec<Option<i64>>, MediaError> {
-    let mut next = Vec::with_capacity(streams.len());
-    let mut remainders = vec![0; streams.len()];
+    let mut clocks = Vec::with_capacity(streams.len());
     for s in streams {
-        next.push(
-            avi_stream_start_tick(s.start, s.scale)
-                .ok_or_else(|| MediaError::malformed("stream start offset overflows i64"))?,
-        );
+        clocks
+            .push(avi_stream_clock_initial(s.start, s.scale).map_err(avi_stream_clock_malformed)?);
     }
     packets
         .iter()
         .map(|p| match streams.get(p.stream_no) {
             Some(head) if avi_packet_owns_timeline_slot(streams, p.stream_no) => {
-                let t = next[p.stream_no];
-                next[p.stream_no] = t
-                    .checked_add(tick_advance(
-                        head,
-                        p.body.len(),
-                        &mut remainders[p.stream_no],
-                    )?)
-                    .ok_or_else(|| MediaError::malformed("stream clock overflows i64"))?;
+                let (t, next_clock) = avi_stream_clock_step(
+                    head.scale,
+                    head.sample_size,
+                    p.body.len(),
+                    clocks[p.stream_no],
+                )
+                .map_err(avi_stream_clock_malformed)?;
+                clocks[p.stream_no] = next_clock;
                 Ok(Some(t))
             }
             _ => Ok(None),
@@ -1738,6 +1785,77 @@ mod proofs {
     }
 
     #[kani::proof]
+    fn avi_stream_clock_initial_exact() {
+        let start: u32 = kani::any();
+        let scale: u32 = kani::any();
+        let actual = avi_stream_clock_initial(start, scale);
+
+        let product = u64::from(start) * u64::from(scale);
+        if product <= i64::MAX as u64 {
+            assert!(
+                matches!(actual, Ok(state) if state.tick == product as i64 && state.remainder == 0)
+            );
+        } else {
+            assert!(actual == Err(AviStreamClockError::StartProduct));
+        }
+    }
+
+    #[kani::proof]
+    #[kani::solver(bitwuzla)]
+    fn avi_stream_clock_step_sampled_exact() {
+        let scale: u32 = kani::any();
+        let sample_size: u32 = kani::any();
+        kani::assume(sample_size != 0);
+        let body_len32: u32 = kani::any();
+        let tick: i64 = kani::any();
+        let initial_remainder: u128 = kani::any();
+        kani::assume(initial_remainder < u128::from(sample_size));
+        let clock = AviStreamClock {
+            tick,
+            remainder: initial_remainder,
+        };
+        let actual = avi_stream_clock_step(scale, sample_size, body_len32 as usize, clock);
+
+        let numerator = u128::from(body_len32) * u128::from(scale) + initial_remainder;
+        let divisor = u128::from(sample_size);
+        let quotient = numerator / divisor;
+        let expected_remainder = numerator % divisor;
+        if quotient <= i64::MAX as u128 {
+            let advance = quotient as i64;
+            if let Some(next_tick) = tick.checked_add(advance) {
+                assert!(
+                    matches!(actual, Ok((returned, post)) if returned == tick && post.tick == next_tick && post.remainder == expected_remainder)
+                );
+            } else {
+                assert!(actual == Err(AviStreamClockError::ClockAdd));
+            }
+        } else {
+            assert!(actual == Err(AviStreamClockError::ClockAdvance));
+        }
+    }
+
+    #[kani::proof]
+    fn avi_stream_clock_step_unsampled_exact() {
+        let scale: u32 = kani::any();
+        let body_len32: u32 = kani::any();
+        let tick: i64 = kani::any();
+        let initial_remainder: u128 = kani::any();
+        let clock = AviStreamClock {
+            tick,
+            remainder: initial_remainder,
+        };
+        let actual = avi_stream_clock_step(scale, 0, body_len32 as usize, clock);
+
+        if let Some(next_tick) = tick.checked_add(i64::from(scale)) {
+            assert!(
+                matches!(actual, Ok((returned, post)) if returned == tick && post.tick == next_tick && post.remainder == initial_remainder)
+            );
+        } else {
+            assert!(actual == Err(AviStreamClockError::ClockAdd));
+        }
+    }
+
+    #[kani::proof]
     #[kani::solver(bitwuzla)]
     fn avi_tick_advance_sampled_exact() {
         let scale: u32 = kani::any();
@@ -1746,17 +1864,8 @@ mod proofs {
         let body_len32: u32 = kani::any();
         let initial_remainder: u128 = kani::any();
         kani::assume(initial_remainder < u128::from(sample_size));
-        let head = StreamHead {
-            fcc_type: *b"auds",
-            scale,
-            rate: 1,
-            start: 0,
-            length: 0,
-            sample_size,
-            format: Vec::new(),
-        };
         let mut remainder = initial_remainder;
-        let actual = tick_advance(&head, body_len32 as usize, &mut remainder);
+        let actual = tick_advance(scale, sample_size, body_len32 as usize, &mut remainder);
 
         let numerator = u128::from(body_len32) * u128::from(scale) + initial_remainder;
         let divisor = u128::from(sample_size);
@@ -1766,7 +1875,7 @@ mod proofs {
         if quotient <= i64::MAX as u128 {
             assert!(matches!(actual, Ok(advance) if advance == quotient as i64));
         } else {
-            assert!(matches!(actual, Err(MediaError::Malformed { .. })));
+            assert!(actual == Err(AviStreamClockError::ClockAdvance));
         }
     }
 
@@ -1775,17 +1884,8 @@ mod proofs {
         let scale: u32 = kani::any();
         let body_len: usize = kani::any();
         let initial_remainder: u128 = kani::any();
-        let head = StreamHead {
-            fcc_type: *b"vids",
-            scale,
-            rate: 1,
-            start: 0,
-            length: 0,
-            sample_size: 0,
-            format: Vec::new(),
-        };
         let mut remainder = initial_remainder;
-        let actual = tick_advance(&head, body_len, &mut remainder);
+        let actual = tick_advance(scale, 0, body_len, &mut remainder);
 
         assert!(matches!(actual, Ok(advance) if advance == i64::from(scale)));
         assert_eq!(remainder, initial_remainder);
@@ -2880,9 +2980,15 @@ mod boundary_tests {
         head.sample_size = 2;
         let mut remainder = 0;
 
-        assert_eq!(tick_advance(&head, 1, &mut remainder).unwrap(), 1);
+        assert_eq!(
+            tick_advance(head.scale, head.sample_size, 1, &mut remainder).unwrap(),
+            1
+        );
         assert_eq!(remainder, 1);
-        assert_eq!(tick_advance(&head, 1, &mut remainder).unwrap(), 2);
+        assert_eq!(
+            tick_advance(head.scale, head.sample_size, 1, &mut remainder).unwrap(),
+            2
+        );
         assert_eq!(remainder, 0);
     }
 
@@ -2893,7 +2999,7 @@ mod boundary_tests {
         let mut remainder = 0;
 
         assert_eq!(
-            tick_advance(&head, 2_281_422_937, &mut remainder).unwrap(),
+            tick_advance(head.scale, head.sample_size, 2_281_422_937, &mut remainder).unwrap(),
             i64::MAX
         );
     }
@@ -2904,10 +3010,42 @@ mod boundary_tests {
         head.sample_size = 1;
         let mut remainder = 0;
 
-        assert!(matches!(
-            tick_advance(&head, 2_281_422_938, &mut remainder),
-            Err(MediaError::Malformed { ref reason }) if reason == "stream clock advance overflows i64"
-        ));
+        assert_eq!(
+            tick_advance(head.scale, head.sample_size, 2_281_422_938, &mut remainder),
+            Err(AviStreamClockError::ClockAdvance)
+        );
+    }
+
+    #[test]
+    fn avi_stream_clock_step_returns_pre_tick_and_commits_sampled_state() {
+        let pre = AviStreamClock {
+            tick: 10,
+            remainder: 1,
+        };
+
+        assert_eq!(
+            avi_stream_clock_step(3, 2, 1, pre),
+            Ok((
+                10,
+                AviStreamClock {
+                    tick: 12,
+                    remainder: 0,
+                }
+            ))
+        );
+    }
+
+    #[test]
+    fn avi_stream_clock_step_rejects_unsampled_clock_overflow() {
+        let pre = AviStreamClock {
+            tick: i64::MAX,
+            remainder: 9,
+        };
+
+        assert_eq!(
+            avi_stream_clock_step(1, 0, usize::MAX, pre),
+            Err(AviStreamClockError::ClockAdd)
+        );
     }
 
     #[test]
@@ -2923,6 +3061,23 @@ mod boundary_tests {
 
         let ticks = packet_ticks(&[stream], &[packet]).unwrap();
         assert_eq!(ticks, vec![Some(i64::MAX)]);
+    }
+
+    #[test]
+    fn packet_ticks_map_clock_overflow_to_existing_malformed_reason() {
+        let mut stream = classification_stream_head(*b"vids", 4_042_815_511);
+        stream.start = 2_281_422_937;
+        stream.sample_size = 0;
+        let packet = MoviPacket {
+            stream_no: 0,
+            kind: *b"db",
+            body: &[0],
+        };
+
+        assert!(matches!(
+            packet_ticks(&[stream], &[packet]),
+            Err(MediaError::Malformed { reason }) if reason == "stream clock overflows i64"
+        ));
     }
 
     #[test]

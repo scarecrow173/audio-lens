@@ -1,6 +1,6 @@
 {
   "schema": "al274-kani-coverage-matrix/v1",
-  "generated_at": "2026-12-01",
+  "generated_at": "2026-12-03",
   "baseline_origin_main": "8ee585ab5895fa2118439eb31c91293935ab7bc0",
   "issue": "https://github.com/scarecrow173/audio-lens/issues/274",
   "purpose": "canonical Kani registry、legacy inventory、spike exclusion、proptest laneを Property 起点の assurance/cost matrix へ正規化・同期する。runner semantics変更ではない",
@@ -21,8 +21,8 @@
     ]
   },
   "counts": {
-    "canonical_harnesses": 87,
-    "canonical_local": 68,
+    "canonical_harnesses": 90,
+    "canonical_local": 71,
     "legacy_inventory": 19,
     "deferred_classification": 0,
     "retired_candidate_classification": 0,
@@ -36,7 +36,7 @@
     "selection": "AL_KANI_HARNESS_GROUPまたはAL_KANI_HARNESSES。unknownはfail-closed not_run。groupとsubsetは排他",
     "assurance_pack_shape": "Required local proofをgroupで選択再実行し、legacy inventoryはRequired assurance計算から外す。全件laneはlegacy timeoutを含む運用確認であって assurance pack Passの同義語ではない",
     "daily_aggregation": "Daily Full CIへ集約する設計契約を文書化するだけで、CI/workflowやrunner semanticsはこの sliceで変更しない",
-    "full_lane_note": "未指定全件実行は87件を逐次実行する現行runner semantics。本matrixはそのregistry coverageを照合するが、legacy timeoutを完了コストにしない"
+    "full_lane_note": "未指定全件実行は90件を逐次実行する現行runner semantics。本matrixはそのregistry coverageを照合するが、legacy timeoutを完了コストにしない"
   },
   "properties": [
     {
@@ -724,7 +724,10 @@
       "implemented_proofs": [
         "avi_stream_start_tick_exact",
         "avi_tick_advance_sampled_exact",
-        "avi_tick_advance_unsampled_exact"
+        "avi_tick_advance_unsampled_exact",
+        "avi_stream_clock_initial_exact",
+        "avi_stream_clock_step_sampled_exact",
+        "avi_stream_clock_step_unsampled_exact"
       ],
       "method_allocation": {
         "kani_exhaustive_scope": "scalar/fixed-width/finite compositionの declared local subboundary",
@@ -733,12 +736,11 @@
         "lean_candidate_scope": "任意長/任意回数の termination・accumulation・overflow invariant。採否は未決定で Required ではない",
         "deferred_scope": "公開 API 全体 no-panic、dynamic arbitrary length、parser integration全体、diagnostics、I/O、allocationの symbolic whole-call proof"
       },
-      "connection_conditions": "movi packet boundary proofと合成",
+      "connection_conditions": "packet_ticks が avi_stream_clock_initial/step の production seam を使い、scalar error を既存 malformed reason へ写像すること。1 packet state composition は Pass、複数 packet accumulation/stream separation/parser integration の接続は未証明",
       "unproven_scope": [
-        "remainder",
-        "packet increment/accumulation",
-        "stream separation",
-        "長い packet 列の invariant",
+        "複数 packet の accumulation invariant",
+        "任意長 packet 列の termination/overflow invariant",
+        "stream separation/interleaving",
         "PCM/parser integration",
         "diagnostics",
         "I/O",
@@ -4331,7 +4333,7 @@
         "Input Domain": "payload length は AVI chunk size 由来の全 u32。全 usize へは広げない",
         "Boundary": "production tick_advance を直接呼ぶ。multi-packet accumulation/stream separation/start tick 合成を除外"
       },
-      "connection_conditions": "packet length が Chunks/avi_chunk_step の u32 chunk size 由来であること。remainder が packet_ticks で 0 初期化され毎回 dwSampleSize 未満へ正規化されること。累積・stream 分離は proptest integration と avi-clock-start proof に委ねる",
+      "connection_conditions": "packet length が Chunks/avi_chunk_step の u32 chunk size 由来であること。remainder が packet_ticks で 0 初期化され毎回 dwSampleSize 未満へ正規化されること。start tick との 1 packet 合成は avi-clock-composition proof、複数 packet 累積・stream 分離は未証明 scope と proptest integration に残る",
       "unproven_scope": [
         "複数 packet の累積 invariant",
         "stream separation",
@@ -4382,7 +4384,7 @@
         "Input Domain": "payload length は AVI chunk size 由来の全 u32。全 usize へは広げない",
         "Boundary": "production tick_advance を直接呼ぶ。multi-packet accumulation/stream separation/start tick 合成を除外"
       },
-      "connection_conditions": "packet length が Chunks/avi_chunk_step の u32 chunk size 由来であること。remainder が packet_ticks で 0 初期化され毎回 dwSampleSize 未満へ正規化されること。累積・stream 分離は proptest integration と avi-clock-start proof に委ねる",
+      "connection_conditions": "packet length が Chunks/avi_chunk_step の u32 chunk size 由来であること。remainder が packet_ticks で 0 初期化され毎回 dwSampleSize 未満へ正規化されること。start tick との 1 packet 合成は avi-clock-composition proof、複数 packet 累積・stream 分離は未証明 scope と proptest integration に残る",
       "unproven_scope": [
         "複数 packet の累積 invariant",
         "stream separation",
@@ -4415,6 +4417,159 @@
         "note": "同じ WSL/Kani/CBMC/ runner 条件の group内では比較できる。旧 whole-call timeoutや異なる cache 条件との速度比は計算しない"
       },
       "evidence_note": "evidence/al274-avi-clock-advance-proof/ の boundary-analysis/verification/ledger に照合"
+    },
+    {
+      "harness": "avi_stream_clock_initial_exact",
+      "property_ids": ["AVI-TIME-004"],
+      "production_subject": "crates/al-media/src/avi.rs avi_stream_clock_initial / avi_stream_clock_step",
+      "canonical_classification": "canonical local",
+      "requirement_state": "Required",
+      "verdict": "Pass",
+      "assurance_kind": "Bounded Exhaustive",
+      "assurance_target": "implementation",
+      "input_state_domain": "initial は full u32 dwStart/dwScale。sampled step は full u32 dwScale/dwSampleSize/payload length、full i64 current tick、内部事前条件 remainder < dwSampleSize を満たす全 remainder。unsampled step は full u32 dwScale、full i64 current tick、読まれない payload length/remainder",
+      "bound": "反復なし。初期化と 1 packet state composition のみ",
+      "assume_stub": "assume は sampled pre-state remainder < dwSampleSize の内部 state 事前条件のみ。stub・proof-only production 置換なし",
+      "boundary_split": {
+        "Harness": "initial/sampled/unsampled exact complement の 3 harness",
+        "Input Domain": "payload length は AVI chunk size 由来の全 u32。current tick は非負 invariant へ narrow しない full i64",
+        "Boundary": "production packet_ticks が使う scalar state seam。multi-packet accumulation/stream separation/parser integrationを除外"
+      },
+      "connection_conditions": "packet_ticks が avi_stream_clock_initial/step を呼び、AviStreamClockError を既存 malformed reason へ 1 箇所で写像すること。tick_advance の scalar error 化は private seam の移行であり、公開 error 文言と precedence を変えない",
+      "unproven_scope": [
+        "複数 packet の accumulation invariant",
+        "任意長 packet 列の termination/overflow invariant",
+        "stream separation/interleaving",
+        "parser integration",
+        "PCM/video",
+        "I/O/allocation/diagnostic",
+        "公開 API 全体 no-panic"
+      ],
+      "mutation_evidence": {
+        "status": "Pass",
+        "summary": "post-state 更新の checked_add を wrapping_add へ変える mutationを sampled/unsampled step proof が検出。byte-for-byte revert 後の lane で再 Pass。",
+        "evidence_path": "evidence/al274-avi-clock-composition-proof/"
+      },
+      "rerun_group": "avi-clock-composition",
+      "evidence_path": "evidence/al274-avi-clock-composition-proof/post-revert/verdict.json",
+      "cost": {
+        "comparability": "comparable-within-group",
+        "proof_elapsed_ms": 33002,
+        "proof_max_rss_kb": 319128,
+        "raw_result": "VERIFICATION:- SUCCESSFUL",
+        "timed_out": false,
+        "rerun_cost": {
+          "group": "avi-clock-composition",
+          "selected_proofs": 3,
+          "verified_proofs": 3,
+          "total_elapsed_ms": 47137,
+          "max_observed_rss_kb": 323176
+        },
+        "note": "同じ WSL/Kani/CBMC/ runner 条件の group内では比較できる。旧 whole-call timeoutや異なる cache 条件との速度比は計算しない"
+      },
+      "evidence_note": "evidence/al274-avi-clock-composition-proof/ の boundary-analysis/verification/ledger に照合"
+    },
+    {
+      "harness": "avi_stream_clock_step_sampled_exact",
+      "property_ids": ["AVI-TIME-004"],
+      "production_subject": "crates/al-media/src/avi.rs avi_stream_clock_initial / avi_stream_clock_step",
+      "canonical_classification": "canonical local",
+      "requirement_state": "Required",
+      "verdict": "Pass",
+      "assurance_kind": "Bounded Exhaustive",
+      "assurance_target": "implementation",
+      "input_state_domain": "initial は full u32 dwStart/dwScale。sampled step は full u32 dwScale/dwSampleSize/payload length、full i64 current tick、内部事前条件 remainder < dwSampleSize を満たす全 remainder。unsampled step は full u32 dwScale、full i64 current tick、読まれない payload length/remainder",
+      "bound": "反復なし。初期化と 1 packet state composition のみ",
+      "assume_stub": "assume は sampled pre-state remainder < dwSampleSize の内部 state 事前条件のみ。stub・proof-only production 置換なし",
+      "boundary_split": {
+        "Harness": "initial/sampled/unsampled exact complement の 3 harness",
+        "Input Domain": "payload length は AVI chunk size 由来の全 u32。current tick は非負 invariant へ narrow しない full i64",
+        "Boundary": "production packet_ticks が使う scalar state seam。multi-packet accumulation/stream separation/parser integrationを除外"
+      },
+      "connection_conditions": "packet_ticks が avi_stream_clock_initial/step を呼び、AviStreamClockError を既存 malformed reason へ 1 箇所で写像すること。tick_advance の scalar error 化は private seam の移行であり、公開 error 文言と precedence を変えない",
+      "unproven_scope": [
+        "複数 packet の accumulation invariant",
+        "任意長 packet 列の termination/overflow invariant",
+        "stream separation/interleaving",
+        "parser integration",
+        "PCM/video",
+        "I/O/allocation/diagnostic",
+        "公開 API 全体 no-panic"
+      ],
+      "mutation_evidence": {
+        "status": "Pass",
+        "summary": "post-state 更新の checked_add を wrapping_add へ変える mutationを sampled/unsampled step proof が検出。byte-for-byte revert 後の lane で再 Pass。",
+        "evidence_path": "evidence/al274-avi-clock-composition-proof/"
+      },
+      "rerun_group": "avi-clock-composition",
+      "evidence_path": "evidence/al274-avi-clock-composition-proof/post-revert/verdict.json",
+      "cost": {
+        "comparability": "comparable-within-group",
+        "proof_elapsed_ms": 7217,
+        "proof_max_rss_kb": 323176,
+        "raw_result": "VERIFICATION:- SUCCESSFUL",
+        "timed_out": false,
+        "rerun_cost": {
+          "group": "avi-clock-composition",
+          "selected_proofs": 3,
+          "verified_proofs": 3,
+          "total_elapsed_ms": 47137,
+          "max_observed_rss_kb": 323176
+        },
+        "note": "同じ WSL/Kani/CBMC/ runner 条件の group内では比較できる。旧 whole-call timeoutや異なる cache 条件との速度比は計算しない"
+      },
+      "evidence_note": "evidence/al274-avi-clock-composition-proof/ の boundary-analysis/verification/ledger に照合"
+    },
+    {
+      "harness": "avi_stream_clock_step_unsampled_exact",
+      "property_ids": ["AVI-TIME-004"],
+      "production_subject": "crates/al-media/src/avi.rs avi_stream_clock_initial / avi_stream_clock_step",
+      "canonical_classification": "canonical local",
+      "requirement_state": "Required",
+      "verdict": "Pass",
+      "assurance_kind": "Bounded Exhaustive",
+      "assurance_target": "implementation",
+      "input_state_domain": "initial は full u32 dwStart/dwScale。sampled step は full u32 dwScale/dwSampleSize/payload length、full i64 current tick、内部事前条件 remainder < dwSampleSize を満たす全 remainder。unsampled step は full u32 dwScale、full i64 current tick、読まれない payload length/remainder",
+      "bound": "反復なし。初期化と 1 packet state composition のみ",
+      "assume_stub": "assume は sampled pre-state remainder < dwSampleSize の内部 state 事前条件のみ。stub・proof-only production 置換なし",
+      "boundary_split": {
+        "Harness": "initial/sampled/unsampled exact complement の 3 harness",
+        "Input Domain": "payload length は AVI chunk size 由来の全 u32。current tick は非負 invariant へ narrow しない full i64",
+        "Boundary": "production packet_ticks が使う scalar state seam。multi-packet accumulation/stream separation/parser integrationを除外"
+      },
+      "connection_conditions": "packet_ticks が avi_stream_clock_initial/step を呼び、AviStreamClockError を既存 malformed reason へ 1 箇所で写像すること。tick_advance の scalar error 化は private seam の移行であり、公開 error 文言と precedence を変えない",
+      "unproven_scope": [
+        "複数 packet の accumulation invariant",
+        "任意長 packet 列の termination/overflow invariant",
+        "stream separation/interleaving",
+        "parser integration",
+        "PCM/video",
+        "I/O/allocation/diagnostic",
+        "公開 API 全体 no-panic"
+      ],
+      "mutation_evidence": {
+        "status": "Pass",
+        "summary": "post-state 更新の checked_add を wrapping_add へ変える mutationを sampled/unsampled step proof が検出。byte-for-byte revert 後の lane で再 Pass。",
+        "evidence_path": "evidence/al274-avi-clock-composition-proof/"
+      },
+      "rerun_group": "avi-clock-composition",
+      "evidence_path": "evidence/al274-avi-clock-composition-proof/post-revert/verdict.json",
+      "cost": {
+        "comparability": "comparable-within-group",
+        "proof_elapsed_ms": 6918,
+        "proof_max_rss_kb": 321852,
+        "raw_result": "VERIFICATION:- SUCCESSFUL",
+        "timed_out": false,
+        "rerun_cost": {
+          "group": "avi-clock-composition",
+          "selected_proofs": 3,
+          "verified_proofs": 3,
+          "total_elapsed_ms": 47137,
+          "max_observed_rss_kb": 323176
+        },
+        "note": "同じ WSL/Kani/CBMC/ runner 条件の group内では比較できる。旧 whole-call timeoutや異なる cache 条件との速度比は計算しない"
+      },
+      "evidence_note": "evidence/al274-avi-clock-composition-proof/ の boundary-analysis/verification/ledger に照合"
     },
     {
       "harness": "avi_video_strf_declaration_bounded_exact",
@@ -5587,6 +5742,16 @@
       "rss_measured_proofs": 2,
       "evidence_path": "evidence/al274-avi-clock-advance-proof/avi-clock-advance/verdict.json",
       "lane": "canonical-or-final"
+    },
+    "avi-clock-composition": {
+      "verdict": "pass",
+      "selected_proofs": 3,
+      "verified_proofs": 3,
+      "total_elapsed_ms": 47137,
+      "max_observed_rss_kb": 323176,
+      "rss_measured_proofs": 3,
+      "evidence_path": "evidence/al274-avi-clock-composition-proof/post-revert/verdict.json",
+      "lane": "post-revert"
     },
     "mp4-pcm-declaration": {
       "verdict": "pass",

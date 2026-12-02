@@ -115,7 +115,7 @@ open draft PR #281 は main に統合されていないが、WAV-RANGE-008 の r
 
 ## main 統合済み proof slice 群の知見
 
-PR #282 以降、WAV range、chunk scan、PCM layout scalar validation、format signature、MP4 box/scan/table chunk-map/PCM declaration/PCM extraction scalar/stream-copy、AVI chunk/movi/stream/strf/wb/timing arithmetic の local proof が段階的に統合された。現行 registry は canonical harness 87 件（local proof 68 件、legacy inventory 19 件）である。`header_reads_valid_ranges_slice_exact` と `header_reads_invalid_ranges_error` は WAV-RANGE-008 の exact replacement へ置き換えられて退役した。
+PR #282 以降、WAV range、chunk scan、PCM layout scalar validation、format signature、MP4 box/scan/table chunk-map/PCM declaration/PCM extraction scalar/stream-copy、AVI chunk/movi/stream/strf/wb/timing arithmetic の local proof が段階的に統合された。現行 registry は canonical harness 90 件（local proof 71 件、legacy inventory 19 件）である。`header_reads_valid_ranges_slice_exact` と `header_reads_invalid_ranges_error` は WAV-RANGE-008 の exact replacement へ置き換えられて退役した。
 
 主な local proof の最新の非 mutation pass evidence は、概ね次の範囲にある。
 
@@ -194,13 +194,13 @@ production の float sample 順反転を検出したが、別形状や parser �
 
 ### AVI の partial proof は Property 全体 Pass にしない
 
-AVI では、tag、entry decision、scan collection、stream kind、strh declaration、strh presence、video/audio strf declaration、strf capture、wb concatenation、start tick、packet clock advance の local proof が個別に Pass している。しかし、AVI-STREAM-002、AVI-MOVI-003、AVI-TIME-004、AVI-PCM-005 の Property 全体はまだ Pass としない。
+AVI では、tag、entry decision、scan collection、stream kind、strh declaration、strh presence、video/audio strf declaration、strf capture、wb concatenation、start tick、packet clock advance、stream clock state composition の local proof が個別に Pass している。しかし、AVI-STREAM-002、AVI-MOVI-003、AVI-TIME-004、AVI-PCM-005 の Property 全体はまだ Pass としない。
 
 理由は、残っている未証明領域が Property の核心を含むからである。
 
 - AVI-MOVI-003: body boundary/lifetime composition、任意長 scan、実 Vec accumulation。
 - AVI-STREAM-002: 任意長 nested walker、複数 strl、完全な declaration correspondence。
-- AVI-TIME-004: 複数 packet の accumulation、stream separation、start tick との合成。1 packet の商・剰余・remainder carry・i64 受理/拒否 complement は proof 済み。
+- AVI-TIME-004: 複数 packet の accumulation invariant、任意長 packet 列の termination/overflow invariant、stream separation/interleaving、PCM/parser integration。1 packet の商・剰余・remainder carry・i64 受理/拒否 complement、初期 state、返却 pre-tick、post-state checked_add を含む 1 packet state composition は proof 済み。
 - AVI-PCM-005: PCM conversion semantics、任意長 copy、dynamic Vec。
 
 個別 proof の Pass は積み上がった証拠として記録するが、Property 単位の verdict は残りの必要条件が揃うまで NotRun を維持する。
@@ -212,7 +212,7 @@ AVI では、tag、entry decision、scan collection、stream kind、strh declara
 - WAV range invalid proof: `total_frames` を壊す mutationを `VERIFICATION:- FAILED` で検出。
 - WAV chunk boundary/scan: padding/scan progression mutation を検出。ただし mutation の対象によっては片方の proof だけが検出する。
 - MP4 box header/scan、AVI chunk: 対応する boundary mutationを検出。
-- AVI movi tag/entry/scan、stream kind、strh/strf declaration/capture/presence、wb concatenation、stream start tick: 対象 mutation を検出。
+- AVI movi tag/entry/scan、stream kind、strh/strf declaration/capture/presence、wb concatenation、stream start tick、stream clock state composition: 対象 mutation を検出。
 - 一部 mutation では無関係な proof が Pass し、mutation の意味が限定的であることが分かる。これは失敗ではなく、mutation が「どの oracle を壊したか」を明確にする材料である。
 
 mutation evidence が重要なのは、proof が単に何も検査していない状態で緑になることを防ぐためである。特に exact complement、first error stop、ordering、copy exactness は、mutation で oracle が反応することを確認しないと保証の検出能力を主張できない。
