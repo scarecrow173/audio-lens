@@ -164,6 +164,15 @@ Ruviform 依存・pin 更新・契約 API 採用・consumer oracle に関する�
 - Windows headless の pin guard、fmt/check/test、UI/GPUI test と `al-desktop` の Native Build/Link、property test、OBS noninterference、prek が通過し、この slice では採用。blocked-probe の実 Window 9 件は NotRun。
 - [設計](../designs/ruviform-8c1db4a3-rev-watch.md)・[仕様](../specs/ruviform-8c1db4a3-rev-watch.md)・[検証仕様](../test-specs/ruviform-8c1db4a3-rev-watch.md)・[実行記録](../../evidence/al127/8c1db4a3-verification.md)。実 GUI・外部接続・macOS/Linux・exact upstream CI/consumer-verify・cross-consumer は別判定。
 
+## AL#127 Ruviform pin a1dec6e1 追従
+
+- 固定候補 `a1dec6e1bcc9a30afa3c9137d803f598b9cf41db` を AudioLens 検証 merge commit `90bd08efcf5b7bb9938370399fcca4e12b08897e` で検証した。pin 更新 commit は `9aeec594381e2b285df935f226d156e5d5fbee12`、`Cargo.lock` resolved SHA は固定候補と一致し、25 個の ruviform package が単一 SHA で解決された。upstream main は検証中に `629e26a3c18491f22c73436af7cc67bf896b2c79`（1 commit / 16 files ahead）へ進行したが、Coordinator 決定どおり固定候補を維持し、drift として記録した。
+- `8c1db4a3..a1dec6e1` は 10 commits / 61 files。plugin process outcome observability、real-window focus seed、device/driver/probe、test oracle、docs/evidence を分類した。AudioLens に plugin host/bridge direct use はなく、direct use は rf628 deterministic PCM fixture/oracle と既存 `ruviform-ui-gpui` 利用に限る。
+- `Cargo.lock` 差分は 25 個の ruviform source fragment のみで、manifest・無関係依存の変更はない。vendor `REV` は固定候補と一致した。
+- 最新 `origin/main` `80f96386a178b618afaed8038bc46f9608b94cc7` 取り込み後の Windows headless lane は全て exit 0。media 241 pass、analysis 151 pass（rf628 oracle 7 pass を含む）、service 11 pass、CLI 50 pass、GUI 100 pass、formal property 14 pass、OBS noninterference 2 pass、TypeScript UI 113 pass、GPUI 118 pass。`al-desktop` Native Build/Link と fail-closed blocked-probe（実 Window 9件 NotRun）も確認した。
+- target exact `a1dec6e1` の upstream `ci` / `consumer-verify` は未観測で NotRun/unknown。観測されたのは `virtual-audio-driver-probe` run `46958106697` success のみ。interactive GUI-L2、EXT-L3、macOS/Linux、cross-consumer tuple、Kani、性能非回帰、merge後統合 CI は Pass に昇格しない。
+- [設計](../designs/ruviform-a1dec6e1-rev-watch.md)・[仕様](../specs/ruviform-a1dec6e1-rev-watch.md)・[検証仕様](../test-specs/ruviform-a1dec6e1-rev-watch.md)・[実行記録](../../evidence/al127/a1dec6e1-verification.md)。rollback は `node tools/update-ruviform-rev.mjs 8c1db4a30af5190730aa67efac5379e19ffd167b` → `mise run sync-ui-deps` → pin guard 再実行。
+
 ## 未検証・制約
 
 - canonical e2e +10%/locate +17% の net 回帰(#133)は未解消。ruviform 側の `prefers_direct` 係数 8.0 が pow2 radix-4 前提で誤判定すること、Full mode で tpl≈sig の smooth 化恩恵が薄いことを ruviform Issue として起票提案。
