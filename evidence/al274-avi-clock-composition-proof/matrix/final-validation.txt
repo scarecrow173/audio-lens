@@ -1,0 +1,8 @@
+$ mise exec -- node evidence/al274-kani-coverage-matrix/build-matrix.mjs
+wrote matrix: harnesses=90, local=71, legacy=19, spike=12, proptest=13
+exit=0
+$ mise exec -- node evidence/al274-kani-coverage-matrix/validate-matrix.mjs
+validate-matrix: PASS canonical=90 local=71 legacy=19 spike_excluded=12 proptest=13 deterministic=1 properties=30
+exit=0
+$ mise exec -- node --check tools/run-formal-kani.mjs
+exit=0

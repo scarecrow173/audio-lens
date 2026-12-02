@@ -1,0 +1,10 @@
+{"action":"boundary-analysis","result":"completed","artifact":"boundary-analysis.md"}
+{"action":"implement-production-seam","result":"completed","files":["crates/al-media/src/avi.rs"]}
+{"action":"canonical-target-kani","result":"pass","verdict":"avi-clock-composition/verdict.json","verified":3,"total_elapsed_ms":66940,"max_observed_rss_kb":322788}
+{"action":"semantic-mutation","result":"detected","mutation":"checked_add to wrapping_add","verdict":"mutation/verdict.json","failed_harnesses":["avi_stream_clock_step_sampled_exact","avi_stream_clock_step_unsampled_exact"]}
+{"action":"byte-for-byte-revert","result":"sha256-match","pre":"0fa53fec6a8cff0b3878770a3908ba20c93ad63e3135f867f97f46429f974ef8","post":"0fa53fec6a8cff0b3878770a3908ba20c93ad63e3135f867f97f46429f974ef8"}
+{"action":"post-revert-kani","result":"pass","verdict":"post-revert/verdict.json","verified":3,"total_elapsed_ms":47137,"max_observed_rss_kb":323176}
+{"action":"neighbor-kani","result":"pass","groups":["avi-clock-start","avi-clock-advance","avi-stream-kind","avi-movi-scan"]}
+{"action":"rust-verification","result":"pass","commands":["mise run fmt","mise run check al-media","mise run lint al-media","mise run test al-media","mise run test-formal"]}
+{"action":"matrix-validation","result":"pass","canonical":90,"local":71,"legacy":19,"spike_excluded":12,"proptest":13,"deterministic":1,"properties":30}
+{"action":"pre-commit","result":"pass","command":"mise exec -- prek run --all-files"}

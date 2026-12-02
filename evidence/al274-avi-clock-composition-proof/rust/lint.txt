@@ -1,0 +1,5 @@
+[lint] $ if [ "$#" -lt 1 ]; then
+    Checking al-media v0.1.0 (G:\orca\workspaces\audio-lens\al274-next-proof\crates\al-media)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.28s
+mbx[cache]: 0 hits, 10 misses; 0 B downloaded, 0 B uploaded, 1.1 MiB stored locally
+mbx[savings]: 27.7 TiB logical of build debris binned so far. cargo clean remains unemployed.

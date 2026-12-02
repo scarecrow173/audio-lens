@@ -252,7 +252,8 @@ run = "cargo test --locked -p al-media --test formal_wav --test formal_container
 # AVI strh declaration 1 件 + AVI video strf declaration 1 件 +
 # AVI audio strf declaration 1 件 + format signature 1 件 +
 # AVI strf capture 3 件 + AVI wb concatenation 1 件 + AVI strh presence 1 件 +
-# AVI clock start 1 件 + AVI clock advance 2 件 + legacy containers 10 件の計 87 件。
+# AVI clock start 1 件 + AVI clock advance 2 件 + AVI clock composition 3 件 +
+# legacy containers 10 件の計 90 件。
 # runner は全 harness に `-Z stubbing`
 # を渡して stub attribute 機構を有効化するが、stub attribute を
 # 持たない harness の検証意味論は変わらない。
@@ -298,8 +299,9 @@ run = "cargo test --locked -p al-media --test formal_wav --test formal_container
 # "avi-strh-presence" は AVI strh presence と最初の失敗位置の 1 proof を選択する。
 # "avi-clock-start" は AVI-TIME-004 の開始 tick 算術の 1 proof、
 # "avi-clock-advance" は AVI-TIME-004 の packet clock advance 算術の
-# 2 proof を選択する。sampled proof は全 symbolic 変数除数除算を含み、
-# CDCL SAT では実用予算に収まらないため harness が
+# 2 proof、"avi-clock-composition" は stream clock state の初期化と
+# 1 packet 合成の 3 proof を選択する。除算を含む sampled proof は全 symbolic
+# 変数除数除算を含み、CDCL SAT では実用予算に収まらないため harness が
 # #[kani::solver(bitwuzla)] を宣言する。bitwuzla binary(0.9.1)を
 # WSL 側 ~/.local/bin に provision しておくこと。不在環境では
 # kani が失敗し fail-closed の not_run になる。solver は証明技術の
@@ -310,7 +312,7 @@ run = "cargo test --locked -p al-media --test formal_wav --test formal_container
 # 上記 group は Required local proof の選択再実行単位として使う。
 # 19 件の legacy inventory は Required assurance 計算に含めず、
 # spike_ harness は canonical registry/coverage に混ぜない。
-# 未指定の全件 lane は現行 runner semantics 上 87 件を逐次実行する
+# 未指定の全件 lane は現行 runner semantics 上 90 件を逐次実行する
 # 運用確認であり、legacy timeout を含むため assurance pack Pass の
 # 同義語ではない。Daily Full CI への集約は design contract として
 # 維持するが、この task/workflow/runner semantics は変更しない。
@@ -322,7 +324,7 @@ run = "cargo test --locked -p al-media --test formal_wav --test formal_container
 # (環境不在は lane 失敗ではない — POLICIES §3)。実走して
 # verification 結果が出れば pass/fail で exit 0/1 の fail-closed。
 [tasks.test-formal-kani]
-description = "al-media WAV+MP4/AVI Kani bounded proofs via env-detect (87 harnesses, Issue #256/#274)"
+description = "al-media WAV+MP4/AVI Kani bounded proofs via env-detect (90 harnesses, Issue #256/#274)"
 run = "node tools/run-formal-kani.mjs"
 
 [tasks.verify-full]
