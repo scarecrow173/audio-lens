@@ -1,0 +1,8 @@
+ts	phase	decision	why	evidence	result
+2026-12-03T00:00:00Z	boundary	packet length を全 usize ではなく u32 chunk-size domain に限定する	AVI parser の payload length は u32 chunk size 由来で、それ以上は内部到達不能領域	boundary-analysis.md	設計済み
+2026-12-03T00:00:00Z	boundary	remainder は caller invariant の範囲に限定し、sample_size の有無で入力を二分する	内部 state の事前条件を全値と混同せず、分割の合計で全 case を覆う	boundary-analysis.md	設計済み
+2026-12-03T00:30:00Z	initial	cadical default では sampled proof が 600 秒 timeout した	symex は 0.5 秒で完了し、停滞は solver 段の非線形 bitvector 除算推論。入力領域を縮めない条件を先に確認した	kani-initial/verdict.json	NotRun(timeout)。unsampled は 6.5 秒で Pass
+2026-12-03T00:45:00Z	tactics	oracle から primitive 整合性の確認(乗算 identity と primitive mod の下界)を外した	Rust の / と % の意味論が保証する内容で production 配線の保証を増減しない。削っても timeout は変わらず、cost 原因が除算回路そのものと確定した	kani-experiment1/verdict.json	NotRun(timeout)。原因切り分け完了
+2026-12-03T01:00:00Z	tactics	sampled proof に #[kani::solver(bitwuzla)] を宣言した	同じ入力領域・oracle のまま direct cbmc で bitwuzla 9.3 秒/z3 47.4 秒、cargo kani では verification 1.8〜8.4 秒で SUCCESSFUL。solver は証明技術で境界を変えない	boundary-analysis.md solver 戦術節	採用。環境依存は bitwuzla binary の provision
+2026-12-03T02:00:00Z	mutation	remainder carry を外す mutation を一時注入した	oracle が配線違反を検出できるか確認するため	mutation-lane.txt	全 assertion 完走は timeout。完走には非線形算術の UNSAT 推論が必要と確認
+2026-12-03T02:20:00Z	mutation	remainder 等価 assertion へ property 限定した検出実験を行った	反例空間が密なため model 探索は速く、全 assertion の UNSAT 完走は detection 要件ではない	mutation-detection/	cadical 4.5 秒・z3 4.8 秒・bitwuzla 4.3 秒で assertion.5 FAILURE を検出。native boundary test も失敗

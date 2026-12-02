@@ -1,0 +1,47 @@
+{
+  "issue": 274,
+  "branch": "feat/274-avi-clock-advance-kani",
+  "base_sha": "278927a53ce57fe7133dac7a709d2dc170912afb",
+  "property": "AVI-TIME-004: one-packet tick advance exactness",
+  "assurance": "Unbounded Exhaustive (one-packet arithmetic)",
+  "requirement": "Required",
+  "verdict": "Pass",
+  "boundary_design": "boundary-analysis.md",
+  "input_domain": "sampled: all u32 scale, nonzero u32 sample_size, all u32 body length, remainder < sample_size; unsampled: sample_size == 0, all u32 scale, all usize body length",
+  "assumptions": ["sampled harness assumes initial remainder < sample_size (caller precondition)"],
+  "unwinding_assertions": "Enabled; no explicit bound",
+  "stubs": [],
+  "execution": {
+    "runner": "tools/run-formal-kani.mjs via mise run test-formal-kani",
+    "group": "avi-clock-advance",
+    "harnesses": ["avi_tick_advance_sampled_exact", "avi_tick_advance_unsampled_exact"],
+    "registry_size": 87,
+    "environment": "environment.txt",
+    "timeout_ms": 600000,
+    "design_budget_ms": 600000,
+    "rss_ceiling_kib_exclusive": 4194304,
+    "solvers": {
+      "avi_tick_advance_sampled_exact": "bitwuzla 0.9.1 via #[kani::solver(bitwuzla)]",
+      "avi_tick_advance_unsampled_exact": "cadical (kani default)"
+    }
+  },
+  "formal": {
+    "required": "avi-clock-advance/verdict.json",
+    "regressions": [
+      "avi-clock-start/verdict.json",
+      "avi-strh-presence/verdict.json",
+      "avi-strh-declaration/verdict.json",
+      "avi-stream-kind/verdict.json"
+    ],
+    "commands": "final-avi-clock-advance-lane.txt",
+    "all_harnesses": "NotRun: unselected legacy and other proof groups are outside this slice"
+  },
+  "mutation": {
+    "dir": "mutation-detection",
+    "edit": "Drop remainder carry from numerator (+ *remainder removed)",
+    "detection": "cbmc --property avi::proofs::avi_tick_advance_sampled_exact.assertion.5: cadical 4.5s / z3 4.8s / bitwuzla 4.3s, VERIFICATION FAILED (counterexample found)",
+    "full_lane": "mutation-lane.txt: full assertion set timed out at 600s because UNSAT completion requires nonlinear modular reasoning; detection requires only model finding",
+    "native": "mutation-native.txt: tick_advance_carries_sample_remainder_across_packets failed, exit 101",
+    "restore": "sha256 match against pre-mutation.sha256"
+  }
+}

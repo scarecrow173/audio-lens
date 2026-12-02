@@ -6,8 +6,8 @@ baseline `origin/main`: `8ee585ab5895fa2118439eb31c91293935ab7bc0`。本表は `
 
 | 集合 | 件数 |
 | --- | ---: |
-| canonical harness | 85 |
-| canonical local proof | 66 |
+| canonical harness | 87 |
+| canonical local proof | 68 |
 | legacy inventory | 19 |
 | spike excluded | 12 |
 | 正規 proptest | 13 |
@@ -125,6 +125,8 @@ baseline `origin/main`: `8ee585ab5895fa2118439eb31c91293935ab7bc0`。本表は `
 | `avi_strh_declaration_bounded_exact` | canonical local | AVI-STREAM-002 | Required | Pass | Bounded Exhaustive | fixed prefix 48 byte。trailing payloadは型上観測しない exact reparameterization | avi-strh-declaration | `evidence/al274-avi-strh-declaration-proof/kani/verdict.json` | 6.379 s / 249424 KiB |
 | `avi_strh_presence_bounded_exact` | canonical local | AVI-STREAM-002 | Required | Pass | Bounded Exhaustive | 3 entry representative composition。任意 tag/payload/任意個strlは未証明 | avi-strh-presence | `evidence/al274-avi-strh-presence-proof/avi-strh-presence/verdict.json` | 13.402 s / 401280 KiB |
 | `avi_stream_start_tick_exact` | canonical local | AVI-TIME-004 | Required | Pass | Bounded Exhaustive | 反復なし | avi-clock-start | `evidence/al274-avi-clock-start-proof/avi-clock-start/verdict.json` | 13.097 s / 255816 KiB |
+| `avi_tick_advance_sampled_exact` | canonical local | AVI-TIME-004 | Required | Pass | Bounded Exhaustive | 反復なし。1 packet の scalar arithmetic のみ | avi-clock-advance | `evidence/al274-avi-clock-advance-proof/avi-clock-advance/verdict.json` | 10.988 s / 356252 KiB |
+| `avi_tick_advance_unsampled_exact` | canonical local | AVI-TIME-004 | Required | Pass | Bounded Exhaustive | 反復なし。1 packet の scalar arithmetic のみ | avi-clock-advance | `evidence/al274-avi-clock-advance-proof/avi-clock-advance/verdict.json` | 8.387 s / 355432 KiB |
 | `avi_video_strf_declaration_bounded_exact` | canonical local | AVI-STREAM-002<br>AVI-VIDEO-006 | Required | Pass | Bounded Exhaustive | fixed prefix 40 byte。trailing payloadは型上観測しない | avi-strf-declaration | `evidence/al274-avi-strf-declaration-proof2/kani/verdict.json` | 5.903 s / 250172 KiB |
 | `avi_audio_strf_declaration_bounded_exact` | canonical local | AVI-STREAM-002<br>AVI-PCM-005 | Required | Pass | Bounded Exhaustive | fixed prefix 16 byte。cbSize/extensionは型上観測しない | avi-strf-audio-declaration | `evidence/al274-avi-strf-audio-proof/kani/verdict.json` | 4.265 s / 249568 KiB |
 | `format_signature_detection_bounded_exact` | canonical local | WAV-SIG-001<br>MP4-SIG-001 | Required | Pass | Bounded Exhaustive | prefix 12 byte。len 12/13 shell matrixは接続証拠で、任意長 shell copy compositionは未証明 | format-signature | `evidence/al274-format-signature-proof/kani/verdict.json` | 12.792 s / 431084 KiB |
