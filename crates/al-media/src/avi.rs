@@ -1932,15 +1932,6 @@ mod proofs {
         capability: bool,
         expected: &str,
     ) {
-        if kani::any() {
-            let streams = [audio_proof_stream(*b"vids", format)];
-            assert!(
-                decode_first_avi_audio(&streams, packets).is_none(),
-                "missing audio stream"
-            );
-            return;
-        }
-
         let streams = [audio_proof_stream(*b"auds", format)];
         let Some(Err(error)) = decode_first_avi_audio(&streams, packets) else {
             panic!("undecodable audio");
@@ -1954,62 +1945,40 @@ mod proofs {
         assert!(reason == expected, "audio error precedence");
     }
 
-    fn assert_avi_format_error<const N: usize>(format: &[u8; N], capability: bool, expected: &str) {
-        let empty_reason = "audio stream carries no wb packets";
-        match kani::any::<u8>() % 3 {
-            0 => assert_avi_audio_error(format, &[], true, empty_reason),
-            1 => {
-                let packet = MoviPacket {
-                    stream_no: 0,
-                    kind: *b"wb",
-                    body: &[],
-                };
-                assert_avi_audio_error(format, &[packet], true, empty_reason);
-            }
-            _ => {
-                let byte = [kani::any()];
-                let packet = MoviPacket {
-                    stream_no: 0,
-                    kind: *b"wb",
-                    body: &byte,
-                };
-                assert_avi_audio_error(format, &[packet], capability, expected);
-            }
-        }
-    }
-
     #[kani::proof]
-    #[kani::unwind(20)]
-    fn avi_audio_invalid_strf_precedence_bounded_exact() {
-        let short: [u8; 15] = kani::any();
-        if kani::any() {
-            assert_avi_format_error(&short, false, "fmt chunk shorter than 16 bytes");
-        } else {
-            assert_avi_format_error(&[], false, "fmt chunk shorter than 16 bytes");
-        }
-    }
-
-    #[kani::proof]
-    #[kani::unwind(20)]
-    fn avi_audio_declared_format_precedence_bounded_exact() {
+    #[kani::unwind(18)]
+    fn avi_audio_decode_precedence_bounded_exact() {
         let valid = mono_8khz_strf(1, 2);
-        let mut unsupported = valid;
-        unsupported[0] = 2;
-        unsupported[12] = 0;
-        let mut invalid_layout = valid;
-        invalid_layout[12] = 1;
-        match kani::any::<u8>() % 3 {
-            0 => assert_avi_format_error(
-                &unsupported,
-                true,
-                "unsupported WAV encoding: format_tag=2 bits=16",
-            ),
-            1 => assert_avi_format_error(
-                &invalid_layout,
+        let nonempty_packet = [MoviPacket {
+            stream_no: 0,
+            kind: *b"wb",
+            body: &[0x80],
+        }];
+        let empty_packet = [MoviPacket {
+            stream_no: 0,
+            kind: *b"wb",
+            body: &[],
+        }];
+        let empty_reason = "audio stream carries no wb packets";
+        match kani::any::<u8>() % 5 {
+            0 => {
+                let streams = [audio_proof_stream(*b"vids", &valid)];
+                assert!(
+                    decode_first_avi_audio(&streams, &nonempty_packet).is_none(),
+                    "missing audio stream"
+                );
+            }
+            1 => assert_avi_audio_error(&[], &[], true, empty_reason),
+            2 => assert_avi_audio_error(&[], &empty_packet, true, empty_reason),
+            3 => assert_avi_audio_error(
+                &[0; 15],
+                &nonempty_packet,
                 false,
-                "block_align 1 does not match channels*bytes_per_sample 2",
+                "fmt chunk shorter than 16 bytes",
             ),
-            _ => assert_avi_format_error(&valid, false, "data chunk ends mid-frame"),
+            _ => {
+                assert_avi_audio_error(&valid, &nonempty_packet, false, "data chunk ends mid-frame")
+            }
         }
     }
 

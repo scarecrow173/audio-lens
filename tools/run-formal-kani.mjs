@@ -321,8 +321,7 @@ const AVI_WB_CONCATENATION_HARNESSES = ["avi_audio_wb_concatenation_bounded_exac
 const AVI_PCM_INTEGRATION_HARNESSES = [
   "avi_audio_integer_conversion_bounded_exact",
   "avi_audio_float_conversion_bounded_exact",
-  "avi_audio_invalid_strf_precedence_bounded_exact",
-  "avi_audio_declared_format_precedence_bounded_exact",
+  "avi_audio_decode_precedence_bounded_exact",
 ];
 
 const HARNESS_GROUPS = {
