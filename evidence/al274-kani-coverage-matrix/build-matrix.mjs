@@ -6,6 +6,7 @@ import path from "node:path";
 
 const repo = process.cwd();
 const outDir = "evidence/al274-kani-coverage-matrix";
+const mp4TheoremEvidence = "evidence/al274-mp4-arbitrary-length-theorem";
 const baseline = "6ca980710fa7b34a3c29182f0c597ed8098711eb";
 const runnerPath = "tools/run-formal-kani.mjs";
 const runner = fs.readFileSync(path.join(repo, runnerPath), "utf8");
@@ -1760,7 +1761,7 @@ const matrix = {
   vocabulary: {
     requirement_states: ["Required", "Deferred", "NotApplicable"],
     verdicts: ["Pass", "Fail", "NotRun", "Unsupported"],
-    assurance_kinds: ["Bounded Exhaustive", "Property Tested", "Model", "None"],
+    assurance_kinds: ["Bounded Exhaustive", "Property Tested", "Model", "Theorem Proved", "None"],
     canonical_classifications: [
       "canonical local",
       "legacy inventory",
@@ -2027,6 +2028,41 @@ const matrix = {
         verification_path: "evidence/al274-mp4-pcm-connection-proof/verification.md",
         rerun_group: "mp4-pcm-connection",
       },
+      arbitrary_length_theorem: {
+        evidence_path: `${mp4TheoremEvidence}/boundary-analysis.md`,
+        verification_path: `${mp4TheoremEvidence}/verification.md`,
+        subboundaries: [
+          {
+            id: "C5 index ↔ frame/channel and wire window",
+            target: "独立整数モデル",
+            domain:
+              "N≤u64::MAX、幅 1/2/3/4/8、channel 1..=65535、完全 frame。任意の有効 index と座標",
+            requirement_state: "Required",
+            verdict: "Pass",
+            assurance_kind: "Theorem Proved",
+            artifact_path: `${mp4TheoremEvidence}/c5-index.smt2`,
+            result_path: `${mp4TheoremEvidence}/c5-post-revert.txt`,
+          },
+          {
+            id: "C1 table → map",
+            target: "stsc run 展開、chunk 内 checked offset、cursor と map prefix",
+            requirement_state: "Required",
+            verdict: "NotRun",
+          },
+          {
+            id: "C2 selected entry concatenation",
+            target: "任意 byte alphabet、選択順、累積長、最初の error と prefix 保存",
+            requirement_state: "Required",
+            verdict: "NotRun",
+          },
+          {
+            id: "C5 production refinement",
+            target: "Rust caller/固定幅算術との対応、scalar dispatch、Vec 出力 prefix の任意長合成",
+            requirement_state: "Required",
+            verdict: "NotRun",
+          },
+        ],
+      },
       connection_assembly: [
         {
           id: "C1 sample table → chunk map",
@@ -2073,9 +2109,9 @@ const matrix = {
           postcondition:
             "output index sample_index が wire window sample_index * width の scalar に対応し、prefix が保持される",
           evidence:
-            "mp4_decode_pcm_integer/float prefix step proofs Pass + documented induction + 3ch/float generated parser oracle",
+            "mp4_decode_pcm_integer/float prefix step proofs Pass + 独立 C5 整数算術モデル Pass + 3ch/float generated parser oracle",
           residual:
-            "任意長・任意 channel/frame の machine-checked theoremではない。alphabet は有限",
+            "Rust caller と decode/push の任意長 prefix 合成は NotRun。Kani の byte alphabet は有限",
         },
         {
           id: "C6 declaration/parser → first PCM selection",
@@ -2226,6 +2262,11 @@ md += `\n[MP4-PCM-EXTRACT-007 の接続条件と NaN 判定](../../${mp4ExtractD
 md += `\n[fixed small float C4/C5 の接続と入力領域](../../${mp4ExtractDesign.float_ordering.evidence_path})。全 wire bits の scalar proof と有限 alphabet の stream proof は別の保証である。\n`;
 md += `\n[fixed 2-entry first PCM selection の接続と入力領域](../../${mp4ExtractDesign.first_selection.evidence_path})。selection proof は scan order/stop rule のみを担い、parser whole-call symbolic proof や len3 以降へ転用しない。\n`;
 md += `\n[C1/C2/C5 prefix-transition connection の接続と入力領域](../../${mp4ExtractDesign.connection_closure.evidence_path})。documented induction は machine-checked arbitrary-length theorem と同じ assurance kind ではない。\n`;
+const mp4Theorem = mp4ExtractDesign.arbitrary_length_theorem;
+md += `\n[任意長証明の境界](../../${mp4Theorem.evidence_path})と[補助モデル検証](../../${mp4Theorem.verification_path})。\n\n| 接続 | 検証対象 | 要求 | 判定 |\n| --- | --- | --- | --- |\n`;
+for (const row of mp4Theorem.subboundaries) {
+  md += `| ${esc(row.id)} | ${esc(row.domain ? `${row.target}。${row.domain}` : row.target)} | ${row.requirement_state} | ${row.verdict} |\n`;
+}
 md += `\n## MP4-PCM-EXTRACT-007 connection assembly\n\n| connection | 事前条件 | 事後条件 | evidence | residual |\n| --- | --- | --- | --- | --- |\n`;
 for (const row of mp4ExtractDesign.connection_assembly) {
   md += `| ${esc(row.id)} | ${esc(row.precondition)} | ${esc(row.postcondition)} | ${esc(row.evidence)} | ${esc(row.residual)} |\n`;

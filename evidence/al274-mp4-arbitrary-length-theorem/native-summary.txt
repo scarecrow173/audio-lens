@@ -1,0 +1,9 @@
+fmt exit=0 elapsed_ms=2054
+check al-media exit=0 elapsed_ms=13090
+lint al-media exit=0 elapsed_ms=6300
+test al-media exit=0 elapsed_ms=18271
+test-formal exit=0 elapsed_ms=1725
+build-matrix exit=0 elapsed_ms=266
+format-matrix exit=0 elapsed_ms=245
+validate-matrix exit=0 elapsed_ms=321
+measure-formal-cost-smoke exit=0 elapsed_ms=484

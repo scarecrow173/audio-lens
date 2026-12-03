@@ -131,7 +131,9 @@ MP4-PCM-EXTRACT-007 の [接続条件 C1–C6](../../evidence/al274-mp4-pcm-extr
 
 ### 2026-12-04 assurance 境界の判断
 
-[判断根拠と後続 slice](../../evidence/al274-assurance-boundary-decision/decision.md)に従い、MP4-PCM-EXTRACT-007 の documented induction + parser oracle だけでは Required assurance を満たさないと判断する。C1/C2/C5 の任意有限列に対する prefix 保持・連結・index の machine-checked theorem と、production caller・固定幅 checked 算術への対応を Required とする。固定 shape や有限 alphabet の step proof を全域の帰納ステップに読み替えない。未取得のため Property overall は NotRun を維持する。Lean は手法候補であり、この判断によって依存追加や proof 実装を承認しない。
+[判断根拠と後続 slice](../../evidence/al274-assurance-boundary-decision/decision.md)に従い、MP4-PCM-EXTRACT-007 の C1/C2/C5 の任意有限列に対する prefix 保持・連結・index の machine-checked theorem と、production caller・固定幅 checked 算術への対応を Required とする。
+
+[C5 の第一 slice](../../evidence/al274-mp4-arbitrary-length-theorem/boundary-analysis.md)で、受理済みの完全 frame、幅 1/2/3/4/8、channel 1..=65535、u64 で表現可能な byte 長を対象に、index と座標の全単射、wire window と進行の整数算術モデルを検査した。このサブ境界は Required / Pass。Rust の caller・固定幅算術への機械検査済み接続と、scalar dispatch・出力 prefix 保存の任意長合成は Required / NotRun とする。C1 の multi-chunk map と overflow・error ordering、C2 の任意 byte alphabet・4+ entries の連結・prefix 保存と first error は Required / NotRun を維持する。parser whole-call、I/O と allocator はこのモデルの外にある。Property overall は NotRun。Lean 等の手法の採否は未決定。
 
 ### PCM の処理境界と NaN 契約
 
@@ -164,7 +166,8 @@ WAV の [native negative witness](../../evidence/al274-wav-nan-bits-proof/verifi
 | scalar/fixed-width/finite composition に分解できる算術・validation | Kani Bounded Exhaustive local | MP4-TABLE-005 の spc 3/4・sizes 3..4・小さい追加 shape、AVI-PCM-005 の固定幅 PCM conversion | NotRun(AVI-TIME-004 の one-step arithmetic と 1 packet state composition は Pass。`avi-clock-advance` / `avi-clock-composition` group、多 packet 累積は Lean 候補行のまま) |
 | 3 entry/chunk/packet を超えるが、さらに小さい独立 seam へ分解できる有限 composition | cost 計測付きの bounded Kani local model。直接拡張しない | multi-chunk end-to-end materialization、4 entry 以上の stream-copy、複数 stsc entry跨ぎ | NotRun / cost evaluation required |
 | 広い生成空間・parser integration・writer/reader round-trip・破損入力 | proptest/Fuzzing/統合テスト | MP4 full integer table と parser integration、PCM payload integration、長尺入力、writer output decode、corruption/truncation | Property Tested Pass のものと、接続条件不足で NotRun のものを区別する |
-| MP4-PCM-EXTRACT-007 C1/C2/C5 の任意長 prefix/連結/index invariant と production 対応 | machine-checked theorem。Lean 等の手法は未選定 | table→map、選択 entry の順序付き連結、sample index→frame/channel。I/O/allocator 自体は含めない | Required / NotRun |
+| MP4-PCM-EXTRACT-007 C5 の sample index ↔ frame/channel・wire window | 独立整数モデルを既存 Z3 で検査 | 完全 frame、対応 width、正の u16 channel、u64 表現範囲。offset bounds と進行 | モデル Required / Pass |
+| MP4-PCM-EXTRACT-007 C1/C2/C5 の任意長 prefix/連結/index invariant と production 対応 | machine-checked theorem。残る接続の手法は未選定 | table→map、選択 entry の順序付き連結、sample index→frame/channel の production 接続。I/O/allocator 自体は含めない | Required / NotRun |
 | その他の任意長・任意回数の termination/accumulation/overflow invariant | Lean 等の候補。採否は未決定で Required assurance にはしない | 無制限 scan、長い packet 列の timing accumulation、u64 全域の不変条件、bit-level PCM conversion の数学的性質 | Unsupported / evaluation not run |
 | 公開 API 全体 no-panic、diagnostics、I/O、allocation、formatter、深い walker、dynamic arbitrary length Vec の symbolic whole-call proof | 形式的検証を直接適用しない / Deferred | legacy whole-call proof が狙った範囲 | Deferred または NotRun。legacy timeout を Pass にしない |
 

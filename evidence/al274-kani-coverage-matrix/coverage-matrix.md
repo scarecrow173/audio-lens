@@ -89,6 +89,15 @@ MP4-TABLE-005 の Required member set は finite-shape local proof、prefix-tran
 
 [C1/C2/C5 prefix-transition connection の接続と入力領域](../../evidence/al274-mp4-pcm-connection-proof/boundary-analysis.md)。documented induction は machine-checked arbitrary-length theorem と同じ assurance kind ではない。
 
+[任意長証明の境界](../../evidence/al274-mp4-arbitrary-length-theorem/boundary-analysis.md)と[補助モデル検証](../../evidence/al274-mp4-arbitrary-length-theorem/verification.md)。
+
+| 接続 | 検証対象 | 要求 | 判定 |
+| --- | --- | --- | --- |
+| C5 index ↔ frame/channel and wire window | 独立整数モデル。N≤u64::MAX、幅 1/2/3/4/8、channel 1..=65535、完全 frame。任意の有効 index と座標 | Required | Pass |
+| C1 table → map | stsc run 展開、chunk 内 checked offset、cursor と map prefix | Required | NotRun |
+| C2 selected entry concatenation | 任意 byte alphabet、選択順、累積長、最初の error と prefix 保存 | Required | NotRun |
+| C5 production refinement | Rust caller/固定幅算術との対応、scalar dispatch、Vec 出力 prefix の任意長合成 | Required | NotRun |
+
 ## MP4-PCM-EXTRACT-007 connection assembly
 
 | connection | 事前条件 | 事後条件 | evidence | residual |
@@ -97,7 +106,7 @@ MP4-TABLE-005 の Required member set は finite-shape local proof、prefix-tran
 | C2 chunk map → sample extraction/copy | C1 の map と C6 の selected 1-based sample-description index | 選択 entry だけを decode order で連結し、選択外 invalid を読まず、選択内最初の invalid で prefix 非破壊のまま失敗する | mp4_sample_byte_range_exact + stream-copy 3-entry proofs + mp4_extract_sample_bytes_prefix_step_bounded_exact Pass + documented induction + mixed-description parser oracle | 4+ entries/任意 byte alphabet/大容量 stream の Kani exhaustive proofは未証明 |
 | C3 copied bytes → decode validation | C2 が連結した byte 長と選択 entry の layout | unsupported width → mid-sample → mid-frame の優先順で受理/拒否し、受理時に正の width を返す | mp4_decode_pcm_validation_bounded_exact Pass | 構造を代表する 8 length shape。任意 len usize の全列ではない |
 | C4 validation → integer/float scalar | C3 が返す width と宣言された signed/endian/bits | 正しい scalar helperへ dispatchし、符号・unsigned offset・endian・型ラベルを保つ | mp4-pcm-extraction width別 integer proofs + mp4-pcm-float-conversion proofs + fixed stream ordering proofs | f32 → f64 の NaN sign/payload/quiet bit は Accepted residual。NaN → NaN は Required |
-| C5 scalar → frame alignment/interleaving | C3/C4 の width と scalar conversion。sample_index = frame * channels + channel | output index sample_index が wire window sample_index * width の scalar に対応し、prefix が保持される | mp4_decode_pcm_integer/float prefix step proofs Pass + documented induction + 3ch/float generated parser oracle | 任意長・任意 channel/frame の machine-checked theoremではない。alphabet は有限 |
+| C5 scalar → frame alignment/interleaving | C3/C4 の width と scalar conversion。sample_index = frame * channels + channel | output index sample_index が wire window sample_index * width の scalar に対応し、prefix が保持される | mp4_decode_pcm_integer/float prefix step proofs Pass + 独立 C5 整数算術モデル Pass + 3ch/float generated parser oracle | Rust caller と decode/push の任意長 prefix 合成は NotRun。Kani の byte alphabet は有限 |
 | C6 declaration/parser → first PCM selection | 抽出有効な soun track と declaration order | 最初の PCM-decodable entryの1-based index/layoutをC1–C5へ渡し、最初のOkで選択を固定する | mp4_first_pcm_selection_len2_bounded_exact Pass + parser integration oracle | len3+ scanとparser whole-call symbolic proofは未証明 |
 
 C1/C2/C5 の任意長合成の machine-checked theorem と production 対応は Required/NotRun。既存局所 proof の Pass は宣言した境界に限り、Property overall は NotRun
