@@ -99,6 +99,7 @@ Directory: `docs/designs`
 | DESIGN-al274CostMatrixCompletion | Issue #274 controlled assurance-pack cost matrix completion の設計 | draft | [al274-cost-matrix-completion.md](./al274-cost-matrix-completion.md) |
 
 | DESIGN-al274Mp4TableOverall | Issue #274 MP4-TABLE-005 Property overall closure design | draft | [al274-mp4-table-overall.md](./al274-mp4-table-overall.md) |
+| DES-al274CloseoutReassessment | Issue #274 closeout reassessment design | draft | [al274-closeout-reassessment.md](./al274-closeout-reassessment.md) |
 ## Settled <!-- doc-suite:settled-index -->
 
 | ID | Title | Status | File |
