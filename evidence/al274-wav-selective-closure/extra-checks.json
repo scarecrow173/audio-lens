@@ -1,0 +1,17 @@
+[
+  {
+    "command": "mise exec -- node evidence/al274-kani-coverage-matrix/build-matrix.mjs",
+    "exit_code": 0,
+    "log": "evidence/al274-wav-selective-closure/build-matrix.txt"
+  },
+  {
+    "command": "mise exec -- node evidence/al274-kani-coverage-matrix/validate-matrix.mjs",
+    "exit_code": 0,
+    "log": "evidence/al274-wav-selective-closure/validate-matrix.txt"
+  },
+  {
+    "command": "mise exec -- prek run --all-files",
+    "exit_code": 0,
+    "log": "evidence/al274-wav-selective-closure/prek-all-files.txt"
+  }
+]

@@ -1,0 +1,23 @@
+[
+  {
+    "task": "fmt",
+    "package": null,
+    "exit_code": 0,
+    "log": "evidence/al274-wav-selective-closure/native-fmt.txt",
+    "completed_at": "2026-12-03T17:35:46.6289679Z"
+  },
+  {
+    "task": "check",
+    "package": "al-media",
+    "exit_code": 0,
+    "log": "evidence/al274-wav-selective-closure/native-check.txt",
+    "completed_at": "2026-12-03T17:36:03.8389453Z"
+  },
+  {
+    "task": "lint",
+    "package": "al-media",
+    "exit_code": 101,
+    "log": "evidence/al274-wav-selective-closure/native-lint.txt",
+    "completed_at": "2026-12-03T17:36:09.3009373Z"
+  }
+]

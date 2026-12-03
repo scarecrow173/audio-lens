@@ -1,0 +1,272 @@
+{
+  "schema": "al274-wav-selective-closure/v1",
+  "issue": "Refs #274",
+  "tested_commit": "fdc96e5f22058a2fa6e4d5b2d37c83eb6d48dd66",
+  "sync_commit": "fdc96e5f22058a2fa6e4d5b2d37c83eb6d48dd66",
+  "base_commit": "3a3a2d73015b87ec3c11581af7ca86d420b8c65c",
+  "files": {
+    "Cargo.lock": "e27454d31d3b0b66f5229a107d4df5dc08b34c524a127b89461aab16fda95219",
+    "crates/al-media/tests/formal_wav.rs": "4e4e62a4cca741f467a669f75f7aee82fb7f32d9a76af69bbe0160f1bbb53230",
+    "mise.toml": "83787773362d241b7a4e8b8587fdd43afb0ab8809cffebaf71184a8e5ce3956a",
+    "crates/al-media/src/wav.rs": "922d379a65b8651ff84afe983bb8ebe196a17c51f5b155f21e51ea31eec2c3c8",
+    "tools/run-formal-kani.mjs": "43d44888bd793cd812a99ceab8f980f6c6ba1641a3261700bb193948d090c6c1"
+  },
+  "requirement_state": "Required",
+  "properties": [
+    {
+      "id": "WAV-FMT-005",
+      "verdict": "Pass",
+      "assurance": "Property Tested + selective Bounded Exhaustive",
+      "scope": "scalar/fixed prefix の宣言境界のみ"
+    },
+    {
+      "id": "WAV-WRITER-009",
+      "verdict": "Pass",
+      "assurance": "Property Tested + selective Bounded Exhaustive",
+      "scope": "scalar/fixed prefix の宣言境界のみ"
+    }
+  ],
+  "native": [
+    {
+      "task": "fmt",
+      "exit_code": 0,
+      "log": "evidence/al274-wav-selective-closure/native-fmt.txt",
+      "completed_at": "2026-12-03T17:41:53.3848679Z",
+      "source_sha256": "922d379a65b8651ff84afe983bb8ebe196a17c51f5b155f21e51ea31eec2c3c8"
+    },
+    {
+      "task": "check",
+      "exit_code": 0,
+      "log": "evidence/al274-wav-selective-closure/native-check.txt",
+      "completed_at": "2026-12-03T17:41:57.4582759Z",
+      "source_sha256": "922d379a65b8651ff84afe983bb8ebe196a17c51f5b155f21e51ea31eec2c3c8"
+    },
+    {
+      "task": "lint",
+      "exit_code": 0,
+      "log": "evidence/al274-wav-selective-closure/native-lint.txt",
+      "completed_at": "2026-12-03T17:42:01.1310933Z",
+      "source_sha256": "922d379a65b8651ff84afe983bb8ebe196a17c51f5b155f21e51ea31eec2c3c8"
+    },
+    {
+      "task": "test",
+      "exit_code": 0,
+      "log": "evidence/al274-wav-selective-closure/native-test.txt",
+      "completed_at": "2026-12-03T17:42:14.8722024Z",
+      "source_sha256": "922d379a65b8651ff84afe983bb8ebe196a17c51f5b155f21e51ea31eec2c3c8"
+    },
+    {
+      "task": "test-formal",
+      "exit_code": 0,
+      "log": "evidence/al274-wav-selective-closure/native-test-formal.txt",
+      "completed_at": "2026-12-03T17:42:16.7652385Z",
+      "source_sha256": "922d379a65b8651ff84afe983bb8ebe196a17c51f5b155f21e51ea31eec2c3c8"
+    }
+  ],
+  "mutations": [
+    {
+      "id": "fmt-duplicate",
+      "harness": "wav_fmt_chunk_role_exact",
+      "from": "b\"fmt \" if has_fmt =>",
+      "to": "b\"fmt \" if !has_fmt =>",
+      "started_at": "2026-12-03T17:40:39.899Z",
+      "ended_at": "2026-12-03T17:41:13.056Z",
+      "exit_code": 1,
+      "detected": true,
+      "original_sha256": "922d379a65b8651ff84afe983bb8ebe196a17c51f5b155f21e51ea31eec2c3c8",
+      "restored_sha256": "922d379a65b8651ff84afe983bb8ebe196a17c51f5b155f21e51ea31eec2c3c8",
+      "byte_for_byte_revert": true,
+      "evidence_path": "evidence/al274-wav-selective-closure/kani/mutation/fmt-duplicate"
+    },
+    {
+      "id": "fmt-presence",
+      "harness": "wav_fmt_required_chunks_exact",
+      "from": "let fmt = fmt.ok_or(\"missing fmt chunk\")?;",
+      "to": "let fmt = fmt.ok_or(\"missing data chunk\")?;",
+      "started_at": "2026-12-03T17:41:13.058Z",
+      "ended_at": "2026-12-03T17:41:22.690Z",
+      "exit_code": 1,
+      "detected": true,
+      "original_sha256": "922d379a65b8651ff84afe983bb8ebe196a17c51f5b155f21e51ea31eec2c3c8",
+      "restored_sha256": "922d379a65b8651ff84afe983bb8ebe196a17c51f5b155f21e51ea31eec2c3c8",
+      "byte_for_byte_revert": true,
+      "evidence_path": "evidence/al274-wav-selective-closure/kani/mutation/fmt-presence"
+    },
+    {
+      "id": "writer-header",
+      "harness": "wav_writer_parameters_header_exact",
+      "from": "bytes[28..32].copy_from_slice(&self.byte_rate.to_le_bytes());",
+      "to": "bytes[28..32].copy_from_slice(&self.sample_rate.to_le_bytes());",
+      "started_at": "2026-12-03T17:41:22.690Z",
+      "ended_at": "2026-12-03T17:41:37.510Z",
+      "exit_code": 1,
+      "detected": true,
+      "original_sha256": "922d379a65b8651ff84afe983bb8ebe196a17c51f5b155f21e51ea31eec2c3c8",
+      "restored_sha256": "922d379a65b8651ff84afe983bb8ebe196a17c51f5b155f21e51ea31eec2c3c8",
+      "byte_for_byte_revert": true,
+      "evidence_path": "evidence/al274-wav-selective-closure/kani/mutation/writer-header"
+    },
+    {
+      "id": "writer-padding",
+      "harness": "wav_writer_finish_sizes_exact",
+      "from": "let pad = data_len % 2;",
+      "to": "let pad = 0;",
+      "started_at": "2026-12-03T17:41:37.510Z",
+      "ended_at": "2026-12-03T17:41:45.665Z",
+      "exit_code": 1,
+      "detected": true,
+      "original_sha256": "922d379a65b8651ff84afe983bb8ebe196a17c51f5b155f21e51ea31eec2c3c8",
+      "restored_sha256": "922d379a65b8651ff84afe983bb8ebe196a17c51f5b155f21e51ea31eec2c3c8",
+      "byte_for_byte_revert": true,
+      "evidence_path": "evidence/al274-wav-selective-closure/kani/mutation/writer-padding"
+    },
+    {
+      "id": "writer-riff-size",
+      "harness": "wav_writer_finish_sizes_exact",
+      "from": "riff_size: (36 + data_len + pad) as u32,",
+      "to": "riff_size: (35 + data_len + pad) as u32,",
+      "started_at": "2026-12-03T17:41:45.666Z",
+      "ended_at": "2026-12-03T17:41:51.410Z",
+      "exit_code": 1,
+      "detected": true,
+      "original_sha256": "922d379a65b8651ff84afe983bb8ebe196a17c51f5b155f21e51ea31eec2c3c8",
+      "restored_sha256": "922d379a65b8651ff84afe983bb8ebe196a17c51f5b155f21e51ea31eec2c3c8",
+      "byte_for_byte_revert": true,
+      "evidence_path": "evidence/al274-wav-selective-closure/kani/mutation/writer-riff-size"
+    }
+  ],
+  "kani": [
+    {
+      "group": "wav-fmt",
+      "verdict": "pass",
+      "cost_summary": {
+        "selected_proofs": 2,
+        "verified_proofs": 2,
+        "total_elapsed_ms": 20056,
+        "max_observed_rss_kb": 334556,
+        "rss_measured_proofs": 2,
+        "peak_memory_measurement": "/usr/bin/time -v"
+      },
+      "evidence": "kani/post-revert/wav-fmt/verdict.json"
+    },
+    {
+      "group": "wav-writer-structure",
+      "verdict": "pass",
+      "cost_summary": {
+        "selected_proofs": 2,
+        "verified_proofs": 2,
+        "total_elapsed_ms": 25827,
+        "max_observed_rss_kb": 454472,
+        "rss_measured_proofs": 2,
+        "peak_memory_measurement": "/usr/bin/time -v"
+      },
+      "evidence": "kani/post-revert/wav-writer-structure/verdict.json"
+    },
+    {
+      "group": "wav-riff",
+      "verdict": "pass",
+      "cost_summary": {
+        "selected_proofs": 1,
+        "verified_proofs": 1,
+        "total_elapsed_ms": 5536,
+        "max_observed_rss_kb": 324124,
+        "rss_measured_proofs": 1,
+        "peak_memory_measurement": "/usr/bin/time -v"
+      },
+      "evidence": "kani/post-revert/wav-riff/verdict.json"
+    },
+    {
+      "group": "wav-chunk-scan",
+      "verdict": "pass",
+      "cost_summary": {
+        "selected_proofs": 2,
+        "verified_proofs": 2,
+        "total_elapsed_ms": 15732,
+        "max_observed_rss_kb": 341424,
+        "rss_measured_proofs": 2,
+        "peak_memory_measurement": "/usr/bin/time -v"
+      },
+      "evidence": "kani/post-revert/wav-chunk-scan/verdict.json"
+    },
+    {
+      "group": "wav-range",
+      "verdict": "pass",
+      "cost_summary": {
+        "selected_proofs": 2,
+        "verified_proofs": 2,
+        "total_elapsed_ms": 17175,
+        "max_observed_rss_kb": 327216,
+        "rss_measured_proofs": 2,
+        "peak_memory_measurement": "/usr/bin/time -v"
+      },
+      "evidence": "kani/post-revert/wav-range/verdict.json"
+    },
+    {
+      "group": "wav-pcm-layout",
+      "verdict": "pass",
+      "cost_summary": {
+        "selected_proofs": 1,
+        "verified_proofs": 1,
+        "total_elapsed_ms": 11655,
+        "max_observed_rss_kb": 336504,
+        "rss_measured_proofs": 1,
+        "peak_memory_measurement": "/usr/bin/time -v"
+      },
+      "evidence": "kani/post-revert/wav-pcm-layout/verdict.json"
+    },
+    {
+      "group": "avi-strf-audio-declaration",
+      "verdict": "pass",
+      "cost_summary": {
+        "selected_proofs": 1,
+        "verified_proofs": 1,
+        "total_elapsed_ms": 5464,
+        "max_observed_rss_kb": 327952,
+        "rss_measured_proofs": 1,
+        "peak_memory_measurement": "/usr/bin/time -v"
+      },
+      "evidence": "kani/post-revert/avi-strf-audio-declaration/verdict.json"
+    }
+  ],
+  "extra_checks": [
+    {
+      "command": "mise exec -- node evidence/al274-kani-coverage-matrix/build-matrix.mjs",
+      "exit_code": 0,
+      "log": "evidence/al274-wav-selective-closure/build-matrix.txt"
+    },
+    {
+      "command": "mise exec -- node evidence/al274-kani-coverage-matrix/validate-matrix.mjs",
+      "exit_code": 0,
+      "log": "evidence/al274-wav-selective-closure/validate-matrix.txt"
+    },
+    {
+      "command": "mise exec -- prek run --all-files",
+      "exit_code": 0,
+      "log": "evidence/al274-wav-selective-closure/prek-all-files.txt"
+    }
+  ],
+  "residual": [
+    "whole-call/end-to-end symbolic proof",
+    "dynamic arbitrary length",
+    "任意回数 scan/sample loop",
+    "data extent/frame alignment の別境界",
+    "diagnostics",
+    "I/O",
+    "allocation",
+    "公開 API 全体 no-panic"
+  ],
+  "current_controlled_pack": {
+    "members": 89,
+    "verdict": "NotRun",
+    "elapsed_ms": null,
+    "reason": "当時85 member の controlled pack と別の集合。追加 selective cost から wall time を補間しない"
+  },
+  "independent_review": {
+    "verdict": "NotRun",
+    "reason": "単独 worker の指定に従い helper を起動しない。Coordinator のレビューへ引き渡す"
+  },
+  "integration": {
+    "verdict": "NotRun",
+    "reason": "merge 後の main SHA の CI 証拠は Coordinator が確認する"
+  }
+}

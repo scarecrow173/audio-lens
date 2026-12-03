@@ -6,6 +6,8 @@
 
 | group | lane | verdict | proofs | total elapsed | max RSS | 再実行costの解釈 | comparability |
 | --- | --- | --- | ---: | ---: | ---: | --- | --- |
+| `wav-fmt` | post-revert | pass | 2/2 | 20.056 s | 334556 KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |
+| `wav-writer-structure` | post-revert | pass | 2/2 | 25.827 s | 454472 KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |
 | `wav-riff` | post-revert-canonical | pass | 1/1 | 5.867 s | 257712 KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |
 | `wav-range` | canonical-or-final | pass | 2/2 | 15.389 s | 279020 KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |
 | `wav-pcm-layout` | canonical-or-final | pass | 1/1 | 12.699 s | 259864 KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |

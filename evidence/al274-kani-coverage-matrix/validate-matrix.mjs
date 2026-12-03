@@ -1,6 +1,8 @@
 // AL#274 coverage matrix の fail-closed 検査。
 // tools/run-formal-kani.mjs と formal test を read-only で解析し、matrix 側の
 // unknown harness・漏れ・重複・spike 混入・evidence path 欠損を検出する。
+
+import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 
@@ -107,18 +109,18 @@ if (matrix) {
   }
   for (const n of diff(names, runnerHarnesses)) fail(`matrix unknown harness: ${n}`);
   for (const n of diff(runnerHarnesses, names)) fail(`matrix missing canonical harness: ${n}`);
-  if (runnerHarnesses.length !== 104)
+  if (runnerHarnesses.length !== 108)
     fail(`runner canonical harness count mismatch: ${runnerHarnesses.length}`);
-  if (matrix.counts?.canonical_harnesses !== 104)
+  if (matrix.counts?.canonical_harnesses !== 108)
     fail(`matrix canonical count mismatch: ${matrix.counts?.canonical_harnesses}`);
 
   const classifications = rows.map((r) => r.canonical_classification);
   const countOf = (x) => classifications.filter((c) => c === x).length;
-  if (countOf("canonical local") !== 85)
+  if (countOf("canonical local") !== 89)
     fail(`canonical local count mismatch: ${countOf("canonical local")}`);
   if (countOf("legacy inventory") !== 19)
     fail(`legacy inventory count mismatch: ${countOf("legacy inventory")}`);
-  if (matrix.counts?.canonical_local !== 85) fail("matrix.counts.canonical_local mismatch");
+  if (matrix.counts?.canonical_local !== 89) fail("matrix.counts.canonical_local mismatch");
   if (matrix.counts?.legacy_inventory !== 19) fail("matrix.counts.legacy_inventory mismatch");
 
   const allowedClassification = new Set([
@@ -247,8 +249,8 @@ if (matrix) {
     fail(
       `proptest inventory mismatch: actual-only=${diff(actualProptest, matrixProptest)} matrix-only=${diff(matrixProptest, actualProptest)}`,
     );
-  if (matrixProptest.length !== 13) fail(`proptest count mismatch: ${matrixProptest.length}`);
-  if (matrix.counts?.proptest !== 13) fail("matrix.counts.proptest mismatch");
+  if (matrixProptest.length !== 14) fail(`proptest count mismatch: ${matrixProptest.length}`);
+  if (matrix.counts?.proptest !== 14) fail("matrix.counts.proptest mismatch");
   for (const p of matrix.proptest ?? []) {
     if (!exists(p.file)) fail(`proptest file missing: ${p.file}`);
     if (!read(p.file).includes(`fn ${p.name}`)) fail(`proptest not found in file: ${p.name}`);
@@ -256,7 +258,7 @@ if (matrix) {
       if (!propertyIds.has(id)) fail(`proptest ${p.name}: unknown property id ${id}`);
   }
   const deterministic = matrix.deterministic_regressions ?? [];
-  if (deterministic.length !== 15)
+  if (deterministic.length !== 18)
     fail(`deterministic regression count mismatch: ${deterministic.length}`);
   for (const d of deterministic) {
     if (matrixProptest.includes(d.name))
@@ -274,6 +276,8 @@ if (matrix) {
       fail(`group_costs missing max RSS for ${group}`);
   }
   for (const floatGroup of [
+    "wav-fmt",
+    "wav-writer-structure",
     "wav-writer-float-encode",
     "mp4-pcm-float-conversion",
     "mp4-pcm-decode",
@@ -285,6 +289,12 @@ if (matrix) {
     } else {
       const lane = JSON.parse(read(floatVerdictPath));
       if (lane.verdict !== "pass") fail(`${floatGroup}: canonical lane is not pass`);
+      if (
+        ["wav-fmt", "wav-writer-structure"].includes(floatGroup) &&
+        (!sameSet(lane.details?.map((d) => d.harness) ?? [], groups[floatGroup]) ||
+          lane.cost_summary?.verified_proofs !== 2)
+      )
+        fail(`${floatGroup}: selected lane must verify exactly the two registered proofs`);
       if (
         floatGroup === "mp4-pcm-decode" &&
         (groups[floatGroup]?.length !== 7 ||
@@ -322,6 +332,50 @@ if (matrix) {
           fail(`${harness}: missing successful raw result or proof exceeded budget`);
         }
       }
+    }
+  }
+  const wavEvidence = "evidence/al274-wav-selective-closure";
+  const mutationLedger = `${wavEvidence}/mutation-ledger.json`;
+  const nativeLedger = `${wavEvidence}/native-checks.json`;
+  if (!exists(mutationLedger) || !exists(nativeLedger)) {
+    fail("WAV selective closure lacks mutation/native ledger");
+  } else {
+    const hash = crypto
+      .createHash("sha256")
+      .update(fs.readFileSync("crates/al-media/src/wav.rs"))
+      .digest("hex");
+    const mutations = JSON.parse(read(mutationLedger));
+    if (
+      !sameSet(
+        mutations.map((m) => m.id),
+        ["fmt-duplicate", "fmt-presence", "writer-header", "writer-padding", "writer-riff-size"],
+      )
+    )
+      fail("WAV selective mutation inventory mismatch");
+    for (const m of mutations) {
+      const raw = `${m.evidence_path}/kani-${m.harness}.txt`;
+      if (
+        !m.detected ||
+        !m.byte_for_byte_revert ||
+        m.exit_code !== 1 ||
+        m.original_sha256 !== hash ||
+        m.restored_sha256 !== hash ||
+        !exists(raw) ||
+        !/Status: FAILURE/.test(read(raw)) ||
+        !/^VERIFICATION:- FAILED\r?$/m.test(read(raw))
+      )
+        fail(`WAV mutation lacks assertion failure or exact restoration: ${m.id}`);
+    }
+    const native = JSON.parse(read(nativeLedger));
+    for (const task of ["fmt", "check", "lint", "test", "test-formal"]) {
+      const run = native.find((r) => r.task === task);
+      if (run?.exit_code !== 0 || run?.source_sha256 !== hash || !exists(run.log))
+        fail(`WAV final native check missing or stale: ${task}`);
+    }
+    for (const id of ["WAV-FMT-005", "WAV-WRITER-009"]) {
+      const p = matrix.properties?.find((p) => p.id === id);
+      if (p?.requirement_state !== "Required" || p?.overall_verdict !== "Pass")
+        fail(`${id}: Required selective local closure must have actual proof/oracle evidence`);
     }
   }
   if (!Array.isArray(matrix.approval_required_decisions))
@@ -381,21 +435,44 @@ if (matrix) {
   if (costMatrix?.schema !== "al274-cost-matrix/v1") {
     fail("coverage matrix lacks cost_matrix schema al274-cost-matrix/v1");
   } else {
+    const extension = costMatrix.current_registry_extension;
+    const extensionNames = [
+      ...(groups["wav-fmt"] ?? []),
+      ...(groups["wav-writer-structure"] ?? []),
+    ];
+    if (
+      !extension ||
+      !sameSet(extension.selected_members ?? [], extensionNames) ||
+      extension.current_member_count !== canonicalLocalNames.length ||
+      extension.controlled_pack_verdict !== "NotRun" ||
+      extension.controlled_pack_elapsed_ms !== null ||
+      !extension.reason ||
+      !exists(extension.boundary_evidence ?? "") ||
+      !sameSet(extension.selective_group_evidence ?? [], [
+        matrix.group_costs?.["wav-fmt"]?.evidence_path,
+        matrix.group_costs?.["wav-writer-structure"]?.evidence_path,
+      ])
+    )
+      fail(
+        "current registry extension must preserve explicit unmeasured controlled pack and selective evidence",
+      );
+    // 過去の controlled run は当時の集合で検査する。追加分を測定済みに補間しない。
+    const historicalNames = canonicalLocalNames.filter((n) => !extensionNames.includes(n));
     const pack = costMatrix.assurance_pack;
     if (!pack) {
       fail("cost_matrix lacks assurance_pack aggregate");
     } else {
       if (pack.selection !== "assurance-pack") fail("assurance pack selection mismatch");
-      if (!sameSet(pack.selected_members ?? [], canonicalLocalNames)) {
+      if (!sameSet(pack.selected_members ?? [], historicalNames)) {
         fail(
           `assurance pack aggregate member mismatch: aggregate-only=${diff(pack.selected_members ?? [], canonicalLocalNames)} matrix-only=${diff(canonicalLocalNames, pack.selected_members ?? [])}`,
         );
       }
       if ((pack.selected_members ?? []).length !== unique(pack.selected_members ?? []).length)
         fail("assurance pack aggregate contains duplicate selected members");
-      if (pack.selected_member_count !== canonicalLocalNames.length)
+      if (pack.selected_member_count !== historicalNames.length)
         fail(`assurance pack selected count mismatch: ${pack.selected_member_count}`);
-      if (pack.distinct_member_count !== canonicalLocalNames.length)
+      if (pack.distinct_member_count !== historicalNames.length)
         fail(`assurance pack distinct count mismatch: ${pack.distinct_member_count}`);
       if (!Array.isArray(pack.missing_attempts) || !Array.isArray(pack.extra_attempts))
         fail("assurance pack missing/extra attempts are not arrays");
@@ -409,7 +486,7 @@ if (matrix) {
         (sum, n) => sum + (typeof n === "number" ? n : 0),
         0,
       );
-      if (breakdownTotal !== canonicalLocalNames.length)
+      if (breakdownTotal !== historicalNames.length)
         fail(`assurance pack verdict breakdown total mismatch: ${breakdownTotal}`);
       if (!pack.evidence_path || !exists(pack.evidence_path))
         fail(`assurance pack evidence missing: ${pack.evidence_path}`);
@@ -426,7 +503,10 @@ if (matrix) {
       }
       const expectedMembers = rows
         .filter(
-          (r) => r.canonical_classification === "canonical local" && r.property_ids.includes(p.id),
+          (r) =>
+            r.canonical_classification === "canonical local" &&
+            r.property_ids.includes(p.id) &&
+            !extensionNames.includes(r.harness),
         )
         .map((r) => r.harness);
       if (!sameSet(aggregate.selected_members ?? [], expectedMembers))
@@ -438,7 +518,10 @@ if (matrix) {
         unique(aggregate.selected_members ?? []).length
       )
         fail(`property aggregate contains duplicate members: ${p.id}`);
-      if (aggregate.property_overall_verdict !== p.overall_verdict)
+      if (
+        !p.implemented_proofs.some((n) => extensionNames.includes(n)) &&
+        aggregate.property_overall_verdict !== p.overall_verdict
+      )
         fail(`property aggregate overall verdict drift: ${p.id}`);
       if (!aggregate.duplicate_accounting || !/dedupe/.test(aggregate.duplicate_accounting))
         fail(`property aggregate lacks dedupe rule: ${p.id}`);
@@ -493,6 +576,16 @@ if (matrix) {
         fail("cost measurement attempt count does not match assurance pack aggregate");
       if (!evidence.aggregates?.assurance_pack || !Array.isArray(evidence.aggregates?.properties))
         fail("cost measurement lacks assurance-pack/property aggregates");
+      for (const id of ["WAV-FMT-005", "WAV-WRITER-009"]) {
+        const historical = evidence.aggregates?.properties?.find((p) => p.unit_id === id);
+        const aggregate = propertyAggregates.find((p) => p.unit_id === id);
+        if (
+          !historical ||
+          !sameSet(historical.selected_members ?? [], aggregate?.selected_members ?? []) ||
+          historical.property_overall_verdict !== aggregate?.property_overall_verdict
+        )
+          fail(`${id}: historical cost snapshot was rewritten as current assurance`);
+      }
     }
   }
 

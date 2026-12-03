@@ -1,6 +1,6 @@
 {
   "schema": "al274-kani-coverage-matrix/v1",
-  "generated_at": "2026-12-03",
+  "generated_at": "2026-12-04",
   "baseline_origin_main": "6ca980710fa7b34a3c29182f0c597ed8098711eb",
   "issue": "https://github.com/scarecrow173/audio-lens/issues/274",
   "purpose": "canonical Kani registry、legacy inventory、spike exclusion、proptest laneを Property 起点の assurance/cost matrix へ正規化・同期する。runner semantics変更ではない",
@@ -21,14 +21,14 @@
     ]
   },
   "counts": {
-    "canonical_harnesses": 104,
-    "canonical_local": 85,
+    "canonical_harnesses": 108,
+    "canonical_local": 89,
     "legacy_inventory": 19,
     "deferred_classification": 0,
     "retired_candidate_classification": 0,
     "spike_excluded": 12,
-    "proptest": 13,
-    "deterministic_regressions": 15,
+    "proptest": 14,
+    "deterministic_regressions": 18,
     "properties": 30
   },
   "execution_contract": {
@@ -36,7 +36,7 @@
     "selection": "AL_KANI_HARNESS_GROUPまたはAL_KANI_HARNESSES。unknownはfail-closed not_run。groupとsubsetは排他",
     "assurance_pack_shape": "Required local proofをgroupで選択再実行し、legacy inventoryはRequired assurance計算から外す。全件laneはlegacy timeoutを含む運用確認であって assurance pack Passの同義語ではない",
     "daily_aggregation": "Daily Full CIへ集約する設計契約を文書化するだけで、CI/workflowやrunner semanticsはこの sliceで変更しない",
-    "full_lane_note": "未指定全件実行は104件を逐次実行する現行runner semantics。本matrixはそのregistry coverageを照合するが、legacy timeoutを完了コストにしない"
+    "full_lane_note": "未指定全件実行は108件を逐次実行する現行runner semantics。本matrixはそのregistry coverageを照合するが、legacy timeoutを完了コストにしない"
   },
   "properties": [
     {
@@ -138,22 +138,30 @@
       "family": "WAV",
       "property": "fmt/data presence・duplicate・構造整合",
       "requirement_state": "Required",
-      "overall_verdict": "NotRun",
+      "overall_verdict": "Pass",
       "required_assurance": "Property Tested primary + selective local",
       "method": "proptest primary + selective Kani",
       "granularity": "structural parser invariant",
       "boundary": "presence/duplicate/order/unknown chunk skip",
       "execution_budget": "現行 lane 内、selective proof 5分以内",
-      "implemented_proofs": [],
+      "implemented_proofs": ["wav_fmt_chunk_role_exact", "wav_fmt_required_chunks_exact"],
       "method_allocation": {
-        "kani_exhaustive_scope": "selective local subboundary only; whole-call/end-to-end symbolic proofはDeferred",
-        "bounded_model_scope": "反復を含まない scalar/fixed prefix が中心",
-        "proptest_integration_scope": "round-trip/corruption/partial ingest/integration接続の主保証",
-        "lean_candidate_scope": "現行は候補なしまたは優先度低",
-        "deferred_scope": "公開 API 全体 no-panic、dynamic arbitrary length、parser integration全体、diagnostics、I/O、allocationの symbolic whole-call proof"
+        "kani_exhaustive_scope": "全 tag/presence/body length、固定16 byte fmt prefix 全 fields、required chunks の presence/zero channel/rate 優先と extent 透過保持",
+        "bounded_model_scope": "反復なしの scalar/fixed prefix。公開 parser/writer 全体の symbolic proof へ拡張しない",
+        "proptest_integration_scope": "0..12 chunks と unknown body 0..7 byte の生成 parser oracle、両順序/duplicate/presence/優先の native regression",
+        "lean_candidate_scope": "任意回数 scan/sample loop の帰納証明は本 slice で導入しない",
+        "deferred_scope": "data extent/frame alignment は既存 WavDataLayout の別境界、whole-call/end-to-end symbolic proof、dynamic arbitrary length / 任意回数 scan、diagnostics、I/O、allocation、公開 API 全体 no-panic"
       },
-      "connection_conditions": "構造受理は PCM decode 成功を意味しない",
-      "unproven_scope": "fmt 拡張・非 PCM 形式の完全適合"
+      "connection_conditions": "wav_layout が実 tag/body length/Option presence を role へ渡し、成功後だけ格納して required chunks へ渡す。両順序・missing・duplicate・優先・unknown skip は generated/native parser oracle で補完。任意回数 scan の合成は未証明",
+      "unproven_scope": [
+        "data extent/frame alignment は既存 WavDataLayout の別境界",
+        "whole-call/end-to-end symbolic proof",
+        "dynamic arbitrary length / 任意回数 scan",
+        "diagnostics",
+        "I/O",
+        "allocation",
+        "公開 API 全体 no-panic"
+      ]
     },
     {
       "id": "WAV-PCM-LAYOUT-006",
@@ -254,22 +262,30 @@
       "family": "WAV",
       "property": "writer parameter/header/backpatch/padding",
       "requirement_state": "Required",
-      "overall_verdict": "Property Tested Pass / selective formal NotRun",
+      "overall_verdict": "Pass",
       "required_assurance": "Property Tested + selective Bounded Exhaustive",
       "method": "proptest primary + Kani local/concrete matrix",
       "granularity": "parameter gate + fixed-header serialization",
       "boundary": "block_align/byte_rate overflow・header field・pad/backpatch。fixed sink",
       "execution_budget": "proof 10分以内・4GiB未満",
-      "implemented_proofs": [],
+      "implemented_proofs": ["wav_writer_parameters_header_exact", "wav_writer_finish_sizes_exact"],
       "method_allocation": {
-        "kani_exhaustive_scope": "selective local subboundary only; whole-call/end-to-end symbolic proofはDeferred",
-        "bounded_model_scope": "反復を含まない scalar/fixed prefix が中心",
-        "proptest_integration_scope": "round-trip/corruption/partial ingest/integration接続の主保証",
-        "lean_candidate_scope": "現行は候補なしまたは優先度低",
-        "deferred_scope": "公開 API 全体 no-panic、dynamic arbitrary length、parser integration全体、diagnostics、I/O、allocationの symbolic whole-call proof"
+        "kani_exhaustive_scope": "全5 encoding・全幅 channels/rate の parameter と固定44 byte header、全 u64 data length の finish/padding/size",
+        "bounded_model_scope": "反復なしの scalar/fixed prefix。公開 parser/writer 全体の symbolic proof へ拡張しない",
+        "proptest_integration_scope": "既存 parameter/sample alignment/round-trip proptest と5 encoding × 0..3 sample の独立 wire oracle、error kind/message/優先の native regression",
+        "lean_candidate_scope": "任意回数 scan/sample loop の帰納証明は本 slice で導入しない",
+        "deferred_scope": "whole-call/end-to-end symbolic proof、dynamic arbitrary length / sample loop、PCM conversion / round-trip / interleaving、diagnostics、I/O、allocation、公開 API 全体 no-panic"
       },
-      "connection_conditions": "writer output の decode 受理は round-trip proptest と合成",
-      "unproven_scope": "長尺 streaming write・filesystem 永続化"
+      "connection_conditions": "WavWriter が header slice を従来と同じ write 順で出力し、finish plan を patch offset 4/40 と pad write へ渡す。固定 native wire oracle が接続を補完。writer whole-call は未証明",
+      "unproven_scope": [
+        "whole-call/end-to-end symbolic proof",
+        "dynamic arbitrary length / sample loop",
+        "PCM conversion / round-trip / interleaving",
+        "diagnostics",
+        "I/O",
+        "allocation",
+        "公開 API 全体 no-panic"
+      ]
     },
     {
       "id": "WAV-ROUNDTRIP-010",
@@ -1574,6 +1590,210 @@
         "note": "同じ WSL/Kani/CBMC/ runner 条件の group内では比較できる。旧 whole-call timeoutや異なる cache 条件との速度比は計算しない"
       },
       "evidence_note": "evidence/al274-wav-pcm-layout-proof/ の boundary-analysis/verification/ledger に照合"
+    },
+    {
+      "harness": "wav_fmt_chunk_role_exact",
+      "property_ids": ["WAV-FMT-005"],
+      "production_subject": "crates/al-media/src/wav.rs wav_chunk_role / waveformatex_declaration_fields / wav_required_chunks",
+      "canonical_classification": "canonical local",
+      "requirement_state": "Required",
+      "verdict": "Pass",
+      "assurance_kind": "Bounded Exhaustive",
+      "assurance_target": "implementation",
+      "input_state_domain": "全 tag [u8;4]・presence bool・body length u64、全 fmt prefix [u8;16]・data offset/length u64",
+      "bound": "反復なし。16 byte prefix と scalar state。unwind 45 は固定 copy/標準ライブラリ処理のみ",
+      "assume_stub": "assume/stub なし。既定 solver。I/O/alloc/diagnostic は境界外",
+      "boundary_split": {
+        "Harness": "role / required chunks の責務別 2 proof",
+        "Input Domain": "full scalar domain。入力分割なし",
+        "Boundary": "production 判定・presence・固定 prefix fields のみ"
+      },
+      "connection_conditions": "wav_layout が実 tag/body length/Option presence を role へ渡し、成功後だけ格納して required chunks へ渡す。両順序・missing・duplicate・優先・unknown skip は generated/native parser oracle で補完。任意回数 scan の合成は未証明",
+      "unproven_scope": [
+        "data extent/frame alignment は既存 WavDataLayout の別境界",
+        "whole-call/end-to-end symbolic proof",
+        "dynamic arbitrary length / 任意回数 scan",
+        "diagnostics",
+        "I/O",
+        "allocation",
+        "公開 API 全体 no-panic"
+      ],
+      "mutation_evidence": {
+        "status": "Pass",
+        "summary": "production duplicate/completion mutation を Kani が検出し byte-for-byte revert 後に再実行。mutation-ledger.json を参照",
+        "evidence_path": "evidence/al274-wav-selective-closure/"
+      },
+      "rerun_group": "wav-fmt",
+      "evidence_path": "evidence/al274-wav-selective-closure/kani/post-revert/wav-fmt/verdict.json",
+      "cost": {
+        "comparability": "comparable-within-group",
+        "proof_elapsed_ms": 7365,
+        "proof_max_rss_kb": 327460,
+        "raw_result": "VERIFICATION:- SUCCESSFUL",
+        "timed_out": false,
+        "rerun_cost": {
+          "group": "wav-fmt",
+          "selected_proofs": 2,
+          "verified_proofs": 2,
+          "total_elapsed_ms": 20056,
+          "max_observed_rss_kb": 334556
+        },
+        "note": "同じ WSL/Kani/CBMC/ runner 条件の group内では比較できる。旧 whole-call timeoutや異なる cache 条件との速度比は計算しない"
+      },
+      "evidence_note": "evidence/al274-wav-selective-closure/ の boundary-analysis/verification/ledger に照合"
+    },
+    {
+      "harness": "wav_fmt_required_chunks_exact",
+      "property_ids": ["WAV-FMT-005"],
+      "production_subject": "crates/al-media/src/wav.rs wav_chunk_role / waveformatex_declaration_fields / wav_required_chunks",
+      "canonical_classification": "canonical local",
+      "requirement_state": "Required",
+      "verdict": "Pass",
+      "assurance_kind": "Bounded Exhaustive",
+      "assurance_target": "implementation",
+      "input_state_domain": "全 tag [u8;4]・presence bool・body length u64、全 fmt prefix [u8;16]・data offset/length u64",
+      "bound": "反復なし。16 byte prefix と scalar state。unwind 45 は固定 copy/標準ライブラリ処理のみ",
+      "assume_stub": "assume/stub なし。既定 solver。I/O/alloc/diagnostic は境界外",
+      "boundary_split": {
+        "Harness": "role / required chunks の責務別 2 proof",
+        "Input Domain": "full scalar domain。入力分割なし",
+        "Boundary": "production 判定・presence・固定 prefix fields のみ"
+      },
+      "connection_conditions": "wav_layout が実 tag/body length/Option presence を role へ渡し、成功後だけ格納して required chunks へ渡す。両順序・missing・duplicate・優先・unknown skip は generated/native parser oracle で補完。任意回数 scan の合成は未証明",
+      "unproven_scope": [
+        "data extent/frame alignment は既存 WavDataLayout の別境界",
+        "whole-call/end-to-end symbolic proof",
+        "dynamic arbitrary length / 任意回数 scan",
+        "diagnostics",
+        "I/O",
+        "allocation",
+        "公開 API 全体 no-panic"
+      ],
+      "mutation_evidence": {
+        "status": "Pass",
+        "summary": "production duplicate/completion mutation を Kani が検出し byte-for-byte revert 後に再実行。mutation-ledger.json を参照",
+        "evidence_path": "evidence/al274-wav-selective-closure/"
+      },
+      "rerun_group": "wav-fmt",
+      "evidence_path": "evidence/al274-wav-selective-closure/kani/post-revert/wav-fmt/verdict.json",
+      "cost": {
+        "comparability": "comparable-within-group",
+        "proof_elapsed_ms": 12691,
+        "proof_max_rss_kb": 334556,
+        "raw_result": "VERIFICATION:- SUCCESSFUL",
+        "timed_out": false,
+        "rerun_cost": {
+          "group": "wav-fmt",
+          "selected_proofs": 2,
+          "verified_proofs": 2,
+          "total_elapsed_ms": 20056,
+          "max_observed_rss_kb": 334556
+        },
+        "note": "同じ WSL/Kani/CBMC/ runner 条件の group内では比較できる。旧 whole-call timeoutや異なる cache 条件との速度比は計算しない"
+      },
+      "evidence_note": "evidence/al274-wav-selective-closure/ の boundary-analysis/verification/ledger に照合"
+    },
+    {
+      "harness": "wav_writer_parameters_header_exact",
+      "property_ids": ["WAV-WRITER-009"],
+      "production_subject": "crates/al-media/src/wav.rs WavWriterHeader::new/bytes / WavWriterFinish::new",
+      "canonical_classification": "canonical local",
+      "requirement_state": "Required",
+      "verdict": "Pass",
+      "assurance_kind": "Bounded Exhaustive",
+      "assurance_target": "implementation",
+      "input_state_domain": "全 5 encoding variant、全 channels u16 / sample rate u32、全 data length u64",
+      "bound": "反復なし。固定 44 byte header と scalar finish。unwind 45 は固定 byte copy のみ",
+      "assume_stub": "selector <5 は公開 enum の全 variant の表現。stub なし",
+      "boundary_split": {
+        "Harness": "parameter/header と finish/padding の 2 proof",
+        "Input Domain": "全 enum variant・scalar domain",
+        "Boundary": "production parameter/header/finish 計算。I/O shell は含まない"
+      },
+      "connection_conditions": "WavWriter が header slice を従来と同じ write 順で出力し、finish plan を patch offset 4/40 と pad write へ渡す。固定 native wire oracle が接続を補完。writer whole-call は未証明",
+      "unproven_scope": [
+        "whole-call/end-to-end symbolic proof",
+        "dynamic arbitrary length / sample loop",
+        "PCM conversion / round-trip / interleaving",
+        "diagnostics",
+        "I/O",
+        "allocation",
+        "公開 API 全体 no-panic"
+      ],
+      "mutation_evidence": {
+        "status": "Pass",
+        "summary": "production header/size/padding mutation を Kani が検出し byte-for-byte revert 後に再実行。mutation-ledger.json を参照",
+        "evidence_path": "evidence/al274-wav-selective-closure/"
+      },
+      "rerun_group": "wav-writer-structure",
+      "evidence_path": "evidence/al274-wav-selective-closure/kani/post-revert/wav-writer-structure/verdict.json",
+      "cost": {
+        "comparability": "comparable-within-group",
+        "proof_elapsed_ms": 20071,
+        "proof_max_rss_kb": 454472,
+        "raw_result": "VERIFICATION:- SUCCESSFUL",
+        "timed_out": false,
+        "rerun_cost": {
+          "group": "wav-writer-structure",
+          "selected_proofs": 2,
+          "verified_proofs": 2,
+          "total_elapsed_ms": 25827,
+          "max_observed_rss_kb": 454472
+        },
+        "note": "同じ WSL/Kani/CBMC/ runner 条件の group内では比較できる。旧 whole-call timeoutや異なる cache 条件との速度比は計算しない"
+      },
+      "evidence_note": "evidence/al274-wav-selective-closure/ の boundary-analysis/verification/ledger に照合"
+    },
+    {
+      "harness": "wav_writer_finish_sizes_exact",
+      "property_ids": ["WAV-WRITER-009"],
+      "production_subject": "crates/al-media/src/wav.rs WavWriterHeader::new/bytes / WavWriterFinish::new",
+      "canonical_classification": "canonical local",
+      "requirement_state": "Required",
+      "verdict": "Pass",
+      "assurance_kind": "Bounded Exhaustive",
+      "assurance_target": "implementation",
+      "input_state_domain": "全 5 encoding variant、全 channels u16 / sample rate u32、全 data length u64",
+      "bound": "反復なし。固定 44 byte header と scalar finish。unwind 45 は固定 byte copy のみ",
+      "assume_stub": "selector <5 は公開 enum の全 variant の表現。stub なし",
+      "boundary_split": {
+        "Harness": "parameter/header と finish/padding の 2 proof",
+        "Input Domain": "全 enum variant・scalar domain",
+        "Boundary": "production parameter/header/finish 計算。I/O shell は含まない"
+      },
+      "connection_conditions": "WavWriter が header slice を従来と同じ write 順で出力し、finish plan を patch offset 4/40 と pad write へ渡す。固定 native wire oracle が接続を補完。writer whole-call は未証明",
+      "unproven_scope": [
+        "whole-call/end-to-end symbolic proof",
+        "dynamic arbitrary length / sample loop",
+        "PCM conversion / round-trip / interleaving",
+        "diagnostics",
+        "I/O",
+        "allocation",
+        "公開 API 全体 no-panic"
+      ],
+      "mutation_evidence": {
+        "status": "Pass",
+        "summary": "production header/size/padding mutation を Kani が検出し byte-for-byte revert 後に再実行。mutation-ledger.json を参照",
+        "evidence_path": "evidence/al274-wav-selective-closure/"
+      },
+      "rerun_group": "wav-writer-structure",
+      "evidence_path": "evidence/al274-wav-selective-closure/kani/post-revert/wav-writer-structure/verdict.json",
+      "cost": {
+        "comparability": "comparable-within-group",
+        "proof_elapsed_ms": 5756,
+        "proof_max_rss_kb": 324072,
+        "raw_result": "VERIFICATION:- SUCCESSFUL",
+        "timed_out": false,
+        "rerun_cost": {
+          "group": "wav-writer-structure",
+          "selected_proofs": 2,
+          "verified_proofs": 2,
+          "total_elapsed_ms": 25827,
+          "max_observed_rss_kb": 454472
+        },
+        "note": "同じ WSL/Kani/CBMC/ runner 条件の group内では比較できる。旧 whole-call timeoutや異なる cache 条件との速度比は計算しない"
+      },
+      "evidence_note": "evidence/al274-wav-selective-closure/ の boundary-analysis/verification/ledger に照合"
     },
     {
       "harness": "wav_pcm_integer_sample_width8_exact",
@@ -6169,6 +6389,12 @@
   ],
   "proptest": [
     {
+      "name": "fmt_data_structure_follows_first_duplicate_or_presence",
+      "property_ids": ["WAV-FMT-005"],
+      "verdict": "Property Tested Pass",
+      "file": "crates/al-media/tests/formal_wav.rs"
+    },
+    {
       "name": "decode_wav_never_panics_on_arbitrary_bytes",
       "property_ids": ["WAV-CORRUPT-011"],
       "verdict": "Property Tested Pass",
@@ -6248,6 +6474,27 @@
     }
   ],
   "deterministic_regressions": [
+    {
+      "name": "fmt_data_order_presence_duplicates_and_precedence",
+      "property_ids": ["WAV-FMT-005"],
+      "verdict": "Pass",
+      "file": "crates/al-media/tests/formal_wav.rs",
+      "note": "WAV production seam と公開 parser/writer をつなぐ deterministic oracle。proptest には数えない"
+    },
+    {
+      "name": "writer_header_backpatch_and_odd_padding_match_wire_oracle",
+      "property_ids": ["WAV-WRITER-009"],
+      "verdict": "Pass",
+      "file": "crates/al-media/tests/formal_wav.rs",
+      "note": "WAV production seam と公開 parser/writer をつなぐ deterministic oracle。proptest には数えない"
+    },
+    {
+      "name": "writer_parameter_errors_preserve_kind_message_and_precedence",
+      "property_ids": ["WAV-WRITER-009"],
+      "verdict": "Pass",
+      "file": "crates/al-media/tests/formal_wav.rs",
+      "note": "WAV production seam と公開 parser/writer をつなぐ deterministic oracle。proptest には数えない"
+    },
     {
       "name": "terminal_chunk_boundaries_follow_pad_and_exact_end_contract",
       "property_ids": ["WAV-CHUNK-003", "WAV-SCAN-004"],
@@ -6355,6 +6602,26 @@
     }
   ],
   "group_costs": {
+    "wav-fmt": {
+      "verdict": "pass",
+      "selected_proofs": 2,
+      "verified_proofs": 2,
+      "total_elapsed_ms": 20056,
+      "max_observed_rss_kb": 334556,
+      "rss_measured_proofs": 2,
+      "evidence_path": "evidence/al274-wav-selective-closure/kani/post-revert/wav-fmt/verdict.json",
+      "lane": "post-revert"
+    },
+    "wav-writer-structure": {
+      "verdict": "pass",
+      "selected_proofs": 2,
+      "verified_proofs": 2,
+      "total_elapsed_ms": 25827,
+      "max_observed_rss_kb": 454472,
+      "rss_measured_proofs": 2,
+      "evidence_path": "evidence/al274-wav-selective-closure/kani/post-revert/wav-writer-structure/verdict.json",
+      "lane": "post-revert"
+    },
     "wav-riff": {
       "verdict": "pass",
       "selected_proofs": 1,
@@ -7889,6 +8156,23 @@
       "cache の dependency/build/solver reuse は unknown。mirror target の有無だけを記録する",
       "proptest/接続条件/Deferred/legacy whole-call は controlled Kani lane の集計対象外",
       "rerun scenario の lane wall time は未実施のため null"
-    ]
+    ],
+    "current_registry_extension": {
+      "selected_members": [
+        "wav_fmt_chunk_role_exact",
+        "wav_fmt_required_chunks_exact",
+        "wav_writer_parameters_header_exact",
+        "wav_writer_finish_sizes_exact"
+      ],
+      "current_member_count": 89,
+      "controlled_pack_verdict": "NotRun",
+      "controlled_pack_elapsed_ms": null,
+      "reason": "既存 controlled pack は当時の85 member の実測。追加4 member は別 selective lane の cost で、89 member controlled pack の wall time は未測定。合算して補間しない",
+      "selective_group_evidence": [
+        "evidence/al274-wav-selective-closure/kani/post-revert/wav-fmt/verdict.json",
+        "evidence/al274-wav-selective-closure/kani/post-revert/wav-writer-structure/verdict.json"
+      ],
+      "boundary_evidence": "evidence/al274-wav-selective-closure/boundary-analysis.md"
+    }
   }
 }

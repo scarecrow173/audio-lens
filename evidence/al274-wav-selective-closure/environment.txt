@@ -1,0 +1,10 @@
+Microsoft Windows 10.0.26300
+2026.11.2 windows-x64 (2026-11-05)
+rustc 1.99.1 (58cf8f9c3 2026-10-13)
+v26.12.1
+Linux DESKTOP-NH00KUI 6.6.87.2-microsoft-standard-WSL2 #1 SMP PREEMPT_DYNAMIC Thu Jun  5 18:30:46 UTC 2025 x86_64 x86_64 x86_64 GNU/Linux
+Kani Rust Verifier 0.68.0 (cargo plugin)
+CBMC 6.11.0
+0.9.1
+ 02:44:12 up 1 day,  5:58,  2 users,  load average: 1.82, 1.70, 1.60
+16
