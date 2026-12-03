@@ -9,6 +9,10 @@ const outDir = "evidence/al274-kani-coverage-matrix";
 const baseline = "8ee585ab5895fa2118439eb31c91293935ab7bc0";
 const runnerPath = "tools/run-formal-kani.mjs";
 const runner = fs.readFileSync(path.join(repo, runnerPath), "utf8");
+const priorMatrixPath = path.join(repo, outDir, "coverage-matrix.json");
+const priorMatrix = fs.existsSync(priorMatrixPath)
+  ? JSON.parse(fs.readFileSync(priorMatrixPath, "utf8"))
+  : null;
 
 function arrayConst(name, seen = new Set()) {
   if (seen.has(name)) throw new Error(`recursive array const ${name}`);
@@ -1695,14 +1699,19 @@ const matrix = {
   cost_matrix_design: {
     evidence_path: "evidence/al274-kani-coverage-matrix/cost-matrix-design.md",
     comparability: ["comparable", "partial", "not-comparable"],
-    property_measurements: null,
-    assurance_pack_measurements: null,
-    missing_reason: "Property/pack の完全集計を実測していない。既存 proof/group 記録から補間しない",
+    property_measurements: priorMatrix?.cost_matrix_design?.property_measurements ?? null,
+    assurance_pack_measurements:
+      priorMatrix?.cost_matrix_design?.assurance_pack_measurements ?? null,
+    missing_reason:
+      priorMatrix?.cost_matrix_design?.missing_reason ??
+      "Property/pack の完全集計を実測していない。既存 proof/group 記録から補間しない",
   },
   approval_required_decisions: [],
   approval_required_note:
     "既存 Requiredを弱める再分類は適用していない。dynamic/parser integrationをKani local proofの保証範囲から外す記述は、POLICIES §6.2-6.4と既存boundary ruleにある手法適合の明確化であり、Property自体の Required stateは維持する。今後 Bounded Exhaustive Requiredを Property Tested/Deferredへ下げる提案が必要になった場合は、適用せず別途承認対象として記録する",
 };
+
+if (priorMatrix?.cost_matrix) matrix.cost_matrix = priorMatrix.cost_matrix;
 
 fs.mkdirSync(outDir, { recursive: true });
 fs.writeFileSync(path.join(outDir, "coverage-matrix.json"), `${JSON.stringify(matrix, null, 2)}\n`);
@@ -1736,6 +1745,18 @@ for (const r of rows) {
 }
 md += `\n## Spike exclusion\n\n\`spike_\` harness ${spike.length}件は ablation/solver/stub比較の実験資産であり、canonical registry・coverage・assurance集計へ混ぜない: ${spike.map((x) => `\`${x}\``).join(", ")}。\n`;
 md += `\n## 境界の要約\n\n- Kaniで網羅的に証明するのは、scalar/fixed-width/finite composition、fixed prefix extraction、single-step boundary、3要素程度までの finite compositionである。\n- bounded modelに留めるのは、scan、movi/strl/packet/table/capture/copy の small compositionである。4件以上、任意長、dynamic Vec、深いwalkerへ拡張しない。\n- proptest/integration/fuzzingへ委ねるのは、writer/reader round-trip、corruption/truncation、partial ingest、構造facts、広い生成空間である。Fuzzingは現行 Required laneではない。\n- Lean candidateは任意長 scan termination、timing accumulation、u64 overflow invariant、bit-level PCM conversionの数学的性質に限定して評価する。採否は未決定で Required assuranceではない。\n- dynamic arbitrary length、parser integration、公開 API 全体 no-panic、diagnostics、I/O、allocationは local proof Passの範囲に含めない。\n`;
+if (matrix.cost_matrix?.assurance_pack) {
+  const pack = matrix.cost_matrix.assurance_pack;
+  md += `
+<!-- al274-cost-matrix-completion:start -->
+## Controlled assurance-pack cost measurement
+
+最新の controlled lane は \`${pack.run_id}\` (${pack.lane_started_at})。wall time ${(pack.lane_wall_time_ms / 1000).toFixed(3)} s、selected member ${pack.selected_member_count}、recorded attempt ${pack.recorded_attempt_count}、missing ${pack.missing_attempts.length}。詳細は \`${pack.evidence_path}\` と \`evidence/al274-cost-matrix-completion/cost-measurement.md\`。
+
+<!-- al274-cost-matrix-completion:end -->
+`;
+}
+
 fs.writeFileSync(path.join(outDir, "coverage-matrix.md"), md);
 
 let cost = `# AL#274 assurance-cost matrix\n\nこの表は観測済み proof/group の費用を記録する。[完全 cost matrix の設計](cost-matrix-design.md)は Property/assurance pack、legacy inventory、mutation、cache/lane、再実行シナリオと比較条件を定義する。Property/pack は未計測で、欠測を補間しない。旧 whole-call timeout は proof 完了時間に含めない。\n\n## Group別 canonical/post-revert cost\n\n| group | lane | verdict | proofs | total elapsed | max RSS | 再実行costの解釈 | comparability |\n| --- | --- | --- | ---: | ---: | ---: | --- | --- |\n`;
@@ -1757,6 +1778,37 @@ MP4 float C4/C5 ordering は \`mp4-pcm-decode\` の選択再実行に 2 件を�
 
 4+ entries や任意長 stream への直接拡張は今回実装しない。必要な接続条件を先に定義し、実行戦術は後続 slice で評価する。
 `;
+if (matrix.cost_matrix?.assurance_pack) {
+  const pack = matrix.cost_matrix.assurance_pack;
+  const comparisons = matrix.cost_matrix.comparisons ?? [];
+  const scenarios = matrix.cost_matrix.rerun_scenarios ?? [];
+  cost += `
+<!-- al274-cost-matrix-completion:start -->
+## Controlled assurance-pack comparison judgments
+
+controlled lane \`${pack.run_id}\` の wall time ${(pack.lane_wall_time_ms / 1000).toFixed(3)} s、attempt elapsed sum ${pack.observed_attempt_elapsed_ms == null ? "null" : `${(pack.observed_attempt_elapsed_ms / 1000).toFixed(3)} s`}、observed max RSS ${pack.max_observed_rss_kb ?? "null"} KiB。lane process-tree peak RSSは未計測。
+
+| comparison | classification | reason |
+| --- | --- | --- |
+`;
+  for (const c of comparisons)
+    cost += `| ${c.comparison_id} | ${c.classification} | ${esc(c.reason)} |
+`;
+  cost += `
+## Defined rerun scenarios
+
+| scenario | impacted Property | members | expected measured attempt elapsed | completed proof cost | max RSS |
+| --- | --- | --- | ---: | ---: | ---: |
+`;
+  for (const r of scenarios) {
+    cost += `| ${r.scenario_id} | ${r.impacted_properties.join("<br>")} | ${r.selected_members.map((m) => `\`${m}\``).join("<br>")} | ${r.expected_cost.observed_attempt_elapsed_ms == null ? "null" : `${(r.expected_cost.observed_attempt_elapsed_ms / 1000).toFixed(3)} s`} | ${r.expected_cost.completed_proof_cost_ms == null ? "null" : `${(r.expected_cost.completed_proof_cost_ms / 1000).toFixed(3)} s`} | ${r.expected_cost.max_observed_rss_kb ?? "null"} KiB |
+`;
+  }
+  cost += `
+<!-- al274-cost-matrix-completion:end -->
+`;
+}
+
 fs.writeFileSync(path.join(outDir, "cost-comparison.md"), cost);
 console.log(
   `wrote matrix: harnesses=${rows.length}, local=${matrix.counts.canonical_local}, legacy=${matrix.counts.legacy_inventory}, spike=${spike.length}, proptest=${proptest.length}`,

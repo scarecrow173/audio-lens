@@ -1,6 +1,6 @@
 # 完全 cost matrix の設計
 
-現行の [cost comparison](cost-comparison.md) は観測済み proof/group の記録である。完全 cost matrix は、同じ計測を異なる集計単位から参照し、欠測と未完了を保ったまま旧新の保証と費用を比較する設計とする。この slice では新規計測をせず、既存値を補間しない。
+現行の [cost comparison](cost-comparison.md) は観測済み proof/group の記録である。完全 cost matrix は、同じ計測を異なる集計単位から参照し、欠測と未完了を保ったまま旧新の保証と費用を比較する設計とする。当初の design slice では新規計測をせず、既存値を補間しなかった。cost matrix completion slice では、この契約に従って controlled assurance-pack lane を 1 回実測し、測定不能な項目だけを `null` / `unmeasured` として残す。
 
 ## 行の識別と測定条件
 
@@ -31,3 +31,9 @@ Cache は依存・build・solver 相当の状態ごとに cold/warm/unknown と�
 `comparable` は対象メトリクスの定義と実行条件が揃い、比較する保証の範囲・強度が同等で、必要な計測が揃う場合とする。`partial` は一部の共通メンバーまたは共通指標のみ比較可能な場合で、母集団・欠測・保証差を示す。`not-comparable` は旧 whole-call の timeout と局所 proof 完了時間、未知 cache と既知 cold/warm、異なる測定範囲の RSS など、同じ指標として比較できない場合に用いる。異なる保証範囲でも費用の観測値を併記できるが、速度比を示して同等の証明とみなさない。
 
 再実行は変更箇所から影響 Property と接続条件を求め、対応 member を重複なく選んだシナリオ単位で記録する。既知の clean/warm、cold、失敗からの再試行、mutation を伴う更新を分け、setup・通常 attempt・必要な再試行・復元後確認を内訳として残す。選択規則の設計は runner/Daily の実装変更を意味しない。集計が不足する場合は観測済み group を参照し、property/pack の実測欄は `null` のままとする。
+
+## Controlled measurement implementation
+
+cost matrix completion では、Run は `mise run measure-formal-cost` が起動した 1 回の assurance-pack lane、Attempt は runner が記録した proof ごとの実行、Aggregate は `cost-measurement.json` と coverage matrix の `cost_matrix`、Comparison は同 JSON/Markdown の managed section に記録する。runner の `assurance-pack` alias は legacy inventory を除く canonical local proof の選択単位であり、Property 個別の rerun group や未指定全件 lane の意味論を変えない。
+
+lane process tree peak RSS、cache reuse、proptest/接続条件/legacy whole-call の同 lane cost、未実施 rerun scenario の lane wall time は、直接測定しない限り欠測とする。controlled measurement の member Pass を Property overall Pass へ転用しない。

@@ -12,7 +12,7 @@ baseline `origin/main`: `365053ba2f44b655e7a1b19572635ac5951a1ab6`（PR #319 mer
 
 ## 正本ファイル
 
-- `coverage-matrix.json`: machine-readable matrix の正本。
+- `coverage-matrix.json`: machine-readable matrix の正本。controlled measurement 後は top-level `cost_matrix` もここに保持する。
 - `coverage-matrix.md`: `coverage-matrix.json` の人間向け写し。
 - `cost-comparison.md`: proof group 別 elapsed/max RSS/選択再実行 cost と比較不能条件。
 - `validate-matrix.mjs`: matrix/runner/proptest/spike/evidence path の fail-closed 照合 script。
@@ -32,7 +32,7 @@ top-level keys:
 
 - `baseline_origin_main`: matrix を作製した基準 SHA。
 - `vocabulary`: requirement state、verdict、assurance kind、canonical classification の語彙。
-- `counts`: canonical 76、canonical local 57、legacy inventory 19、spike excluded 12、正規 proptest 13、deterministic regression 1、Property 30。
+- `counts`: 現行は canonical 104、canonical local 85、legacy inventory 19、spike excluded 12、正規 proptest 13、deterministic regression 11、Property 30。初版の記録は 76/57 だった。
 - `execution_contract`: registry、選択再実行、assurance pack shape、Daily 集約の実行契約。runner semantics や CI 契約を変更しない。
 - `properties`: 30 Property の要求状態、Property-level verdict、Kani/proptest/Lean/Deferred 分担、接続条件、未証明 scope。
 - `harnesses`: 76 canonical harness の row。
@@ -72,8 +72,8 @@ top-level keys:
 
 ## 分類結果
 
-- canonical harness: 76
-- canonical local proof: 57（25 group、全件 Pass evidence）
+- canonical harness: 104
+- canonical local proof: 85（34 group、全件 Pass evidence）
 - legacy inventory: 19（`detect_format_signature_rules` だけ Pass、残り 18 は timeout/NotRun inventory）
 - spike excluded: 12
 - 正規 proptest: 13
@@ -85,7 +85,8 @@ top-level keys:
 - runner registry は `tools/run-formal-kani.mjs` の `HARNESSES` が正本であり、本 matrix は read-only で照合する。
 - `AL_KANI_HARNESS_GROUP` / `AL_KANI_HARNESSES` は選択再実行の入口である。group と subset は排他、unknown harness は fail-closed `not_run`。
 - Required assurance pack は local proof group で選択再実行する。legacy inventory は Required assurance 計算に入れない。
-- 未指定の全件 lane は現行 runner semantics 上 76 件を逐次実行し、legacy timeout を含む。したがって全件 lane の非ゼロ/timeoutを assurance pack の Fail と読み替えない。
+- `assurance-pack` は legacy inventory を除く canonical local proof を 1 lane で選択する cost measurement 用 alias である。matrix row の `rerun_group` ではない。
+- 未指定の全件 lane は現行 runner semantics 上 104 件を逐次実行し、legacy timeout を含む。したがって全件 lane の非ゼロ/timeoutを assurance pack の Fail と読み替えない。
 - Daily Full CI への集約は design contract として文書化するだけであり、本 slice は CI/Daily workflow、runner、並列化を変更しない。
 
 ## Validation
@@ -99,7 +100,7 @@ mise exec -- node evidence/al274-kani-coverage-matrix/validate-matrix.mjs
 期待結果:
 
 ```text
-validate-matrix: PASS canonical=76 local=57 legacy=19 spike_excluded=12 proptest=13 deterministic=1 properties=30
+validate-matrix: PASS canonical=104 local=85 legacy=19 spike_excluded=12 proptest=13 deterministic=1 properties=30
 ```
 
 script は runner registry、group membership、matrix Property ID、canonical 76 harness の網羅、spike exclusion、正規 proptest inventory、evidence path existence、unknown harness、matrix 漏れ、重複を fail-closed に検査する。`tools/run-formal-kani.mjs` と formal test file は read-only で解析する。

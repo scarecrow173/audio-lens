@@ -79,3 +79,23 @@ MP4 float scalar decode は既存 integer/stream-copy proof へ合成せず、�
 MP4 float C4/C5 ordering は `mp4-pcm-decode` の選択再実行に 2 件を追加した。上表は post-revert の 7 件の費用であり、旧 validation/integer の 5 件や float scalar の 2 件とは保証範囲が異なる。幅別の費用と近傍 regression は [slice verification](../al274-mp4-pcm-float-order-proof/verification.md) を参照する。
 
 4+ entries や任意長 stream への直接拡張は今回実装しない。必要な接続条件を先に定義し、実行戦術は後続 slice で評価する。
+
+<!-- al274-cost-matrix-completion:start -->
+## Controlled assurance-pack measurement
+
+| lane | verdict breakdown | proofs | lane wall | observed attempt elapsed | max proof RSS | comparability |
+| --- | --- | ---: | ---: | ---: | ---: | --- |
+| `controlled-assurance-pack-2026-12-03T14-07-08-907Z` | `{"Pass":85}` | 85/85 | 2763.734 s | 2761.267 s | 4031720 KiB | pack内の同一条件集計。外部 lane との厳密比較は行わない |
+
+controlled lane の measured member cost は rerun scenario の予想 cost に使う。一方で lane process tree peak RSS は unmeasured、cache reuse は unknown、proptest/接続条件/legacy whole-call は lane 外である。
+
+### Updated comparison classification
+
+| comparison | classification | reason |
+| --- | --- | --- |
+| `controlled-pack-vs-separate-group-sums` | partial | 同じ proof populationと attempt cost を照合できるが、cache/build reuse と lane boundary が違うため lane wall time の厳密な新旧比較や速度比には使えない |
+| `new-local-vs-legacy-whole-call` | not-comparable | 旧 proof の大半は完了していないため完了時間と完了時 peak RSS が存在しない。timeout/abort を完了時間に転記せず、速度比・メモリ削減率を保証同等の根拠にしない |
+| `controlled-members-vs-prior-group-members` | partial | member ごとの観測値は参照できるが、cache と checkout の差を除いた厳密な性能比較ではない。差分を速度改善・悪化の証拠にしない |
+
+厳密な旧新比較ができない理由は変わらない。旧 whole-call proof は大半が timeout/NotRun で完了時間と完了時 peak RSS がなく、保証範囲も公開 API whole-call と narrow local seam で異なる。timeout/abort を完了時間へ転記せず、速度比やメモリ削減率を保証同等の根拠にしない。
+<!-- al274-cost-matrix-completion:end -->

@@ -202,6 +202,18 @@ if (matrix) {
   for (const group of Object.keys(matrixGroupMembers))
     if (!groups[group]) fail(`matrix unknown rerun group ${group}`);
 
+  const canonicalLocalNames = rows
+    .filter((r) => r.canonical_classification === "canonical local")
+    .map((r) => r.harness);
+  const flattenedGroupMembers = unique(Object.values(groups).flat());
+  if (!runner.includes('const ASSURANCE_PACK_GROUP = "assurance-pack";'))
+    fail("runner missing assurance-pack alias");
+  if (!sameSet(flattenedGroupMembers, canonicalLocalNames)) {
+    fail(
+      `assurance-pack member mismatch: runner-only=${diff(flattenedGroupMembers, canonicalLocalNames)} matrix-only=${diff(canonicalLocalNames, flattenedGroupMembers)}`,
+    );
+  }
+
   const spikeText =
     read("crates/al-media/tests/formal_wav.rs") +
     "\n" +
@@ -339,11 +351,130 @@ if (matrix) {
   if (
     !costDesign?.evidence_path ||
     !exists(costDesign.evidence_path) ||
-    costDesign.property_measurements !== null ||
-    costDesign.assurance_pack_measurements !== null ||
+    costDesign.property_measurements?.status !== "measured" ||
+    costDesign.assurance_pack_measurements?.status !== "measured" ||
     !costDesign.missing_reason
   ) {
-    fail("cost matrix design evidence or missing-measurement marker mismatch");
+    fail("cost matrix design evidence or measurement marker mismatch");
+  }
+
+  const costMatrix = matrix.cost_matrix;
+  if (costMatrix?.schema !== "al274-cost-matrix/v1") {
+    fail("coverage matrix lacks cost_matrix schema al274-cost-matrix/v1");
+  } else {
+    const pack = costMatrix.assurance_pack;
+    if (!pack) {
+      fail("cost_matrix lacks assurance_pack aggregate");
+    } else {
+      if (pack.selection !== "assurance-pack") fail("assurance pack selection mismatch");
+      if (!sameSet(pack.selected_members ?? [], canonicalLocalNames)) {
+        fail(
+          `assurance pack aggregate member mismatch: aggregate-only=${diff(pack.selected_members ?? [], canonicalLocalNames)} matrix-only=${diff(canonicalLocalNames, pack.selected_members ?? [])}`,
+        );
+      }
+      if ((pack.selected_members ?? []).length !== unique(pack.selected_members ?? []).length)
+        fail("assurance pack aggregate contains duplicate selected members");
+      if (pack.selected_member_count !== canonicalLocalNames.length)
+        fail(`assurance pack selected count mismatch: ${pack.selected_member_count}`);
+      if (pack.distinct_member_count !== canonicalLocalNames.length)
+        fail(`assurance pack distinct count mismatch: ${pack.distinct_member_count}`);
+      if (!Array.isArray(pack.missing_attempts) || !Array.isArray(pack.extra_attempts))
+        fail("assurance pack missing/extra attempts are not arrays");
+      if ((pack.extra_attempts ?? []).length !== 0)
+        fail(`assurance pack extra attempts: ${(pack.extra_attempts ?? []).join(",")}`);
+      if (typeof pack.lane_wall_time_ms !== "number" || pack.lane_wall_time_ms <= 0)
+        fail("assurance pack lane wall time is not a positive measurement");
+      if (pack.lane_process_tree_peak_rss_kb !== null || !pack.lane_process_tree_peak_rss_reason)
+        fail("lane process-tree peak RSS must remain null with an explicit unmeasured reason");
+      const breakdownTotal = Object.values(pack.verdict_breakdown ?? {}).reduce(
+        (sum, n) => sum + (typeof n === "number" ? n : 0),
+        0,
+      );
+      if (breakdownTotal !== canonicalLocalNames.length)
+        fail(`assurance pack verdict breakdown total mismatch: ${breakdownTotal}`);
+      if (!pack.evidence_path || !exists(pack.evidence_path))
+        fail(`assurance pack evidence missing: ${pack.evidence_path}`);
+    }
+
+    const propertyAggregates = costMatrix.property_aggregates ?? [];
+    if (propertyAggregates.length !== 30)
+      fail(`property aggregate count mismatch: ${propertyAggregates.length}`);
+    for (const p of matrix.properties ?? []) {
+      const aggregate = propertyAggregates.find((x) => x.unit_id === p.id);
+      if (!aggregate) {
+        fail(`missing property aggregate: ${p.id}`);
+        continue;
+      }
+      const expectedMembers = rows
+        .filter(
+          (r) => r.canonical_classification === "canonical local" && r.property_ids.includes(p.id),
+        )
+        .map((r) => r.harness);
+      if (!sameSet(aggregate.selected_members ?? [], expectedMembers))
+        fail(
+          `property aggregate member mismatch ${p.id}: aggregate-only=${diff(aggregate.selected_members ?? [], expectedMembers)} matrix-only=${diff(expectedMembers, aggregate.selected_members ?? [])}`,
+        );
+      if (
+        (aggregate.selected_members ?? []).length !==
+        unique(aggregate.selected_members ?? []).length
+      )
+        fail(`property aggregate contains duplicate members: ${p.id}`);
+      if (aggregate.property_overall_verdict !== p.overall_verdict)
+        fail(`property aggregate overall verdict drift: ${p.id}`);
+      if (!aggregate.duplicate_accounting || !/dedupe/.test(aggregate.duplicate_accounting))
+        fail(`property aggregate lacks dedupe rule: ${p.id}`);
+    }
+
+    const scenarios = costMatrix.rerun_scenarios ?? [];
+    if (!Array.isArray(scenarios) || scenarios.length === 0)
+      fail("cost_matrix lacks rerun scenarios");
+    const copyScenario = scenarios.find(
+      (s) => s.scenario_id === "rerun-mp4-extract-sample-bytes-v1",
+    );
+    if (!copyScenario) {
+      fail("missing rerun-mp4-extract-sample-bytes-v1 scenario");
+    } else {
+      if (!sameSet(copyScenario.impacted_properties ?? [], ["MP4-PCM-EXTRACT-007"]))
+        fail("rerun scenario impacted properties mismatch");
+      if (!sameSet(copyScenario.selected_members ?? [], groups["mp4-pcm-stream-copy"] ?? []))
+        fail("rerun scenario selected members mismatch");
+      if (!copyScenario.selection_rule || !copyScenario.expected_cost_basis)
+        fail("rerun scenario lacks selection rule or expected-cost basis");
+      if (copyScenario.expected_cost?.lane_wall_time_ms !== null)
+        fail("unexecuted rerun scenario lane wall time must remain null");
+    }
+
+    const comparisons = costMatrix.comparisons ?? [];
+    const comparisonClass = new Map(comparisons.map((c) => [c.comparison_id, c]));
+    for (const [id, expected] of [
+      ["controlled-pack-vs-separate-group-sums", "partial"],
+      ["new-local-vs-legacy-whole-call", "not-comparable"],
+      ["controlled-members-vs-prior-group-members", "partial"],
+    ]) {
+      const row = comparisonClass.get(id);
+      if (!row) fail(`missing comparison ${id}`);
+      else if (row.classification !== expected || !row.reason)
+        fail(`comparison ${id} classification mismatch: ${row.classification}`);
+    }
+    for (const row of comparisons) {
+      if (!["comparable", "partial", "not-comparable"].includes(row.classification))
+        fail(`unknown comparison classification: ${row.comparison_id}`);
+    }
+
+    if (!costMatrix.measurement_evidence || !exists(costMatrix.measurement_evidence)) {
+      fail(`cost measurement evidence missing: ${costMatrix.measurement_evidence}`);
+    } else {
+      const evidence = JSON.parse(read(costMatrix.measurement_evidence));
+      if (evidence.schema !== "al274-cost-matrix-completion/v1")
+        fail(`cost measurement evidence schema mismatch: ${evidence.schema}`);
+      if (evidence.run?.run_id !== costMatrix.run?.run_id)
+        fail("cost measurement run_id does not match matrix aggregate");
+      if (!Array.isArray(evidence.attempts)) fail("cost measurement attempts is not an array");
+      if ((evidence.attempts ?? []).length !== pack?.recorded_attempt_count)
+        fail("cost measurement attempt count does not match assurance pack aggregate");
+      if (!evidence.aggregates?.assurance_pack || !Array.isArray(evidence.aggregates?.properties))
+        fail("cost measurement lacks assurance-pack/property aggregates");
+    }
   }
 
   // 明示的な過剰保証の禁止: local Pass が dynamic/parser integration/public API no-panic を

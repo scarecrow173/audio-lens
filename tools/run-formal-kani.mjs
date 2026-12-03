@@ -351,6 +351,13 @@ const HARNESS_GROUPS = {
   "avi-wb-concatenation": AVI_WB_CONCATENATION_HARNESSES,
 };
 
+// `assurance-pack` は legacy inventory を除く canonical local proof 全件を
+// 1 回の controlled lane として選択する alias。個別 rerun group の membership
+// や未指定全件 lane の意味論は変えない。cost matrix 用の選択単位であり、
+// matrix row の `rerun_group` には書かない。
+const ASSURANCE_PACK_GROUP = "assurance-pack";
+const ASSURANCE_PACK_HARNESSES = [...new Set(Object.values(HARNESS_GROUPS).flat())];
+
 const HARNESSES = [
   "decode_wav_never_panics_signed",
   "wav_frame_count_never_panics_signed",
@@ -428,11 +435,11 @@ const SUBSET = process.env.AL_KANI_HARNESSES
 if (GROUP && SUBSET) {
   verdict("not_run", "AL_KANI_HARNESS_GROUP and AL_KANI_HARNESSES are mutually exclusive");
 }
-if (GROUP && !HARNESS_GROUPS[GROUP]) {
+if (GROUP && GROUP !== ASSURANCE_PACK_GROUP && !HARNESS_GROUPS[GROUP]) {
   verdict(
     "not_run",
     `unknown harness group in AL_KANI_HARNESS_GROUP: ${GROUP} ` +
-      `(registered: ${Object.keys(HARNESS_GROUPS).join(", ")})`,
+      `(registered: ${[ASSURANCE_PACK_GROUP, ...Object.keys(HARNESS_GROUPS)].join(", ")})`,
   );
 }
 if (SUBSET) {
@@ -446,7 +453,9 @@ if (SUBSET) {
   }
 }
 const SELECTED = GROUP
-  ? HARNESS_GROUPS[GROUP]
+  ? GROUP === ASSURANCE_PACK_GROUP
+    ? ASSURANCE_PACK_HARNESSES
+    : HARNESS_GROUPS[GROUP]
   : SUBSET
     ? HARNESSES.filter((h) => SUBSET.has(h))
     : HARNESSES;
@@ -524,7 +533,9 @@ if (LOG_DIR) fs.mkdirSync(LOG_DIR, { recursive: true });
 const results = [];
 for (const harness of SELECTED) {
   const startedAt = performance.now();
+  const startedAtIso = new Date().toISOString();
   const r = runKani(harness);
+  const endedAtIso = new Date().toISOString();
   const elapsedMs = Math.round(performance.now() - startedAt);
   const out = `${r.stdout ?? ""}\n${r.stderr ?? ""}`;
   const timedOut = r.error?.code === "ETIMEDOUT";
@@ -542,6 +553,8 @@ for (const harness of SELECTED) {
     bad: /VERIFICATION:- FAILED/.test(out),
     timedOut,
     status: r.status,
+    started_at: startedAtIso,
+    ended_at: endedAtIso,
     elapsed_ms: elapsedMs,
     max_rss_kb: maxRssKb ? Number(maxRssKb) : null,
     peak_memory_measurement: GNU_TIME ? "/usr/bin/time -v" : "unmeasured",
