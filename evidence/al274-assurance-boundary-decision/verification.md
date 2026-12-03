@@ -7,7 +7,7 @@
 | matrix 再生成 | `mise exec -- node evidence/al274-kani-coverage-matrix/build-matrix.mjs` | 0 | Pass。108 canonical / 89 local / 19 legacy / 12 spike / 14 proptest |
 | matrix 書式 | `mise exec -- biome check --write evidence/al274-kani-coverage-matrix/coverage-matrix.json` | 0 | Pass。再生成の書式差分のみ解消し、matrix は base と差分なし |
 | matrix validation | `mise exec -- node evidence/al274-kani-coverage-matrix/validate-matrix.mjs` | 0 | Pass。deterministic 18 / properties 30 を含め照合 |
-| Markdown/front matter/リンク | PowerShell で必須 front matter keys、code fence の対応、5 Markdown の全ローカルリンク先の存在を検査 | 0 | Pass。[記録](./markdown-links.txt)。外部 URL は対象外 |
+| Markdown/front matter/リンク | PowerShell で必須 front matter keys、code fence の対応、6 Markdown の40ローカルリンク先の存在を検査 | 0 | Pass。[記録](./markdown-links.txt)。外部 URL は対象外 |
 | 軽量衛生チェック | `mise exec -- prek run --all-files` | 0 | Pass。[記録](./prek.txt)。illegal Windows names は no files で Skipped |
 | 差分検査 | `git diff --check` と generated matrix の `git diff --exit-code` | 0 | Pass。matrix 値と production/test/proof code は差分なし |
 
