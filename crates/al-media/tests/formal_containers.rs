@@ -1173,6 +1173,57 @@ fn base_avi() -> Vec<u8> {
     ))
 }
 
+#[test]
+fn avi_first_audio_error_precedence_survives_partial_ingest() {
+    let mut first = AviStreamSpec::pcm_audio(1, 8_000);
+    first.format.clear();
+    let mut spec = AviSpec {
+        width: 4,
+        height: 2,
+        usec_per_frame: 33_333,
+        total_frames: None,
+        streams: vec![
+            AviStreamSpec::video(4, 2, 30),
+            first,
+            AviStreamSpec::pcm_audio(1, 48_000),
+        ],
+        packets: vec![MoviPacket::audio(2, vec![0x34, 0x12])],
+    };
+    for (first_payload, kind, reason) in [
+        (
+            None,
+            UnavailableKind::Capability,
+            "decode/input unavailable: audio stream carries no wb packets",
+        ),
+        (
+            Some(vec![]),
+            UnavailableKind::Capability,
+            "decode/input unavailable: audio stream carries no wb packets",
+        ),
+        (
+            Some(vec![0x12]),
+            UnavailableKind::Malformed,
+            "decode/malformed: fmt chunk shorter than 16 bytes",
+        ),
+    ] {
+        spec.packets.truncate(1);
+        if let Some(body) = first_payload {
+            spec.packets.push(MoviPacket::audio(1, body));
+        }
+        let media = decode_avi(&write_avi(&spec), &VideoFeatureConfig::default()).unwrap();
+        assert!(media.audio.is_none());
+        assert_eq!(
+            media.audio_unavailable.as_deref(),
+            Some(format!("AVI audio stream: {reason}").as_str())
+        );
+        let failure = media.audio_failure.unwrap();
+        assert_eq!(failure.kind, kind);
+        assert_eq!(failure.reason, reason);
+        assert!(media.video.is_some());
+        assert_eq!(media.timing.len(), 3);
+    }
+}
+
 // ---------------------------------------------------------------------------
 // Properties
 // ---------------------------------------------------------------------------
