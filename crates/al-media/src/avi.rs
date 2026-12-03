@@ -1927,6 +1927,78 @@ mod proofs {
     }
 
     #[kani::proof]
+    #[kani::unwind(18)]
+    fn avi_audio_float32_nan_stereo_bounded_classification() {
+        // IEEE Float32 stereo, 8 kHz, 64 kB/s, block align 8.
+        let strf = [3, 0, 2, 0, 0x40, 0x1f, 0, 0, 0, 0xfa, 0, 0, 8, 0, 32, 0];
+        let sign_and_fraction = kani::any::<u32>() & 0x807f_ffff;
+        kani::assume(sign_and_fraction & 0x007f_ffff != 0);
+        kani::cover!(
+            sign_and_fraction & 0x8040_0000 == 0,
+            "positive signaling NaN"
+        );
+        kani::cover!(
+            sign_and_fraction & 0x8040_0000 == 0x0040_0000,
+            "positive quiet NaN"
+        );
+        kani::cover!(
+            sign_and_fraction & 0x8040_0000 == 0x8000_0000,
+            "negative signaling NaN"
+        );
+        kani::cover!(
+            sign_and_fraction & 0x8040_0000 == 0x8040_0000,
+            "negative quiet NaN"
+        );
+        let nan = (sign_and_fraction | 0x7f80_0000).to_le_bytes();
+        let [a, b, c, d] = nan;
+        let first_frame = [a, b, c, d, 0, 0, 0, 0x80]; // NaN, -0.0
+        let second_frame = [0, 0, 0xc0, 0x3f, 0, 0, 0x80, 0xff]; // 1.5, -∞
+        let streams = [audio_proof_stream(*b"auds", &strf)];
+        let packets = [
+            MoviPacket {
+                stream_no: 0,
+                kind: *b"wb",
+                body: &first_frame,
+            },
+            MoviPacket {
+                stream_no: 0,
+                kind: *b"wb",
+                body: &second_frame,
+            },
+        ];
+        let Some(Ok(audio)) = decode_first_avi_audio(&streams, &packets) else {
+            panic!("complete Float32 stereo frames");
+        };
+        assert!(
+            audio.channels == 2 && audio.sample_rate == 8_000,
+            "strf layout"
+        );
+        assert!(
+            audio.bits_per_sample == 32 && audio.sample_format == SampleFormat::Float32,
+            "Float32"
+        );
+        assert!(audio.samples.len() == 4, "two complete stereo frames");
+        let bits = audio.samples[0].to_bits();
+        assert!(
+            bits & 0x7ff0_0000_0000_0000 == 0x7ff0_0000_0000_0000
+                && bits & 0x000f_ffff_ffff_ffff != 0,
+            "first frame left is NaN"
+        );
+        assert!(
+            audio.samples[1].to_bits() == 0x8000_0000_0000_0000,
+            "first frame right is negative zero"
+        );
+        assert!(
+            audio.samples[2].to_bits() == 0x3ff8_0000_0000_0000,
+            "second frame left is 1.5"
+        );
+        assert!(
+            audio.samples[3].to_bits() == 0xfff0_0000_0000_0000,
+            "second frame right is negative infinity"
+        );
+    }
+
+    #[kani::proof]
     #[kani::unwind(5)]
     fn avi_audio_decode_precedence_bounded_exact() {
         let video = [audio_proof_stream(*b"vids", &[])];
