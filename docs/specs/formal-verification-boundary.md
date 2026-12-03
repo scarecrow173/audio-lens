@@ -4,7 +4,7 @@ type: "spec"
 status: "proposed"
 title: "Media Parser Property 起点の形式的検証境界: Kani / Property Test / Lean 検討範囲 (Issue #274)"
 created: "2026-11-28"
-updated: "2026-11-30"
+updated: "2026-12-04"
 owners: []
 relations:
   source:
@@ -125,9 +125,17 @@ Kani local proof の第一候補は次の性質である。
 | AVI-TIME-004 / `avi_stream_start_tick_exact`、`avi_tick_advance_sampled_exact`、`avi_tick_advance_unsampled_exact`、`avi_stream_clock_initial_exact`、`avi_stream_clock_step_sampled_exact`、`avi_stream_clock_step_unsampled_exact` | 全 u32 start/scale 入力対の start tick と overflow exactness。全 u32 scale/sample-size/payload length と caller 事前条件を満たす remainder に対する 1 packet の商・剰余 exactness、remainder carry、i64 受理/拒否 complement(dwSampleSize != 0)と scale 固定 advance(dwSampleSize == 0)。初期 state の remainder 0、返却 pre-tick、post-state `checked_add`、remainder 受け渡しを含む 1 packet state composition | local proof は Pass、Property 全体は NotRun | 複数 packet の accumulation invariant、任意長 packet 列の termination/overflow invariant、stream separation/interleaving、PCM/parser integration |
 | AVI-PCM-005 / audio strf declaration、wb concatenation proof | WAVEFORMATEX fixed header extraction、3 packet/0..2 byte modelでの first-audio wb copy ordering | local proof は Pass、Property 全体は NotRun | PCM conversion semantics、任意長 copy、dynamic Vec、missing/empty behavior |
 
-Required local proof が Pass した項目でも、上表の残りは証明済みにしない。WAV-PCM-CONV-007、MP4-TABLE-005、MP4-PCM-EXTRACT-007、AVI-MOVI-003、AVI-STREAM-002、AVI-TIME-004、AVI-PCM-005 のように一部 local proof だけが揃っている Property は、Property 全体 verdict として NotRun を維持する。MP4-PCM-EXTRACT-007 では C1–C6 の接続証拠が宣言した assurance kind で揃ったが、任意長合成は machine-checked theorem ではなく documented induction であるため、Pass への flip は保証範囲の変更解釈として Coordinator 判断に残す。AVI residual と f32 NaN payload/sign/quiet bit の保存を既存製品契約には加えない。
+Required local proof が Pass した項目でも、上表の残りは証明済みにしない。WAV-PCM-CONV-007、MP4-PCM-EXTRACT-007、AVI-MOVI-003、AVI-STREAM-002、AVI-TIME-004、AVI-PCM-005 は Property 全体 verdict として NotRun を維持する。MP4-TABLE-005 は Required bounded connection assembly が揃ったため Property overall Pass であり、任意長/full integer table と whole-call symbolic proof は Deferred のままである。
 
-MP4-PCM-EXTRACT-007 の [接続条件 C1–C6](../../evidence/al274-mp4-pcm-extract-boundary/boundary-analysis.md) では、範囲・固定幅変換と順序の一遷移を形式境界とし、有限形状、生成入力、実 parser 統合を区別する。[C1/C2/C5 prefix-transition connection](../../evidence/al274-mp4-pcm-connection-proof/boundary-analysis.md) は production seam の 1 step proof、documented induction、parser oracle の責務を分け、documented induction を machine-checked arbitrary-length theorem と同じ assurance kind にしない。f32 NaN のビット同一性は Accepted residual として未証明のまま管理する。局所の f32 NaN 分類と f64 ワイヤ同一性を弱める変更ではない。
+MP4-PCM-EXTRACT-007 の [接続条件 C1–C6](../../evidence/al274-mp4-pcm-extract-boundary/boundary-analysis.md) では、範囲・固定幅変換と順序の一遷移を形式境界とし、有限形状、生成入力、実 parser 統合を区別する。[C1/C2/C5 prefix-transition connection](../../evidence/al274-mp4-pcm-connection-proof/boundary-analysis.md) は production seam の 1 step proof、documented induction、parser oracle の責務を分ける。
+
+### 2026-12-04 assurance 境界の判断
+
+[判断根拠と後続 slice](../../evidence/al274-assurance-boundary-decision/decision.md)に従い、MP4-PCM-EXTRACT-007 の documented induction + parser oracle だけでは Required assurance を満たさないと判断する。C1/C2/C5 の任意有限列に対する prefix 保持・連結・index の machine-checked theorem と、production caller・固定幅 checked 算術への対応を Required とする。固定 shape や有限 alphabet の step proof を全域の帰納ステップに読み替えない。未取得のため Property overall は NotRun を維持する。Lean は手法候補であり、この判断によって依存追加や proof 実装を承認しない。
+
+MP4 f32 NaN sign/payload/quiet bit のビット同一性だけは、既存判断の Accepted residual を維持する。WAV-PCM-CONV-007 の同種ビット保存は Required/unproven、verdict は NotRun とする。WAV の同形式再 encode に関する lossless 契約を、MP4 の native-scale widening の判断で限定しない。既存の NaN 分類、非 NaN の変換精度、f64 ワイヤ同一性の local Pass は維持する。WAV の NaN ビット往復保存を証明済みとせず、実現できない場合の契約変更は別途承認に残す。
+
+両 Property の overall verdict は変わらないため coverage matrix の値は更新しない。matrix 内の Coordinator 判断待ちという注記は判断前の記録であり、現行判断は本節と decision evidence を参照する。旧 evaluation validator は変更せず、AC14 の残件として保持する。
 
 [C4/C5 の有限形状の追加境界](../../evidence/al274-mp4-pcm-float-order-proof/boundary-analysis.md) は、幅別の既存 float scalar proof に接続し、各 frame/channel 座標を wire offset に対応付ける。有限形状から任意長の prefix 不変条件や parser との接続は導かない。
 
@@ -140,7 +148,8 @@ MP4-PCM-EXTRACT-007 の [接続条件 C1–C6](../../evidence/al274-mp4-pcm-extr
 | scalar/fixed-width/finite composition に分解できる算術・validation | Kani Bounded Exhaustive local | MP4-TABLE-005 の spc 3/4・sizes 3..4・小さい追加 shape、AVI-PCM-005 の固定幅 PCM conversion | NotRun(AVI-TIME-004 の one-step arithmetic と 1 packet state composition は Pass。`avi-clock-advance` / `avi-clock-composition` group、多 packet 累積は Lean 候補行のまま) |
 | 3 entry/chunk/packet を超えるが、さらに小さい独立 seam へ分解できる有限 composition | cost 計測付きの bounded Kani local model。直接拡張しない | multi-chunk end-to-end materialization、4 entry 以上の stream-copy、複数 stsc entry跨ぎ | NotRun / cost evaluation required |
 | 広い生成空間・parser integration・writer/reader round-trip・破損入力 | proptest/Fuzzing/統合テスト | MP4 full integer table と parser integration、PCM payload integration、長尺入力、writer output decode、corruption/truncation | Property Tested Pass のものと、接続条件不足で NotRun のものを区別する |
-| 任意長・任意回数の termination/accumulation/overflow invariant | Lean 等の候補。採否は未決定で Required assurance にはしない | 無制限 scan、長い packet 列の timing accumulation、u64 全域の不変条件、bit-level PCM conversion の数学的性質 | Unsupported / evaluation not run |
+| MP4-PCM-EXTRACT-007 C1/C2/C5 の任意長 prefix/連結/index invariant と production 対応 | machine-checked theorem。Lean 等の手法は未選定 | table→map、選択 entry の順序付き連結、sample index→frame/channel。I/O/allocator 自体は含めない | Required / NotRun |
+| その他の任意長・任意回数の termination/accumulation/overflow invariant | Lean 等の候補。採否は未決定で Required assurance にはしない | 無制限 scan、長い packet 列の timing accumulation、u64 全域の不変条件、bit-level PCM conversion の数学的性質 | Unsupported / evaluation not run |
 | 公開 API 全体 no-panic、diagnostics、I/O、allocation、formatter、深い walker、dynamic arbitrary length Vec の symbolic whole-call proof | 形式的検証を直接適用しない / Deferred | legacy whole-call proof が狙った範囲 | Deferred または NotRun。legacy timeout を Pass にしない |
 
 production `decode_pcm_bytes` の mid-sample/mid-frame validation と fixed small integer stream order/interleaving proof は PR #313 で実装済みである。WAV-PCM-LAYOUT-006 の scalar validation exact-complement proof は PR #316、WAV-PCM-CONV-007 integer decode proof は PR #319、float decode exact/classification proof は PR #321 で Pass とした。writer の integer / float encode scalar も全 `f64` bit pattern を保ったまま実用予算内で Pass した（[integer](../../evidence/al274-wav-writer-integer-encode-proof/verification.md)、[float](../../evidence/al274-wav-writer-float-encode-proof/verification.md)）。次の候補は MP4/AVI residual の個別 boundary analysis である。mono/他 frame 数・任意長 stream への structural expansion は decode validation/ordering proof の residual として別途評価する。`mp4_extract_sample_bytes_first_error_bounded_exact` が 3 entry/10 byte/最大 6 byte output で max RSS 3526920 KiB に達した cost cliff を踏まえ、4 entry 以上・任意長 Vec・multi-chunk・parser integration へ直接拡張しない。

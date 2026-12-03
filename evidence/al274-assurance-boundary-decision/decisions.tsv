@@ -1,0 +1,4 @@
+ts	phase	decision	why	evidence	result
+2026-12-04T03:05:22.5284844+09:00	boundary	MP4 C1/C2/C5 の任意長 theorem と production 対応を Required とする	有限 shape の帰納ステップから全域を証明できない	evidence/al274-mp4-pcm-connection-proof/boundary-analysis.md	NotRun
+2026-12-04T03:05:22.5284844+09:00	contract	WAV NaN bits を Required/unproven に維持する	同形式再 encode の既存 lossless 契約に MP4 の例外を転用しない	crates/al-media/src/wav.rs:1250	NotRun
+2026-12-04T03:05:22.5284844+09:00	matrix	generated matrix の値を変えない	Task Spec は overall verdict が変わる場合だけ更新と指定	evidence/al274-assurance-boundary-decision/decision.md	verdict unchanged

@@ -93,6 +93,19 @@ WAV-PCM-CONV-007 overall と MP4/AVI の判断へ転用しない。
 [WAV slice 証跡](../../evidence/al274-wav-selective-closure/verification.md)を参照する。
 既存 controlled pack は 85 member の過去の実測で、現行 89 member pack は未測定である。
 
+## MP4 extraction と WAV NaN の assurance 判定
+
+2026-12-04 の[境界判断](../../evidence/al274-assurance-boundary-decision/decision.md)では、
+MP4-PCM-EXTRACT-007 の documented induction + parser oracle だけで overall Pass としない。
+C1/C2/C5 の任意長合成の machine-checked theorem と production 対応を Required とし、
+未取得のため overall NotRun を維持する。既存 bounded proof と oracle の Pass はその宣言領域だけの保証である。
+
+WAV-PCM-CONV-007 の f32 NaN sign/payload/quiet bit 保存は Required/unproven とする。
+同形式再 encode の lossless 契約を維持し、MP4 の Accepted residual を WAV へ転用しない。
+decode/writer scalar の NaN 分類 Pass は bit 保存や reader/writer 合成の証明ではない。
+WAV overall も NotRun のままである。新たな NaN bit 写像を定義したり、実装の適合を主張したりしない。
+詳細な保証境界は[boundary spec](./formal-verification-boundary.md)を参照する。
+
 ## 器の選択規則
 
 採用する規則は pstack `create-formal-verification-skill` の
