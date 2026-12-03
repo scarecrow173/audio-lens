@@ -1,0 +1,26 @@
+[test] $ cargo test --locked -p al-media --test mp4 ctts_sample_count_mismatch_is_malformed
+   Compiling al-media v0.1.0 (G:\orca\workspaces\audio-lens\al274-mp4-table-overall\crates\al-media)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 6.35s
+     Running tests\mp4.rs (target\debug\deps\mp4-fe4397c24933fef2.exe)
+
+running 1 test
+test ctts_sample_count_mismatch_is_malformed ... FAILED
+
+failures:
+
+---- ctts_sample_count_mismatch_is_malformed stdout ----
+
+thread 'ctts_sample_count_mismatch_is_malformed' (25456) panicked at crates\al-media\tests\mp4.rs:1084:59:
+called `Result::unwrap_err()` on an `Ok` value: Mp4Media { facts: Mp4Facts { brands: Mp4Brands { major_brand: "isom", minor_version: 0, compatible_brands: ["isom", "mp41"] }, movie_timescale: Some(1000), movie_duration_ticks: Some(0), tracks: [Mp4Track { track_index: 0, track_id: Some(1), handler: "vide", codec: Some("avc1"), timescale: 90000, duration_ticks: 15000, language: "und", movie_duration_ticks: Some(15000), sample_count: 5, sync_samples: None, has_edit_list: false, edit_media_time_ticks: None, audio: None, video: Some(Mp4VideoInfo { width: 320, height: 240 }) }], skipped_boxes: ["mdat", "moov/trak/mdia/minf/vmhd", "moov/trak/mdia/minf/dref"] }, pcm_tracks: [], audio_stream: None, packet_lengths: [[4, 4, 4, 4, 4]], audio: None, timing: [StreamTiming { stream: 0, stream_type: "vide", timestamp_origin: SampleTable, start_tick: 0, stream_timestamps: [0, 3000, 6000, 9000, 12000], observation: TimingObservation { clock: Video, timebase_hz: 90000, timestamp_count: 5, intervals: [3000, 3000, 3000, 3000], interval_stats: Some(IntervalStats { min_ticks: 3000, max_ticks: 3000, median_ticks: 3000, mean_ticks: 3000.0 }), drift_ppm: None, discontinuities: [], duplicates: [], drop_candidates: [] } }, StreamTiming { stream: 0, stream_type: "vide", timestamp_origin: SampleTablePts, start_tick: 0, stream_timestamps: [0, 3000, 6000, 9000], observation: TimingObservation { clock: Video, timebase_hz: 90000, timestamp_count: 4, intervals: [3000, 3000, 3000], interval_stats: Some(IntervalStats { min_ticks: 3000, max_ticks: 3000, median_ticks: 3000, mean_ticks: 3000.0 }), drift_ppm: None, discontinuities: [], duplicates: [], drop_candidates: [] } }], integrity: [] }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    ctts_sample_count_mismatch_is_malformed
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 45 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p al-media --test mp4`
+mbx[cache]: 0 hits, 1 misses, 1 not looked up, 2 incremental; 0 B downloaded, 0 B uploaded, 0 B stored locally
+mbx[savings]: 29.9 TiB logical of old files removed while you were busy compiling other things.
+[test] ERROR task failed

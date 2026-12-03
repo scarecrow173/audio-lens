@@ -1,0 +1,8 @@
+[lint] $ if [ "$#" -lt 1 ]; then
+   Compiling al-core v0.1.0 (G:\orca\workspaces\audio-lens\al274-mp4-table-overall\crates\al-core)
+    Checking al-testkit v0.1.0 (G:\orca\workspaces\audio-lens\al274-mp4-table-overall\crates\al-testkit)
+    Checking al-job v0.1.0 (G:\orca\workspaces\audio-lens\al274-mp4-table-overall\crates\al-job)
+    Checking al-media v0.1.0 (G:\orca\workspaces\audio-lens\al274-mp4-table-overall\crates\al-media)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 5.16s
+mbx[cache]: 3 hits, 12 misses; 0 B downloaded, 0 B uploaded, 1.4 MiB stored locally
+mbx[savings]: 17.4 TiB logical of target/ was waiting for checkouts that are never coming back. it has stopped waiting.

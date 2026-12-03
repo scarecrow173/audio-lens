@@ -1,0 +1,29 @@
+[test] $ cargo test --locked -p al-media --test mp4 stsc_undermapped_sample_count_is_malformed
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+   Compiling al-media v0.1.0 (G:\orca\workspaces\audio-lens\al274-mp4-table-overall\crates\al-media)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 5.97s
+     Running tests\mp4.rs (target\debug\deps\mp4-fe4397c24933fef2.exe)
+
+running 1 test
+test stsc_undermapped_sample_count_is_malformed ... FAILED
+
+failures:
+
+---- stsc_undermapped_sample_count_is_malformed stdout ----
+
+thread 'stsc_undermapped_sample_count_is_malformed' (52132) panicked at crates\al-media\tests\mp4.rs:1120:59:
+called `Result::unwrap_err()` on an `Ok` value: Mp4Media { facts: Mp4Facts { brands: Mp4Brands { major_brand: "isom", minor_version: 0, compatible_brands: ["isom", "mp41"] }, movie_timescale: Some(1000), movie_duration_ticks: Some(0), tracks: [Mp4Track { track_index: 0, track_id: Some(1), handler: "soun", codec: Some("sowt"), timescale: 48000, duration_ticks: 2, language: "und", movie_duration_ticks: Some(2), sample_count: 2, sync_samples: None, has_edit_list: false, edit_media_time_ticks: None, audio: Some(Mp4SoundInfo { channels: 1, bits_per_sample: 16, sample_rate: 48000 }), video: None }], skipped_boxes: ["mdat", "moov/trak/mdia/minf/smhd", "moov/trak/mdia/minf/dref"] }, pcm_tracks: [0], audio_stream: Some(0), packet_lengths: [[2, 2]], audio: Some(DecodedAudio { samples: [0.0], channels: 1, sample_rate: 48000, bits_per_sample: 16, sample_format: PcmS16, codec: "pcm_s16le" }), timing: [StreamTiming { stream: 0, stream_type: "soun", timestamp_origin: SampleTable, start_tick: 0, stream_timestamps: [0, 1], observation: TimingObservation { clock: Audio, timebase_hz: 48000, timestamp_count: 2, intervals: [1], interval_stats: Some(IntervalStats { min_ticks: 1, max_ticks: 1, median_ticks: 1, mean_ticks: 1.0 }), drift_ppm: None, discontinuities: [], duplicates: [], drop_candidates: [] } }], integrity: [] }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    stsc_undermapped_sample_count_is_malformed
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 45 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p al-media --test mp4`
+mbx[cache]: 0 hits, 0 misses, 1 not looked up, 2 incremental; 0 B downloaded, 0 B uploaded, 0 B stored locally
+mbx[savings]: 17.4 TiB logical of target/ had outlived its checkouts. it has been dealt with.
+[test] ERROR task failed
