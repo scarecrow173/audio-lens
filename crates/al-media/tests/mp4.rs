@@ -631,6 +631,133 @@ fn finite_multi_run_table_drives_timing_and_pcm_order_through_parser() {
 }
 
 #[test]
+fn mixed_description_multi_chunk_table_copies_only_selected_pcm_in_decode_order() {
+    let le16 = |values: &[i16]| {
+        values
+            .iter()
+            .flat_map(|v| v.to_le_bytes())
+            .collect::<Vec<_>>()
+    };
+    let samples = [
+        le16(&[100]),
+        le16(&[1]),
+        le16(&[200, 201]),
+        le16(&[202]),
+        le16(&[2, 3]),
+        le16(&[4]),
+    ];
+    let chunks = vec![
+        samples[0].clone(),
+        samples[1].clone(),
+        [samples[2].clone(), samples[3].clone()].concat(),
+        samples[4].clone(),
+        samples[5].clone(),
+    ];
+    let mut track = soun_pcm_track(1, *b"mp4a", 1, 48000, &[0u8; 2]);
+    track.duration = 600;
+    track.table = Mp4TableSpec {
+        stts: vec![(6, 100)],
+        ctts: None,
+        stss: None,
+        stsc: vec![(1, 1, 1), (2, 1, 2), (3, 2, 1), (4, 1, 2)],
+        chunks,
+        sample_sizes: vec![2, 2, 4, 2, 4, 2],
+    };
+    let entries_by_track = vec![vec![
+        sound_entry(*b"mp4a", 1, 16, 48000),
+        sound_entry(*b"sowt", 1, 16, 48000),
+    ]];
+
+    let bytes =
+        write_mp4_with_entries_and_tables(&base_spec(vec![track]), Some(&entries_by_track), None);
+    let media = decode_mp4(&bytes).unwrap();
+
+    assert_eq!(media.facts.tracks[0].sample_count, 6);
+    assert_eq!(media.packet_lengths[0], vec![2, 2, 4, 2, 4, 2]);
+    assert_decoded_s16le(&media, 0, &[1, 2, 3, 4], 1, 48000);
+    assert!(media.integrity.is_empty());
+}
+
+#[test]
+fn three_channel_integer_frames_preserve_generated_order_across_chunks() {
+    let expected: [i16; 12] = [
+        10, 20, 30, // frame 0
+        40, 50, 60, // frame 1
+        -70, -80, -90, // frame 2
+        100, -110, 120, // frame 3
+    ];
+    let frame_bytes = |frame: usize| {
+        expected[frame * 3..frame * 3 + 3]
+            .iter()
+            .flat_map(|v| v.to_le_bytes())
+            .collect::<Vec<_>>()
+    };
+    let mut track = soun_pcm_track(1, *b"sowt", 3, 48000, &[0u8; 6]);
+    track.duration = 400;
+    track.table = Mp4TableSpec {
+        stts: vec![(4, 100)],
+        ctts: None,
+        stss: None,
+        stsc: vec![(1, 1, 1)],
+        chunks: (0..4).map(frame_bytes).collect(),
+        sample_sizes: vec![6; 4],
+    };
+
+    let media = decode_mp4(&write_mp4(&base_spec(vec![track]))).unwrap();
+
+    assert_decoded_s16le(&media, 0, &expected, 3, 48000);
+    assert!(media.integrity.is_empty());
+}
+
+#[test]
+fn float32_and_float64_streams_preserve_generated_frame_order() {
+    for (bits, values) in [
+        (32u16, vec![0.5f64, -1.25, 2.0, 3.5, -4.25, 5.75]),
+        (64u16, vec![0.5f64, -1.25, 2.0, 3.5, -4.25, 5.75]),
+    ] {
+        let width = usize::from(bits / 8);
+        let frame_size = 2 * width;
+        let wire = values
+            .iter()
+            .flat_map(|&v| {
+                if bits == 32 {
+                    (v as f32).to_le_bytes().to_vec()
+                } else {
+                    v.to_le_bytes().to_vec()
+                }
+            })
+            .collect::<Vec<_>>();
+        let mut track = soun_pcm_track(1, *b"fpcm", 2, 48000, &wire);
+        track.entry = Mp4EntrySpec::Sound {
+            codec: *b"fpcm",
+            channels: 2,
+            bits,
+            rate: 48000,
+            version: 0,
+            lpcm_flags: 0,
+            pcmc: Some((1, bits as u8)),
+        };
+        track.table = Mp4TableSpec {
+            stts: vec![(3, 100)],
+            ctts: None,
+            stss: None,
+            stsc: vec![(1, 1, 1)],
+            chunks: (0..3)
+                .map(|frame| wire[frame * frame_size..(frame + 1) * frame_size].to_vec())
+                .collect(),
+            sample_sizes: vec![frame_size as u32; 3],
+        };
+
+        let media = decode_mp4(&write_mp4(&base_spec(vec![track]))).unwrap();
+        let audio = media.audio.as_ref().expect("fpcm decoded");
+        assert_eq!(audio.channels, 2);
+        assert_eq!(audio.bits_per_sample, bits);
+        assert_eq!(audio.samples, values);
+        assert!(media.integrity.is_empty());
+    }
+}
+
+#[test]
 fn sowt_and_twos_decode_with_correct_endianness() {
     let le_samples: Vec<i16> = vec![0, 1000, -1000, 32767, -32768, 42];
     let le: Vec<u8> = le_samples.iter().flat_map(|v| v.to_le_bytes()).collect();

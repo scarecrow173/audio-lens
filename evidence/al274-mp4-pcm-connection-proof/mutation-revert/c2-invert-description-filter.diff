@@ -1,0 +1,11 @@
+--- a/crates/al-media/src/mp4.rs
++++ b/crates/al-media/src/mp4.rs
+@@ -1141,7 +1141,7 @@
+     sd: u32,
+     sd_index: u32,
+ ) -> Result<bool, MediaError> {
+-    if sd != sd_index {
++    if sd == sd_index {
+         return Ok(false);
+     }
+     let range = mp4_sample_byte_range(offset, size, data.len()).map_err(|error| {

@@ -1,0 +1,11 @@
+--- a/crates/al-media/src/mp4.rs
++++ b/crates/al-media/src/mp4.rs
+@@ -750,7 +750,7 @@
+                 "stsc declares more samples than stsz",
+             ));
+         };
+-        samples.push((offset, size, sd));
++        samples.push((chunk_offset, size, sd));
+         offset = offset
+             .checked_add(u64::from(size))
+             .ok_or_else(|| MediaError::malformed("chunk offset overflows"))?;

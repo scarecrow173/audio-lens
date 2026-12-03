@@ -115,7 +115,7 @@ open draft PR #281 は main に統合されていないが、WAV-RANGE-008 の r
 
 ## main 統合済み proof slice 群の知見
 
-PR #282 以降、WAV range、chunk scan、PCM layout scalar validation、format signature、MP4 box/scan/table chunk-map/PCM declaration/PCM extraction scalar/stream-copy、AVI chunk/movi/stream/strf/wb/timing arithmetic の local proof が段階的に統合された。現行 registry は canonical harness 100 件（local proof 81 件、legacy inventory 19 件）である。`header_reads_valid_ranges_slice_exact` と `header_reads_invalid_ranges_error` は WAV-RANGE-008 の exact replacement へ置き換えられて退役した。
+PR #282 以降、WAV range、chunk scan、PCM layout scalar validation、format signature、MP4 box/scan/table chunk-map/PCM declaration/PCM extraction scalar/stream-copy、AVI chunk/movi/stream/strf/wb/timing arithmetic の local proof が段階的に統合された。現行 registry は canonical harness 104 件（local proof 85 件、legacy inventory 19 件）である。`header_reads_valid_ranges_slice_exact` と `header_reads_invalid_ranges_error` は WAV-RANGE-008 の exact replacement へ置き換えられて退役した。
 
 主な local proof の最新の非 mutation pass evidence は、概ね次の範囲にある。
 
@@ -242,13 +242,24 @@ AL#274 で採用された方向は、whole-call proof を直ちに捨てるの�
 MP4 PCM の例では、scalar/copy/validation の proof が Pass しても、前段の出力が
 後段の事前条件を満たす証拠と、先頭 PCM の parser 選択の証拠がなければ Property は
 NotRun のままである。[接続条件 C1–C6](../../evidence/al274-mp4-pcm-extract-boundary/boundary-analysis.md)
-は各段の仮定と実装の対応を分ける。f32 NaN のビット同一性のような現行契約外の
-Accepted residual は、Required な接続の未実施と区別する。
+は各段の仮定と実装の対応を分ける。C1/C2/C5 connection closure では、iterator/whole loop を
+直接広げるのではなく、production seam の 1 step/prefix transition を Kani で証明し、任意長合成は
+documented induction、4+ entries/multi-chunk/大容量は deterministic parser oracle に分けた。
+この induction は machine-checked theorem ではないため Property overall は NotRun のままである。
+f32 NaN のビット同一性のような現行契約外の Accepted residual は、Required な接続の未実施と区別する。
 
 fixed 2-entry first PCM selection では、scan 自体の bound より固定 4-byte fourcc 比較の
 builtin 展開が支配し、`#[kani::unwind(5)]` が必要だった。post-revert canonical lane は
 約 9.9 秒・peak RSS 約 339 MiB で、先頭 entry skip mutation を `index == 0` の反例で検出した。
 small scan でも、対象 loop 以外の固定長比較を unwinding budget の設計へ含める。
+
+C1/C2/C5 prefix-transition proof では、harness 内の input generation loop 自体が unwinding assertion を
+失敗させた。固定長 input は loop で埋めるより明示的な配列要素へ展開した方が、unwind budget と solver costを
+小さくできる。非空 prefix を保持する step proof と full scalar overflow complement を分けると、
+end-to-end composition を u8/full-width cross product へ広げなくても接続の責務を分離できた。
+width16 integer と width32 float の 1 sample step は約 118 秒/3.01 GiB・約 85 秒/2.91 GiB と、
+4 GiB 未満だが stream-copy cliff に近い費用だった。proof 完了値であって任意長 proof の cost ではない。
+[実測と境界](../../evidence/al274-mp4-pcm-connection-proof/verification.md)。
 
 ## コスト比較の現状と未解決事項
 

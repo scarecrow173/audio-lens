@@ -1,0 +1,11 @@
+Host: Windows x86_64, Microsoft Windows 10.0.26300.9974
+Workspace: G:/orca/workspaces/audio-lens/al274-mp4-pcm-connection
+Branch: feature/274-mp4-pcm-connection-closure
+Initial origin/main: bb0bf2d44d6722ba9358fc730e0aa6296886a3d5
+Initial dispatch-base ancestor check: exact branch tip was origin/main bb0bf2d before local commits
+Windows tools: mise 2026.11.2; rustc 1.99.1; Node v26.12.1; prek 0.5.7
+Formal backend: WSL2 Ubuntu 24.04.4 LTS; 6.6.87.2-microsoft-standard-WSL2
+Formal tools: Kani Rust Verifier 0.68.0; CBMC 6.11.0; /usr/bin/time -v
+Formal invocation: Windows mise; stock runner WSL native source mirror and sequential harness runs
+Formal timeout: AL_KANI_TIMEOUT_MS=600000 per harness; no environment provisioning or target-dir changes
+Timestamps: UTC (local date during these runs was 2026-12-03 JST)

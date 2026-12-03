@@ -1015,6 +1015,38 @@ fn decode_pcm_f64_sample(bytes: [u8; 8], big_endian: bool) -> f64 {
     }
 }
 
+/// Decode the sample at `sample_index` from an already validated PCM
+/// stream. The caller guarantees that `sample_index` is inside the
+/// `chunks_exact(width)` iteration of `data`.
+fn decode_pcm_sample_at(layout: &PcmLayout, data: &[u8], sample_index: usize, width: usize) -> f64 {
+    let start = sample_index * width;
+    let sample = &data[start..start + width];
+    if layout.float {
+        if width == 4 {
+            decode_pcm_f32_sample(sample.try_into().unwrap(), layout.big_endian)
+        } else {
+            decode_pcm_f64_sample(sample.try_into().unwrap(), layout.big_endian)
+        }
+    } else {
+        decode_pcm_integer_sample(sample, layout.signed, layout.big_endian, layout.bits)
+    }
+}
+
+/// Append one decoded stream sample while preserving the already
+/// decoded prefix. The output length is the stream index of the new
+/// sample.
+fn append_decoded_pcm_sample(
+    layout: &PcmLayout,
+    data: &[u8],
+    sample_index: usize,
+    width: usize,
+    samples: &mut Vec<f64>,
+) {
+    debug_assert_eq!(samples.len(), sample_index);
+    let value = decode_pcm_sample_at(layout, data, sample_index, width);
+    samples.push(value);
+}
+
 /// Decode raw PCM bytes to `f64` under `layout`, keeping
 /// the WAV pre-normalization contract: unsigned input is offset to a
 /// signed integer scale (u8 → −128..127 like WAV `PcmU8`; wider
@@ -1040,18 +1072,10 @@ fn decode_pcm_bytes(
             return Err(MediaError::malformed("PCM sample data ends mid-frame"));
         }
     };
-    let mut samples = Vec::with_capacity(data.len() / width);
-    for s in data.chunks_exact(width) {
-        let v = if layout.float {
-            if width == 4 {
-                decode_pcm_f32_sample(s.try_into().unwrap(), layout.big_endian)
-            } else {
-                decode_pcm_f64_sample(s.try_into().unwrap(), layout.big_endian)
-            }
-        } else {
-            decode_pcm_integer_sample(s, layout.signed, layout.big_endian, layout.bits)
-        };
-        samples.push(v);
+    let sample_count = data.len() / width;
+    let mut samples = Vec::with_capacity(sample_count);
+    for sample_index in 0..sample_count {
+        append_decoded_pcm_sample(layout, data, sample_index, width, &mut samples);
     }
     let format = match (layout.float, layout.signed, layout.bits) {
         (true, _, 32) => SampleFormat::Float32,
@@ -1106,21 +1130,36 @@ fn mp4_sample_byte_range(
     Ok(start..end)
 }
 
+/// Apply one chunk-map entry to the extracted PCM byte stream.
+/// Returns whether the entry belonged to the selected sample
+/// description. Unselected entries are not range-checked or read.
+fn append_mp4_sample_bytes(
+    data: &[u8],
+    out: &mut Vec<u8>,
+    offset: u64,
+    size: u32,
+    sd: u32,
+    sd_index: u32,
+) -> Result<bool, MediaError> {
+    if sd != sd_index {
+        return Ok(false);
+    }
+    let range = mp4_sample_byte_range(offset, size, data.len()).map_err(|error| {
+        MediaError::malformed(match error {
+            Mp4SampleRangeError::OffsetOverflow => "sample offset overflows",
+            Mp4SampleRangeError::ExtendsPastEnd => "sample extends past end of file",
+        })
+    })?;
+    out.extend_from_slice(&data[range]);
+    Ok(true)
+}
+
 /// Extract the bytes of every sample mapped to `sd_index`, in decode
 /// order, concatenated — the PCM sample stream.
 fn extract_sample_bytes(data: &[u8], map: &ChunkMap, sd_index: u32) -> Result<Vec<u8>, MediaError> {
     let mut out = Vec::new();
     for &(offset, size, sd) in &map.samples {
-        if sd != sd_index {
-            continue;
-        }
-        let range = mp4_sample_byte_range(offset, size, data.len()).map_err(|error| {
-            MediaError::malformed(match error {
-                Mp4SampleRangeError::OffsetOverflow => "sample offset overflows",
-                Mp4SampleRangeError::ExtendsPastEnd => "sample extends past end of file",
-            })
-        })?;
-        out.extend_from_slice(&data[range]);
+        append_mp4_sample_bytes(data, &mut out, offset, size, sd, sd_index)?;
     }
     Ok(out)
 }
@@ -2413,6 +2452,48 @@ mod proofs {
         }
     }
 
+    #[kani::proof]
+    #[kani::unwind(4)]
+    fn mp4_chunk_map_prefix_step_bounded_exact() {
+        let prefix: [(u64, u32, u32); 2] = kani::any();
+        let size_storage: [u32; 4] = kani::any();
+        let chunk_offset: u64 = kani::any();
+        let sd: u32 = kani::any();
+        let sizes = size_storage.to_vec();
+        let mut samples = prefix.to_vec();
+        let mut idx = 2usize;
+
+        let actual = append_chunk_samples(&mut samples, &sizes, &mut idx, chunk_offset, 2, sd);
+
+        let first_size = size_storage[2];
+        let second_size = size_storage[3];
+        let first_end = u128::from(chunk_offset) + u128::from(first_size);
+        let first_overflow = first_end > u128::from(u64::MAX);
+        let second_offset = first_end as u64;
+        let second_end = u128::from(second_offset) + u128::from(second_size);
+        let second_overflow = second_end > u128::from(u64::MAX);
+        let accept = !first_overflow && !second_overflow;
+        let expected_len = if first_overflow { 3 } else { 4 };
+        let expected_idx = if first_overflow {
+            2
+        } else if second_overflow {
+            3
+        } else {
+            4
+        };
+
+        assert_eq!(actual.is_ok(), accept);
+        assert_eq!(actual.is_err(), !accept);
+        assert_eq!(idx, expected_idx);
+        assert_eq!(samples.len(), expected_len);
+        assert_eq!(samples[0], prefix[0]);
+        assert_eq!(samples[1], prefix[1]);
+        assert_eq!(samples[2], (chunk_offset, first_size, sd));
+        if !first_overflow {
+            assert_eq!(samples[3], (second_offset, second_size, sd));
+        }
+    }
+
     fn symbolic_sound_entry() -> SoundEntry {
         let format: [u8; 4] = kani::any();
         let channels: u16 = kani::any();
@@ -2894,6 +2975,104 @@ mod proofs {
         }
     }
 
+    const CONNECTION_COPY_DATA_LEN: usize = 8;
+    const CONNECTION_COPY_ALPHABET: [u8; 4] = [0, 1, 2, 255];
+    const CONNECTION_COPY_RANGES: [(u64, u32, StreamCopyRangeStatus); 8] = [
+        (0, 0, StreamCopyRangeStatus::Valid),
+        (0, 1, StreamCopyRangeStatus::Valid),
+        (1, 2, StreamCopyRangeStatus::Valid),
+        (6, 2, StreamCopyRangeStatus::Valid),
+        (8, 0, StreamCopyRangeStatus::Valid),
+        (8, 1, StreamCopyRangeStatus::ExtendsPastEnd),
+        (7, 2, StreamCopyRangeStatus::ExtendsPastEnd),
+        (u64::MAX, 1, StreamCopyRangeStatus::Overflow),
+    ];
+
+    fn connection_copy_byte(selector: u8) -> u8 {
+        CONNECTION_COPY_ALPHABET[usize::from(selector & 3)]
+    }
+
+    fn symbolic_connection_copy_data() -> [u8; CONNECTION_COPY_DATA_LEN] {
+        let selectors: [u8; CONNECTION_COPY_DATA_LEN] = kani::any();
+        [
+            connection_copy_byte(selectors[0]),
+            connection_copy_byte(selectors[1]),
+            connection_copy_byte(selectors[2]),
+            connection_copy_byte(selectors[3]),
+            connection_copy_byte(selectors[4]),
+            connection_copy_byte(selectors[5]),
+            connection_copy_byte(selectors[6]),
+            connection_copy_byte(selectors[7]),
+        ]
+    }
+
+    fn connection_copy_prefix_exact(out: &[u8], prefix: [u8; 2], prefix_len: usize) -> bool {
+        out.len() >= prefix_len
+            && (prefix_len < 1 || out[0] == prefix[0])
+            && (prefix_len < 2 || out[1] == prefix[1])
+    }
+
+    #[kani::proof]
+    #[kani::unwind(4)]
+    fn mp4_extract_sample_bytes_prefix_step_bounded_exact() {
+        let data = symbolic_connection_copy_data();
+        let prefix_selectors: [u8; 2] = kani::any();
+        let prefix = [
+            connection_copy_byte(prefix_selectors[0]),
+            connection_copy_byte(prefix_selectors[1]),
+        ];
+        let prefix_len = usize::from(kani::any::<u8>() % 3);
+        let mut out = Vec::new();
+        if prefix_len >= 1 {
+            out.push(prefix[0]);
+        }
+        if prefix_len >= 2 {
+            out.push(prefix[1]);
+        }
+        let (offset, size, status) = CONNECTION_COPY_RANGES[usize::from(kani::any::<u8>() & 7)];
+        let entry_sd = u32::from(kani::any::<u8>() % 3);
+        let target_sd = u32::from(kani::any::<u8>() % 3);
+
+        let actual = append_mp4_sample_bytes(&data, &mut out, offset, size, entry_sd, target_sd);
+
+        assert!(connection_copy_prefix_exact(&out, prefix, prefix_len));
+        if entry_sd != target_sd {
+            let Ok(selected) = actual else {
+                panic!("unselected entries must be skipped before range validation")
+            };
+            assert!(!selected);
+            assert_eq!(out.len(), prefix_len);
+            return;
+        }
+
+        if status != StreamCopyRangeStatus::Valid {
+            let Err(MediaError::Malformed { reason }) = actual else {
+                panic!("selected invalid range must be reported")
+            };
+            let expected_kind = if status == StreamCopyRangeStatus::Overflow {
+                StreamCopyErrorKind::OffsetOverflow
+            } else {
+                StreamCopyErrorKind::ExtendsPastEnd
+            };
+            assert_eq!(stream_copy_error_kind(&reason), expected_kind);
+            assert_eq!(out.len(), prefix_len);
+            return;
+        }
+
+        let Ok(selected) = actual else {
+            panic!("selected valid range must be copied")
+        };
+        assert!(selected);
+        assert_eq!(out.len(), prefix_len + size as usize);
+        let start = offset as usize;
+        if size >= 1 {
+            assert_eq!(out[prefix_len], data[start]);
+        }
+        if size == 2 {
+            assert_eq!(out[prefix_len + 1], data[start + 1]);
+        }
+    }
+
     fn expected_pcm_integer_sample<const WIDTH: usize>(
         storage: [u8; 4],
         signed: bool,
@@ -3292,6 +3471,142 @@ mod proofs {
             SampleFormat::Float64,
             |wire| ((wire & 0x7fff_ffff_ffff_ffff) <= 0x7ff0_0000_0000_0000).then_some(wire),
         );
+    }
+
+    const CONNECTION_PREFIX_VALUES: [f64; 6] = [-32768.0, -1.0, 0.5, 1.5, 2.5, 12345.0];
+
+    fn connection_integer_position(selector: u8) -> (usize, usize) {
+        match selector % 6 {
+            0 => (0, 0),
+            1 => (0, 1),
+            2 => (0, 2),
+            3 => (1, 0),
+            4 => (1, 1),
+            _ => (1, 2),
+        }
+    }
+
+    fn connection_float_position(selector: u8) -> (usize, usize) {
+        match selector & 3 {
+            0 => (0, 0),
+            1 => (0, 1),
+            2 => (1, 0),
+            _ => (1, 1),
+        }
+    }
+
+    fn assert_connection_prefix(samples: &[f64], len: usize) {
+        for i in 0..len {
+            assert_eq!(samples[i], CONNECTION_PREFIX_VALUES[i]);
+        }
+    }
+
+    #[kani::proof]
+    #[kani::unwind(8)]
+    fn mp4_decode_pcm_integer_prefix_step_width16_bounded_exact() {
+        let selectors: [u8; 12] = kani::any();
+        let data = [
+            pcm_stream_byte(selectors[0]),
+            pcm_stream_byte(selectors[1]),
+            pcm_stream_byte(selectors[2]),
+            pcm_stream_byte(selectors[3]),
+            pcm_stream_byte(selectors[4]),
+            pcm_stream_byte(selectors[5]),
+            pcm_stream_byte(selectors[6]),
+            pcm_stream_byte(selectors[7]),
+            pcm_stream_byte(selectors[8]),
+            pcm_stream_byte(selectors[9]),
+            pcm_stream_byte(selectors[10]),
+            pcm_stream_byte(selectors[11]),
+        ];
+        let signed: bool = kani::any();
+        let big_endian: bool = kani::any();
+        let (frame, channel) = connection_integer_position(kani::any());
+        let channels = 3usize;
+        let sample_index = frame * channels + channel;
+        let mut samples = CONNECTION_PREFIX_VALUES[..sample_index].to_vec();
+        let layout = PcmLayout {
+            float: false,
+            signed,
+            big_endian,
+            bits: 16,
+            channels: channels as u16,
+            sample_rate: 48_000,
+        };
+
+        append_decoded_pcm_sample(&layout, &data, sample_index, 2, &mut samples);
+
+        assert_eq!(samples.len(), sample_index + 1);
+        assert_connection_prefix(&samples, sample_index);
+        let start = sample_index * 2;
+        let expected = expected_pcm_integer_sample::<2>(
+            [data[start], data[start + 1], 0, 0],
+            signed,
+            big_endian,
+        );
+        assert_eq!(samples[frame * channels + channel], expected);
+    }
+
+    #[kani::proof]
+    #[kani::unwind(8)]
+    fn mp4_decode_pcm_float_prefix_step_width32_bounded_exact() {
+        let selectors: [u8; 16] = kani::any();
+        let data = [
+            pcm_stream_byte(selectors[0]),
+            pcm_stream_byte(selectors[1]),
+            pcm_stream_byte(selectors[2]),
+            pcm_stream_byte(selectors[3]),
+            pcm_stream_byte(selectors[4]),
+            pcm_stream_byte(selectors[5]),
+            pcm_stream_byte(selectors[6]),
+            pcm_stream_byte(selectors[7]),
+            pcm_stream_byte(selectors[8]),
+            pcm_stream_byte(selectors[9]),
+            pcm_stream_byte(selectors[10]),
+            pcm_stream_byte(selectors[11]),
+            pcm_stream_byte(selectors[12]),
+            pcm_stream_byte(selectors[13]),
+            pcm_stream_byte(selectors[14]),
+            pcm_stream_byte(selectors[15]),
+        ];
+        let big_endian: bool = kani::any();
+        let (frame, channel) = connection_float_position(kani::any());
+        let channels = 2usize;
+        let sample_index = frame * channels + channel;
+        let mut samples = CONNECTION_PREFIX_VALUES[..sample_index].to_vec();
+        let layout = PcmLayout {
+            float: true,
+            signed: true,
+            big_endian,
+            bits: 32,
+            channels: channels as u16,
+            sample_rate: 48_000,
+        };
+
+        append_decoded_pcm_sample(&layout, &data, sample_index, 4, &mut samples);
+
+        assert_eq!(samples.len(), sample_index + 1);
+        assert_connection_prefix(&samples, sample_index);
+        let start = sample_index * 4;
+        let bytes = [
+            data[start],
+            data[start + 1],
+            data[start + 2],
+            data[start + 3],
+        ];
+        let wire = expected_float_wire_bits(bytes, big_endian) as u32;
+        let exponent = (wire >> 23) & 0xff;
+        let fraction = wire & 0x7f_ffff;
+        let actual = samples[frame * channels + channel];
+        if exponent == 0xff && fraction != 0 {
+            assert!(actual.is_nan());
+        } else {
+            let sign = u64::from(wire >> 31) << 63;
+            assert_eq!(
+                actual.to_bits(),
+                expected_widened_non_nan_bits(sign, exponent, fraction)
+            );
+        }
     }
 }
 

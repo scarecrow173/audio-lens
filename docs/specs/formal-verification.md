@@ -65,9 +65,9 @@ Kani、TLA+、Lean は固定された昇格路ではなく、Property・保証�
 実行予算に応じて選ぶ補完的な手法である。Issue #274 における検証境界の
 正本は `docs/specs/formal-verification-boundary.md`、現行 registry と
 Property/cost の照合正本は `evidence/al274-kani-coverage-matrix/` である。
-現行の canonical harness は 100 件、その内訳は 81 local proof
+現行の canonical harness は 104 件、その内訳は 85 local proof
 (Pass evidence)と 19 legacy inventory、spike excluded は 12 件、正規
-proptest は 13 件、MP4 parser oracle を含む deterministic regression は 8 件である。
+proptest は 13 件、MP4 parser oracle を含む deterministic regression は 11 件である。
 本文書は Property ごとの詳細な旧来仕様と設計経緯を保持するが、実行分類、
 保証種別、未証明 scope、cost comparability は boundary spec と coverage
 matrix に従う。文書責務の全面再構成は audio-lens#278 に残す。
@@ -494,8 +494,21 @@ suite と `#[cfg(kani)]` bounded proof harness を同居させる。
   有限モデル、生成テスト、統合テストは、それぞれが検証した領域に限って
   記録する。f32 NaN の sign/payload/quiet bit の同一性は現行契約外の
   Accepted residual であり、NaN 分類と f64 のワイヤ同一性は維持する。
-  接続条件の実走証拠は未完のため、Required / Property overall NotRun を維持する。
-  [接続条件と手法の分担](../../evidence/al274-mp4-pcm-extract-boundary/boundary-analysis.md)。
+  C1/C2/C5 は production seam の prefix-transition proof、documented induction、parser oracle で接続し、
+  C3/C4/C6 は既存 proof/oracle に接続する。ただし任意長合成は machine-checked theorem ではないため、
+  Property overall を Pass へ flip すると保証範囲の変更解釈になる。Required / Property overall NotRun を維持し、
+  flip 可否は Coordinator 判断に残す。
+  [接続条件と手法の分担](../../evidence/al274-mp4-pcm-extract-boundary/boundary-analysis.md)と
+  [C1/C2/C5 connection の実測](../../evidence/al274-mp4-pcm-connection-proof/verification.md)。
+- **MP4-PCM-EXTRACT-007 C1/C2/C5 prefix-transition connection**:
+  production `append_chunk_samples`、`append_mp4_sample_bytes`、`append_decoded_pcm_sample` を直接呼ぶ 4 proof。
+  C1 は既処理 prefix 保持と 1 chunk/2 sample の offset/size/sd 追加、count/overflow 失敗を full scalar append domain で検査する。
+  C2 は sample-description filter、unselected invalid skip、selected valid copy、selected invalid first error、prefix 非破壊を
+  1 entry transition で検査する。C5 は integer width16 の 3ch×2frameと float width32 の 2ch×2frameで、
+  `sample_index = frame * channels + channel` に対応する wire window、output index、prefix 保持を検査する。
+  `kani::assume`、fmt/alloc/IO stub、proof-only production 置換は使わない。任意長は documented induction、
+  4+ entries/multi-chunk/3ch/float stream は deterministic parser oracle で補完し、machine-checked arbitrary-length theorem とは分類しない。
+  [境界・mutation・実測](../../evidence/al274-mp4-pcm-connection-proof/verification.md)。
 - **AVI-MOVI-003 tag identity exact proof**: `crates/al-media/src/avi.rs`
   の production pure helper `avi_movi_packet_tag` を symbolic full
   `[u8; 4]` chunk id だけで検査する。input narrowing assume は置かず、
@@ -927,8 +940,8 @@ RawVec/Layout/capacity 計算である。これらは検証対象の安全性・
   formal_containers`)。
 - `mise run test-formal-kani`: Kani lane。env-detect の結果に
   応じて pass/fail/not_run/unsupported を JSON verdict で返す。
-  登録 harness は 100 件(WAV 26 +
-  MP4 scan 1 + MP4 table chunk-map 14 + MP4 table time 3 + MP4 table finite-shape 6 + MP4 PCM declaration/capability 2 + MP4 PCM first-selection 1 + MP4 PCM extraction 5 + MP4 PCM stream copy 2 + MP4 PCM decode validation/ordering 7 + MP4 PCM float conversion 2 + MP4/AVI boundary 2 +
+  登録 harness は 104 件(WAV 26 +
+  MP4 scan 1 + MP4 table chunk-map 14 + MP4 table time 3 + MP4 table finite-shape 6 + MP4 PCM declaration/capability 2 + MP4 PCM first-selection 1 + MP4 PCM connection 4 + MP4 PCM extraction 5 + MP4 PCM stream copy 2 + MP4 PCM decode validation/ordering 7 + MP4 PCM float conversion 2 + MP4/AVI boundary 2 +
   AVI movi tag 1 + AVI movi composition 1 +
   AVI movi scan 1 + AVI stream kind 1 + AVI strh declaration 1 + AVI video strf declaration 1 +
   AVI audio strf declaration 1 + format signature 1 + AVI strf capture 3 +
@@ -949,7 +962,8 @@ RawVec/Layout/capacity 計算である。これらは検証対象の安全性・
   の 1 proof、`"mp4-table-chunk-map"` は MP4-TABLE-005 stsc expansion/chunk-map
   materialization subboundary の compositional split 14 proof、`"mp4-table-time"` は stts/ctts/PTS time accumulation finite-shape subboundary の 3 proof、`"mp4-table-finite-shape"` は spc 3/4・sizes len 3/4・multi-chunk end-to-end finite-shape subboundary の 6 proof、`"mp4-pcm-declaration"` は MP4-PCM-DECL-006 declaration/capability
   の 2 proof、`"mp4-pcm-first-selection"` は MP4-PCM-EXTRACT-007 C6 fixed 2-entry
-  first PCM selection の 1 proof、`"mp4-pcm-extraction"` は MP4-PCM-EXTRACT-007 scalar subboundary
+  first PCM selection の 1 proof、`"mp4-pcm-connection"` は MP4-PCM-EXTRACT-007 C1/C2/C5 prefix-transition connection
+  の 4 proof、`"mp4-pcm-extraction"` は MP4-PCM-EXTRACT-007 scalar subboundary
   の 5 proof、`"mp4-pcm-stream-copy"` は MP4-PCM-EXTRACT-007 stream-copy subboundary
   の 2 proof、`"mp4-pcm-decode"` は MP4-PCM-EXTRACT-007 decode validation composition
   と fixed stereo/two-frame integer/float stream ordering/interleaving の 7 proof、
@@ -1016,6 +1030,11 @@ RawVec/Layout/capacity 計算である。これらは検証対象の安全性・
   MP4 fixed 2-entry first PCM selection の first-match/skip-first/complement を再実行する。
   raw log の proof 結果、unwinding assertion、600 秒以内、ピーク RSS 4 GiB 未満を確認する。
   変更時は `mp4-pcm-declaration`、`mp4-pcm-decode` と native parser test も確認する。
+- `AL_KANI_HARNESS_GROUP=mp4-pcm-connection AL_KANI_TIMEOUT_MS=600000 mise run test-formal-kani`:
+  MP4 C1/C2/C5 prefix-transition connection の 4 proof を再実行する。
+  raw log の proof 結果、unwinding assertion、600 秒以内、ピーク RSS 4 GiB 未満を確認する。
+  任意長は documented induction、4+ entries/multi-chunk/3ch/float stream は parser oracle の補完であり、
+  この lane の Pass を任意長 machine-checked theorem へ転用しない。変更時は関連する既存 group と native parser test も確認する。
 - `AL_KANI_HARNESS_GROUP=mp4-pcm-extraction AL_KANI_TIMEOUT_MS=600000 mise run test-formal-kani`:
   MP4 sample byte range / integer PCM scalar conversion の局所契約を再実行する。
   raw log の proof 結果、unwinding assertion、600 秒以内、ピーク RSS 4 GiB 未満を確認する。

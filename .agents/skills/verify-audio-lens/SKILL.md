@@ -191,8 +191,8 @@ mise run test-formal-kani   # Kani bounded proofs, environment-gated
   `~/.local/bin`. Without it the harness fails closed to `not_run`.
   The solver is proof technology only — it does not narrow the input
   domain, oracle, or boundary.
-- The runner's `HARNESSES` array is the registry: 100 harnesses
-  (81 local proofs + 19 legacy inventory). The consolidated Property/cost matrix is
+- The runner's `HARNESSES` array is the registry: 104 harnesses
+  (85 local proofs + 19 legacy inventory). The consolidated Property/cost matrix is
   `evidence/al274-kani-coverage-matrix/coverage-matrix.json`; local proof
   Pass applies only to the declared input domain/bound/boundary and must not
   be read as dynamic arbitrary length, parser integration, public API
@@ -244,6 +244,11 @@ mise run test-formal-kani   # Kani bounded proofs, environment-gated
   `AL_KANI_HARNESS_GROUP="mp4-pcm-first-selection"` selects the Required
   MP4-PCM-EXTRACT-007 C6 fixed two-entry first PCM selection proof
   (`mp4_first_pcm_selection_len2_bounded_exact`);
+  `AL_KANI_HARNESS_GROUP="mp4-pcm-connection"` selects the four Required
+  MP4-PCM-EXTRACT-007 C1/C2/C5 prefix-transition connection proofs
+  (`mp4_chunk_map_prefix_step_bounded_exact`,
+  `mp4_extract_sample_bytes_prefix_step_bounded_exact`, and the width-specific
+  `mp4_decode_pcm_integer/float_prefix_step_*_bounded_exact` proofs);
   `AL_KANI_HARNESS_GROUP="mp4-pcm-extraction"` selects the five Required
   MP4-PCM-EXTRACT-007 scalar subboundary proofs (`mp4_sample_byte_range_exact`
   and `mp4_pcm_integer_sample_width8/16/24/32_exact`);
@@ -295,7 +300,7 @@ mise run test-formal-kani   # Kani bounded proofs, environment-gated
   `crates/al-media/src/avi.rs`; the format signature proof is registered in
   `crates/al-media/src/format.rs`. The two selection variables are mutually
   exclusive; unregistered names or groups are fail-closed `not_run`,
-  and leaving both unset runs all 100. Treat the unset full lane as the
+  and leaving both unset runs all 104. Treat the unset full lane as the
   current operational registry run, not as the assurance-pack acceptance
   shape: legacy inventory is excluded from Required assurance accounting,
   while Required local proofs are rerun by the property-local groups above.
@@ -435,9 +440,17 @@ mise run test-formal-kani   # Kani bounded proofs, environment-gated
   `evidence/al274-mp4-pcm-float-conversion-proof/` を参照する。
 - MP4 PCM の接続を変更する場合は
   [接続条件 C1–C6](../../../evidence/al274-mp4-pcm-extract-boundary/boundary-analysis.md)
-  から再検証する proof と統合ケースを選ぶ。局所 proof や正規 proptest の
-  Pass だけで Property を Pass にしない。f32 NaN のビット同一性は現行契約外の
-  Accepted residual だが、NaN 分類と f64 のワイヤ同一性は維持する。
+  から再検証する proof と統合ケースを選ぶ。C1 table→map、C2 filter/copy、
+  C5 frame/interleaving の seam を変更した場合は
+  `AL_KANI_HARNESS_GROUP=mp4-pcm-connection AL_KANI_TIMEOUT_MS=600000 mise run test-formal-kani`
+  を実行し、4 proof の raw success、lane pass、600 秒以内、peak RSS 4 GiB 未満を確認する。
+  これらは 1 step/prefix transition の保証であり、任意長の machine-checked theorem、
+  4+ entries、大容量 stream、parser whole-call symbolic proof ではない。4+ entries/multi-chunk/3ch/float
+  stream は `crates/al-media/tests/mp4.rs` の deterministic parser oracle で補完する。
+  局所 proof や正規 proptest の Pass だけで Property を Pass にしない。
+  f32 NaN のビット同一性は現行契約外の Accepted residual だが、NaN 分類と
+  f64 のワイヤ同一性は維持する。証跡は
+  `evidence/al274-mp4-pcm-connection-proof/` を参照する。
 - For a change to AVI audio selection or append order, run
   `AL_KANI_HARNESS_GROUP=avi-wb-concatenation AL_KANI_TIMEOUT_MS=600000 mise run test-formal-kani`
   and check both the verdict and the raw proof result. Unlike the `strf`

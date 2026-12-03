@@ -107,18 +107,18 @@ if (matrix) {
   }
   for (const n of diff(names, runnerHarnesses)) fail(`matrix unknown harness: ${n}`);
   for (const n of diff(runnerHarnesses, names)) fail(`matrix missing canonical harness: ${n}`);
-  if (runnerHarnesses.length !== 100)
+  if (runnerHarnesses.length !== 104)
     fail(`runner canonical harness count mismatch: ${runnerHarnesses.length}`);
-  if (matrix.counts?.canonical_harnesses !== 100)
+  if (matrix.counts?.canonical_harnesses !== 104)
     fail(`matrix canonical count mismatch: ${matrix.counts?.canonical_harnesses}`);
 
   const classifications = rows.map((r) => r.canonical_classification);
   const countOf = (x) => classifications.filter((c) => c === x).length;
-  if (countOf("canonical local") !== 81)
+  if (countOf("canonical local") !== 85)
     fail(`canonical local count mismatch: ${countOf("canonical local")}`);
   if (countOf("legacy inventory") !== 19)
     fail(`legacy inventory count mismatch: ${countOf("legacy inventory")}`);
-  if (matrix.counts?.canonical_local !== 81) fail("matrix.counts.canonical_local mismatch");
+  if (matrix.counts?.canonical_local !== 85) fail("matrix.counts.canonical_local mismatch");
   if (matrix.counts?.legacy_inventory !== 19) fail("matrix.counts.legacy_inventory mismatch");
 
   const allowedClassification = new Set([
@@ -244,7 +244,7 @@ if (matrix) {
       if (!propertyIds.has(id)) fail(`proptest ${p.name}: unknown property id ${id}`);
   }
   const deterministic = matrix.deterministic_regressions ?? [];
-  if (deterministic.length !== 8)
+  if (deterministic.length !== 11)
     fail(`deterministic regression count mismatch: ${deterministic.length}`);
   for (const d of deterministic) {
     if (matrixProptest.includes(d.name))
@@ -265,6 +265,7 @@ if (matrix) {
     "wav-writer-float-encode",
     "mp4-pcm-float-conversion",
     "mp4-pcm-decode",
+    "mp4-pcm-connection",
   ]) {
     const floatVerdictPath = matrix.group_costs?.[floatGroup]?.evidence_path;
     if (!floatVerdictPath || !exists(floatVerdictPath)) {
@@ -279,6 +280,13 @@ if (matrix) {
           lane.cost_summary?.verified_proofs !== 7)
       )
         fail(`${floatGroup}: selected lane must verify the seven registered proofs`);
+      if (
+        floatGroup === "mp4-pcm-connection" &&
+        (groups[floatGroup]?.length !== 4 ||
+          !sameSet(lane.details?.map((d) => d.harness) ?? [], groups[floatGroup]) ||
+          lane.cost_summary?.verified_proofs !== 4)
+      )
+        fail(`${floatGroup}: selected lane must verify the four registered connection proofs`);
       if (
         floatGroup === "mp4-pcm-float-conversion" &&
         (!(
@@ -314,6 +322,12 @@ if (matrix) {
     extract?.overall_verdict !== "local proof Pass / Property overall NotRun" ||
     extractDesign?.f32_nan_bits !== "Accepted residual" ||
     extractDesign?.float_ordering?.rerun_group !== "mp4-pcm-decode" ||
+    extractDesign?.connection_closure?.rerun_group !== "mp4-pcm-connection" ||
+    !extractDesign?.connection_closure?.evidence_path ||
+    !exists(extractDesign.connection_closure.evidence_path) ||
+    !Array.isArray(extractDesign?.connection_assembly) ||
+    extractDesign.connection_assembly.length !== 6 ||
+    !extractDesign?.overall_verdict_note ||
     !extractDesign?.float_ordering?.evidence_path ||
     !exists(extractDesign.float_ordering.evidence_path) ||
     !extractDesign.evidence_path ||
