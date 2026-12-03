@@ -318,6 +318,11 @@ const AVI_STRF_CAPTURE_HARNESSES = [
   "avi_strf_materialize_bounded_exact",
 ];
 const AVI_WB_CONCATENATION_HARNESSES = ["avi_audio_wb_concatenation_bounded_exact"];
+const AVI_PCM_INTEGRATION_HARNESSES = [
+  "avi_audio_integer_conversion_bounded_exact",
+  "avi_audio_float_conversion_bounded_exact",
+  "avi_audio_decode_precedence_bounded_exact",
+];
 
 const HARNESS_GROUPS = {
   "wav-riff": WAV_RIFF_HARNESSES,
@@ -356,6 +361,7 @@ const HARNESS_GROUPS = {
   "format-signature": FORMAT_SIGNATURE_HARNESSES,
   "avi-strf-capture": AVI_STRF_CAPTURE_HARNESSES,
   "avi-wb-concatenation": AVI_WB_CONCATENATION_HARNESSES,
+  "avi-pcm-integration": AVI_PCM_INTEGRATION_HARNESSES,
 };
 
 // `assurance-pack` は legacy inventory を除く canonical local proof 全件を
@@ -411,6 +417,7 @@ const HARNESSES = [
   ...FORMAT_SIGNATURE_HARNESSES,
   ...AVI_STRF_CAPTURE_HARNESSES,
   ...AVI_WB_CONCATENATION_HARNESSES,
+  ...AVI_PCM_INTEGRATION_HARNESSES,
   "mp4_never_panics_ftyp_signed",
   "avi_never_panics_riff_signed",
   "containers_never_panics_unsigned",

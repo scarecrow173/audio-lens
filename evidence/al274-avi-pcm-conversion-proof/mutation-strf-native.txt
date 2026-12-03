@@ -1,0 +1,44 @@
+Windows | mise run test al-media --lib only_first_auds_stream_is_decoded
+[test] $ cargo test --locked -p al-media --lib only_first_auds_stream_is_decoded
+   Compiling al-media v0.1.0 (G:\orca\workspaces\audio-lens\al274-avi-pcm-conversion-proof\crates\al-media)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.42s
+     Running unittests src\lib.rs (target\debug\deps\al_media-bfff9d314c976de1.exe)
+
+running 1 test
+test avi::tests::only_first_auds_stream_is_decoded ... FAILED
+
+failures:
+
+---- avi::tests::only_first_auds_stream_is_decoded stdout ----
+
+thread 'avi::tests::only_first_auds_stream_is_decoded' (59220) panicked at crates\al-media\src\avi.rs:1297:29:
+PCM decoded
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    avi::tests::only_first_auds_stream_is_decoded
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 150 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p al-media --lib`
+mbx[cache]: 0 hits, 0 misses, 1 incremental; 0 B downloaded, 0 B uploaded, 0 B stored locally
+mbx[savings]: your deleted worktrees left 17.7 TiB logical behind. left. past tense.
+[test] ERROR task failed
+mutation_exit=101
+pre_sha256=985B7A73644DF11A5C05883D4D3F46FED1062D7A9FA9356A8EE1DA9266ECB703
+restored_sha256=985B7A73644DF11A5C05883D4D3F46FED1062D7A9FA9356A8EE1DA9266ECB703
+byte_equal=True
+[test] $ cargo test --locked -p al-media --lib only_first_auds_stream_is_decoded
+   Compiling al-media v0.1.0 (G:\orca\workspaces\audio-lens\al274-avi-pcm-conversion-proof\crates\al-media)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.47s
+     Running unittests src\lib.rs (target\debug\deps\al_media-bfff9d314c976de1.exe)
+
+running 1 test
+test avi::tests::only_first_auds_stream_is_decoded ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 150 filtered out; finished in 0.00s
+
+mbx[cache]: 0 hits, 0 misses, 1 incremental; 0 B downloaded, 0 B uploaded, 0 B stored locally
+mbx[savings]: 395484 compilations dispensed from stock. inventory immaculate.
+restored_exit=0

@@ -1,0 +1,82 @@
+[test-formal] $ cargo test --locked -p al-media --test formal_wav --test formal_containers
+   Compiling al-media v0.1.0 (G:\orca\workspaces\audio-lens\al274-avi-pcm-conversion-proof\crates\al-media)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 6.81s
+     Running tests\formal_containers.rs (target\debug\deps\formal_containers-7fe44fcee5061f33.exe)
+
+running 8 tests
+test avi_first_audio_error_precedence_survives_partial_ingest ... FAILED
+test missing_or_undecodable_auds_is_audio_unavailable ... FAILED
+test avi_writer_output_round_trips_through_decode ... FAILED
+test detect_format_follows_signature_rules ... ok
+test mutated_or_truncated_containers_never_panic ... ok
+test compressed_audio_is_an_observation_not_an_error ... ok
+test mp4_writer_output_round_trips_through_decode ... ok
+test container_decoders_never_panic_on_arbitrary_bytes ... ok
+
+failures:
+
+---- avi_first_audio_error_precedence_survives_partial_ingest stdout ----
+
+thread 'avi_first_audio_error_precedence_survives_partial_ingest' (57576) panicked at crates\al-media\tests\formal_containers.rs:1215:9:
+assertion `left == right` failed
+  left: Some("AVI audio stream: decode/malformed: fmt chunk shorter than 16 bytes")
+ right: Some("AVI audio stream: decode/input unavailable: audio stream carries no wb packets")
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- missing_or_undecodable_auds_is_audio_unavailable stdout ----
+proptest: FileFailurePersistence::SourceParallel set, but failed to find lib.rs or main.rs
+proptest: FileFailurePersistence::SourceParallel set, but failed to find lib.rs or main.rs
+proptest: Saving this and future failures in G:\orca\workspaces\audio-lens\al274-avi-pcm-conversion-proof\crates\al-media\tests\formal_containers.proptest-regressions
+proptest: If this test was run on a CI system, you may wish to add the following line to your copy of the file.
+cc b51f63086cf0416eece4607d5911474604e05d0a166c866975d81170bf9166e9
+
+thread 'missing_or_undecodable_auds_is_audio_unavailable' (56500) panicked at crates\al-media\tests\formal_containers.rs:1231:1:
+Test failed: assertion failed: m.audio.is_none() at crates\al-media\tests\formal_containers.rs:1624.
+minimal failing input: kind = 2, n_frames = 0
+	successes: 3
+	local rejects: 0
+	global rejects: 0
+
+
+---- avi_writer_output_round_trips_through_decode stdout ----
+proptest: FileFailurePersistence::SourceParallel set, but failed to find lib.rs or main.rs
+proptest: FileFailurePersistence::SourceParallel set, but failed to find lib.rs or main.rs
+proptest: Saving this and future failures in G:\orca\workspaces\audio-lens\al274-avi-pcm-conversion-proof\crates\al-media\tests\formal_containers.proptest-regressions
+proptest: If this test was run on a CI system, you may wish to add the following line to your copy of the file.
+cc 21770aa4c6bae20e0798da04f47127f93219a1e13fb5a72e5ddf701e2a40386e
+
+thread 'avi_writer_output_round_trips_through_decode' (57004) panicked at crates\al-media\tests\formal_containers.rs:1231:1:
+Test failed: assertion failed: m.audio.is_none() at crates\al-media\tests\formal_containers.rs:1499.
+minimal failing input: case = AviCase {
+    video: None,
+    audio: Pcm {
+        channels: 1,
+        rate: 1,
+        start: 0,
+        packets: [],
+        samples: [],
+    },
+    audio_first: false,
+    interleave: false,
+}
+	successes: 4
+	local rejects: 0
+	global rejects: 0
+
+
+
+failures:
+    avi_first_audio_error_precedence_survives_partial_ingest
+    avi_writer_output_round_trips_through_decode
+    missing_or_undecodable_auds_is_audio_unavailable
+
+test result: FAILED. 5 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+
+error: test failed, to rerun pass `-p al-media --test formal_containers`
+mbx[cache]: 0 hits, 1 misses, 2 not looked up, 3 incremental; 0 B downloaded, 0 B uploaded, 0 B stored locally
+mbx[savings]: 30.5 TiB logical of old files removed to date. the broom sends its regards.
+[test-formal] ERROR task failed
+exit=101
+pre_sha256=279CAEE809CF523B95091F097D7F88C7A58AE4C1356E2D37803DC8C80C45195B
+restored_sha256=279CAEE809CF523B95091F097D7F88C7A58AE4C1356E2D37803DC8C80C45195B
+byte_equal=True

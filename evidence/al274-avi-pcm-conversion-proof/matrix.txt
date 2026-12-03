@@ -1,0 +1,5 @@
+wrote matrix: harnesses=111, local=92, legacy=19, spike=12, proptest=14
+build_exit=0
+Formatted 1 file in 17ms. Fixed 1 file.
+validate-matrix: PASS canonical=111 local=92 legacy=19 spike_excluded=12 proptest=14 deterministic=19 properties=30
+validate_exit=0

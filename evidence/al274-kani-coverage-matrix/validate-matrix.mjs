@@ -109,18 +109,18 @@ if (matrix) {
   }
   for (const n of diff(names, runnerHarnesses)) fail(`matrix unknown harness: ${n}`);
   for (const n of diff(runnerHarnesses, names)) fail(`matrix missing canonical harness: ${n}`);
-  if (runnerHarnesses.length !== 108)
+  if (runnerHarnesses.length !== 111)
     fail(`runner canonical harness count mismatch: ${runnerHarnesses.length}`);
-  if (matrix.counts?.canonical_harnesses !== 108)
+  if (matrix.counts?.canonical_harnesses !== 111)
     fail(`matrix canonical count mismatch: ${matrix.counts?.canonical_harnesses}`);
 
   const classifications = rows.map((r) => r.canonical_classification);
   const countOf = (x) => classifications.filter((c) => c === x).length;
-  if (countOf("canonical local") !== 89)
+  if (countOf("canonical local") !== 92)
     fail(`canonical local count mismatch: ${countOf("canonical local")}`);
   if (countOf("legacy inventory") !== 19)
     fail(`legacy inventory count mismatch: ${countOf("legacy inventory")}`);
-  if (matrix.counts?.canonical_local !== 89) fail("matrix.counts.canonical_local mismatch");
+  if (matrix.counts?.canonical_local !== 92) fail("matrix.counts.canonical_local mismatch");
   if (matrix.counts?.legacy_inventory !== 19) fail("matrix.counts.legacy_inventory mismatch");
 
   const allowedClassification = new Set([
@@ -258,7 +258,7 @@ if (matrix) {
       if (!propertyIds.has(id)) fail(`proptest ${p.name}: unknown property id ${id}`);
   }
   const deterministic = matrix.deterministic_regressions ?? [];
-  if (deterministic.length !== 18)
+  if (deterministic.length !== 19)
     fail(`deterministic regression count mismatch: ${deterministic.length}`);
   for (const d of deterministic) {
     if (matrixProptest.includes(d.name))
@@ -282,6 +282,7 @@ if (matrix) {
     "mp4-pcm-float-conversion",
     "mp4-pcm-decode",
     "mp4-pcm-connection",
+    "avi-pcm-integration",
   ]) {
     const floatVerdictPath = matrix.group_costs?.[floatGroup]?.evidence_path;
     if (!floatVerdictPath || !exists(floatVerdictPath)) {
@@ -309,6 +310,13 @@ if (matrix) {
           lane.cost_summary?.verified_proofs !== 4)
       )
         fail(`${floatGroup}: selected lane must verify the four registered connection proofs`);
+      if (
+        floatGroup === "avi-pcm-integration" &&
+        (groups[floatGroup]?.length !== 3 ||
+          !sameSet(lane.details?.map((d) => d.harness) ?? [], groups[floatGroup]) ||
+          lane.cost_summary?.verified_proofs !== 3)
+      )
+        fail(`${floatGroup}: selected lane must verify the three registered AVI proofs`);
       if (
         floatGroup === "mp4-pcm-float-conversion" &&
         (!(
@@ -463,6 +471,7 @@ if (matrix) {
     const extensionNames = [
       ...(groups["wav-fmt"] ?? []),
       ...(groups["wav-writer-structure"] ?? []),
+      ...(groups["avi-pcm-integration"] ?? []),
     ];
     if (
       !extension ||
@@ -475,6 +484,7 @@ if (matrix) {
       !sameSet(extension.selective_group_evidence ?? [], [
         matrix.group_costs?.["wav-fmt"]?.evidence_path,
         matrix.group_costs?.["wav-writer-structure"]?.evidence_path,
+        matrix.group_costs?.["avi-pcm-integration"]?.evidence_path,
       ])
     )
       fail(

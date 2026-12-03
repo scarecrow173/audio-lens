@@ -435,6 +435,22 @@ fn avi_selected_audio_pcm<T: AviStreamTypeView>(
     pcm
 }
 
+fn decode_first_avi_audio(
+    streams: &[StreamHead],
+    packets: &[MoviPacket<'_>],
+) -> Option<Result<DecodedAudio, MediaError>> {
+    let audio_idx = avi_first_stream_of_class(streams, AviStreamTypeClass::Audio)?;
+    let pcm = avi_selected_audio_pcm(streams, packets, audio_idx);
+    // 空の wb は strf の検査より先に判定する。
+    Some(if pcm.is_empty() {
+        Err(MediaError::input_unavailable(
+            "audio stream carries no wb packets",
+        ))
+    } else {
+        decode_waveformatex(&streams[audio_idx].format, &pcm)
+    })
+}
+
 fn avi_packet_is_selected_video_frame<T: AviStreamTypeView>(
     streams: &[T],
     stream_no: usize,
@@ -946,26 +962,13 @@ pub(crate) fn decode_layout(
     let (audio, audio_unavailable, audio_failure) = if !audio_requested {
         (None, None, None)
     } else {
-        match avi_first_stream_of_class(&streams, AviStreamTypeClass::Audio) {
-            Some(audio_idx) => {
-                let audio_pcm = avi_selected_audio_pcm(&streams, &movi_packets, audio_idx);
-                // An auds stream with no wb payloads is undecodable input,
-                // not a zero-length decode.
-                match if audio_pcm.is_empty() {
-                    Err(MediaError::input_unavailable(
-                        "audio stream carries no wb packets",
-                    ))
-                } else {
-                    decode_waveformatex(&streams[audio_idx].format, &audio_pcm)
-                } {
-                    Ok(a) => (Some(a), None, None),
-                    Err(e) => (
-                        None,
-                        Some(format!("AVI audio stream: {e}")),
-                        Some(crate::decoder::Unavailable::from_error(&e)),
-                    ),
-                }
-            }
+        match decode_first_avi_audio(&streams, &movi_packets) {
+            Some(Ok(a)) => (Some(a), None, None),
+            Some(Err(e)) => (
+                None,
+                Some(format!("AVI audio stream: {e}")),
+                Some(crate::decoder::Unavailable::from_error(&e)),
+            ),
             None => (
                 None,
                 Some("AVI has no audio stream".into()),
@@ -1770,6 +1773,188 @@ mod tests {
 #[cfg(kani)]
 mod proofs {
     use super::*;
+    use crate::metadata::SampleFormat;
+
+    fn audio_proof_stream(fcc_type: [u8; 4], format: &[u8]) -> StreamHead {
+        StreamHead {
+            fcc_type,
+            scale: 1,
+            rate: 8_000,
+            start: 0,
+            length: 0,
+            sample_size: 0,
+            format: format.to_vec(),
+        }
+    }
+
+    fn mono_8khz_strf(tag: u8, width: u8) -> [u8; 16] {
+        let [rate0, rate1] = (8_000u16 * u16::from(width)).to_le_bytes();
+        [
+            tag,
+            0,
+            1,
+            0,
+            0x40,
+            0x1f,
+            0,
+            0,
+            rate0,
+            rate1,
+            0,
+            0,
+            width,
+            0,
+            width * 8,
+            0,
+        ]
+    }
+
+    fn assert_avi_audio_sample<const SELECTED: usize>(
+        strf: &[u8; 16],
+        prefix: &[u8],
+        suffix: &[u8],
+        bits: u16,
+        sample_format: SampleFormat,
+        expected_bits: u64,
+    ) {
+        let streams = if SELECTED == 0 {
+            [
+                audio_proof_stream(*b"auds", strf),
+                audio_proof_stream(*b"auds", &[0; 16]),
+            ]
+        } else {
+            [
+                audio_proof_stream(*b"vids", &[0; 16]),
+                audio_proof_stream(*b"auds", strf),
+            ]
+        };
+        let packets = [
+            MoviPacket {
+                stream_no: SELECTED,
+                kind: *b"wb",
+                body: prefix,
+            },
+            MoviPacket {
+                stream_no: 1 - SELECTED,
+                kind: *b"wb",
+                body: &[0xff],
+            },
+            MoviPacket {
+                stream_no: SELECTED,
+                kind: *b"zz",
+                body: &[0xff],
+            },
+            MoviPacket {
+                stream_no: SELECTED,
+                kind: *b"wb",
+                body: suffix,
+            },
+        ];
+        let Some(Ok(audio)) = decode_first_avi_audio(&streams, &packets) else {
+            panic!("one complete sample");
+        };
+        assert!(audio.channels == 1, "selected channel count");
+        assert!(audio.sample_rate == 8_000, "selected sample rate");
+        assert!(audio.bits_per_sample == bits, "selected bit depth");
+        assert!(
+            audio.sample_format == sample_format,
+            "selected sample format"
+        );
+        assert!(audio.samples.len() == 1, "one decoded sample");
+        assert!(
+            audio.samples[0].to_bits() == expected_bits,
+            "selected PCM value"
+        );
+    }
+
+    fn assert_avi_audio_positions<const WIDTH: usize>(
+        tag: u8,
+        bytes: [u8; WIDTH],
+        sample_format: SampleFormat,
+        expected_bits: u64,
+    ) {
+        let strf = mono_8khz_strf(tag, WIDTH as u8);
+        let (prefix, suffix) = bytes.split_at(1);
+        let bits = WIDTH as u16 * 8;
+        if kani::any() {
+            assert_avi_audio_sample::<0>(&strf, prefix, suffix, bits, sample_format, expected_bits);
+        } else {
+            assert_avi_audio_sample::<1>(&strf, prefix, suffix, bits, sample_format, expected_bits);
+        }
+    }
+
+    fn assert_avi_integer_sample<const WIDTH: usize>(format: SampleFormat) {
+        let bytes: [u8; WIDTH] = kani::any();
+        let mut zero_extended = [0; 4];
+        zero_extended[..WIDTH].copy_from_slice(&bytes);
+        let raw = i64::from(u32::from_le_bytes(zero_extended));
+        let range = 1i64 << (WIDTH * 8);
+        let value = if WIDTH == 1 {
+            raw - 128
+        } else if raw >= range / 2 {
+            raw - range
+        } else {
+            raw
+        };
+        assert_avi_audio_positions(1, bytes, format, f64::from(value as i32).to_bits());
+    }
+
+    #[kani::proof]
+    #[kani::unwind(18)]
+    fn avi_audio_integer_conversion_bounded_exact() {
+        match kani::any::<u8>() & 3 {
+            0 => assert_avi_integer_sample::<1>(SampleFormat::PcmU8),
+            1 => assert_avi_integer_sample::<2>(SampleFormat::PcmS16),
+            2 => assert_avi_integer_sample::<3>(SampleFormat::PcmS24),
+            _ => assert_avi_integer_sample::<4>(SampleFormat::PcmS32),
+        }
+    }
+
+    #[kani::proof]
+    #[kani::unwind(18)]
+    fn avi_audio_float_conversion_bounded_exact() {
+        let (bits32, bits64) = match kani::any::<u8>() & 3 {
+            0 => (0, 0),
+            1 => (0x8000_0000, 0x8000_0000_0000_0000),
+            2 => (0x3fc0_0000, 0x3ff8_0000_0000_0000),
+            _ => (0xc020_0000, 0xc004_0000_0000_0000),
+        };
+        if kani::any() {
+            assert_avi_audio_positions(3, u32::to_le_bytes(bits32), SampleFormat::Float32, bits64);
+        } else {
+            assert_avi_audio_positions(3, u64::to_le_bytes(bits64), SampleFormat::Float64, bits64);
+        }
+    }
+
+    #[kani::proof]
+    #[kani::unwind(5)]
+    fn avi_audio_decode_precedence_bounded_exact() {
+        let video = [audio_proof_stream(*b"vids", &[])];
+        let audio = [audio_proof_stream(*b"auds", &[])];
+        let empty_packet = [MoviPacket {
+            stream_no: 0,
+            kind: *b"wb",
+            body: &[],
+        }];
+        match kani::any::<u8>() & 3 {
+            0 => assert!(decode_first_avi_audio(&video, &[]).is_none()),
+            1 => assert!(decode_first_avi_audio(&video, &empty_packet).is_none()),
+            2 => assert!(
+                matches!(
+                    decode_first_avi_audio(&audio, &[]),
+                    Some(Err(MediaError::InputUnavailable { .. }))
+                ),
+                "missing wb precedes malformed strf"
+            ),
+            _ => assert!(
+                matches!(
+                    decode_first_avi_audio(&audio, &empty_packet),
+                    Some(Err(MediaError::InputUnavailable { .. }))
+                ),
+                "empty wb precedes malformed strf"
+            ),
+        }
+    }
 
     #[kani::proof]
     fn avi_stream_start_tick_exact() {

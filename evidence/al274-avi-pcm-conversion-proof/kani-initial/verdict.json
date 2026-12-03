@@ -1,0 +1,55 @@
+{
+  "lane": "test-formal-kani",
+  "verdict": "fail",
+  "reason": "3 harness(es) failed verification (0 verified): avi_audio_integer_conversion_bounded_exact, avi_audio_float_conversion_bounded_exact, avi_audio_decode_precedence_bounded_exact",
+  "env": "Ubuntu",
+  "details": [
+    {
+      "harness": "avi_audio_integer_conversion_bounded_exact",
+      "ok": false,
+      "bad": true,
+      "timedOut": false,
+      "status": 1,
+      "started_at": "2026-12-03T21:37:31.647Z",
+      "ended_at": "2026-12-03T21:40:09.675Z",
+      "elapsed_ms": 158028,
+      "max_rss_kb": 2793596,
+      "peak_memory_measurement": "/usr/bin/time -v",
+      "tail": "\tSwaps: 0\n\tFile system inputs: 2112\n\tFile system outputs: 223024\n\tSocket messages sent: 0\n\tSocket messages received: 0\n\tSignals delivered: 0\n\tPage size (bytes): 4096\n\tExit status: 1"
+    },
+    {
+      "harness": "avi_audio_float_conversion_bounded_exact",
+      "ok": false,
+      "bad": true,
+      "timedOut": false,
+      "status": 1,
+      "started_at": "2026-12-03T21:40:09.679Z",
+      "ended_at": "2026-12-03T21:41:18.272Z",
+      "elapsed_ms": 68593,
+      "max_rss_kb": 1419648,
+      "peak_memory_measurement": "/usr/bin/time -v",
+      "tail": "\tSwaps: 0\n\tFile system inputs: 0\n\tFile system outputs: 118336\n\tSocket messages sent: 0\n\tSocket messages received: 0\n\tSignals delivered: 0\n\tPage size (bytes): 4096\n\tExit status: 1"
+    },
+    {
+      "harness": "avi_audio_decode_precedence_bounded_exact",
+      "ok": false,
+      "bad": true,
+      "timedOut": false,
+      "status": 1,
+      "started_at": "2026-12-03T21:41:18.274Z",
+      "ended_at": "2026-12-03T21:41:47.813Z",
+      "elapsed_ms": 29539,
+      "max_rss_kb": 771180,
+      "peak_memory_measurement": "/usr/bin/time -v",
+      "tail": "\tSwaps: 0\n\tFile system inputs: 200\n\tFile system outputs: 148512\n\tSocket messages sent: 0\n\tSocket messages received: 0\n\tSignals delivered: 0\n\tPage size (bytes): 4096\n\tExit status: 1"
+    }
+  ],
+  "cost_summary": {
+    "selected_proofs": 3,
+    "verified_proofs": 0,
+    "total_elapsed_ms": 256160,
+    "max_observed_rss_kb": 2793596,
+    "rss_measured_proofs": 3,
+    "peak_memory_measurement": "/usr/bin/time -v"
+  }
+}

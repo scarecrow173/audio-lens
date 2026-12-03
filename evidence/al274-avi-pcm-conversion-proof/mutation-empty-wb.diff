@@ -1,0 +1,13 @@
+diff --git a/crates/al-media/src/avi.rs b/crates/al-media/src/avi.rs
+index 2aebb5d8..3cd3abed 100644
+--- a/crates/al-media/src/avi.rs
++++ b/crates/al-media/src/avi.rs
+@@ -442,7 +442,7 @@ fn decode_first_avi_audio(
+     let audio_idx = avi_first_stream_of_class(streams, AviStreamTypeClass::Audio)?;
+     let pcm = avi_selected_audio_pcm(streams, packets, audio_idx);
+     // 空の wb は strf の検査より先に判定する。
+-    Some(if pcm.is_empty() {
++    Some(if false {
+         Err(MediaError::input_unavailable(
+             "audio stream carries no wb packets",
+         ))
