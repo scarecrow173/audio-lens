@@ -1,0 +1,33 @@
+empty-base-domain
+sat
+empty-base
+unsat
+classification-and-error-precedence
+unsat
+skip-and-empty-append
+unsat
+success-progress-and-length
+unsat
+prefix-preservation
+unsat
+selected-suffix-order-and-byte
+sat
+suffix-covers-output
+unsat
+bounded-length-under-capacity-premise
+unsat
+first-error-and-stop
+unsat
+all-examined-entries-succeeded
+unsat
+overlapping-copy-domain-with-output-longer-than-input
+sat
+selected-overflow-domain
+sat
+selected-past-end-domain
+sat
+unselected-overflow-domain
+sat
+C2 selected-copy model: unexpected solver results
+Command exited with non-zero status 1
+elapsed_s=0.01 max_rss_kib=34048 exit=1

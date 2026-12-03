@@ -528,7 +528,9 @@ if (matrix) {
     fail("MP4-PCM-EXTRACT-007 design evidence or requirement/verdict mismatch");
   }
   const theorem = extractDesign?.arbitrary_length_theorem;
-  const [indexModel, ...pending] = theorem?.subboundaries ?? [];
+  const subboundaries = theorem?.subboundaries ?? [];
+  const copyModel = subboundaries.find((row) => row.id === "C2 selected entry concatenation model");
+  const [indexModel, ...pending] = subboundaries.filter((row) => row !== copyModel);
   if (
     !theorem?.evidence_path ||
     !exists(theorem.evidence_path) ||
@@ -550,6 +552,30 @@ if (matrix) {
     pending.some((row) => row.requirement_state !== "Required" || row.verdict !== "NotRun")
   ) {
     fail("MP4-PCM-EXTRACT-007 arbitrary-length theorem subboundary mismatch");
+  }
+  if (
+    copyModel?.requirement_state !== "Required" ||
+    copyModel?.verdict !== "Pass" ||
+    copyModel?.assurance_kind !== "Model" ||
+    !copyModel.artifact_path ||
+    !exists(copyModel.artifact_path) ||
+    crypto
+      .createHash("sha256")
+      .update(fs.readFileSync(path.join(repo, copyModel.artifact_path)))
+      .digest("hex") !== copyModel.artifact_sha256 ||
+    !copyModel.evidence_path ||
+    !exists(copyModel.evidence_path) ||
+    !copyModel.verification_path ||
+    !exists(copyModel.verification_path) ||
+    !copyModel.result_path ||
+    !exists(copyModel.result_path) ||
+    !/^C2 selected-copy model: Pass\r?$/m.test(read(copyModel.result_path)) ||
+    !/^[0-9a-f]{40}$/.test(copyModel.sync_commit ?? "") ||
+    !copyModel.domain ||
+    !copyModel.invariant ||
+    !copyModel.residual
+  ) {
+    fail("MP4-PCM-EXTRACT-007 C2 selected-copy model evidence mismatch");
   }
   const table = matrix.properties?.find((p) => p.id === "MP4-TABLE-005");
   const tableDesign = matrix.boundary_designs?.["MP4-TABLE-005"];

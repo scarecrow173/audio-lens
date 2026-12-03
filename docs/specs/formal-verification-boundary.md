@@ -133,7 +133,9 @@ MP4-PCM-EXTRACT-007 の [接続条件 C1–C6](../../evidence/al274-mp4-pcm-extr
 
 [判断根拠と後続 slice](../../evidence/al274-assurance-boundary-decision/decision.md)に従い、MP4-PCM-EXTRACT-007 の C1/C2/C5 の任意有限列に対する prefix 保持・連結・index の machine-checked theorem と、production caller・固定幅 checked 算術への対応を Required とする。
 
-[C5 の第一 slice](../../evidence/al274-mp4-arbitrary-length-theorem/boundary-analysis.md)で、受理済みの完全 frame、幅 1/2/3/4/8、channel 1..=65535、u64 で表現可能な byte 長を対象に、index と座標の全単射、wire window と進行の整数算術モデルを検査した。このサブ境界は Required / Pass。Rust の caller・固定幅算術への機械検査済み接続と、scalar dispatch・出力 prefix 保存の任意長合成は Required / NotRun とする。C1 の multi-chunk map と overflow・error ordering、C2 の任意 byte alphabet・4+ entries の連結・prefix 保存と first error は Required / NotRun を維持する。parser whole-call、I/O と allocator はこのモデルの外にある。Property overall は NotRun。Lean 等の手法の採否は未決定。
+[C5 の第一 slice](../../evidence/al274-mp4-arbitrary-length-theorem/boundary-analysis.md)で、受理済みの完全 frame、幅 1/2/3/4/8、channel 1..=65535、u64 で表現可能な byte 長を対象に、index と座標の全単射、wire window と進行の整数算術モデルを検査した。このサブ境界は Required / Pass。Rust の caller・固定幅算術への機械検査済み接続と、scalar dispatch・出力 prefix 保存の任意長合成は Required / NotRun。
+
+[C1/C2 の継続 slice](../../evidence/al274-mp4-c1-c2-arbitrary-theorem/boundary-analysis.md)で、C2 の空の base と任意の 1 step の帰納義務を独立モデルで検査した。u64 offset/入力長、u32 size/description、任意有限 entry 数と位置関数の全 byte 値を対象とする。モデルは選択順、累積長、進行、prefix 保存、overflow を優先する最初の error を扱う。モデルは Required / Pass（Model）で、帰納の合成は文書に記す。C1 の run 展開、multi-chunk map、checked offset、cursor と error ordering の任意長接続は Required / NotRun。C2 の Rust caller/range/Vec、固定幅累積長と capacity 上限の事前条件充足も Required / NotRun。4+ entries や全 byte alphabet の production Kani 網羅、parser whole-call、I/O と allocator はモデルの範囲外。Property overall は NotRun。Lean 等の手法の採否は未決定。[Sync Commit・mutation・費用](../../evidence/al274-mp4-c1-c2-arbitrary-theorem/verification.md)
 
 ### PCM の処理境界と NaN 契約
 
@@ -153,7 +155,7 @@ WAV の [native negative witness](../../evidence/al274-wav-nan-bits-proof/verifi
 
 同じ production scalar helper を呼ぶと、Kani 0.68.0 / CBMC 6.11.0 では `0x7f800001` と `0x7fc00001` がどちらも `0x7ff0000000000001` に広がり、`0x7f800001` に戻る。CBMC の NaN 固定表現と最初の入力の偶然の一致が SUCCESSFUL の原因である。定数と到達可能なシンボリック入力の両方で再現した。[診断証跡](../../evidence/al274-native-kani-float-semantics/verification.md)を参照する。
 
-この診断結果は native の NaN sign/payload/quiet bit の保証および canonical registry/assurance pack の集計から除外する。各形式の whole-call symbolic proof と既存の Deferred 領域は従来の配分を維持する。MP4 C1/C2/C5 の任意長合成と production 対応は上記のとおり Required/NotRun である。旧 evaluation validator は AC14 の残件とする。
+この診断結果は native の NaN sign/payload/quiet bit の保証および canonical registry/assurance pack の集計から除外する。各形式の whole-call symbolic proof と既存の Deferred 領域は従来の配分を維持する。MP4 C1/C2/C5 の任意長の production 対応は Required/NotRun である。旧 evaluation validator は AC14 の残件とする。
 
 [C4/C5 の有限形状の追加境界](../../evidence/al274-mp4-pcm-float-order-proof/boundary-analysis.md) は、幅別の既存 float scalar proof に接続し、各 frame/channel 座標を wire offset に対応付ける。有限形状から任意長の prefix 不変条件や parser との接続は導かない。
 
@@ -167,7 +169,8 @@ WAV の [native negative witness](../../evidence/al274-wav-nan-bits-proof/verifi
 | 3 entry/chunk/packet を超えるが、さらに小さい独立 seam へ分解できる有限 composition | cost 計測付きの bounded Kani local model。直接拡張しない | multi-chunk end-to-end materialization、4 entry 以上の stream-copy、複数 stsc entry跨ぎ | NotRun / cost evaluation required |
 | 広い生成空間・parser integration・writer/reader round-trip・破損入力 | proptest/Fuzzing/統合テスト | MP4 full integer table と parser integration、PCM payload integration、長尺入力、writer output decode、corruption/truncation | Property Tested Pass のものと、接続条件不足で NotRun のものを区別する |
 | MP4-PCM-EXTRACT-007 C5 の sample index ↔ frame/channel・wire window | 独立整数モデルを既存 Z3 で検査 | 完全 frame、対応 width、正の u16 channel、u64 表現範囲。offset bounds と進行 | モデル Required / Pass |
-| MP4-PCM-EXTRACT-007 C1/C2/C5 の任意長 prefix/連結/index invariant と production 対応 | machine-checked theorem。残る接続の手法は未選定 | table→map、選択 entry の順序付き連結、sample index→frame/channel の production 接続。I/O/allocator 自体は含めない | Required / NotRun |
+| MP4-PCM-EXTRACT-007 C2 の選択 entry 連結モデル | Z3 で独立モデルの帰納義務を検査し、文書で帰納を合成 | 空の base、skip/append/error、prefix と byte 位置、進行と累積長。容量上限は条件付き | モデル Required / Pass |
+| MP4-PCM-EXTRACT-007 C1/C2/C5 の任意長 prefix/連結/index invariant の production 対応 | machine-checked theorem。残る接続の手法は未選定 | table→map、選択 entry の順序付き連結、sample index→frame/channel の production 接続。I/O/allocator 自体は含めない | Required / NotRun |
 | その他の任意長・任意回数の termination/accumulation/overflow invariant | Lean 等の候補。採否は未決定で Required assurance にはしない | 無制限 scan、長い packet 列の timing accumulation、u64 全域の不変条件、bit-level PCM conversion の数学的性質 | Unsupported / evaluation not run |
 | 公開 API 全体 no-panic、diagnostics、I/O、allocation、formatter、深い walker、dynamic arbitrary length Vec の symbolic whole-call proof | 形式的検証を直接適用しない / Deferred | legacy whole-call proof が狙った範囲 | Deferred または NotRun。legacy timeout を Pass にしない |
 
@@ -251,7 +254,7 @@ Lean の導入候補は、Kani の bounded model checking では任意長・任�
 | MP4-STRUCT-004 required boxes/facts | proptest primary | Property Tested Pass / formal Deferred | whole-structure formal proof 未実装 |
 | MP4-TABLE-005 sample table arithmetic | Kani local + parser integration oracle | local proof は Pass、Property 全体は NotRun | 任意長/full integer table、5+ entry/chunk/sample、parser integration whole-call symbolic proof、PCM extraction/conversion |
 | MP4-PCM-DECL-006 PCM codec declaration/capability | Kani local + proptest/concrete matrix | Pass | parser integration、sample table、PCM extraction/conversion、payload semantics、diagnostics、I/O、allocation |
-| MP4-PCM-EXTRACT-007 PCM extraction arithmetic | Kani local + proptest/parser oracle | scalar（float を含む）/stream-copy/decode validation・ordering/fixed 2-entry first selection/C1-C2-C5 prefix-transition local proof は Pass、Property 全体は NotRun | 任意長 invariant の machine-checked theorem、4 entry 以上・任意 byte alphabet/大容量 stream の Kani exhaustive proof、len3+ description scan、multi-chunk whole-table materialization、f32 → f64 の NaN sign/payload/quiet bit は Accepted residual。parser integration whole-call symbolic proof、compressed codec semantics |
+| MP4-PCM-EXTRACT-007 PCM extraction arithmetic | Kani local + 独立モデル + proptest/parser oracle | scalar（float を含む）/stream-copy/decode validation・ordering/fixed 2-entry first selection/C1-C2-C5 prefix-transition local proof と C2/C5 独立モデルは Pass、Property 全体は NotRun | 任意長 invariant の production 接続、4 entry 以上・任意 byte alphabet/大容量 stream の Kani exhaustive proof、len3+ description scan、multi-chunk whole-table materialization、f32 → f64 の NaN sign/payload/quiet bit は Accepted residual。parser integration whole-call symbolic proof、compressed codec semantics |
 | MP4-PARTIAL-008 partial ingest | proptest primary | Property Tested Pass / formal Deferred | formal proof は適用しない |
 | MP4-ROUNDTRIP-009 round-trip | proptest primary | Property Tested Pass / formal Deferred | symbolic end-to-end Kani は Deferred |
 | MP4-CORRUPT-010 corruption no-panic | proptest primary | Property Tested Pass / formal Deferred | whole-call Kani は Deferred |
