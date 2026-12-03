@@ -7,6 +7,7 @@ import path from "node:path";
 const repo = process.cwd();
 const outDir = "evidence/al274-kani-coverage-matrix";
 const mp4TheoremEvidence = "evidence/al274-mp4-arbitrary-length-theorem";
+const mp4CopyModelEvidence = "evidence/al274-mp4-c1-c2-arbitrary-theorem";
 const baseline = "6ca980710fa7b34a3c29182f0c597ed8098711eb";
 const runnerPath = "tools/run-formal-kani.mjs";
 const runner = fs.readFileSync(path.join(repo, runnerPath), "utf8");
@@ -1384,7 +1385,7 @@ function allocationFor(id) {
       kani_exhaustive_scope:
         "固定幅 scalar と range、validation/dispatch 算術、fixed stereo/two-frame ordering、C1/C2/C5 の production seam prefix-transition（Pass は宣言済み領域のみ）",
       bounded_model_scope:
-        "table/copy/frame の有限形状と prefix step。任意長は documented induction、4+ entries・複数 chunk・大容量は parser oracle/generated regression で補完する",
+        "table/copy/frame の有限形状と prefix step。独立 C2 モデルは任意位置の帰納義務、C5 モデルは整数算術を検査。production の 4+ entries・複数 chunk・大容量は parser oracle/generated regression で補完する",
       proptest_integration_scope:
         "独立 oracle による stream/shape/順序に加え、実 parser の multi-description/track selection、最初の Ok 固定、unsupported/missing table observation、incomplete table の structural 分類を deterministic oracle で確認する。Fuzzing は異常入力探索。Required な形式的接続の代替にはしない",
       lean_candidate_scope:
@@ -1442,7 +1443,7 @@ const connectionOverride = {
   "MP4-TABLE-005":
     "parser が stts/ctts/stsz count 一致と stsc/stsz 写像数を保証し、pts_series と build_chunk_map を production timing/extraction path から呼ぶこと。finite-shape proof は fixed structural representative、mp4_chunk_map_prefix_step_bounded_exact は prefix 保持の 1 transition、parser oracle は実 decode_mp4 の受理/拒否接続観測。任意長合成は documented induction、whole-call symbolic proof は Deferred",
   "MP4-PCM-EXTRACT-007":
-    "C1 table→map、C2 description index→filter/copy、C3 bytes/layout→validation、C4 width/layout→scalar、C5 sample index→frame/channel、C6 parser→first PCM selection。C1/C2/C5 の任意長合成の machine-checked theorem と production 対応は Required/NotRun。documented induction と parser oracle は補完証拠",
+    "C1 table→map、C2 description index→filter/copy、C3 bytes/layout→validation、C4 width/layout→scalar、C5 sample index→frame/channel、C6 parser→first PCM selection。C2 の独立モデルの帰納義務と C5 の整数算術モデルは Pass。C1 の任意長合成と C2/C5 の production 対応は Required/NotRun",
   "AVI-TIME-004":
     "packet_ticks が avi_stream_clock_initial/step の production seam を使い、scalar error を既存 malformed reason へ写像すること。1 packet state composition は Pass、複数 packet accumulation/stream separation/parser integration の接続は未証明",
 };
@@ -1861,7 +1862,8 @@ const matrix = {
       {
         property_ids: ["MP4-PCM-EXTRACT-007"],
         boundary: "transparent same-format transfer",
-        scope: "C2 を含む C1/C2/C5 の任意長合成の theorem と production 対応",
+        scope:
+          "C2 の任意長 production 接続。C1 の map と C5 の production refinement を含む Property 全体",
         requirement_state: "Required",
         verdict: "NotRun",
         evidence_path: "evidence/al274-assurance-boundary-decision/decision.md",
@@ -2044,6 +2046,26 @@ const matrix = {
             result_path: `${mp4TheoremEvidence}/c5-post-revert.txt`,
           },
           {
+            id: "C2 selected entry concatenation model",
+            target: "独立 QF_UFLIA モデルの base と任意の 1 step の帰納義務",
+            domain:
+              "u64 offset/入力長、u32 size/description、任意有限 entry 数、位置関数の全 byte 値。数学的累積長、容量上限は条件付き",
+            requirement_state: "Required",
+            verdict: "Pass",
+            assurance_kind: "Model",
+            invariant:
+              "skip/選択 append で cursor 進行、順序・累積長・既出 byte 保存。選択 overflow は終端超過より先。最初の error で prefix を保って停止",
+            residual:
+              "帰納の合成は文書。Rust caller/range/Vec の refinement、4+ entries・全 byte 値の Kani exhaustive、allocation、parser whole-call はモデル外",
+            sync_commit: "f28e261c3115eb0c57b6f207af85f62cf57a212e",
+            artifact_path: `${mp4CopyModelEvidence}/c2-selected-copy.smt2`,
+            artifact_sha256: "2255e7729c4a0914610dc82197f5d6b50ffadcf59ed8545a1a244360b66a2914",
+            evidence_path: `${mp4CopyModelEvidence}/boundary-analysis.md`,
+            verification_path: `${mp4CopyModelEvidence}/verification.md`,
+            result_path: `${mp4CopyModelEvidence}/c2-post-revert.txt`,
+            cost: { elapsed_s: 0.02, max_rss_kib: 34048 },
+          },
+          {
             id: "C1 table → map",
             target: "stsc run 展開、chunk 内 checked offset、cursor と map prefix",
             requirement_state: "Required",
@@ -2051,7 +2073,7 @@ const matrix = {
           },
           {
             id: "C2 selected entry concatenation",
-            target: "任意 byte alphabet、選択順、累積長、最初の error と prefix 保存",
+            target: "Rust caller/range/Vec の任意長接続と固定幅累積長の事前条件充足",
             requirement_state: "Required",
             verdict: "NotRun",
           },
@@ -2081,8 +2103,9 @@ const matrix = {
           postcondition:
             "選択 entry だけを decode order で連結し、選択外 invalid を読まず、選択内最初の invalid で prefix 非破壊のまま失敗する",
           evidence:
-            "mp4_sample_byte_range_exact + stream-copy 3-entry proofs + mp4_extract_sample_bytes_prefix_step_bounded_exact Pass + documented induction + mixed-description parser oracle",
-          residual: "4+ entries/任意 byte alphabet/大容量 stream の Kani exhaustive proofは未証明",
+            "mp4_sample_byte_range_exact + stream-copy 3-entry proofs + mp4_extract_sample_bytes_prefix_step_bounded_exact Pass + 独立 C2 モデルの帰納義務 Pass + mixed-description parser oracle",
+          residual:
+            "Rust 任意長接続と Vec capacity の事前条件は NotRun。4+ entries/任意 byte alphabet/大容量 stream の Kani exhaustive proof は未証明",
         },
         {
           id: "C3 copied bytes → decode validation",
@@ -2123,7 +2146,7 @@ const matrix = {
         },
       ],
       overall_verdict_note:
-        "C1/C2/C5 の任意長合成の machine-checked theorem と production 対応は Required/NotRun。既存局所 proof の Pass は宣言した境界に限り、Property overall は NotRun",
+        "C2 の独立モデルの帰納義務と C5 の整数算術モデルは Pass。C1 の任意長合成と C2/C5 の production 対応は Required/NotRun。Property overall は NotRun",
     },
   },
   cost_matrix_design: {
@@ -2263,9 +2286,12 @@ md += `\n[fixed small float C4/C5 の接続と入力領域](../../${mp4ExtractDe
 md += `\n[fixed 2-entry first PCM selection の接続と入力領域](../../${mp4ExtractDesign.first_selection.evidence_path})。selection proof は scan order/stop rule のみを担い、parser whole-call symbolic proof や len3 以降へ転用しない。\n`;
 md += `\n[C1/C2/C5 prefix-transition connection の接続と入力領域](../../${mp4ExtractDesign.connection_closure.evidence_path})。documented induction は machine-checked arbitrary-length theorem と同じ assurance kind ではない。\n`;
 const mp4Theorem = mp4ExtractDesign.arbitrary_length_theorem;
-md += `\n[任意長証明の境界](../../${mp4Theorem.evidence_path})と[補助モデル検証](../../${mp4Theorem.verification_path})。\n\n| 接続 | 検証対象 | 要求 | 判定 |\n| --- | --- | --- | --- |\n`;
+md += `\n[任意長証明の境界](../../${mp4Theorem.evidence_path})と[C5 の補助モデル検証](../../${mp4Theorem.verification_path})。\n\n| 接続 | 検証対象 | 要求 | 判定 | 保証種別 |\n| --- | --- | --- | --- | --- |\n`;
 for (const row of mp4Theorem.subboundaries) {
-  md += `| ${esc(row.id)} | ${esc(row.domain ? `${row.target}。${row.domain}` : row.target)} | ${row.requirement_state} | ${row.verdict} |\n`;
+  md += `| ${esc(row.id)} | ${esc(row.domain ? `${row.target}。${row.domain}` : row.target)} | ${row.requirement_state} | ${row.verdict} | ${row.assurance_kind ?? "—"} |\n`;
+}
+for (const row of mp4Theorem.subboundaries.filter((row) => row.cost)) {
+  md += `\n${row.invariant}。${row.residual}。post-revert は ${row.cost.elapsed_s} s / ${row.cost.max_rss_kib} KiB。Production Sync Commit は \`${row.sync_commit}\`。[境界](../../${row.evidence_path})・[検証](../../${row.verification_path})。\n`;
 }
 md += `\n## MP4-PCM-EXTRACT-007 connection assembly\n\n| connection | 事前条件 | 事後条件 | evidence | residual |\n| --- | --- | --- | --- | --- |\n`;
 for (const row of mp4ExtractDesign.connection_assembly) {

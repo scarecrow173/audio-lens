@@ -1,0 +1,5 @@
+fmt exit=0 wall_s=2.3193823
+check al-media exit=0 wall_s=11.7970779
+lint al-media exit=0 wall_s=5.3103201
+test al-media exit=0 wall_s=15.6007356
+test-formal exit=0 wall_s=1.6912285

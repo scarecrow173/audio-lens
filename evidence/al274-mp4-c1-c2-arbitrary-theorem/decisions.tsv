@@ -1,0 +1,5 @@
+what	why	evidence	result
+C2 の 1 step を位置関数で検査する	列長・byte 配列・Vec を展開する場合は既存 Kani の cost cliff がある	c2-selected-copy.smt2	base と任意の step の反例照会を実行
+C1 の境界を分解する	run validation と chunk 内の offset 更新で事前条件と失敗順が異なる	boundary-analysis.md	stsc、append、build の接続を Required / NotRun として記録
+コピー式を 1 byte ずらす	oracle が位置と byte 値の違いを検出することを確認する	c2-counterexample.txt	反例を取得し byte-for-byte revert 後に Pass
+既存の二つの Kani group を再実行する	production seam と C1 table 境界の有界回帰を確認する	kani-summary.txt	mp4-pcm-connection 4/4 と mp4-table-chunk-map 14/14 が Pass

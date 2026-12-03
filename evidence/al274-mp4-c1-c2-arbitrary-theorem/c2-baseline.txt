@@ -1,0 +1,32 @@
+empty-base-domain
+sat
+empty-base
+unsat
+classification-and-error-precedence
+unsat
+skip-and-empty-append
+unsat
+success-progress-and-length
+unsat
+prefix-preservation
+unsat
+selected-suffix-order-and-byte
+unsat
+suffix-covers-output
+unsat
+bounded-length-under-capacity-premise
+unsat
+first-error-and-stop
+unsat
+all-examined-entries-succeeded
+unsat
+overlapping-copy-domain-with-output-longer-than-input
+sat
+selected-overflow-domain
+sat
+selected-past-end-domain
+sat
+unselected-overflow-domain
+sat
+C2 selected-copy model: Pass
+elapsed_s=0.02 max_rss_kib=33536 exit=0
