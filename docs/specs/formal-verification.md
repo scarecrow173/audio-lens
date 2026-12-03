@@ -98,7 +98,8 @@ WAV-PCM-CONV-007 overall と MP4/AVI の判断へ転用しない。
 2026-12-04 の[境界判断](../../evidence/al274-assurance-boundary-decision/decision.md)では、
 MP4-PCM-EXTRACT-007 の documented induction + parser oracle だけで overall Pass としない。
 C1/C2/C5 の任意長合成の machine-checked theorem と production 対応を Required とし、
-未取得のため overall NotRun を維持する。既存 bounded proof と oracle の Pass はその宣言領域だけの保証である。
+C5 の整数算術サブ境界は Pass、任意長の production 合成が未取得のため overall NotRun を維持する。
+既存 bounded proof と oracle の Pass はその宣言領域だけの保証である。
 
 WAV・MP4・AVI には共通の処理契約を適用する。同一 PCM 形式の無変換転送ではサンプル語の全ビットを保存する。浮動小数点の精度変換では、signaling と quiet の両方を NaN として扱い、変換の各方向で NaN → NaN と既存の非 NaN 精度を要求する。精度変換で NaN の符号・payload・quiet bit の完全保存は Accepted residual とする。DSP・解析・再生の非有限値処理は各製品境界で規定する。[PCM の処理境界と NaN 契約](./formal-verification-boundary.md#pcm-の処理境界と-nan-契約)
 
@@ -532,9 +533,8 @@ suite と `#[cfg(kani)]` bounded proof harness を同居させる。
   Accepted residual であり、NaN 分類と非 NaN 精度を要求する。f64 のワイヤ同一性と
   C2 の byte copy は無変換転送の規則を適用する。
   C1/C2/C5 は production seam の prefix-transition proof、documented induction、parser oracle で接続し、
-  C3/C4/C6 は既存 proof/oracle に接続する。ただし任意長合成は machine-checked theorem ではないため、
-  Property overall を Pass へ flip すると保証範囲の変更解釈になる。Required / Property overall NotRun を維持し、
-  flip 可否は Coordinator 判断に残す。
+  C3/C4/C6 は既存 proof/oracle に接続する。C5 の算術以外の任意長合成は Required / NotRun とし、
+  Property overall NotRun を維持する。
   [接続条件と手法の分担](../../evidence/al274-mp4-pcm-extract-boundary/boundary-analysis.md)と
   [C1/C2/C5 connection の実測](../../evidence/al274-mp4-pcm-connection-proof/verification.md)。
 - **MP4-PCM-EXTRACT-007 C1/C2/C5 prefix-transition connection**:
@@ -546,6 +546,14 @@ suite と `#[cfg(kani)]` bounded proof harness を同居させる。
   `kani::assume`、fmt/alloc/IO stub、proof-only production 置換は使わない。任意長は documented induction、
   4+ entries/multi-chunk/3ch/float stream は deterministic parser oracle で補完し、machine-checked arbitrary-length theorem とは分類しない。
   [境界・mutation・実測](../../evidence/al274-mp4-pcm-connection-proof/verification.md)。
+- **MP4-PCM-EXTRACT-007 C5 の整数算術サブ境界**:
+  受理済みの完全 frame、幅 1/2/3/4/8、channel 1..=65535、u64 で表現可能な byte 長に対し、
+  sample index と frame/channel の全単射、wire window の一致、offset の表現可能性と進行を独立モデルで検査した。
+  WSL2 の既存 Z3 による補助実験でモデルは Required / Pass。
+  Rust caller・固定幅算術への機械検査済み接続、出力 prefix の保存、C1 の multi-chunk map、
+  C2 の任意 byte alphabet・4+ entries の順序付き連結と first error は Required / NotRun。
+  parser whole-call の symbolic proof は Deferred を維持する。
+  [境界と実測](../../evidence/al274-mp4-arbitrary-length-theorem/boundary-analysis.md)。
 - **AVI-MOVI-003 tag identity exact proof**: `crates/al-media/src/avi.rs`
   の production pure helper `avi_movi_packet_tag` を symbolic full
   `[u8; 4]` chunk id だけで検査する。input narrowing assume は置かず、

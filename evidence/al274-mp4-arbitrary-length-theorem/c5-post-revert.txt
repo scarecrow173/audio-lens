@@ -1,0 +1,18 @@
+empty-domain
+sat
+accepted-length-to-model
+unsat
+sample-count
+unsat
+loop-bounds-and-progress
+unsat
+nontrivial-domain
+sat
+coordinate-to-index
+unsat
+wire-window
+unsat
+index-to-coordinate
+unsat
+C5 integer model: Pass
+elapsed_s=0.03 max_rss_kib=38272 exit=0

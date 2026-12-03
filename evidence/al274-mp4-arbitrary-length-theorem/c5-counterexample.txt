@@ -1,0 +1,25 @@
+empty-domain
+sat
+accepted-length-to-model
+unsat
+sample-count
+unsat
+loop-bounds-and-progress
+sat
+nontrivial-domain
+sat
+coordinate-to-index
+unsat
+wire-window
+sat
+((width 3)
+ (channels 2)
+ (frames 2)
+ (frame 1)
+ (channel 1)
+ (index 3)
+ (len 12)
+ (start 12)
+ (wire-start 9))
+index-to-coordinate
+unsat

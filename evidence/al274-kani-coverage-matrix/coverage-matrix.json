@@ -7,7 +7,7 @@
   "vocabulary": {
     "requirement_states": ["Required", "Deferred", "NotApplicable"],
     "verdicts": ["Pass", "Fail", "NotRun", "Unsupported"],
-    "assurance_kinds": ["Bounded Exhaustive", "Property Tested", "Model", "None"],
+    "assurance_kinds": ["Bounded Exhaustive", "Property Tested", "Model", "Theorem Proved", "None"],
     "canonical_classifications": [
       "canonical local",
       "legacy inventory",
@@ -7397,6 +7397,40 @@
         "verification_path": "evidence/al274-mp4-pcm-connection-proof/verification.md",
         "rerun_group": "mp4-pcm-connection"
       },
+      "arbitrary_length_theorem": {
+        "evidence_path": "evidence/al274-mp4-arbitrary-length-theorem/boundary-analysis.md",
+        "verification_path": "evidence/al274-mp4-arbitrary-length-theorem/verification.md",
+        "subboundaries": [
+          {
+            "id": "C5 index ↔ frame/channel and wire window",
+            "target": "独立整数モデル",
+            "domain": "N≤u64::MAX、幅 1/2/3/4/8、channel 1..=65535、完全 frame。任意の有効 index と座標",
+            "requirement_state": "Required",
+            "verdict": "Pass",
+            "assurance_kind": "Theorem Proved",
+            "artifact_path": "evidence/al274-mp4-arbitrary-length-theorem/c5-index.smt2",
+            "result_path": "evidence/al274-mp4-arbitrary-length-theorem/c5-post-revert.txt"
+          },
+          {
+            "id": "C1 table → map",
+            "target": "stsc run 展開、chunk 内 checked offset、cursor と map prefix",
+            "requirement_state": "Required",
+            "verdict": "NotRun"
+          },
+          {
+            "id": "C2 selected entry concatenation",
+            "target": "任意 byte alphabet、選択順、累積長、最初の error と prefix 保存",
+            "requirement_state": "Required",
+            "verdict": "NotRun"
+          },
+          {
+            "id": "C5 production refinement",
+            "target": "Rust caller/固定幅算術との対応、scalar dispatch、Vec 出力 prefix の任意長合成",
+            "requirement_state": "Required",
+            "verdict": "NotRun"
+          }
+        ]
+      },
       "connection_assembly": [
         {
           "id": "C1 sample table → chunk map",
@@ -7430,8 +7464,8 @@
           "id": "C5 scalar → frame alignment/interleaving",
           "precondition": "C3/C4 の width と scalar conversion。sample_index = frame * channels + channel",
           "postcondition": "output index sample_index が wire window sample_index * width の scalar に対応し、prefix が保持される",
-          "evidence": "mp4_decode_pcm_integer/float prefix step proofs Pass + documented induction + 3ch/float generated parser oracle",
-          "residual": "任意長・任意 channel/frame の machine-checked theoremではない。alphabet は有限"
+          "evidence": "mp4_decode_pcm_integer/float prefix step proofs Pass + 独立 C5 整数算術モデル Pass + 3ch/float generated parser oracle",
+          "residual": "Rust caller と decode/push の任意長 prefix 合成は NotRun。Kani の byte alphabet は有限"
         },
         {
           "id": "C6 declaration/parser → first PCM selection",

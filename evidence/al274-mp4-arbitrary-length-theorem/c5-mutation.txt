@@ -1,0 +1,19 @@
+empty-domain
+sat
+accepted-length-to-model
+unsat
+sample-count
+unsat
+loop-bounds-and-progress
+sat
+nontrivial-domain
+sat
+coordinate-to-index
+unsat
+wire-window
+sat
+index-to-coordinate
+unsat
+C5 integer model: unexpected solver results
+Command exited with non-zero status 1
+elapsed_s=0.23 max_rss_kib=39424 exit=1

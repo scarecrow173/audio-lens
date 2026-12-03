@@ -527,6 +527,30 @@ if (matrix) {
   ) {
     fail("MP4-PCM-EXTRACT-007 design evidence or requirement/verdict mismatch");
   }
+  const theorem = extractDesign?.arbitrary_length_theorem;
+  const [indexModel, ...pending] = theorem?.subboundaries ?? [];
+  if (
+    !theorem?.evidence_path ||
+    !exists(theorem.evidence_path) ||
+    !theorem.verification_path ||
+    !exists(theorem.verification_path) ||
+    indexModel?.requirement_state !== "Required" ||
+    indexModel?.verdict !== "Pass" ||
+    indexModel?.assurance_kind !== "Theorem Proved" ||
+    !indexModel.artifact_path ||
+    !exists(indexModel.artifact_path) ||
+    !indexModel.result_path ||
+    !exists(indexModel.result_path) ||
+    !/^C5 integer model: Pass\r?$/m.test(read(indexModel.result_path)) ||
+    pending.length !== 3 ||
+    !sameSet(
+      pending.map((row) => row.id),
+      ["C1 table → map", "C2 selected entry concatenation", "C5 production refinement"],
+    ) ||
+    pending.some((row) => row.requirement_state !== "Required" || row.verdict !== "NotRun")
+  ) {
+    fail("MP4-PCM-EXTRACT-007 arbitrary-length theorem subboundary mismatch");
+  }
   const table = matrix.properties?.find((p) => p.id === "MP4-TABLE-005");
   const tableDesign = matrix.boundary_designs?.["MP4-TABLE-005"];
   if (
