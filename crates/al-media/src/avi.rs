@@ -1929,25 +1929,30 @@ mod proofs {
     #[kani::proof]
     #[kani::unwind(5)]
     fn avi_audio_decode_precedence_bounded_exact() {
-        let has_audio: bool = kani::any();
-        let streams = [audio_proof_stream(
-            if has_audio { *b"auds" } else { *b"vids" },
-            &[],
-        )];
+        let video = [audio_proof_stream(*b"vids", &[])];
+        let audio = [audio_proof_stream(*b"auds", &[])];
         let empty_packet = [MoviPacket {
             stream_no: 0,
             kind: *b"wb",
             body: &[],
         }];
-        let packets = if kani::any() { &empty_packet[..] } else { &[] };
-        let actual = decode_first_avi_audio(&streams, packets);
-        if has_audio {
-            assert!(
-                matches!(actual, Some(Err(MediaError::InputUnavailable { .. }))),
-                "empty payload precedes malformed strf"
-            );
-        } else {
-            assert!(actual.is_none(), "missing audio stream");
+        match kani::any::<u8>() & 3 {
+            0 => assert!(decode_first_avi_audio(&video, &[]).is_none()),
+            1 => assert!(decode_first_avi_audio(&video, &empty_packet).is_none()),
+            2 => assert!(
+                matches!(
+                    decode_first_avi_audio(&audio, &[]),
+                    Some(Err(MediaError::InputUnavailable { .. }))
+                ),
+                "missing wb precedes malformed strf"
+            ),
+            _ => assert!(
+                matches!(
+                    decode_first_avi_audio(&audio, &empty_packet),
+                    Some(Err(MediaError::InputUnavailable { .. }))
+                ),
+                "empty wb precedes malformed strf"
+            ),
         }
     }
 
