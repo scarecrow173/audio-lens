@@ -1078,6 +1078,53 @@ fn malformed_sample_table_fails() {
 }
 
 #[test]
+fn ctts_sample_count_mismatch_is_malformed() {
+    let mut t = vide_track(1, *b"avc1", 90000, 5, 3000);
+    t.table.ctts = Some(vec![(4, 0)]);
+    let err = decode_mp4(&write_mp4(&base_spec(vec![t]))).unwrap_err();
+    let MediaError::Malformed { reason } = err else {
+        panic!("expected malformed ctts count mismatch: {err:?}");
+    };
+    assert_eq!(reason, "ctts sample count does not match stsz");
+}
+
+#[test]
+fn stsc_overmapped_sample_count_is_malformed() {
+    let mut t = soun_pcm_track(1, *b"sowt", 1, 48000, &[0u8; 2]);
+    t.table = Mp4TableSpec {
+        stts: vec![(1, 1)],
+        ctts: None,
+        stss: None,
+        stsc: vec![(1, 2, 1)],
+        chunks: vec![vec![0u8; 2]],
+        sample_sizes: vec![2],
+    };
+    let err = decode_mp4(&write_mp4(&base_spec(vec![t]))).unwrap_err();
+    let MediaError::Malformed { reason } = err else {
+        panic!("expected malformed stsc overmapping: {err:?}");
+    };
+    assert_eq!(reason, "stsc declares more samples than stsz");
+}
+
+#[test]
+fn stsc_undermapped_sample_count_is_malformed() {
+    let mut t = soun_pcm_track(1, *b"sowt", 1, 48000, &[0u8; 4]);
+    t.table = Mp4TableSpec {
+        stts: vec![(2, 1)],
+        ctts: None,
+        stss: None,
+        stsc: vec![(1, 1, 1)],
+        chunks: vec![vec![0u8; 4]],
+        sample_sizes: vec![2, 2],
+    };
+    let err = decode_mp4(&write_mp4(&base_spec(vec![t]))).unwrap_err();
+    let MediaError::Malformed { reason } = err else {
+        panic!("expected malformed stsc undermapping: {err:?}");
+    };
+    assert_eq!(reason, "stsz declares more samples than stsc maps");
+}
+
+#[test]
 fn stss_sync_samples_are_recorded() {
     let mut t = vide_track(1, *b"avc1", 90000, 6, 3000);
     t.table.stss = Some(vec![1, 4]);
