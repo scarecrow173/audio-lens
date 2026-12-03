@@ -65,7 +65,7 @@ Kani、TLA+、Lean は固定された昇格路ではなく、Property・保証�
 実行予算に応じて選ぶ補完的な手法である。Issue #274 における検証境界の
 正本は `docs/specs/formal-verification-boundary.md`、現行 registry と
 Property/cost の照合正本は `evidence/al274-kani-coverage-matrix/` である。
-現行の canonical harness は 90 件、その内訳は 71 local proof
+現行の canonical harness は 99 件、その内訳は 80 local proof
 (Pass evidence)と 19 legacy inventory、spike excluded は 12 件、正規
 proptest は 13 件、formal lane 内 deterministic regression は 1 件である。
 本文書は Property ごとの詳細な旧来仕様と設計経緯を保持するが、実行分類、
@@ -917,8 +917,8 @@ RawVec/Layout/capacity 計算である。これらは検証対象の安全性・
   formal_containers`)。
 - `mise run test-formal-kani`: Kani lane。env-detect の結果に
   応じて pass/fail/not_run/unsupported を JSON verdict で返す。
-  登録 harness は 90 件(WAV 26 +
-  MP4 scan 1 + MP4 table chunk-map 14 + MP4 PCM declaration/capability 2 + MP4 PCM extraction 5 + MP4 PCM stream copy 2 + MP4 PCM decode validation/ordering 7 + MP4 PCM float conversion 2 + MP4/AVI boundary 2 +
+  登録 harness は 99 件(WAV 26 +
+  MP4 scan 1 + MP4 table chunk-map 14 + MP4 table time 3 + MP4 table finite-shape 6 + MP4 PCM declaration/capability 2 + MP4 PCM extraction 5 + MP4 PCM stream copy 2 + MP4 PCM decode validation/ordering 7 + MP4 PCM float conversion 2 + MP4/AVI boundary 2 +
   AVI movi tag 1 + AVI movi composition 1 +
   AVI movi scan 1 + AVI stream kind 1 + AVI strh declaration 1 + AVI video strf declaration 1 +
   AVI audio strf declaration 1 + format signature 1 + AVI strf capture 3 +
@@ -937,7 +937,7 @@ RawVec/Layout/capacity 計算である。これらは検証対象の安全性・
   float encode scalar subboundary の 2 proof、`"mp4-avi-boundary"` は
   MP4-BOX-002/AVI-CHUNK-001 の 2 proof、`"mp4-scan"` は MP4-SCAN-003
   の 1 proof、`"mp4-table-chunk-map"` は MP4-TABLE-005 stsc expansion/chunk-map
-  materialization subboundary の compositional split 14 proof、`"mp4-pcm-declaration"` は MP4-PCM-DECL-006 declaration/capability
+  materialization subboundary の compositional split 14 proof、`"mp4-table-time"` は stts/ctts/PTS time accumulation finite-shape subboundary の 3 proof、`"mp4-table-finite-shape"` は spc 3/4・sizes len 3/4・multi-chunk end-to-end finite-shape subboundary の 6 proof、`"mp4-pcm-declaration"` は MP4-PCM-DECL-006 declaration/capability
   の 2 proof、`"mp4-pcm-extraction"` は MP4-PCM-EXTRACT-007 scalar subboundary
   の 5 proof、`"mp4-pcm-stream-copy"` は MP4-PCM-EXTRACT-007 stream-copy subboundary
   の 2 proof、`"mp4-pcm-decode"` は MP4-PCM-EXTRACT-007 decode validation composition
@@ -992,6 +992,15 @@ RawVec/Layout/capacity 計算である。これらは検証対象の安全性・
   MP4 sample table の stsc expansion/chunk-map materialization 局所契約を再実行する。
   raw log の proof 結果、unwinding assertion、600 秒以内、ピーク RSS 4 GiB 未満を確認する。
   変更時は `mp4-scan`、`mp4-avi-boundary`、`mp4-pcm-declaration` と native parser test も確認する。
+- `AL_KANI_HARNESS_GROUP=mp4-table-time AL_KANI_TIMEOUT_MS=600000 mise run test-formal-kani`:
+  MP4 stts/ctts/PTS time accumulation finite-shape proof を再実行する。
+  raw log の proof 結果、unwinding assertion、600 秒以内、ピーク RSS 4 GiB 未満を確認する。
+  変更時は `mp4-table-chunk-map`、`mp4-table-finite-shape` と native parser test も確認する。
+- `AL_KANI_HARNESS_GROUP=mp4-table-finite-shape AL_KANI_TIMEOUT_MS=600000 mise run test-formal-kani`:
+  MP4 spc 3/4・sizes len 3/4・multi-chunk end-to-end finite-shape proof を再実行する。
+  raw log の proof 結果、unwinding assertion、600 秒以内、ピーク RSS 4 GiB 未満を確認する。
+  end-to-end composition は u8 bounded scalar であり、full-width overflow exactness は append seam の証拠と合成して読む。
+  変更時は `mp4-table-chunk-map`、`mp4-table-time` と native parser test も確認する。
 - `AL_KANI_HARNESS_GROUP=mp4-pcm-extraction AL_KANI_TIMEOUT_MS=600000 mise run test-formal-kani`:
   MP4 sample byte range / integer PCM scalar conversion の局所契約を再実行する。
   raw log の proof 結果、unwinding assertion、600 秒以内、ピーク RSS 4 GiB 未満を確認する。
@@ -1052,6 +1061,7 @@ RawVec/Layout/capacity 計算である。これらは検証対象の安全性・
   `evidence/al274-proof-redesign/`・`evidence/al274-chunk-scan-proof/`・
   `evidence/al274-mp4-avi-proof/`・`evidence/al274-mp4-scan-proof/`・
   `evidence/al274-mp4-table-chunk-map-proof/`・
+  `evidence/al274-mp4-table-residual-proof/`・
   `evidence/al274-mp4-pcm-declaration-proof/`・
   `evidence/al274-mp4-pcm-extraction-proof/`・
   `evidence/al274-mp4-pcm-stream-copy-proof/`・
