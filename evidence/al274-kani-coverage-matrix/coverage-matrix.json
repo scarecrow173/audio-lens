@@ -21,14 +21,14 @@
     ]
   },
   "counts": {
-    "canonical_harnesses": 99,
-    "canonical_local": 80,
+    "canonical_harnesses": 100,
+    "canonical_local": 81,
     "legacy_inventory": 19,
     "deferred_classification": 0,
     "retired_candidate_classification": 0,
     "spike_excluded": 12,
     "proptest": 13,
-    "deterministic_regressions": 1,
+    "deterministic_regressions": 8,
     "properties": 30
   },
   "execution_contract": {
@@ -36,7 +36,7 @@
     "selection": "AL_KANI_HARNESS_GROUPまたはAL_KANI_HARNESSES。unknownはfail-closed not_run。groupとsubsetは排他",
     "assurance_pack_shape": "Required local proofをgroupで選択再実行し、legacy inventoryはRequired assurance計算から外す。全件laneはlegacy timeoutを含む運用確認であって assurance pack Passの同義語ではない",
     "daily_aggregation": "Daily Full CIへ集約する設計契約を文書化するだけで、CI/workflowやrunner semanticsはこの sliceで変更しない",
-    "full_lane_note": "未指定全件実行は99件を逐次実行する現行runner semantics。本matrixはそのregistry coverageを照合するが、legacy timeoutを完了コストにしない"
+    "full_lane_note": "未指定全件実行は100件を逐次実行する現行runner semantics。本matrixはそのregistry coverageを照合するが、legacy timeoutを完了コストにしない"
   },
   "properties": [
     {
@@ -509,6 +509,7 @@
       "boundary": "chunk offset/sample size/width/endian/sign conversion",
       "execution_budget": "proof 10分以内",
       "implemented_proofs": [
+        "mp4_first_pcm_selection_len2_bounded_exact",
         "mp4_sample_byte_range_exact",
         "mp4_pcm_integer_sample_width8_exact",
         "mp4_pcm_integer_sample_width16_exact",
@@ -529,7 +530,7 @@
       "method_allocation": {
         "kani_exhaustive_scope": "固定幅 scalar と range、validation/dispatch 算術、fixed stereo/two-frame float C4/C5 を含む局所有界順序（Pass は宣言済み領域のみ）",
         "bounded_model_scope": "table/copy/frame の有限形状。4+ entries・複数 chunk・任意長の不変条件は別途接続を示す",
-        "proptest_integration_scope": "独立 oracle による stream/shape/順序、実 parser の選択・伝播、Fuzzing による異常入力探索。Required な形式的接続の代替にはしない",
+        "proptest_integration_scope": "独立 oracle による stream/shape/順序に加え、実 parser の multi-description/track selection、最初の Ok 固定、unsupported/missing table observation、incomplete table の structural 分類を deterministic oracle で確認する。Fuzzing は異常入力探索。Required な形式的接続の代替にはしない",
         "lean_candidate_scope": "Lean: 任意長 prefix/連結/index。TLA+: track 選択遷移。採否未決定",
         "deferred_scope": "任意長 Vec の確保・I/O・診断・公開 API 全体 no-panic・圧縮 codec 復号の直接 whole-call proof は設計境界外"
       },
@@ -541,7 +542,8 @@
         "f32 NaN sign/payload/quiet bit（Accepted residual、NaN 分類は維持）",
         "float stream の alphabet 外のバイト組合せと NaN bit 同一性",
         "mono/3+ channelや1/3+ frameなど fixed stereo two-frame 外の frame alignment/interleaving",
-        "parser integration",
+        "parser integration whole-call symbolic proof",
+        "len3 以降の sample-description scan",
         "compressed codec semantics",
         "diagnostics",
         "I/O",
@@ -3597,6 +3599,57 @@
       "evidence_note": "evidence/al274-mp4-pcm-declaration-proof/ の boundary-analysis/verification/ledger に照合"
     },
     {
+      "harness": "mp4_first_pcm_selection_len2_bounded_exact",
+      "property_ids": ["MP4-PCM-EXTRACT-007"],
+      "production_subject": "crates/al-media/src/mp4.rs first_pcm_declaration",
+      "canonical_classification": "canonical local",
+      "requirement_state": "Required",
+      "verdict": "Pass",
+      "assurance_kind": "Bounded Exhaustive",
+      "assurance_target": "implementation",
+      "input_state_domain": "固定 2 件の sound entry。各 entry は full [u8;4] codec、full u16 channels/bits、full u32 sample_rate、presence bit付き lpcm flags/pcmC の fixed scalar declaration domain",
+      "bound": "entry 数は 2 に固定し、scan/fourcc 比較は unwind 5。len3 以降と任意長 Vec は含まない",
+      "assume_stub": "input narrowing assume・stub なし。Option presence bit は exact reparameterization",
+      "boundary_split": {
+        "Harness": "fixed 2-entry first-match/skip-first/no-match complement の 1 harness",
+        "Input Domain": "2 entry × fixed scalar declaration domain。unsupported capability も declaration selection から外さないことを確認",
+        "Boundary": "production first_pcm_declaration seam。sample table/payload extraction/parser byte walking を除外"
+      },
+      "connection_conditions": "pcm_tracks と最初の extraction selection が同じ production first_pcm_declaration を共有し、parser oracle が実 decode_mp4 の multi-description/track fallback/secondary observation/corruption classification を確認すること",
+      "unproven_scope": [
+        "len3 以降の sample description scan",
+        "任意長 Vec/dynamic entry count",
+        "parser integration whole-call symbolic proof",
+        "sample table/payload extraction/conversion",
+        "compressed codec semantics",
+        "diagnostics/I/O/allocation",
+        "公開 API 全体 no-panic"
+      ],
+      "mutation_evidence": {
+        "status": "Pass",
+        "summary": "first PCM scan が先頭 entry を skip する production mutation を selection proof が VERIFICATION:- FAILED で検出。byte-for-byte revert 後に再 Pass。",
+        "evidence_path": "evidence/al274-mp4-pcm-first-selection-proof/"
+      },
+      "rerun_group": "mp4-pcm-first-selection",
+      "evidence_path": "evidence/al274-mp4-pcm-first-selection-proof/kani-post-revert/verdict.json",
+      "cost": {
+        "comparability": "comparable-within-group",
+        "proof_elapsed_ms": 9916,
+        "proof_max_rss_kb": 347564,
+        "raw_result": "VERIFICATION:- SUCCESSFUL",
+        "timed_out": false,
+        "rerun_cost": {
+          "group": "mp4-pcm-first-selection",
+          "selected_proofs": 1,
+          "verified_proofs": 1,
+          "total_elapsed_ms": 9916,
+          "max_observed_rss_kb": 347564
+        },
+        "note": "同じ WSL/Kani/CBMC/ runner 条件の group内では比較できる。旧 whole-call timeoutや異なる cache 条件との速度比は計算しない"
+      },
+      "evidence_note": "evidence/al274-mp4-pcm-first-selection-proof/ の boundary-analysis/verification/ledger に照合"
+    },
+    {
       "harness": "mp4_sample_byte_range_exact",
       "property_ids": ["MP4-PCM-EXTRACT-007"],
       "production_subject": "mp4_sample_byte_range / decode_pcm_integer_sample",
@@ -5980,6 +6033,55 @@
       "verdict": "Pass",
       "file": "crates/al-media/tests/formal_wav.rs",
       "note": "proptestではない deterministic regression。13件の正規proptest数に含めない"
+    },
+    {
+      "name": "first_pcm_selection_uses_later_description_and_fixes_first_decoded_track",
+      "property_ids": ["MP4-PCM-EXTRACT-007"],
+      "verdict": "Pass",
+      "file": "crates/al-media/tests/mp4.rs",
+      "note": "C6 parser integration oracle。proptestではない deterministic regressionで、13件の正規proptest数に含めない"
+    },
+    {
+      "name": "unsupported_first_pcm_description_is_not_replaced_inside_the_track",
+      "property_ids": ["MP4-PCM-EXTRACT-007"],
+      "verdict": "Pass",
+      "file": "crates/al-media/tests/mp4.rs",
+      "note": "C6 parser integration oracle。proptestではない deterministic regressionで、13件の正規proptest数に含めない"
+    },
+    {
+      "name": "mid_sample_failure_allows_selection_of_a_later_pcm_track",
+      "property_ids": ["MP4-PCM-EXTRACT-007"],
+      "verdict": "Pass",
+      "file": "crates/al-media/tests/mp4.rs",
+      "note": "C6 parser integration oracle。proptestではない deterministic regressionで、13件の正規proptest数に含めない"
+    },
+    {
+      "name": "empty_valid_pcm_stream_fixes_selection_before_later_pcm_tracks",
+      "property_ids": ["MP4-PCM-EXTRACT-007"],
+      "verdict": "Pass",
+      "file": "crates/al-media/tests/mp4.rs",
+      "note": "C6 parser integration oracle。proptestではない deterministic regressionで、13件の正規proptest数に含めない"
+    },
+    {
+      "name": "compressed_only_sound_track_is_capability_observation_without_audio",
+      "property_ids": ["MP4-PCM-EXTRACT-007"],
+      "verdict": "Pass",
+      "file": "crates/al-media/tests/mp4.rs",
+      "note": "C6 parser integration oracle。proptestではない deterministic regressionで、13件の正規proptest数に含めない"
+    },
+    {
+      "name": "pcm_without_sample_table_is_observation_then_later_track_is_selected",
+      "property_ids": ["MP4-PCM-EXTRACT-007"],
+      "verdict": "Pass",
+      "file": "crates/al-media/tests/mp4.rs",
+      "note": "C6 parser integration oracle。proptestではない deterministic regressionで、13件の正規proptest数に含めない"
+    },
+    {
+      "name": "incomplete_sample_table_is_structural_error_not_track_fallback",
+      "property_ids": ["MP4-PCM-EXTRACT-007"],
+      "verdict": "Pass",
+      "file": "crates/al-media/tests/mp4.rs",
+      "note": "C6 parser integration oracle。proptestではない deterministic regressionで、13件の正規proptest数に含めない"
     }
   ],
   "group_costs": {
@@ -6233,6 +6335,16 @@
       "evidence_path": "evidence/al274-mp4-pcm-declaration-proof/kani-post-revert/verdict.json",
       "lane": "post-revert"
     },
+    "mp4-pcm-first-selection": {
+      "verdict": "pass",
+      "selected_proofs": 1,
+      "verified_proofs": 1,
+      "total_elapsed_ms": 9916,
+      "max_observed_rss_kb": 347564,
+      "rss_measured_proofs": 1,
+      "evidence_path": "evidence/al274-mp4-pcm-first-selection-proof/kani-post-revert/verdict.json",
+      "lane": "post-revert"
+    },
     "mp4-table-chunk-map": {
       "verdict": "pass",
       "selected_proofs": 14,
@@ -6316,6 +6428,10 @@
       "float_ordering": {
         "evidence_path": "evidence/al274-mp4-pcm-float-order-proof/boundary-analysis.md",
         "rerun_group": "mp4-pcm-decode"
+      },
+      "first_selection": {
+        "evidence_path": "evidence/al274-mp4-pcm-first-selection-proof/boundary-analysis.md",
+        "rerun_group": "mp4-pcm-first-selection"
       }
     }
   },

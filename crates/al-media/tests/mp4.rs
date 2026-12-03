@@ -11,7 +11,10 @@ use al_job::stage::Stage;
 use al_media::{
     IngestStage, MediaError, MediaFormat, SampleFormat, TimestampOrigin, decode_mp4, detect_format,
 };
-use al_testkit::mp4::{Mp4EntrySpec, Mp4Spec, Mp4TableSpec, Mp4TrackSpec, mp4_language, write_mp4};
+use al_testkit::mp4::{
+    Mp4EntrySpec, Mp4SampleTableEmission, Mp4Spec, Mp4TableSpec, Mp4TrackSpec, mp4_language,
+    write_mp4, write_mp4_with_entries_and_tables,
+};
 
 fn temp_dir(tag: &str) -> PathBuf {
     let dir = std::env::temp_dir().join(format!("al-mp4-{tag}-{}", al_core::JobId::new()));
@@ -23,6 +26,18 @@ fn write_fixture(dir: &Path, name: &str, bytes: &[u8]) -> PathBuf {
     let path = dir.join(name);
     std::fs::write(&path, bytes).unwrap();
     path
+}
+
+fn sound_entry(codec: [u8; 4], channels: u16, bits: u16, rate: u32) -> Mp4EntrySpec {
+    Mp4EntrySpec::Sound {
+        codec,
+        channels,
+        bits,
+        rate,
+        version: 0,
+        lpcm_flags: 0,
+        pcmc: None,
+    }
 }
 
 /// A `soun` PCM track spec with one chunk of `pcm` bytes.
@@ -40,15 +55,7 @@ fn soun_pcm_track(
         timescale: rate,
         duration: u64::from(frames),
         language: mp4_language(b"und"),
-        entry: Mp4EntrySpec::Sound {
-            codec,
-            channels,
-            bits: 16,
-            rate,
-            version: 0,
-            lpcm_flags: 0,
-            pcmc: None,
-        },
+        entry: sound_entry(codec, channels, 16, rate),
         table: Mp4TableSpec::uniform(pcm.to_vec(), frames, u32::from(channels) * 2, 1),
         extra_trak_boxes: vec![],
     }
@@ -87,6 +94,239 @@ fn base_spec(tracks: Vec<Mp4TrackSpec>) -> Mp4Spec {
         tracks,
         extra_top_boxes: vec![],
     }
+}
+
+fn s16le_bytes(samples: &[i16]) -> Vec<u8> {
+    samples.iter().flat_map(|v| v.to_le_bytes()).collect()
+}
+
+fn s16_samples(samples: &[i16]) -> Vec<f64> {
+    samples.iter().map(|&v| f64::from(v)).collect()
+}
+
+struct ExpectedObservation {
+    track_index: u64,
+    kind: &'static str,
+    reason: &'static str,
+}
+
+fn assert_integrity_oracle(media: &al_media::Mp4Media, expected: &[ExpectedObservation]) {
+    assert_eq!(media.integrity.len(), expected.len());
+    for (actual, expected) in media.integrity.iter().zip(expected) {
+        assert_eq!(actual.kind, "decode_unavailable");
+        assert_eq!(
+            actual.detail["track_index"].as_u64(),
+            Some(expected.track_index)
+        );
+        assert_eq!(actual.detail["handler"].as_str(), Some("soun"));
+        assert_eq!(actual.detail["kind"].as_str(), Some(expected.kind));
+        assert!(
+            actual.detail["reason"]
+                .as_str()
+                .is_some_and(|reason| reason.contains(expected.reason)),
+            "unexpected reason: {}",
+            actual.detail["reason"]
+        );
+    }
+}
+
+fn assert_decoded_s16le(
+    media: &al_media::Mp4Media,
+    stream: u32,
+    samples: &[i16],
+    channels: u16,
+    rate: u32,
+) {
+    assert_eq!(media.audio_stream, Some(stream));
+    let audio = media.audio.as_ref().expect("selected PCM audio");
+    assert_eq!(audio.codec, "pcm_s16le");
+    assert_eq!(audio.sample_format, SampleFormat::PcmS16);
+    assert_eq!(audio.channels, channels);
+    assert_eq!(audio.sample_rate, rate);
+    assert_eq!(audio.bits_per_sample, 16);
+    assert_eq!(audio.samples, s16_samples(samples));
+}
+
+#[test]
+fn first_pcm_selection_uses_later_description_and_fixes_first_decoded_track() {
+    let primary_values = [1000, -1000];
+    let secondary_values = [2000, -2000];
+    let primary_pcm = s16le_bytes(&primary_values);
+    let secondary_pcm = s16le_bytes(&secondary_values);
+    let mut primary = soun_pcm_track(1, *b"mp4a", 1, 48000, &primary_pcm);
+    primary.table.stsc = vec![(1, 2, 2)];
+    let secondary = soun_pcm_track(2, *b"sowt", 1, 48000, &secondary_pcm);
+    let entries_by_track = vec![
+        vec![
+            sound_entry(*b"mp4a", 1, 16, 48000),
+            sound_entry(*b"sowt", 1, 16, 48000),
+        ],
+        vec![sound_entry(*b"sowt", 1, 16, 48000)],
+    ];
+    let bytes = write_mp4_with_entries_and_tables(
+        &base_spec(vec![primary, secondary]),
+        Some(&entries_by_track),
+        None,
+    );
+
+    let media = decode_mp4(&bytes).unwrap();
+    assert_eq!(media.facts.tracks[0].codec.as_deref(), Some("mp4a"));
+    assert_eq!(media.pcm_tracks, vec![0, 1]);
+    assert_decoded_s16le(&media, 0, &primary_values, 1, 48000);
+    assert_integrity_oracle(
+        &media,
+        &[ExpectedObservation {
+            track_index: 1,
+            kind: "capability",
+            reason: "secondary soun track; first PCM-decodable track already selected",
+        }],
+    );
+}
+
+#[test]
+fn unsupported_first_pcm_description_is_not_replaced_inside_the_track() {
+    let valid_values = [3000, -3000];
+    let valid_pcm = s16le_bytes(&valid_values);
+    let mut unsupported = soun_pcm_track(1, *b"sowt", 1, 48000, &[0; 4]);
+    unsupported.entry = sound_entry(*b"sowt", 1, 12, 48000);
+    let valid = soun_pcm_track(2, *b"sowt", 1, 48000, &valid_pcm);
+    let entries_by_track = vec![
+        vec![
+            sound_entry(*b"sowt", 1, 12, 48000),
+            sound_entry(*b"sowt", 1, 16, 48000),
+        ],
+        vec![sound_entry(*b"sowt", 1, 16, 48000)],
+    ];
+    let bytes = write_mp4_with_entries_and_tables(
+        &base_spec(vec![unsupported, valid]),
+        Some(&entries_by_track),
+        None,
+    );
+
+    let media = decode_mp4(&bytes).unwrap();
+    assert_eq!(media.pcm_tracks, vec![1]);
+    assert_decoded_s16le(&media, 1, &valid_values, 1, 48000);
+    assert_integrity_oracle(
+        &media,
+        &[ExpectedObservation {
+            track_index: 0,
+            kind: "capability",
+            reason: "unsupported PCM width 12-bit float=false",
+        }],
+    );
+}
+
+#[test]
+fn mid_sample_failure_allows_selection_of_a_later_pcm_track() {
+    let valid_values = [4000, -4000];
+    let valid_pcm = s16le_bytes(&valid_values);
+    let mut truncated = soun_pcm_track(1, *b"sowt", 1, 48000, &[0; 2]);
+    truncated.table = Mp4TableSpec::uniform(vec![0], 1, 1, 1);
+    let valid = soun_pcm_track(2, *b"sowt", 1, 48000, &valid_pcm);
+    let media = decode_mp4(&write_mp4(&base_spec(vec![truncated, valid]))).unwrap();
+
+    assert_decoded_s16le(&media, 1, &valid_values, 1, 48000);
+    assert_integrity_oracle(
+        &media,
+        &[ExpectedObservation {
+            track_index: 0,
+            kind: "malformed",
+            reason: "PCM sample data ends mid-sample",
+        }],
+    );
+}
+
+#[test]
+fn empty_valid_pcm_stream_fixes_selection_before_later_pcm_tracks() {
+    let later_values = [5000, -5000];
+    let later_pcm = s16le_bytes(&later_values);
+    let mut empty = soun_pcm_track(1, *b"sowt", 1, 48000, &[]);
+    empty.table.stts.clear();
+    empty.table.stsc.clear();
+    empty.table.chunks.clear();
+    let later = soun_pcm_track(2, *b"sowt", 1, 48000, &later_pcm);
+    let media = decode_mp4(&write_mp4(&base_spec(vec![empty, later]))).unwrap();
+
+    assert_decoded_s16le(&media, 0, &[], 1, 48000);
+    assert_integrity_oracle(
+        &media,
+        &[ExpectedObservation {
+            track_index: 1,
+            kind: "capability",
+            reason: "secondary soun track; first PCM-decodable track already selected",
+        }],
+    );
+}
+
+#[test]
+fn compressed_only_sound_track_is_capability_observation_without_audio() {
+    let compressed = soun_pcm_track(1, *b"mp4a", 1, 48000, &[0; 4]);
+    let media = decode_mp4(&write_mp4(&base_spec(vec![compressed]))).unwrap();
+
+    assert!(media.pcm_tracks.is_empty());
+    assert_eq!(media.audio_stream, None);
+    assert!(media.audio.is_none());
+    assert_integrity_oracle(
+        &media,
+        &[ExpectedObservation {
+            track_index: 0,
+            kind: "capability",
+            reason: "compressed or unsupported audio codec is not decoded",
+        }],
+    );
+}
+
+#[test]
+fn pcm_without_sample_table_is_observation_then_later_track_is_selected() {
+    let valid_values = [6000, -6000];
+    let valid_pcm = s16le_bytes(&valid_values);
+    let missing = soun_pcm_track(1, *b"sowt", 1, 48000, &[0; 4]);
+    let valid = soun_pcm_track(2, *b"sowt", 1, 48000, &valid_pcm);
+    let emission = [
+        Mp4SampleTableEmission::OmitAll,
+        Mp4SampleTableEmission::Complete,
+    ];
+    let media = decode_mp4(&write_mp4_with_entries_and_tables(
+        &base_spec(vec![missing, valid]),
+        None,
+        Some(&emission),
+    ))
+    .unwrap();
+
+    assert_decoded_s16le(&media, 1, &valid_values, 1, 48000);
+    assert_integrity_oracle(
+        &media,
+        &[ExpectedObservation {
+            track_index: 0,
+            kind: "capability",
+            reason: "PCM sample entry has no sample table",
+        }],
+    );
+}
+
+#[test]
+fn incomplete_sample_table_is_structural_error_not_track_fallback() {
+    let valid_values = [7000, -7000];
+    let valid_pcm = s16le_bytes(&valid_values);
+    let incomplete = soun_pcm_track(1, *b"sowt", 1, 48000, &[0; 4]);
+    let valid = soun_pcm_track(2, *b"sowt", 1, 48000, &valid_pcm);
+    let emission = [
+        Mp4SampleTableEmission::OmitSampleSizes,
+        Mp4SampleTableEmission::Complete,
+    ];
+    let error = decode_mp4(&write_mp4_with_entries_and_tables(
+        &base_spec(vec![incomplete, valid]),
+        None,
+        Some(&emission),
+    ))
+    .unwrap_err();
+
+    assert!(matches!(error, MediaError::Malformed { .. }));
+    assert!(
+        error
+            .to_string()
+            .contains("incomplete sample table (stts/stsz/stsc/stco must appear together)")
+    );
 }
 
 #[test]

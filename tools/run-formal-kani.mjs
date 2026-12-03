@@ -257,6 +257,7 @@ const MP4_PCM_DECLARATION_HARNESSES = [
   "mp4_pcm_declaration_classification_exact",
   "mp4_pcm_capability_width_exact",
 ];
+const MP4_PCM_FIRST_SELECTION_HARNESSES = ["mp4_first_pcm_selection_len2_bounded_exact"];
 const MP4_PCM_EXTRACTION_HARNESSES = [
   "mp4_sample_byte_range_exact",
   "mp4_pcm_integer_sample_width8_exact",
@@ -322,6 +323,7 @@ const HARNESS_GROUPS = {
   "mp4-table-time": MP4_TABLE_TIME_HARNESSES,
   "mp4-table-finite-shape": MP4_TABLE_FINITE_SHAPE_HARNESSES,
   "mp4-pcm-declaration": MP4_PCM_DECLARATION_HARNESSES,
+  "mp4-pcm-first-selection": MP4_PCM_FIRST_SELECTION_HARNESSES,
   "mp4-pcm-extraction": MP4_PCM_EXTRACTION_HARNESSES,
   "mp4-pcm-stream-copy": MP4_PCM_STREAM_COPY_HARNESSES,
   "mp4-pcm-decode": MP4_PCM_DECODE_HARNESSES,
@@ -366,6 +368,7 @@ const HARNESSES = [
   ...MP4_TABLE_TIME_HARNESSES,
   ...MP4_TABLE_FINITE_SHAPE_HARNESSES,
   ...MP4_PCM_DECLARATION_HARNESSES,
+  ...MP4_PCM_FIRST_SELECTION_HARNESSES,
   ...MP4_PCM_EXTRACTION_HARNESSES,
   ...MP4_PCM_STREAM_COPY_HARNESSES,
   ...MP4_PCM_DECODE_HARNESSES,

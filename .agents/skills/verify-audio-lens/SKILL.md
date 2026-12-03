@@ -191,8 +191,8 @@ mise run test-formal-kani   # Kani bounded proofs, environment-gated
   `~/.local/bin`. Without it the harness fails closed to `not_run`.
   The solver is proof technology only — it does not narrow the input
   domain, oracle, or boundary.
-- The runner's `HARNESSES` array is the registry: 90 harnesses
-  (71 local proofs + 19 legacy inventory). The consolidated Property/cost matrix is
+- The runner's `HARNESSES` array is the registry: 100 harnesses
+  (81 local proofs + 19 legacy inventory). The consolidated Property/cost matrix is
   `evidence/al274-kani-coverage-matrix/coverage-matrix.json`; local proof
   Pass applies only to the declared input domain/bound/boundary and must not
   be read as dynamic arbitrary length, parser integration, public API
@@ -234,9 +234,16 @@ mise run test-formal-kani   # Kani bounded proofs, environment-gated
   `mp4_stsc_chunk_samples_len2_chunks0_bounded_exact`, `mp4_stsc_chunk_samples_len2_chunks1_bounded_exact`,
   `mp4_stsc_chunk_samples_len2_chunks2_bounded_exact`, `mp4_stsc_chunk_samples_len2_chunks3_bounded_exact`,
   four `mp4_chunk_map_helper_*` per-chunk proofs, and four `mp4_chunk_map_end_to_end_*` composition proofs);
+  `AL_KANI_HARNESS_GROUP="mp4-table-time"` selects the three MP4-TABLE-005
+  stts/ctts/PTS time-accumulation finite-shape proofs;
+  `AL_KANI_HARNESS_GROUP="mp4-table-finite-shape"` selects the six MP4-TABLE-005
+  spc/sizes/multi-chunk finite-shape proofs;
   `AL_KANI_HARNESS_GROUP="mp4-pcm-declaration"`
   selects the two Required MP4-PCM-DECL-006 declaration/capability proofs
   (`mp4_pcm_declaration_classification_exact` and `mp4_pcm_capability_width_exact`);
+  `AL_KANI_HARNESS_GROUP="mp4-pcm-first-selection"` selects the Required
+  MP4-PCM-EXTRACT-007 C6 fixed two-entry first PCM selection proof
+  (`mp4_first_pcm_selection_len2_bounded_exact`);
   `AL_KANI_HARNESS_GROUP="mp4-pcm-extraction"` selects the five Required
   MP4-PCM-EXTRACT-007 scalar subboundary proofs (`mp4_sample_byte_range_exact`
   and `mp4_pcm_integer_sample_width8/16/24/32_exact`);
@@ -283,12 +290,12 @@ mise run test-formal-kani   # Kani bounded proofs, environment-gated
   AVI-TIME-004 stream clock state composition proofs
   (`avi_stream_clock_initial_exact`, `avi_stream_clock_step_sampled_exact`,
   and `avi_stream_clock_step_unsampled_exact`). The WAV proofs and the audio strf declaration proof are registered in
-  `crates/al-media/src/wav.rs`; the MP4 scan/boundary/table chunk-map/PCM declaration/PCM extraction and AVI boundary/tag/scan/stream declaration proofs are
+  `crates/al-media/src/wav.rs`; the MP4 scan/boundary/table/PCM declaration/first-selection/extraction and AVI boundary/tag/scan/stream declaration proofs are
   registered in `crates/al-media/src/mp4.rs` and
   `crates/al-media/src/avi.rs`; the format signature proof is registered in
   `crates/al-media/src/format.rs`. The two selection variables are mutually
   exclusive; unregistered names or groups are fail-closed `not_run`,
-  and leaving both unset runs all 90. Treat the unset full lane as the
+  and leaving both unset runs all 100. Treat the unset full lane as the
   current operational registry run, not as the assurance-pack acceptance
   shape: legacy inventory is excluded from Required assurance accounting,
   while Required local proofs are rerun by the property-local groups above.

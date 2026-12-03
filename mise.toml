@@ -243,7 +243,8 @@ run = "cargo test --locked -p al-media --test formal_wav --test formal_container
 # linux/macOS または WSL2)利用可能なら `cargo kani` を実行する。
 # 登録 harness は runner の HARNESSES が正本で、WAV 26 件 +
 # MP4 scan 1 件 + MP4 table chunk-map 14 件 +
-# MP4 PCM declaration/capability 2 件 +
+# MP4 table time 3 件 + MP4 table finite-shape 6 件 +
+# MP4 PCM declaration/capability 2 件 + MP4 PCM first-selection 1 件 +
 # MP4 PCM extraction scalar 5 件 + MP4 PCM stream copy 2 件 +
 # MP4 PCM decode validation/ordering 7 件 + MP4 PCM float conversion 2 件 +
 # MP4/AVI boundary 2 件 +
@@ -253,7 +254,7 @@ run = "cargo test --locked -p al-media --test formal_wav --test formal_container
 # AVI audio strf declaration 1 件 + format signature 1 件 +
 # AVI strf capture 3 件 + AVI wb concatenation 1 件 + AVI strh presence 1 件 +
 # AVI clock start 1 件 + AVI clock advance 2 件 + AVI clock composition 3 件 +
-# legacy containers 10 件の計 90 件。
+# legacy containers 10 件の計 100 件。
 # runner は全 harness に `-Z stubbing`
 # を渡して stub attribute 機構を有効化するが、stub attribute を
 # 持たない harness の検証意味論は変わらない。
@@ -276,7 +277,10 @@ run = "cargo test --locked -p al-media --test formal_wav --test formal_container
 # 2 proof、`"mp4-scan"` は MP4-SCAN-003 の 1 proof、
 # `"mp4-table-chunk-map"` は MP4-TABLE-005 stsc expansion/chunk-map
 # materialization subboundary の compositional split 14 proof、
+# `"mp4-table-time"` は stts/ctts/PTS time accumulation finite-shape subboundary の 3 proof、
+# `"mp4-table-finite-shape"` は spc 3/4・sizes len 3/4・multi-chunk end-to-end finite-shape subboundary の 6 proof、
 # `"mp4-pcm-declaration"` は MP4-PCM-DECL-006 declaration/capability の 2 proof、
+# `"mp4-pcm-first-selection"` は MP4-PCM-EXTRACT-007 C6 fixed 2-entry first PCM selection の 1 proof、
 # `"mp4-pcm-extraction"` は MP4-PCM-EXTRACT-007 scalar subboundary
 # (sample byte range + integer conversion) の 5 proof、
 # `"mp4-pcm-stream-copy"` は MP4-PCM-EXTRACT-007 bounded sample-stream
@@ -312,7 +316,7 @@ run = "cargo test --locked -p al-media --test formal_wav --test formal_container
 # 上記 group は Required local proof の選択再実行単位として使う。
 # 19 件の legacy inventory は Required assurance 計算に含めず、
 # spike_ harness は canonical registry/coverage に混ぜない。
-# 未指定の全件 lane は現行 runner semantics 上 90 件を逐次実行する
+# 未指定の全件 lane は現行 runner semantics 上 100 件を逐次実行する
 # 運用確認であり、legacy timeout を含むため assurance pack Pass の
 # 同義語ではない。Daily Full CI への集約は design contract として
 # 維持するが、この task/workflow/runner semantics は変更しない。
@@ -324,7 +328,7 @@ run = "cargo test --locked -p al-media --test formal_wav --test formal_container
 # (環境不在は lane 失敗ではない — POLICIES §3)。実走して
 # verification 結果が出れば pass/fail で exit 0/1 の fail-closed。
 [tasks.test-formal-kani]
-description = "al-media WAV+MP4/AVI Kani bounded proofs via env-detect (90 harnesses, Issue #256/#274)"
+description = "al-media WAV+MP4/AVI Kani bounded proofs via env-detect (100 harnesses, Issue #256/#274)"
 run = "node tools/run-formal-kani.mjs"
 
 [tasks.verify-full]
