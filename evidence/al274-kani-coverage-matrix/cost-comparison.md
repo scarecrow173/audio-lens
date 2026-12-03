@@ -32,6 +32,7 @@
 | `avi-clock-composition` | post-revert | pass | 3/3 | 47.137 s | 323176 KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |
 | `mp4-pcm-declaration` | post-revert | pass | 2/2 | 19.373 s | 315984 KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |
 | `mp4-pcm-first-selection` | post-revert | pass | 1/1 | 9.916 s | 347564 KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |
+| `mp4-pcm-connection` | post-revert | pass | 4/4 | 257.564 s | 3158764 KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |
 | `mp4-table-chunk-map` | canonical-entrypoint | pass | 14/14 | 580.185 s | 2596916 KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |
 | `mp4-table-time` | canonical-or-final | pass | 3/3 | 32.144 s | 397952 KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |
 | `mp4-table-finite-shape` | canonical-or-final | pass | 6/6 | 67.644 s | 3610864 KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |
@@ -53,6 +54,7 @@
 | MP4 PCM scalar extraction/integer conversion | initial 179.887 s / 429548 KiB、post-revert 39.997 s / 429148 KiB | cacheが温まったpost-revertは約40秒。両条件を混ぜた速度比は計算しない |
 | MP4 PCM stream-copy | canonical 254.409 s / 3525628 KiB、post-revert 383.199 s / 3526920 KiB | first-error proofがcost cliff。3 entry/10 byte/最大6 byte outputでも max RSS 3526920 KiB(約3.53 GB、約3.36 GiB)に達した |
 | MP4 PCM decode validation/ordering | canonical 84.794 s / 507316 KiB、post-revert 89.121 s / 507660 KiB | symbolic shape selector を固定 stereo/two-frame へ structural split したことで production decode stream proof が予算内に入った。mono/他 frame 数・任意長は未証明 |
+| MP4 PCM connection prefix-transition | 上表の mp4-pcm-connection 4 proof | C1/C2/C5 の 1 step proof を production seam で実施。任意長は documented induction と parser oracle に分け、表の完了時間を任意長 proof の cost に転用しない |
 
 ## stream-copy cost cliff
 
