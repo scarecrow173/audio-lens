@@ -94,3 +94,4 @@ Directory: `docs/test-specs`
 | --- | --- | --- | --- |
 | TSPEC-034z99BMV8hBTVwYrwacBo | 可視化・エクスポート検証 | superseded | [visualization-export.md](./visualization-export.md) |
 | TSPEC-95de8a8613cf6cabb6 | Ruviform a1dec6e1 追従検証仕様 | approved | [ruviform-a1dec6e1-rev-watch.md](./ruviform-a1dec6e1-rev-watch.md) |
+| TSPEC-al274CloseoutEvaluation | Issue #274 closeout evidence evaluation の検証 | proposed | [al274-closeout-evaluation.md](./al274-closeout-evaluation.md) |

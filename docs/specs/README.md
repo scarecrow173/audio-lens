@@ -100,3 +100,4 @@ Directory: `docs/specs`
 | --- | --- | --- | --- |
 | SPEC-034yYlFXqQaDagzQr4eXWW | 可視化データセット | superseded | [visualization-dataset.md](./visualization-dataset.md) |
 | SPEC-8ebead25b4a9b4cd70 | Ruviform a1dec6e1 追従仕様 | approved | [ruviform-a1dec6e1-rev-watch.md](./ruviform-a1dec6e1-rev-watch.md) |
+| SPEC-al274CloseoutEvaluation | Issue #274 closeout evidence evaluation | proposed | [al274-closeout-evaluation.md](./al274-closeout-evaluation.md) |
