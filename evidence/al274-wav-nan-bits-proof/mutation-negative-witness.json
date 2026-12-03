@@ -1,0 +1,18 @@
+{
+  "mode": "mutation",
+  "started_at": "2026-12-03T18:14:45.392Z",
+  "expected": "Fail",
+  "files": {
+    "crates/al-media/src/wav.rs": {
+      "before_sha256": "922d379a65b8651ff84afe983bb8ebe196a17c51f5b155f21e51ea31eec2c3c8",
+      "after_sha256": "922d379a65b8651ff84afe983bb8ebe196a17c51f5b155f21e51ea31eec2c3c8",
+      "byte_for_byte": true
+    }
+  },
+  "command": "mise run test-formal-kani",
+  "exit_code": 1,
+  "error": null,
+  "elapsed_ms": 18966,
+  "peak_memory": "see evidence/al274-wav-nan-bits-proof/kani/mutation/verdict.json",
+  "expected_failure_detected": true
+}

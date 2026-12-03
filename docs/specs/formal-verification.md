@@ -100,10 +100,17 @@ MP4-PCM-EXTRACT-007 の documented induction + parser oracle だけで overall P
 C1/C2/C5 の任意長合成の machine-checked theorem と production 対応を Required とし、
 未取得のため overall NotRun を維持する。既存 bounded proof と oracle の Pass はその宣言領域だけの保証である。
 
-WAV-PCM-CONV-007 の f32 NaN sign/payload/quiet bit 保存は Required/unproven とする。
+WAV-PCM-CONV-007 の f32 NaN sign/payload/quiet bit 保存は Required/Fail とする。
 同形式再 encode の lossless 契約を維持し、MP4 の Accepted residual を WAV へ転用しない。
 decode/writer scalar の NaN 分類 Pass は bit 保存や reader/writer 合成の証明ではない。
-WAV overall も NotRun のままである。新たな NaN bit 写像を定義したり、実装の適合を主張したりしない。
+本番の mono/1 sample の `decode_wav` と `read_wav_range` で、入力 `0x7f800001` は
+`f64` bits `0x7ff8000020000000` となり、同形式 writer の出力は `0x7fc00001` になる。
+quiet bit 不保存の反例により WAV-PCM-CONV-007 / WAV-ROUNDTRIP-010 overall は Fail である。
+NaN を除外する既存 proptest の Pass は、その入力領域だけの保証として維持する。
+一時 scalar Kani assertion の SUCCESSFUL は native 反例と一致しないため bit 保存の保証に採用しない。
+production semantics と公開契約は変更せず、修正要否・契約判断は別 slice とする。
+whole-call/dynamic arbitrary length の形式的保証は Deferred/未証明である。
+[反例・復元・隣接 proof の証跡](../../evidence/al274-wav-nan-bits-proof/verification.md)を参照する。
 詳細な保証境界は[boundary spec](./formal-verification-boundary.md)を参照する。
 
 ## 器の選択規則

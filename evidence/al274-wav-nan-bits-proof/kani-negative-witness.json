@@ -1,0 +1,25 @@
+{
+  "mode": "kani",
+  "started_at": "2026-12-03T18:18:17.190Z",
+  "expected": "Fail",
+  "files": {
+    "crates/al-media/src/wav.rs": {
+      "before_sha256": "922d379a65b8651ff84afe983bb8ebe196a17c51f5b155f21e51ea31eec2c3c8",
+      "after_sha256": "922d379a65b8651ff84afe983bb8ebe196a17c51f5b155f21e51ea31eec2c3c8",
+      "byte_for_byte": true
+    },
+    "tools/run-formal-kani.mjs": {
+      "before_sha256": "43d44888bd793cd812a99ceab8f980f6c6ba1641a3261700bb193948d090c6c1",
+      "after_sha256": "43d44888bd793cd812a99ceab8f980f6c6ba1641a3261700bb193948d090c6c1",
+      "byte_for_byte": true
+    }
+  },
+  "command": "mise run test-formal-kani",
+  "exit_code": 0,
+  "error": null,
+  "elapsed_ms": 9028,
+  "peak_memory": "see evidence/al274-wav-nan-bits-proof/kani/negative-witness/verdict.json",
+  "raw_verdict": "pass",
+  "expected_failure_detected": false,
+  "semantic_validity": "Rejected: Kani success disagrees with the native production counterexample; no NaN bit-preservation assurance"
+}

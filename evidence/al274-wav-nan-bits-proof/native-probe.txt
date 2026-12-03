@@ -1,0 +1,115 @@
+[test] $ cargo test --locked -p al-media --test formal_wav wav_nan_bits_closure_probe
+   Compiling strength_reduce v0.2.4
+   Compiling bitflags v2.13.2
+   Compiling smallvec v1.16.4
+   Compiling lazy_static v1.5.1
+   Compiling log v0.4.35
+   Compiling bytemuck v1.25.2
+   Compiling regex-lite v0.1.9
+   Compiling windows-link v0.2.1
+   Compiling serde_core v1.0.229
+   Compiling once_cell v1.21.4
+   Compiling rand_core v0.10.1
+   Compiling num-traits v0.2.19
+   Compiling ruviform-media-core v0.1.0 (https://github.com/scarecrow173/ruviform.git#15a2d0ca)
+   Compiling cfg-if v1.0.5
+   Compiling syn v3.0.9
+   Compiling serde v1.0.229
+   Compiling syn v2.0.119
+   Compiling extended v0.1.0
+   Compiling serde_json v1.0.154
+   Compiling zmij v1.0.23
+   Compiling pin-project-lite v0.2.17
+   Compiling memchr v2.8.3
+   Compiling fastrand v2.5.0
+   Compiling windows-sys v0.61.2
+   Compiling itoa v1.0.18
+   Compiling tracing-core v0.1.36
+mbx[warning]: prediction was not restored: absolute path has no stable cache mapping: C:\Users\akiyoshi\.cargo\git\checkouts\ruviform-8f0ffdb08acc57df\15a2d0c\crates\ruviform-media-core\src\lib.rs
+   Compiling num-integer v0.1.47
+   Compiling num-complex v0.4.6
+   Compiling serde_derive v1.0.229
+   Compiling getrandom v0.4.3
+   Compiling bit-vec v0.10.2
+   Compiling tracing-attributes v0.1.31
+   Compiling cpufeatures v0.3.1
+   Compiling wait-timeout v0.2.1
+   Compiling fnv v1.0.7
+   Compiling quick-error v1.2.3
+   Compiling rand_xorshift v0.5.0
+   Compiling ruviform-io-file v0.1.0 (https://github.com/scarecrow173/ruviform.git#15a2d0ca)
+   Compiling primal-check v0.3.4
+   Compiling transpose v0.2.3
+   Compiling bit-set v0.11.1
+   Compiling tempfile v3.27.0
+   Compiling chacha20 v0.10.2
+   Compiling rand v0.10.3
+   Compiling core_detect v1.0.0
+   Compiling regex-syntax v0.8.11
+mbx[warning]: prediction was not restored: absolute path has no stable cache mapping: C:\Users\akiyoshi\.cargo\git\checkouts\ruviform-8f0ffdb08acc57df\15a2d0c\crates\ruviform-io-file\src\lib.rs
+   Compiling unarray v0.1.4
+   Compiling al-testkit v0.1.0 (G:\orca\workspaces\audio-lens\al274-wav-nan-bits-proof\crates\al-testkit)
+   Compiling rustfft v6.4.1
+   Compiling rusty-fork v0.3.1
+   Compiling symphonia-core v0.6.1
+   Compiling proptest v1.12.0
+   Compiling tracing v0.1.44
+   Compiling ruviform-video-core v0.1.0 (https://github.com/scarecrow173/ruviform.git#15a2d0ca)
+   Compiling ruviform-audio-core v0.1.0 (https://github.com/scarecrow173/ruviform.git#15a2d0ca)
+mbx[warning]: result was not stored: absolute path has no stable cache mapping: C:\Users\akiyoshi\.cargo\git\checkouts\ruviform-8f0ffdb08acc57df\15a2d0c\crates\ruviform-media-core\src\lib.rs
+mbx[warning]: result was not stored: absolute path has no stable cache mapping: C:\Users\akiyoshi\.cargo\git\checkouts\ruviform-8f0ffdb08acc57df\15a2d0c\crates\ruviform-io-file\src\lib.rs
+   Compiling symphonia-metadata v0.6.1
+   Compiling symphonia-codec-adpcm v0.6.1
+   Compiling symphonia-codec-pcm v0.6.1
+mbx[warning]: prediction was not restored: absolute path has no stable cache mapping: C:\Users\akiyoshi\.cargo\git\checkouts\ruviform-8f0ffdb08acc57df\15a2d0c\crates\ruviform-audio-core\src\lib.rs
+mbx[warning]: prediction was not restored: absolute path has no stable cache mapping: C:\Users\akiyoshi\.cargo\git\checkouts\ruviform-8f0ffdb08acc57df\15a2d0c\crates\ruviform-video-core\src\lib.rs
+   Compiling symphonia-common v0.6.1
+   Compiling symphonia-format-riff v0.6.1
+   Compiling al-core v0.1.0 (G:\orca\workspaces\audio-lens\al274-wav-nan-bits-proof\crates\al-core)
+   Compiling symphonia-format-ogg v0.6.1
+   Compiling symphonia-format-mkv v0.6.1
+   Compiling symphonia-codec-vorbis v0.6.1
+   Compiling symphonia-codec-aac v0.6.1
+   Compiling symphonia-format-isomp4 v0.6.1
+   Compiling symphonia-bundle-flac v0.6.1
+   Compiling symphonia v0.6.1
+   Compiling ruviform-media-io v0.1.0 (https://github.com/scarecrow173/ruviform.git#15a2d0ca)
+mbx[warning]: prediction was not restored: absolute path has no stable cache mapping: C:\Users\akiyoshi\.cargo\git\checkouts\ruviform-8f0ffdb08acc57df\15a2d0c\crates\ruviform-media-io\src\lib.rs
+mbx[warning]: result was not stored: absolute path has no stable cache mapping: C:\Users\akiyoshi\.cargo\git\checkouts\ruviform-8f0ffdb08acc57df\15a2d0c\crates\ruviform-video-core\src\lib.rs
+   Compiling al-job v0.1.0 (G:\orca\workspaces\audio-lens\al274-wav-nan-bits-proof\crates\al-job)
+   Compiling ruviform-io-symphonia v0.1.0 (https://github.com/scarecrow173/ruviform.git#15a2d0ca)
+   Compiling ruviform-io-avi v0.1.0 (https://github.com/scarecrow173/ruviform.git#15a2d0ca)
+mbx[warning]: result was not stored: absolute path has no stable cache mapping: C:\Users\akiyoshi\.cargo\git\checkouts\ruviform-8f0ffdb08acc57df\15a2d0c\crates\ruviform-audio-core\src\lib.rs
+mbx[warning]: result was not stored: absolute path has no stable cache mapping: C:\Users\akiyoshi\.cargo\git\checkouts\ruviform-8f0ffdb08acc57df\15a2d0c\crates\ruviform-media-io\src\lib.rs
+mbx[warning]: prediction was not restored: absolute path has no stable cache mapping: C:\Users\akiyoshi\.cargo\git\checkouts\ruviform-8f0ffdb08acc57df\15a2d0c\crates\ruviform-io-symphonia\src\lib.rs
+mbx[warning]: prediction was not restored: absolute path has no stable cache mapping: C:\Users\akiyoshi\.cargo\git\checkouts\ruviform-8f0ffdb08acc57df\15a2d0c\crates\ruviform-io-avi\src\lib.rs
+   Compiling al-media v0.1.0 (G:\orca\workspaces\audio-lens\al274-wav-nan-bits-proof\crates\al-media)
+mbx[warning]: result was not stored: absolute path has no stable cache mapping: C:\Users\akiyoshi\.cargo\git\checkouts\ruviform-8f0ffdb08acc57df\15a2d0c\crates\ruviform-io-avi\src\lib.rs
+mbx[warning]: result was not stored: absolute path has no stable cache mapping: C:\Users\akiyoshi\.cargo\git\checkouts\ruviform-8f0ffdb08acc57df\15a2d0c\crates\ruviform-io-symphonia\src\lib.rs
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 8.97s
+     Running tests\formal_wav.rs (target\debug\deps\formal_wav-1f29e7270127782c.exe)
+
+running 1 test
+test wav_nan_bits_closure_probe ... FAILED
+
+failures:
+
+---- wav_nan_bits_closure_probe stdout ----
+original=7f800001 decoded=7ff8000020000000 reencoded=7fc00001
+
+thread 'wav_nan_bits_closure_probe' (51256) panicked at crates\al-media\tests\formal_wav.rs:39:5:
+assertion `left == right` failed: f32 NaN sign/payload/quiet bit preservation
+  left: 2143289345
+ right: 2139095041
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    wav_nan_bits_closure_probe
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 11 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p al-media --test formal_wav`
+mbx[cache]: 69 hits, 4 misses; 0 B downloaded, 0 B uploaded, 68.1 MiB stored locally
+mbx[savings]: your deleted worktrees left 17.6 TiB logical behind. left. past tense.
+[test] ERROR task failed

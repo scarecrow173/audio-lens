@@ -382,6 +382,28 @@ if (matrix) {
     fail("approval_required_decisions is not an array");
 
   const extract = matrix.properties?.find((p) => p.id === "MP4-PCM-EXTRACT-007");
+  const nanDesign = matrix.boundary_designs?.["WAV-PCM-CONV-007"];
+  for (const id of ["WAV-PCM-CONV-007", "WAV-ROUNDTRIP-010"]) {
+    const property = matrix.properties?.find((p) => p.id === id);
+    if (property?.requirement_state !== "Required" || property?.overall_verdict !== "Fail")
+      fail(`${id}: native NaN counterexample requires Required/Fail`);
+  }
+  if (!nanDesign || !exists(nanDesign.witness_path) || !exists(nanDesign.raw_path)) {
+    fail("WAV NaN negative witness evidence is missing");
+  } else {
+    const witness = JSON.parse(read(nanDesign.witness_path));
+    if (
+      witness.exit_code !== 101 ||
+      witness.expected_failure_detected !== true ||
+      !Object.values(witness.files ?? {}).every(
+        (f) => f.byte_for_byte && f.before_sha256 === f.after_sha256,
+      ) ||
+      !read(nanDesign.raw_path).includes(
+        "original=7f800001 decoded=7ff8000020000000 range=7ff8000020000000 reencoded=7fc00001",
+      )
+    )
+      fail("WAV NaN witness must record actual native failure and byte-for-byte restoration");
+  }
   const extractDesign = matrix.boundary_designs?.["MP4-PCM-EXTRACT-007"];
   if (
     extract?.requirement_state !== "Required" ||

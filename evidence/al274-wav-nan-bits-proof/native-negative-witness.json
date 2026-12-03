@@ -1,0 +1,19 @@
+{
+  "mode": "native",
+  "started_at": "2026-12-03T18:18:13.052Z",
+  "expected": "Fail",
+  "files": {
+    "crates/al-media/tests/formal_wav.rs": {
+      "before_sha256": "4e4e62a4cca741f467a669f75f7aee82fb7f32d9a76af69bbe0160f1bbb53230",
+      "after_sha256": "4e4e62a4cca741f467a669f75f7aee82fb7f32d9a76af69bbe0160f1bbb53230",
+      "byte_for_byte": true
+    }
+  },
+  "command": "mise run test al-media --test formal_wav wav_nan_bits_negative_witness",
+  "exit_code": 101,
+  "error": null,
+  "elapsed_ms": 3867,
+  "peak_memory": "unmeasured; parent process RSS is not child peak",
+  "raw_verdict": null,
+  "expected_failure_detected": true
+}

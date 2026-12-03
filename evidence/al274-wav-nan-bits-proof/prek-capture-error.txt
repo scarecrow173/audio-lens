@@ -1,0 +1,22 @@
+Unstaged changes detected. Temporarily saving them to `G:\cache\prek\patches\1796322074008-49188.patch`
+Hook changes conflicted with the saved unstaged changes. Reverting the hook changes
+error: Failed to clean work tree
+  caused by: Failed to checkout working tree: Command `C:\Program Files\Git\cmd\git.exe -c submodule.recurse=0 checkout -- G:\orca\workspaces\audio-lens\al274-wav-nan-bits-proof` exited with an error:
+
+[status]
+exit code: 255
+
+[stderr]
+error: unable to unlink old 'evidence/al274-wav-nan-bits-proof/prek.txt': Invalid argument
+
+
+Recovery also failed:
+Failed to restore unstaged changes.
+Your changes are saved in `G:\cache\prek\patches\1796322074008-49188.patch`.
+Pre-hook index tree: ff648e8b802a75d707fe1b5d4a85d1a914daefb6: Failed to checkout working tree: Command `C:\Program Files\Git\cmd\git.exe -c submodule.recurse=0 checkout -- G:\orca\workspaces\audio-lens\al274-wav-nan-bits-proof` exited with an error:
+
+[status]
+exit code: 255
+
+[stderr]
+error: unable to unlink old 'evidence/al274-wav-nan-bits-proof/prek.txt': Invalid argument
