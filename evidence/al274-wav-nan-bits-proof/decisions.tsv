@@ -1,0 +1,11 @@
+ts	phase	decision	why	evidence	result
+2026-12-03T18:10:00Z	boundary	production Float32 decode/encode を調べ mono 1 sample を選択	任意長展開より先に lossless の反例を調べる	crates/al-media/src/wav.rs	fixed witness
+2026-12-03T18:11:00Z	probe	native の bit 同一性 assertion を失敗させた	quiet bit が保存されるか本番経路で確認する	native-probe.txt	Fail; byte-for-byte reverted
+2026-12-03T18:12:00Z	gate	Coordinator へ反例報告 PR の承認を求めた	production semantics 変更禁止と proof closure が両立しない	Orca msg_a0e0666efd46 / reply msg_0c8ac067210e	counterexample PR approved
+2026-12-03T18:13:36Z	witness	全体 decode と range read で6 pattern を観測	signaling/quiet pair の情報損失を特定する	native-negative-witness.txt	3 signaling patterns differ
+2026-12-03T18:13:54Z	kani	Kani scalar SUCCESSFUL を bit 保存の保証から除外	同じ scalar 往復の native 反例と一致しない	kani-first-attempt.json	wrapper initially failed; semantic mismatch recorded
+2026-12-03T18:15:04Z	mutation	decode の結果へ一時的に * 0.0 を加えた	既存 proof が誤変換を検出できることを確認する	mutation-negative-witness.json	Kani Fail; byte-for-byte reverted
+2026-12-03T18:16:50Z	verification	canonical native checks と隣接4 Kani proof を実行	復元後の既存保証を維持する	checks.json	Pass within declared scopes
+2026-12-03T18:18:00Z	matrix	WAV conversion/roundtrip overall と cost aggregate の verdict を同期	反例を NotRun や scoped Pass に隠さない	../al274-kani-coverage-matrix/build-matrix.mjs	Required/Fail; historical cost unchanged
+2026-12-03T18:19:59.1222777Z	audit	初期3行の時刻は事後記録の概算であり計測開始時刻ではない	時刻の精度を実測と混同しない	各 JSON started_at と raw log	記録時刻の訂正; event order remains valid
+2026-12-03T18:21:49.7651171Z	hygiene	prek の出力を実行後に保存する方式へ修正	staged log を直接 redirect すると Windows の file lock が checkout と衝突した	prek-capture-error.txt	影響は log のみ; source unchanged

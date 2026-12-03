@@ -1,0 +1,10 @@
+#[cfg(kani)]
+mod nan_bits_negative_witness {
+    #[kani::proof]
+    fn spike_wav_nan_bits_round_trip_exact() {
+        let original = 0x7f80_0001u32;
+        let decoded = super::decode_wav_pcm_f32_sample(original.to_le_bytes());
+        let encoded = super::encode_pcm_f32(decoded);
+        assert_eq!(u32::from_le_bytes(encoded), original);
+    }
+}

@@ -1,0 +1,8 @@
+OS: Windows 11 Pro 10.0.26300 x86_64
+Canonical native: mise tasks on Windows; Kani: WSL Ubuntu via canonical runner
+Base and production Sync Commit: 2f7a768237ac1c0536a534c8da65ebcc132bf52e
+Ruviform resolved SHA: 15a2d0ca618cfb6d5f28aea81c753982590a8a1d
+Rust: rustc 1.99.1 (58cf8f9c3 2026-10-13), host x86_64-pc-windows-msvc, LLVM 23.1.1
+Node: v26.12.1
+Kani: 0.68.0; CBMC: 6.11.0 (raw Kani logs)
+No CARGO_TARGET_DIR, MBX_TARGET_ROOT or --target-dir changes made

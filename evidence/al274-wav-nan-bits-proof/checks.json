@@ -1,0 +1,80 @@
+[
+  {
+    "name": "fmt",
+    "command": "mise run fmt",
+    "started_at": "2026-12-03T18:15:47.917Z",
+    "elapsed_ms": 1836,
+    "exit_code": 0,
+    "error": null,
+    "env": {},
+    "result": "Pass"
+  },
+  {
+    "name": "check",
+    "command": "mise run check al-media",
+    "started_at": "2026-12-03T18:15:49.754Z",
+    "elapsed_ms": 11751,
+    "exit_code": 0,
+    "error": null,
+    "env": {},
+    "result": "Pass"
+  },
+  {
+    "name": "lint",
+    "command": "mise run lint al-media",
+    "started_at": "2026-12-03T18:16:01.505Z",
+    "elapsed_ms": 6144,
+    "exit_code": 0,
+    "error": null,
+    "env": {},
+    "result": "Pass"
+  },
+  {
+    "name": "test",
+    "command": "mise run test al-media",
+    "started_at": "2026-12-03T18:16:07.649Z",
+    "elapsed_ms": 12325,
+    "exit_code": 0,
+    "error": null,
+    "env": {},
+    "result": "Pass"
+  },
+  {
+    "name": "test-formal",
+    "command": "mise run test-formal",
+    "started_at": "2026-12-03T18:16:19.975Z",
+    "elapsed_ms": 1734,
+    "exit_code": 0,
+    "error": null,
+    "env": {},
+    "result": "Pass"
+  },
+  {
+    "name": "wav-pcm-float-conversion",
+    "command": "mise run test-formal-kani",
+    "started_at": "2026-12-03T18:16:21.709Z",
+    "elapsed_ms": 14818,
+    "exit_code": 0,
+    "error": null,
+    "env": {
+      "AL_KANI_HARNESS_GROUP": "wav-pcm-float-conversion",
+      "AL_KANI_TIMEOUT_MS": "600000",
+      "AL_KANI_LOG_DIR": "evidence/al274-wav-nan-bits-proof/kani/post-revert/wav-pcm-float-conversion"
+    },
+    "result": "Pass"
+  },
+  {
+    "name": "wav-writer-float-encode",
+    "command": "mise run test-formal-kani",
+    "started_at": "2026-12-03T18:16:36.527Z",
+    "elapsed_ms": 14012,
+    "exit_code": 0,
+    "error": null,
+    "env": {
+      "AL_KANI_HARNESS_GROUP": "wav-writer-float-encode",
+      "AL_KANI_TIMEOUT_MS": "600000",
+      "AL_KANI_LOG_DIR": "evidence/al274-wav-nan-bits-proof/kani/post-revert/wav-writer-float-encode"
+    },
+    "result": "Pass"
+  }
+]

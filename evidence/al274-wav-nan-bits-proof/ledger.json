@@ -1,0 +1,29 @@
+{
+  "schema": "al274-wav-nan-bits-proof/v1",
+  "issue": "https://github.com/scarecrow173/audio-lens/issues/274",
+  "branch": "proof/274-wav-nan-bits",
+  "baseline_origin_main": "2f7a768237ac1c0536a534c8da65ebcc132bf52e",
+  "production_sync_commit": "2f7a768237ac1c0536a534c8da65ebcc132bf52e",
+  "approval": "Orca reply msg_0c8ac067210e approves counterexample report PR; no production semantics changes; repair and contract decision deferred to a separate slice",
+  "requirements": {
+    "WAV-PCM-CONV-007": "Required/Fail",
+    "WAV-ROUNDTRIP-010": "Required/Fail"
+  },
+  "source_sha256": {
+    "crates/al-media/src/wav.rs": "922d379a65b8651ff84afe983bb8ebe196a17c51f5b155f21e51ea31eec2c3c8",
+    "crates/al-media/tests/formal_wav.rs": "4e4e62a4cca741f467a669f75f7aee82fb7f32d9a76af69bbe0160f1bbb53230",
+    "tools/run-formal-kani.mjs": "43d44888bd793cd812a99ceab8f980f6c6ba1641a3261700bb193948d090c6c1"
+  },
+  "native_witness": "native-negative-witness.json",
+  "kani_diagnostic": "kani-negative-witness.json",
+  "mutation_revert": "mutation-negative-witness.json",
+  "canonical_checks": "checks.json",
+  "post_revert_proof_count": 4,
+  "post_revert_proof_elapsed_ms": 24091,
+  "post_revert_max_observed_rss_kb": 325140,
+  "native_peak_rss": "unmeasured",
+  "independent_review": "NotRun; dispatch prohibits subagents",
+  "integration_verification": "NotRun; coordinator checks CI on merged main SHA",
+  "whole_call_dynamic_arbitrary_length_formal": "Deferred/NotRun",
+  "next_slice": "implementation repair and contract decision, NaN representation ownership and native/Kani semantic correspondence"
+}

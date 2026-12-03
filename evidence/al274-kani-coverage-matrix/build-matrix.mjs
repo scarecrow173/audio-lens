@@ -1279,13 +1279,13 @@ const verdictOverride = {
   "WAV-SCAN-004": "Pass",
   "WAV-FMT-005": groupCost["wav-fmt"]?.verdict === "pass" ? "Pass" : "NotRun",
   "WAV-PCM-LAYOUT-006": "Pass",
-  "WAV-PCM-CONV-007": "local proof Pass / Property overall NotRun",
+  "WAV-PCM-CONV-007": "Fail",
   "WAV-RANGE-008": "Pass",
   "WAV-WRITER-009":
     groupCost["wav-writer-structure"]?.verdict === "pass"
       ? "Pass"
       : "Property Tested Pass / selective formal NotRun",
-  "WAV-ROUNDTRIP-010": "Property Tested Pass / formal Deferred",
+  "WAV-ROUNDTRIP-010": "Fail",
   "WAV-CORRUPT-011": "Property Tested Pass / formal Deferred",
   "MP4-SIG-001": "Pass",
   "MP4-BOX-002": "Pass",
@@ -1736,6 +1736,24 @@ const matrix = {
   deterministic_regressions: deterministic,
   group_costs: groupCost,
   boundary_designs: {
+    "WAV-PCM-CONV-007": {
+      requirement_state: "Required",
+      verdict: "Fail",
+      evidence_path: "evidence/al274-wav-nan-bits-proof/verification.md",
+      witness_path: "evidence/al274-wav-nan-bits-proof/native-negative-witness.json",
+      raw_path: "evidence/al274-wav-nan-bits-proof/native-negative-witness.txt",
+      f32_nan_bits: "Required/Fail: source 0x7f800001 -> f64 0x7ff8000020000000 -> wire 0x7fc00001",
+      connection:
+        "production decode_wav/read_wav_range -> decode_samples -> decode_wav_pcm_f32_sample; WavWriter::write_samples -> WavEncoding::encode_sample -> encode_pcm_f32",
+      domain:
+        "mono, 48000 Hz, one Float32 sample, fixed 44-byte header plus 4-byte payload; six explicit NaN bit patterns, not exhaustive",
+      kani_probe:
+        "Temporary constant scalar round-trip assertion reports SUCCESSFUL but disagrees with native witness. Rejected as NaN bit-preservation assurance; excluded from canonical registry and cost pack",
+      remaining:
+        "sign/payload on other NaNs and targets remain unproven; whole-call/dynamic arbitrary length formal proof Deferred; implementation repair and contract decision require a separate slice",
+      overall_verdict_note:
+        "WAV-PCM-CONV-007 and WAV-ROUNDTRIP-010 are Fail because an admitted source signaling NaN loses its quiet bit. Existing scalar classification and non-NaN proofs remain scoped Pass. No production semantics or contract change",
+    },
     "MP4-TABLE-005": {
       evidence_path: "evidence/al274-mp4-table-residual-proof/boundary-analysis.md",
       verification_path: "evidence/al274-mp4-table-overall/verification.md",
@@ -1895,6 +1913,10 @@ const matrix = {
 
 if (priorMatrix?.cost_matrix) {
   matrix.cost_matrix = structuredClone(priorMatrix.cost_matrix);
+  for (const id of ["WAV-PCM-CONV-007", "WAV-ROUNDTRIP-010"]) {
+    const aggregate = matrix.cost_matrix.property_aggregates?.find((a) => a.unit_id === id);
+    if (aggregate) aggregate.property_overall_verdict = verdictOverride[id];
+  }
   const extensionMembers = [...groups["wav-fmt"], ...groups["wav-writer-structure"]];
   matrix.cost_matrix.current_registry_extension = {
     selected_members: extensionMembers,
@@ -1967,6 +1989,7 @@ md += `## Property別の分担\n\n| Property | 要求状態 | 現行 verdict | K
 for (const p of properties) {
   md += `| ${p.id} ${esc(p.property)} | ${p.requirement_state} | ${esc(p.overall_verdict)} | ${esc(p.method_allocation.kani_exhaustive_scope)} / ${esc(p.method_allocation.bounded_model_scope)} | ${esc(p.method_allocation.proptest_integration_scope)} | ${esc(p.method_allocation.lean_candidate_scope)} / ${esc(p.method_allocation.deferred_scope)} | ${esc(p.unproven_scope)} |\n`;
 }
+md += `\nWAV-PCM-CONV-007 / WAV-ROUNDTRIP-010 は [native negative witness](../al274-wav-nan-bits-proof/verification.md) により Required/Fail。既存の NaN 分類 Pass、非 NaN proptest の Pass、Kani scalar probe の SUCCESSFUL を bit 保存へ転用しない。production semantics の修正・契約判断は別 slice。\n`;
 const mp4TableDesign = matrix.boundary_designs["MP4-TABLE-005"];
 md += `
 ## MP4-TABLE-005 connection assembly

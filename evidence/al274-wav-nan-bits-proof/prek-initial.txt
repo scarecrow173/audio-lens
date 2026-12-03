@@ -1,0 +1,29 @@
+trim trailing whitespace.................................................Failed
+- hook id: trailing-whitespace
+- description: Trims trailing whitespace
+- exit code: 1
+- files were modified by this hook
+
+  Fixing evidence/al274-wav-nan-bits-proof/kani/mutation/kani-wav_pcm_float32_sample_exact.txt
+  Fixing evidence/al274-wav-nan-bits-proof/kani/post-revert/wav-pcm-float-conversion/kani-wav_pcm_float32_sample_exact.txt
+fix end of files.........................................................Passed
+mixed line ending........................................................Failed
+- hook id: mixed-line-ending
+- description: Replaces or checks mixed line endings
+- exit code: 1
+- files were modified by this hook
+
+  Fixing evidence/al274-wav-nan-bits-proof/decisions.tsv
+fix utf-8 byte order marker..............................................Passed
+check yaml...........................................(no files to check)Skipped
+check toml...........................................(no files to check)Skipped
+detect private key.......................................................Passed
+check illegal windows names..........................(no files to check)Skipped
+biome check --write......................................................Failed
+- hook id: biome-check
+- files were modified by this hook
+
+  Checked 14 files in 40ms. Fixed 9 files.
+actionlint (changed workflows).......................(no files to check)Skipped
+check-ci-workflow....................................(no files to check)Skipped
+check-ci-tracker-workflows...........................(no files to check)Skipped
