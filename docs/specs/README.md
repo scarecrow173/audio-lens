@@ -99,3 +99,4 @@ Directory: `docs/specs`
 | ID | Title | Status | File |
 | --- | --- | --- | --- |
 | SPEC-034yYlFXqQaDagzQr4eXWW | 可視化データセット | superseded | [visualization-dataset.md](./visualization-dataset.md) |
+| SPEC-8ebead25b4a9b4cd70 | Ruviform a1dec6e1 追従仕様 | approved | [ruviform-a1dec6e1-rev-watch.md](./ruviform-a1dec6e1-rev-watch.md) |

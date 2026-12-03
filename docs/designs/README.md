@@ -102,3 +102,4 @@ Directory: `docs/designs`
 | --- | --- | --- | --- |
 | DESIGN-034RNl7ph9ojvXsoInYjLx | Issue #149 変更影響ベース CI — AudioLens 分類規約・期待集合 Fail-Closed Gate・Shadow Mode 移行 | superseded | [impact-based-ci-issue-149.md](./impact-based-ci-issue-149.md) |
 | DESIGN-034yYLceYoIOUbV56hSfsg | 可視化・エクスポート設計 | superseded | [visualization-export.md](./visualization-export.md) |
+| DESIGN-829e6705fb3b23c08d | Ruviform a1dec6e1 追従設計 | approved | [ruviform-a1dec6e1-rev-watch.md](./ruviform-a1dec6e1-rev-watch.md) |
