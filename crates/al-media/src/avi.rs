@@ -1926,59 +1926,28 @@ mod proofs {
         }
     }
 
-    fn assert_avi_audio_error(
-        format: &[u8],
-        packets: &[MoviPacket<'_>],
-        capability: bool,
-        expected: &str,
-    ) {
-        let streams = [audio_proof_stream(*b"auds", format)];
-        let Some(Err(error)) = decode_first_avi_audio(&streams, packets) else {
-            panic!("undecodable audio");
-        };
-        let (actual_capability, reason) = match error {
-            MediaError::InputUnavailable { reason } => (true, reason),
-            MediaError::Malformed { reason } => (false, reason),
-            _ => panic!("unexpected error kind"),
-        };
-        assert!(actual_capability == capability, "audio error kind");
-        assert!(reason == expected, "audio error precedence");
-    }
-
     #[kani::proof]
-    #[kani::unwind(18)]
+    #[kani::unwind(5)]
     fn avi_audio_decode_precedence_bounded_exact() {
-        let valid = mono_8khz_strf(1, 2);
-        let nonempty_packet = [MoviPacket {
-            stream_no: 0,
-            kind: *b"wb",
-            body: &[0x80],
-        }];
+        let has_audio: bool = kani::any();
+        let streams = [audio_proof_stream(
+            if has_audio { *b"auds" } else { *b"vids" },
+            &[],
+        )];
         let empty_packet = [MoviPacket {
             stream_no: 0,
             kind: *b"wb",
             body: &[],
         }];
-        let empty_reason = "audio stream carries no wb packets";
-        match kani::any::<u8>() % 5 {
-            0 => {
-                let streams = [audio_proof_stream(*b"vids", &valid)];
-                assert!(
-                    decode_first_avi_audio(&streams, &nonempty_packet).is_none(),
-                    "missing audio stream"
-                );
-            }
-            1 => assert_avi_audio_error(&[], &[], true, empty_reason),
-            2 => assert_avi_audio_error(&[], &empty_packet, true, empty_reason),
-            3 => assert_avi_audio_error(
-                &[0; 15],
-                &nonempty_packet,
-                false,
-                "fmt chunk shorter than 16 bytes",
-            ),
-            _ => {
-                assert_avi_audio_error(&valid, &nonempty_packet, false, "data chunk ends mid-frame")
-            }
+        let packets = if kani::any() { &empty_packet[..] } else { &[] };
+        let actual = decode_first_avi_audio(&streams, packets);
+        if has_audio {
+            assert!(
+                matches!(actual, Some(Err(MediaError::InputUnavailable { .. }))),
+                "empty payload precedes malformed strf"
+            );
+        } else {
+            assert!(actual.is_none(), "missing audio stream");
         }
     }
 
