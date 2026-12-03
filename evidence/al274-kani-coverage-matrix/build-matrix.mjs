@@ -70,6 +70,9 @@ const verdictPath = {
   "mp4-pcm-declaration": "evidence/al274-mp4-pcm-declaration-proof/kani-post-revert/verdict.json",
   "mp4-table-chunk-map":
     "evidence/al274-mp4-table-chunk-map-proof/kani-canonical-entrypoint/verdict.json",
+  "mp4-table-time": "evidence/al274-mp4-table-residual-proof/kani-time/verdict.json",
+  "mp4-table-finite-shape":
+    "evidence/al274-mp4-table-residual-proof/kani-finite-shape/verdict.json",
   "mp4-pcm-extraction": "evidence/al274-mp4-pcm-extraction-proof/kani-post-revert/verdict.json",
   "mp4-pcm-stream-copy": "evidence/al274-mp4-pcm-stream-copy-proof/kani-post-revert/verdict.json",
   "mp4-pcm-decode": `${floatOrderEvidence}kani-post-revert/verdict.json`,
@@ -420,6 +423,54 @@ const groupMeta = {
     ],
     "evidence/al274-mp4-table-chunk-map-proof/",
     "append_chunk_samples の checked_add overflow rejection を wrapping_add へ壊す mutation を 4 件の ownership proof が検出。",
+  ),
+  "mp4-table-time": meta(
+    ["MP4-TABLE-005"],
+    "dts_series / cts_series / pts_series",
+    "stts/ctts は 4 entry・counts [0,2,1,3] の fixed shape。DTS/CTS value は full i64 internal superdomain。PTS は同長 3 sample の full i64 入力",
+    "run entry 数と count 列だけ固定。値域と overflow complement は full scalar",
+    "assume・fmt/alloc/IO stub・proof-only production 置換なし。unwinding assertions 有効",
+    [
+      "DTS/CTS expansion と PTS composition の 3 harness",
+      "run table length/count shape を finite representative に限定し、時間値は full scalar",
+      "production time accumulation seam。parser whole-call・PCM extraction を除外",
+    ],
+    "parser が stts/ctts/stsz count 一致を保証し、pts_series を production timing path から呼ぶこと",
+    [
+      "任意長 run table/full integer table",
+      "5+ run entry/sample を含む任意 shape",
+      "parser integration whole-call symbolic proof",
+      "PCM extraction/conversion",
+      "I/O/allocation/diagnostic",
+      "公開 API 全体 no-panic",
+    ],
+    "evidence/al274-mp4-table-residual-proof/",
+    "DTS accumulation の checked_add を wrapping_add へ壊す mutation を time proof が検出。",
+  ),
+  "mp4-table-finite-shape": meta(
+    ["MP4-TABLE-005"],
+    "chunk_samples / append_chunk_samples / build_chunk_map",
+    "stsc 3 entry・4 chunk fixed assignment、spc/sizes.len (3,3),(3,4),(4,3),(4,4) の append は size/offset/sd full scalar。end-to-end 5 sample の size/offset は u8 bounded scalar",
+    "fixed structural shape。end-to-end の scalar width は u8 bounded。full integer table・任意長へ拡張しない",
+    "assume・fmt/alloc/IO stub・proof-only production 置換なし。unwinding assertions 有効",
+    [
+      "stsc expansion 1 + append shapes 4 + multi-chunk end-to-end 1 の 6 harness",
+      "entry/chunk/sample 数と assignment を fixed representative に限定。append seam は size/offset 値を full scalar、composition seamは u8 bounded scalar に限定",
+      "production table arithmetic seams。stsd correspondence・parser integration・PCM extraction を除外",
+    ],
+    "build_chunk_map が chunk_samples/append_chunk_samples を production path で使い、decode_mp4 が同じ table validation/extraction path を通ること",
+    [
+      "stsc first/spc の全 integer combination",
+      "5+ entry/chunk/sample",
+      "spc 5+ と sizes len 5+",
+      "任意長/full integer table",
+      "parser integration whole-call symbolic proof",
+      "PCM extraction/conversion",
+      "I/O/allocation/diagnostic",
+      "公開 API 全体 no-panic",
+    ],
+    "evidence/al274-mp4-table-residual-proof/",
+    "append_chunk_samples の checked_add overflow rejection を wrapping_add へ壊す mutation を finite-shape proof が検出。",
   ),
   "mp4-pcm-declaration": meta(
     ["MP4-PCM-DECL-006"],
@@ -1161,6 +1212,20 @@ function allocationFor(id) {
         "任意長 Vec の確保・I/O・診断・公開 API 全体 no-panic・圧縮 codec 復号の直接 whole-call proof は設計境界外",
     };
   }
+  if (id === "MP4-TABLE-005") {
+    return {
+      kani_exhaustive_scope:
+        "stts/ctts/PTS の fixed run-table arithmetic、spc 3/4・sizes len 3/4、stsc 3 entry・4 chunk・5 sample の fixed multi-chunk composition（Pass は宣言済み領域のみ）",
+      bounded_model_scope:
+        "run/table/chunk/sample 数と assignment を finite representative に固定。5+ entry/chunk/sample・任意長の invariant は別途接続を示す",
+      proptest_integration_scope:
+        "synthetic MP4 を実 parser/decode path に通す deterministic oracle が timing・packet length・PCM ordering の接続を補完する。形式的 whole-call proof ではない",
+      lean_candidate_scope:
+        "Lean: 任意長 run/table accumulation と multi-chunk materialization invariant。採否未決定",
+      deferred_scope:
+        "任意長 Vec の確保・I/O・診断・公開 API 全体 no-panic・stsd/PCM extraction の直接 whole-call proof は設計境界外",
+    };
+  }
   const roundtripOrCorrupt = /ROUNDTRIP|CORRUPT|PARTIAL|STRUCT|VIDEO|WRITER|FMT/.test(id);
   return {
     kani_exhaustive_scope: roundtripOrCorrupt
@@ -1187,6 +1252,8 @@ const connectionOverride = {
     "sample_layout/decode_samples/decode_waveformatex/decoder 経路が同じ scalar validation helper を使い、error kind/message/precedence を変えないこと",
   "WAV-PCM-CONV-007":
     "decode_samples の integer/float arm と、WavWriter::write_samples が使う WavEncoding::encode_sample の integer/float 分岐が、それぞれ同じ production scalar helper を呼ぶこと。layout/frame alignment、error kind/message、sample format/codec 名、writer output を変えないこと",
+  "MP4-TABLE-005":
+    "parser が stts/ctts/stsz count 一致を保証し、pts_series と build_chunk_map を production timing/extraction path から呼ぶこと。finite-shape proof は fixed structural representative、parser oracle は実 decode_mp4 の接続観測。whole-call symbolic proof は未証明",
   "MP4-PCM-EXTRACT-007":
     "C1 table→map、C2 description index→filter/copy、C3 bytes/layout→validation、C4 width/layout→scalar、C5 sample index→frame/channel、C6 parser→first PCM selection。各 Required 接続の事前条件成立・事後条件の合成・所定強度の実走 verdict が揃うまで Property overall NotRun",
   "AVI-TIME-004":
@@ -1212,15 +1279,14 @@ const unprovenOverride = {
   "WAV-RIFF-002":
     "signature/read/seek、chunk scan、fmt/data/PCM、diagnostics、I/O、allocation、公開 API 全体 no-panic、実ファイル streaming reader 全経路",
   "MP4-TABLE-005": [
-    "stts/ctts time accumulation",
-    "multi-chunk end-to-end materialization",
-    "spc 3/4",
-    "sizes 3..4",
-    "3 件以上 sample",
-    "4 件以上 chunk",
-    "3 件以上 stsc entry",
+    "任意長/full integer stts/ctts time accumulation",
+    "任意長/full integer multi-chunk end-to-end materialization",
+    "stsc first/spc の全 integer combination",
+    "spc 5+",
+    "sizes len 5+",
+    "5 件以上 sample/chunk/run-table entry",
     "full integer table",
-    "parser integration",
+    "parser integration whole-call symbolic proof",
     "PCM extraction/conversion",
     "diagnostics",
     "I/O",
@@ -1469,6 +1535,11 @@ const matrix = {
   deterministic_regressions: deterministic,
   group_costs: groupCost,
   boundary_designs: {
+    "MP4-TABLE-005": {
+      evidence_path: "evidence/al274-mp4-table-residual-proof/boundary-analysis.md",
+      verification_path: "evidence/al274-mp4-table-residual-proof/verification.md",
+      rerun_groups: ["mp4-table-time", "mp4-table-finite-shape"],
+    },
     "MP4-PCM-EXTRACT-007": {
       evidence_path: "evidence/al274-mp4-pcm-extract-boundary/boundary-analysis.md",
       f32_nan_bits: "Accepted residual",
