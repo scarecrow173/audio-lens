@@ -149,8 +149,10 @@ fn wav_public_readers_and_writer_preserve_float32_classification() {
     assert_eq!(&written[36..40], b"data");
     let payload = &written[44..];
     assert_eq!(payload.len(), cases.len() * 4);
-    for (index, (bytes, &(narrowed, input, _))) in payload.chunks_exact(4).zip(&cases).enumerate() {
-        let actual = u32::from_le_bytes(bytes.try_into().unwrap());
+    for (index, (&bytes, &(narrowed, input, _))) in
+        payload.as_chunks::<4>().0.iter().zip(&cases).enumerate()
+    {
+        let actual = u32::from_le_bytes(bytes);
         if nan64(input) {
             assert!(
                 nan32(actual),
@@ -192,7 +194,12 @@ fn mp4_public_decoder_preserves_float32_classification_in_both_endiannesses() {
             },
             table: Mp4TableSpec {
                 stsc: vec![(1, 1, 1)],
-                chunks: wire.chunks_exact(FRAME_BYTES).map(<[u8]>::to_vec).collect(),
+                chunks: wire
+                    .as_chunks::<FRAME_BYTES>()
+                    .0
+                    .iter()
+                    .map(|frame| frame.to_vec())
+                    .collect(),
                 ..Mp4TableSpec::uniform(Vec::new(), frames, FRAME_BYTES as u32, 1)
             },
             extra_trak_boxes: Vec::new(),
