@@ -100,6 +100,7 @@ Directory: `docs/designs`
 
 | DESIGN-al274Mp4TableOverall | Issue #274 MP4-TABLE-005 Property overall closure design | draft | [al274-mp4-table-overall.md](./al274-mp4-table-overall.md) |
 | DES-al274CloseoutReassessment | Issue #274 closeout reassessment design | draft | [al274-closeout-reassessment.md](./al274-closeout-reassessment.md) |
+| DESIGN-15a2d0ca127revwatch | Ruviform 15a2d0ca 追従の依存境界 | approved | [ruviform-15a2d0ca-rev-watch.md](./ruviform-15a2d0ca-rev-watch.md) |
 ## Settled <!-- doc-suite:settled-index -->
 
 | ID | Title | Status | File |

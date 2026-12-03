@@ -98,6 +98,7 @@ Directory: `docs/specs`
 
 | SPEC-al274Mp4TableOverall | Issue #274 MP4-TABLE-005 Property overall closure slice | proposed | [al274-mp4-table-overall.md](./al274-mp4-table-overall.md) |
 | SPEC-al274CloseoutReassessment | Issue #274 closeout evidence reassessment | proposed | [al274-closeout-reassessment.md](./al274-closeout-reassessment.md) |
+| SPEC-15a2d0ca127revwatch01 | Ruviform 15a2d0ca 追従仕様 | approved | [ruviform-15a2d0ca-rev-watch.md](./ruviform-15a2d0ca-rev-watch.md) |
 ## Settled <!-- doc-suite:settled-index -->
 
 | ID | Title | Status | File |
