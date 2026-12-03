@@ -190,3 +190,27 @@ C1–C6の Required 接続は宣言した assurance kindで揃ったが、任意
 - proptest/integration/fuzzingへ委ねるのは、writer/reader round-trip、corruption/truncation、partial ingest、構造facts、広い生成空間である。Fuzzingは現行 Required laneではない。
 - Lean candidateは任意長 scan termination、timing accumulation、u64 overflow invariant、bit-level PCM conversionの数学的性質に限定して評価する。採否は未決定で Required assuranceではない。
 - dynamic arbitrary length、parser integration、公開 API 全体 no-panic、diagnostics、I/O、allocationは local proof Passの範囲に含めない。
+
+<!-- al274-cost-matrix-completion:start -->
+## Controlled assurance-pack measurement
+
+Run `controlled-assurance-pack-2026-12-03T14-07-08-907Z` は legacy inventory を除く canonical local proof 85 件を `assurance-pack` alias で 1 lane 実行した記録である。詳細は [controlled measurement](../al274-cost-matrix-completion/cost-measurement.md) と [machine-readable evidence](../al274-cost-matrix-completion/cost-measurement.json) を参照。
+
+| metric | value |
+| --- | ---: |
+| recorded attempts | 85/85 |
+| verdict breakdown | `{"Pass":85}` |
+| lane wall time | 2763.734 s |
+| observed attempt elapsed | 2761.267 s |
+| completed proof cost | 2761.267 s |
+| max observed proof RSS | 4031720 KiB |
+| lane process-tree peak RSS | unmeasured |
+
+重複計上の扱い: pack は member_id で dedupe する。Property aggregate は Property ごとの view なので、複数 Property に対応する proof は各 Property に現れる。Property 同士の elapsed を合計して全体 cost にしない。全体 cost は pack aggregate だけを使う。
+
+### Rerun scenarios
+
+| scenario | 変更対象 | impacted Property | selected members | expected observed elapsed | 未計測 |
+| --- | --- | --- | ---: | ---: | --- |
+| `rerun-mp4-extract-sample-bytes-v1` | crates/al-media/src/mp4.rs extract_sample_bytes | MP4-PCM-EXTRACT-007 | 2 | 791.939 s | lane wall time は未実施 |
+<!-- al274-cost-matrix-completion:end -->

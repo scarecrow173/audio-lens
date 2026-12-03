@@ -1,0 +1,71 @@
+{
+  "schema": "al274-cost-matrix-completion-ledger/v1",
+  "issue": 274,
+  "run_id": "controlled-assurance-pack-2026-12-03T14-07-08-907Z",
+  "controlled_measurement": {
+    "status": "Pass",
+    "exit_code": 0,
+    "selected_members": 85,
+    "recorded_attempts": 85,
+    "verdict_breakdown": {
+      "Pass": 85
+    },
+    "lane_wall_time_ms": 2763734,
+    "observed_attempt_elapsed_ms": 2761267,
+    "max_observed_rss_kb": 4031720
+  },
+  "aggregates": {
+    "property_count": 30,
+    "assurance_pack": "recorded",
+    "duplicate_accounting": "member_id dedupe; Property views are not summed"
+  },
+  "rerun_scenarios": [
+    {
+      "scenario_id": "rerun-mp4-extract-sample-bytes-v1",
+      "status": "defined",
+      "selected_members": [
+        "mp4_extract_sample_bytes_copy_order_bounded_exact",
+        "mp4_extract_sample_bytes_first_error_bounded_exact"
+      ],
+      "expected_observed_attempt_elapsed_ms": 791939,
+      "lane_wall_time_ms": null
+    }
+  ],
+  "comparisons": [
+    {
+      "comparison_id": "controlled-pack-vs-separate-group-sums",
+      "classification": "partial",
+      "reason": "同じ proof populationと attempt cost を照合できるが、cache/build reuse と lane boundary が違うため lane wall time の厳密な新旧比較や速度比には使えない"
+    },
+    {
+      "comparison_id": "new-local-vs-legacy-whole-call",
+      "classification": "not-comparable",
+      "reason": "旧 proof の大半は完了していないため完了時間と完了時 peak RSS が存在しない。timeout/abort を完了時間に転記せず、速度比・メモリ削減率を保証同等の根拠にしない"
+    },
+    {
+      "comparison_id": "controlled-members-vs-prior-group-members",
+      "classification": "partial",
+      "reason": "member ごとの観測値は参照できるが、cache と checkout の差を除いた厳密な性能比較ではない。差分を速度改善・悪化の証拠にしない"
+    }
+  ],
+  "missing_measurements": [
+    "lane process tree peak RSS は未計測。proof ごとの max RSS だけを記録する",
+    "cache の dependency/build/solver reuse は unknown。mirror target の有無だけを記録する",
+    "proptest/接続条件/Deferred/legacy whole-call は controlled Kani lane の集計対象外",
+    "rerun scenario の lane wall time は未実施のため null"
+  ],
+  "verification": {
+    "fmt": "Pass",
+    "check_al_media": "Pass",
+    "lint_al_media": "Pass",
+    "test_formal": "Pass",
+    "measure_smoke": "Pass",
+    "node_check": "Pass",
+    "matrix_validator": "Pass",
+    "prek": "Pass"
+  },
+  "remaining": [
+    "docs index は Coordinator が統合時に整備",
+    "AC7/AC13 closeout と Issue close は slice 外"
+  ]
+}
