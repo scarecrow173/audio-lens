@@ -1,0 +1,10 @@
+ts	phase	decision	why	evidence	result
+2026-12-03T21:42:38.5617536Z	start	AVI-PCM-005 の接続境界を切り出す	既存の連結 proof と WAV scalar proof の間を検証する	boundary-analysis.md	production seam
+2026-12-03T21:42:38.5617536Z	proof	format と stream 位置を固定分岐に変更した	初回は可変 slice を通した後の formatting の展開で時間とメモリの使用が増えた	kani-initial	入力領域を維持して再実行中
+2026-12-03T21:45:03.4115060Z	mutation	空 wb の guard を無効化して検出し復元した	実 parser 経由で優先順位を観測する	mutation-empty-wb.txt	3 test が検出、復元後に正規テスト Pass
+2026-12-03T21:50:11.7675008Z	proof	優先順位の format と packet 形状を固定呼び出しへ分けた	可変 slice のままでは診断を含む symex の負荷が残った	kani-candidate/verdict.json	整数・float は Pass、優先順位を同じ入力領域で再試行
+2026-12-03T21:52:59.1837862Z	proof	優先順位の展開上限を64から20へ変更した	固定長の呼び出しを維持しながら loop 展開を抑える	kani-precedence-candidate/verdict.json	展開 assertion を有効にした再試行
+2026-12-03T21:56:03.1119571Z	proof	優先順位を16 byte未満と16 byteの strf に分割した	同じ入力の直積を二つの harness に分けて symex のピークを抑える	boundary-analysis.md	Boundは20を維持
+2026-12-03T21:59:27.6686497Z	mutation	stream 0 の strf を誤って使う mutation を native で検出した	Kani 試行は symex 中断で判定できなかった	mutation-strf-native.txt	exit 101、byte一致で復元、再実行 exit 0
+2026-12-03T22:08:28.3606533Z	proof	優先順位を固定ケースの proof と実パーサー回帰へ配分した	長さ別 Kani でもピーク4 GiBを超えた	kani-over-budget/verdict.json	異常入力の全ビットと直積は NotRun
+2026-12-03T22:19:07.5397731Z	mutation	空 wb の分類を Malformed に変えた	局所 proof の2つの優先順位 assertion が検出することを確かめる	mutation-empty-kind-command.txt	exit 1、復元 byte 一致、再実行 exit 0

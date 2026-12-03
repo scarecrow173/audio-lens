@@ -1,0 +1,12 @@
+diff --git a/crates/al-media/src/avi.rs b/crates/al-media/src/avi.rs
+index de646047..9e9772bb 100644
+--- a/crates/al-media/src/avi.rs
++++ b/crates/al-media/src/avi.rs
+@@ -447,7 +447,7 @@ fn decode_first_avi_audio(
+             "audio stream carries no wb packets",
+         ))
+     } else {
+-        decode_waveformatex(&streams[audio_idx].format, &pcm)
++        decode_waveformatex(&streams[0].format, &pcm)
+     })
+ }

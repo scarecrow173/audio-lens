@@ -1,0 +1,50 @@
+trim trailing whitespace.................................................Failed
+- hook id: trailing-whitespace
+- description: Trims trailing whitespace
+- exit code: 1
+- files were modified by this hook
+
+  Fixing evidence/al274-avi-pcm-conversion-proof/kani-over-budget/kani-avi_audio_declared_format_precedence_bounded_exact.txt
+  Fixing evidence/al274-avi-pcm-conversion-proof/kani/avi-stream-kind/kani-avi_stream_kind_classification_bounded_exact.txt
+  Fixing evidence/al274-avi-pcm-conversion-proof/kani-fixed-candidates/kani-avi_audio_integer_conversion_bounded_exact.txt
+  Fixing evidence/al274-avi-pcm-conversion-proof/kani-over-budget/kani-avi_audio_float_conversion_bounded_exact.txt
+  Fixing evidence/al274-avi-pcm-conversion-proof/kani/kani-avi_audio_integer_conversion_bounded_exact.txt
+  Fixing evidence/al274-avi-pcm-conversion-proof/kani-over-budget/kani-avi_audio_invalid_strf_precedence_bounded_exact.txt
+  Fixing evidence/al274-avi-pcm-conversion-proof/kani-over-budget/kani-avi_audio_integer_conversion_bounded_exact.txt
+  Fixing evidence/al274-avi-pcm-conversion-proof/kani-empty-check/kani-avi_audio_decode_precedence_bounded_exact.txt
+  Fixing evidence/al274-avi-pcm-conversion-proof/kani/kani-avi_audio_decode_precedence_bounded_exact.txt
+  Fixing evidence/al274-avi-pcm-conversion-proof/kani-fixed-candidates/kani-avi_audio_decode_precedence_bounded_exact.txt
+  Fixing evidence/al274-avi-pcm-conversion-proof/kani/kani-avi_audio_float_conversion_bounded_exact.txt
+  Fixing evidence/al274-avi-pcm-conversion-proof/kani/avi-wb-concatenation/kani-avi_audio_wb_concatenation_bounded_exact.txt
+  Fixing evidence/al274-avi-pcm-conversion-proof/kani-fixed-candidates/kani-avi_audio_float_conversion_bounded_exact.txt
+fix end of files.........................................................Passed
+mixed line ending........................................................Passed
+fix utf-8 byte order marker..............................................Passed
+check yaml...............................................................Passed
+check toml...............................................................Passed
+detect private key.......................................................Passed
+check illegal windows names..........................(no files to check)Skipped
+biome check --write......................................................Failed
+- hook id: biome-check
+- files were modified by this hook
+
+  Checked 39 files in 52ms. Fixed 2 files.
+  Checked 39 files in 113ms. No fixes applied.
+  Checked 38 files in 107ms. Fixed 1 file.
+  Checked 38 files in 113ms. No fixes applied.
+  Checked 38 files in 111ms. No fixes applied.
+  Checked 38 files in 96ms. No fixes applied.
+  Checked 38 files in 115ms. No fixes applied.
+  Checked 38 files in 96ms. Fixed 1 file.
+  Checked 38 files in 59ms. Fixed 2 files.
+  Checked 38 files in 108ms. Fixed 1 file.
+  Checked 38 files in 68ms. Fixed 1 file.
+  Checked 38 files in 97ms. No fixes applied.
+  Checked 38 files in 85ms. No fixes applied.
+  Checked 38 files in 40ms. No fixes applied.
+  Checked 38 files in 51ms. No fixes applied.
+  Checked 38 files in 41ms. No fixes applied.
+actionlint (changed workflows)...........................................Passed
+check-ci-workflow........................................................Passed
+check-ci-tracker-workflows...............................................Passed
+exit=1

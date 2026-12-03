@@ -65,9 +65,9 @@ Kani、TLA+、Lean は固定された昇格路ではなく、Property・保証�
 実行予算に応じて選ぶ補完的な手法である。Issue #274 における検証境界の
 正本は `docs/specs/formal-verification-boundary.md`、現行 registry と
 Property/cost の照合正本は `evidence/al274-kani-coverage-matrix/` である。
-現行の canonical harness は 108 件、その内訳は 89 local proof
+現行の canonical harness は 111 件、その内訳は 92 local proof
 (Pass evidence)と 19 legacy inventory、spike excluded は 12 件、正規
-proptest は 14 件、WAV/MP4 parser oracle を含む deterministic regression は 18 件である。
+proptest は 14 件、WAV/MP4/AVI parser oracle を含む deterministic regression は 19 件である。
 本文書は Property ごとの詳細な旧来仕様と設計経緯を保持するが、実行分類、
 保証種別、未証明 scope、cost comparability は boundary spec と coverage
 matrix に従う。文書責務の全面再構成は audio-lens#278 に残す。
@@ -91,7 +91,7 @@ diagnostics、I/O、allocation、公開 API 全体 no-panic は Deferred/未証�
 WAV-PCM-CONV-007 overall と MP4/AVI の判断へ転用しない。
 再実行、bound、mutation、cost、Sync Commit は
 [WAV slice 証跡](../../evidence/al274-wav-selective-closure/verification.md)を参照する。
-既存 controlled pack は 85 member の過去の実測で、現行 89 member pack は未測定である。
+既存 controlled pack は 85 member の過去の実測で、現行 92 member pack は未測定である。
 
 ## MP4 extraction と WAV NaN の assurance 判定
 
@@ -747,6 +747,22 @@ suite と `#[cfg(kani)]` bounded proof harness を同居させる。
   first `vids`/映像 extraction、timing、PCM、MP4、writer、corruption、
   公開 API 全体の no-panic は未証明。詳細は
   [境界分析](../../evidence/al274-avi-wb-concatenation-proof/boundary-analysis.md)。
+- **AVI-PCM-005 WAVEFORMATEX 接続の bounded proof**:
+  `decode_layout` が使う `decode_first_avi_audio` に固定の stream/packet 列を
+  渡す。2 stream・4 packet の成功領域では、最初の `auds` の16 byte
+  `strf` と先頭1 byteで分割した1 sampleを実 `decode_waveformatex` に
+  接続し、mono 8 kHz の宣言と sample 値を独立 oracle で照合する。
+  整数4幅の各有効 byteは全 bit pattern、float32/64は両符号のゼロと
+  正負の通常値を選ぶ。異常領域は1 stream・最大1 packet で、音声
+  streamなし、`wb`なし、空`wb`、空の`strf`が同時にある場合の
+  優先を照合する。assume・stubなし。非空 payload を伴う短い `strf`、
+  未対応 codec、layout 不正と mid-frame は実パーサーの固定ケースで照合する。
+  予算は各 proof 600 秒、ピーク RSS 4 GiB 未満。実パーサー経由の
+  部分 ingest と表示文言は deterministic test で確認する。
+  未実行の領域は任意 format/packet/PCM 長、全 float 値、一般の
+  Vec growth と parser/whole-call symbolic proof。Property overall は
+  NotRun を維持する。入力分割と再実行証跡は
+  [境界分析](../../evidence/al274-avi-pcm-conversion-proof/boundary-analysis.md)を参照。
 - **AVI-STREAM-002 `strh` presence と最初の不正 entry の位置**:
   Required の bounded exhaustive proof。固定 3 entry の各位置に
   `Other`（空の `strf` または `JUNK`）、正常な 48 byte の `strh`、
@@ -984,12 +1000,12 @@ RawVec/Layout/capacity 計算である。これらは検証対象の安全性・
   formal_containers`)。
 - `mise run test-formal-kani`: Kani lane。env-detect の結果に
   応じて pass/fail/not_run/unsupported を JSON verdict で返す。
-  登録 harness は 108 件(WAV 30 +
+  登録 harness は 111 件(WAV 30 +
   MP4 scan 1 + MP4 table chunk-map 14 + MP4 table time 3 + MP4 table finite-shape 6 + MP4 PCM declaration/capability 2 + MP4 PCM first-selection 1 + MP4 PCM connection 4 + MP4 PCM extraction 5 + MP4 PCM stream copy 2 + MP4 PCM decode validation/ordering 7 + MP4 PCM float conversion 2 + MP4/AVI boundary 2 +
   AVI movi tag 1 + AVI movi composition 1 +
   AVI movi scan 1 + AVI stream kind 1 + AVI strh declaration 1 + AVI video strf declaration 1 +
   AVI audio strf declaration 1 + format signature 1 + AVI strf capture 3 +
-  AVI `wb` concatenation 1 + AVI `strh` presence 1 + AVI clock start 1 +
+  AVI `wb` concatenation 1 + AVI PCM integration 3 + AVI `strh` presence 1 + AVI clock start 1 +
   AVI clock advance 2 + AVI clock composition 3 +
   legacy containers 10)。
   `AL_KANI_HARNESS_GROUP="wav-fmt"` は WAV-FMT-005 の 2 proof、
@@ -1101,6 +1117,10 @@ RawVec/Layout/capacity 計算である。これらは検証対象の安全性・
 - `AL_KANI_HARNESS_GROUP=avi-wb-concatenation AL_KANI_TIMEOUT_MS=600000 mise run test-formal-kani`:
   この局所契約の再実行。`AL_KANI_LOG_DIR` で raw log と verdict を保持し、
   exit 0 だけでなく `pass` と `VERIFICATION:- SUCCESSFUL` を確認する。
+- `AL_KANI_HARNESS_GROUP=avi-pcm-integration AL_KANI_TIMEOUT_MS=600000 mise run test-formal-kani`:
+  AVI から実 PCM decoder への接続と優先順位を再実行する。関連変更時は
+  `avi-wb-concatenation`、`avi-strf-audio-declaration` と
+  `mise run test-formal` も実行する。
 - `AL_KANI_HARNESS_GROUP=avi-strh-presence AL_KANI_TIMEOUT_MS=600000 mise run test-formal-kani`:
   `strh` presence の局所契約を再実行する。変更時は `avi-strh-declaration`、
   `avi-strf-capture`、`avi-wb-concatenation` と native parser test も確認する。

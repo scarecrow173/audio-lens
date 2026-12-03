@@ -21,14 +21,14 @@
     ]
   },
   "counts": {
-    "canonical_harnesses": 108,
-    "canonical_local": 89,
+    "canonical_harnesses": 111,
+    "canonical_local": 92,
     "legacy_inventory": 19,
     "deferred_classification": 0,
     "retired_candidate_classification": 0,
     "spike_excluded": 12,
     "proptest": 14,
-    "deterministic_regressions": 18,
+    "deterministic_regressions": 19,
     "properties": 30
   },
   "execution_contract": {
@@ -36,7 +36,7 @@
     "selection": "AL_KANI_HARNESS_GROUPまたはAL_KANI_HARNESSES。unknownはfail-closed not_run。groupとsubsetは排他",
     "assurance_pack_shape": "Required local proofをgroupで選択再実行し、legacy inventoryはRequired assurance計算から外す。全件laneはlegacy timeoutを含む運用確認であって assurance pack Passの同義語ではない",
     "daily_aggregation": "Daily Full CIへ集約する設計契約を文書化するだけで、CI/workflowやrunner semanticsはこの sliceで変更しない",
-    "full_lane_note": "未指定全件実行は108件を逐次実行する現行runner semantics。本matrixはそのregistry coverageを照合するが、legacy timeoutを完了コストにしない"
+    "full_lane_note": "未指定全件実行は111件を逐次実行する現行runner semantics。本matrixはそのregistry coverageを照合するが、legacy timeoutを完了コストにしない"
   },
   "properties": [
     {
@@ -792,27 +792,23 @@
       "execution_budget": "proof 10分以内",
       "implemented_proofs": [
         "avi_audio_strf_declaration_bounded_exact",
-        "avi_audio_wb_concatenation_bounded_exact"
+        "avi_audio_wb_concatenation_bounded_exact",
+        "avi_audio_integer_conversion_bounded_exact",
+        "avi_audio_float_conversion_bounded_exact",
+        "avi_audio_decode_precedence_bounded_exact"
       ],
       "method_allocation": {
-        "kani_exhaustive_scope": "scalar/fixed-width/finite compositionの declared local subboundary",
-        "bounded_model_scope": "3 entry/chunk/packetやfixed shapeに限る bounded composition。4+・任意長へ拡張しない",
-        "proptest_integration_scope": "local proofと production integration をつなぐ補完保証",
-        "lean_candidate_scope": "現行は候補なしまたは優先度低",
-        "deferred_scope": "公開 API 全体 no-panic、dynamic arbitrary length、parser integration全体、diagnostics、I/O、allocationの symbolic whole-call proof"
+        "kani_exhaustive_scope": "既存の fixed WAVEFORMATEX declaration と3 packet の wb 連結に加え、mono 1 sample を実 decoder に渡す。整数4幅は全 wire bit、float は選択した4値、競合する異常入力は固定領域",
+        "bounded_model_scope": "parser 済み2 stream・4 packet の成功領域と、1 stream・最大1 packet の異常領域。production の selection、連結、decode、error を通す",
+        "proptest_integration_scope": "既存の AVI round-trip/partial ingest proptest と、公開 decoder で first audio の失敗分類・文言と video/timing 保持を照合する deterministic test",
+        "lean_candidate_scope": "任意長の合成は今回の bounded proof の保証外",
+        "deferred_scope": "複数 channel/frame・float 全域・非空 payload の error precedence の形式検証 (NotRun)、任意長 copy・一般の Vec growth・parser integration と whole-call symbolic proof (Deferred)"
       },
-      "connection_conditions": "WAV conversion proof を共有できる場合は接続条件を記録",
+      "connection_conditions": "同じ first-audio index で strf と wb を選び、非空時に実 decoder を呼ぶ。空時は strf より先に capability failure",
       "unproven_scope": [
-        "PCM conversion semantics",
-        "任意長 copy",
-        "dynamic Vec",
-        "missing/empty behavior",
-        "walker/error precedence",
-        "parser integration",
-        "diagnostics",
-        "I/O",
-        "allocation",
-        "公開 API 全体 no-panic"
+        "NotRun: 複数 channel/frame、float conversion 全域、任意 strf と error precedence の全組合せ",
+        "Deferred: 任意長 copy、一般の dynamic Vec、walker/parser integration、whole-call symbolic proof",
+        "未証明: 診断の全域、I/O、allocation、公開 API 全体 no-panic"
       ]
     },
     {
@@ -5895,6 +5891,144 @@
       "evidence_note": "evidence/al274-avi-wb-concatenation-proof/ の boundary-analysis/verification/ledger に照合"
     },
     {
+      "harness": "avi_audio_integer_conversion_bounded_exact",
+      "property_ids": ["AVI-PCM-005"],
+      "production_subject": "decode_layout → decode_first_avi_audio → decode_waveformatex",
+      "canonical_classification": "canonical local",
+      "requirement_state": "Required",
+      "verdict": "Pass",
+      "assurance_kind": "Bounded Exhaustive",
+      "assurance_target": "implementation",
+      "input_state_domain": "整数4幅の全 sample bit pattern、float32/64 各4値、空の strf × 音声 stream 有無 × absent/empty wb",
+      "bound": "成功は固定2 stream・4 packet と mono 1 sample。異常は1 stream・最大1 packet。各600秒、ピーク RSS 4 GiB 未満",
+      "assume_stub": "assume・stubなし。selectorは明示した有限領域を全射で選択",
+      "boundary_split": {
+        "Harness": "整数・float・error precedence",
+        "Input Domain": "成功の有効 sample と空 wb の優先を分離。非空 payload の異常競合は native test",
+        "Boundary": "parse済み stream/packet から実 WAV decoder まで。公開 parserの観測は native test"
+      },
+      "connection_conditions": "同じ first-audio index で strf と wb を選び、非空時に実 decoder を呼ぶ。空時は strf より先に capability failure",
+      "unproven_scope": [
+        "複数 channel/frame・float 全域・非空 payload の error precedence の形式検証 (NotRun)",
+        "任意長 copy・一般の Vec growth・parser integration と whole-call symbolic proof (Deferred)"
+      ],
+      "mutation_evidence": {
+        "status": "Pass",
+        "summary": "Kani が空 wb の error kind 変更を検出。native oracle が選択済み format の取り違えと空 wb guard 欠落を検出。復元後に再実行。",
+        "evidence_path": "evidence/al274-avi-pcm-conversion-proof/"
+      },
+      "rerun_group": "avi-pcm-integration",
+      "evidence_path": "evidence/al274-avi-pcm-conversion-proof/kani/verdict.json",
+      "cost": {
+        "comparability": "comparable-within-group",
+        "proof_elapsed_ms": 56388,
+        "proof_max_rss_kb": 1057056,
+        "raw_result": "VERIFICATION:- SUCCESSFUL",
+        "timed_out": false,
+        "rerun_cost": {
+          "group": "avi-pcm-integration",
+          "selected_proofs": 3,
+          "verified_proofs": 3,
+          "total_elapsed_ms": 93631,
+          "max_observed_rss_kb": 1057056
+        },
+        "note": "同じ WSL/Kani/CBMC/ runner 条件の group内では比較できる。旧 whole-call timeoutや異なる cache 条件との速度比は計算しない"
+      },
+      "evidence_note": "evidence/al274-avi-pcm-conversion-proof/ の boundary-analysis/verification/ledger に照合"
+    },
+    {
+      "harness": "avi_audio_float_conversion_bounded_exact",
+      "property_ids": ["AVI-PCM-005"],
+      "production_subject": "decode_layout → decode_first_avi_audio → decode_waveformatex",
+      "canonical_classification": "canonical local",
+      "requirement_state": "Required",
+      "verdict": "Pass",
+      "assurance_kind": "Bounded Exhaustive",
+      "assurance_target": "implementation",
+      "input_state_domain": "整数4幅の全 sample bit pattern、float32/64 各4値、空の strf × 音声 stream 有無 × absent/empty wb",
+      "bound": "成功は固定2 stream・4 packet と mono 1 sample。異常は1 stream・最大1 packet。各600秒、ピーク RSS 4 GiB 未満",
+      "assume_stub": "assume・stubなし。selectorは明示した有限領域を全射で選択",
+      "boundary_split": {
+        "Harness": "整数・float・error precedence",
+        "Input Domain": "成功の有効 sample と空 wb の優先を分離。非空 payload の異常競合は native test",
+        "Boundary": "parse済み stream/packet から実 WAV decoder まで。公開 parserの観測は native test"
+      },
+      "connection_conditions": "同じ first-audio index で strf と wb を選び、非空時に実 decoder を呼ぶ。空時は strf より先に capability failure",
+      "unproven_scope": [
+        "複数 channel/frame・float 全域・非空 payload の error precedence の形式検証 (NotRun)",
+        "任意長 copy・一般の Vec growth・parser integration と whole-call symbolic proof (Deferred)"
+      ],
+      "mutation_evidence": {
+        "status": "Pass",
+        "summary": "Kani が空 wb の error kind 変更を検出。native oracle が選択済み format の取り違えと空 wb guard 欠落を検出。復元後に再実行。",
+        "evidence_path": "evidence/al274-avi-pcm-conversion-proof/"
+      },
+      "rerun_group": "avi-pcm-integration",
+      "evidence_path": "evidence/al274-avi-pcm-conversion-proof/kani/verdict.json",
+      "cost": {
+        "comparability": "comparable-within-group",
+        "proof_elapsed_ms": 27393,
+        "proof_max_rss_kb": 593468,
+        "raw_result": "VERIFICATION:- SUCCESSFUL",
+        "timed_out": false,
+        "rerun_cost": {
+          "group": "avi-pcm-integration",
+          "selected_proofs": 3,
+          "verified_proofs": 3,
+          "total_elapsed_ms": 93631,
+          "max_observed_rss_kb": 1057056
+        },
+        "note": "同じ WSL/Kani/CBMC/ runner 条件の group内では比較できる。旧 whole-call timeoutや異なる cache 条件との速度比は計算しない"
+      },
+      "evidence_note": "evidence/al274-avi-pcm-conversion-proof/ の boundary-analysis/verification/ledger に照合"
+    },
+    {
+      "harness": "avi_audio_decode_precedence_bounded_exact",
+      "property_ids": ["AVI-PCM-005"],
+      "production_subject": "decode_layout → decode_first_avi_audio → decode_waveformatex",
+      "canonical_classification": "canonical local",
+      "requirement_state": "Required",
+      "verdict": "Pass",
+      "assurance_kind": "Bounded Exhaustive",
+      "assurance_target": "implementation",
+      "input_state_domain": "整数4幅の全 sample bit pattern、float32/64 各4値、空の strf × 音声 stream 有無 × absent/empty wb",
+      "bound": "成功は固定2 stream・4 packet と mono 1 sample。異常は1 stream・最大1 packet。各600秒、ピーク RSS 4 GiB 未満",
+      "assume_stub": "assume・stubなし。selectorは明示した有限領域を全射で選択",
+      "boundary_split": {
+        "Harness": "整数・float・error precedence",
+        "Input Domain": "成功の有効 sample と空 wb の優先を分離。非空 payload の異常競合は native test",
+        "Boundary": "parse済み stream/packet から実 WAV decoder まで。公開 parserの観測は native test"
+      },
+      "connection_conditions": "同じ first-audio index で strf と wb を選び、非空時に実 decoder を呼ぶ。空時は strf より先に capability failure",
+      "unproven_scope": [
+        "複数 channel/frame・float 全域・非空 payload の error precedence の形式検証 (NotRun)",
+        "任意長 copy・一般の Vec growth・parser integration と whole-call symbolic proof (Deferred)"
+      ],
+      "mutation_evidence": {
+        "status": "Pass",
+        "summary": "Kani が空 wb の error kind 変更を検出。native oracle が選択済み format の取り違えと空 wb guard 欠落を検出。復元後に再実行。",
+        "evidence_path": "evidence/al274-avi-pcm-conversion-proof/"
+      },
+      "rerun_group": "avi-pcm-integration",
+      "evidence_path": "evidence/al274-avi-pcm-conversion-proof/kani/verdict.json",
+      "cost": {
+        "comparability": "comparable-within-group",
+        "proof_elapsed_ms": 9850,
+        "proof_max_rss_kb": 541812,
+        "raw_result": "VERIFICATION:- SUCCESSFUL",
+        "timed_out": false,
+        "rerun_cost": {
+          "group": "avi-pcm-integration",
+          "selected_proofs": 3,
+          "verified_proofs": 3,
+          "total_elapsed_ms": 93631,
+          "max_observed_rss_kb": 1057056
+        },
+        "note": "同じ WSL/Kani/CBMC/ runner 条件の group内では比較できる。旧 whole-call timeoutや異なる cache 条件との速度比は計算しない"
+      },
+      "evidence_note": "evidence/al274-avi-pcm-conversion-proof/ の boundary-analysis/verification/ledger に照合"
+    },
+    {
       "harness": "mp4_never_panics_ftyp_signed",
       "property_ids": ["MP4-CORRUPT-010"],
       "production_subject": "legacy whole-call parser/no-panic harness",
@@ -6475,6 +6609,13 @@
   ],
   "deterministic_regressions": [
     {
+      "name": "avi_first_audio_error_precedence_survives_partial_ingest",
+      "property_ids": ["AVI-PCM-005", "AVI-PARTIAL-007"],
+      "verdict": "Pass",
+      "file": "crates/al-media/tests/formal_containers.rs",
+      "note": "実 AVI walker・partial ingest・エラー分類と文言を確認する deterministic regression"
+    },
+    {
       "name": "fmt_data_order_presence_duplicates_and_precedence",
       "property_ids": ["WAV-FMT-005"],
       "verdict": "Pass",
@@ -6820,6 +6961,16 @@
       "max_observed_rss_kb": 822924,
       "rss_measured_proofs": 1,
       "evidence_path": "evidence/al274-avi-wb-concatenation-proof/kani/verdict.json",
+      "lane": "canonical-or-final"
+    },
+    "avi-pcm-integration": {
+      "verdict": "pass",
+      "selected_proofs": 3,
+      "verified_proofs": 3,
+      "total_elapsed_ms": 93631,
+      "max_observed_rss_kb": 1057056,
+      "rss_measured_proofs": 3,
+      "evidence_path": "evidence/al274-avi-pcm-conversion-proof/kani/verdict.json",
       "lane": "canonical-or-final"
     },
     "avi-strh-presence": {
@@ -8176,15 +8327,19 @@
         "wav_fmt_chunk_role_exact",
         "wav_fmt_required_chunks_exact",
         "wav_writer_parameters_header_exact",
-        "wav_writer_finish_sizes_exact"
+        "wav_writer_finish_sizes_exact",
+        "avi_audio_integer_conversion_bounded_exact",
+        "avi_audio_float_conversion_bounded_exact",
+        "avi_audio_decode_precedence_bounded_exact"
       ],
-      "current_member_count": 89,
+      "current_member_count": 92,
       "controlled_pack_verdict": "NotRun",
       "controlled_pack_elapsed_ms": null,
-      "reason": "既存 controlled pack は当時の85 member の実測。追加4 member は別 selective lane の cost で、89 member controlled pack の wall time は未測定。合算して補間しない",
+      "reason": "既存 controlled pack は当時の85 member の実測。追加 member は別 selective lane の cost で、現行 controlled pack の wall time は未測定。合算して補間しない",
       "selective_group_evidence": [
         "evidence/al274-wav-selective-closure/kani/post-revert/wav-fmt/verdict.json",
-        "evidence/al274-wav-selective-closure/kani/post-revert/wav-writer-structure/verdict.json"
+        "evidence/al274-wav-selective-closure/kani/post-revert/wav-writer-structure/verdict.json",
+        "evidence/al274-avi-pcm-conversion-proof/kani/verdict.json"
       ],
       "boundary_evidence": "evidence/al274-wav-selective-closure/boundary-analysis.md"
     }

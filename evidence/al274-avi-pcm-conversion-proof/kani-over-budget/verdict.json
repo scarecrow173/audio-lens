@@ -1,0 +1,68 @@
+{
+  "lane": "test-formal-kani",
+  "verdict": "fail",
+  "reason": "2 harness(es) failed verification (2 verified): avi_audio_invalid_strf_precedence_bounded_exact, avi_audio_declared_format_precedence_bounded_exact",
+  "env": "Ubuntu",
+  "details": [
+    {
+      "harness": "avi_audio_integer_conversion_bounded_exact",
+      "ok": true,
+      "bad": false,
+      "timedOut": false,
+      "status": 0,
+      "started_at": "2026-12-03T21:58:27.921Z",
+      "ended_at": "2026-12-03T21:59:26.902Z",
+      "elapsed_ms": 58981,
+      "max_rss_kb": 1053916,
+      "peak_memory_measurement": "/usr/bin/time -v",
+      "tail": "\tSwaps: 0\n\tFile system inputs: 0\n\tFile system outputs: 169632\n\tSocket messages sent: 0\n\tSocket messages received: 0\n\tSignals delivered: 0\n\tPage size (bytes): 4096\n\tExit status: 0"
+    },
+    {
+      "harness": "avi_audio_float_conversion_bounded_exact",
+      "ok": true,
+      "bad": false,
+      "timedOut": false,
+      "status": 0,
+      "started_at": "2026-12-03T21:59:26.908Z",
+      "ended_at": "2026-12-03T21:59:55.672Z",
+      "elapsed_ms": 28765,
+      "max_rss_kb": 593340,
+      "peak_memory_measurement": "/usr/bin/time -v",
+      "tail": "\tSwaps: 0\n\tFile system inputs: 0\n\tFile system outputs: 104904\n\tSocket messages sent: 0\n\tSocket messages received: 0\n\tSignals delivered: 0\n\tPage size (bytes): 4096\n\tExit status: 0"
+    },
+    {
+      "harness": "avi_audio_invalid_strf_precedence_bounded_exact",
+      "ok": false,
+      "bad": true,
+      "timedOut": false,
+      "status": 1,
+      "started_at": "2026-12-03T21:59:55.677Z",
+      "ended_at": "2026-12-03T22:05:55.139Z",
+      "elapsed_ms": 359461,
+      "max_rss_kb": 4881288,
+      "peak_memory_measurement": "/usr/bin/time -v",
+      "tail": "\tSwaps: 0\n\tFile system inputs: 16\n\tFile system outputs: 104240\n\tSocket messages sent: 0\n\tSocket messages received: 0\n\tSignals delivered: 0\n\tPage size (bytes): 4096\n\tExit status: 1"
+    },
+    {
+      "harness": "avi_audio_declared_format_precedence_bounded_exact",
+      "ok": false,
+      "bad": true,
+      "timedOut": false,
+      "status": 1,
+      "started_at": "2026-12-03T22:05:55.145Z",
+      "ended_at": "2026-12-03T22:06:50.719Z",
+      "elapsed_ms": 55573,
+      "max_rss_kb": 1352876,
+      "peak_memory_measurement": "/usr/bin/time -v",
+      "tail": "\tSwaps: 0\n\tFile system inputs: 0\n\tFile system outputs: 104592\n\tSocket messages sent: 0\n\tSocket messages received: 0\n\tSignals delivered: 0\n\tPage size (bytes): 4096\n\tExit status: 1"
+    }
+  ],
+  "cost_summary": {
+    "selected_proofs": 4,
+    "verified_proofs": 2,
+    "total_elapsed_ms": 502780,
+    "max_observed_rss_kb": 4881288,
+    "rss_measured_proofs": 4,
+    "peak_memory_measurement": "/usr/bin/time -v"
+  }
+}

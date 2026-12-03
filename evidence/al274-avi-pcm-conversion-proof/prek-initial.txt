@@ -1,0 +1,53 @@
+trim trailing whitespace.................................................Failed
+- hook id: trailing-whitespace
+- description: Trims trailing whitespace
+- exit code: 1
+- files were modified by this hook
+
+  Fixing evidence/al274-avi-pcm-conversion-proof/kani-candidate/kani-avi_audio_decode_precedence_bounded_exact.txt
+  Fixing evidence/al274-avi-pcm-conversion-proof/mutation-strf/kani-avi_audio_float_conversion_bounded_exact.txt
+  Fixing evidence/al274-avi-pcm-conversion-proof/mutation-strf.diff
+  Fixing evidence/al274-avi-pcm-conversion-proof/kani-initial/kani-avi_audio_float_conversion_bounded_exact.txt
+  Fixing evidence/al274-avi-pcm-conversion-proof/kani-candidate/kani-avi_audio_integer_conversion_bounded_exact.txt
+  Fixing evidence/al274-avi-pcm-conversion-proof/kani-candidate/kani-avi_audio_float_conversion_bounded_exact.txt
+  Fixing evidence/al274-avi-pcm-conversion-proof/kani-precedence-candidate/kani-avi_audio_decode_precedence_bounded_exact.txt
+  Fixing evidence/al274-avi-pcm-conversion-proof/kani-initial/kani-avi_audio_decode_precedence_bounded_exact.txt
+  Fixing evidence/al274-avi-pcm-conversion-proof/kani-initial/kani-avi_audio_integer_conversion_bounded_exact.txt
+  Fixing evidence/al274-avi-pcm-conversion-proof/kani-precedence-bounded/kani-avi_audio_decode_precedence_bounded_exact.txt
+fix end of files.........................................................Failed
+- hook id: end-of-file-fixer
+- description: Ensures that a file is either empty, or ends with one newline
+- exit code: 1
+- files were modified by this hook
+
+  Fixing evidence/al274-avi-pcm-conversion-proof/mutation-strf.diff
+mixed line ending........................................................Passed
+fix utf-8 byte order marker..............................................Passed
+check yaml...............................................................Passed
+check toml...............................................................Passed
+detect private key.......................................................Passed
+check illegal windows names..........................(no files to check)Skipped
+biome check --write......................................................Failed
+- hook id: biome-check
+- files were modified by this hook
+
+  Checked 38 files in 79ms. Fixed 1 file.
+  Checked 38 files in 155ms. No fixes applied.
+  Checked 38 files in 91ms. No fixes applied.
+  Checked 38 files in 115ms. No fixes applied.
+  Checked 38 files in 60ms. Fixed 1 file.
+  Checked 38 files in 110ms. No fixes applied.
+  Checked 38 files in 97ms. No fixes applied.
+  Checked 38 files in 88ms. Fixed 1 file.
+  Checked 38 files in 58ms. Fixed 1 file.
+  Checked 38 files in 54ms. Fixed 1 file.
+  Checked 37 files in 50ms. No fixes applied.
+  Checked 37 files in 45ms. No fixes applied.
+  Checked 37 files in 53ms. No fixes applied.
+  Checked 37 files in 63ms. No fixes applied.
+  Checked 37 files in 63ms. No fixes applied.
+  Checked 37 files in 45ms. No fixes applied.
+actionlint (changed workflows)...........................................Passed
+check-ci-workflow........................................................Passed
+check-ci-tracker-workflows...............................................Passed
+exit=1
