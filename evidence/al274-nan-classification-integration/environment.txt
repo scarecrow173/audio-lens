@@ -1,0 +1,11 @@
+3c76f79ffdba73df88487b05150970517c460bd4
+534ec253aad070b9eff9c4fbcb1d08b30c6339f7
+Caption        : Microsoft Windows 11 Pro
+Version        : 10.0.26300
+OSArchitecture : 64 ビット
+2026.11.2 windows-x64 (2026-11-05)
+rustc 1.99.1 (58cf8f9c3 2026-10-13)
+6.6.87.2-microsoft-standard-WSL2
+x86_64
+Kani Rust Verifier 0.68.0 (cargo plugin)
+CBMC 6.11.0

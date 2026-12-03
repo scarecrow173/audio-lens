@@ -93,7 +93,7 @@ Kani local proof の第一候補は次の性質である。
 
 ### 現行 assurance pack の成立状況
 
-現行 registry は 111 canonical harness、92 local proof、19 legacy inventory、spike excluded 12 件である。直近の追加は AVI-PCM-005 の変換接続・優先順位 3 件。local proof の Pass は各境界の raw evidence で判断する。legacy の `detect_format_signature_rules` のみ small legacy Pass、残りは timeout/NotRun evidence である。30 Property の coverage matrix は正規 proptest 14 件と deterministic regression 19 件を分けて数える。既存 controlled pack の 85 member 実測と、現行 92 member pack の未測定 cost を混同しない。
+現行 registry は 112 canonical harness、93 local proof、19 legacy inventory、spike excluded 12 件である。直近の追加は AVI-PCM-005 の Float32 NaN stereo 接続 1 件。local proof の Pass は各境界の実行証跡で判断する。legacy の `detect_format_signature_rules` のみ small legacy Pass、残りは timeout/NotRun evidence である。30 Property の coverage matrix は正規 proptest 14 件と deterministic regression 22 件を分けて数える。既存 controlled pack の 85 member は実測済みで、現行 93 member pack は未測定である。
 
 2026-11-30 時点の照合正本は `evidence/al274-kani-coverage-matrix/coverage-matrix.json` / `coverage-matrix.md` / `cost-comparison.md` である。matrix は各 harness の Property ID、production subject、requirement state、verdict、assurance kind、input/state domain、bound、assume/stub、boundary split、接続条件、未証明 scope、mutation evidence、rerun group、evidence path、cost comparability を保持し、`validate-matrix.mjs` が runner registry・group・spike exclusion・proptest inventory・evidence path existence を fail-closed で照合する。
 
@@ -123,7 +123,7 @@ Kani local proof の第一候補は次の性質である。
 | AVI-MOVI-003 / tag/entry/scan collection proof | decimal stream prefix、LIST/rec 判定、3 entry collect/skip/stop | local proof は Pass、Property 全体は NotRun | body boundary/lifetime composition、4件以上、実 Vec accumulation、無制限 iteration |
 | AVI-STREAM-002 / kind/strh/strf/capture/presence proof | stream kind、strh/strf fixed header extraction、capture ordering、strh presence | local proof は Pass、Property 全体は NotRun | 任意長 nested walker、複数 strl、完全な declaration correspondence |
 | AVI-TIME-004 / `avi_stream_start_tick_exact`、`avi_tick_advance_sampled_exact`、`avi_tick_advance_unsampled_exact`、`avi_stream_clock_initial_exact`、`avi_stream_clock_step_sampled_exact`、`avi_stream_clock_step_unsampled_exact` | 全 u32 start/scale 入力対の start tick と overflow exactness。全 u32 scale/sample-size/payload length と caller 事前条件を満たす remainder に対する 1 packet の商・剰余 exactness、remainder carry、i64 受理/拒否 complement(dwSampleSize != 0)と scale 固定 advance(dwSampleSize == 0)。初期 state の remainder 0、返却 pre-tick、post-state `checked_add`、remainder 受け渡しを含む 1 packet state composition | local proof は Pass、Property 全体は NotRun | 複数 packet の accumulation invariant、任意長 packet 列の termination/overflow invariant、stream separation/interleaving、PCM/parser integration |
-| AVI-PCM-005 / audio strf declaration、wb concatenation、PCM integration | fixed WAVEFORMATEX header、3 packet/0..2 byte の first-audio wb copy、mono 1 sample の実 decoder 接続、固定異常入力での missing/empty/error precedence | 各局所 proof の結果は matrix を参照、Property 全体は NotRun | NotRun は複数 frame/channel・float全域・任意 format/error combination。任意長 copy、一般の dynamic Vec、parser integration・whole-call symbolic proof は Deferred |
+| AVI-PCM-005 / audio strf declaration、wb concatenation、PCM integration | fixed WAVEFORMATEX header、3 packet/0..2 byte の first-audio wb copy、mono 1 sample の接続、Float32 の固定 stereo 2 frame と最初の左 channel の全 NaN、固定異常入力の優先順位 | 各局所 proof の結果は matrix を参照、Property 全体は NotRun | float 全域・任意 frame/channel/format/error combination は NotRun。任意長 copy、一般の dynamic Vec、parser 全体の symbolic proof は Deferred |
 
 WAV-PCM-CONV-007 / WAV-ROUNDTRIP-010 は、下記の処理境界の適用により Required/NotRun とする。MP4-PCM-EXTRACT-007、AVI-MOVI-003、AVI-STREAM-002、AVI-TIME-004、AVI-PCM-005 は Property overall NotRun を維持する。MP4-TABLE-005 は Required bounded connection assembly が揃ったため Property overall Pass であり、任意長/full integer table と whole-call symbolic proof は Deferred のままである。局所 Pass は各行の宣言範囲に限る。
 
@@ -143,11 +143,11 @@ WAV・MP4・AVI に共通して、呼出側に約束した操作と、各段階�
 | 浮動小数点の精度変換 | 拡張・縮小の各段階で NaN → NaN を Required とする。signaling と quiet はともに NaN と判定し、その区別、符号、payload の保持は Accepted residual とする。非 NaN は既存の幅別精度・丸め・符号付きゼロ・subnormal・∞/overflow の規則を適用する。float → 整数には NaN 表現がないため、別途その符号化の非有限値規則を適用する。 |
 | DSP・解析・再生 | 処理ごとに非有限値の契約を定める。DSP は NaN/±∞ の伝播・拒否・置換と処理状態への影響、解析は欠測・Validity・Provenance と集計の扱い、再生は出力前の拒否・置換・ミュートと通知を定義し、各境界の可観測結果を Required とする。処理単位の方針と検証は次の slice で確定する。 |
 
-MP4 C2 の byte copy と AVI の first-audio `wb` 連結には無変換転送を適用する。WAV/MP4 の f64 wire scalar は算術を伴わない局所サンプル語の同一性を検証済みである。WAV と MP4 の f32 decode、および AVI の WAVEFORMATEX 経由の f32 decode には精度変換を適用する。AVI の float 接続 proof の領域は ±0、+1.5、−2.5 の mono 1 sample であり、NaN を含む接続は Required/NotRun である。[処理境界別 coverage matrix](../../evidence/al274-kani-coverage-matrix/coverage-matrix.md)
+MP4 C2 の byte copy と AVI の first-audio `wb` 連結には内部の無変換転送契約を適用する。WAV/MP4 の f64 wire scalar は算術を伴わない局所サンプル語の同一性を検証済みである。現行の公開 API は三形式とも PCM を数値化して返す。公開無変換転送の設計と整数ワイヤ語 oracle による接続検証は Required/NotRun である。[処理境界別 coverage matrix](../../evidence/al274-kani-coverage-matrix/coverage-matrix.md)
 
 WAV の [native negative witness](../../evidence/al274-wav-nan-bits-proof/verification.md) は、Float32 mono/48000 Hz/1 sample の固定 44 byte header + 4 byte payload を本番 reader/writer に通す。全体 decode と range read では、`0x7f800001` と `0x7fc00001` がどちらも `f64` bits `0x7ff8000020000000` になる。quiet bit の識別は decode の `f64::from(f32)` で最初に失われ、再 encode は `0x7fc00001` になる。各段階で NaN を維持したため、数値変換契約ではこの観測結果を許容する。無変換転送を約束する経路で同じ変化が起きれば、quiet bit 不保存の不具合となる。
 
-旧 bit 同一性 assertion の Fail は証跡に残す。WAV-PCM-CONV-007 / WAV-ROUNDTRIP-010 の現行 overall は Required/NotRun とする。既存 scalar proof と非 NaN round-trip の結果を各入力領域に限って使用し、新契約での NaN を含む公開数値経路の統合検証と、無変換転送の Required な接続検証を後続に残す。[判定理由と後続 slice](../../evidence/al274-nan-processing-contract/decision.md)
+旧 bit 同一性 assertion の Fail は証跡に残す。公開 Float32 経路は WAV reader/range reader と writer、MP4 `fpcm` 両 endian、AVI WAVEFORMATEX と 2 個の `wb` を固定の複数 frame/channel で実走済みである。AVI は parse 済み packet から実 WAVEFORMATEX decoder までの固定 stereo 2 frame の局所 proof も持つ。NaN 分類は独立した指数・仮数 bit mask で判定し、非 NaN は期待ビットと照合する。WAV-PCM-CONV-007 / WAV-ROUNDTRIP-010 の overall は Required/NotRun を維持する。[統合検証の証跡](../../evidence/al274-nan-classification-integration/verification.md)
 
 同じ production scalar helper を呼ぶと、Kani 0.68.0 / CBMC 6.11.0 では `0x7f800001` と `0x7fc00001` がどちらも `0x7ff0000000000001` に広がり、`0x7f800001` に戻る。CBMC の NaN 固定表現と最初の入力の偶然の一致が SUCCESSFUL の原因である。定数と到達可能なシンボリック入力の両方で再現した。[診断証跡](../../evidence/al274-native-kani-float-semantics/verification.md)を参照する。
 
@@ -237,10 +237,10 @@ Lean の導入候補は、Kani の bounded model checking では任意長・任�
 | WAV-SCAN-004 scan progress | Kani local | Pass | 4 valid chunk 以上、無制限 scan termination |
 | WAV-FMT-005 fmt/data presence/order | generated/native parser oracle + selective Kani | Pass（Required selective local） | role/required chunks の full scalar・固定16 byte prefix。data extent/alignment、whole-call/任意回数 scan は proof 対象外。[証跡](../../evidence/al274-wav-selective-closure/verification.md) |
 | WAV-PCM-LAYOUT-006 format/layout validation | Kani local + proptest mutation | Pass | data length/frame alignment、PCM conversion、Vec decode、parser integration、diagnostics、I/O、allocation、公開 API 全体 no-panic |
-| WAV-PCM-CONV-007 PCM conversion | Kani local + proptest round-trip + native negative witness | scalar proof の宣言領域は Pass、Property 全体は Required/NotRun | NaN 分類を含む公開数値経路と無変換転送の接続は NotRun。data length/frame alignment、frame interleaving、Vec/sample loop、parser integration、diagnostics、I/O、allocation、公開 API 全体 no-panic は未証明 |
+| WAV-PCM-CONV-007 PCM conversion | Kani local + proptest round-trip + native 固定例 | scalar proof と公開 Float32 数値経路の固定例は Pass、Property 全体は Required/NotRun | 公開無変換転送の設計と接続は NotRun。任意入力での frame alignment・interleaving、Vec/sample loop、parser 全体、diagnostics、I/O、allocation、公開 API 全体 no-panic は未証明 |
 | WAV-RANGE-008 range validation/byte offset/slice exactness | Kani local + proptest integration | Pass | I/O、allocation、PCM、diagnostic |
 | WAV-WRITER-009 writer parameter/header/backpatch | proptest + native wire oracle + selective Kani | Pass（Required selective local） | 全5 encoding・全幅 parameter/length・固定44 byte header。I/O/任意長 sample loop は未証明。[証跡](../../evidence/al274-wav-selective-closure/verification.md) |
-| WAV-ROUNDTRIP-010 writer/reader round-trip | proptest primary + native negative witness | Required/NotRun。非 NaN proptest の宣言領域は Pass | NaN 分類付き数値 round-trip と無変換転送は NotRun。symbolic end-to-end / dynamic arbitrary length は Deferred |
+| WAV-ROUNDTRIP-010 writer/reader round-trip | proptest primary + native 固定例 | Required/NotRun。非 NaN proptest と NaN 分類付き Float32 round-trip の固定例は Pass | 公開無変換転送は NotRun。symbolic end-to-end / dynamic arbitrary length は Deferred |
 | WAV-CORRUPT-011 corruption/truncation no-panic | proptest primary | Property Tested Pass / formal Deferred | whole-call Kani は timeout evidence のまま |
 | MP4-SIG-001 MP4 signature | Kani local + proptest | Pass | free/mdat 先頭 MP4、decode capability |
 | MP4-BOX-002 box header boundary | Kani local | Pass | box semantic、sample table、PCM |
@@ -256,7 +256,7 @@ Lean の導入候補は、Kani の bounded model checking では任意長・任�
 | AVI-STREAM-002 strh/strf declaration | proptest primary + selective Kani | local proof は Pass、Property 全体は NotRun | 完全な declaration correspondence、任意長 walker |
 | AVI-MOVI-003 movi packet id/kind/body | Kani local | local proof は Pass、Property 全体は NotRun | body boundary、4件以上、Vec accumulation、無制限 iteration |
 | AVI-TIME-004 movi_order timing | Kani local + proptest integration | local proof は Pass、Property 全体は NotRun | 複数 packet の accumulation invariant、任意長 packet 列の termination/overflow invariant、stream separation/interleaving、PCM/parser integration |
-| AVI-PCM-005 WAVEFORMATEX PCM decode | Kani local + proptest + deterministic parser test | 局所結果は matrix を参照、Property 全体は NotRun | 複数 frame/channel、float全域、任意 format/error combination は NotRun。任意長 copy・parser 全体は Deferred |
+| AVI-PCM-005 WAVEFORMATEX PCM decode | Kani local + proptest + deterministic parser test | 固定 stereo Float32 の NaN 分類は局所 proof と公開 decoder の固定例で Pass、Property 全体は NotRun | float 全域、任意 frame/channel/format/error combination は NotRun。任意長 copy・parser 全体は Deferred |
 | AVI-VIDEO-006 video metadata/features | proptest primary | Property Tested Pass / selective formal partial | feature integration は proptest primary |
 | AVI-PARTIAL-007 partial ingest | proptest primary | Property Tested Pass / formal Deferred | formal proof は適用しない |
 | AVI-ROUNDTRIP-008 round-trip | proptest primary | Property Tested Pass / formal Deferred | symbolic end-to-end Kani は Deferred |

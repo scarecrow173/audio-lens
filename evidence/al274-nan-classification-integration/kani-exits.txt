@@ -1,0 +1,6 @@
+avi-pcm-nan exit=0
+wav-pcm-float-conversion exit=0
+wav-writer-float-encode exit=0
+mp4-pcm-float-conversion exit=0
+mp4-pcm-decode exit=0
+avi-pcm-integration exit=0

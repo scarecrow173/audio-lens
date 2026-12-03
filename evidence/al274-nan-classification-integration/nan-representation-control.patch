@@ -1,0 +1,14 @@
+diff --git a/crates/al-media/src/mp4.rs b/crates/al-media/src/mp4.rs
+index 57db62e0..37d6d6aa 100644
+--- a/crates/al-media/src/mp4.rs
++++ b/crates/al-media/src/mp4.rs
+@@ -1002,0 +1003 @@
++    let raw = if big_endian { f32::from_be_bytes(bytes) } else { f32::from_le_bytes(bytes) }; if raw.is_nan() { return f64::from_bits(0x7ff8_0000_0000_0000); }
+diff --git a/crates/al-media/src/wav.rs b/crates/al-media/src/wav.rs
+index 267b539e..dd547bd1 100644
+--- a/crates/al-media/src/wav.rs
++++ b/crates/al-media/src/wav.rs
+@@ -256,0 +257 @@
++    if f32::from_le_bytes(bytes).is_nan() { return f64::from_bits(0x7ff8_0000_0000_0000); }
+@@ -1315,0 +1317 @@
++    if v.is_nan() { return 0x7fc0_0000u32.to_le_bytes(); }

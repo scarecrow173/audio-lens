@@ -1,0 +1,5 @@
+fmt exit=0 ms=2115
+check al-media exit=0 ms=12605
+lint al-media exit=101 ms=6302
+test al-media exit=0 ms=12730
+test-formal exit=0 ms=1733

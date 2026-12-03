@@ -1,0 +1,15 @@
+[test] $ cargo test --locked -p al-media --test pcm_nan_classification
+   Compiling al-media v0.1.0 (G:\orca\workspaces\audio-lens\al274-nan-classification-integration\crates\al-media)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.38s
+     Running tests\pcm_nan_classification.rs (target\debug\deps\pcm_nan_classification-25d5792dd159cc06.exe)
+
+running 3 tests
+test wav_public_readers_and_writer_preserve_float32_classification ... ok
+test avi_public_decoder_preserves_float32_classification_across_wb_packets ... ok
+test mp4_public_decoder_preserves_float32_classification_in_both_endiannesses ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+mbx[cache]: 0 hits, 0 misses, 1 not looked up, 2 incremental; 0 B downloaded, 0 B uploaded, 0 B stored locally
+mbx[savings]: 889.8 GiB of outputs materialized without a copy. the copy machine stays off.
+exit=0

@@ -65,9 +65,9 @@ Kani、TLA+、Lean は固定された昇格路ではなく、Property・保証�
 実行予算に応じて選ぶ補完的な手法である。Issue #274 における検証境界の
 正本は `docs/specs/formal-verification-boundary.md`、現行 registry と
 Property/cost の照合正本は `evidence/al274-kani-coverage-matrix/` である。
-現行の canonical harness は 111 件、その内訳は 92 local proof
+現行の canonical harness は 112 件、その内訳は 93 local proof
 (Pass evidence)と 19 legacy inventory、spike excluded は 12 件、正規
-proptest は 14 件、WAV/MP4/AVI parser oracle を含む deterministic regression は 19 件である。
+proptest は 14 件、WAV/MP4/AVI parser oracle を含む deterministic regression は 22 件である。
 本文書は Property ごとの詳細な旧来仕様と設計経緯を保持するが、実行分類、
 保証種別、未証明 scope、cost comparability は boundary spec と coverage
 matrix に従う。文書責務の全面再構成は audio-lens#278 に残す。
@@ -91,7 +91,7 @@ diagnostics、I/O、allocation、公開 API 全体 no-panic は Deferred/未証�
 WAV-PCM-CONV-007 overall と MP4/AVI の判断へ転用しない。
 再実行、bound、mutation、cost、Sync Commit は
 [WAV slice 証跡](../../evidence/al274-wav-selective-closure/verification.md)を参照する。
-既存 controlled pack は 85 member の過去の実測で、現行 92 member pack は未測定である。
+既存 controlled pack は 85 member の過去の実測で、現行 93 member pack は未測定である。
 
 ## PCM の処理境界と assurance 判定
 
@@ -104,7 +104,9 @@ WAV・MP4・AVI には共通の処理契約を適用する。同一 PCM 形式�
 
 WAV の本番 reader/range reader と writer の観測値 `0x7f800001 → 0x7ff8000020000000 → 0x7fc00001` は、二度の精度変換を経ても NaN を維持している。この値の変化を精度変換では許容し、無変換転送で起きた場合は不具合と判定する。旧 bit 同一性 assertion の Fail を保持し、WAV-PCM-CONV-007 / WAV-ROUNDTRIP-010 の現行 overall は Required/NotRun とする。既存 scalar proof と非 NaN proptest の Pass は宣言範囲に限る。CBMC の固定 NaN 表現による bit 一致は native の保証から除外する。[native 反例](../../evidence/al274-wav-nan-bits-proof/verification.md)・[Kani 診断](../../evidence/al274-native-kani-float-semantics/verification.md)
 
-MP4 C2 の sample byte copy と AVI の first-audio `wb` 連結では、局所 proof が扱う形状で選択した PCM payload を照合する。MP4 C4 の f32 → f64 は精度変換であり、f64 scalar はワイヤ同一性を照合する。AVI の WAVEFORMATEX の float 接続は固定の非 NaN 入力を照合済みで、NaN 分類を含む製品接続は Required/NotRun である。[処理境界別 coverage matrix](../../evidence/al274-kani-coverage-matrix/coverage-matrix.md)
+MP4 C2 の sample byte copy と AVI の first-audio `wb` 連結では、局所 proof が扱う形状で選択した PCM payload を照合する。現行の公開 WAV/MP4/AVI PCM 経路は数値サンプルを返すため、公開無変換転送は設計・接続検証ともに Required/NotRun である。[処理境界別 coverage matrix](../../evidence/al274-kani-coverage-matrix/coverage-matrix.md)
+
+公開 WAV reader/range reader と Float32 writer、MP4 `fpcm` の両エンディアン、AVI の WAVEFORMATEX と複数 `wb` を固定ステレオ入力で照合する。正負の sNaN/qNaN と複数 payload に対し、整数ワイヤ語の指数部 all-one・仮数部 nonzero を変換ごとに確認する。非 NaN は ±0、subnormal、有限境界値、代表値、±∞ を期待ビットと照合し、WAV 縮小では ties-to-even・underflow・overflow を加える。この固定例の結果と、AVI の bounded proof の対象・実行結果は証跡に記録する。[NaN 分類の統合検証](../../evidence/al274-nan-classification-integration/verification.md)
 
 ## 器の選択規則
 
@@ -754,6 +756,14 @@ suite と `#[cfg(kani)]` bounded proof harness を同居させる。
   Vec growth と parser/whole-call symbolic proof。Property overall は
   NotRun を維持する。入力分割と再実行証跡は
   [境界分析](../../evidence/al274-avi-pcm-conversion-proof/boundary-analysis.md)を参照。
+- **AVI-PCM-005 Float32 NaN の stereo 接続**:
+  固定の 8 kHz stereo `strf` と 2 個の `wb` を
+  `decode_first_avi_audio` に渡す。最初の左 channel に全 Float32 NaN 語を
+  置き、残りの位置は −0、+1.5、−∞ を照合する。NaN の仮数部 nonzero
+  のみを assume し、正負の signaling/quiet の到達を確認する。
+  unwind 18、stub なし、予算は 600 秒・ピーク RSS 4 GiB 未満。
+  任意形状や別位置の NaN の形式的網羅はこの proof の範囲外とする。
+  [実行証跡](../../evidence/al274-nan-classification-integration/verification.md)
 - **AVI-STREAM-002 `strh` presence と最初の不正 entry の位置**:
   Required の bounded exhaustive proof。固定 3 entry の各位置に
   `Other`（空の `strf` または `JUNK`）、正常な 48 byte の `strh`、
@@ -986,18 +996,17 @@ RawVec/Layout/capacity 計算である。これらは検証対象の安全性・
 
 正規入口は mise task である。
 
-- `mise run test-formal`: proptest lane。native で常時実行できる
-  第 1・第 2 標的の 1 コマンド再実行(`--test formal_wav --test
-  formal_containers`)。
+- `mise run test-formal`: native の proptest と決定的接続テストを
+  `formal_wav`、`formal_containers`、`pcm_nan_classification` で再実行する。
 - `mise run test-formal-kani`: Kani lane。env-detect の結果に
   応じて pass/fail/not_run/unsupported を JSON verdict で返す。
-  登録 harness は 111 件(WAV 30 +
+  登録 harness は 112 件(WAV 30 +
   MP4 scan 1 + MP4 table chunk-map 14 + MP4 table time 3 + MP4 table finite-shape 6 + MP4 PCM declaration/capability 2 + MP4 PCM first-selection 1 + MP4 PCM connection 4 + MP4 PCM extraction 5 + MP4 PCM stream copy 2 + MP4 PCM decode validation/ordering 7 + MP4 PCM float conversion 2 + MP4/AVI boundary 2 +
   AVI movi tag 1 + AVI movi composition 1 +
   AVI movi scan 1 + AVI stream kind 1 + AVI strh declaration 1 + AVI video strf declaration 1 +
   AVI audio strf declaration 1 + format signature 1 + AVI strf capture 3 +
   AVI `wb` concatenation 1 + AVI PCM integration 3 + AVI `strh` presence 1 + AVI clock start 1 +
-  AVI clock advance 2 + AVI clock composition 3 +
+  AVI clock advance 2 + AVI clock composition 3 + AVI Float32 NaN stereo 1 +
   legacy containers 10)。
   `AL_KANI_HARNESS_GROUP="wav-fmt"` は WAV-FMT-005 の 2 proof、
   `"wav-writer-structure"` は WAV-WRITER-009 の 2 proof、
@@ -1032,7 +1041,8 @@ RawVec/Layout/capacity 計算である。これらは検証対象の安全性・
   field extraction/validation の 1 proof、`"format-signature"` は container
   format signature detection の 1 proof、`"avi-strf-capture"` は AVI `strf` capture
   presence/copy/ordering の 3 proof、`"avi-wb-concatenation"` は AVI
-  first-audio `wb` selection/order/copy の 1 proof、`"avi-strh-presence"` は
+  first-audio `wb` selection/order/copy の 1 proof、`"avi-pcm-nan"` は
+  Float32 NaN stereo 接続の 1 proof、`"avi-strh-presence"` は
   AVI `strh` presence と最初の不正 entry の位置の 1 proof、
   `"avi-clock-start"` は AVI-TIME-004 の開始 tick の 1 proof、`"avi-clock-advance"` は
   AVI-TIME-004 の packet clock advance の 2 proof、`"avi-clock-composition"` は
@@ -1112,6 +1122,8 @@ RawVec/Layout/capacity 計算である。これらは検証対象の安全性・
   AVI から実 PCM decoder への接続と優先順位を再実行する。関連変更時は
   `avi-wb-concatenation`、`avi-strf-audio-declaration` と
   `mise run test-formal` も実行する。
+- `AL_KANI_HARNESS_GROUP=avi-pcm-nan AL_KANI_TIMEOUT_MS=600000 mise run test-formal-kani`:
+  WAVEFORMATEX の固定 Float32 stereo 接続の 1 proof。`mise run test-formal` で公開経路も確認する。
 - `AL_KANI_HARNESS_GROUP=avi-strh-presence AL_KANI_TIMEOUT_MS=600000 mise run test-formal-kani`:
   `strh` presence の局所契約を再実行する。変更時は `avi-strh-declaration`、
   `avi-strf-capture`、`avi-wb-concatenation` と native parser test も確認する。

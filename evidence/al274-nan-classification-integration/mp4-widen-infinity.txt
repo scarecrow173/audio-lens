@@ -1,0 +1,27 @@
+[test] $ cargo test --locked -p al-media --test pcm_nan_classification mp4_public
+   Compiling al-media v0.1.0 (G:\orca\workspaces\audio-lens\al274-nan-classification-integration\crates\al-media)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.27s
+     Running tests\pcm_nan_classification.rs (target\debug\deps\pcm_nan_classification-25d5792dd159cc06.exe)
+
+running 1 test
+test mp4_public_decoder_preserves_float32_classification_in_both_endiannesses ... FAILED
+
+failures:
+
+---- mp4_public_decoder_preserves_float32_classification_in_both_endiannesses stdout ----
+
+thread 'mp4_public_decoder_preserves_float32_classification_in_both_endiannesses' (35860) panicked at crates\al-media\tests\pcm_nan_classification.rs:75:13:
+sample 0: 7f800001 widened to 7ff0000000000000
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    mp4_public_decoder_preserves_float32_classification_in_both_endiannesses
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p al-media --test pcm_nan_classification`
+mbx[cache]: 0 hits, 0 misses, 1 not looked up, 2 incremental; 0 B downloaded, 0 B uploaded, 0 B stored locally
+mbx[savings]: 396914 compilations served. the monocle stays on.
+[test] ERROR task failed
+native_exit=101

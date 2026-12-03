@@ -21,14 +21,14 @@
     ]
   },
   "counts": {
-    "canonical_harnesses": 111,
-    "canonical_local": 92,
+    "canonical_harnesses": 112,
+    "canonical_local": 93,
     "legacy_inventory": 19,
     "deferred_classification": 0,
     "retired_candidate_classification": 0,
     "spike_excluded": 12,
     "proptest": 14,
-    "deterministic_regressions": 19,
+    "deterministic_regressions": 22,
     "properties": 30
   },
   "execution_contract": {
@@ -36,7 +36,7 @@
     "selection": "AL_KANI_HARNESS_GROUPまたはAL_KANI_HARNESSES。unknownはfail-closed not_run。groupとsubsetは排他",
     "assurance_pack_shape": "Required local proofをgroupで選択再実行し、legacy inventoryはRequired assurance計算から外す。全件laneはlegacy timeoutを含む運用確認であって assurance pack Passの同義語ではない",
     "daily_aggregation": "Daily Full CIへ集約する設計契約を文書化するだけで、CI/workflowやrunner semanticsはこの sliceで変更しない",
-    "full_lane_note": "未指定全件実行は111件を逐次実行する現行runner semantics。本matrixはそのregistry coverageを照合するが、legacy timeoutを完了コストにしない"
+    "full_lane_note": "未指定全件実行は112件を逐次実行する現行runner semantics。本matrixはそのregistry coverageを照合するが、legacy timeoutを完了コストにしない"
   },
   "properties": [
     {
@@ -218,8 +218,8 @@
       },
       "connection_conditions": "decode_samples の integer/float arm と、WavWriter::write_samples が使う WavEncoding::encode_sample の integer/float 分岐が、それぞれ同じ production scalar helper を呼ぶこと。layout/frame alignment、error kind/message、sample format/codec 名、writer output を変えないこと",
       "unproven_scope": [
-        "f32↔f64 の公開数値経路での NaN 分類の統合検証は Required/NotRun",
-        "無変換転送の接続検証は Required/NotRun",
+        "公開数値経路の固定 Float32 入力は Example Tested Pass。任意入力の合成は未証明",
+        "公開無変換転送 API の設計・接続検証は Required/NotRun",
         "WAV-WRITER-009 parameter/header/backpatch/padding",
         "writer/reader round-trip 全体",
         "data length/frame alignment",
@@ -308,7 +308,7 @@
       },
       "connection_conditions": "local proof は補強であって代替ではない",
       "unproven_scope": [
-        "NaN 分類付き数値 round-trip と全ビット保存の無変換転送は Required/NotRun",
+        "NaN 分類付き数値 round-trip の固定例は Pass。公開無変換転送は Required/NotRun",
         "clamp/round が効く任意 f64、PcmU8/PcmS8 writer 不在"
       ]
     },
@@ -798,18 +798,19 @@
         "avi_audio_wb_concatenation_bounded_exact",
         "avi_audio_integer_conversion_bounded_exact",
         "avi_audio_float_conversion_bounded_exact",
-        "avi_audio_decode_precedence_bounded_exact"
+        "avi_audio_decode_precedence_bounded_exact",
+        "avi_audio_float32_nan_stereo_bounded_classification"
       ],
       "method_allocation": {
-        "kani_exhaustive_scope": "既存の fixed WAVEFORMATEX declaration と3 packet の wb 連結に加え、mono 1 sample を実 decoder に渡す。整数4幅は全 wire bit、float は選択した4値、競合する異常入力は固定領域",
-        "bounded_model_scope": "parser 済み2 stream・4 packet の成功領域と、1 stream・最大1 packet の異常領域。production の selection、連結、decode、error を通す",
-        "proptest_integration_scope": "既存の AVI round-trip/partial ingest proptest と、公開 decoder で first audio の失敗分類・文言と video/timing 保持を照合する deterministic test",
+        "kani_exhaustive_scope": "固定 WAVEFORMATEX、wb 連結、mono 1 sample の接続に加え、stereo 2 frame の最初の左 channel の全 Float32 NaN 語を照合する",
+        "bounded_model_scope": "parse 済み 2 stream・4 packet の mono 成功領域、1 stream・2 packet の stereo 成功領域、および固定異常領域で実 decoder を通す",
+        "proptest_integration_scope": "AVI round-trip/partial ingest proptest。公開 decoder の固定例で失敗分類・文言、video/timing 保持、Float32 stereo 10 frame の分類と順序を照合する",
         "lean_candidate_scope": "任意長の合成は今回の bounded proof の保証外",
-        "deferred_scope": "複数 channel/frame・float 全域・非空 payload の error precedence の形式検証 (NotRun)、任意長 copy・一般の Vec growth・parser integration と whole-call symbolic proof (Deferred)"
+        "deferred_scope": "任意長 copy、一般の Vec growth、parser 全体の symbolic proof"
       },
-      "connection_conditions": "同じ first-audio index で strf と wb を選び、非空時に実 decoder を呼ぶ。空時は strf より先に capability failure",
+      "connection_conditions": "同じ first-audio index で strf と wb を選び、非空時に実 decoder を呼ぶ。空時は strf より先に capability failure。wb の順序、Float32 strf と frame/channel の位置、NaN 分類と固定非 NaN 語を照合",
       "unproven_scope": [
-        "NotRun: 複数 channel/frame、NaN を含む float conversion 全域、任意 strf と error precedence の全組合せ",
+        "NotRun: 固定 stereo 形状以外の一般化、float conversion 全域、任意 strf と error precedence の全組合せ",
         "Deferred: 任意長 copy、一般の dynamic Vec、walker/parser integration、whole-call symbolic proof",
         "未証明: 診断の全域、I/O、allocation、公開 API 全体 no-panic"
       ]
@@ -5912,7 +5913,8 @@
       },
       "connection_conditions": "同じ first-audio index で strf と wb を選び、非空時に実 decoder を呼ぶ。空時は strf より先に capability failure",
       "unproven_scope": [
-        "複数 channel/frame・float 全域・非空 payload の error precedence の形式検証 (NotRun)",
+        "この group は mono 1 sample。固定 stereo の Float32 NaN 接続は avi-pcm-nan",
+        "float 全域・非空 payload の error precedence の形式検証 (NotRun)",
         "任意長 copy・一般の Vec growth・parser integration と whole-call symbolic proof (Deferred)"
       ],
       "mutation_evidence": {
@@ -5958,7 +5960,8 @@
       },
       "connection_conditions": "同じ first-audio index で strf と wb を選び、非空時に実 decoder を呼ぶ。空時は strf より先に capability failure",
       "unproven_scope": [
-        "複数 channel/frame・float 全域・非空 payload の error precedence の形式検証 (NotRun)",
+        "この group は mono 1 sample。固定 stereo の Float32 NaN 接続は avi-pcm-nan",
+        "float 全域・非空 payload の error precedence の形式検証 (NotRun)",
         "任意長 copy・一般の Vec growth・parser integration と whole-call symbolic proof (Deferred)"
       ],
       "mutation_evidence": {
@@ -6004,7 +6007,8 @@
       },
       "connection_conditions": "同じ first-audio index で strf と wb を選び、非空時に実 decoder を呼ぶ。空時は strf より先に capability failure",
       "unproven_scope": [
-        "複数 channel/frame・float 全域・非空 payload の error precedence の形式検証 (NotRun)",
+        "この group は mono 1 sample。固定 stereo の Float32 NaN 接続は avi-pcm-nan",
+        "float 全域・非空 payload の error precedence の形式検証 (NotRun)",
         "任意長 copy・一般の Vec growth・parser integration と whole-call symbolic proof (Deferred)"
       ],
       "mutation_evidence": {
@@ -6030,6 +6034,52 @@
         "note": "同じ WSL/Kani/CBMC/ runner 条件の group内では比較できる。旧 whole-call timeoutや異なる cache 条件との速度比は計算しない"
       },
       "evidence_note": "evidence/al274-avi-pcm-conversion-proof/ の boundary-analysis/verification/ledger に照合"
+    },
+    {
+      "harness": "avi_audio_float32_nan_stereo_bounded_classification",
+      "property_ids": ["AVI-PCM-005"],
+      "production_subject": "decode_first_avi_audio → decode_waveformatex → Float32 decode",
+      "canonical_classification": "canonical local",
+      "requirement_state": "Required",
+      "verdict": "Pass",
+      "assurance_kind": "Bounded Exhaustive",
+      "assurance_target": "implementation",
+      "input_state_domain": "最初の左 channel に全 Float32 NaN 語。残りの位置は −0、+1.5、−∞",
+      "bound": "1 audio stream、2 wb packet、stereo 2 frame。unwind 18、600 秒、4 GiB 未満",
+      "assume_stub": "NaN の仮数部 nonzero のみ assume。正負の signaling/quiet の到達を cover。stub なし",
+      "boundary_split": {
+        "Harness": "固定 stereo 接続",
+        "Input Domain": "符号と仮数は任意",
+        "Boundary": "parse 済み packet から実 WAVEFORMATEX decoder まで"
+      },
+      "connection_conditions": "wb の順序、Float32 strf と frame/channel の位置、NaN 分類と固定非 NaN 語を照合",
+      "unproven_scope": [
+        "任意形状・任意位置の NaN・全非 NaN 入力",
+        "parser 全体の形式証明と任意長"
+      ],
+      "mutation_evidence": {
+        "status": "Pass",
+        "summary": "NaN→0 を native と Kani の分類 oracle が検出。SHA-256 一致で復元を確認し再実行。",
+        "evidence_path": "evidence/al274-nan-classification-integration/"
+      },
+      "rerun_group": "avi-pcm-nan",
+      "evidence_path": "evidence/al274-nan-classification-integration/kani/post-revert/avi-pcm-nan/verdict.json",
+      "cost": {
+        "comparability": "comparable-within-group",
+        "proof_elapsed_ms": 11786,
+        "proof_max_rss_kb": 382524,
+        "raw_result": "VERIFICATION:- SUCCESSFUL",
+        "timed_out": false,
+        "rerun_cost": {
+          "group": "avi-pcm-nan",
+          "selected_proofs": 1,
+          "verified_proofs": 1,
+          "total_elapsed_ms": 11786,
+          "max_observed_rss_kb": 382524
+        },
+        "note": "同じ WSL/Kani/CBMC/ runner 条件の group内では比較できる。旧 whole-call timeoutや異なる cache 条件との速度比は計算しない"
+      },
+      "evidence_note": "evidence/al274-nan-classification-integration/ の boundary-analysis/verification/ledger に照合"
     },
     {
       "harness": "mp4_never_panics_ftyp_signed",
@@ -6612,6 +6662,27 @@
   ],
   "deterministic_regressions": [
     {
+      "name": "wav_public_readers_and_writer_preserve_float32_classification",
+      "property_ids": ["WAV-PCM-CONV-007", "WAV-ROUNDTRIP-010"],
+      "verdict": "Pass",
+      "file": "crates/al-media/tests/pcm_nan_classification.rs",
+      "note": "整数ワイヤ語を使う公開 Float32 数値経路の固定例。証跡は evidence/al274-nan-classification-integration/verification.md"
+    },
+    {
+      "name": "mp4_public_decoder_preserves_float32_classification_in_both_endiannesses",
+      "property_ids": ["MP4-PCM-EXTRACT-007"],
+      "verdict": "Pass",
+      "file": "crates/al-media/tests/pcm_nan_classification.rs",
+      "note": "整数ワイヤ語を使う公開 Float32 数値経路の固定例。証跡は evidence/al274-nan-classification-integration/verification.md"
+    },
+    {
+      "name": "avi_public_decoder_preserves_float32_classification_across_wb_packets",
+      "property_ids": ["AVI-PCM-005"],
+      "verdict": "Pass",
+      "file": "crates/al-media/tests/pcm_nan_classification.rs",
+      "note": "整数ワイヤ語を使う公開 Float32 数値経路の固定例。証跡は evidence/al274-nan-classification-integration/verification.md"
+    },
+    {
       "name": "avi_first_audio_error_precedence_survives_partial_ingest",
       "property_ids": ["AVI-PCM-005", "AVI-PARTIAL-007"],
       "verdict": "Pass",
@@ -6976,6 +7047,16 @@
       "evidence_path": "evidence/al274-avi-pcm-conversion-proof/kani/verdict.json",
       "lane": "canonical-or-final"
     },
+    "avi-pcm-nan": {
+      "verdict": "pass",
+      "selected_proofs": 1,
+      "verified_proofs": 1,
+      "total_elapsed_ms": 11786,
+      "max_observed_rss_kb": 382524,
+      "rss_measured_proofs": 1,
+      "evidence_path": "evidence/al274-nan-classification-integration/kani/post-revert/avi-pcm-nan/verdict.json",
+      "lane": "post-revert"
+    },
     "avi-strh-presence": {
       "verdict": "pass",
       "selected_proofs": 1,
@@ -7130,12 +7211,17 @@
         "evidence_path": "evidence/al274-wav-nan-bits-proof/verification.md"
       },
       {
-        "property_ids": ["WAV-PCM-CONV-007", "WAV-ROUNDTRIP-010"],
+        "property_ids": [
+          "WAV-PCM-CONV-007",
+          "WAV-ROUNDTRIP-010",
+          "MP4-PCM-EXTRACT-007",
+          "AVI-PCM-005"
+        ],
         "boundary": "transparent same-format transfer",
-        "scope": "無変換転送として提供する公開経路での全ビットと frame/channel 順",
+        "scope": "公開無変換転送 API は現行の 3 形式にない。将来の設計と全ビット・frame/channel 順の接続検証",
         "requirement_state": "Required",
         "verdict": "NotRun",
-        "evidence_path": "evidence/al274-nan-processing-contract/decision.md"
+        "evidence_path": "evidence/al274-nan-classification-integration/verification.md"
       },
       {
         "property_ids": ["WAV-PCM-CONV-007"],
@@ -7148,10 +7234,10 @@
       {
         "property_ids": ["WAV-PCM-CONV-007", "WAV-ROUNDTRIP-010"],
         "boundary": "precision conversion",
-        "scope": "NaN 分類を含む公開 reader/range reader と writer の接続・数値 round-trip",
+        "scope": "公開 reader/range reader と writer の固定 stereo Float32 接続・数値 round-trip",
         "requirement_state": "Required",
-        "verdict": "NotRun",
-        "evidence_path": "evidence/al274-nan-processing-contract/decision.md"
+        "verdict": "Pass",
+        "evidence_path": "evidence/al274-nan-classification-integration/verification.md"
       },
       {
         "property_ids": ["MP4-PCM-EXTRACT-007"],
@@ -7178,6 +7264,14 @@
         "evidence_path": "evidence/al274-mp4-pcm-float-order-proof/verification.md"
       },
       {
+        "property_ids": ["MP4-PCM-EXTRACT-007"],
+        "boundary": "precision conversion",
+        "scope": "公開 decode_mp4 の stereo Float32 接続。両 endian、10 chunk",
+        "requirement_state": "Required",
+        "verdict": "Pass",
+        "evidence_path": "evidence/al274-nan-classification-integration/verification.md"
+      },
+      {
         "property_ids": ["AVI-PCM-005"],
         "boundary": "transparent same-format transfer",
         "scope": "先頭音声の bounded wb 連結。3 packet、各 payload 0..2 byte",
@@ -7196,7 +7290,15 @@
       {
         "property_ids": ["AVI-PCM-005"],
         "boundary": "precision conversion",
-        "scope": "NaN を含む float 全域と複数 channel/frame の接続",
+        "scope": "固定 stereo Float32 接続。公開 decode_avi の 2 wb / 10 frame と局所 Kani の 2 wb / 2 frame",
+        "requirement_state": "Required",
+        "verdict": "Pass",
+        "evidence_path": "evidence/al274-nan-classification-integration/verification.md"
+      },
+      {
+        "property_ids": ["AVI-PCM-005"],
+        "boundary": "precision conversion",
+        "scope": "float conversion 全域と任意 channel/frame への一般化",
         "requirement_state": "Required",
         "verdict": "NotRun",
         "evidence_path": "evidence/al274-avi-pcm-conversion-proof/boundary-analysis.md"
@@ -7226,7 +7328,7 @@
       "domain": "mono, 48000 Hz, one Float32 sample, fixed 44-byte header plus 4-byte payload; six explicit NaN bit patterns, not exhaustive",
       "kani_probe": "Kani 0.68.0 / CBMC 6.11.0 maps both 0x7f800001 and 0x7fc00001 to f64 0x7ff0000000000001 and back to f32 0x7f800001; equality succeeds only for the former in this pair. Excluded from native NaN bit-preservation assurance, canonical registry and cost pack",
       "kani_diagnosis_path": "evidence/al274-native-kani-float-semantics/verification.md",
-      "remaining": "公開数値経路の NaN 分類と無変換転送の接続は Required/NotRun。whole-call/dynamic arbitrary length の形式的証明は Deferred",
+      "remaining": "公開数値経路の固定 Float32 NaN 入力は Example Tested Pass。無変換転送は Required/NotRun。whole-call/dynamic arbitrary length の形式的証明は Deferred",
       "overall_verdict_note": "旧 bit 同一性 assertion は Fail。WAV-PCM-CONV-007 と WAV-ROUNDTRIP-010 は処理境界を適用し Required/NotRun。既存 scalar proof と非 NaN proptest の Pass は宣言範囲のみ"
     },
     "MP4-TABLE-005": {
@@ -8429,16 +8531,18 @@
         "wav_writer_finish_sizes_exact",
         "avi_audio_integer_conversion_bounded_exact",
         "avi_audio_float_conversion_bounded_exact",
-        "avi_audio_decode_precedence_bounded_exact"
+        "avi_audio_decode_precedence_bounded_exact",
+        "avi_audio_float32_nan_stereo_bounded_classification"
       ],
-      "current_member_count": 92,
+      "current_member_count": 93,
       "controlled_pack_verdict": "NotRun",
       "controlled_pack_elapsed_ms": null,
       "reason": "既存 controlled pack は当時の85 member の実測。追加 member は別 selective lane の cost で、現行 controlled pack の wall time は未測定。合算して補間しない",
       "selective_group_evidence": [
         "evidence/al274-wav-selective-closure/kani/post-revert/wav-fmt/verdict.json",
         "evidence/al274-wav-selective-closure/kani/post-revert/wav-writer-structure/verdict.json",
-        "evidence/al274-avi-pcm-conversion-proof/kani/verdict.json"
+        "evidence/al274-avi-pcm-conversion-proof/kani/verdict.json",
+        "evidence/al274-nan-classification-integration/kani/post-revert/avi-pcm-nan/verdict.json"
       ],
       "boundary_evidence": "evidence/al274-wav-selective-closure/boundary-analysis.md"
     }

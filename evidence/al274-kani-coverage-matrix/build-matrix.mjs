@@ -42,6 +42,7 @@ for (const [group, members] of Object.entries(groups)) {
   for (const h of members) groupOf.set(h, group);
 }
 const floatOrderEvidence = "evidence/al274-mp4-pcm-float-order-proof/";
+const nanEvidence = "evidence/al274-nan-classification-integration";
 
 const verdictPath = {
   "wav-fmt": "evidence/al274-wav-selective-closure/kani/post-revert/wav-fmt/verdict.json",
@@ -71,6 +72,7 @@ const verdictPath = {
   "avi-strf-capture": "evidence/al274-avi-strf-capture-proof/kani/verdict.json",
   "avi-wb-concatenation": "evidence/al274-avi-wb-concatenation-proof/kani/verdict.json",
   "avi-pcm-integration": "evidence/al274-avi-pcm-conversion-proof/kani/verdict.json",
+  "avi-pcm-nan": `${nanEvidence}/kani/post-revert/avi-pcm-nan/verdict.json`,
   "avi-strh-presence": "evidence/al274-avi-strh-presence-proof/avi-strh-presence/verdict.json",
   "avi-clock-start": "evidence/al274-avi-clock-start-proof/avi-clock-start/verdict.json",
   "avi-clock-advance": "evidence/al274-avi-clock-advance-proof/avi-clock-advance/verdict.json",
@@ -962,11 +964,24 @@ const groupMeta = {
     ],
     "同じ first-audio index で strf と wb を選び、非空時に実 decoder を呼ぶ。空時は strf より先に capability failure",
     [
-      "複数 channel/frame・float 全域・非空 payload の error precedence の形式検証 (NotRun)",
+      "この group は mono 1 sample。固定 stereo の Float32 NaN 接続は avi-pcm-nan",
+      "float 全域・非空 payload の error precedence の形式検証 (NotRun)",
       "任意長 copy・一般の Vec growth・parser integration と whole-call symbolic proof (Deferred)",
     ],
     "evidence/al274-avi-pcm-conversion-proof/",
     "Kani が空 wb の error kind 変更を検出。native oracle が選択済み format の取り違えと空 wb guard 欠落を検出。復元後に再実行。",
+  ),
+  "avi-pcm-nan": meta(
+    ["AVI-PCM-005"],
+    "decode_first_avi_audio → decode_waveformatex → Float32 decode",
+    "最初の左 channel に全 Float32 NaN 語。残りの位置は −0、+1.5、−∞",
+    "1 audio stream、2 wb packet、stereo 2 frame。unwind 18、600 秒、4 GiB 未満",
+    "NaN の仮数部 nonzero のみ assume。正負の signaling/quiet の到達を cover。stub なし",
+    ["固定 stereo 接続", "符号と仮数は任意", "parse 済み packet から実 WAVEFORMATEX decoder まで"],
+    "wb の順序、Float32 strf と frame/channel の位置、NaN 分類と固定非 NaN 語を照合",
+    ["任意形状・任意位置の NaN・全非 NaN 入力", "parser 全体の形式証明と任意長"],
+    `${nanEvidence}/`,
+    "NaN→0 を native と Kani の分類 oracle が検出。SHA-256 一致で復元を確認し再実行。",
   ),
   "avi-strh-presence": meta(
     ["AVI-STREAM-002"],
@@ -1339,13 +1354,13 @@ function allocationFor(id) {
   if (id === "AVI-PCM-005") {
     return {
       kani_exhaustive_scope:
-        "既存の fixed WAVEFORMATEX declaration と3 packet の wb 連結に加え、mono 1 sample を実 decoder に渡す。整数4幅は全 wire bit、float は選択した4値、競合する異常入力は固定領域",
+        "固定 WAVEFORMATEX、wb 連結、mono 1 sample の接続に加え、stereo 2 frame の最初の左 channel の全 Float32 NaN 語を照合する",
       bounded_model_scope:
-        "parser 済み2 stream・4 packet の成功領域と、1 stream・最大1 packet の異常領域。production の selection、連結、decode、error を通す",
+        "parse 済み 2 stream・4 packet の mono 成功領域、1 stream・2 packet の stereo 成功領域、および固定異常領域で実 decoder を通す",
       proptest_integration_scope:
-        "既存の AVI round-trip/partial ingest proptest と、公開 decoder で first audio の失敗分類・文言と video/timing 保持を照合する deterministic test",
+        "AVI round-trip/partial ingest proptest。公開 decoder の固定例で失敗分類・文言、video/timing 保持、Float32 stereo 10 frame の分類と順序を照合する",
       lean_candidate_scope: "任意長の合成は今回の bounded proof の保証外",
-      deferred_scope: groupMeta["avi-pcm-integration"].unproven_scope.join("、"),
+      deferred_scope: "任意長 copy、一般の Vec growth、parser 全体の symbolic proof",
     };
   }
   if (id === "WAV-FMT-005" || id === "WAV-WRITER-009") {
@@ -1411,7 +1426,10 @@ function allocationFor(id) {
   };
 }
 const connectionOverride = {
-  "AVI-PCM-005": groupMeta["avi-pcm-integration"].connection_conditions,
+  "AVI-PCM-005": [
+    groupMeta["avi-pcm-integration"].connection_conditions,
+    groupMeta["avi-pcm-nan"].connection_conditions,
+  ].join("。"),
   "WAV-FMT-005": groupMeta["wav-fmt"].connection_conditions,
   "WAV-WRITER-009": groupMeta["wav-writer-structure"].connection_conditions,
   "WAV-RIFF-002":
@@ -1431,8 +1449,8 @@ const unprovenOverride = {
   "WAV-FMT-005": groupMeta["wav-fmt"].unproven_scope,
   "WAV-WRITER-009": groupMeta["wav-writer-structure"].unproven_scope,
   "WAV-PCM-CONV-007": [
-    "f32↔f64 の公開数値経路での NaN 分類の統合検証は Required/NotRun",
-    "無変換転送の接続検証は Required/NotRun",
+    "公開数値経路の固定 Float32 入力は Example Tested Pass。任意入力の合成は未証明",
+    "公開無変換転送 API の設計・接続検証は Required/NotRun",
     "WAV-WRITER-009 parameter/header/backpatch/padding",
     "writer/reader round-trip 全体",
     "data length/frame alignment",
@@ -1445,7 +1463,7 @@ const unprovenOverride = {
     "公開 API 全体 no-panic",
   ],
   "WAV-ROUNDTRIP-010": [
-    "NaN 分類付き数値 round-trip と全ビット保存の無変換転送は Required/NotRun",
+    "NaN 分類付き数値 round-trip の固定例は Pass。公開無変換転送は Required/NotRun",
     "clamp/round が効く任意 f64、PcmU8/PcmS8 writer 不在",
   ],
   "WAV-PCM-LAYOUT-006":
@@ -1528,7 +1546,7 @@ const unprovenOverride = {
     "公開 API 全体 no-panic",
   ],
   "AVI-PCM-005": [
-    "NotRun: 複数 channel/frame、NaN を含む float conversion 全域、任意 strf と error precedence の全組合せ",
+    "NotRun: 固定 stereo 形状以外の一般化、float conversion 全域、任意 strf と error precedence の全組合せ",
     "Deferred: 任意長 copy、一般の dynamic Vec、walker/parser integration、whole-call symbolic proof",
     "未証明: 診断の全域、I/O、allocation、公開 API 全体 no-panic",
   ],
@@ -1642,6 +1660,23 @@ const proptest = [
   },
 ];
 const deterministic = [
+  ...[
+    [
+      "wav_public_readers_and_writer_preserve_float32_classification",
+      ["WAV-PCM-CONV-007", "WAV-ROUNDTRIP-010"],
+    ],
+    [
+      "mp4_public_decoder_preserves_float32_classification_in_both_endiannesses",
+      ["MP4-PCM-EXTRACT-007"],
+    ],
+    ["avi_public_decoder_preserves_float32_classification_across_wb_packets", ["AVI-PCM-005"]],
+  ].map(([name, property_ids]) => ({
+    name,
+    property_ids,
+    verdict: "Pass",
+    file: "crates/al-media/tests/pcm_nan_classification.rs",
+    note: `整数ワイヤ語を使う公開 Float32 数値経路の固定例。証跡は ${nanEvidence}/verification.md`,
+  })),
   {
     name: "avi_first_audio_error_precedence_survives_partial_ingest",
     property_ids: ["AVI-PCM-005", "AVI-PARTIAL-007"],
@@ -1785,12 +1820,18 @@ const matrix = {
         evidence_path: "evidence/al274-wav-nan-bits-proof/verification.md",
       },
       {
-        property_ids: ["WAV-PCM-CONV-007", "WAV-ROUNDTRIP-010"],
+        property_ids: [
+          "WAV-PCM-CONV-007",
+          "WAV-ROUNDTRIP-010",
+          "MP4-PCM-EXTRACT-007",
+          "AVI-PCM-005",
+        ],
         boundary: "transparent same-format transfer",
-        scope: "無変換転送として提供する公開経路での全ビットと frame/channel 順",
+        scope:
+          "公開無変換転送 API は現行の 3 形式にない。将来の設計と全ビット・frame/channel 順の接続検証",
         requirement_state: "Required",
         verdict: "NotRun",
-        evidence_path: "evidence/al274-nan-processing-contract/decision.md",
+        evidence_path: `${nanEvidence}/verification.md`,
       },
       {
         property_ids: ["WAV-PCM-CONV-007"],
@@ -1803,10 +1844,10 @@ const matrix = {
       {
         property_ids: ["WAV-PCM-CONV-007", "WAV-ROUNDTRIP-010"],
         boundary: "precision conversion",
-        scope: "NaN 分類を含む公開 reader/range reader と writer の接続・数値 round-trip",
+        scope: "公開 reader/range reader と writer の固定 stereo Float32 接続・数値 round-trip",
         requirement_state: "Required",
-        verdict: "NotRun",
-        evidence_path: "evidence/al274-nan-processing-contract/decision.md",
+        verdict: "Pass",
+        evidence_path: `${nanEvidence}/verification.md`,
       },
       {
         property_ids: ["MP4-PCM-EXTRACT-007"],
@@ -1834,6 +1875,14 @@ const matrix = {
         evidence_path: "evidence/al274-mp4-pcm-float-order-proof/verification.md",
       },
       {
+        property_ids: ["MP4-PCM-EXTRACT-007"],
+        boundary: "precision conversion",
+        scope: "公開 decode_mp4 の stereo Float32 接続。両 endian、10 chunk",
+        requirement_state: "Required",
+        verdict: "Pass",
+        evidence_path: `${nanEvidence}/verification.md`,
+      },
+      {
         property_ids: ["AVI-PCM-005"],
         boundary: "transparent same-format transfer",
         scope: "先頭音声の bounded wb 連結。3 packet、各 payload 0..2 byte",
@@ -1852,7 +1901,16 @@ const matrix = {
       {
         property_ids: ["AVI-PCM-005"],
         boundary: "precision conversion",
-        scope: "NaN を含む float 全域と複数 channel/frame の接続",
+        scope:
+          "固定 stereo Float32 接続。公開 decode_avi の 2 wb / 10 frame と局所 Kani の 2 wb / 2 frame",
+        requirement_state: "Required",
+        verdict: "Pass",
+        evidence_path: `${nanEvidence}/verification.md`,
+      },
+      {
+        property_ids: ["AVI-PCM-005"],
+        boundary: "precision conversion",
+        scope: "float conversion 全域と任意 channel/frame への一般化",
         requirement_state: "Required",
         verdict: "NotRun",
         evidence_path: "evidence/al274-avi-pcm-conversion-proof/boundary-analysis.md",
@@ -1886,7 +1944,7 @@ const matrix = {
         "Kani 0.68.0 / CBMC 6.11.0 maps both 0x7f800001 and 0x7fc00001 to f64 0x7ff0000000000001 and back to f32 0x7f800001; equality succeeds only for the former in this pair. Excluded from native NaN bit-preservation assurance, canonical registry and cost pack",
       kani_diagnosis_path: "evidence/al274-native-kani-float-semantics/verification.md",
       remaining:
-        "公開数値経路の NaN 分類と無変換転送の接続は Required/NotRun。whole-call/dynamic arbitrary length の形式的証明は Deferred",
+        "公開数値経路の固定 Float32 NaN 入力は Example Tested Pass。無変換転送は Required/NotRun。whole-call/dynamic arbitrary length の形式的証明は Deferred",
       overall_verdict_note:
         "旧 bit 同一性 assertion は Fail。WAV-PCM-CONV-007 と WAV-ROUNDTRIP-010 は処理境界を適用し Required/NotRun。既存 scalar proof と非 NaN proptest の Pass は宣言範囲のみ",
     },
@@ -2057,6 +2115,7 @@ if (priorMatrix?.cost_matrix) {
     ...groups["wav-fmt"],
     ...groups["wav-writer-structure"],
     ...groups["avi-pcm-integration"],
+    ...groups["avi-pcm-nan"],
   ];
   matrix.cost_matrix.current_registry_extension = {
     selected_members: extensionMembers,
@@ -2070,6 +2129,7 @@ if (priorMatrix?.cost_matrix) {
       verdictPath["wav-fmt"],
       verdictPath["wav-writer-structure"],
       verdictPath["avi-pcm-integration"],
+      verdictPath["avi-pcm-nan"],
     ],
     boundary_evidence: "evidence/al274-wav-selective-closure/boundary-analysis.md",
   };
@@ -2204,7 +2264,8 @@ cost += `\n## 実装済み proof familyの要点\n\n| family | canonical/post-re
 | WAV writer integer encode | 上表の post-revert 3 proof。単独 solver spike と decode 3 group の近傍再実行コストは [slice verification](../al274-wav-writer-integer-encode-proof/verification.md) | 全 f64 bit pattern の scalar encode と wire byte exactness を照合。legacy S16/S24/S32 writer whole-call は表現可能値での round-trip を対象とし、600 s trial は 631–632 s で timeout（symex 中の RSS 2.1–2.2 GiB、peak ではない）。保証も計測条件も違い、速度比は算出しない |
 | WAV writer float encode | 上表の post-revert 2 proof。spike と近傍再実行コストは [slice verification](../al274-wav-writer-float-encode-proof/verification.md) | 全 f64 bit pattern の scalar encode を照合。legacy Float32 whole-call round-trip trial は 947 s で timeout（symex 中の 2.4 GiB は peak ではない）、Float64 trial の完了値はない。保証と計測条件が異なるため速度比は算出しない |
 | MP4 PCM declaration/capability | initial 21.483 s / 336772 KiB、post-revert 19.373 s / 315984 KiB | cache条件差は保証差ではない。選択再実行は約20秒級 |\n| MP4 table chunk-map | canonical entrypoint 580.185 s / 2596916 KiB、post-revert direct runner 151.571 s / 2596700 KiB | compositional familyはpassするが、len2/chunks3 proofが高cost。direct dynamic trialのabort値は完了costにしない |\n| MP4 PCM scalar extraction/integer conversion | initial 179.887 s / 429548 KiB、post-revert 39.997 s / 429148 KiB | cacheが温まったpost-revertは約40秒。両条件を混ぜた速度比は計算しない |\n| MP4 PCM stream-copy | canonical 254.409 s / 3525628 KiB、post-revert 383.199 s / 3526920 KiB | first-error proofがcost cliff。3 entry/10 byte/最大6 byte outputでも max RSS 3526920 KiB(約3.53 GB、約3.36 GiB)に達した |
-| MP4 PCM decode validation/ordering | canonical 84.794 s / 507316 KiB、post-revert 89.121 s / 507660 KiB | symbolic shape selector を固定 stereo/two-frame へ structural split したことで production decode stream proof が予算内に入った。mono/他 frame 数・任意長は未証明 |\n| MP4 PCM connection prefix-transition | 上表の mp4-pcm-connection 4 proof | C1/C2/C5 の 1 step proof を production seam で実施。任意長は documented induction と parser oracle に分け、表の完了時間を任意長 proof の cost に転用しない |\n| AVI PCM integration | 上表の avi-pcm-integration 3 proof | 先行 wb 連結は byte copy まで。新 proof は mono 1 sample と固定異常入力を実 decoder まで通す。旧 whole-call は timeout で計測条件も異なる。[検証証跡](../al274-avi-pcm-conversion-proof/verification.md) |\n\n## stream-copy cost cliff\n\n\`mp4_extract_sample_bytes_first_error_bounded_exact\` は post-revert で 259.420 s・3526920 KiBだった。Specで「約3.53 GiB」と呼ばれている値は、正確には 3526920 KiB、十進では約3.53 GB、二進では約3.36 GiBである。重要なのは単位の丸めではなく、3 entry・10 byte data・選択ごと最大2 byteという小さい bounded streamでも 4 GiB未満の設計天井へ比較的近いことである。\n\nこの事実から、4+ entries、任意長 Vec、multi-chunk table materialization、float conversion、frame/interleaving、parser integrationへ直接拡張しない。拡張には、memoryを支配する cross product/oracle/production loop分解の再設計が先である。\n\n## 旧 whole-call proofとの比較不能条件\n\n- 旧 canonical laneは 1500 秒/proofで 20/21 が timeoutした。timeout到達は proof完了コストではない。\n- trial capは 600/900/1200 秒、canonical capは1500秒であり、条件が異なる。\n- 旧RSSの多くは進行中サンプルで、新規local proofは \`/usr/bin/time -v\` のmax RSSである。\n- 保証範囲も違う。旧proofはwriter/container/allocation/fmtを含むwhole-callで、新規proofは狭いlocal seamである。\n- したがって速度比・メモリ削減率は計算しない。comparableなのは同一group内の選択再実行costだけである。partialなのはdetect_format small proof程度で、boundary差を考慮しても直接比較はしない。\n\n## 次のimplementation candidate(実装しない前提の優先順位)
+| MP4 PCM decode validation/ordering | canonical 84.794 s / 507316 KiB、post-revert 89.121 s / 507660 KiB | symbolic shape selector を固定 stereo/two-frame へ structural split したことで production decode stream proof が予算内に入った。mono/他 frame 数・任意長は未証明 |\n| MP4 PCM connection prefix-transition | 上表の mp4-pcm-connection 4 proof | C1/C2/C5 の 1 step proof を production seam で実施。任意長は documented induction と parser oracle に分け、表の完了時間を任意長 proof の cost に転用しない |\n| AVI PCM integration | 上表の avi-pcm-integration 3 proof | 先行 wb 連結は byte copy まで。新 proof は mono 1 sample と固定異常入力を実 decoder まで通す。旧 whole-call は timeout で計測条件も異なる。[検証証跡](../al274-avi-pcm-conversion-proof/verification.md) |
+| AVI Float32 NaN stereo 接続 | 上表の avi-pcm-nan 1 proof | mono の有限 float proof に対し、先頭 channel の全 Float32 NaN 語を stereo 2 frame の実 WAVEFORMATEX decoder へ接続する。異なる入力領域の追加費用として記録する。[検証証跡](../al274-nan-classification-integration/verification.md) |\n\n## stream-copy cost cliff\n\n\`mp4_extract_sample_bytes_first_error_bounded_exact\` は post-revert で 259.420 s・3526920 KiBだった。Specで「約3.53 GiB」と呼ばれている値は、正確には 3526920 KiB、十進では約3.53 GB、二進では約3.36 GiBである。重要なのは単位の丸めではなく、3 entry・10 byte data・選択ごと最大2 byteという小さい bounded streamでも 4 GiB未満の設計天井へ比較的近いことである。\n\nこの事実から、4+ entries、任意長 Vec、multi-chunk table materialization、float conversion、frame/interleaving、parser integrationへ直接拡張しない。拡張には、memoryを支配する cross product/oracle/production loop分解の再設計が先である。\n\n## 旧 whole-call proofとの比較不能条件\n\n- 旧 canonical laneは 1500 秒/proofで 20/21 が timeoutした。timeout到達は proof完了コストではない。\n- trial capは 600/900/1200 秒、canonical capは1500秒であり、条件が異なる。\n- 旧RSSの多くは進行中サンプルで、新規local proofは \`/usr/bin/time -v\` のmax RSSである。\n- 保証範囲も違う。旧proofはwriter/container/allocation/fmtを含むwhole-callで、新規proofは狭いlocal seamである。\n- したがって速度比・メモリ削減率は計算しない。comparableなのは同一group内の選択再実行costだけである。partialなのはdetect_format small proof程度で、boundary差を考慮しても直接比較はしない。\n\n## 次のimplementation candidate(実装しない前提の優先順位)
 
 production \`decode_pcm_bytes\` の mid-sample/mid-frame validation と fixed small integer stream order/interleaving proof は PR #313 で実装済み。WAV-PCM-LAYOUT-006 scalar validation は PR #316、WAV-PCM-CONV-007 integer decode は PR #319、float decode は PR #321 で実証した。writer integer / float encode scalar は全 \`f64\` bit pattern を実用予算内で照合できた。次候補は MP4/AVI residual の個別 boundary analysis である。mono/他 frame 数・任意長 stream は decode validation/ordering の residual として別途評価する。
 

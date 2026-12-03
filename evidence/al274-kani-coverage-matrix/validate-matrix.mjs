@@ -109,18 +109,18 @@ if (matrix) {
   }
   for (const n of diff(names, runnerHarnesses)) fail(`matrix unknown harness: ${n}`);
   for (const n of diff(runnerHarnesses, names)) fail(`matrix missing canonical harness: ${n}`);
-  if (runnerHarnesses.length !== 111)
+  if (runnerHarnesses.length !== 112)
     fail(`runner canonical harness count mismatch: ${runnerHarnesses.length}`);
-  if (matrix.counts?.canonical_harnesses !== 111)
+  if (matrix.counts?.canonical_harnesses !== 112)
     fail(`matrix canonical count mismatch: ${matrix.counts?.canonical_harnesses}`);
 
   const classifications = rows.map((r) => r.canonical_classification);
   const countOf = (x) => classifications.filter((c) => c === x).length;
-  if (countOf("canonical local") !== 92)
+  if (countOf("canonical local") !== 93)
     fail(`canonical local count mismatch: ${countOf("canonical local")}`);
   if (countOf("legacy inventory") !== 19)
     fail(`legacy inventory count mismatch: ${countOf("legacy inventory")}`);
-  if (matrix.counts?.canonical_local !== 92) fail("matrix.counts.canonical_local mismatch");
+  if (matrix.counts?.canonical_local !== 93) fail("matrix.counts.canonical_local mismatch");
   if (matrix.counts?.legacy_inventory !== 19) fail("matrix.counts.legacy_inventory mismatch");
 
   const allowedClassification = new Set([
@@ -258,7 +258,7 @@ if (matrix) {
       if (!propertyIds.has(id)) fail(`proptest ${p.name}: unknown property id ${id}`);
   }
   const deterministic = matrix.deterministic_regressions ?? [];
-  if (deterministic.length !== 19)
+  if (deterministic.length !== 22)
     fail(`deterministic regression count mismatch: ${deterministic.length}`);
   for (const d of deterministic) {
     if (matrixProptest.includes(d.name))
@@ -283,6 +283,7 @@ if (matrix) {
     "mp4-pcm-decode",
     "mp4-pcm-connection",
     "avi-pcm-integration",
+    "avi-pcm-nan",
   ]) {
     const floatVerdictPath = matrix.group_costs?.[floatGroup]?.evidence_path;
     if (!floatVerdictPath || !exists(floatVerdictPath)) {
@@ -317,6 +318,13 @@ if (matrix) {
           lane.cost_summary?.verified_proofs !== 3)
       )
         fail(`${floatGroup}: selected lane must verify the three registered AVI proofs`);
+      if (
+        floatGroup === "avi-pcm-nan" &&
+        (groups[floatGroup]?.length !== 1 ||
+          !sameSet(lane.details?.map((d) => d.harness) ?? [], groups[floatGroup]) ||
+          lane.cost_summary?.verified_proofs !== 1)
+      )
+        fail(`${floatGroup}: selected lane must verify the registered AVI NaN proof`);
       if (
         floatGroup === "mp4-pcm-float-conversion" &&
         (!(
@@ -424,16 +432,43 @@ if (matrix) {
     const property = matrix.properties?.find((p) => p.id === id);
     if (property?.requirement_state !== "Required" || property?.overall_verdict !== "NotRun")
       fail(`${id}: revised PCM contract requires pending integration verification`);
-    for (const boundary of pcmKinds.slice(0, 2)) {
+  }
+  const publicPcmIds = [
+    "WAV-PCM-CONV-007",
+    "WAV-ROUNDTRIP-010",
+    "MP4-PCM-EXTRACT-007",
+    "AVI-PCM-005",
+  ];
+  const nanEvidence = "evidence/al274-nan-classification-integration";
+  for (const id of publicPcmIds) {
+    for (const [boundary, verdict] of [
+      ["transparent same-format transfer", "NotRun"],
+      ["precision conversion", "Pass"],
+    ]) {
       if (
         !pcmRows.some(
           (row) =>
-            row.boundary === boundary && row.verdict === "NotRun" && row.property_ids.includes(id),
+            row.boundary === boundary &&
+            row.verdict === verdict &&
+            row.property_ids.includes(id) &&
+            row.evidence_path === `${nanEvidence}/verification.md`,
         )
       )
-        fail(`${id}: missing Required/NotRun for ${boundary}`);
+        fail(`${id}: missing Required/${verdict} for the public ${boundary} boundary`);
     }
   }
+  const nativePcmLog = `${nanEvidence}/native.txt`;
+  const nanTests = deterministic.filter(
+    (d) => d.file === "crates/al-media/tests/pcm_nan_classification.rs",
+  );
+  if (
+    nanTests.length !== 3 ||
+    !exists(nativePcmLog) ||
+    nanTests.some(
+      (d) => d.verdict !== "Pass" || !read(nativePcmLog).includes(`test ${d.name} ... ok`),
+    )
+  )
+    fail("expected three successful native PCM classification oracles");
   const aviPcm = matrix.properties?.find((p) => p.id === "AVI-PCM-005");
   if (
     aviPcm?.requirement_state !== "Required" ||
@@ -445,7 +480,7 @@ if (matrix) {
         row.property_ids.includes("AVI-PCM-005"),
     )
   ) {
-    fail("AVI-PCM-005 must retain Required/NotRun for NaN integration");
+    fail("AVI-PCM-005 must retain Required/NotRun for general float and stream shapes");
   }
   if (!nanDesign || !exists(nanDesign.witness_path) || !exists(nanDesign.raw_path)) {
     fail("WAV NaN negative witness evidence is missing");
@@ -531,6 +566,7 @@ if (matrix) {
       ...(groups["wav-fmt"] ?? []),
       ...(groups["wav-writer-structure"] ?? []),
       ...(groups["avi-pcm-integration"] ?? []),
+      ...(groups["avi-pcm-nan"] ?? []),
     ];
     if (
       !extension ||
@@ -544,6 +580,7 @@ if (matrix) {
         matrix.group_costs?.["wav-fmt"]?.evidence_path,
         matrix.group_costs?.["wav-writer-structure"]?.evidence_path,
         matrix.group_costs?.["avi-pcm-integration"]?.evidence_path,
+        matrix.group_costs?.["avi-pcm-nan"]?.evidence_path,
       ])
     )
       fail(
