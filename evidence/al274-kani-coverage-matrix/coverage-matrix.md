@@ -49,7 +49,7 @@ baseline `origin/main`: `6ca980710fa7b34a3c29182f0c597ed8098711eb`。本表は `
 | AVI-ROUNDTRIP-008 write_avi/read video/audio/timing round-trip | Required | Property Tested Pass / formal Deferred | selective local subboundary only; whole-call/end-to-end symbolic proofはDeferred / 反復を含まない scalar/fixed prefix が中心 | round-trip/corruption/partial ingest/integration接続の主保証 | 現行は候補なしまたは優先度低 / 公開 API 全体 no-panic、dynamic arbitrary length、parser integration全体、diagnostics、I/O、allocationの symbolic whole-call proof | 広い spec 空間の形式的網羅 |
 | AVI-CORRUPT-009 破損・切断入力で panic しない | Required | Property Tested Pass / formal Deferred | selective local subboundary only; whole-call/end-to-end symbolic proofはDeferred / 反復を含まない scalar/fixed prefix が中心 | round-trip/corruption/partial ingest/integration接続の主保証 | 現行は候補なしまたは優先度低 / 公開 API 全体 no-panic、dynamic arbitrary length、parser integration全体、diagnostics、I/O、allocationの symbolic whole-call proof | 複合 corruption・実尺・全構造の形式網羅 |
 
-WAV-PCM-CONV-007 / WAV-ROUNDTRIP-010 は [native negative witness](../al274-wav-nan-bits-proof/verification.md) により Required/Fail。既存の NaN 分類 Pass、非 NaN proptest の Pass、Kani scalar probe の SUCCESSFUL を bit 保存へ転用しない。production semantics の修正・契約判断は別 slice。
+WAV-PCM-CONV-007 / WAV-ROUNDTRIP-010 は [native negative witness](../al274-wav-nan-bits-proof/verification.md) により Required/Fail。Kani scalar probe の SUCCESSFUL は CBMC の NaN 固定表現と入力の一致によるため、native bit 保存の保証と canonical proof 集計から除外する。[原因と再現](../al274-native-kani-float-semantics/verification.md)を参照。既存の NaN 分類と非 NaN 精度の結果は各検証の宣言範囲に限る。修正・契約判断は別 slice。
 
 ## MP4-TABLE-005 connection assembly
 

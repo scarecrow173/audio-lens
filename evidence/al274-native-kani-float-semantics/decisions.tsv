@@ -1,0 +1,4 @@
+ts	phase	decision	why	evidence	result
+2026-12-03T20:20:00Z	start	公開経路と同じ変換 helper で bit 同一性を再現	公開経路に固有の挙動と変換自体の差を区別する	diagnostic.rs.txt	Windows の両経路で反例
+2026-12-03T20:25:10Z	diagnosis	到達可能なシンボリック入力と幅ごとの出力を検査	定数だけの結果や空の入力領域では原因を説明できない	kani/diagnostic/verdict.json	CBMC 固定表現を両入力で再現
+2026-12-03T20:28:47Z	boundary	診断を一時 harness として復元し保証境界を同期	診断の SUCCESSFUL に native bit 保存の保証を与えない	replay.json	3 ファイルの byte-for-byte 復元

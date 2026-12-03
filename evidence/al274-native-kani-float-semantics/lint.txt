@@ -1,0 +1,8 @@
+[lint] $ if [ "$#" -lt 1 ]; then
+   Compiling al-core v0.1.0 (G:\orca\workspaces\audio-lens\al274-native-kani-float-semantics\crates\al-core)
+    Checking al-testkit v0.1.0 (G:\orca\workspaces\audio-lens\al274-native-kani-float-semantics\crates\al-testkit)
+    Checking al-job v0.1.0 (G:\orca\workspaces\audio-lens\al274-native-kani-float-semantics\crates\al-job)
+    Checking al-media v0.1.0 (G:\orca\workspaces\audio-lens\al274-native-kani-float-semantics\crates\al-media)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 7.91s
+mbx[cache]: 0 hits, 15 misses; 0 B downloaded, 0 B uploaded, 1.7 MiB stored locally
+mbx[savings]: cleaned up 17.7 TiB logical after checkouts that left without saying goodbye.

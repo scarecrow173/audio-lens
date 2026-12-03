@@ -137,7 +137,9 @@ MP4 f32 NaN sign/payload/quiet bit のビット同一性だけは、既存判断
 
 WAV の [native negative witness](../../evidence/al274-wav-nan-bits-proof/verification.md) は、Float32 mono/48000 Hz/1 sample の固定 44 byte header + 4 byte payload を本番 reader/writer に通す。`0x7f800001` と `0x7fc00001` は、全体 decode と range read の両方で同じ `f64` bits `0x7ff8000020000000` になる。再 encode は `0x7fc00001` であり、quiet bit の識別は decode の `f64::from(f32)` で最初に失われる。この admitted input の反例により WAV-PCM-CONV-007 / WAV-ROUNDTRIP-010 overall を Fail に更新した。有限 witness から全 NaN の sign/payload や全 OS の bit 写像は主張しない。
 
-同じ production scalar helper を呼ぶ一時 Kani assertion は SUCCESSFUL を返したが、native 反例と一致しない。この結果は bit exactness の proof として不採用であり、canonical registry/assurance pack へ追加しない。既存分類 proof の再実行とは分けて記録する。whole-call/dynamic arbitrary length の形式的保証は Deferred/未証明であり、固定 witness はその証明ではない。旧 evaluation validator は変更せず、AC14 の残件として保持する。
+同じ production scalar helper を呼ぶと、Kani 0.68.0 / CBMC 6.11.0 では `0x7f800001` と `0x7fc00001` がどちらも `0x7ff0000000000001` に広がり、`0x7f800001` に戻る。CBMC の NaN 固定表現と最初の入力の偶然の一致が SUCCESSFUL の原因である。定数と到達可能なシンボリック入力の両方で再現した。[診断証跡](../../evidence/al274-native-kani-float-semantics/verification.md)を参照する。
+
+この診断結果は native の NaN sign/payload/quiet bit の保証および canonical registry/assurance pack の集計から除外する。既存の分類、非 NaN 精度、f64 の算術を伴わないワイヤ同一性には各 proof の宣言範囲を適用する。whole-call/dynamic arbitrary length の形式的保証は Deferred のままとする。旧 evaluation validator は AC14 の残件とする。
 
 [C4/C5 の有限形状の追加境界](../../evidence/al274-mp4-pcm-float-order-proof/boundary-analysis.md) は、幅別の既存 float scalar proof に接続し、各 frame/channel 座標を wire offset に対応付ける。有限形状から任意長の prefix 不変条件や parser との接続は導かない。
 

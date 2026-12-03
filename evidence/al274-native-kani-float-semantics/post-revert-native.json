@@ -1,0 +1,37 @@
+[
+  {
+    "name": "fmt",
+    "command": "mise run fmt",
+    "os": "Windows",
+    "exit": 0,
+    "elapsed_ms": 2481
+  },
+  {
+    "name": "check",
+    "command": "mise run check al-media",
+    "os": "Windows",
+    "exit": 0,
+    "elapsed_ms": 13521
+  },
+  {
+    "name": "lint",
+    "command": "mise run lint al-media",
+    "os": "Windows",
+    "exit": 0,
+    "elapsed_ms": 9270
+  },
+  {
+    "name": "test",
+    "command": "mise run test al-media",
+    "os": "Windows",
+    "exit": 0,
+    "elapsed_ms": 13454
+  },
+  {
+    "name": "test-formal",
+    "command": "mise run test-formal",
+    "os": "Windows",
+    "exit": 0,
+    "elapsed_ms": 1764
+  }
+]

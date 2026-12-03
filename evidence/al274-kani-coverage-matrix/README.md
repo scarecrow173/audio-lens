@@ -2,7 +2,9 @@
 
 対象 Issue: `audio-lens#274`（本 slice は `Refs #274` であり、Issue close ではない）。
 
-2026-12-04 の[assurance 境界判断](../al274-assurance-boundary-decision/decision.md)では、MP4-PCM-EXTRACT-007 の任意長合成は machine-checked theorem と production 対応を Required/NotRun とし、WAV f32 NaN bits は Required/unproven を維持した。両 Property の overall NotRun は変わらないため、matrix は更新していない。matrix の Coordinator 判断待ちという注記は判断前の記録として残し、現行判断は decision evidence と boundary spec を参照する。
+WAV-PCM-CONV-007 と WAV-ROUNDTRIP-010 の f32 NaN bit 保存は、Windows native の反例により Required/Fail。CBMC の NaN 固定表現に一致する入力の SUCCESSFUL は native bit 保存の保証と canonical proof 集計から除外する。[原因と再現](../al274-native-kani-float-semantics/verification.md)
+
+2026-12-04 の[assurance 境界判断](../al274-assurance-boundary-decision/decision.md)では、MP4-PCM-EXTRACT-007 の任意長合成に machine-checked theorem と production 対応を求め、Required/NotRun とした。
 
 baseline `origin/main`: `6ca980710fa7b34a3c29182f0c597ed8098711eb`（PR #344 merge commit）。
 

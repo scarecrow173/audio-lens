@@ -1748,7 +1748,8 @@ const matrix = {
       domain:
         "mono, 48000 Hz, one Float32 sample, fixed 44-byte header plus 4-byte payload; six explicit NaN bit patterns, not exhaustive",
       kani_probe:
-        "Temporary constant scalar round-trip assertion reports SUCCESSFUL but disagrees with native witness. Rejected as NaN bit-preservation assurance; excluded from canonical registry and cost pack",
+        "Kani 0.68.0 / CBMC 6.11.0 maps both 0x7f800001 and 0x7fc00001 to f64 0x7ff0000000000001 and back to f32 0x7f800001; equality succeeds only for the former in this pair. Excluded from native NaN bit-preservation assurance, canonical registry and cost pack",
+      kani_diagnosis_path: "evidence/al274-native-kani-float-semantics/verification.md",
       remaining:
         "sign/payload on other NaNs and targets remain unproven; whole-call/dynamic arbitrary length formal proof Deferred; implementation repair and contract decision require a separate slice",
       overall_verdict_note:
@@ -1989,7 +1990,7 @@ md += `## Property別の分担\n\n| Property | 要求状態 | 現行 verdict | K
 for (const p of properties) {
   md += `| ${p.id} ${esc(p.property)} | ${p.requirement_state} | ${esc(p.overall_verdict)} | ${esc(p.method_allocation.kani_exhaustive_scope)} / ${esc(p.method_allocation.bounded_model_scope)} | ${esc(p.method_allocation.proptest_integration_scope)} | ${esc(p.method_allocation.lean_candidate_scope)} / ${esc(p.method_allocation.deferred_scope)} | ${esc(p.unproven_scope)} |\n`;
 }
-md += `\nWAV-PCM-CONV-007 / WAV-ROUNDTRIP-010 は [native negative witness](../al274-wav-nan-bits-proof/verification.md) により Required/Fail。既存の NaN 分類 Pass、非 NaN proptest の Pass、Kani scalar probe の SUCCESSFUL を bit 保存へ転用しない。production semantics の修正・契約判断は別 slice。\n`;
+md += `\nWAV-PCM-CONV-007 / WAV-ROUNDTRIP-010 は [native negative witness](../al274-wav-nan-bits-proof/verification.md) により Required/Fail。Kani scalar probe の SUCCESSFUL は CBMC の NaN 固定表現と入力の一致によるため、native bit 保存の保証と canonical proof 集計から除外する。[原因と再現](../al274-native-kani-float-semantics/verification.md)を参照。既存の NaN 分類と非 NaN 精度の結果は各検証の宣言範囲に限る。修正・契約判断は別 slice。\n`;
 const mp4TableDesign = matrix.boundary_designs["MP4-TABLE-005"];
 md += `
 ## MP4-TABLE-005 connection assembly
