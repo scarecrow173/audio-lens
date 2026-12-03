@@ -2,6 +2,8 @@
 
 対象 Issue: `audio-lens#274`（本 slice は `Refs #274` であり、Issue close ではない）。
 
+2026-12-04 の[assurance 境界判断](../al274-assurance-boundary-decision/decision.md)では、MP4-PCM-EXTRACT-007 の任意長合成は machine-checked theorem と production 対応を Required/NotRun とし、WAV f32 NaN bits は Required/unproven を維持した。両 Property の overall NotRun は変わらないため、matrix は更新していない。matrix の Coordinator 判断待ちという注記は判断前の記録として残し、現行判断は decision evidence と boundary spec を参照する。
+
 baseline `origin/main`: `6ca980710fa7b34a3c29182f0c597ed8098711eb`（PR #344 merge commit）。
 
 現行は 108 canonical / 89 local / 19 legacy / spike excluded 12 / 正規 proptest 14 / deterministic regression 18 / Property 30。`mp4-pcm-decode` は validation 1、integer ordering 4、float ordering 2 の計 7 件。現行の base と件数は [coverage matrix](coverage-matrix.json) を参照。

@@ -1,0 +1,1 @@
+PASS front matter required keys, code fences and 40 local links across 6 Markdown files
