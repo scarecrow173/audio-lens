@@ -1979,7 +1979,7 @@ mod proofs {
     }
 
     #[kani::proof]
-    #[kani::unwind(64)]
+    #[kani::unwind(20)]
     fn avi_audio_decode_precedence_bounded_exact() {
         let valid = mono_8khz_strf(1, 2);
         let mut unsupported = valid;
