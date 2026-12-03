@@ -96,6 +96,7 @@ Directory: `docs/specs`
 | SPEC-00d1aa2c127revwatch01 | Ruviform 00d1aa2c 追従仕様 | approved | [ruviform-00d1aa2c-rev-watch.md](./ruviform-00d1aa2c-rev-watch.md) |
 | SPEC-al274CostMatrixCompletion | Issue #274 controlled assurance-pack cost matrix completion | proposed | [al274-cost-matrix-completion.md](./al274-cost-matrix-completion.md) |
 
+| SPEC-al274Mp4TableOverall | Issue #274 MP4-TABLE-005 Property overall closure slice | proposed | [al274-mp4-table-overall.md](./al274-mp4-table-overall.md) |
 ## Settled <!-- doc-suite:settled-index -->
 
 | ID | Title | Status | File |

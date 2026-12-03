@@ -98,6 +98,7 @@ Directory: `docs/designs`
 | DESIGN-00d1aa2c127revwatch | Ruviform 00d1aa2c 追従の依存境界 | approved | [ruviform-00d1aa2c-rev-watch.md](./ruviform-00d1aa2c-rev-watch.md) |
 | DESIGN-al274CostMatrixCompletion | Issue #274 controlled assurance-pack cost matrix completion の設計 | draft | [al274-cost-matrix-completion.md](./al274-cost-matrix-completion.md) |
 
+| DESIGN-al274Mp4TableOverall | Issue #274 MP4-TABLE-005 Property overall closure design | draft | [al274-mp4-table-overall.md](./al274-mp4-table-overall.md) |
 ## Settled <!-- doc-suite:settled-index -->
 
 | ID | Title | Status | File |
