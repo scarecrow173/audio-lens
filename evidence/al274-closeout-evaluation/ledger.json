@@ -1,0 +1,117 @@
+{
+  "schema": "al274-closeout-evaluation/v1",
+  "issue": "https://github.com/scarecrow173/audio-lens/issues/274",
+  "evaluation_date": "2026-12-03",
+  "evaluation_base": {
+    "origin_main": "a71ee2df1ac21ffdeafe8f0c5f2b57a3b1d127f4",
+    "coverage_matrix_generated_at": "2026-12-03",
+    "coverage_matrix_last_update_commit": "80f96386a178b618afaed8038bc46f9608b94cc7"
+  },
+  "close_ready": false,
+  "issue_close_performed": false,
+  "blocking_acceptance_criteria": ["AC7", "AC9", "AC13"],
+  "acceptance_summary": {
+    "satisfied": [
+      "AC1",
+      "AC2",
+      "AC3",
+      "AC4",
+      "AC5",
+      "AC6",
+      "AC8",
+      "AC10",
+      "AC11",
+      "AC12",
+      "AC14",
+      "AC15"
+    ],
+    "partial": ["AC7", "AC9"],
+    "unsatisfied": ["AC13"]
+  },
+  "coverage_counts": {
+    "canonical_harnesses": 90,
+    "canonical_local": 71,
+    "legacy_inventory": 19,
+    "spike_excluded": 12,
+    "proptest": 13,
+    "deterministic_regressions": 1,
+    "properties": 30
+  },
+  "property_verdict_counts": {
+    "Pass": 11,
+    "NotRun": 1,
+    "local proof Pass / Property overall NotRun": 7,
+    "Property Tested Pass / selective formal NotRun": 1,
+    "Property Tested Pass / formal Deferred": 9,
+    "Property Tested Pass / selective formal partial": 1
+  },
+  "mp4_avi_close_blockers": [
+    "MP4-TABLE-005",
+    "MP4-PCM-EXTRACT-007",
+    "AVI-STREAM-002",
+    "AVI-MOVI-003",
+    "AVI-TIME-004",
+    "AVI-PCM-005"
+  ],
+  "wav_close_blockers": ["WAV-FMT-005", "WAV-WRITER-009", "WAV-PCM-CONV-007"],
+  "deferred_not_blockers_when_proptest_primary": [
+    "MP4-STRUCT-004",
+    "MP4-PARTIAL-008",
+    "MP4-ROUNDTRIP-009",
+    "MP4-CORRUPT-010",
+    "AVI-PARTIAL-007",
+    "AVI-ROUNDTRIP-008",
+    "AVI-CORRUPT-009",
+    "WAV-ROUNDTRIP-010",
+    "WAV-CORRUPT-011"
+  ],
+  "accepted_residuals": [
+    {
+      "property_id": "MP4-PCM-EXTRACT-007",
+      "scope": "f32 NaN sign/payload/quiet bit",
+      "decision": "Accepted residual",
+      "close_blocker": false,
+      "note": "NaN 分類と f64 wire exactness は維持する"
+    }
+  ],
+  "unsupported_items": [],
+  "cost_summary": {
+    "canonical_local_groups": 30,
+    "canonical_local_verified_proofs": 71,
+    "separate_group_elapsed_seconds_sum": 1595.759,
+    "separate_group_elapsed_minutes_sum": 26.6,
+    "max_observed_rss_kib": 3526920,
+    "single_assurance_pack_lane_measured": false,
+    "legacy_completion_cost_known": false,
+    "direct_speedup_or_memory_reduction_computed": false,
+    "classification": "partial"
+  },
+  "minimum_additional_measurements": [
+    "controlled canonical-local assurance-pack lane with cache state, lane wall time, proof elapsed, and process-tree peak RSS",
+    "Property aggregate rows that separate measured pack cost from sums of separate group runs",
+    "optional representative legacy WAV/MP4/AVI measurements only if strict quantitative old/new comparison is required"
+  ],
+  "followup_slices": [
+    "MP4-TABLE-005 residual closure",
+    "MP4-PCM-EXTRACT-007 C1-C6 closure",
+    "AVI-TIME-004 multi-packet closure",
+    "AVI-MOVI/STREAM/PCM closure",
+    "WAV selective formal closure",
+    "cost matrix completion",
+    "vocabulary/ledger cleanup"
+  ],
+  "owner_roles": {
+    "proof_implementation": "al-media proof implementation owner",
+    "cost_completion": "verification infrastructure owner",
+    "vocabulary_cleanup": "verification ledger owner",
+    "integration_ci": "Coordinator"
+  },
+  "files": {
+    "acceptance_matrix": "acceptance-criteria-matrix.md",
+    "mp4_avi_assessment": "mp4-avi-assurance-assessment.md",
+    "cost_assessment": "cost-comparison-assessment.md",
+    "closeout_judgment": "closeout-judgment.md",
+    "inputs": "coverage-closeout-inputs.json",
+    "verification": "verification.md"
+  }
+}

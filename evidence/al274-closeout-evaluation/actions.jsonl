@@ -1,0 +1,9 @@
+{"action":"create_branch","command":"git switch -c docs/274-closeout-evaluation","exit_code":0,"result":"Pass","note":"origin/main a71ee2df1ac21ffdeafe8f0c5f2b57a3b1d127f4 起点"}
+{"action":"regenerate_closeout_inputs","command":"mise exec -- node evidence/al274-closeout-evaluation/build-closeout-inputs.mjs","exit_code":0,"result":"Pass","output":"coverage-closeout-inputs.json generated"}
+{"action":"syntax_check_closeout_scripts","command":"mise exec -- node --check evidence/al274-closeout-evaluation/build-closeout-inputs.mjs && mise exec -- node --check evidence/al274-closeout-evaluation/validate-closeout.mjs","exit_code":0,"result":"Pass"}
+{"action":"validate_coverage_matrix","command":"mise exec -- node evidence/al274-kani-coverage-matrix/validate-matrix.mjs","exit_code":0,"result":"Pass","output":"validate-matrix: PASS canonical=90 local=71 legacy=19 spike_excluded=12 proptest=13 deterministic=1 properties=30"}
+{"action":"format_check","command":"mise run fmt","exit_code":0,"result":"Pass","output":"cargo fmt --all -- --check"}
+{"action":"precommit_hygiene","command":"mise exec -- prek run --all-files","exit_code":0,"result":"Pass"}
+{"action":"whitespace_check","command":"git diff --check","exit_code":0,"result":"Pass"}
+{"action":"validate_closeout_evidence","command":"mise exec -- node evidence/al274-closeout-evaluation/validate-closeout.mjs","exit_code":0,"result":"Pass","note":"verification.md 作成後に再実行。初回は verification.md 未作成で fail-closed を確認"}
+{"action":"manual_markdown_review","command":"spec/design/test-spec/evidence の相互リンク・表構造・判定語を確認","exit_code":0,"result":"Pass"}

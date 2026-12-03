@@ -1,0 +1,8 @@
+OS: MINGW64_NT-10.0-26300 DESKTOP-NH00KUI 3.6.7-fb42d713.x86_64 2026-03-29 11:44 UTC x86_64 Msys (Windows 11 Git Bash/MSYS2)
+node: v26.12.1
+mise: 2026.11.2 windows-x64 (2026-11-05)
+git HEAD at evaluation start: a71ee2df1ac21ffdeafe8f0c5f2b57a3b1d127f4
+origin/main at evaluation start: a71ee2df1ac21ffdeafe8f0c5f2b57a3b1d127f4
+branch: docs/274-closeout-evaluation
+evaluation date: 2026-12-03
+canonical evidence generation environment: Windows 11 Git Bash/MSYS2 launching WSL Ubuntu 24.04 LTS, as recorded in evidence/al274-kani-coverage-matrix/README.md

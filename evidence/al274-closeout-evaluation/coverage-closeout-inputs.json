@@ -1,0 +1,519 @@
+{
+  "schema": "al274-closeout-inputs/v1",
+  "evaluation_date": "2026-12-03",
+  "source_matrix": "evidence/al274-kani-coverage-matrix/coverage-matrix.json",
+  "source_matrix_baseline_origin_main": "8ee585ab5895fa2118439eb31c91293935ab7bc0",
+  "counts": {
+    "canonical_harnesses": 90,
+    "canonical_local": 71,
+    "legacy_inventory": 19,
+    "deferred_classification": 0,
+    "retired_candidate_classification": 0,
+    "spike_excluded": 12,
+    "proptest": 13,
+    "deterministic_regressions": 1,
+    "properties": 30
+  },
+  "property_verdict_counts": {
+    "Pass": 11,
+    "NotRun": 1,
+    "local proof Pass / Property overall NotRun": 7,
+    "Property Tested Pass / selective formal NotRun": 1,
+    "Property Tested Pass / formal Deferred": 9,
+    "Property Tested Pass / selective formal partial": 1
+  },
+  "local_harnesses": {
+    "count": 71,
+    "verdict_counts": {
+      "Pass": 71
+    },
+    "mutation_status_counts": {
+      "Pass": 71
+    }
+  },
+  "legacy_inventory": {
+    "count": 19,
+    "verdict_counts": {
+      "NotRun": 18,
+      "Pass": 1
+    }
+  },
+  "cost_aggregates": {
+    "all": {
+      "groups": 30,
+      "verified_proofs": 71,
+      "elapsed_seconds": 1595.759,
+      "elapsed_minutes": 26.6,
+      "max_observed_rss_kib": 3526920,
+      "aggregate_basis": "separate group run elapsed values summed for comparison input; not a measured single assurance-pack lane"
+    },
+    "wav": {
+      "groups": 8,
+      "verified_proofs": 17,
+      "elapsed_seconds": 182.86,
+      "elapsed_minutes": 3.05,
+      "max_observed_rss_kib": 632612,
+      "aggregate_basis": "separate group run elapsed values summed for comparison input; not a measured single assurance-pack lane"
+    },
+    "mp4_without_shared_boundary": {
+      "groups": 7,
+      "verified_proofs": 33,
+      "elapsed_seconds": 1182.654,
+      "elapsed_minutes": 19.71,
+      "max_observed_rss_kib": 3526920,
+      "aggregate_basis": "separate group run elapsed values summed for comparison input; not a measured single assurance-pack lane"
+    },
+    "avi": {
+      "groups": 13,
+      "verified_proofs": 18,
+      "elapsed_seconds": 199.083,
+      "elapsed_minutes": 3.32,
+      "max_observed_rss_kib": 822924,
+      "aggregate_basis": "separate group run elapsed values summed for comparison input; not a measured single assurance-pack lane"
+    },
+    "shared_boundary_and_signature": {
+      "groups": 2,
+      "verified_proofs": 3,
+      "elapsed_seconds": 31.162,
+      "elapsed_minutes": 0.52,
+      "max_observed_rss_kib": 431084,
+      "aggregate_basis": "separate group run elapsed values summed for comparison input; not a measured single assurance-pack lane"
+    },
+    "note": "shared boundary/signature groups are not double-counted in the family rows; the all row includes every group once"
+  },
+  "accepted_residuals": [
+    {
+      "property_id": "MP4-PCM-EXTRACT-007",
+      "item": "f32 NaN sign/payload/quiet bit（Accepted residual、NaN 分類は維持）"
+    }
+  ],
+  "properties": [
+    {
+      "id": "WAV-SIG-001",
+      "family": "WAV",
+      "requirement_state": "Required",
+      "overall_verdict": "Pass",
+      "required_assurance": "Bounded Exhaustive local + Property Tested",
+      "method": "Kani local + proptest",
+      "implemented_proof_count": 1,
+      "connection_conditions": "signature は parse 成功を意味しない",
+      "unproven_scope": ["prefix-only 性質の接続証明"]
+    },
+    {
+      "id": "WAV-RIFF-002",
+      "family": "WAV",
+      "requirement_state": "Required",
+      "overall_verdict": "Pass",
+      "required_assurance": "Bounded Exhaustive local arithmetic",
+      "method": "Kani local",
+      "implemented_proof_count": 1,
+      "connection_conditions": "wav_layout が signature 確認後に同じ helper を呼び、error kind/message を変えないこと",
+      "unproven_scope": [
+        "signature/read/seek、chunk scan、fmt/data/PCM、diagnostics、I/O、allocation、公開 API 全体 no-panic、実ファイル streaming reader 全経路"
+      ]
+    },
+    {
+      "id": "WAV-CHUNK-003",
+      "family": "WAV",
+      "requirement_state": "Required",
+      "overall_verdict": "Pass",
+      "required_assurance": "Bounded Exhaustive local",
+      "method": "Kani local + proptest mutation",
+      "implemented_proof_count": 2,
+      "connection_conditions": "scan progress と合成し、公開 API no-panic へ直接転用しない",
+      "unproven_scope": ["大きな chunk 数・未知 chunk semantic"]
+    },
+    {
+      "id": "WAV-SCAN-004",
+      "family": "WAV",
+      "requirement_state": "Required",
+      "overall_verdict": "Pass",
+      "required_assurance": "Bounded Exhaustive local/model",
+      "method": "Kani local",
+      "implemented_proof_count": 2,
+      "connection_conditions": "実装 loop が同じ遷移を持つことを True to the Code に示す",
+      "unproven_scope": ["無制限 chunk 数・I/O error 系列"]
+    },
+    {
+      "id": "WAV-FMT-005",
+      "family": "WAV",
+      "requirement_state": "Required",
+      "overall_verdict": "NotRun",
+      "required_assurance": "Property Tested primary + selective local",
+      "method": "proptest primary + selective Kani",
+      "implemented_proof_count": 0,
+      "connection_conditions": "構造受理は PCM decode 成功を意味しない",
+      "unproven_scope": ["fmt 拡張・非 PCM 形式の完全適合"]
+    },
+    {
+      "id": "WAV-PCM-LAYOUT-006",
+      "family": "WAV",
+      "requirement_state": "Required",
+      "overall_verdict": "Pass",
+      "required_assurance": "Bounded Exhaustive local",
+      "method": "Kani local + proptest mutation",
+      "implemented_proof_count": 1,
+      "connection_conditions": "sample_layout/decode_samples/decode_waveformatex/decoder 経路が同じ scalar validation helper を使い、error kind/message/precedence を変えないこと",
+      "unproven_scope": [
+        "data length/frame alignment、PCM conversion、Vec decode、chunk scan、parser integration、diagnostics、I/O、allocation、公開 API 全体 no-panic"
+      ]
+    },
+    {
+      "id": "WAV-PCM-CONV-007",
+      "family": "WAV",
+      "requirement_state": "Required",
+      "overall_verdict": "local proof Pass / Property overall NotRun",
+      "required_assurance": "Bounded Exhaustive local + Property Tested",
+      "method": "Kani symbolic conversion + proptest round-trip",
+      "implemented_proof_count": 11,
+      "connection_conditions": "decode_samples の integer/float arm と、WavWriter::write_samples が使う WavEncoding::encode_sample の integer/float 分岐が、それぞれ同じ production scalar helper を呼ぶこと。layout/frame alignment、error kind/message、sample format/codec 名、writer output を変えないこと",
+      "unproven_scope": [
+        "Float32 decode / writer encode の NaN 符号・ペイロード・quiet bit",
+        "writer 全体の NaN ビット保存",
+        "WAV-WRITER-009 parameter/header/backpatch/padding",
+        "writer/reader round-trip 全体",
+        "data length/frame alignment",
+        "frame interleaving/sample loop ordering",
+        "dynamic Vec decode/任意長 stream",
+        "chunk scan/parser integration",
+        "diagnostics",
+        "I/O",
+        "allocation",
+        "公開 API 全体 no-panic"
+      ]
+    },
+    {
+      "id": "WAV-RANGE-008",
+      "family": "WAV",
+      "requirement_state": "Required",
+      "overall_verdict": "Pass",
+      "required_assurance": "Bounded Exhaustive local",
+      "method": "Kani local + proptest integration",
+      "implemented_proof_count": 2,
+      "connection_conditions": "helper の事前条件を満たし事後条件から public contract を導く",
+      "unproven_scope": ["実 I/O short read・allocation 失敗"]
+    },
+    {
+      "id": "WAV-WRITER-009",
+      "family": "WAV",
+      "requirement_state": "Required",
+      "overall_verdict": "Property Tested Pass / selective formal NotRun",
+      "required_assurance": "Property Tested + selective Bounded Exhaustive",
+      "method": "proptest primary + Kani local/concrete matrix",
+      "implemented_proof_count": 0,
+      "connection_conditions": "writer output の decode 受理は round-trip proptest と合成",
+      "unproven_scope": ["長尺 streaming write・filesystem 永続化"]
+    },
+    {
+      "id": "WAV-ROUNDTRIP-010",
+      "family": "WAV",
+      "requirement_state": "Required",
+      "overall_verdict": "Property Tested Pass / formal Deferred",
+      "required_assurance": "Property Tested primary",
+      "method": "proptest primary、Kani selective concrete matrix は Deferred",
+      "implemented_proof_count": 0,
+      "connection_conditions": "local proof は補強であって代替ではない",
+      "unproven_scope": ["clamp/round が効く任意 f64、NaN、PcmU8/PcmS8 writer 不在"]
+    },
+    {
+      "id": "WAV-CORRUPT-011",
+      "family": "WAV",
+      "requirement_state": "Required",
+      "overall_verdict": "Property Tested Pass / formal Deferred",
+      "required_assurance": "Property Tested primary + optional bounded integration",
+      "method": "proptest primary、Kani whole-call は Deferred",
+      "implemented_proof_count": 0,
+      "connection_conditions": "局所 proof を API 全体 no-panic と読み替えない",
+      "unproven_scope": ["任意長・実尺・全 corruption 組合せの形式網羅"]
+    },
+    {
+      "id": "MP4-SIG-001",
+      "family": "MP4",
+      "requirement_state": "Required",
+      "overall_verdict": "Pass",
+      "required_assurance": "Bounded Exhaustive local + Property Tested",
+      "method": "Kani local + proptest",
+      "implemented_proof_count": 1,
+      "connection_conditions": "検出結果は decode capability を保証しない",
+      "unproven_scope": ["ftyp を持たない legal ISO-BMFF は現行契約で未検出"]
+    },
+    {
+      "id": "MP4-BOX-002",
+      "family": "MP4",
+      "requirement_state": "Required",
+      "overall_verdict": "Pass",
+      "required_assurance": "Bounded Exhaustive local",
+      "method": "Kani local",
+      "implemented_proof_count": 2,
+      "connection_conditions": "box scan progress と合成",
+      "unproven_scope": ["semantic box type 解釈"]
+    },
+    {
+      "id": "MP4-SCAN-003",
+      "family": "MP4",
+      "requirement_state": "Required",
+      "overall_verdict": "Pass",
+      "required_assurance": "Bounded Exhaustive local/model",
+      "method": "Kani local",
+      "implemented_proof_count": 1,
+      "connection_conditions": "box_header proof と実装接続が必要",
+      "unproven_scope": ["多数 box・深い nesting の performance"]
+    },
+    {
+      "id": "MP4-STRUCT-004",
+      "family": "MP4",
+      "requirement_state": "Required",
+      "overall_verdict": "Property Tested Pass / formal Deferred",
+      "required_assurance": "Property Tested primary",
+      "method": "proptest primary",
+      "implemented_proof_count": 0,
+      "connection_conditions": "walker proofは構造 semantic に直接転用しない",
+      "unproven_scope": ["fragmented MP4・edit list・multi-run table の完全網羅"]
+    },
+    {
+      "id": "MP4-TABLE-005",
+      "family": "MP4",
+      "requirement_state": "Required",
+      "overall_verdict": "local proof Pass / Property overall NotRun",
+      "required_assurance": "Bounded Exhaustive local",
+      "method": "Kani local + proptest roundtrip",
+      "implemented_proof_count": 14,
+      "connection_conditions": "decode が table helper の事前条件を満たす",
+      "unproven_scope": [
+        "stts/ctts time accumulation",
+        "multi-chunk end-to-end materialization",
+        "spc 3/4",
+        "sizes 3..4",
+        "3 件以上 sample",
+        "4 件以上 chunk",
+        "3 件以上 stsc entry",
+        "full integer table",
+        "parser integration",
+        "PCM extraction/conversion",
+        "diagnostics",
+        "I/O",
+        "allocation",
+        "公開 API 全体 no-panic"
+      ]
+    },
+    {
+      "id": "MP4-PCM-DECL-006",
+      "family": "MP4",
+      "requirement_state": "Required",
+      "overall_verdict": "Pass",
+      "required_assurance": "Property Tested + selective exhaustive matrix",
+      "method": "proptest primary + Kani concrete matrix",
+      "implemented_proof_count": 2,
+      "connection_conditions": "capability observation は structural corruption と分離",
+      "unproven_scope": [
+        "parser integration",
+        "sample table",
+        "PCM extraction/conversion",
+        "payload semantics",
+        "diagnostics",
+        "I/O",
+        "allocation",
+        "公開 API 全体 no-panic"
+      ]
+    },
+    {
+      "id": "MP4-PCM-EXTRACT-007",
+      "family": "MP4",
+      "requirement_state": "Required",
+      "overall_verdict": "local proof Pass / Property overall NotRun",
+      "required_assurance": "Bounded Exhaustive local + Property Tested",
+      "method": "Kani local + proptest",
+      "implemented_proof_count": 16,
+      "connection_conditions": "C1 table→map、C2 description index→filter/copy、C3 bytes/layout→validation、C4 width/layout→scalar、C5 sample index→frame/channel、C6 parser→first PCM selection。各 Required 接続の事前条件成立・事後条件の合成・所定強度の実走 verdict が揃うまで Property overall NotRun",
+      "unproven_scope": [
+        "4+ entries",
+        "任意長/大容量 stream",
+        "multi-chunk end-to-end materialization",
+        "f32 NaN sign/payload/quiet bit（Accepted residual、NaN 分類は維持）",
+        "float stream の alphabet 外のバイト組合せと NaN bit 同一性",
+        "mono/3+ channelや1/3+ frameなど fixed stereo two-frame 外の frame alignment/interleaving",
+        "parser integration",
+        "compressed codec semantics",
+        "diagnostics",
+        "I/O",
+        "allocation",
+        "公開 API 全体 no-panic"
+      ]
+    },
+    {
+      "id": "MP4-PARTIAL-008",
+      "family": "MP4",
+      "requirement_state": "Required",
+      "overall_verdict": "Property Tested Pass / formal Deferred",
+      "required_assurance": "Property Tested",
+      "method": "proptest primary",
+      "implemented_proof_count": 0,
+      "connection_conditions": "partial ingest は structural validity の保証ではない",
+      "unproven_scope": ["全 compressed codec の実 decode 能力"]
+    },
+    {
+      "id": "MP4-ROUNDTRIP-009",
+      "family": "MP4",
+      "requirement_state": "Required",
+      "overall_verdict": "Property Tested Pass / formal Deferred",
+      "required_assurance": "Property Tested primary",
+      "method": "proptest primary + optional concrete Kani matrix",
+      "implemented_proof_count": 0,
+      "connection_conditions": "local proof は補強であって代替ではない",
+      "unproven_scope": ["広い spec 空間の形式的網羅"]
+    },
+    {
+      "id": "MP4-CORRUPT-010",
+      "family": "MP4",
+      "requirement_state": "Required",
+      "overall_verdict": "Property Tested Pass / formal Deferred",
+      "required_assurance": "Property Tested primary + optional bounded integration",
+      "method": "proptest primary、Kani whole-call は Deferred",
+      "implemented_proof_count": 0,
+      "connection_conditions": "box local proofを API 全体 no-panic に転用しない",
+      "unproven_scope": ["複合 corruption・実尺・全構造の形式網羅"]
+    },
+    {
+      "id": "AVI-CHUNK-001",
+      "family": "AVI",
+      "requirement_state": "Required",
+      "overall_verdict": "Pass",
+      "required_assurance": "Bounded Exhaustive local",
+      "method": "Kani local",
+      "implemented_proof_count": 2,
+      "connection_conditions": "WAV walker と共通責務かは実装確認後に判断",
+      "unproven_scope": ["nested LIST/OpenDML/idx1 の全 semantic"]
+    },
+    {
+      "id": "AVI-STREAM-002",
+      "family": "AVI",
+      "requirement_state": "Required",
+      "overall_verdict": "local proof Pass / Property overall NotRun",
+      "required_assurance": "Property Tested + selective local",
+      "method": "proptest primary + selective Kani matrix",
+      "implemented_proof_count": 8,
+      "connection_conditions": "stream declaration は packet decode 成功を意味しない",
+      "unproven_scope": [
+        "完全な declaration correspondence",
+        "任意長 nested walker",
+        "複数 strl",
+        "longer stream table/dynamic Vec",
+        "packet body boundary",
+        "timing/PCM/video decode integration",
+        "diagnostics",
+        "I/O",
+        "allocation",
+        "公開 API 全体 no-panic"
+      ]
+    },
+    {
+      "id": "AVI-MOVI-003",
+      "family": "AVI",
+      "requirement_state": "Required",
+      "overall_verdict": "local proof Pass / Property overall NotRun",
+      "required_assurance": "Bounded Exhaustive local",
+      "method": "Kani local",
+      "implemented_proof_count": 4,
+      "connection_conditions": "packet boundary は timestamp/PCM decode の事前条件",
+      "unproven_scope": [
+        "body boundary/lifetime composition",
+        "4件以上の entry",
+        "実 Vec accumulation",
+        "無制限 iteration",
+        "nested movi/list walker 全体",
+        "tagとbodyの完全合成",
+        "timing/PCM/video decode integration",
+        "diagnostics",
+        "I/O",
+        "allocation",
+        "公開 API 全体 no-panic"
+      ]
+    },
+    {
+      "id": "AVI-TIME-004",
+      "family": "AVI",
+      "requirement_state": "Required",
+      "overall_verdict": "local proof Pass / Property overall NotRun",
+      "required_assurance": "Bounded Exhaustive local",
+      "method": "Kani local + proptest integration",
+      "implemented_proof_count": 6,
+      "connection_conditions": "packet_ticks が avi_stream_clock_initial/step の production seam を使い、scalar error を既存 malformed reason へ写像すること。1 packet state composition は Pass、複数 packet accumulation/stream separation/parser integration の接続は未証明",
+      "unproven_scope": [
+        "複数 packet の accumulation invariant",
+        "任意長 packet 列の termination/overflow invariant",
+        "stream separation/interleaving",
+        "PCM/parser integration",
+        "diagnostics",
+        "I/O",
+        "allocation",
+        "公開 API 全体 no-panic"
+      ]
+    },
+    {
+      "id": "AVI-PCM-005",
+      "family": "AVI",
+      "requirement_state": "Required",
+      "overall_verdict": "local proof Pass / Property overall NotRun",
+      "required_assurance": "Bounded Exhaustive local + Property Tested",
+      "method": "Kani local + proptest",
+      "implemented_proof_count": 2,
+      "connection_conditions": "WAV conversion proof を共有できる場合は接続条件を記録",
+      "unproven_scope": [
+        "PCM conversion semantics",
+        "任意長 copy",
+        "dynamic Vec",
+        "missing/empty behavior",
+        "walker/error precedence",
+        "parser integration",
+        "diagnostics",
+        "I/O",
+        "allocation",
+        "公開 API 全体 no-panic"
+      ]
+    },
+    {
+      "id": "AVI-VIDEO-006",
+      "family": "AVI",
+      "requirement_state": "Required",
+      "overall_verdict": "Property Tested Pass / selective formal partial",
+      "required_assurance": "Property Tested",
+      "method": "proptest primary",
+      "implemented_proof_count": 1,
+      "connection_conditions": "video proof は音声 parser proof と混ぜない",
+      "unproven_scope": ["非 DIB/圧縮 video・画像処理全体"]
+    },
+    {
+      "id": "AVI-PARTIAL-007",
+      "family": "AVI",
+      "requirement_state": "Required",
+      "overall_verdict": "Property Tested Pass / formal Deferred",
+      "required_assurance": "Property Tested",
+      "method": "proptest primary",
+      "implemented_proof_count": 0,
+      "connection_conditions": "partial ingest は structural validity の保証ではない",
+      "unproven_scope": ["全 codec capability"]
+    },
+    {
+      "id": "AVI-ROUNDTRIP-008",
+      "family": "AVI",
+      "requirement_state": "Required",
+      "overall_verdict": "Property Tested Pass / formal Deferred",
+      "required_assurance": "Property Tested primary",
+      "method": "proptest primary + optional concrete Kani matrix",
+      "implemented_proof_count": 0,
+      "connection_conditions": "local proof は補強であって代替ではない",
+      "unproven_scope": ["広い spec 空間の形式的網羅"]
+    },
+    {
+      "id": "AVI-CORRUPT-009",
+      "family": "AVI",
+      "requirement_state": "Required",
+      "overall_verdict": "Property Tested Pass / formal Deferred",
+      "required_assurance": "Property Tested primary + optional bounded integration",
+      "method": "proptest primary、Kani whole-call は Deferred",
+      "implemented_proof_count": 0,
+      "connection_conditions": "RIFF/movi local proofを API 全体 no-panic に転用しない",
+      "unproven_scope": ["複合 corruption・実尺・全構造の形式網羅"]
+    }
+  ]
+}
