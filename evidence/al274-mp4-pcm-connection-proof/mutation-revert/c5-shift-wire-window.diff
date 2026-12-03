@@ -1,0 +1,11 @@
+--- a/crates/al-media/src/mp4.rs
++++ b/crates/al-media/src/mp4.rs
+@@ -1019,7 +1019,7 @@
+ /// stream. The caller guarantees that `sample_index` is inside the
+ /// `chunks_exact(width)` iteration of `data`.
+ fn decode_pcm_sample_at(layout: &PcmLayout, data: &[u8], sample_index: usize, width: usize) -> f64 {
+-    let start = sample_index * width;
++    let start = sample_index.saturating_sub(1) * width;
+     let sample = &data[start..start + width];
+     if layout.float {
+         if width == 4 {

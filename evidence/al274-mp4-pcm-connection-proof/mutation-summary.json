@@ -1,0 +1,20 @@
+[
+  {
+    "mutation": "c1-chunk-cursor",
+    "harness": "mp4_chunk_map_prefix_step_bounded_exact",
+    "exitcode": 1,
+    "expected_verification_failed": true
+  },
+  {
+    "mutation": "c2-invert-description-filter",
+    "harness": "mp4_extract_sample_bytes_prefix_step_bounded_exact",
+    "exitcode": 1,
+    "expected_verification_failed": true
+  },
+  {
+    "mutation": "c5-shift-wire-window",
+    "harness": "mp4_decode_pcm_integer_prefix_step_width16_bounded_exact",
+    "exitcode": 1,
+    "expected_verification_failed": true
+  }
+]

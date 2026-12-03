@@ -1,0 +1,93 @@
+{
+  "schema": "al274-proof-ledger/v1",
+  "issue": "audio-lens#274",
+  "task_id": "task_789146989e55",
+  "dispatch_id": "ctx_b3e42e68fa66",
+  "branch": "feature/274-mp4-pcm-connection-closure",
+  "base_origin_main": "bb0bf2d44d6722ba9358fc730e0aa6296886a3d5",
+  "final_origin_main": "bb0bf2d44d6722ba9358fc730e0aa6296886a3d5",
+  "sync_commit": "bb0bf2d44d6722ba9358fc730e0aa6296886a3d5",
+  "verified_source_sha256": "c2cc0b19698e7b606fcc6500d5aa3db2eeb66a8fb1a544d15c686efe649d78e8",
+  "property": "MP4-PCM-EXTRACT-007 C1/C2/C5 prefix-transition connection",
+  "requirement_state": "Required",
+  "assurance_kind": "Bounded Exhaustive",
+  "assurance_target": "implementation",
+  "verdict": "Pass",
+  "property_overall_verdict": "NotRun",
+  "integrated_verdict": "NotRun",
+  "boundary": "boundary-analysis.md",
+  "environment": "environment.txt",
+  "per_harness_budget": {
+    "elapsed_ms_inclusive": 600000,
+    "max_rss_kib_exclusive": 4194304
+  },
+  "canonical": {
+    "group": "mp4-pcm-connection",
+    "exit_code": 0,
+    "lane_verdict": "pass",
+    "verified_proofs": 4,
+    "total_elapsed_ms": 257564,
+    "max_observed_rss_kb": 3158764,
+    "pre_mutation_evidence": "kani-canonical/verdict.json",
+    "evidence": "kani-post-revert/verdict.json",
+    "new_proofs": [
+      {
+        "harness": "mp4_chunk_map_prefix_step_bounded_exact",
+        "elapsed_ms": 10867,
+        "max_rss_kb": 448248,
+        "status": 0,
+        "timed_out": false
+      },
+      {
+        "harness": "mp4_extract_sample_bytes_prefix_step_bounded_exact",
+        "elapsed_ms": 34634,
+        "max_rss_kb": 979592,
+        "status": 0,
+        "timed_out": false
+      },
+      {
+        "harness": "mp4_decode_pcm_integer_prefix_step_width16_bounded_exact",
+        "elapsed_ms": 102403,
+        "max_rss_kb": 3158764,
+        "status": 0,
+        "timed_out": false
+      },
+      {
+        "harness": "mp4_decode_pcm_float_prefix_step_width32_bounded_exact",
+        "elapsed_ms": 109660,
+        "max_rss_kb": 3053332,
+        "status": 0,
+        "timed_out": false
+      }
+    ]
+  },
+  "mutation": {
+    "expected_failure": true,
+    "mutations": 3,
+    "all_failed_verification": true,
+    "failed_assertions": [
+      "added sample tuple mismatch",
+      "unselected skip/selected invalid error",
+      "frame/channel output value mismatch"
+    ],
+    "evidence": "mutation-summary.json",
+    "revert_evidence": "revert-check.txt",
+    "byte_for_byte": true
+  },
+  "regression": {
+    "mp4-pcm-extraction": "exit 0 / pass 5/5 / 37682 ms / 442668 KiB",
+    "mp4-pcm-stream-copy": "exit 0 / pass 2/2 / 182438 ms / 4026392 KiB",
+    "mp4-pcm-decode": "exit 0 / pass 7/7 / 106353 ms / 521948 KiB"
+  },
+  "parser_oracle": {
+    "deterministic_regressions": 3,
+    "evidence": "native/test-al-media.txt",
+    "names": [
+      "mixed_description_multi_chunk_table_copies_only_selected_pcm_in_decode_order",
+      "three_channel_integer_frames_preserve_generated_order_across_chunks",
+      "float32_and_float64_streams_preserve_generated_frame_order"
+    ]
+  },
+  "rf_return": "候補なし、Issue 未起票",
+  "verification": "verification.md"
+}
