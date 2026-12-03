@@ -93,3 +93,4 @@ Directory: `docs/test-specs`
 | ID | Title | Status | File |
 | --- | --- | --- | --- |
 | TSPEC-034z99BMV8hBTVwYrwacBo | 可視化・エクスポート検証 | superseded | [visualization-export.md](./visualization-export.md) |
+| TSPEC-95de8a8613cf6cabb6 | Ruviform a1dec6e1 追従検証仕様 | approved | [ruviform-a1dec6e1-rev-watch.md](./ruviform-a1dec6e1-rev-watch.md) |
