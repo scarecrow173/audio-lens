@@ -91,6 +91,7 @@ Directory: `docs/test-specs`
 | TSPEC-al274CostMatrixCompletion | Issue #274 controlled assurance-pack cost matrix completion の検証 | proposed | [al274-cost-matrix-completion.md](./al274-cost-matrix-completion.md) |
 
 | TSPEC-al274Mp4TableOverall | Issue #274 MP4-TABLE-005 Property overall verification | proposed | [al274-mp4-table-overall.md](./al274-mp4-table-overall.md) |
+| TESTSPEC-al274CloseoutReassessment | Issue #274 closeout reassessment verification rules | proposed | [al274-closeout-reassessment.md](./al274-closeout-reassessment.md) |
 ## Settled <!-- doc-suite:settled-index -->
 
 | ID | Title | Status | File |
