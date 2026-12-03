@@ -3,6 +3,7 @@
 2026-12-04 JST。WAV-PCM-CONV-007 / WAV-ROUNDTRIP-010 は **Required/Fail**。
 本 PR は proof closure の取得ではなく、承認された反例報告である。Issue #274 は tracking のまま残す。
 起点と production subject の Sync Commit は `2f7a768237ac1c0536a534c8da65ebcc132bf52e`。
+反例・matrix/docs・検証証跡の Sync Commit は `9358f70cf92bd77258196bfedcf916873cdfa2fe`（後続は台帳・この参照のみ）。
 production semantics・公開契約・error message は変更しない。MP4/AVI proof と docs index は変更しない。
 
 ## 観測と原因

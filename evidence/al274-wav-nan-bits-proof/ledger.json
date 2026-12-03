@@ -4,6 +4,8 @@
   "branch": "proof/274-wav-nan-bits",
   "baseline_origin_main": "2f7a768237ac1c0536a534c8da65ebcc132bf52e",
   "production_sync_commit": "2f7a768237ac1c0536a534c8da65ebcc132bf52e",
+  "report_sync_commit": "9358f70cf92bd77258196bfedcf916873cdfa2fe",
+  "report_sync_note": "Committed counterexample, docs/matrix and verification artifacts; final follow-up commit changes this ledger only",
   "approval": "Orca reply msg_0c8ac067210e approves counterexample report PR; no production semantics changes; repair and contract decision deferred to a separate slice",
   "requirements": {
     "WAV-PCM-CONV-007": "Required/Fail",
