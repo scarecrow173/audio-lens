@@ -1,7 +1,7 @@
 {
   "schema": "al274-kani-coverage-matrix/v1",
   "generated_at": "2026-12-03",
-  "baseline_origin_main": "8ee585ab5895fa2118439eb31c91293935ab7bc0",
+  "baseline_origin_main": "6ca980710fa7b34a3c29182f0c597ed8098711eb",
   "issue": "https://github.com/scarecrow173/audio-lens/issues/274",
   "purpose": "canonical Kani registry、legacy inventory、spike exclusion、proptest laneを Property 起点の assurance/cost matrix へ正規化・同期する。runner semantics変更ではない",
   "vocabulary": {
@@ -28,7 +28,7 @@
     "retired_candidate_classification": 0,
     "spike_excluded": 12,
     "proptest": 13,
-    "deterministic_regressions": 11,
+    "deterministic_regressions": 15,
     "properties": 30
   },
   "execution_contract": {
@@ -408,7 +408,7 @@
       "family": "MP4",
       "property": "sample table offset/count/size/time 計算",
       "requirement_state": "Required",
-      "overall_verdict": "local proof Pass / Property overall NotRun",
+      "overall_verdict": "Pass",
       "required_assurance": "Bounded Exhaustive local",
       "method": "Kani local + proptest roundtrip",
       "granularity": "sample-table arithmetic",
@@ -437,16 +437,17 @@
         "mp4_chunk_map_helper_spc3_len4_bounded_exact",
         "mp4_chunk_map_helper_spc4_len3_reject_bounded_exact",
         "mp4_chunk_map_helper_spc4_len4_bounded_exact",
-        "mp4_chunk_map_end_to_end_len3_multi_chunk_fixed_shape_exact"
+        "mp4_chunk_map_end_to_end_len3_multi_chunk_fixed_shape_exact",
+        "mp4_chunk_map_prefix_step_bounded_exact"
       ],
       "method_allocation": {
         "kani_exhaustive_scope": "stts/ctts/PTS の fixed run-table arithmetic、spc 3/4・sizes len 3/4、stsc 3 entry・4 chunk・5 sample の fixed multi-chunk composition（Pass は宣言済み領域のみ）",
-        "bounded_model_scope": "run/table/chunk/sample 数と assignment を finite representative に固定。5+ entry/chunk/sample・任意長の invariant は別途接続を示す",
-        "proptest_integration_scope": "synthetic MP4 を実 parser/decode path に通す deterministic oracle が timing・packet length・PCM ordering の接続を補完する。形式的 whole-call proof ではない",
-        "lean_candidate_scope": "Lean: 任意長 run/table accumulation と multi-chunk materialization invariant。採否未決定",
-        "deferred_scope": "任意長 Vec の確保・I/O・診断・公開 API 全体 no-panic・stsd/PCM extraction の直接 whole-call proof は設計境界外"
+        "bounded_model_scope": "run/table/chunk/sample 数と assignment を finite representative に固定。append prefix transition と documented induction を接続に使うが、任意長の machine-checked theorem とはしない",
+        "proptest_integration_scope": "synthetic MP4 を実 parser/decode path に通す deterministic oracle が timing・packet length・PCM ordering・count mismatch 拒否の接続を補完する。形式的 whole-call proof ではない",
+        "lean_candidate_scope": "Lean: 任意長 run/table accumulation と multi-chunk materialization invariant。採否未決定で Required assurance ではない",
+        "deferred_scope": "任意長/full integer table、parser whole-call symbolic proof、任意長 Vec の確保・I/O・診断・公開 API 全体 no-panic・stsd/PCM extraction の直接 whole-call proof は Deferred/設計境界外"
       },
-      "connection_conditions": "parser が stts/ctts/stsz count 一致を保証し、pts_series と build_chunk_map を production timing/extraction path から呼ぶこと。finite-shape proof は fixed structural representative、parser oracle は実 decode_mp4 の接続観測。whole-call symbolic proof は未証明",
+      "connection_conditions": "parser が stts/ctts/stsz count 一致と stsc/stsz 写像数を保証し、pts_series と build_chunk_map を production timing/extraction path から呼ぶこと。finite-shape proof は fixed structural representative、mp4_chunk_map_prefix_step_bounded_exact は prefix 保持の 1 transition、parser oracle は実 decode_mp4 の受理/拒否接続観測。任意長合成は documented induction、whole-call symbolic proof は Deferred",
       "unproven_scope": [
         "任意長/full integer stts/ctts time accumulation",
         "任意長/full integer multi-chunk end-to-end materialization",
@@ -3655,7 +3656,7 @@
     },
     {
       "harness": "mp4_chunk_map_prefix_step_bounded_exact",
-      "property_ids": ["MP4-PCM-EXTRACT-007"],
+      "property_ids": ["MP4-PCM-EXTRACT-007", "MP4-TABLE-005"],
       "production_subject": "append_chunk_samples / append_mp4_sample_bytes / append_decoded_pcm_sample",
       "canonical_classification": "canonical local",
       "requirement_state": "Required",
@@ -6255,6 +6256,34 @@
       "note": "proptestではない deterministic regression。13件の正規proptest数に含めない"
     },
     {
+      "name": "finite_multi_run_table_drives_timing_and_pcm_order_through_parser",
+      "property_ids": ["MP4-TABLE-005"],
+      "verdict": "Pass",
+      "file": "crates/al-media/tests/mp4.rs",
+      "note": "MP4-TABLE-005 parser integration oracle。multi-run stts/ctts/stsc、4 chunk、5 sample、PCM ordering を実 decode_mp4 で観測する deterministic regression"
+    },
+    {
+      "name": "ctts_sample_count_mismatch_is_malformed",
+      "property_ids": ["MP4-TABLE-005"],
+      "verdict": "Pass",
+      "file": "crates/al-media/tests/mp4.rs",
+      "note": "MP4-TABLE-005 parser precondition oracle。ctts/stsz count mismatch を structural error として拒否する"
+    },
+    {
+      "name": "stsc_overmapped_sample_count_is_malformed",
+      "property_ids": ["MP4-TABLE-005"],
+      "verdict": "Pass",
+      "file": "crates/al-media/tests/mp4.rs",
+      "note": "MP4-TABLE-005 parser precondition oracle。stsc が stsz より多く写像する table を structural error として拒否する"
+    },
+    {
+      "name": "stsc_undermapped_sample_count_is_malformed",
+      "property_ids": ["MP4-TABLE-005"],
+      "verdict": "Pass",
+      "file": "crates/al-media/tests/mp4.rs",
+      "note": "MP4-TABLE-005 parser precondition oracle。stsc が stsz より少なく写像する table を structural error として拒否する"
+    },
+    {
       "name": "mixed_description_multi_chunk_table_copies_only_selected_pcm_in_decode_order",
       "property_ids": ["MP4-PCM-EXTRACT-007"],
       "verdict": "Pass",
@@ -6670,8 +6699,54 @@
   "boundary_designs": {
     "MP4-TABLE-005": {
       "evidence_path": "evidence/al274-mp4-table-residual-proof/boundary-analysis.md",
-      "verification_path": "evidence/al274-mp4-table-residual-proof/verification.md",
-      "rerun_groups": ["mp4-table-time", "mp4-table-finite-shape"]
+      "verification_path": "evidence/al274-mp4-table-overall/verification.md",
+      "overall_evidence_path": "evidence/al274-mp4-table-overall/boundary-analysis.md",
+      "rerun_groups": ["mp4-table-chunk-map", "mp4-table-time", "mp4-table-finite-shape"],
+      "required_member_set": {
+        "kani_proofs": [
+          "mp4-table-chunk-map group 14 proof",
+          "mp4-table-time group 3 proof",
+          "mp4-table-finite-shape group 6 proof",
+          "mp4_chunk_map_prefix_step_bounded_exact"
+        ],
+        "deterministic_parser_oracle": [
+          "finite_multi_run_table_drives_timing_and_pcm_order_through_parser",
+          "ctts_sample_count_mismatch_is_malformed",
+          "stsc_overmapped_sample_count_is_malformed",
+          "stsc_undermapped_sample_count_is_malformed"
+        ],
+        "mutation_evidence": [
+          "evidence/al274-mp4-table-chunk-map-proof/mutation/",
+          "evidence/al274-mp4-table-residual-proof/mutation-dts-wrapping/",
+          "evidence/al274-mp4-table-residual-proof/mutation-append-wrapping/",
+          "evidence/al274-mp4-table-overall/mutation-parser-preconditions/"
+        ],
+        "cost_evidence": "evidence/al274-cost-matrix-completion/cost-measurement.json の controlled assurance-pack lane。MP4-TABLE-005 aggregate は prefix step を shared proof として重複計上せず property view にだけ追加する"
+      },
+      "connection_assembly": [
+        {
+          "id": "T1 stts/ctts run table → DTS/CTS/PTS",
+          "precondition": "parser が stts/ctts declared count を file length で制限し、展開後の stsz count と一致させる",
+          "postcondition": "decode-order DTS、composition offset、checked PTS が malformed overflow を拒否しつつ timing observation へ渡る",
+          "evidence": "mp4-table-time 3 proof Pass + finite multi-run parser oracle + ctts mismatch oracle",
+          "residual": "任意長/full integer run table の machine-checked invariant は Deferred"
+        },
+        {
+          "id": "T2 stsc/stsz/stco → chunk map",
+          "precondition": "stsc entry が ascending/covering、stsz count と map 数が一致し、offset addition が u64 に収まる",
+          "postcondition": "sample decode order の (file offset,size,sd) map が prefix を保って構築され、count mismatch/overflow では malformed を返す",
+          "evidence": "mp4-table-chunk-map 14 proof + mp4-table-finite-shape 6 proof + mp4_chunk_map_prefix_step_bounded_exact Pass + stsc over/undermapping parser oracle",
+          "residual": "stsc first/spc 全 integer combination、spc/sizes len 5+、任意長/full integer table は Deferred。任意長合成は documented induction であり machine-checked theorem ではない"
+        },
+        {
+          "id": "T3 sample table → parser/decode integration",
+          "precondition": "synthetic writer が規格上 valid な multi-run stts/ctts/stsc、4 chunk、5 sample、variable size を生成する",
+          "postcondition": "実 decode_mp4 が DTS/PTS、packet lengths、PCM byte ordering を観測し、構造不正を integrity observation へ落とさず malformed で拒否する",
+          "evidence": "finite_multi_run_table_drives_timing_and_pcm_order_through_parser Pass + 3 件の malformed precondition oracle Pass",
+          "residual": "parser whole-call symbolic proof、全 codec、diagnostics、I/O、allocation、公開 API 全体 no-panic は Deferred/設計境界外"
+        }
+      ],
+      "overall_verdict_note": "MP4-TABLE-005 の Required member set は finite-shape local proof、prefix-transition connection、parser integration oracle、mutation、controlled cost evidence であり、現行 evidence ではすべて Pass。したがって Property overall は Pass とする。これは任意長/full integer table や parser whole-call symbolic proof の Pass ではなく、それらは Deferred/未証明領域として残る"
     },
     "MP4-PCM-EXTRACT-007": {
       "evidence_path": "evidence/al274-mp4-pcm-extract-boundary/boundary-analysis.md",
@@ -7346,7 +7421,7 @@
         "unit_type": "Property",
         "unit_id": "MP4-TABLE-005",
         "run_id": "controlled-assurance-pack-2026-12-03T14-07-08-907Z",
-        "property_overall_verdict": "local proof Pass / Property overall NotRun",
+        "property_overall_verdict": "Pass",
         "requirement_state": "Required",
         "selected_members": [
           "mp4_stsc_chunk_samples_len0_bounded_exact",
@@ -7371,19 +7446,20 @@
           "mp4_chunk_map_helper_spc3_len4_bounded_exact",
           "mp4_chunk_map_helper_spc4_len3_reject_bounded_exact",
           "mp4_chunk_map_helper_spc4_len4_bounded_exact",
-          "mp4_chunk_map_end_to_end_len3_multi_chunk_fixed_shape_exact"
+          "mp4_chunk_map_end_to_end_len3_multi_chunk_fixed_shape_exact",
+          "mp4_chunk_map_prefix_step_bounded_exact"
         ],
-        "selected_member_count": 23,
+        "selected_member_count": 24,
         "duplicate_accounting": "Property 内では member_id を dedupe する。複数 Property に跨る proof は各 Property の view に現れるが、pack aggregate では一度だけ数える",
-        "recorded_attempt_count": 23,
+        "recorded_attempt_count": 24,
         "missing_members": [],
         "verdict_breakdown": {
-          "Pass": 23
+          "Pass": 24
         },
-        "observed_attempt_elapsed_ms": 319031,
-        "completed_proof_cost_ms": 319031,
+        "observed_attempt_elapsed_ms": 331062,
+        "completed_proof_cost_ms": 331062,
         "max_observed_rss_kb": 3608528,
-        "rss_measured_members": 23,
+        "rss_measured_members": 24,
         "rss_missing_members": 0,
         "unmeasured_required_assurance": "接続条件・proptest・未証明領域の cost はこの Kani member aggregate に含めない",
         "evidence_path": "evidence/al274-cost-matrix-completion/cost-measurement.json"

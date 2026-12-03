@@ -256,7 +256,7 @@ if (matrix) {
       if (!propertyIds.has(id)) fail(`proptest ${p.name}: unknown property id ${id}`);
   }
   const deterministic = matrix.deterministic_regressions ?? [];
-  if (deterministic.length !== 11)
+  if (deterministic.length !== 15)
     fail(`deterministic regression count mismatch: ${deterministic.length}`);
   for (const d of deterministic) {
     if (matrixProptest.includes(d.name))
@@ -346,6 +346,25 @@ if (matrix) {
     !exists(extractDesign.evidence_path)
   ) {
     fail("MP4-PCM-EXTRACT-007 design evidence or requirement/verdict mismatch");
+  }
+  const table = matrix.properties?.find((p) => p.id === "MP4-TABLE-005");
+  const tableDesign = matrix.boundary_designs?.["MP4-TABLE-005"];
+  if (
+    table?.requirement_state !== "Required" ||
+    table?.overall_verdict !== "Pass" ||
+    !/任意長|whole-call/.test(tableDesign?.overall_verdict_note ?? "") ||
+    !Array.isArray(tableDesign?.connection_assembly) ||
+    tableDesign.connection_assembly.length !== 3 ||
+    !tableDesign?.required_member_set?.kani_proofs?.includes(
+      "mp4_chunk_map_prefix_step_bounded_exact",
+    ) ||
+    tableDesign?.required_member_set?.deterministic_parser_oracle?.length !== 4 ||
+    !tableDesign?.verification_path ||
+    !exists(tableDesign.verification_path) ||
+    !tableDesign?.overall_evidence_path ||
+    !exists(tableDesign.overall_evidence_path)
+  ) {
+    fail("MP4-TABLE-005 design evidence or requirement/verdict mismatch");
   }
   const costDesign = matrix.cost_matrix_design;
   if (

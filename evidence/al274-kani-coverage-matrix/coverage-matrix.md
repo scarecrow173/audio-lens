@@ -1,6 +1,6 @@
 # AL#274 Kani coverage/assurance-cost matrix
 
-baseline `origin/main`: `8ee585ab5895fa2118439eb31c91293935ab7bc0`。本表は `coverage-matrix.json` の人間向け写しであり、schema/語彙の正本は同 JSONと `README.md` にある。
+baseline `origin/main`: `6ca980710fa7b34a3c29182f0c597ed8098711eb`。本表は `coverage-matrix.json` の人間向け写しであり、schema/語彙の正本は同 JSONと `README.md` にある。
 
 ## 件数
 
@@ -11,7 +11,7 @@ baseline `origin/main`: `8ee585ab5895fa2118439eb31c91293935ab7bc0`。本表は `
 | legacy inventory | 19 |
 | spike excluded | 12 |
 | 正規 proptest | 13 |
-| deterministic regression | 11 |
+| deterministic regression | 15 |
 | Property | 30 |
 
 ## Property別の分担
@@ -33,7 +33,7 @@ baseline `origin/main`: `8ee585ab5895fa2118439eb31c91293935ab7bc0`。本表は `
 | MP4-BOX-002 box header size32/size64/size0/overflow/limit の境界 | Required | Pass | scalar/fixed-width/finite compositionの declared local subboundary / 反復を含まない scalar/fixed prefix が中心 | local proofと production integration をつなぐ補完保証 | 現行は候補なしまたは優先度低 / 公開 API 全体 no-panic、dynamic arbitrary length、parser integration全体、diagnostics、I/O、allocationの symbolic whole-call proof | semantic box type 解釈 |
 | MP4-SCAN-003 child box scan の進行性・終了性 | Required | Pass | scalar/fixed-width/finite compositionの declared local subboundary / 3 entry/chunk/packetやfixed shapeに限る bounded composition。4+・任意長へ拡張しない | local proofと production integration をつなぐ補完保証 | 任意長/任意回数の termination・accumulation・overflow invariant。採否は未決定で Required ではない / 公開 API 全体 no-panic、dynamic arbitrary length、parser integration全体、diagnostics、I/O、allocationの symbolic whole-call proof | 多数 box・深い nesting の performance |
 | MP4-STRUCT-004 必須 box・skipped_boxes・declared facts | Required | Property Tested Pass / formal Deferred | selective local subboundary only; whole-call/end-to-end symbolic proofはDeferred / 反復を含まない scalar/fixed prefix が中心 | round-trip/corruption/partial ingest/integration接続の主保証 | 現行は候補なしまたは優先度低 / 公開 API 全体 no-panic、dynamic arbitrary length、parser integration全体、diagnostics、I/O、allocationの symbolic whole-call proof | fragmented MP4・edit list・multi-run table の完全網羅 |
-| MP4-TABLE-005 sample table offset/count/size/time 計算 | Required | local proof Pass / Property overall NotRun | stts/ctts/PTS の fixed run-table arithmetic、spc 3/4・sizes len 3/4、stsc 3 entry・4 chunk・5 sample の fixed multi-chunk composition（Pass は宣言済み領域のみ） / run/table/chunk/sample 数と assignment を finite representative に固定。5+ entry/chunk/sample・任意長の invariant は別途接続を示す | synthetic MP4 を実 parser/decode path に通す deterministic oracle が timing・packet length・PCM ordering の接続を補完する。形式的 whole-call proof ではない | Lean: 任意長 run/table accumulation と multi-chunk materialization invariant。採否未決定 / 任意長 Vec の確保・I/O・診断・公開 API 全体 no-panic・stsd/PCM extraction の直接 whole-call proof は設計境界外 | 任意長/full integer stts/ctts time accumulation,任意長/full integer multi-chunk end-to-end materialization,stsc first/spc の全 integer combination,spc 5+,sizes len 5+,5 件以上 sample/chunk/run-table entry,full integer table,parser integration whole-call symbolic proof,PCM extraction/conversion,diagnostics,I/O,allocation,公開 API 全体 no-panic |
+| MP4-TABLE-005 sample table offset/count/size/time 計算 | Required | Pass | stts/ctts/PTS の fixed run-table arithmetic、spc 3/4・sizes len 3/4、stsc 3 entry・4 chunk・5 sample の fixed multi-chunk composition（Pass は宣言済み領域のみ） / run/table/chunk/sample 数と assignment を finite representative に固定。append prefix transition と documented induction を接続に使うが、任意長の machine-checked theorem とはしない | synthetic MP4 を実 parser/decode path に通す deterministic oracle が timing・packet length・PCM ordering・count mismatch 拒否の接続を補完する。形式的 whole-call proof ではない | Lean: 任意長 run/table accumulation と multi-chunk materialization invariant。採否未決定で Required assurance ではない / 任意長/full integer table、parser whole-call symbolic proof、任意長 Vec の確保・I/O・診断・公開 API 全体 no-panic・stsd/PCM extraction の直接 whole-call proof は Deferred/設計境界外 | 任意長/full integer stts/ctts time accumulation,任意長/full integer multi-chunk end-to-end materialization,stsc first/spc の全 integer combination,spc 5+,sizes len 5+,5 件以上 sample/chunk/run-table entry,full integer table,parser integration whole-call symbolic proof,PCM extraction/conversion,diagnostics,I/O,allocation,公開 API 全体 no-panic |
 | MP4-PCM-DECL-006 PCM codec declaration/capability 判定 | Required | Pass | scalar/fixed-width/finite compositionの declared local subboundary / 反復を含まない scalar/fixed prefix が中心 | local proofと production integration をつなぐ補完保証 | 現行は候補なしまたは優先度低 / 公開 API 全体 no-panic、dynamic arbitrary length、parser integration全体、diagnostics、I/O、allocationの symbolic whole-call proof | parser integration,sample table,PCM extraction/conversion,payload semantics,diagnostics,I/O,allocation,公開 API 全体 no-panic |
 | MP4-PCM-EXTRACT-007 PCM extraction offset/width conversion | Required | local proof Pass / Property overall NotRun | 固定幅 scalar と range、validation/dispatch 算術、fixed stereo/two-frame ordering、C1/C2/C5 の production seam prefix-transition（Pass は宣言済み領域のみ） / table/copy/frame の有限形状と prefix step。任意長は documented induction、4+ entries・複数 chunk・大容量は parser oracle/generated regression で補完する | 独立 oracle による stream/shape/順序に加え、実 parser の multi-description/track selection、最初の Ok 固定、unsupported/missing table observation、incomplete table の structural 分類を deterministic oracle で確認する。Fuzzing は異常入力探索。Required な形式的接続の代替にはしない | Lean: 任意長 prefix/連結/index の machine-check。TLA+: track 選択遷移。本 slice では導入せず documented induction と区別する / 任意長 Vec の確保・I/O・診断・公開 API 全体 no-panic・圧縮 codec 復号の直接 whole-call proof は設計境界外 | 4+ entries,任意長/大容量 stream,multi-chunk end-to-end materialization,f32 NaN sign/payload/quiet bit（Accepted residual、NaN 分類は維持）,float stream の alphabet 外のバイト組合せと NaN bit 同一性,fixed proof外の channel/frame 数の Kani bounded exhaustive proof（3ch/float複数frameは parser oracle で補完）,parser integration whole-call symbolic proof,len3 以降の sample-description scan,compressed codec semantics,diagnostics,I/O,allocation,公開 API 全体 no-panic |
 | MP4-PARTIAL-008 compressed/missing audio の partial ingest | Required | Property Tested Pass / formal Deferred | selective local subboundary only; whole-call/end-to-end symbolic proofはDeferred / 反復を含まない scalar/fixed prefix が中心 | round-trip/corruption/partial ingest/integration接続の主保証 | 現行は候補なしまたは優先度低 / 公開 API 全体 no-panic、dynamic arbitrary length、parser integration全体、diagnostics、I/O、allocationの symbolic whole-call proof | 全 compressed codec の実 decode 能力 |
@@ -48,6 +48,16 @@ baseline `origin/main`: `8ee585ab5895fa2118439eb31c91293935ab7bc0`。本表は `
 | AVI-PARTIAL-007 missing/undecodable auds の partial ingest | Required | Property Tested Pass / formal Deferred | selective local subboundary only; whole-call/end-to-end symbolic proofはDeferred / 反復を含まない scalar/fixed prefix が中心 | round-trip/corruption/partial ingest/integration接続の主保証 | 現行は候補なしまたは優先度低 / 公開 API 全体 no-panic、dynamic arbitrary length、parser integration全体、diagnostics、I/O、allocationの symbolic whole-call proof | 全 codec capability |
 | AVI-ROUNDTRIP-008 write_avi/read video/audio/timing round-trip | Required | Property Tested Pass / formal Deferred | selective local subboundary only; whole-call/end-to-end symbolic proofはDeferred / 反復を含まない scalar/fixed prefix が中心 | round-trip/corruption/partial ingest/integration接続の主保証 | 現行は候補なしまたは優先度低 / 公開 API 全体 no-panic、dynamic arbitrary length、parser integration全体、diagnostics、I/O、allocationの symbolic whole-call proof | 広い spec 空間の形式的網羅 |
 | AVI-CORRUPT-009 破損・切断入力で panic しない | Required | Property Tested Pass / formal Deferred | selective local subboundary only; whole-call/end-to-end symbolic proofはDeferred / 反復を含まない scalar/fixed prefix が中心 | round-trip/corruption/partial ingest/integration接続の主保証 | 現行は候補なしまたは優先度低 / 公開 API 全体 no-panic、dynamic arbitrary length、parser integration全体、diagnostics、I/O、allocationの symbolic whole-call proof | 複合 corruption・実尺・全構造の形式網羅 |
+
+## MP4-TABLE-005 connection assembly
+
+| connection | 事前条件 | 事後条件 | evidence | residual |
+| --- | --- | --- | --- | --- |
+| T1 stts/ctts run table → DTS/CTS/PTS | parser が stts/ctts declared count を file length で制限し、展開後の stsz count と一致させる | decode-order DTS、composition offset、checked PTS が malformed overflow を拒否しつつ timing observation へ渡る | mp4-table-time 3 proof Pass + finite multi-run parser oracle + ctts mismatch oracle | 任意長/full integer run table の machine-checked invariant は Deferred |
+| T2 stsc/stsz/stco → chunk map | stsc entry が ascending/covering、stsz count と map 数が一致し、offset addition が u64 に収まる | sample decode order の (file offset,size,sd) map が prefix を保って構築され、count mismatch/overflow では malformed を返す | mp4-table-chunk-map 14 proof + mp4-table-finite-shape 6 proof + mp4_chunk_map_prefix_step_bounded_exact Pass + stsc over/undermapping parser oracle | stsc first/spc 全 integer combination、spc/sizes len 5+、任意長/full integer table は Deferred。任意長合成は documented induction であり machine-checked theorem ではない |
+| T3 sample table → parser/decode integration | synthetic writer が規格上 valid な multi-run stts/ctts/stsc、4 chunk、5 sample、variable size を生成する | 実 decode_mp4 が DTS/PTS、packet lengths、PCM byte ordering を観測し、構造不正を integrity observation へ落とさず malformed で拒否する | finite_multi_run_table_drives_timing_and_pcm_order_through_parser Pass + 3 件の malformed precondition oracle Pass | parser whole-call symbolic proof、全 codec、diagnostics、I/O、allocation、公開 API 全体 no-panic は Deferred/設計境界外 |
+
+MP4-TABLE-005 の Required member set は finite-shape local proof、prefix-transition connection、parser integration oracle、mutation、controlled cost evidence であり、現行 evidence ではすべて Pass。したがって Property overall は Pass とする。これは任意長/full integer table や parser whole-call symbolic proof の Pass ではなく、それらは Deferred/未証明領域として残る
 
 [MP4-PCM-EXTRACT-007 の接続条件と NaN 判定](../../evidence/al274-mp4-pcm-extract-boundary/boundary-analysis.md)。既存 float scalar proof 2 件の Pass を Property 全体へ転用しない。
 
@@ -129,7 +139,7 @@ C1–C6の Required 接続は宣言した assurance kindで揃ったが、任意
 | `mp4_pcm_declaration_classification_exact` | canonical local | MP4-PCM-DECL-006 | Required | Pass | Bounded Exhaustive | 反復なし。fixed scalar matrix | mp4-pcm-declaration | `evidence/al274-mp4-pcm-declaration-proof/kani-post-revert/verdict.json` | 7.976 s / 312888 KiB |
 | `mp4_pcm_capability_width_exact` | canonical local | MP4-PCM-DECL-006 | Required | Pass | Bounded Exhaustive | 反復なし。fixed scalar matrix | mp4-pcm-declaration | `evidence/al274-mp4-pcm-declaration-proof/kani-post-revert/verdict.json` | 11.397 s / 315984 KiB |
 | `mp4_first_pcm_selection_len2_bounded_exact` | canonical local | MP4-PCM-EXTRACT-007 | Required | Pass | Bounded Exhaustive | entry 数は 2 に固定し、scan/fourcc 比較は unwind 5。len3 以降と任意長 Vec は含まない | mp4-pcm-first-selection | `evidence/al274-mp4-pcm-first-selection-proof/kani-post-revert/verdict.json` | 9.916 s / 347564 KiB |
-| `mp4_chunk_map_prefix_step_bounded_exact` | canonical local | MP4-PCM-EXTRACT-007 | Required | Pass | Bounded Exhaustive | C1 は 1 chunk/2 sample transition、C2 は 1 entry/最大2 byte copy、C5 は 1 sample transition。任意長・4+ entries・大容量 stream の Kani bounded exhaustive proof ではない | mp4-pcm-connection | `evidence/al274-mp4-pcm-connection-proof/kani-post-revert/verdict.json` | 10.867 s / 448248 KiB |
+| `mp4_chunk_map_prefix_step_bounded_exact` | canonical local | MP4-PCM-EXTRACT-007<br>MP4-TABLE-005 | Required | Pass | Bounded Exhaustive | C1 は 1 chunk/2 sample transition、C2 は 1 entry/最大2 byte copy、C5 は 1 sample transition。任意長・4+ entries・大容量 stream の Kani bounded exhaustive proof ではない | mp4-pcm-connection | `evidence/al274-mp4-pcm-connection-proof/kani-post-revert/verdict.json` | 10.867 s / 448248 KiB |
 | `mp4_extract_sample_bytes_prefix_step_bounded_exact` | canonical local | MP4-PCM-EXTRACT-007 | Required | Pass | Bounded Exhaustive | C1 は 1 chunk/2 sample transition、C2 は 1 entry/最大2 byte copy、C5 は 1 sample transition。任意長・4+ entries・大容量 stream の Kani bounded exhaustive proof ではない | mp4-pcm-connection | `evidence/al274-mp4-pcm-connection-proof/kani-post-revert/verdict.json` | 34.634 s / 979592 KiB |
 | `mp4_decode_pcm_integer_prefix_step_width16_bounded_exact` | canonical local | MP4-PCM-EXTRACT-007 | Required | Pass | Bounded Exhaustive | C1 は 1 chunk/2 sample transition、C2 は 1 entry/最大2 byte copy、C5 は 1 sample transition。任意長・4+ entries・大容量 stream の Kani bounded exhaustive proof ではない | mp4-pcm-connection | `evidence/al274-mp4-pcm-connection-proof/kani-post-revert/verdict.json` | 102.403 s / 3158764 KiB |
 | `mp4_decode_pcm_float_prefix_step_width32_bounded_exact` | canonical local | MP4-PCM-EXTRACT-007 | Required | Pass | Bounded Exhaustive | C1 は 1 chunk/2 sample transition、C2 は 1 entry/最大2 byte copy、C5 は 1 sample transition。任意長・4+ entries・大容量 stream の Kani bounded exhaustive proof ではない | mp4-pcm-connection | `evidence/al274-mp4-pcm-connection-proof/kani-post-revert/verdict.json` | 109.660 s / 3053332 KiB |
@@ -192,25 +202,8 @@ C1–C6の Required 接続は宣言した assurance kindで揃ったが、任意
 - dynamic arbitrary length、parser integration、公開 API 全体 no-panic、diagnostics、I/O、allocationは local proof Passの範囲に含めない。
 
 <!-- al274-cost-matrix-completion:start -->
-## Controlled assurance-pack measurement
+## Controlled assurance-pack cost measurement
 
-Run `controlled-assurance-pack-2026-12-03T14-07-08-907Z` は legacy inventory を除く canonical local proof 85 件を `assurance-pack` alias で 1 lane 実行した記録である。詳細は [controlled measurement](../al274-cost-matrix-completion/cost-measurement.md) と [machine-readable evidence](../al274-cost-matrix-completion/cost-measurement.json) を参照。
+最新の controlled lane は `controlled-assurance-pack-2026-12-03T14-07-08-907Z` (undefined)。wall time 2763.734 s、selected member 85、recorded attempt 85、missing 0。詳細は `evidence/al274-cost-matrix-completion/cost-measurement.json` と `evidence/al274-cost-matrix-completion/cost-measurement.md`。
 
-| metric | value |
-| --- | ---: |
-| recorded attempts | 85/85 |
-| verdict breakdown | `{"Pass":85}` |
-| lane wall time | 2763.734 s |
-| observed attempt elapsed | 2761.267 s |
-| completed proof cost | 2761.267 s |
-| max observed proof RSS | 4031720 KiB |
-| lane process-tree peak RSS | unmeasured |
-
-重複計上の扱い: pack は member_id で dedupe する。Property aggregate は Property ごとの view なので、複数 Property に対応する proof は各 Property に現れる。Property 同士の elapsed を合計して全体 cost にしない。全体 cost は pack aggregate だけを使う。
-
-### Rerun scenarios
-
-| scenario | 変更対象 | impacted Property | selected members | expected observed elapsed | 未計測 |
-| --- | --- | --- | ---: | ---: | --- |
-| `rerun-mp4-extract-sample-bytes-v1` | crates/al-media/src/mp4.rs extract_sample_bytes | MP4-PCM-EXTRACT-007 | 2 | 791.939 s | lane wall time は未実施 |
 <!-- al274-cost-matrix-completion:end -->

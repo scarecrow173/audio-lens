@@ -6,7 +6,7 @@ import path from "node:path";
 
 const repo = process.cwd();
 const outDir = "evidence/al274-kani-coverage-matrix";
-const baseline = "8ee585ab5895fa2118439eb31c91293935ab7bc0";
+const baseline = "6ca980710fa7b34a3c29182f0c597ed8098711eb";
 const runnerPath = "tools/run-formal-kani.mjs";
 const runner = fs.readFileSync(path.join(repo, runnerPath), "utf8");
 const priorMatrixPath = path.join(repo, outDir, "coverage-matrix.json");
@@ -1175,10 +1175,15 @@ for (const harness of harnesses) {
   const m = harness.startsWith("mp4_decode_pcm_float_stream_order_")
     ? floatOrderMeta
     : groupMeta[group];
+  const propertyIds =
+    harness === "mp4_chunk_map_prefix_step_bounded_exact" &&
+    !m.property_ids.includes("MP4-TABLE-005")
+      ? [...m.property_ids, "MP4-TABLE-005"]
+      : m.property_ids;
   const c = costByHarness.get(harness) ?? {};
   rows.push({
     harness,
-    property_ids: m.property_ids,
+    property_ids: propertyIds,
     production_subject: m.production_subject,
     canonical_classification: "canonical local",
     requirement_state: common.requirement_state,
@@ -1232,7 +1237,7 @@ const verdictOverride = {
   "MP4-BOX-002": "Pass",
   "MP4-SCAN-003": "Pass",
   "MP4-STRUCT-004": "Property Tested Pass / formal Deferred",
-  "MP4-TABLE-005": "local proof Pass / Property overall NotRun",
+  "MP4-TABLE-005": "Pass",
   "MP4-PCM-DECL-006": "Pass",
   "MP4-PCM-EXTRACT-007": "local proof Pass / Property overall NotRun",
   "MP4-PARTIAL-008": "Property Tested Pass / formal Deferred",
@@ -1276,13 +1281,13 @@ function allocationFor(id) {
       kani_exhaustive_scope:
         "stts/ctts/PTS の fixed run-table arithmetic、spc 3/4・sizes len 3/4、stsc 3 entry・4 chunk・5 sample の fixed multi-chunk composition（Pass は宣言済み領域のみ）",
       bounded_model_scope:
-        "run/table/chunk/sample 数と assignment を finite representative に固定。5+ entry/chunk/sample・任意長の invariant は別途接続を示す",
+        "run/table/chunk/sample 数と assignment を finite representative に固定。append prefix transition と documented induction を接続に使うが、任意長の machine-checked theorem とはしない",
       proptest_integration_scope:
-        "synthetic MP4 を実 parser/decode path に通す deterministic oracle が timing・packet length・PCM ordering の接続を補完する。形式的 whole-call proof ではない",
+        "synthetic MP4 を実 parser/decode path に通す deterministic oracle が timing・packet length・PCM ordering・count mismatch 拒否の接続を補完する。形式的 whole-call proof ではない",
       lean_candidate_scope:
-        "Lean: 任意長 run/table accumulation と multi-chunk materialization invariant。採否未決定",
+        "Lean: 任意長 run/table accumulation と multi-chunk materialization invariant。採否未決定で Required assurance ではない",
       deferred_scope:
-        "任意長 Vec の確保・I/O・診断・公開 API 全体 no-panic・stsd/PCM extraction の直接 whole-call proof は設計境界外",
+        "任意長/full integer table、parser whole-call symbolic proof、任意長 Vec の確保・I/O・診断・公開 API 全体 no-panic・stsd/PCM extraction の直接 whole-call proof は Deferred/設計境界外",
     };
   }
   const roundtripOrCorrupt = /ROUNDTRIP|CORRUPT|PARTIAL|STRUCT|VIDEO|WRITER|FMT/.test(id);
@@ -1312,7 +1317,7 @@ const connectionOverride = {
   "WAV-PCM-CONV-007":
     "decode_samples の integer/float arm と、WavWriter::write_samples が使う WavEncoding::encode_sample の integer/float 分岐が、それぞれ同じ production scalar helper を呼ぶこと。layout/frame alignment、error kind/message、sample format/codec 名、writer output を変えないこと",
   "MP4-TABLE-005":
-    "parser が stts/ctts/stsz count 一致を保証し、pts_series と build_chunk_map を production timing/extraction path から呼ぶこと。finite-shape proof は fixed structural representative、parser oracle は実 decode_mp4 の接続観測。whole-call symbolic proof は未証明",
+    "parser が stts/ctts/stsz count 一致と stsc/stsz 写像数を保証し、pts_series と build_chunk_map を production timing/extraction path から呼ぶこと。finite-shape proof は fixed structural representative、mp4_chunk_map_prefix_step_bounded_exact は prefix 保持の 1 transition、parser oracle は実 decode_mp4 の受理/拒否接続観測。任意長合成は documented induction、whole-call symbolic proof は Deferred",
   "MP4-PCM-EXTRACT-007":
     "C1 table→map、C2 description index→filter/copy、C3 bytes/layout→validation、C4 width/layout→scalar、C5 sample index→frame/channel、C6 parser→first PCM selection。C1/C2/C5はproduction seam prefix-transition proof・documented induction・parser oracleで閉じ、C3/C4/C6は既存 proof/oracleに接続する。任意長合成はmachine-checked theoremではないため Property overall NotRun を維持し、flip可否はCoordinator判断へ残す",
   "AVI-TIME-004":
@@ -1535,6 +1540,34 @@ const deterministic = [
     file: "crates/al-media/tests/formal_wav.rs",
     note: "proptestではない deterministic regression。13件の正規proptest数に含めない",
   },
+  {
+    name: "finite_multi_run_table_drives_timing_and_pcm_order_through_parser",
+    property_ids: ["MP4-TABLE-005"],
+    verdict: "Pass",
+    file: "crates/al-media/tests/mp4.rs",
+    note: "MP4-TABLE-005 parser integration oracle。multi-run stts/ctts/stsc、4 chunk、5 sample、PCM ordering を実 decode_mp4 で観測する deterministic regression",
+  },
+  {
+    name: "ctts_sample_count_mismatch_is_malformed",
+    property_ids: ["MP4-TABLE-005"],
+    verdict: "Pass",
+    file: "crates/al-media/tests/mp4.rs",
+    note: "MP4-TABLE-005 parser precondition oracle。ctts/stsz count mismatch を structural error として拒否する",
+  },
+  {
+    name: "stsc_overmapped_sample_count_is_malformed",
+    property_ids: ["MP4-TABLE-005"],
+    verdict: "Pass",
+    file: "crates/al-media/tests/mp4.rs",
+    note: "MP4-TABLE-005 parser precondition oracle。stsc が stsz より多く写像する table を structural error として拒否する",
+  },
+  {
+    name: "stsc_undermapped_sample_count_is_malformed",
+    property_ids: ["MP4-TABLE-005"],
+    verdict: "Pass",
+    file: "crates/al-media/tests/mp4.rs",
+    note: "MP4-TABLE-005 parser precondition oracle。stsc が stsz より少なく写像する table を structural error として拒否する",
+  },
   ...[
     "mixed_description_multi_chunk_table_copies_only_selected_pcm_in_decode_order",
     "three_channel_integer_frames_preserve_generated_order_across_chunks",
@@ -1615,8 +1648,67 @@ const matrix = {
   boundary_designs: {
     "MP4-TABLE-005": {
       evidence_path: "evidence/al274-mp4-table-residual-proof/boundary-analysis.md",
-      verification_path: "evidence/al274-mp4-table-residual-proof/verification.md",
-      rerun_groups: ["mp4-table-time", "mp4-table-finite-shape"],
+      verification_path: "evidence/al274-mp4-table-overall/verification.md",
+      overall_evidence_path: "evidence/al274-mp4-table-overall/boundary-analysis.md",
+      rerun_groups: ["mp4-table-chunk-map", "mp4-table-time", "mp4-table-finite-shape"],
+      required_member_set: {
+        kani_proofs: [
+          "mp4-table-chunk-map group 14 proof",
+          "mp4-table-time group 3 proof",
+          "mp4-table-finite-shape group 6 proof",
+          "mp4_chunk_map_prefix_step_bounded_exact",
+        ],
+        deterministic_parser_oracle: [
+          "finite_multi_run_table_drives_timing_and_pcm_order_through_parser",
+          "ctts_sample_count_mismatch_is_malformed",
+          "stsc_overmapped_sample_count_is_malformed",
+          "stsc_undermapped_sample_count_is_malformed",
+        ],
+        mutation_evidence: [
+          "evidence/al274-mp4-table-chunk-map-proof/mutation/",
+          "evidence/al274-mp4-table-residual-proof/mutation-dts-wrapping/",
+          "evidence/al274-mp4-table-residual-proof/mutation-append-wrapping/",
+          "evidence/al274-mp4-table-overall/mutation-parser-preconditions/",
+        ],
+        cost_evidence:
+          "evidence/al274-cost-matrix-completion/cost-measurement.json の controlled assurance-pack lane。MP4-TABLE-005 aggregate は prefix step を shared proof として重複計上せず property view にだけ追加する",
+      },
+      connection_assembly: [
+        {
+          id: "T1 stts/ctts run table → DTS/CTS/PTS",
+          precondition:
+            "parser が stts/ctts declared count を file length で制限し、展開後の stsz count と一致させる",
+          postcondition:
+            "decode-order DTS、composition offset、checked PTS が malformed overflow を拒否しつつ timing observation へ渡る",
+          evidence:
+            "mp4-table-time 3 proof Pass + finite multi-run parser oracle + ctts mismatch oracle",
+          residual: "任意長/full integer run table の machine-checked invariant は Deferred",
+        },
+        {
+          id: "T2 stsc/stsz/stco → chunk map",
+          precondition:
+            "stsc entry が ascending/covering、stsz count と map 数が一致し、offset addition が u64 に収まる",
+          postcondition:
+            "sample decode order の (file offset,size,sd) map が prefix を保って構築され、count mismatch/overflow では malformed を返す",
+          evidence:
+            "mp4-table-chunk-map 14 proof + mp4-table-finite-shape 6 proof + mp4_chunk_map_prefix_step_bounded_exact Pass + stsc over/undermapping parser oracle",
+          residual:
+            "stsc first/spc 全 integer combination、spc/sizes len 5+、任意長/full integer table は Deferred。任意長合成は documented induction であり machine-checked theorem ではない",
+        },
+        {
+          id: "T3 sample table → parser/decode integration",
+          precondition:
+            "synthetic writer が規格上 valid な multi-run stts/ctts/stsc、4 chunk、5 sample、variable size を生成する",
+          postcondition:
+            "実 decode_mp4 が DTS/PTS、packet lengths、PCM byte ordering を観測し、構造不正を integrity observation へ落とさず malformed で拒否する",
+          evidence:
+            "finite_multi_run_table_drives_timing_and_pcm_order_through_parser Pass + 3 件の malformed precondition oracle Pass",
+          residual:
+            "parser whole-call symbolic proof、全 codec、diagnostics、I/O、allocation、公開 API 全体 no-panic は Deferred/設計境界外",
+        },
+      ],
+      overall_verdict_note:
+        "MP4-TABLE-005 の Required member set は finite-shape local proof、prefix-transition connection、parser integration oracle、mutation、controlled cost evidence であり、現行 evidence ではすべて Pass。したがって Property overall は Pass とする。これは任意長/full integer table や parser whole-call symbolic proof の Pass ではなく、それらは Deferred/未証明領域として残る",
     },
     "MP4-PCM-EXTRACT-007": {
       evidence_path: "evidence/al274-mp4-pcm-extract-boundary/boundary-analysis.md",
@@ -1711,7 +1803,55 @@ const matrix = {
     "既存 Requiredを弱める再分類は適用していない。dynamic/parser integrationをKani local proofの保証範囲から外す記述は、POLICIES §6.2-6.4と既存boundary ruleにある手法適合の明確化であり、Property自体の Required stateは維持する。今後 Bounded Exhaustive Requiredを Property Tested/Deferredへ下げる提案が必要になった場合は、適用せず別途承認対象として記録する",
 };
 
-if (priorMatrix?.cost_matrix) matrix.cost_matrix = priorMatrix.cost_matrix;
+if (priorMatrix?.cost_matrix) {
+  matrix.cost_matrix = structuredClone(priorMatrix.cost_matrix);
+  const measurementPath = matrix.cost_matrix.measurement_evidence;
+  if (measurementPath && fs.existsSync(path.join(repo, measurementPath))) {
+    const measurement = JSON.parse(fs.readFileSync(path.join(repo, measurementPath), "utf8"));
+    const attempts = new Map((measurement.attempts ?? []).map((a) => [a.member_id, a]));
+    const tableAggregate = (matrix.cost_matrix.property_aggregates ?? []).find(
+      (a) => a.unit_id === "MP4-TABLE-005",
+    );
+    const tableProperty = properties.find((p) => p.id === "MP4-TABLE-005");
+    if (tableAggregate && tableProperty) {
+      const members = [
+        ...new Set(
+          rows
+            .filter(
+              (r) =>
+                r.canonical_classification === "canonical local" &&
+                r.property_ids.includes("MP4-TABLE-005"),
+            )
+            .map((r) => r.harness),
+        ),
+      ];
+      const memberAttempts = members.map((m) => attempts.get(m)).filter(Boolean);
+      const elapsed = memberAttempts.reduce((sum, a) => sum + (a.elapsed_ms ?? 0), 0);
+      const rssMeasured = memberAttempts.filter((a) => typeof a.max_rss_kb === "number");
+      const breakdown = {};
+      for (const a of memberAttempts) breakdown[a.verdict] = (breakdown[a.verdict] ?? 0) + 1;
+      tableAggregate.property_overall_verdict = tableProperty.overall_verdict;
+      tableAggregate.requirement_state = tableProperty.requirement_state;
+      tableAggregate.selected_members = members;
+      tableAggregate.selected_member_count = members.length;
+      tableAggregate.recorded_attempt_count = memberAttempts.length;
+      tableAggregate.missing_members = members.filter((m) => !attempts.has(m));
+      tableAggregate.verdict_breakdown = breakdown;
+      tableAggregate.observed_attempt_elapsed_ms = memberAttempts.length > 0 ? elapsed : null;
+      tableAggregate.completed_proof_cost_ms =
+        tableAggregate.missing_members.length === 0 &&
+        memberAttempts.length === members.length &&
+        memberAttempts.every((a) => a.verdict === "Pass")
+          ? elapsed
+          : null;
+      tableAggregate.max_observed_rss_kb = rssMeasured.length
+        ? Math.max(...rssMeasured.map((a) => a.max_rss_kb))
+        : null;
+      tableAggregate.rss_measured_members = rssMeasured.length;
+      tableAggregate.rss_missing_members = members.length - rssMeasured.length;
+    }
+  }
+}
 
 fs.mkdirSync(outDir, { recursive: true });
 fs.writeFileSync(path.join(outDir, "coverage-matrix.json"), `${JSON.stringify(matrix, null, 2)}\n`);
@@ -1725,6 +1865,20 @@ md += `## Property別の分担\n\n| Property | 要求状態 | 現行 verdict | K
 for (const p of properties) {
   md += `| ${p.id} ${esc(p.property)} | ${p.requirement_state} | ${esc(p.overall_verdict)} | ${esc(p.method_allocation.kani_exhaustive_scope)} / ${esc(p.method_allocation.bounded_model_scope)} | ${esc(p.method_allocation.proptest_integration_scope)} | ${esc(p.method_allocation.lean_candidate_scope)} / ${esc(p.method_allocation.deferred_scope)} | ${esc(p.unproven_scope)} |\n`;
 }
+const mp4TableDesign = matrix.boundary_designs["MP4-TABLE-005"];
+md += `
+## MP4-TABLE-005 connection assembly
+
+| connection | 事前条件 | 事後条件 | evidence | residual |
+| --- | --- | --- | --- | --- |
+`;
+for (const row of mp4TableDesign.connection_assembly) {
+  md += `| ${esc(row.id)} | ${esc(row.precondition)} | ${esc(row.postcondition)} | ${esc(row.evidence)} | ${esc(row.residual)} |
+`;
+}
+md += `
+${mp4TableDesign.overall_verdict_note}
+`;
 const mp4ExtractDesign = matrix.boundary_designs["MP4-PCM-EXTRACT-007"];
 md += `\n[MP4-PCM-EXTRACT-007 の接続条件と NaN 判定](../../${mp4ExtractDesign.evidence_path})。既存 float scalar proof 2 件の Pass を Property 全体へ転用しない。\n`;
 md += `\n[fixed small float C4/C5 の接続と入力領域](../../${mp4ExtractDesign.float_ordering.evidence_path})。全 wire bits の scalar proof と有限 alphabet の stream proof は別の保証である。\n`;
