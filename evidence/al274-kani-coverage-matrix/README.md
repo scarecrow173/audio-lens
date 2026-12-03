@@ -2,7 +2,7 @@
 
 対象 Issue: `audio-lens#274`（本 slice は `Refs #274` であり、Issue close ではない）。
 
-WAV-PCM-CONV-007 と WAV-ROUNDTRIP-010 の f32 NaN bit 保存は、Windows native の反例により Required/Fail。CBMC の NaN 固定表現に一致する入力の SUCCESSFUL は native bit 保存の保証と canonical proof 集計から除外する。[原因と再現](../al274-native-kani-float-semantics/verification.md)
+WAV-PCM-CONV-007 と WAV-ROUNDTRIP-010 は処理境界適用後の現行判定が Required/NotRun。Windows native の旧 bit 同一性 assertion は Fail のまま証跡に残す。観測された quiet 化は精度変換で許容し、無変換転送で発生すれば不具合と判定する。CBMC の NaN 固定表現の診断は native bit 保存の保証と canonical proof 集計から除外する。[処理境界の判断](../al274-nan-processing-contract/decision.md)・[Kani 診断](../al274-native-kani-float-semantics/verification.md)
 
 2026-12-04 の[assurance 境界判断](../al274-assurance-boundary-decision/decision.md)では、MP4-PCM-EXTRACT-007 の任意長合成に machine-checked theorem と production 対応を求め、Required/NotRun とした。
 
@@ -44,6 +44,7 @@ top-level keys:
 - `proptest`: 14 正規 proptest。
 - `deterministic_regressions`: proptest 数に含めない deterministic regression 19 件。
 - `group_costs`: local proof group 別 cost summary。
+- `pcm_processing_boundaries`: 処理別の保証範囲、要求状態、verdict、既存証跡または判断根拠。精度変換の NaN 表現に限り Accepted residual を記録する。局所結果は `properties` の overall と独立して扱う。
 - `approval_required_decisions`: 既存 Required を弱める再分類。本 slice では空。
 
 各 harness row は少なくとも次を持つ。

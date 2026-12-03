@@ -93,28 +93,18 @@ WAV-PCM-CONV-007 overall と MP4/AVI の判断へ転用しない。
 [WAV slice 証跡](../../evidence/al274-wav-selective-closure/verification.md)を参照する。
 既存 controlled pack は 85 member の過去の実測で、現行 92 member pack は未測定である。
 
-## MP4 extraction と WAV NaN の assurance 判定
+## PCM の処理境界と assurance 判定
 
 2026-12-04 の[境界判断](../../evidence/al274-assurance-boundary-decision/decision.md)では、
 MP4-PCM-EXTRACT-007 の documented induction + parser oracle だけで overall Pass としない。
 C1/C2/C5 の任意長合成の machine-checked theorem と production 対応を Required とし、
 未取得のため overall NotRun を維持する。既存 bounded proof と oracle の Pass はその宣言領域だけの保証である。
 
-WAV-PCM-CONV-007 の f32 NaN sign/payload/quiet bit 保存は Required/Fail とする。
-同形式再 encode の lossless 契約を維持し、MP4 の Accepted residual を WAV へ転用しない。
-decode/writer scalar の NaN 分類 Pass は bit 保存や reader/writer 合成の証明ではない。
-本番の mono/1 sample の `decode_wav` と `read_wav_range` で、入力 `0x7f800001` は
-`f64` bits `0x7ff8000020000000` となり、同形式 writer の出力は `0x7fc00001` になる。
-quiet bit 不保存の反例により WAV-PCM-CONV-007 / WAV-ROUNDTRIP-010 overall は Fail である。
-NaN を除外する既存 proptest の Pass は、その入力領域だけの保証として維持する。
-Kani 0.68.0 / CBMC 6.11.0 は同じ production scalar 経路で NaN を固定表現に変換する。
-`0x7f800001` は CBMC の f32 NaN 出力値と同じため、往復 bit 同一性の assertion が SUCCESSFUL になる。
-この verdict を native の NaN sign/payload/quiet bit 保存の保証から除外する。
-[定数・シンボリック入力の再現と原因](../../evidence/al274-native-kani-float-semantics/verification.md)を参照する。
-production semantics と公開契約は変更せず、修正要否・契約判断は別 slice とする。
-whole-call/dynamic arbitrary length の形式的保証は Deferred/未証明である。
-[反例・復元・隣接 proof の証跡](../../evidence/al274-wav-nan-bits-proof/verification.md)を参照する。
-詳細な保証境界は[boundary spec](./formal-verification-boundary.md)を参照する。
+WAV・MP4・AVI には共通の処理契約を適用する。同一 PCM 形式の無変換転送ではサンプル語の全ビットを保存する。浮動小数点の精度変換では、signaling と quiet の両方を NaN として扱い、変換の各方向で NaN → NaN と既存の非 NaN 精度を要求する。精度変換で NaN の符号・payload・quiet bit の完全保存は Accepted residual とする。DSP・解析・再生の非有限値処理は各製品境界で規定する。[PCM の処理境界と NaN 契約](./formal-verification-boundary.md#pcm-の処理境界と-nan-契約)
+
+WAV の本番 reader/range reader と writer の観測値 `0x7f800001 → 0x7ff8000020000000 → 0x7fc00001` は、二度の精度変換を経ても NaN を維持している。この値の変化を精度変換では許容し、無変換転送で起きた場合は不具合と判定する。旧 bit 同一性 assertion の Fail を保持し、WAV-PCM-CONV-007 / WAV-ROUNDTRIP-010 の現行 overall は Required/NotRun とする。既存 scalar proof と非 NaN proptest の Pass は宣言範囲に限る。CBMC の固定 NaN 表現による bit 一致は native の保証から除外する。[native 反例](../../evidence/al274-wav-nan-bits-proof/verification.md)・[Kani 診断](../../evidence/al274-native-kani-float-semantics/verification.md)
+
+MP4 C2 の sample byte copy と AVI の first-audio `wb` 連結では、局所 proof が扱う形状で選択した PCM payload を照合する。MP4 C4 の f32 → f64 は精度変換であり、f64 scalar はワイヤ同一性を照合する。AVI の WAVEFORMATEX の float 接続は固定の非 NaN 入力を照合済みで、NaN 分類を含む製品接続は Required/NotRun である。[処理境界別 coverage matrix](../../evidence/al274-kani-coverage-matrix/coverage-matrix.md)
 
 ## 器の選択規則
 
@@ -536,8 +526,9 @@ suite と `#[cfg(kani)]` bounded proof harness を同居させる。
   parser による先頭 PCM 選択の各接続で、前段の事後条件が後段の事前条件を
   満たし、合成結果が要求された保証を満たすことを示す。
   有限モデル、生成テスト、統合テストは、それぞれが検証した領域に限って
-  記録する。f32 NaN の sign/payload/quiet bit の同一性は現行契約外の
-  Accepted residual であり、NaN 分類と f64 のワイヤ同一性は維持する。
+  記録する。f32 → f64 精度変換での NaN sign/payload/quiet bit の同一性は
+  Accepted residual であり、NaN 分類と非 NaN 精度を要求する。f64 のワイヤ同一性と
+  C2 の byte copy は無変換転送の規則を適用する。
   C1/C2/C5 は production seam の prefix-transition proof、documented induction、parser oracle で接続し、
   C3/C4/C6 は既存 proof/oracle に接続する。ただし任意長合成は machine-checked theorem ではないため、
   Property overall を Pass へ flip すると保証範囲の変更解釈になる。Required / Property overall NotRun を維持し、
