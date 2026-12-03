@@ -95,6 +95,8 @@ Directory: `docs/designs`
 | DESIGN-ePSeRjqQjfccNtLIYTkSu | ruviform f4d1334e pin 追従の設計 | approved | [ruviform-f4d1334e-rev-watch.md](./ruviform-f4d1334e-rev-watch.md) |
 | DESIGN-P7w4JrB8sNd2UeA0kx6V | Ruviform ffc2aecb pin の更新と復帰 | approved | [ruviform-ffc2aecb-rev-watch.md](./ruviform-ffc2aecb-rev-watch.md) |
 | DESIGN-C8tQ5nH2rV6bW3kF9zLe | Ruviform 4ad7e1e1 pin の更新と復帰 | approved | [ruviform-4ad7e1e1-rev-watch.md](./ruviform-4ad7e1e1-rev-watch.md) |
+| DESIGN-00d1aa2c127revwatch | Ruviform 00d1aa2c 追従の依存境界 | approved | [ruviform-00d1aa2c-rev-watch.md](./ruviform-00d1aa2c-rev-watch.md) |
+| DESIGN-al274CostMatrixCompletion | Issue #274 controlled assurance-pack cost matrix completion の設計 | draft | [al274-cost-matrix-completion.md](./al274-cost-matrix-completion.md) |
 
 ## Settled <!-- doc-suite:settled-index -->
 

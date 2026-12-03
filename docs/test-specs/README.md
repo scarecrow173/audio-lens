@@ -87,6 +87,8 @@ Directory: `docs/test-specs`
 | TSPEC-XupYfPTJQIxWSvyOMGVrm | ruviform f4d1334e pin 追従の検証仕様 | approved | [ruviform-f4d1334e-rev-watch.md](./ruviform-f4d1334e-rev-watch.md) |
 | TSPEC-L6mQ3vN9aRe2Pj0ywX7K | Ruviform ffc2aecb pin の Consumer 回帰検証仕様 | approved | [ruviform-ffc2aecb-rev-watch.md](./ruviform-ffc2aecb-rev-watch.md) |
 | TSPEC-X6hP3vA8mG2cY5jR7nKu | Ruviform 4ad7e1e1 pin の Consumer 回帰検証仕様 | approved | [ruviform-4ad7e1e1-rev-watch.md](./ruviform-4ad7e1e1-rev-watch.md) |
+| TEST-00d1aa2c127revwatch01 | Ruviform 00d1aa2c 追従の検証仕様 | approved | [ruviform-00d1aa2c-rev-watch.md](./ruviform-00d1aa2c-rev-watch.md) |
+| TSPEC-al274CostMatrixCompletion | Issue #274 controlled assurance-pack cost matrix completion の検証 | proposed | [al274-cost-matrix-completion.md](./al274-cost-matrix-completion.md) |
 
 ## Settled <!-- doc-suite:settled-index -->
 
