@@ -1,0 +1,12 @@
+{
+  "tested_commit": "fdc96e5f22058a2fa6e4d5b2d37c83eb6d48dd66",
+  "base_commit": "3a3a2d73015b87ec3c11581af7ca86d420b8c65c",
+  "started_at": "2026-12-03T17:40:38.4047569Z",
+  "files": {
+    "Cargo.lock": "e27454d31d3b0b66f5229a107d4df5dc08b34c524a127b89461aab16fda95219",
+    "crates/al-media/tests/formal_wav.rs": "4e4e62a4cca741f467a669f75f7aee82fb7f32d9a76af69bbe0160f1bbb53230",
+    "mise.toml": "83787773362d241b7a4e8b8587fdd43afb0ab8809cffebaf71184a8e5ce3956a",
+    "crates/al-media/src/wav.rs": "922d379a65b8651ff84afe983bb8ebe196a17c51f5b155f21e51ea31eec2c3c8",
+    "tools/run-formal-kani.mjs": "43d44888bd793cd812a99ceab8f980f6c6ba1641a3261700bb193948d090c6c1"
+  }
+}

@@ -93,7 +93,7 @@ Kani local proof の第一候補は次の性質である。
 
 ### 現行 assurance pack の成立状況
 
-現行 registry には 104 件の canonical harness がある。うち baseline `c91b8ce20c90733fa21098451cb768a74425884d` 以降に追加された local proof は 85 件で、対応 evidence は Pass を記録している。直近の追加は MP4-PCM-EXTRACT-007 C1/C2/C5 prefix-transition connection 4 件で、その前段には C6 fixed 2-entry first PCM selection 1 件、MP4-TABLE-005 residual closure の time accumulation 3 件と finite-shape/multi-chunk 6 件がある。残り 19 件は legacy inventory であり、`detect_format_signature_rules` だけが small legacy proof として Pass、他は timeout/NotRun evidence である。`spike_` 12 件は canonical registry に混ぜない。30 Property の coverage matrix では正規 proptest は 13 件で、WAV terminal chunk regression 1 件、MP4 C1/C2/C5 parser oracle 3 件、MP4 C6 parser integration oracle 7 件の deterministic regression 11 件は proptest 件数に含めない。
+現行 registry は 108 canonical harness、89 local proof、19 legacy inventory、spike excluded 12 件である。直近の追加は WAV-FMT-005 role/completion 2 件と WAV-WRITER-009 parameter/header/finish 2 件。local proof の Pass は各境界の raw evidence で判断する。legacy の `detect_format_signature_rules` のみ small legacy Pass、残りは timeout/NotRun evidence である。30 Property の coverage matrix は正規 proptest 14 件と deterministic regression 18 件を分けて数える。既存 controlled pack の 85 member 実測と、現行 89 member pack の未測定 cost を混同しない。
 
 2026-11-30 時点の照合正本は `evidence/al274-kani-coverage-matrix/coverage-matrix.json` / `coverage-matrix.md` / `cost-comparison.md` である。matrix は各 harness の Property ID、production subject、requirement state、verdict、assurance kind、input/state domain、bound、assume/stub、boundary split、接続条件、未証明 scope、mutation evidence、rerun group、evidence path、cost comparability を保持し、`validate-matrix.mjs` が runner registry・group・spike exclusion・proptest inventory・evidence path existence を fail-closed で照合する。
 
@@ -156,7 +156,7 @@ production `decode_pcm_bytes` の mid-sample/mid-frame validation と fixed smal
 - AVI video metadata/features、missing/undecodable auds の partial ingest。
 - writer の header/backpatch/padding 全体。個別算術だけを Kani に切り出し、writer output decode round-trip は proptest primary にする。
 
-proptest の Pass は exhaustive proof ではない。一方で、Kani proof が Pass しても proptest を不要にしない。local helper の証明と production integration の接続条件は別だからである。正規 property test は 13 件を維持し、変更クレートの回帰 test とともに実施する。
+proptest の Pass は exhaustive proof ではない。一方で、Kani proof が Pass しても proptest を不要にしない。local helper の証明と production integration の接続条件は別だからである。正規 property test は 14 件し、変更クレートの回帰 test とともに実施する。
 
 Fuzzing は現行必須 lane ではない。導入する場合も Kani/proptest の代替ではなく、広い構造入力空間に対する継続的探索として位置付ける。
 
@@ -210,11 +210,11 @@ Lean の導入候補は、Kani の bounded model checking では任意長・任�
 | WAV-RIFF-002 RIFF size/input length | Kani local | Pass | signature/read/seek、chunk scan、fmt/data/PCM、diagnostics、I/O、allocation、公開 API 全体 no-panic |
 | WAV-CHUNK-003 chunk boundary | Kani local + proptest mutation | Pass | 大きな chunk 数、未知 chunk semantic |
 | WAV-SCAN-004 scan progress | Kani local | Pass | 4 valid chunk 以上、無制限 scan termination |
-| WAV-FMT-005 fmt/data presence/order | proptest primary + selective Kani | NotRun | selective formal proof 未実装 |
+| WAV-FMT-005 fmt/data presence/order | generated/native parser oracle + selective Kani | Pass（Required selective local） | role/required chunks の full scalar・固定16 byte prefix。data extent/alignment、whole-call/任意回数 scan は proof 対象外。[証跡](../../evidence/al274-wav-selective-closure/verification.md) |
 | WAV-PCM-LAYOUT-006 format/layout validation | Kani local + proptest mutation | Pass | data length/frame alignment、PCM conversion、Vec decode、parser integration、diagnostics、I/O、allocation、公開 API 全体 no-panic |
 | WAV-PCM-CONV-007 PCM conversion | Kani local + proptest round-trip | integer/float の decode と writer encode の scalar proof は Pass、Property 全体は NotRun | decode 側 f32 NaN payload/sign exactness、writer 全体の NaN ビット保存、data length/frame alignment、frame interleaving、Vec/sample loop、round-trip 全体、parser integration、diagnostics、I/O、allocation、公開 API 全体 no-panic |
 | WAV-RANGE-008 range validation/byte offset/slice exactness | Kani local + proptest integration | Pass | I/O、allocation、PCM、diagnostic |
-| WAV-WRITER-009 writer parameter/header/backpatch | proptest primary + selective Kani | NotRun | selective arithmetic proof 未実装 |
+| WAV-WRITER-009 writer parameter/header/backpatch | proptest + native wire oracle + selective Kani | Pass（Required selective local） | 全5 encoding・全幅 parameter/length・固定44 byte header。I/O/任意長 sample loop は未証明。[証跡](../../evidence/al274-wav-selective-closure/verification.md) |
 | WAV-ROUNDTRIP-010 writer/reader round-trip | proptest primary | Property Tested Pass / formal Deferred | symbolic end-to-end Kani は Deferred |
 | WAV-CORRUPT-011 corruption/truncation no-panic | proptest primary | Property Tested Pass / formal Deferred | whole-call Kani は timeout evidence のまま |
 | MP4-SIG-001 MP4 signature | Kani local + proptest | Pass | free/mdat 先頭 MP4、decode capability |

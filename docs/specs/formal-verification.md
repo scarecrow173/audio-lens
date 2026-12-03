@@ -4,7 +4,7 @@ type: "spec"
 status: "proposed"
 title: "formal verification (D 層) 導入: Property 起点の手法選択と WAV codec / MP4・AVI container 標的 (Issue #256)"
 created: "2026-11-20"
-updated: "2026-11-30"
+updated: "2026-12-04"
 owners: []
 relations:
   source:
@@ -65,12 +65,33 @@ Kani、TLA+、Lean は固定された昇格路ではなく、Property・保証�
 実行予算に応じて選ぶ補完的な手法である。Issue #274 における検証境界の
 正本は `docs/specs/formal-verification-boundary.md`、現行 registry と
 Property/cost の照合正本は `evidence/al274-kani-coverage-matrix/` である。
-現行の canonical harness は 104 件、その内訳は 85 local proof
+現行の canonical harness は 108 件、その内訳は 89 local proof
 (Pass evidence)と 19 legacy inventory、spike excluded は 12 件、正規
-proptest は 13 件、MP4 parser oracle を含む deterministic regression は 11 件である。
+proptest は 14 件、WAV/MP4 parser oracle を含む deterministic regression は 18 件である。
 本文書は Property ごとの詳細な旧来仕様と設計経緯を保持するが、実行分類、
 保証種別、未証明 scope、cost comparability は boundary spec と coverage
 matrix に従う。文書責務の全面再構成は audio-lens#278 に残す。
+
+## WAV-FMT-005 / WAV-WRITER-009 selective local boundary
+
+`wav-fmt` は production の `wav_chunk_role` と `wav_required_chunks` を検証する。
+全 tag/presence/body length と、固定 16 byte fmt prefix・全 u64 data extent が対象である。
+重複、fmt size 下限/上限、presence、zero channel/rate、固定 prefix の全 field を含む。
+data extent/frame alignment は既存 `WavDataLayout` の別境界であり、この proof へ含めない。
+fmt/data の両順序は role の相手側 presence 非依存と公開 parser oracle で確認する。
+
+`wav-writer-structure` は全 5 encoding・全 u16 channels・全 u32 sample rate の
+parameter/header と、全 u64 data length の finish/padding を検証する。
+固定 44 byte header の wire fields、placeholder、overflow、backpatch size を含む。
+patch offset 4/40 と実際の出力 bytes の接続は native wire oracle で補完する。
+
+両 Property の Required selective local assurance はこの境界で判断する。
+whole-call/end-to-end symbolic proof、dynamic arbitrary length、任意回数の loop、
+diagnostics、I/O、allocation、公開 API 全体 no-panic は Deferred/未証明領域である。
+WAV-PCM-CONV-007 overall と MP4/AVI の判断へ転用しない。
+再実行、bound、mutation、cost、Sync Commit は
+[WAV slice 証跡](../../evidence/al274-wav-selective-closure/verification.md)を参照する。
+既存 controlled pack は 85 member の過去の実測で、現行 89 member pack は未測定である。
 
 ## 器の選択規則
 
@@ -940,7 +961,7 @@ RawVec/Layout/capacity 計算である。これらは検証対象の安全性・
   formal_containers`)。
 - `mise run test-formal-kani`: Kani lane。env-detect の結果に
   応じて pass/fail/not_run/unsupported を JSON verdict で返す。
-  登録 harness は 104 件(WAV 26 +
+  登録 harness は 108 件(WAV 30 +
   MP4 scan 1 + MP4 table chunk-map 14 + MP4 table time 3 + MP4 table finite-shape 6 + MP4 PCM declaration/capability 2 + MP4 PCM first-selection 1 + MP4 PCM connection 4 + MP4 PCM extraction 5 + MP4 PCM stream copy 2 + MP4 PCM decode validation/ordering 7 + MP4 PCM float conversion 2 + MP4/AVI boundary 2 +
   AVI movi tag 1 + AVI movi composition 1 +
   AVI movi scan 1 + AVI stream kind 1 + AVI strh declaration 1 + AVI video strf declaration 1 +
@@ -948,7 +969,9 @@ RawVec/Layout/capacity 計算である。これらは検証対象の安全性・
   AVI `wb` concatenation 1 + AVI `strh` presence 1 + AVI clock start 1 +
   AVI clock advance 2 + AVI clock composition 3 +
   legacy containers 10)。
-  `AL_KANI_HARNESS_GROUP="wav-riff"` は WAV-RIFF-002 の
+  `AL_KANI_HARNESS_GROUP="wav-fmt"` は WAV-FMT-005 の 2 proof、
+  `"wav-writer-structure"` は WAV-WRITER-009 の 2 proof、
+  `"wav-riff"` は WAV-RIFF-002 の
   1 proof、`"wav-chunk-scan"` は
   WAV-CHUNK-003/WAV-SCAN-004 の 2 proof、`"wav-range"` は
   WAV-RANGE-008 の 2 proof、`"wav-pcm-layout"` は

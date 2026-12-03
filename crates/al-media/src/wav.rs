@@ -458,6 +458,43 @@ fn riff_size_matches_file_len(riff_size: u32, file_len: u64) -> bool {
     file_len >= 12 && u64::from(riff_size) == file_len - 8
 }
 
+#[derive(Debug, PartialEq, Eq)]
+enum WavChunkRole {
+    Fmt,
+    Data,
+    Ignore,
+}
+
+fn wav_chunk_role(
+    tag: [u8; 4],
+    has_fmt: bool,
+    has_data: bool,
+    body_len: u64,
+) -> Result<WavChunkRole, &'static str> {
+    match &tag {
+        b"fmt " if has_fmt => Err("duplicate fmt chunk"),
+        b"fmt " if body_len > 4096 => Err("fmt chunk unreasonably large"),
+        b"fmt " => Ok(WavChunkRole::Fmt),
+        b"data" if has_data => Err("duplicate data chunk"),
+        b"data" => Ok(WavChunkRole::Data),
+        _ => Ok(WavChunkRole::Ignore),
+    }
+}
+
+fn wav_required_chunks(
+    fmt: Option<FmtChunk>,
+    pcm: Option<(u64, u64)>,
+) -> Result<(FmtChunk, (u64, u64)), &'static str> {
+    let fmt = fmt.ok_or("missing fmt chunk")?;
+    if fmt.channels == 0 {
+        return Err("fmt declares zero channels");
+    }
+    if fmt.sample_rate == 0 {
+        return Err("fmt declares zero sample rate");
+    }
+    Ok((fmt, pcm.ok_or("missing data chunk")?))
+}
+
 /// Walk RIFF chunk headers from a seekable source. Only the `fmt `
 /// body is read; `data` and unknown chunks are skipped by offset.
 pub(crate) fn wav_layout<R: Read + Seek>(r: &mut R) -> Result<WavLayout, MediaError> {
@@ -482,8 +519,6 @@ pub(crate) fn wav_layout<R: Read + Seek>(r: &mut R) -> Result<WavLayout, MediaEr
         ));
     }
 
-    // A fmt body beyond this is not a PCM header anyone produces.
-    const MAX_FMT_BYTES: u64 = 4096;
     let mut fmt: Option<FmtChunk> = None;
     let mut pcm: Option<(u64, u64)> = None;
     let mut offset = 12u64;
@@ -514,40 +549,32 @@ pub(crate) fn wav_layout<R: Read + Seek>(r: &mut R) -> Result<WavLayout, MediaEr
             }
         };
         let body_len = step.body_end - step.body_start;
-        match &h[0..4] {
+        match wav_chunk_role(
+            h[..4].try_into().unwrap(),
+            fmt.is_some(),
+            pcm.is_some(),
+            body_len,
+        )
+        .map_err(MediaError::malformed)?
+        {
             // Duplicate fmt/data are rejected rather than silently
             // last-wins: dropping an earlier `data` chunk would discard
             // part of the input, breaking the no-loss decode contract.
-            b"fmt " => {
-                if fmt.is_some() {
-                    return Err(MediaError::malformed("duplicate fmt chunk"));
-                }
-                if body_len > MAX_FMT_BYTES {
-                    return Err(MediaError::malformed("fmt chunk unreasonably large"));
-                }
+            WavChunkRole::Fmt => {
                 let mut body = vec![0u8; body_len as usize];
                 read_at(r, step.body_start, &mut body)?;
                 fmt = Some(parse_fmt(&body)?);
             }
-            b"data" => {
-                if pcm.is_some() {
-                    return Err(MediaError::malformed("duplicate data chunk"));
-                }
+            WavChunkRole::Data => {
                 pcm = Some((step.body_start, body_len));
             }
-            _ => {}
+            WavChunkRole::Ignore => {}
         }
         offset = step.next_offset;
     }
 
-    let fmt = fmt.ok_or_else(|| MediaError::malformed("missing fmt chunk"))?;
-    if fmt.channels == 0 {
-        return Err(MediaError::malformed("fmt declares zero channels"));
-    }
-    if fmt.sample_rate == 0 {
-        return Err(MediaError::malformed("fmt declares zero sample rate"));
-    }
-    let (data_offset, data_len) = pcm.ok_or_else(|| MediaError::malformed("missing data chunk"))?;
+    let (fmt, (data_offset, data_len)) =
+        wav_required_chunks(fmt, pcm).map_err(MediaError::malformed)?;
     let data = WavDataLayout::new(data_offset, data_len, fmt.block_align)
         .ok_or_else(|| MediaError::malformed("data chunk ends mid-frame"))?;
     Ok(WavLayout { fmt, data })
@@ -1400,6 +1427,89 @@ mod writer_integer_proofs {
     }
 }
 
+#[derive(Debug, PartialEq, Eq)]
+enum WavWriterParamError {
+    Channels,
+    SampleRate,
+    BlockAlign,
+    ByteRate,
+}
+
+struct WavWriterHeader {
+    bits: u16,
+    block_align: u16,
+    byte_rate: u32,
+    format_tag: u16,
+    channels: u16,
+    sample_rate: u32,
+}
+
+impl WavWriterHeader {
+    fn new(
+        encoding: WavEncoding,
+        channels: u16,
+        sample_rate: u32,
+    ) -> Result<Self, WavWriterParamError> {
+        if channels == 0 {
+            return Err(WavWriterParamError::Channels);
+        }
+        if sample_rate == 0 {
+            return Err(WavWriterParamError::SampleRate);
+        }
+        let bits = encoding.bits_per_sample();
+        let block_align = u32::from(channels) * u32::from(bits / 8);
+        if block_align > u32::from(u16::MAX) {
+            return Err(WavWriterParamError::BlockAlign);
+        }
+        let byte_rate = sample_rate
+            .checked_mul(block_align)
+            .ok_or(WavWriterParamError::ByteRate)?;
+        Ok(Self {
+            bits,
+            block_align: block_align as u16,
+            byte_rate,
+            format_tag: encoding.format_tag(),
+            channels,
+            sample_rate,
+        })
+    }
+
+    fn bytes(&self) -> [u8; 44] {
+        let mut bytes = [0; 44];
+        bytes[..4].copy_from_slice(b"RIFF");
+        bytes[8..16].copy_from_slice(b"WAVEfmt ");
+        bytes[16..20].copy_from_slice(&16u32.to_le_bytes());
+        bytes[20..22].copy_from_slice(&self.format_tag.to_le_bytes());
+        bytes[22..24].copy_from_slice(&self.channels.to_le_bytes());
+        bytes[24..28].copy_from_slice(&self.sample_rate.to_le_bytes());
+        bytes[28..32].copy_from_slice(&self.byte_rate.to_le_bytes());
+        bytes[32..34].copy_from_slice(&self.block_align.to_le_bytes());
+        bytes[34..36].copy_from_slice(&self.bits.to_le_bytes());
+        bytes[36..40].copy_from_slice(b"data");
+        bytes
+    }
+}
+
+struct WavWriterFinish {
+    pad: u64,
+    riff_size: u32,
+    data_size: u32,
+}
+
+impl WavWriterFinish {
+    fn new(data_len: u64) -> Option<Self> {
+        if data_len > u64::from(u32::MAX - 37) {
+            return None;
+        }
+        let pad = data_len % 2;
+        Some(Self {
+            pad,
+            riff_size: (36 + data_len + pad) as u32,
+            data_size: data_len as u32,
+        })
+    }
+}
+
 /// Streams `f64` samples into a RIFF/WAVE file.
 ///
 /// The header is written up front with placeholder sizes and patched
@@ -1422,52 +1532,41 @@ impl<W: Write + Seek> WavWriter<W> {
         channels: u16,
         sample_rate: u32,
     ) -> io::Result<Self> {
-        if channels == 0 {
-            return Err(io::Error::new(
-                io::ErrorKind::InvalidInput,
-                "channels must be > 0",
-            ));
-        }
-        if sample_rate == 0 {
-            return Err(io::Error::new(
-                io::ErrorKind::InvalidInput,
-                "sample_rate must be > 0",
-            ));
-        }
-        let bits = encoding.bits_per_sample();
-        // Compute in u32 so absurd channel counts fail explicitly
-        // instead of wrapping into a self-inconsistent header.
-        let block_align = u32::from(channels)
-            .checked_mul(u32::from(bits / 8))
-            .filter(|v| *v <= u32::from(u16::MAX))
-            .ok_or_else(|| {
-                io::Error::new(
+        let header = WavWriterHeader::new(encoding, channels, sample_rate).map_err(|error| {
+            let bits = encoding.bits_per_sample();
+            let block_align = u32::from(channels) * u32::from(bits / 8);
+            match error {
+                WavWriterParamError::Channels => {
+                    io::Error::new(io::ErrorKind::InvalidInput, "channels must be > 0")
+                }
+                WavWriterParamError::SampleRate => {
+                    io::Error::new(io::ErrorKind::InvalidInput, "sample_rate must be > 0")
+                }
+                WavWriterParamError::BlockAlign => io::Error::new(
                     io::ErrorKind::InvalidInput,
                     format!("channels {channels} x {}-bit exceeds WAV block_align", bits),
-                )
-            })? as u16;
-        let byte_rate = sample_rate
-            .checked_mul(u32::from(block_align))
-            .ok_or_else(|| {
-                io::Error::new(
+                ),
+                WavWriterParamError::ByteRate => io::Error::new(
                     io::ErrorKind::InvalidInput,
                     format!("sample_rate {sample_rate} x block_align {block_align} overflows u32"),
-                )
-            })?;
+                ),
+            }
+        })?;
+        let bytes = header.bytes();
         // Placeholder sizes; patched on finish.
-        out.write_all(b"RIFF")?;
-        out.write_all(&0u32.to_le_bytes())?;
-        out.write_all(b"WAVE")?;
-        out.write_all(b"fmt ")?;
-        out.write_all(&16u32.to_le_bytes())?;
-        out.write_all(&encoding.format_tag().to_le_bytes())?;
-        out.write_all(&channels.to_le_bytes())?;
-        out.write_all(&sample_rate.to_le_bytes())?;
-        out.write_all(&byte_rate.to_le_bytes())?;
-        out.write_all(&block_align.to_le_bytes())?;
-        out.write_all(&bits.to_le_bytes())?;
-        out.write_all(b"data")?;
-        out.write_all(&0u32.to_le_bytes())?;
+        out.write_all(&bytes[..4])?;
+        out.write_all(&bytes[4..8])?;
+        out.write_all(&bytes[8..12])?;
+        out.write_all(&bytes[12..16])?;
+        out.write_all(&bytes[16..20])?;
+        out.write_all(&bytes[20..22])?;
+        out.write_all(&bytes[22..24])?;
+        out.write_all(&bytes[24..28])?;
+        out.write_all(&bytes[28..32])?;
+        out.write_all(&bytes[32..34])?;
+        out.write_all(&bytes[34..36])?;
+        out.write_all(&bytes[36..40])?;
+        out.write_all(&bytes[40..44])?;
         Ok(Self {
             out,
             encoding,
@@ -1501,29 +1600,201 @@ impl<W: Write + Seek> WavWriter<W> {
     /// publish with the desired `Durability` for the bytes to reach
     /// the destination.
     pub fn finish(mut self) -> io::Result<W> {
-        if self.data_len > u64::from(u32::MAX - 37) {
-            return Err(io::Error::new(
+        let plan = WavWriterFinish::new(self.data_len).ok_or_else(|| {
+            io::Error::new(
                 io::ErrorKind::InvalidData,
                 "data chunk exceeds RIFF 32-bit size limit",
-            ));
-        }
-        let pad = self.data_len % 2;
-        if pad == 1 {
+            )
+        })?;
+        if plan.pad == 1 {
             self.out.seek(SeekFrom::End(0))?;
             self.out.write_all(&[0u8])?;
         }
         self.out.seek(SeekFrom::Start(4))?;
-        self.out
-            .write_all(&((36 + self.data_len + pad) as u32).to_le_bytes())?;
+        self.out.write_all(&plan.riff_size.to_le_bytes())?;
         self.out.seek(SeekFrom::Start(40))?;
-        self.out.write_all(&(self.data_len as u32).to_le_bytes())?;
+        self.out.write_all(&plan.data_size.to_le_bytes())?;
         Ok(self.out)
+    }
+}
+
+#[cfg(kani)]
+mod selective_structure_proofs {
+    use super::*;
+
+    #[kani::proof]
+    #[kani::unwind(45)]
+    fn wav_fmt_chunk_role_exact() {
+        let tag: [u8; 4] = kani::any();
+        let has_fmt: bool = kani::any();
+        let has_data: bool = kani::any();
+        let len: u64 = kani::any();
+        let actual = wav_chunk_role(tag, has_fmt, has_data, len);
+        let is_fmt = tag[0] == 102 && tag[1] == 109 && tag[2] == 116 && tag[3] == 32;
+        let is_data = tag[0] == 100 && tag[1] == 97 && tag[2] == 116 && tag[3] == 97;
+        let expected = if is_fmt && has_fmt {
+            Err("duplicate fmt chunk")
+        } else if is_fmt && len >= 4097 {
+            Err("fmt chunk unreasonably large")
+        } else if is_fmt {
+            Ok(WavChunkRole::Fmt)
+        } else if is_data && has_data {
+            Err("duplicate data chunk")
+        } else if is_data {
+            Ok(WavChunkRole::Data)
+        } else {
+            Ok(WavChunkRole::Ignore)
+        };
+        assert_eq!(actual, expected);
+    }
+
+    #[kani::proof]
+    #[kani::unwind(45)]
+    fn wav_fmt_required_chunks_exact() {
+        let body_len: usize = kani::any();
+        assert_eq!(waveformatex_accepts_body_len(body_len), body_len >= 16);
+        let prefix: [u8; 16] = kani::any();
+        let has_fmt: bool = kani::any();
+        let has_data: bool = kani::any();
+        let offset: u64 = kani::any();
+        let len: u64 = kani::any();
+        let fmt = waveformatex_declaration_fields(&prefix);
+        let channels = u16::from_le_bytes([prefix[2], prefix[3]]);
+        let rate = u32::from_le_bytes([prefix[4], prefix[5], prefix[6], prefix[7]]);
+        let expected_error = if !has_fmt {
+            Some("missing fmt chunk")
+        } else if channels == 0 {
+            Some("fmt declares zero channels")
+        } else if rate == 0 {
+            Some("fmt declares zero sample rate")
+        } else if !has_data {
+            Some("missing data chunk")
+        } else {
+            None
+        };
+        let actual = wav_required_chunks(has_fmt.then_some(fmt), has_data.then_some((offset, len)));
+        match (actual, expected_error) {
+            (Err(error), Some(expected)) => assert_eq!(error, expected),
+            (Ok((fmt, pcm)), None) => {
+                assert_eq!(pcm, (offset, len));
+                assert_eq!(fmt.channels, channels);
+                assert_eq!(fmt.sample_rate, rate);
+                assert_eq!(fmt.format_tag, u16::from_le_bytes([prefix[0], prefix[1]]));
+                assert_eq!(
+                    fmt.byte_rate,
+                    u32::from_le_bytes([prefix[8], prefix[9], prefix[10], prefix[11]])
+                );
+                assert_eq!(
+                    fmt.block_align,
+                    u16::from_le_bytes([prefix[12], prefix[13]])
+                );
+                assert_eq!(
+                    fmt.bits_per_sample,
+                    u16::from_le_bytes([prefix[14], prefix[15]])
+                );
+            }
+            _ => panic!("completion classification mismatch"),
+        }
+    }
+
+    fn encoding(selector: u8) -> WavEncoding {
+        match selector {
+            0 => WavEncoding::PcmS16,
+            1 => WavEncoding::PcmS24,
+            2 => WavEncoding::PcmS32,
+            3 => WavEncoding::Float32,
+            _ => WavEncoding::Float64,
+        }
+    }
+
+    #[kani::proof]
+    #[kani::unwind(45)]
+    fn wav_writer_parameters_header_exact() {
+        let selector: u8 = kani::any();
+        kani::assume(selector < 5);
+        let channels: u16 = kani::any();
+        let rate: u32 = kani::any();
+        let bits: u16 = match selector {
+            0 => 16,
+            1 => 24,
+            2 | 3 => 32,
+            _ => 64,
+        };
+        let block = u64::from(channels) * u64::from(bits / 8);
+        let bytes_per_second = u64::from(rate) * block;
+        let expected_error = if channels == 0 {
+            Some(WavWriterParamError::Channels)
+        } else if rate == 0 {
+            Some(WavWriterParamError::SampleRate)
+        } else if block > 65535 {
+            Some(WavWriterParamError::BlockAlign)
+        } else if bytes_per_second > 4294967295 {
+            Some(WavWriterParamError::ByteRate)
+        } else {
+            None
+        };
+        match (
+            WavWriterHeader::new(encoding(selector), channels, rate),
+            expected_error,
+        ) {
+            (Err(actual), Some(expected)) => assert_eq!(actual, expected),
+            (Ok(header), None) => {
+                let b = header.bytes();
+                assert_eq!(&b[..4], b"RIFF");
+                assert_eq!(&b[4..8], &[0; 4]);
+                assert_eq!(&b[8..16], b"WAVEfmt ");
+                assert_eq!(&b[16..20], &[16, 0, 0, 0]);
+                assert_eq!(
+                    u16::from_le_bytes([b[20], b[21]]),
+                    if selector >= 3 { 3 } else { 1 }
+                );
+                assert_eq!(u16::from_le_bytes([b[22], b[23]]), channels);
+                assert_eq!(u32::from_le_bytes([b[24], b[25], b[26], b[27]]), rate);
+                assert_eq!(
+                    u64::from(u32::from_le_bytes([b[28], b[29], b[30], b[31]])),
+                    bytes_per_second
+                );
+                assert_eq!(u64::from(u16::from_le_bytes([b[32], b[33]])), block);
+                assert_eq!(u16::from_le_bytes([b[34], b[35]]), bits);
+                assert_eq!(&b[36..40], b"data");
+                assert_eq!(&b[40..44], &[0; 4]);
+            }
+            _ => panic!("writer parameter classification mismatch"),
+        }
+    }
+
+    #[kani::proof]
+    fn wav_writer_finish_sizes_exact() {
+        let len: u64 = kani::any();
+        match WavWriterFinish::new(len) {
+            None => assert!(len > 4294967258),
+            Some(plan) => {
+                assert!(len <= 4294967258);
+                assert_eq!(plan.pad, len & 1);
+                assert_eq!(u64::from(plan.data_size), len);
+                assert_eq!(u64::from(plan.riff_size) + 8, 44 + len + (len & 1));
+                assert_eq!(plan.riff_size % 2, 0);
+            }
+        }
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn wav_completion_accepts_non_power_of_two_frame_alignment() {
+        let prefix = [0, 0, 8, 0, 0, 0, 0, 128, 0, 0, 0, 0, 25, 0, 0, 0];
+        let (fmt, (offset, len)) = wav_required_chunks(
+            Some(waveformatex_declaration_fields(&prefix)),
+            Some((0, 25)),
+        )
+        .unwrap();
+        let data = WavDataLayout::new(offset, len, fmt.block_align).unwrap();
+        assert_eq!(data.total_frames, 1);
+        assert_eq!(data.block_align, 25);
+    }
 
     fn make_wav(channels: u16, rate: u32, bits: u16, frames: &[i16]) -> Vec<u8> {
         let block_align = channels * (bits / 8);

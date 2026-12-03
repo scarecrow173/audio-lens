@@ -203,6 +203,11 @@ const WAV_RANGE_HARNESSES = [
   "wav_range_plan_invalid_ranges_error",
 ];
 const WAV_PCM_LAYOUT_HARNESSES = ["wav_pcm_layout_validation_exact"];
+const WAV_FMT_HARNESSES = ["wav_fmt_chunk_role_exact", "wav_fmt_required_chunks_exact"];
+const WAV_WRITER_STRUCTURE_HARNESSES = [
+  "wav_writer_parameters_header_exact",
+  "wav_writer_finish_sizes_exact",
+];
 const WAV_PCM_CONVERSION_HARNESSES = [
   "wav_pcm_integer_sample_width8_exact",
   "wav_pcm_integer_sample_width16_exact",
@@ -319,6 +324,8 @@ const HARNESS_GROUPS = {
   "wav-chunk-scan": WAV_CHUNK_SCAN_HARNESSES,
   "wav-range": WAV_RANGE_HARNESSES,
   "wav-pcm-layout": WAV_PCM_LAYOUT_HARNESSES,
+  "wav-fmt": WAV_FMT_HARNESSES,
+  "wav-writer-structure": WAV_WRITER_STRUCTURE_HARNESSES,
   "wav-pcm-conversion": WAV_PCM_CONVERSION_HARNESSES,
   "wav-pcm-float-conversion": WAV_PCM_FLOAT_CONVERSION_HARNESSES,
   "wav-writer-integer-encode": WAV_WRITER_INTEGER_ENCODE_HARNESSES,
@@ -372,6 +379,8 @@ const HARNESSES = [
   ...WAV_CHUNK_SCAN_HARNESSES,
   ...WAV_RANGE_HARNESSES,
   ...WAV_PCM_LAYOUT_HARNESSES,
+  ...WAV_FMT_HARNESSES,
+  ...WAV_WRITER_STRUCTURE_HARNESSES,
   ...WAV_PCM_CONVERSION_HARNESSES,
   ...WAV_PCM_FLOAT_CONVERSION_HARNESSES,
   ...WAV_WRITER_INTEGER_ENCODE_HARNESSES,

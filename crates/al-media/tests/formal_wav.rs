@@ -98,6 +98,111 @@ fn base_wav() -> Vec<u8> {
     w.finish().unwrap().into_inner()
 }
 
+#[test]
+fn fmt_data_order_presence_duplicates_and_precedence() {
+    let base = base_wav();
+    let fmt = &base[12..36];
+    let data = &base[36..];
+    let assemble = |chunks: &[&[u8]]| {
+        let mut bytes = base[..12].to_vec();
+        for chunk in chunks {
+            bytes.extend_from_slice(chunk);
+        }
+        let size = (bytes.len() - 8) as u32;
+        bytes[4..8].copy_from_slice(&size.to_le_bytes());
+        bytes
+    };
+    let forward = decode_wav(&assemble(&[fmt, data])).unwrap();
+    assert_eq!(decode_wav(&assemble(&[data, fmt])).unwrap(), forward);
+    let cases: &[(&[&[u8]], &str)] = &[
+        (&[], "missing fmt chunk"),
+        (&[data], "missing fmt chunk"),
+        (&[fmt], "missing data chunk"),
+        (&[fmt, fmt, data], "duplicate fmt chunk"),
+        (&[data, data, fmt], "duplicate data chunk"),
+        (&[fmt, data, fmt], "duplicate fmt chunk"),
+        (&[data, fmt, data], "duplicate data chunk"),
+    ];
+    for (chunks, reason) in cases {
+        let error = decode_wav(&assemble(chunks)).unwrap_err();
+        assert!(
+            matches!(error, al_media::MediaError::Malformed { reason: actual } if actual == *reason)
+        );
+    }
+    let mut zero = fmt.to_vec();
+    zero[10..12].fill(0);
+    let error = decode_wav(&assemble(&[&zero])).unwrap_err();
+    assert!(
+        matches!(error, al_media::MediaError::Malformed { reason } if reason == "fmt declares zero channels")
+    );
+    let error = decode_wav(&assemble(&[&zero, &zero])).unwrap_err();
+    assert!(
+        matches!(error, al_media::MediaError::Malformed { reason } if reason == "duplicate fmt chunk")
+    );
+}
+
+#[test]
+fn writer_header_backpatch_and_odd_padding_match_wire_oracle() {
+    for (encoding, bits, tag) in [
+        (WavEncoding::PcmS16, 16u16, 1u16),
+        (WavEncoding::PcmS24, 24, 1),
+        (WavEncoding::PcmS32, 32, 1),
+        (WavEncoding::Float32, 32, 3),
+        (WavEncoding::Float64, 64, 3),
+    ] {
+        for count in 0..=3 {
+            let mut writer =
+                WavWriter::new(io::Cursor::new(Vec::new()), encoding, 1, 48000).unwrap();
+            writer.write_samples(&vec![0.0; count]).unwrap();
+            let bytes = writer.finish().unwrap().into_inner();
+            let data_len = count * usize::from(bits / 8);
+            let pad = data_len & 1;
+            let mut expected = Vec::new();
+            expected.extend_from_slice(b"RIFF");
+            expected.extend_from_slice(&((36 + data_len + pad) as u32).to_le_bytes());
+            expected.extend_from_slice(b"WAVEfmt ");
+            expected.extend_from_slice(&16u32.to_le_bytes());
+            expected.extend_from_slice(&tag.to_le_bytes());
+            expected.extend_from_slice(&1u16.to_le_bytes());
+            expected.extend_from_slice(&48000u32.to_le_bytes());
+            expected.extend_from_slice(&(48000 * u32::from(bits / 8)).to_le_bytes());
+            expected.extend_from_slice(&(bits / 8).to_le_bytes());
+            expected.extend_from_slice(&bits.to_le_bytes());
+            expected.extend_from_slice(b"data");
+            expected.extend_from_slice(&(data_len as u32).to_le_bytes());
+            expected.resize(44 + data_len + pad, 0);
+            assert_eq!(bytes, expected);
+            assert_eq!(decode_wav(&bytes).unwrap().samples.len(), count);
+        }
+    }
+}
+
+#[test]
+fn writer_parameter_errors_preserve_kind_message_and_precedence() {
+    for (encoding, channels, rate, expected) in [
+        (WavEncoding::Float64, 0, 0, "channels must be > 0"),
+        (WavEncoding::Float64, u16::MAX, 0, "sample_rate must be > 0"),
+        (
+            WavEncoding::Float64,
+            u16::MAX,
+            1,
+            "channels 65535 x 64-bit exceeds WAV block_align",
+        ),
+        (
+            WavEncoding::PcmS16,
+            1,
+            u32::MAX,
+            "sample_rate 4294967295 x block_align 2 overflows u32",
+        ),
+    ] {
+        let error = WavWriter::new(io::Cursor::new(Vec::new()), encoding, channels, rate)
+            .err()
+            .unwrap();
+        assert_eq!(error.kind(), io::ErrorKind::InvalidInput);
+        assert_eq!(error.to_string(), expected);
+    }
+}
+
 fn wav_with_terminal_chunk(
     declared_size: u32,
     body_len: usize,
@@ -144,6 +249,43 @@ fn terminal_chunk_boundaries_follow_pad_and_exact_end_contract() {
 }
 
 proptest! {
+    #[test]
+    fn fmt_data_structure_follows_first_duplicate_or_presence(
+        chunks in prop::collection::vec((0u8..3, prop::collection::vec(any::<u8>(), 0..=7)), 0..=12),
+    ) {
+        let base = base_wav();
+        let mut bytes = base[..12].to_vec();
+        for (kind, body) in &chunks {
+            match kind {
+                1 => bytes.extend_from_slice(&base[12..36]),
+                2 => bytes.extend_from_slice(&base[36..]),
+                _ => {
+                    bytes.extend_from_slice(b"JUNK");
+                    bytes.extend_from_slice(&(body.len() as u32).to_le_bytes());
+                    bytes.extend_from_slice(body);
+                    if body.len() % 2 != 0 { bytes.push(0); }
+                }
+            }
+        }
+        let size = (bytes.len() - 8) as u32;
+        bytes[4..8].copy_from_slice(&size.to_le_bytes());
+        let duplicate = chunks.iter().enumerate().find(|(i, (kind, _))| {
+            *kind != 0 && chunks[..*i].iter().any(|(earlier, _)| earlier == kind)
+        });
+        let expected_error = if let Some((_, (kind, _))) = duplicate {
+            Some(if *kind == 1 { "duplicate fmt chunk" } else { "duplicate data chunk" })
+        } else if !chunks.iter().any(|(kind, _)| *kind == 1) {
+            Some("missing fmt chunk")
+        } else if !chunks.iter().any(|(kind, _)| *kind == 2) {
+            Some("missing data chunk")
+        } else { None };
+        match (decode_wav(&bytes), expected_error) {
+            (Err(al_media::MediaError::Malformed { reason }), Some(expected)) => prop_assert_eq!(reason, expected),
+            (Ok(audio), None) => prop_assert_eq!(audio, decode_wav(&base).unwrap()),
+            (actual, expected) => prop_assert!(false, "actual={actual:?} expected={expected:?}"),
+        }
+    }
+
     /// The decode contract: `Ok` or `Err(MediaError)`, never a panic.
     /// A panic here is the bug this suite guards.
     #[test]

@@ -1,0 +1,11 @@
+ts	phase	decision	why	evidence	result
+2026-12-03T17:00:00Z	start	単独 worker として WAV 2 Property のみ担当する	Dispatch の編集範囲と単独作業指定を優先する	task_65bfbcd0bdad	open
+2026-12-03T17:08:00Z	design	production の role/completion と writer header/finish の純粋境界を共有する	proof-only model と公開 I/O/diagnostic の symbolic whole-call を避ける	crates/al-media/src/wav.rs	implemented
+2026-12-03T17:12:00Z	verification	native lint と check を実行した	抽出した境界が通常 build に接続することを確認する	verification.md	Pass
+2026-12-03T17:34:04Z	boundary	frame 除算を WAV-FMT-005 の構造選択から分離した	元の boundary は presence/duplicate/order/unknown skip であり data layout の責務を広げない	evidence/al274-boundary/classification.json	production の検査を維持
+2026-12-03T17:34:56Z	proof	新規4 proof の初回 selective 実走が完了した	境界分離後の実装へ直接接続した保証を確認する	kani/wav-fmt/verdict.json; kani/wav-writer-structure/verdict.json	Pass
+2026-12-03T17:36:25Z	mutation	5 mutation の assertion failure と byte-for-byte 復元を確認した	oracle の検出能力を実測する	mutation-ledger.json	Pass
+2026-12-03T17:37:25Z	verification	mutation と重なった native 試行を除外して全必須 native check を再実行した	source が固定されない試行を最終 Pass に使わない	native-overlapped-mutation/README.md; native-checks.json	Pass
+2026-12-03T17:40:06Z	integration	最新 main 3a3a2d73 を取り込み実装を fdc96e5 に固定した	main の Ruviform pin 更新後の依存で最終検証する	execution-context.json	再検証中
+2026-12-03T17:41:41.9473224Z	audit	先頭3行とintegration行の時刻は手入力の概算として扱う	実行時刻はraw verdictとnative ledgerとgit commitを正本とし概算を実測へ転用しない	execution-context.json; native-checks.json; kani/	時刻記録を訂正
+2026-12-03T17:53:17.3094228Z	acceptance	fdc96e5 と最新 main 依存で最終検証を完了した	source hash と開始時刻を照合し未実行や中断を Pass にしない	ledger.json; verification.md	新規4と近傍7 Kani proof/native/mutation/matrix Pass、独立レビューと統合CIはNotRun

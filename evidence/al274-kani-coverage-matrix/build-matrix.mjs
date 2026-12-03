@@ -44,6 +44,9 @@ for (const [group, members] of Object.entries(groups)) {
 const floatOrderEvidence = "evidence/al274-mp4-pcm-float-order-proof/";
 
 const verdictPath = {
+  "wav-fmt": "evidence/al274-wav-selective-closure/kani/post-revert/wav-fmt/verdict.json",
+  "wav-writer-structure":
+    "evidence/al274-wav-selective-closure/kani/post-revert/wav-writer-structure/verdict.json",
   "wav-riff": "evidence/al274-wav-riff-proof/kani-canonical/verdict.json",
   "wav-range": "evidence/al274-proof-redesign/kani/verdict.json",
   "wav-pcm-layout": "evidence/al274-wav-pcm-layout-proof/kani-canonical/verdict.json",
@@ -170,6 +173,54 @@ function meta(
   };
 }
 const groupMeta = {
+  "wav-fmt": meta(
+    ["WAV-FMT-005"],
+    "crates/al-media/src/wav.rs wav_chunk_role / waveformatex_declaration_fields / wav_required_chunks",
+    "全 tag [u8;4]・presence bool・body length u64、全 fmt prefix [u8;16]・data offset/length u64",
+    "反復なし。16 byte prefix と scalar state。unwind 45 は固定 copy/標準ライブラリ処理のみ",
+    "assume/stub なし。既定 solver。I/O/alloc/diagnostic は境界外",
+    [
+      "role / required chunks の責務別 2 proof",
+      "full scalar domain。入力分割なし",
+      "production 判定・presence・固定 prefix fields のみ",
+    ],
+    "wav_layout が実 tag/body length/Option presence を role へ渡し、成功後だけ格納して required chunks へ渡す。両順序・missing・duplicate・優先・unknown skip は generated/native parser oracle で補完。任意回数 scan の合成は未証明",
+    [
+      "data extent/frame alignment は既存 WavDataLayout の別境界",
+      "whole-call/end-to-end symbolic proof",
+      "dynamic arbitrary length / 任意回数 scan",
+      "diagnostics",
+      "I/O",
+      "allocation",
+      "公開 API 全体 no-panic",
+    ],
+    "evidence/al274-wav-selective-closure/",
+    "production duplicate/completion mutation を Kani が検出し byte-for-byte revert 後に再実行。mutation-ledger.json を参照",
+  ),
+  "wav-writer-structure": meta(
+    ["WAV-WRITER-009"],
+    "crates/al-media/src/wav.rs WavWriterHeader::new/bytes / WavWriterFinish::new",
+    "全 5 encoding variant、全 channels u16 / sample rate u32、全 data length u64",
+    "反復なし。固定 44 byte header と scalar finish。unwind 45 は固定 byte copy のみ",
+    "selector <5 は公開 enum の全 variant の表現。stub なし",
+    [
+      "parameter/header と finish/padding の 2 proof",
+      "全 enum variant・scalar domain",
+      "production parameter/header/finish 計算。I/O shell は含まない",
+    ],
+    "WavWriter が header slice を従来と同じ write 順で出力し、finish plan を patch offset 4/40 と pad write へ渡す。固定 native wire oracle が接続を補完。writer whole-call は未証明",
+    [
+      "whole-call/end-to-end symbolic proof",
+      "dynamic arbitrary length / sample loop",
+      "PCM conversion / round-trip / interleaving",
+      "diagnostics",
+      "I/O",
+      "allocation",
+      "公開 API 全体 no-panic",
+    ],
+    "evidence/al274-wav-selective-closure/",
+    "production header/size/padding mutation を Kani が検出し byte-for-byte revert 後に再実行。mutation-ledger.json を参照",
+  ),
   "wav-riff": meta(
     ["WAV-RIFF-002"],
     "crates/al-media/src/wav.rs riff_size_matches_file_len",
@@ -1226,11 +1277,14 @@ const verdictOverride = {
   "WAV-RIFF-002": "Pass",
   "WAV-CHUNK-003": "Pass",
   "WAV-SCAN-004": "Pass",
-  "WAV-FMT-005": "NotRun",
+  "WAV-FMT-005": groupCost["wav-fmt"]?.verdict === "pass" ? "Pass" : "NotRun",
   "WAV-PCM-LAYOUT-006": "Pass",
   "WAV-PCM-CONV-007": "local proof Pass / Property overall NotRun",
   "WAV-RANGE-008": "Pass",
-  "WAV-WRITER-009": "Property Tested Pass / selective formal NotRun",
+  "WAV-WRITER-009":
+    groupCost["wav-writer-structure"]?.verdict === "pass"
+      ? "Pass"
+      : "Property Tested Pass / selective formal NotRun",
   "WAV-ROUNDTRIP-010": "Property Tested Pass / formal Deferred",
   "WAV-CORRUPT-011": "Property Tested Pass / formal Deferred",
   "MP4-SIG-001": "Pass",
@@ -1262,6 +1316,21 @@ for (const r of rows)
     }
   }
 function allocationFor(id) {
+  if (id === "WAV-FMT-005" || id === "WAV-WRITER-009") {
+    const fmt = id === "WAV-FMT-005";
+    return {
+      kani_exhaustive_scope: fmt
+        ? "全 tag/presence/body length、固定16 byte fmt prefix 全 fields、required chunks の presence/zero channel/rate 優先と extent 透過保持"
+        : "全5 encoding・全幅 channels/rate の parameter と固定44 byte header、全 u64 data length の finish/padding/size",
+      bounded_model_scope:
+        "反復なしの scalar/fixed prefix。公開 parser/writer 全体の symbolic proof へ拡張しない",
+      proptest_integration_scope: fmt
+        ? "0..12 chunks と unknown body 0..7 byte の生成 parser oracle、両順序/duplicate/presence/優先の native regression"
+        : "既存 parameter/sample alignment/round-trip proptest と5 encoding × 0..3 sample の独立 wire oracle、error kind/message/優先の native regression",
+      lean_candidate_scope: "任意回数 scan/sample loop の帰納証明は本 slice で導入しない",
+      deferred_scope: groupMeta[fmt ? "wav-fmt" : "wav-writer-structure"].unproven_scope.join("、"),
+    };
+  }
   if (id === "MP4-PCM-EXTRACT-007") {
     return {
       kani_exhaustive_scope:
@@ -1310,6 +1379,8 @@ function allocationFor(id) {
   };
 }
 const connectionOverride = {
+  "WAV-FMT-005": groupMeta["wav-fmt"].connection_conditions,
+  "WAV-WRITER-009": groupMeta["wav-writer-structure"].connection_conditions,
   "WAV-RIFF-002":
     "wav_layout が signature 確認後に同じ helper を呼び、error kind/message を変えないこと",
   "WAV-PCM-LAYOUT-006":
@@ -1324,6 +1395,8 @@ const connectionOverride = {
     "packet_ticks が avi_stream_clock_initial/step の production seam を使い、scalar error を既存 malformed reason へ写像すること。1 packet state composition は Pass、複数 packet accumulation/stream separation/parser integration の接続は未証明",
 };
 const unprovenOverride = {
+  "WAV-FMT-005": groupMeta["wav-fmt"].unproven_scope,
+  "WAV-WRITER-009": groupMeta["wav-writer-structure"].unproven_scope,
   "WAV-PCM-CONV-007": [
     "Float32 decode / writer encode の NaN 符号・ペイロード・quiet bit",
     "writer 全体の NaN ビット保存",
@@ -1454,6 +1527,12 @@ const spikeText =
 const spike = [...spikeText.matchAll(/fn\s+(spike_[A-Za-z0-9_]+)\s*\(/g)].map((m) => m[1]).sort();
 const proptest = [
   {
+    name: "fmt_data_structure_follows_first_duplicate_or_presence",
+    property_ids: ["WAV-FMT-005"],
+    verdict: "Property Tested Pass",
+    file: "crates/al-media/tests/formal_wav.rs",
+  },
+  {
     name: "decode_wav_never_panics_on_arbitrary_bytes",
     property_ids: ["WAV-CORRUPT-011"],
     verdict: "Property Tested Pass",
@@ -1533,6 +1612,17 @@ const proptest = [
   },
 ];
 const deterministic = [
+  ...[
+    "fmt_data_order_presence_duplicates_and_precedence",
+    "writer_header_backpatch_and_odd_padding_match_wire_oracle",
+    "writer_parameter_errors_preserve_kind_message_and_precedence",
+  ].map((name, index) => ({
+    name,
+    property_ids: [index === 0 ? "WAV-FMT-005" : "WAV-WRITER-009"],
+    verdict: "Pass",
+    file: "crates/al-media/tests/formal_wav.rs",
+    note: "WAV production seam と公開 parser/writer をつなぐ deterministic oracle。proptest には数えない",
+  })),
   {
     name: "terminal_chunk_boundaries_follow_pad_and_exact_end_contract",
     property_ids: ["WAV-CHUNK-003", "WAV-SCAN-004"],
@@ -1590,7 +1680,7 @@ const deterministic = [
 
 const matrix = {
   schema: "al274-kani-coverage-matrix/v1",
-  generated_at: "2026-12-03",
+  generated_at: "2026-12-04",
   baseline_origin_main: baseline,
   issue: "https://github.com/scarecrow173/audio-lens/issues/274",
   purpose:
@@ -1805,6 +1895,18 @@ const matrix = {
 
 if (priorMatrix?.cost_matrix) {
   matrix.cost_matrix = structuredClone(priorMatrix.cost_matrix);
+  const extensionMembers = [...groups["wav-fmt"], ...groups["wav-writer-structure"]];
+  matrix.cost_matrix.current_registry_extension = {
+    selected_members: extensionMembers,
+    current_member_count: rows.filter((r) => r.canonical_classification === "canonical local")
+      .length,
+    controlled_pack_verdict: "NotRun",
+    controlled_pack_elapsed_ms: null,
+    reason:
+      "既存 controlled pack は当時の85 member の実測。追加4 member は別 selective lane の cost で、89 member controlled pack の wall time は未測定。合算して補間しない",
+    selective_group_evidence: [verdictPath["wav-fmt"], verdictPath["wav-writer-structure"]],
+    boundary_evidence: "evidence/al274-wav-selective-closure/boundary-analysis.md",
+  };
   const measurementPath = matrix.cost_matrix.measurement_evidence;
   if (measurementPath && fs.existsSync(path.join(repo, measurementPath))) {
     const measurement = JSON.parse(fs.readFileSync(path.join(repo, measurementPath), "utf8"));
