@@ -31,6 +31,7 @@
 | `avi-clock-advance` | canonical-or-final | pass | 2/2 | 19.375 s | 356252 KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |
 | `avi-clock-composition` | post-revert | pass | 3/3 | 47.137 s | 323176 KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |
 | `mp4-pcm-declaration` | post-revert | pass | 2/2 | 19.373 s | 315984 KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |
+| `mp4-pcm-first-selection` | post-revert | pass | 1/1 | 9.916 s | 347564 KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |
 | `mp4-table-chunk-map` | canonical-entrypoint | pass | 14/14 | 580.185 s | 2596916 KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |
 | `mp4-table-time` | canonical-or-final | pass | 3/3 | 32.144 s | 397952 KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |
 | `mp4-table-finite-shape` | canonical-or-final | pass | 6/6 | 67.644 s | 3610864 KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |

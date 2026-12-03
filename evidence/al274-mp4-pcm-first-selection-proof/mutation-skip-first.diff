@@ -1,0 +1,9 @@
+--- a/crates/al-media/src/mp4.rs
++++ b/crates/al-media/src/mp4.rs
+@@ -977,6 +977,7 @@
+     sound
+         .iter()
+         .enumerate()
++        .skip(1)
+         .find_map(|(index, entry)| pcm_layout(entry).map(|layout| (index, entry, layout)))
+ }

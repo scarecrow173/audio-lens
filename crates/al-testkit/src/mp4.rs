@@ -93,6 +93,19 @@ pub struct Mp4TrackSpec {
     pub extra_trak_boxes: Vec<([u8; 4], Vec<u8>)>,
 }
 
+/// Sample-table box emission for writer fixtures that need absent or
+/// incomplete locating tables.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Mp4SampleTableEmission {
+    /// Emit the same table boxes as [`write_mp4`].
+    Complete,
+    /// Omit all sample-table boxes from `stbl`.
+    OmitAll,
+    /// Emit the table boxes except `stsz`, producing an incomplete
+    /// locating table.
+    OmitSampleSizes,
+}
+
 /// Whole-file spec for [`write_mp4`].
 pub struct Mp4Spec {
     /// `ftyp` major brand.
@@ -190,6 +203,34 @@ fn video_entry_body(spec: &Mp4EntrySpec) -> Vec<u8> {
 /// `ftyp`, extra top boxes, `mdat`, then `moov` (so `stco` offsets are
 /// known before `moov` is emitted).
 pub fn write_mp4(spec: &Mp4Spec) -> Vec<u8> {
+    write_mp4_impl(spec, None, None)
+}
+
+/// Serialize an [`Mp4Spec`], optionally replacing each track's sample
+/// description list and controlling sample-table box emission.
+///
+/// `entries_by_track` and `table_emission` must have one entry per
+/// track when present. This test-only writer extension does not change
+/// the default [`write_mp4`] output.
+pub fn write_mp4_with_entries_and_tables(
+    spec: &Mp4Spec,
+    entries_by_track: Option<&[Vec<Mp4EntrySpec>]>,
+    table_emission: Option<&[Mp4SampleTableEmission]>,
+) -> Vec<u8> {
+    write_mp4_impl(spec, entries_by_track, table_emission)
+}
+
+fn write_mp4_impl(
+    spec: &Mp4Spec,
+    entries_by_track: Option<&[Vec<Mp4EntrySpec>]>,
+    table_emission: Option<&[Mp4SampleTableEmission]>,
+) -> Vec<u8> {
+    if let Some(entries) = entries_by_track {
+        assert_eq!(entries.len(), spec.tracks.len());
+    }
+    if let Some(emission) = table_emission {
+        assert_eq!(emission.len(), spec.tracks.len());
+    }
     let mut ftyp = Vec::new();
     ftyp.extend_from_slice(&spec.major_brand);
     ftyp.extend_from_slice(&0u32.to_be_bytes()); // minor version
@@ -245,6 +286,7 @@ pub fn write_mp4(spec: &Mp4Spec) -> Vec<u8> {
         put_box(&mut moov, b"mvhd", &mvhd);
     }
     for (ti, t) in spec.tracks.iter().enumerate() {
+        let emission = table_emission.map_or(Mp4SampleTableEmission::Complete, |e| e[ti]);
         // tkhd (v0, flags=7)
         let mut tkhd = full_body(7, &[]);
         tkhd.extend_from_slice(&[0u8; 8]); // creation/modification
@@ -304,20 +346,27 @@ pub fn write_mp4(spec: &Mp4Spec) -> Vec<u8> {
         // stbl
         let mut stbl = Vec::new();
         {
+            let entries = entries_by_track.map_or_else(
+                || std::slice::from_ref(&t.entry),
+                |entries| entries[ti].as_slice(),
+            );
             let mut stsd = full_body(0, &[]);
-            stsd.extend_from_slice(&1u32.to_be_bytes());
-            let (etag, ebody) = match &t.entry {
-                spec_entry @ Mp4EntrySpec::Sound { codec, .. } => {
-                    (codec, sound_entry_body(spec_entry))
-                }
-                spec_entry @ Mp4EntrySpec::Video { codec, .. } => {
-                    (codec, video_entry_body(spec_entry))
-                }
-            };
-            put_box(&mut stsd, etag, &ebody);
+            stsd.extend_from_slice(&(entries.len() as u32).to_be_bytes());
+            for spec_entry in entries {
+                let (etag, ebody) = match spec_entry {
+                    spec_entry @ Mp4EntrySpec::Sound { codec, .. } => {
+                        (codec, sound_entry_body(spec_entry))
+                    }
+                    spec_entry @ Mp4EntrySpec::Video { codec, .. } => {
+                        (codec, video_entry_body(spec_entry))
+                    }
+                };
+                put_box(&mut stsd, etag, &ebody);
+            }
             put_box(&mut stbl, b"stsd", &stsd);
         }
-        {
+        let emit_table = !matches!(emission, Mp4SampleTableEmission::OmitAll);
+        if emit_table {
             let mut stts = full_body(0, &[]);
             stts.extend_from_slice(&(t.table.stts.len() as u32).to_be_bytes());
             for &(count, delta) in &t.table.stts {
@@ -326,7 +375,7 @@ pub fn write_mp4(spec: &Mp4Spec) -> Vec<u8> {
             }
             put_box(&mut stbl, b"stts", &stts);
         }
-        if let Some(ctts) = &t.table.ctts {
+        if emit_table && let Some(ctts) = &t.table.ctts {
             let mut body = full_body(0, &[]);
             body.extend_from_slice(&(ctts.len() as u32).to_be_bytes());
             for &(count, off) in ctts {
@@ -335,7 +384,7 @@ pub fn write_mp4(spec: &Mp4Spec) -> Vec<u8> {
             }
             put_box(&mut stbl, b"ctts", &body);
         }
-        if let Some(stss) = &t.table.stss {
+        if emit_table && let Some(stss) = &t.table.stss {
             let mut body = full_body(0, &[]);
             body.extend_from_slice(&(stss.len() as u32).to_be_bytes());
             for &i in stss {
@@ -343,7 +392,7 @@ pub fn write_mp4(spec: &Mp4Spec) -> Vec<u8> {
             }
             put_box(&mut stbl, b"stss", &body);
         }
-        {
+        if emit_table {
             let mut stsc = full_body(0, &[]);
             stsc.extend_from_slice(&(t.table.stsc.len() as u32).to_be_bytes());
             for &(first, spc, sd) in &t.table.stsc {
@@ -353,7 +402,7 @@ pub fn write_mp4(spec: &Mp4Spec) -> Vec<u8> {
             }
             put_box(&mut stbl, b"stsc", &stsc);
         }
-        {
+        if emit_table && !matches!(emission, Mp4SampleTableEmission::OmitSampleSizes) {
             let uniform = t
                 .table
                 .sample_sizes
@@ -371,7 +420,7 @@ pub fn write_mp4(spec: &Mp4Spec) -> Vec<u8> {
             }
             put_box(&mut stbl, b"stsz", &stsz);
         }
-        {
+        if emit_table {
             let mut stco = full_body(0, &[]);
             stco.extend_from_slice(&(chunk_offsets[ti].len() as u32).to_be_bytes());
             for &o in &chunk_offsets[ti] {

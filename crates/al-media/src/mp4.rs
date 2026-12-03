@@ -2488,6 +2488,26 @@ mod proofs {
         }
     }
 
+    fn expected_capability_width(layout: &PcmLayout) -> Option<usize> {
+        if layout.channels == 0 || layout.sample_rate == 0 {
+            None
+        } else {
+            expected_pcm_width(layout.float, layout.bits)
+        }
+    }
+
+    fn assert_same_sound_entry(actual: &SoundEntry, expected: &SoundEntry) {
+        assert_eq!(actual.format[0], expected.format[0]);
+        assert_eq!(actual.format[1], expected.format[1]);
+        assert_eq!(actual.format[2], expected.format[2]);
+        assert_eq!(actual.format[3], expected.format[3]);
+        assert_eq!(actual.channels, expected.channels);
+        assert_eq!(actual.bits, expected.bits);
+        assert_eq!(actual.sample_rate, expected.sample_rate);
+        assert_eq!(actual.lpcm_flags, expected.lpcm_flags);
+        assert_eq!(actual.pcmc, expected.pcmc);
+    }
+
     #[kani::proof]
     fn mp4_pcm_declaration_classification_exact() {
         let entry = symbolic_sound_entry();
@@ -2523,14 +2543,44 @@ mod proofs {
 
         let entry = symbolic_sound_entry();
         let actual = pcm_layout(&entry).as_ref().and_then(pcm_supported_width);
-        let expected = expected_pcm_layout(&entry).as_ref().and_then(|layout| {
-            if layout.channels == 0 || layout.sample_rate == 0 {
-                None
-            } else {
-                expected_pcm_width(layout.float, layout.bits)
-            }
-        });
+        let expected = expected_pcm_layout(&entry)
+            .as_ref()
+            .and_then(expected_capability_width);
         assert_eq!(actual, expected);
+    }
+
+    #[kani::proof]
+    #[kani::unwind(5)]
+    fn mp4_first_pcm_selection_len2_bounded_exact() {
+        let entries = [symbolic_sound_entry(), symbolic_sound_entry()];
+        let expected0 = expected_pcm_layout(&entries[0]);
+        let expected1 = expected_pcm_layout(&entries[1]);
+        let actual = first_pcm_declaration(&entries);
+
+        match (expected0, expected1) {
+            (Some(layout0), _) => {
+                let (index, entry, layout) = actual.expect("first PCM declaration wins");
+                assert_eq!(index, 0);
+                assert_same_sound_entry(entry, &entries[0]);
+                assert_eq!(layout, layout0);
+            }
+            (None, Some(layout1)) => {
+                let (index, entry, layout) = actual.expect("second PCM declaration is selected");
+                assert_eq!(index, 1);
+                assert_same_sound_entry(entry, &entries[1]);
+                assert_eq!(layout, layout1);
+            }
+            (None, None) => assert!(actual.is_none()),
+        }
+
+        if let Some(layout0) = expected0 {
+            if expected_capability_width(&layout0).is_none() {
+                let (index, _, layout) =
+                    actual.expect("unsupported capability does not skip first PCM");
+                assert_eq!(index, 0);
+                assert_eq!(layout, layout0);
+            }
+        }
     }
 
     #[kani::proof]

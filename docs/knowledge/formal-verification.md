@@ -115,7 +115,7 @@ open draft PR #281 は main に統合されていないが、WAV-RANGE-008 の r
 
 ## main 統合済み proof slice 群の知見
 
-PR #282 以降、WAV range、chunk scan、PCM layout scalar validation、format signature、MP4 box/scan/table chunk-map/PCM declaration/PCM extraction scalar/stream-copy、AVI chunk/movi/stream/strf/wb/timing arithmetic の local proof が段階的に統合された。現行 registry は canonical harness 90 件（local proof 71 件、legacy inventory 19 件）である。`header_reads_valid_ranges_slice_exact` と `header_reads_invalid_ranges_error` は WAV-RANGE-008 の exact replacement へ置き換えられて退役した。
+PR #282 以降、WAV range、chunk scan、PCM layout scalar validation、format signature、MP4 box/scan/table chunk-map/PCM declaration/PCM extraction scalar/stream-copy、AVI chunk/movi/stream/strf/wb/timing arithmetic の local proof が段階的に統合された。現行 registry は canonical harness 100 件（local proof 81 件、legacy inventory 19 件）である。`header_reads_valid_ranges_slice_exact` と `header_reads_invalid_ranges_error` は WAV-RANGE-008 の exact replacement へ置き換えられて退役した。
 
 主な local proof の最新の非 mutation pass evidence は、概ね次の範囲にある。
 
@@ -244,6 +244,11 @@ MP4 PCM の例では、scalar/copy/validation の proof が Pass しても、前
 NotRun のままである。[接続条件 C1–C6](../../evidence/al274-mp4-pcm-extract-boundary/boundary-analysis.md)
 は各段の仮定と実装の対応を分ける。f32 NaN のビット同一性のような現行契約外の
 Accepted residual は、Required な接続の未実施と区別する。
+
+fixed 2-entry first PCM selection では、scan 自体の bound より固定 4-byte fourcc 比較の
+builtin 展開が支配し、`#[kani::unwind(5)]` が必要だった。post-revert canonical lane は
+約 9.9 秒・peak RSS 約 339 MiB で、先頭 entry skip mutation を `index == 0` の反例で検出した。
+small scan でも、対象 loop 以外の固定長比較を unwinding budget の設計へ含める。
 
 ## コスト比較の現状と未解決事項
 
