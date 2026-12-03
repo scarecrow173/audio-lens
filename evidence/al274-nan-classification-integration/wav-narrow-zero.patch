@@ -1,0 +1,6 @@
+diff --git a/crates/al-media/src/wav.rs b/crates/al-media/src/wav.rs
+index 267b539e..2ada49d2 100644
+--- a/crates/al-media/src/wav.rs
++++ b/crates/al-media/src/wav.rs
+@@ -1315,0 +1316 @@
++    if v.is_nan() { return 0u32.to_le_bytes(); }

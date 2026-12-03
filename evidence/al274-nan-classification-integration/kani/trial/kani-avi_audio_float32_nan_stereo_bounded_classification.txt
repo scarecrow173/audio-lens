@@ -1,0 +1,49 @@
+# Original log SHA-256: 80F88D48876CB20350DCDD2C7DEA5BA402F9E73B779C9002E8187511B6CC8041
+# Excerpt: tool versions, selected checks and tail
+# exit=0 signal= timedOut=false error= elapsed_ms=17444 max_rss_kb=544496
+Kani Rust Verifier 0.68.0 (cargo plugin)
+CBMC 6.11.0
+...
+Check 293: avi::proofs::avi_audio_float32_nan_stereo_bounded_classification.assertion.5
+	 - Status: SUCCESS
+	 - Description: ""first frame left is NaN""
+	 - Location: crates/al-media/src/avi.rs:1952:9 in function avi::proofs::avi_audio_float32_nan_stereo_bounded_classification
+...
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.26s
+warning: the following packages contain code that will be rejected by a future version of Rust: al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 10`
+   Compiling al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.35s
+warning: the following packages contain code that will be rejected by a future version of Rust: al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 10`
+   Compiling al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.22s
+warning: the following packages contain code that will be rejected by a future version of Rust: al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 10`
+   Compiling al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.15s
+warning: the following packages contain code that will be rejected by a future version of Rust: al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 10`
+	Command being timed: "cargo kani -p al-media --tests --harness avi_audio_float32_nan_stereo_bounded_classification -Z stubbing"
+	User time (seconds): 15.50
+	System time (seconds): 2.68
+	Percent of CPU this job got: 100%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:18.09
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 544496
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 87
+	Minor (reclaiming a frame) page faults: 443954
+	Voluntary context switches: 33329
+	Involuntary context switches: 114
+	Swaps: 0
+	File system inputs: 0
+	File system outputs: 208648
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

@@ -1,0 +1,69 @@
+# Original log SHA-256: 7723B0D96842C79D6B3DA8366ED29DE10DBA1F57451345399DA888901577090D
+# Excerpt: tool versions, selected checks and tail
+# exit=1 signal= timedOut=false error= elapsed_ms=15071 max_rss_kb=495016
+Kani Rust Verifier 0.68.0 (cargo plugin)
+CBMC 6.11.0
+...
+Check 587: avi::proofs::avi_audio_float32_nan_stereo_bounded_classification.cover.1
+	 - Status: SATISFIED
+	 - Description: "positive signaling NaN"
+	 - Location: crates/al-media/src/avi.rs:1936:9 in function avi::proofs::avi_audio_float32_nan_stereo_bounded_classification
+...
+Check 588: avi::proofs::avi_audio_float32_nan_stereo_bounded_classification.cover.2
+	 - Status: SATISFIED
+	 - Description: "positive quiet NaN"
+	 - Location: crates/al-media/src/avi.rs:1940:9 in function avi::proofs::avi_audio_float32_nan_stereo_bounded_classification
+...
+Check 589: avi::proofs::avi_audio_float32_nan_stereo_bounded_classification.cover.3
+	 - Status: SATISFIED
+	 - Description: "negative signaling NaN"
+	 - Location: crates/al-media/src/avi.rs:1944:9 in function avi::proofs::avi_audio_float32_nan_stereo_bounded_classification
+...
+Check 590: avi::proofs::avi_audio_float32_nan_stereo_bounded_classification.cover.4
+	 - Status: SATISFIED
+	 - Description: "negative quiet NaN"
+	 - Location: crates/al-media/src/avi.rs:1948:9 in function avi::proofs::avi_audio_float32_nan_stereo_bounded_classification
+...
+Check 596: avi::proofs::avi_audio_float32_nan_stereo_bounded_classification.assertion.5
+	 - Status: FAILURE
+	 - Description: ""first frame left is NaN""
+	 - Location: crates/al-media/src/avi.rs:1982:9 in function avi::proofs::avi_audio_float32_nan_stereo_bounded_classification
+...
+warning: the following packages contain code that will be rejected by a future version of Rust: al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 11`
+   Compiling al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.20s
+warning: the following packages contain code that will be rejected by a future version of Rust: al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 11`
+   Compiling al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.21s
+warning: the following packages contain code that will be rejected by a future version of Rust: al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 11`
+   Compiling al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.14s
+warning: the following packages contain code that will be rejected by a future version of Rust: al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 11`
+Command exited with non-zero status 1
+	Command being timed: "cargo kani -p al-media --tests --harness avi_audio_float32_nan_stereo_bounded_classification -Z stubbing"
+	User time (seconds): 13.66
+	System time (seconds): 2.15
+	Percent of CPU this job got: 111%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:14.15
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 495016
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 1
+	Minor (reclaiming a frame) page faults: 383452
+	Voluntary context switches: 29150
+	Involuntary context switches: 95
+	Swaps: 0
+	File system inputs: 0
+	File system outputs: 170232
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 1

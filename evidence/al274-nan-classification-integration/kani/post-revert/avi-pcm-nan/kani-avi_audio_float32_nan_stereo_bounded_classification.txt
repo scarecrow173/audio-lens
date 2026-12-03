@@ -1,0 +1,66 @@
+# Original log SHA-256: 3E4BBCAA30589FC51F0CA8DDEFC243A066068712DB1D8B94F328371139C9F931
+# Excerpt: tool versions, selected checks, verdict and GNU time
+# exit=0 signal= timedOut=false error= elapsed_ms=11786 max_rss_kb=382524
+Kani Rust Verifier 0.68.0 (cargo plugin)
+CBMC 6.11.0
+...
+Check 636: avi::proofs::avi_audio_float32_nan_stereo_bounded_classification.cover.1
+	 - Status: SATISFIED
+	 - Description: "positive signaling NaN"
+	 - Location: crates/al-media/src/avi.rs:1936:9 in function avi::proofs::avi_audio_float32_nan_stereo_bounded_classification
+...
+Check 637: avi::proofs::avi_audio_float32_nan_stereo_bounded_classification.cover.2
+	 - Status: SATISFIED
+	 - Description: "positive quiet NaN"
+	 - Location: crates/al-media/src/avi.rs:1940:9 in function avi::proofs::avi_audio_float32_nan_stereo_bounded_classification
+...
+Check 638: avi::proofs::avi_audio_float32_nan_stereo_bounded_classification.cover.3
+	 - Status: SATISFIED
+	 - Description: "negative signaling NaN"
+	 - Location: crates/al-media/src/avi.rs:1944:9 in function avi::proofs::avi_audio_float32_nan_stereo_bounded_classification
+...
+Check 639: avi::proofs::avi_audio_float32_nan_stereo_bounded_classification.cover.4
+	 - Status: SATISFIED
+	 - Description: "negative quiet NaN"
+	 - Location: crates/al-media/src/avi.rs:1948:9 in function avi::proofs::avi_audio_float32_nan_stereo_bounded_classification
+...
+Check 645: avi::proofs::avi_audio_float32_nan_stereo_bounded_classification.assertion.5
+	 - Status: SUCCESS
+	 - Description: ""first frame left is NaN""
+	 - Location: crates/al-media/src/avi.rs:1982:9 in function avi::proofs::avi_audio_float32_nan_stereo_bounded_classification
+...
+ ** 0 of 3376 failed (245 unreachable)
+
+ ** 4 of 4 cover properties satisfied
+
+...
+
+
+VERIFICATION:- SUCCESSFUL
+Verification Time: 7.0421624s
+...
+warning: the following packages contain code that will be rejected by a future version of Rust: al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 12`
+	Command being timed: "cargo kani -p al-media --tests --harness avi_audio_float32_nan_stereo_bounded_classification -Z stubbing"
+	User time (seconds): 11.19
+	System time (seconds): 1.40
+	Percent of CPU this job got: 114%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:11.04
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 382524
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 159370
+	Voluntary context switches: 30557
+	Involuntary context switches: 71
+	Swaps: 0
+	File system inputs: 0
+	File system outputs: 32648
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

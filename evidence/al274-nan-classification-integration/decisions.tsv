@@ -1,0 +1,6 @@
+ts	phase	decision	why	evidence	result
+2026-12-04T07:39:00+09:00	start	Issue 274 の公開 Float32 数値経路を検証する	既存 scalar proof と公開接続に異なる入力領域がある	534ec253aad070b9eff9c4fbcb1d08b30c6339f7	origin/main と一致
+2026-12-04T07:43:00+09:00	境界	公開経路は整数ワイヤ語の固定例で照合し AVI の decode seam のみ形式化する	NaN 表現を契約にせず parser 全体の symbolic 展開を避ける	crates/al-media/tests/pcm_nan_classification.rs	3 形式を接続
+2026-12-04T07:46:00+09:00	mutation	NaN→0 と NaN→∞ を検出して変更前のバイト列を戻す	分類検査が値の破損を観測できることを示す	revert.txt	native 3 件失敗・Kani 1 件反例・復元 SHA 一致
+2026-12-04T07:49:00+09:00	lint	整数ワイヤ語の読み取りを固定配列へ変更する	Clippy が固定長の chunks_exact を指摘した	native-initial-exits.txt	再実行は全 native コマンド Pass
+2026-12-04T07:53:00+09:00	対照	全 NaN を正の quiet NaN に統一して実走する	表現だけが変わる実装を許容することを確認する	nan-representation-control.txt	3 件 Pass、復元後も 3 件 Pass

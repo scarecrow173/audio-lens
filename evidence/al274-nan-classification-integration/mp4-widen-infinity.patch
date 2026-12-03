@@ -1,0 +1,6 @@
+diff --git a/crates/al-media/src/mp4.rs b/crates/al-media/src/mp4.rs
+index 57db62e0..2332f915 100644
+--- a/crates/al-media/src/mp4.rs
++++ b/crates/al-media/src/mp4.rs
+@@ -1002,0 +1003 @@
++    let raw = if big_endian { u32::from_be_bytes(bytes) } else { u32::from_le_bytes(bytes) }; if raw & 0x7f80_0000 == 0x7f80_0000 && raw & 0x007f_ffff != 0 { return f64::INFINITY; }

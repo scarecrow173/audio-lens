@@ -1,0 +1,6 @@
+diff --git a/crates/al-media/src/wav.rs b/crates/al-media/src/wav.rs
+index 267b539e..edd57ff8 100644
+--- a/crates/al-media/src/wav.rs
++++ b/crates/al-media/src/wav.rs
+@@ -256,0 +257 @@
++    let raw = u32::from_le_bytes(bytes); if raw & 0x7f80_0000 == 0x7f80_0000 && raw & 0x007f_ffff != 0 { return 0.0; }
