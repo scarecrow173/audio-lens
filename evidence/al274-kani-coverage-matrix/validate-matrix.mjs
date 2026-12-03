@@ -391,16 +391,70 @@ if (matrix) {
 
   const extract = matrix.properties?.find((p) => p.id === "MP4-PCM-EXTRACT-007");
   const nanDesign = matrix.boundary_designs?.["WAV-PCM-CONV-007"];
+  const pcm = matrix.pcm_processing_boundaries;
+  const pcmRows = pcm?.rows ?? [];
+  const pcmKinds = [
+    "transparent same-format transfer",
+    "precision conversion",
+    "DSP/analysis/playback",
+  ];
+  if (
+    !pcm?.decision_path ||
+    !exists(pcm.decision_path) ||
+    pcm.precision_conversion_nan_representation !== "Accepted residual" ||
+    !sameSet(
+      pcmRows.map((row) => row.boundary),
+      pcmKinds,
+    ) ||
+    pcmRows.some(
+      (row) =>
+        row.requirement_state !== "Required" ||
+        !["Pass", "NotRun"].includes(row.verdict) ||
+        !row.scope ||
+        !row.evidence_path ||
+        !exists(row.evidence_path) ||
+        row.property_ids.some((id) => !matrix.properties.some((p) => p.id === id)) ||
+        (row.verdict === "Pass" && row.evidence_path === pcm.decision_path),
+    ) ||
+    pcmRows.some((row) => row.boundary === "DSP/analysis/playback" && row.verdict !== "NotRun")
+  ) {
+    fail("PCM processing boundary classification, verdict or evidence mismatch");
+  }
   for (const id of ["WAV-PCM-CONV-007", "WAV-ROUNDTRIP-010"]) {
     const property = matrix.properties?.find((p) => p.id === id);
-    if (property?.requirement_state !== "Required" || property?.overall_verdict !== "Fail")
-      fail(`${id}: native NaN counterexample requires Required/Fail`);
+    if (property?.requirement_state !== "Required" || property?.overall_verdict !== "NotRun")
+      fail(`${id}: revised PCM contract requires pending integration verification`);
+    for (const boundary of pcmKinds.slice(0, 2)) {
+      if (
+        !pcmRows.some(
+          (row) =>
+            row.boundary === boundary && row.verdict === "NotRun" && row.property_ids.includes(id),
+        )
+      )
+        fail(`${id}: missing Required/NotRun for ${boundary}`);
+    }
+  }
+  const aviPcm = matrix.properties?.find((p) => p.id === "AVI-PCM-005");
+  if (
+    aviPcm?.requirement_state !== "Required" ||
+    aviPcm?.overall_verdict !== "local proof Pass / Property overall NotRun" ||
+    !pcmRows.some(
+      (row) =>
+        row.boundary === "precision conversion" &&
+        row.verdict === "NotRun" &&
+        row.property_ids.includes("AVI-PCM-005"),
+    )
+  ) {
+    fail("AVI-PCM-005 must retain Required/NotRun for NaN integration");
   }
   if (!nanDesign || !exists(nanDesign.witness_path) || !exists(nanDesign.raw_path)) {
     fail("WAV NaN negative witness evidence is missing");
   } else {
     const witness = JSON.parse(read(nanDesign.witness_path));
     if (
+      nanDesign.historical_bit_identity_verdict !== "Fail" ||
+      nanDesign.verdict !== "NotRun" ||
+      nanDesign.observed_bits?.join(" ") !== "0x7f800001 0x7ff8000020000000 0x7fc00001" ||
       witness.exit_code !== 101 ||
       witness.expected_failure_detected !== true ||
       !Object.values(witness.files ?? {}).every(
@@ -418,7 +472,12 @@ if (matrix) {
   if (
     extract?.requirement_state !== "Required" ||
     extract?.overall_verdict !== "local proof Pass / Property overall NotRun" ||
-    extractDesign?.f32_nan_bits !== "Accepted residual" ||
+    !pcmRows.some(
+      (row) =>
+        row.boundary === "transparent same-format transfer" &&
+        row.verdict === "NotRun" &&
+        row.property_ids.includes("MP4-PCM-EXTRACT-007"),
+    ) ||
     extractDesign?.float_ordering?.rerun_group !== "mp4-pcm-decode" ||
     extractDesign?.connection_closure?.rerun_group !== "mp4-pcm-connection" ||
     !extractDesign?.connection_closure?.evidence_path ||

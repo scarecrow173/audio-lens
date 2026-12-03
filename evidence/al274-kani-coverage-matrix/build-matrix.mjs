@@ -1299,13 +1299,13 @@ const verdictOverride = {
   "WAV-SCAN-004": "Pass",
   "WAV-FMT-005": groupCost["wav-fmt"]?.verdict === "pass" ? "Pass" : "NotRun",
   "WAV-PCM-LAYOUT-006": "Pass",
-  "WAV-PCM-CONV-007": "Fail",
+  "WAV-PCM-CONV-007": "NotRun",
   "WAV-RANGE-008": "Pass",
   "WAV-WRITER-009":
     groupCost["wav-writer-structure"]?.verdict === "pass"
       ? "Pass"
       : "Property Tested Pass / selective formal NotRun",
-  "WAV-ROUNDTRIP-010": "Fail",
+  "WAV-ROUNDTRIP-010": "NotRun",
   "WAV-CORRUPT-011": "Property Tested Pass / formal Deferred",
   "MP4-SIG-001": "Pass",
   "MP4-BOX-002": "Pass",
@@ -1423,7 +1423,7 @@ const connectionOverride = {
   "MP4-TABLE-005":
     "parser が stts/ctts/stsz count 一致と stsc/stsz 写像数を保証し、pts_series と build_chunk_map を production timing/extraction path から呼ぶこと。finite-shape proof は fixed structural representative、mp4_chunk_map_prefix_step_bounded_exact は prefix 保持の 1 transition、parser oracle は実 decode_mp4 の受理/拒否接続観測。任意長合成は documented induction、whole-call symbolic proof は Deferred",
   "MP4-PCM-EXTRACT-007":
-    "C1 table→map、C2 description index→filter/copy、C3 bytes/layout→validation、C4 width/layout→scalar、C5 sample index→frame/channel、C6 parser→first PCM selection。C1/C2/C5はproduction seam prefix-transition proof・documented induction・parser oracleで閉じ、C3/C4/C6は既存 proof/oracleに接続する。任意長合成はmachine-checked theoremではないため Property overall NotRun を維持し、flip可否はCoordinator判断へ残す",
+    "C1 table→map、C2 description index→filter/copy、C3 bytes/layout→validation、C4 width/layout→scalar、C5 sample index→frame/channel、C6 parser→first PCM selection。C1/C2/C5 の任意長合成の machine-checked theorem と production 対応は Required/NotRun。documented induction と parser oracle は補完証拠",
   "AVI-TIME-004":
     "packet_ticks が avi_stream_clock_initial/step の production seam を使い、scalar error を既存 malformed reason へ写像すること。1 packet state composition は Pass、複数 packet accumulation/stream separation/parser integration の接続は未証明",
 };
@@ -1431,8 +1431,8 @@ const unprovenOverride = {
   "WAV-FMT-005": groupMeta["wav-fmt"].unproven_scope,
   "WAV-WRITER-009": groupMeta["wav-writer-structure"].unproven_scope,
   "WAV-PCM-CONV-007": [
-    "Float32 decode / writer encode の NaN 符号・ペイロード・quiet bit",
-    "writer 全体の NaN ビット保存",
+    "f32↔f64 の公開数値経路での NaN 分類の統合検証は Required/NotRun",
+    "無変換転送の接続検証は Required/NotRun",
     "WAV-WRITER-009 parameter/header/backpatch/padding",
     "writer/reader round-trip 全体",
     "data length/frame alignment",
@@ -1443,6 +1443,10 @@ const unprovenOverride = {
     "I/O",
     "allocation",
     "公開 API 全体 no-panic",
+  ],
+  "WAV-ROUNDTRIP-010": [
+    "NaN 分類付き数値 round-trip と全ビット保存の無変換転送は Required/NotRun",
+    "clamp/round が効く任意 f64、PcmU8/PcmS8 writer 不在",
   ],
   "WAV-PCM-LAYOUT-006":
     "data length/frame alignment、PCM conversion、Vec decode、chunk scan、parser integration、diagnostics、I/O、allocation、公開 API 全体 no-panic",
@@ -1477,8 +1481,8 @@ const unprovenOverride = {
     "4+ entries",
     "任意長/大容量 stream",
     "multi-chunk end-to-end materialization",
-    "f32 NaN sign/payload/quiet bit（Accepted residual、NaN 分類は維持）",
-    "float stream の alphabet 外のバイト組合せと NaN bit 同一性",
+    "C4 f32 → f64 の NaN sign/payload/quiet bit は Accepted residual。NaN 分類は Required",
+    "C5 float stream の alphabet 外の位置別の変換・分類保証",
     "fixed proof外の channel/frame 数の Kani bounded exhaustive proof（3ch/float複数frameは parser oracle で補完）",
     "parser integration whole-call symbolic proof",
     "len3 以降の sample-description scan",
@@ -1524,7 +1528,7 @@ const unprovenOverride = {
     "公開 API 全体 no-panic",
   ],
   "AVI-PCM-005": [
-    "NotRun: 複数 channel/frame、float conversion 全域、任意 strf と error precedence の全組合せ",
+    "NotRun: 複数 channel/frame、NaN を含む float conversion 全域、任意 strf と error precedence の全組合せ",
     "Deferred: 任意長 copy、一般の dynamic Vec、walker/parser integration、whole-call symbolic proof",
     "未証明: 診断の全域、I/O、allocation、公開 API 全体 no-panic",
   ],
@@ -1768,14 +1772,112 @@ const matrix = {
   proptest,
   deterministic_regressions: deterministic,
   group_costs: groupCost,
+  pcm_processing_boundaries: {
+    decision_path: "evidence/al274-nan-processing-contract/decision.md",
+    precision_conversion_nan_representation: "Accepted residual",
+    rows: [
+      {
+        property_ids: ["WAV-PCM-CONV-007"],
+        boundary: "transparent same-format transfer",
+        scope: "f64 の算術を伴わない scalar wire identity",
+        requirement_state: "Required",
+        verdict: "Pass",
+        evidence_path: "evidence/al274-wav-nan-bits-proof/verification.md",
+      },
+      {
+        property_ids: ["WAV-PCM-CONV-007", "WAV-ROUNDTRIP-010"],
+        boundary: "transparent same-format transfer",
+        scope: "無変換転送として提供する公開経路での全ビットと frame/channel 順",
+        requirement_state: "Required",
+        verdict: "NotRun",
+        evidence_path: "evidence/al274-nan-processing-contract/decision.md",
+      },
+      {
+        property_ids: ["WAV-PCM-CONV-007"],
+        boundary: "precision conversion",
+        scope: "f32↔f64 の既存 decode / encode scalar。NaN 分類と非 NaN 精度",
+        requirement_state: "Required",
+        verdict: "Pass",
+        evidence_path: "evidence/al274-wav-nan-bits-proof/verification.md",
+      },
+      {
+        property_ids: ["WAV-PCM-CONV-007", "WAV-ROUNDTRIP-010"],
+        boundary: "precision conversion",
+        scope: "NaN 分類を含む公開 reader/range reader と writer の接続・数値 round-trip",
+        requirement_state: "Required",
+        verdict: "NotRun",
+        evidence_path: "evidence/al274-nan-processing-contract/decision.md",
+      },
+      {
+        property_ids: ["MP4-PCM-EXTRACT-007"],
+        boundary: "transparent same-format transfer",
+        scope: "C2 の bounded sample byte copy と C4 の f64 scalar wire identity",
+        requirement_state: "Required",
+        verdict: "Pass",
+        evidence_path: "evidence/al274-mp4-pcm-connection-proof/boundary-analysis.md",
+      },
+      {
+        property_ids: ["MP4-PCM-EXTRACT-007"],
+        boundary: "transparent same-format transfer",
+        scope: "C2 を含む C1/C2/C5 の任意長合成の theorem と production 対応",
+        requirement_state: "Required",
+        verdict: "NotRun",
+        evidence_path: "evidence/al274-assurance-boundary-decision/decision.md",
+      },
+      {
+        property_ids: ["MP4-PCM-EXTRACT-007"],
+        boundary: "precision conversion",
+        scope:
+          "C4 f32 → f64 scalar と C4/C5 の fixed stereo/two-frame f32 ordering。NaN 分類と非 NaN 精度",
+        requirement_state: "Required",
+        verdict: "Pass",
+        evidence_path: "evidence/al274-mp4-pcm-float-order-proof/verification.md",
+      },
+      {
+        property_ids: ["AVI-PCM-005"],
+        boundary: "transparent same-format transfer",
+        scope: "先頭音声の bounded wb 連結。3 packet、各 payload 0..2 byte",
+        requirement_state: "Required",
+        verdict: "Pass",
+        evidence_path: "evidence/al274-avi-wb-concatenation-proof/boundary-analysis.md",
+      },
+      {
+        property_ids: ["AVI-PCM-005"],
+        boundary: "precision conversion",
+        scope: "mono 1 sample の WAVEFORMATEX 接続。float は +0、−0、+1.5、−2.5 のみ",
+        requirement_state: "Required",
+        verdict: "Pass",
+        evidence_path: "evidence/al274-avi-pcm-conversion-proof/verification.md",
+      },
+      {
+        property_ids: ["AVI-PCM-005"],
+        boundary: "precision conversion",
+        scope: "NaN を含む float 全域と複数 channel/frame の接続",
+        requirement_state: "Required",
+        verdict: "NotRun",
+        evidence_path: "evidence/al274-avi-pcm-conversion-proof/boundary-analysis.md",
+      },
+      {
+        property_ids: [],
+        boundary: "DSP/analysis/playback",
+        scope: "非有限値処理の製品別事後条件の定義と検証。PCM Property の scope 外",
+        requirement_state: "Required",
+        verdict: "NotRun",
+        evidence_path: "evidence/al274-nan-processing-contract/decision.md",
+      },
+    ],
+  },
   boundary_designs: {
     "WAV-PCM-CONV-007": {
       requirement_state: "Required",
-      verdict: "Fail",
+      verdict: "NotRun",
       evidence_path: "evidence/al274-wav-nan-bits-proof/verification.md",
       witness_path: "evidence/al274-wav-nan-bits-proof/native-negative-witness.json",
       raw_path: "evidence/al274-wav-nan-bits-proof/native-negative-witness.txt",
-      f32_nan_bits: "Required/Fail: source 0x7f800001 -> f64 0x7ff8000020000000 -> wire 0x7fc00001",
+      historical_bit_identity_verdict: "Fail",
+      observed_bits: ["0x7f800001", "0x7ff8000020000000", "0x7fc00001"],
+      precision_conversion_judgment: "許容。拡張・縮小の両段階で NaN を維持",
+      transparent_transfer_judgment: "同じ変化が無変換転送で起きれば不具合",
       connection:
         "production decode_wav/read_wav_range -> decode_samples -> decode_wav_pcm_f32_sample; WavWriter::write_samples -> WavEncoding::encode_sample -> encode_pcm_f32",
       domain:
@@ -1784,9 +1886,9 @@ const matrix = {
         "Kani 0.68.0 / CBMC 6.11.0 maps both 0x7f800001 and 0x7fc00001 to f64 0x7ff0000000000001 and back to f32 0x7f800001; equality succeeds only for the former in this pair. Excluded from native NaN bit-preservation assurance, canonical registry and cost pack",
       kani_diagnosis_path: "evidence/al274-native-kani-float-semantics/verification.md",
       remaining:
-        "sign/payload on other NaNs and targets remain unproven; whole-call/dynamic arbitrary length formal proof Deferred; implementation repair and contract decision require a separate slice",
+        "公開数値経路の NaN 分類と無変換転送の接続は Required/NotRun。whole-call/dynamic arbitrary length の形式的証明は Deferred",
       overall_verdict_note:
-        "WAV-PCM-CONV-007 and WAV-ROUNDTRIP-010 are Fail because an admitted source signaling NaN loses its quiet bit. Existing scalar classification and non-NaN proofs remain scoped Pass. No production semantics or contract change",
+        "旧 bit 同一性 assertion は Fail。WAV-PCM-CONV-007 と WAV-ROUNDTRIP-010 は処理境界を適用し Required/NotRun。既存 scalar proof と非 NaN proptest の Pass は宣言範囲のみ",
     },
     "MP4-TABLE-005": {
       evidence_path: "evidence/al274-mp4-table-residual-proof/boundary-analysis.md",
@@ -1854,7 +1956,6 @@ const matrix = {
     },
     "MP4-PCM-EXTRACT-007": {
       evidence_path: "evidence/al274-mp4-pcm-extract-boundary/boundary-analysis.md",
-      f32_nan_bits: "Accepted residual",
       float_ordering: {
         evidence_path: `${floatOrderEvidence}boundary-analysis.md`,
         rerun_group: "mp4-pcm-decode",
@@ -1904,7 +2005,8 @@ const matrix = {
             "正しい scalar helperへ dispatchし、符号・unsigned offset・endian・型ラベルを保つ",
           evidence:
             "mp4-pcm-extraction width別 integer proofs + mp4-pcm-float-conversion proofs + fixed stream ordering proofs",
-          residual: "f32 NaN sign/payload/quiet bitはAccepted residual",
+          residual:
+            "f32 → f64 の NaN sign/payload/quiet bit は Accepted residual。NaN → NaN は Required",
         },
         {
           id: "C5 scalar → frame alignment/interleaving",
@@ -1927,7 +2029,7 @@ const matrix = {
         },
       ],
       overall_verdict_note:
-        "C1–C6の Required 接続は宣言した assurance kindで揃ったが、任意長合成は documented induction であり machine-checked theoremではない。Property overall を Passへflipすると保証範囲の変更解釈になるため、本matrixでは local proof Pass / Property overall NotRun を維持し、flip可否はCoordinator判断へ残す",
+        "C1/C2/C5 の任意長合成の machine-checked theorem と production 対応は Required/NotRun。既存局所 proof の Pass は宣言した境界に限り、Property overall は NotRun",
     },
   },
   cost_matrix_design: {
@@ -2031,7 +2133,20 @@ md += `## Property別の分担\n\n| Property | 要求状態 | 現行 verdict | K
 for (const p of properties) {
   md += `| ${p.id} ${esc(p.property)} | ${p.requirement_state} | ${esc(p.overall_verdict)} | ${esc(p.method_allocation.kani_exhaustive_scope)} / ${esc(p.method_allocation.bounded_model_scope)} | ${esc(p.method_allocation.proptest_integration_scope)} | ${esc(p.method_allocation.lean_candidate_scope)} / ${esc(p.method_allocation.deferred_scope)} | ${esc(p.unproven_scope)} |\n`;
 }
-md += `\nWAV-PCM-CONV-007 / WAV-ROUNDTRIP-010 は [native negative witness](../al274-wav-nan-bits-proof/verification.md) により Required/Fail。Kani scalar probe の SUCCESSFUL は CBMC の NaN 固定表現と入力の一致によるため、native bit 保存の保証と canonical proof 集計から除外する。[原因と再現](../al274-native-kani-float-semantics/verification.md)を参照。既存の NaN 分類と非 NaN 精度の結果は各検証の宣言範囲に限る。修正・契約判断は別 slice。\n`;
+const pcmBoundaries = matrix.pcm_processing_boundaries;
+md += `
+## PCM の処理境界
+
+WAV・MP4・AVI の無変換転送は全サンプルビットを保存する。精度変換は各段階の NaN → NaN と既存の非 NaN 精度を Required とし、NaN の符号・payload・quiet bit の同一性だけを ${pcmBoundaries.precision_conversion_nan_representation} とする。DSP・解析・再生には処理別の非有限値契約を適用する。[契約と判定根拠](../../${pcmBoundaries.decision_path})
+
+WAV の \`0x7f800001 → 0x7ff8000020000000 → 0x7fc00001\` は精度変換で許容する。無変換転送で同じ変化が起きれば不具合となる。旧 bit 同一性 assertion の Fail を保持し、現行の WAV-PCM-CONV-007 / WAV-ROUNDTRIP-010 は Required/NotRun とする。CBMC の固定 NaN 表現の診断は native bit 保存の保証と canonical 集計から除外する。[native negative witness](../al274-wav-nan-bits-proof/verification.md)・[Kani 診断](../al274-native-kani-float-semantics/verification.md)
+
+| Property | 処理境界 | 検証範囲 | 要求状態 | verdict | 証拠・根拠 |
+| --- | --- | --- | --- | --- | --- |
+`;
+for (const row of pcmBoundaries.rows) {
+  md += `| ${row.property_ids.join(" / ") || "製品処理"} | ${row.boundary} | ${esc(row.scope)} | ${row.requirement_state} | ${row.verdict} | [参照](../../${row.evidence_path}) |\n`;
+}
 const mp4TableDesign = matrix.boundary_designs["MP4-TABLE-005"];
 md += `
 ## MP4-TABLE-005 connection assembly
