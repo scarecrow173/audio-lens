@@ -1980,23 +1980,31 @@ mod proofs {
 
     #[kani::proof]
     #[kani::unwind(20)]
-    fn avi_audio_decode_precedence_bounded_exact() {
+    fn avi_audio_invalid_strf_precedence_bounded_exact() {
+        let short: [u8; 15] = kani::any();
+        if kani::any() {
+            assert_avi_format_error(&short, false, "fmt chunk shorter than 16 bytes");
+        } else {
+            assert_avi_format_error(&[], false, "fmt chunk shorter than 16 bytes");
+        }
+    }
+
+    #[kani::proof]
+    #[kani::unwind(20)]
+    fn avi_audio_declared_format_precedence_bounded_exact() {
         let valid = mono_8khz_strf(1, 2);
         let mut unsupported = valid;
         unsupported[0] = 2;
         unsupported[12] = 0;
         let mut invalid_layout = valid;
         invalid_layout[12] = 1;
-        let short: [u8; 15] = kani::any();
-        match kani::any::<u8>() % 5 {
-            0 => assert_avi_format_error(&[], false, "fmt chunk shorter than 16 bytes"),
-            1 => assert_avi_format_error(&short, false, "fmt chunk shorter than 16 bytes"),
-            2 => assert_avi_format_error(
+        match kani::any::<u8>() % 3 {
+            0 => assert_avi_format_error(
                 &unsupported,
                 true,
                 "unsupported WAV encoding: format_tag=2 bits=16",
             ),
-            3 => assert_avi_format_error(
+            1 => assert_avi_format_error(
                 &invalid_layout,
                 false,
                 "block_align 1 does not match channels*bytes_per_sample 2",

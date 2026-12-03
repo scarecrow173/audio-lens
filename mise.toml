@@ -306,7 +306,7 @@ run = "cargo test --locked -p al-media --test formal_wav --test formal_container
 # AVI `strf` capture presence/copy/ordering の 3 proof、
 # `"avi-wb-concatenation"` は AVI first-audio `wb` payload 連結の 1 proof を選択する。
 # `"avi-pcm-integration"` は AVI から WAVEFORMATEX decoder への整数・浮動小数点の
-# 1 sample 接続と missing/empty/error precedence の 3 proof を選択する。
+# 1 sample 接続と missing/empty/error precedence の 4 proof を選択する。
 # "avi-strh-presence" は AVI strh presence と最初の失敗位置の 1 proof を選択する。
 # "avi-clock-start" は AVI-TIME-004 の開始 tick 算術の 1 proof、
 # "avi-clock-advance" は AVI-TIME-004 の packet clock advance 算術の
