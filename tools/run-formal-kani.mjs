@@ -6,6 +6,7 @@
 // src/wav.rs、MP4-BOX-002/MP4-SCAN-003/AVI-CHUNK-001/AVI-MOVI-003
 // tag identity/movi entry composition/movi scan collection/stream kind
 // classification/strh declaration/strh presence/strf declaration/strf capture/wb concatenation、
+// MP4-TABLE-005 の stsc/chunk-map finite shape・time accumulation、
 // MP4-PCM-DECL-006 の PCM declaration/capability、
 // MP4-PCM-EXTRACT-007 scalar subboundary の sample byte range/integer conversion、
 // MP4-PCM-EXTRACT-007 stream copy subboundary の bounded materialization/copy composition、
@@ -239,6 +240,19 @@ const MP4_TABLE_CHUNK_MAP_HARNESSES = [
   "mp4_chunk_map_end_to_end_short_sizes_reject_bounded_exact",
   "mp4_chunk_map_end_to_end_overlong_sizes_reject_bounded_exact",
 ];
+const MP4_TABLE_TIME_HARNESSES = [
+  "mp4_stts_dts_series_finite_shape_exact",
+  "mp4_ctts_cts_series_finite_shape_exact",
+  "mp4_sample_table_pts_series_finite_shape_exact",
+];
+const MP4_TABLE_FINITE_SHAPE_HARNESSES = [
+  "mp4_stsc_chunk_samples_len3_fixed_shape_exact",
+  "mp4_chunk_map_helper_spc3_len3_bounded_exact",
+  "mp4_chunk_map_helper_spc3_len4_bounded_exact",
+  "mp4_chunk_map_helper_spc4_len3_reject_bounded_exact",
+  "mp4_chunk_map_helper_spc4_len4_bounded_exact",
+  "mp4_chunk_map_end_to_end_len3_multi_chunk_fixed_shape_exact",
+];
 const MP4_PCM_DECLARATION_HARNESSES = [
   "mp4_pcm_declaration_classification_exact",
   "mp4_pcm_capability_width_exact",
@@ -305,6 +319,8 @@ const HARNESS_GROUPS = {
   "mp4-avi-boundary": MP4_AVI_BOUNDARY_HARNESSES,
   "mp4-scan": MP4_SCAN_HARNESSES,
   "mp4-table-chunk-map": MP4_TABLE_CHUNK_MAP_HARNESSES,
+  "mp4-table-time": MP4_TABLE_TIME_HARNESSES,
+  "mp4-table-finite-shape": MP4_TABLE_FINITE_SHAPE_HARNESSES,
   "mp4-pcm-declaration": MP4_PCM_DECLARATION_HARNESSES,
   "mp4-pcm-extraction": MP4_PCM_EXTRACTION_HARNESSES,
   "mp4-pcm-stream-copy": MP4_PCM_STREAM_COPY_HARNESSES,
@@ -347,6 +363,8 @@ const HARNESSES = [
   ...MP4_AVI_BOUNDARY_HARNESSES,
   ...MP4_SCAN_HARNESSES,
   ...MP4_TABLE_CHUNK_MAP_HARNESSES,
+  ...MP4_TABLE_TIME_HARNESSES,
+  ...MP4_TABLE_FINITE_SHAPE_HARNESSES,
   ...MP4_PCM_DECLARATION_HARNESSES,
   ...MP4_PCM_EXTRACTION_HARNESSES,
   ...MP4_PCM_STREAM_COPY_HARNESSES,

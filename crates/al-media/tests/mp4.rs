@@ -336,6 +336,61 @@ fn ctts_reorder_keeps_dts_series_clean_and_records_pts() {
 }
 
 #[test]
+fn finite_multi_run_table_drives_timing_and_pcm_order_through_parser() {
+    let le16 = |values: &[i16]| {
+        values
+            .iter()
+            .flat_map(|v| v.to_le_bytes())
+            .collect::<Vec<_>>()
+    };
+    let sample_bytes = [
+        le16(&[1]),
+        le16(&[2, 3]),
+        le16(&[4]),
+        le16(&[5]),
+        le16(&[6, 7]),
+    ];
+    let mut chunk1 = sample_bytes[1].clone();
+    chunk1.extend_from_slice(&sample_bytes[2]);
+    let chunks = vec![
+        sample_bytes[0].clone(),
+        chunk1,
+        sample_bytes[3].clone(),
+        sample_bytes[4].clone(),
+    ];
+    let mut track = soun_pcm_track(1, *b"sowt", 1, 48000, &[0u8; 2]);
+    track.duration = 750;
+    track.table = Mp4TableSpec {
+        stts: vec![(2, 100), (1, 150), (2, 200)],
+        ctts: Some(vec![(1, 200), (3, 0), (1, 10)]),
+        stss: None,
+        stsc: vec![(1, 1, 1), (2, 2, 1), (3, 1, 1)],
+        chunks,
+        sample_sizes: vec![2, 4, 2, 2, 4],
+    };
+
+    let m = decode_mp4(&write_mp4(&base_spec(vec![track]))).unwrap();
+    assert_eq!(m.facts.tracks[0].sample_count, 5);
+    assert_eq!(m.packet_lengths[0], vec![2, 4, 2, 2, 4]);
+    let audio = m.audio.as_ref().expect("PCM track decoded");
+    assert_eq!(audio.samples, vec![1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0]);
+    assert!(m.integrity.is_empty());
+
+    let dts = m
+        .timing
+        .iter()
+        .find(|t| t.timestamp_origin == TimestampOrigin::SampleTable)
+        .expect("sample-table DTS");
+    assert_eq!(dts.stream_timestamps, vec![0, 100, 200, 350, 550]);
+    let pts = m
+        .timing
+        .iter()
+        .find(|t| t.timestamp_origin == TimestampOrigin::SampleTablePts)
+        .expect("ctts-derived PTS");
+    assert_eq!(pts.stream_timestamps, vec![100, 200, 200, 350, 560]);
+}
+
+#[test]
 fn sowt_and_twos_decode_with_correct_endianness() {
     let le_samples: Vec<i16> = vec![0, 1000, -1000, 32767, -32768, 42];
     let le: Vec<u8> = le_samples.iter().flat_map(|v| v.to_le_bytes()).collect();

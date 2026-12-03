@@ -592,11 +592,28 @@ fn dts_series(stts: &[(u32, i64)]) -> Result<Vec<i64>, MediaError> {
 
 /// Expand `ctts` runs into per-sample composition offsets.
 fn cts_series(ctts: &[(u32, i64)]) -> Vec<i64> {
-    let mut out = Vec::new();
+    let total: usize = ctts.iter().map(|e| e.0 as usize).sum();
+    let mut out = Vec::with_capacity(total);
     for &(count, v) in ctts {
-        out.extend(std::iter::repeat_n(v, count as usize));
+        for _ in 0..count {
+            out.push(v);
+        }
     }
     out
+}
+
+/// Combine decode-order DTS and composition offsets into presentation timestamps.
+fn pts_series(dts: &[i64], cts_offsets: &[i64]) -> Result<Vec<i64>, MediaError> {
+    let len = dts.len().min(cts_offsets.len());
+    let mut out = Vec::with_capacity(len);
+    for i in 0..len {
+        out.push(
+            dts[i]
+                .checked_add(cts_offsets[i])
+                .ok_or_else(|| MediaError::malformed("ctts pts overflows i64"))?,
+        );
+    }
+    Ok(out)
 }
 
 /// Parse `stsz`: uniform sample size or per-sample sizes.
@@ -1493,14 +1510,7 @@ fn parse_mp4(data: &[u8], extract_pcm: bool) -> Result<Mp4Media, MediaError> {
             observation: observe_timing(clock, u64::from(trak.track.timescale), dts, None),
         });
         if let Some(offsets) = &trak.table.cts_offsets {
-            let mut pts: Vec<i64> = dts
-                .iter()
-                .zip(offsets.iter())
-                .map(|(d, o)| {
-                    d.checked_add(*o)
-                        .ok_or_else(|| MediaError::malformed("ctts pts overflows i64"))
-                })
-                .collect::<Result<Vec<_>, _>>()?;
+            let mut pts = pts_series(dts, offsets)?;
             pts.sort_unstable();
             timing.push(StreamTiming {
                 stream: trak.track.track_index,
@@ -1896,6 +1906,84 @@ mod proofs {
         }
     }
 
+    fn wide_sum_fits_i64(x: i128) -> bool {
+        x >= i128::from(i64::MIN) && x <= i128::from(i64::MAX)
+    }
+
+    #[kani::proof]
+    #[kani::unwind(8)]
+    fn mp4_stts_dts_series_finite_shape_exact() {
+        let deltas: [i64; 4] = kani::any();
+        let stts = vec![
+            (0, deltas[0]),
+            (2, deltas[1]),
+            (1, deltas[2]),
+            (3, deltas[3]),
+        ];
+        let actual = dts_series(&stts);
+
+        let c1 = i128::from(deltas[1]);
+        let c2 = c1 + i128::from(deltas[1]);
+        let c3 = c2 + i128::from(deltas[2]);
+        let c4 = c3 + i128::from(deltas[3]);
+        let c5 = c4 + i128::from(deltas[3]);
+        let c6 = c5 + i128::from(deltas[3]);
+        let checkpoints = [c1, c2, c3, c4, c5, c6];
+        let accept = checkpoints.iter().all(|&c| wide_sum_fits_i64(c));
+        assert_eq!(actual.is_ok(), accept);
+        assert_eq!(actual.is_err(), !accept);
+        if let Ok(series) = actual {
+            let expected = [0, c1 as i64, c2 as i64, c3 as i64, c4 as i64, c5 as i64];
+            assert_eq!(series.len(), expected.len());
+            for i in 0..expected.len() {
+                assert_eq!(series[i], expected[i]);
+            }
+        }
+    }
+
+    #[kani::proof]
+    #[kani::unwind(8)]
+    fn mp4_ctts_cts_series_finite_shape_exact() {
+        let values: [i64; 4] = kani::any();
+        let ctts = vec![
+            (0, values[0]),
+            (2, values[1]),
+            (1, values[2]),
+            (3, values[3]),
+        ];
+        let actual = cts_series(&ctts);
+        let expected = [
+            values[1], values[1], values[2], values[3], values[3], values[3],
+        ];
+        assert_eq!(actual.len(), expected.len());
+        for i in 0..expected.len() {
+            assert_eq!(actual[i], expected[i]);
+        }
+    }
+
+    #[kani::proof]
+    #[kani::unwind(5)]
+    fn mp4_sample_table_pts_series_finite_shape_exact() {
+        let dts: [i64; 3] = kani::any();
+        let cts: [i64; 3] = kani::any();
+        let actual = pts_series(&dts, &cts);
+
+        let sums = [
+            i128::from(dts[0]) + i128::from(cts[0]),
+            i128::from(dts[1]) + i128::from(cts[1]),
+            i128::from(dts[2]) + i128::from(cts[2]),
+        ];
+        let accept = sums.iter().all(|&s| wide_sum_fits_i64(s));
+        assert_eq!(actual.is_ok(), accept);
+        assert_eq!(actual.is_err(), !accept);
+        if let Ok(series) = actual {
+            assert_eq!(series.len(), sums.len());
+            for i in 0..sums.len() {
+                assert_eq!(series[i], sums[i] as i64);
+            }
+        }
+    }
+
     const CHUNK_MAP_MAX_CHUNKS: usize = 3;
     const CHUNK_MAP_MAX_SAMPLES: usize = 4;
     const CHUNK_MAP_MAX_SAMPLES_PER_CHUNK_PROOF: usize = 2;
@@ -2014,6 +2102,24 @@ mod proofs {
         verify_len2_chunks::<3>();
     }
 
+    #[kani::proof]
+    #[kani::unwind(6)]
+    fn mp4_stsc_chunk_samples_len3_fixed_shape_exact() {
+        let sd: [u32; 3] = kani::any();
+        let stsc = vec![(1, 1, sd[0]), (2, 2, sd[1]), (3, 1, sd[2])];
+        let actual = chunk_samples(&stsc, 4);
+        let valid = sd.iter().all(|&sd_index| sd_index != 0);
+        assert_eq!(actual.is_ok(), valid);
+        assert_eq!(actual.is_err(), !valid);
+        if let Ok(per_chunk) = actual {
+            let expected = [(1, sd[0]), (2, sd[1]), (1, sd[2]), (1, sd[2])];
+            assert_eq!(per_chunk.len(), expected.len());
+            for i in 0..expected.len() {
+                assert_eq!(per_chunk[i], expected[i]);
+            }
+        }
+    }
+
     fn append_test_sizes<const LEN: usize>(storage: [u32; 2]) -> Vec<u32> {
         let mut sizes = Vec::new();
         if LEN >= 1 {
@@ -2112,6 +2218,94 @@ mod proofs {
         );
     }
 
+    fn append_test_sizes_up_to4<const LEN: usize>(storage: [u32; 4]) -> Vec<u32> {
+        let mut sizes = Vec::new();
+        if LEN >= 1 {
+            sizes.push(storage[0]);
+        }
+        if LEN >= 2 {
+            sizes.push(storage[1]);
+        }
+        if LEN >= 3 {
+            sizes.push(storage[2]);
+        }
+        if LEN >= 4 {
+            sizes.push(storage[3]);
+        }
+        sizes
+    }
+
+    fn verify_append_shape<const SPC: u32, const LEN: usize>() {
+        let offset: u64 = kani::any();
+        let storage: [u32; 4] = kani::any();
+        let sd: u32 = kani::any();
+        let sizes = append_test_sizes_up_to4::<LEN>(storage);
+        let mut samples = Vec::new();
+        let mut idx = 0usize;
+        let actual = append_chunk_samples(&mut samples, &sizes, &mut idx, offset, SPC, sd);
+
+        let mut expected = [(0, 0, 0); 4];
+        let mut expected_len = 0usize;
+        let mut expected_idx = 0usize;
+        let mut cursor = u128::from(offset);
+        let mut accept = true;
+        let mut active = true;
+        for i in 0..4 {
+            if active && i < SPC as usize {
+                if i < LEN {
+                    let size = storage[i];
+                    expected[expected_len] = (cursor as u64, size, sd);
+                    expected_len += 1;
+                    let next = cursor + u128::from(size);
+                    if next <= u128::from(u64::MAX) {
+                        cursor = next;
+                        expected_idx += 1;
+                    } else {
+                        accept = false;
+                        active = false;
+                    }
+                } else {
+                    accept = false;
+                    active = false;
+                }
+            }
+        }
+
+        assert_eq!(actual.is_ok(), accept);
+        assert_eq!(actual.is_err(), !accept);
+        assert_eq!(samples.len(), expected_len);
+        assert_eq!(idx, expected_idx);
+        for i in 0..4 {
+            if i < expected_len {
+                assert_eq!(samples[i], expected[i]);
+            }
+        }
+    }
+
+    #[kani::proof]
+    #[kani::unwind(6)]
+    fn mp4_chunk_map_helper_spc3_len3_bounded_exact() {
+        verify_append_shape::<3, 3>();
+    }
+
+    #[kani::proof]
+    #[kani::unwind(6)]
+    fn mp4_chunk_map_helper_spc3_len4_bounded_exact() {
+        verify_append_shape::<3, 4>();
+    }
+
+    #[kani::proof]
+    #[kani::unwind(6)]
+    fn mp4_chunk_map_helper_spc4_len3_reject_bounded_exact() {
+        verify_append_shape::<4, 3>();
+    }
+
+    #[kani::proof]
+    #[kani::unwind(6)]
+    fn mp4_chunk_map_helper_spc4_len4_bounded_exact() {
+        verify_append_shape::<4, 4>();
+    }
+
     fn sample_table(
         sizes: Vec<u32>,
         chunk_offsets: Vec<u64>,
@@ -2168,6 +2362,55 @@ mod proofs {
         let sd = 1 + u32::from(kani::any::<u8>() % 2);
         let table = sample_table(sizes.to_vec(), vec![offset], vec![(1, 1, sd)]);
         assert!(build_chunk_map(&table).is_err());
+    }
+
+    #[kani::proof]
+    #[kani::unwind(7)]
+    fn mp4_chunk_map_end_to_end_len3_multi_chunk_fixed_shape_exact() {
+        let size_values: [u8; 5] = kani::any();
+        let offset_values: [u8; 4] = kani::any();
+        let sizes = [
+            u32::from(size_values[0]),
+            u32::from(size_values[1]),
+            u32::from(size_values[2]),
+            u32::from(size_values[3]),
+            u32::from(size_values[4]),
+        ];
+        let offsets = [
+            u64::from(offset_values[0]),
+            u64::from(offset_values[1]),
+            u64::from(offset_values[2]),
+            u64::from(offset_values[3]),
+        ];
+        let table = sample_table(
+            sizes.to_vec(),
+            offsets.to_vec(),
+            vec![(1, 1, 1), (2, 2, 2), (3, 1, 1)],
+        );
+        let actual = build_chunk_map(&table);
+
+        let end0 = u128::from(offsets[0]) + u128::from(sizes[0]);
+        let middle1 = u128::from(offsets[1]) + u128::from(sizes[1]);
+        let end1 = middle1 + u128::from(sizes[2]);
+        let end2 = u128::from(offsets[2]) + u128::from(sizes[3]);
+        let end3 = u128::from(offsets[3]) + u128::from(sizes[4]);
+        let ends = [end0, middle1, end1, end2, end3];
+        let accept = ends.iter().all(|&end| end <= u128::from(u64::MAX));
+        assert_eq!(actual.is_ok(), accept);
+        assert_eq!(actual.is_err(), !accept);
+        if let Ok(map) = actual {
+            let expected = [
+                (offsets[0], sizes[0], 1),
+                (offsets[1], sizes[1], 2),
+                (middle1 as u64, sizes[2], 2),
+                (offsets[2], sizes[3], 1),
+                (offsets[3], sizes[4], 1),
+            ];
+            assert_eq!(map.samples.len(), expected.len());
+            for i in 0..expected.len() {
+                assert_eq!(map.samples[i], expected[i]);
+            }
+        }
     }
 
     fn symbolic_sound_entry() -> SoundEntry {
