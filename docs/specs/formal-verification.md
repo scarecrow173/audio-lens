@@ -107,7 +107,10 @@ decode/writer scalar の NaN 分類 Pass は bit 保存や reader/writer 合成�
 `f64` bits `0x7ff8000020000000` となり、同形式 writer の出力は `0x7fc00001` になる。
 quiet bit 不保存の反例により WAV-PCM-CONV-007 / WAV-ROUNDTRIP-010 overall は Fail である。
 NaN を除外する既存 proptest の Pass は、その入力領域だけの保証として維持する。
-一時 scalar Kani assertion の SUCCESSFUL は native 反例と一致しないため bit 保存の保証に採用しない。
+Kani 0.68.0 / CBMC 6.11.0 は同じ production scalar 経路で NaN を固定表現に変換する。
+`0x7f800001` は CBMC の f32 NaN 出力値と同じため、往復 bit 同一性の assertion が SUCCESSFUL になる。
+この verdict を native の NaN sign/payload/quiet bit 保存の保証から除外する。
+[定数・シンボリック入力の再現と原因](../../evidence/al274-native-kani-float-semantics/verification.md)を参照する。
 production semantics と公開契約は変更せず、修正要否・契約判断は別 slice とする。
 whole-call/dynamic arbitrary length の形式的保証は Deferred/未証明である。
 [反例・復元・隣接 proof の証跡](../../evidence/al274-wav-nan-bits-proof/verification.md)を参照する。

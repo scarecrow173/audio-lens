@@ -1,0 +1,30 @@
+
+running 1 test
+test wav::wav_nan_diagnostic::native_scalar_nan_diagnostic ... FAILED
+
+failures:
+
+---- wav::wav_nan_diagnostic::native_scalar_nan_diagnostic stdout ----
+constant=(7ff8000020000000, 000000007fc00001) runtime=(7ff8000020000000, 000000007fc00001)
+
+thread 'wav::wav_nan_diagnostic::native_scalar_nan_diagnostic' (27616) panicked at crates\al-media\src\wav.rs:2623:9:
+assertion `left == right` failed: runtime lost source quiet bit
+  left: 2143289345
+ right: 2139095041
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    wav::wav_nan_diagnostic::native_scalar_nan_diagnostic
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 151 filtered out; finished in 0.00s
+
+
+[test] $ cargo test --locked -p al-media --lib native_scalar_nan_diagnostic
+   Compiling al-media v0.1.0 (G:\orca\workspaces\audio-lens\al274-native-kani-float-semantics\crates\al-media)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.49s
+     Running unittests src\lib.rs (target\debug\deps\al_media-bfff9d314c976de1.exe)
+error: test failed, to rerun pass `-p al-media --lib`
+mbx[cache]: 0 hits, 1 misses; 0 B downloaded, 0 B uploaded, 78.7 MiB stored locally
+mbx[savings]: 881.4 GiB of outputs exist once and appear everywhere. do not tell the checkouts.
+[test] ERROR task failed

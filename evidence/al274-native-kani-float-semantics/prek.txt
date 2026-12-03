@@ -1,0 +1,13 @@
+trim trailing whitespace.................................................Passed
+fix end of files.........................................................Passed
+mixed line ending........................................................Passed
+fix utf-8 byte order marker..............................................Passed
+check yaml...........................................(no files to check)Skipped
+check toml...........................................(no files to check)Skipped
+detect private key.......................................................Passed
+check illegal windows names..........................(no files to check)Skipped
+biome check --write......................................................Passed
+actionlint (changed workflows).......................(no files to check)Skipped
+check-ci-workflow....................................(no files to check)Skipped
+check-ci-tracker-workflows...........................(no files to check)Skipped
+exit=0

@@ -1,0 +1,83 @@
+#[cfg(any(test, kani))]
+mod wav_nan_diagnostic {
+    use super::{decode_wav_pcm_f32_sample, encode_pcm_f32};
+
+    const SIGNALING: u32 = 0x7f80_0001;
+    const NATIVE_WIDENED: u64 = 0x7ff8_0000_2000_0000;
+
+    fn round_trip(bits: u32) -> (u64, u32) {
+        let decoded = decode_wav_pcm_f32_sample(bits.to_le_bytes());
+        (decoded.to_bits(), u32::from_le_bytes(encode_pcm_f32(decoded)))
+    }
+
+    #[cfg(not(kani))]
+    #[test]
+    fn native_scalar_nan_diagnostic() {
+        let constant = round_trip(SIGNALING);
+        let runtime = round_trip(std::hint::black_box(SIGNALING));
+        eprintln!("constant={constant:016x?} runtime={runtime:016x?}");
+        assert_eq!(runtime.0, NATIVE_WIDENED);
+        assert_eq!(runtime.1, SIGNALING, "runtime lost source quiet bit");
+    }
+
+    #[cfg(kani)]
+    #[kani::proof]
+    fn diag_wav_nan_constant_round_trip() {
+        let original = 0x7f80_0001u32;
+        let decoded = decode_wav_pcm_f32_sample(original.to_le_bytes());
+        let encoded = encode_pcm_f32(decoded);
+        assert_eq!(u32::from_le_bytes(encoded), original);
+    }
+
+    #[cfg(kani)]
+    #[kani::proof]
+    fn diag_wav_nan_symbolic_round_trip() {
+        let bits: u32 = kani::any();
+        kani::assume(bits == SIGNALING);
+        kani::cover!(bits == SIGNALING, "same input as native");
+        assert_eq!(round_trip(bits).1, bits);
+    }
+
+    #[cfg(kani)]
+    #[kani::proof]
+    fn diag_wav_nan_symbolic_widen() {
+        let bits: u32 = kani::any();
+        kani::assume(bits == SIGNALING);
+        assert_eq!(
+            decode_wav_pcm_f32_sample(bits.to_le_bytes()).to_bits(),
+            NATIVE_WIDENED,
+        );
+    }
+
+    #[cfg(kani)]
+    #[kani::proof]
+    fn diag_wav_nan_native_quiet_narrow() {
+        let actual = encode_pcm_f32(f64::from_bits(NATIVE_WIDENED));
+        assert_eq!(u32::from_le_bytes(actual), 0x7fc0_0001);
+    }
+
+    #[cfg(kani)]
+    #[kani::proof]
+    fn diag_wav_nan_cbmc_representation() {
+        let original: u32 = kani::any();
+        kani::assume(original == SIGNALING || original == 0x7fc0_0001);
+        kani::cover!(original == SIGNALING, "signaling input");
+        kani::cover!(original == 0x7fc0_0001, "quiet input");
+        assert_eq!(round_trip(original), (0x7ff0_0000_0000_0001, SIGNALING));
+    }
+
+    #[cfg(kani)]
+    #[kani::proof]
+    fn diag_wav_nan_quiet_identity() {
+        let original = 0x7fc0_0001;
+        assert_eq!(round_trip(original).1, original);
+    }
+
+    #[cfg(kani)]
+    #[kani::proof]
+    fn diag_wav_nan_mutated_round_trip() {
+        let original = SIGNALING;
+        let (_, encoded) = round_trip(original);
+        assert_eq!(encoded ^ 1, original, "wire-bit mutation must be detected");
+    }
+}

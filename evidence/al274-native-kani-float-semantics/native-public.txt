@@ -1,0 +1,33 @@
+
+running 1 test
+test wav_nan_bits_negative_witness ... FAILED
+
+failures:
+
+---- wav_nan_bits_negative_witness stdout ----
+original=7f800001 decoded=7ff8000020000000 range=7ff8000020000000 reencoded=7fc00001
+original=7fc00001 decoded=7ff8000020000000 range=7ff8000020000000 reencoded=7fc00001
+original=ff800001 decoded=fff8000020000000 range=fff8000020000000 reencoded=ffc00001
+original=ffc00001 decoded=fff8000020000000 range=fff8000020000000 reencoded=ffc00001
+original=7fbfffff decoded=7fffffffe0000000 range=7fffffffe0000000 reencoded=7fffffff
+original=7fffffff decoded=7fffffffe0000000 range=7fffffffe0000000 reencoded=7fffffff
+
+thread 'wav_nan_bits_negative_witness' (43472) panicked at crates\al-media\tests\formal_wav.rs:767:5:
+f32 NaN bit preservation violated: [(7f800001, 7fc00001), (ff800001, ffc00001), (7fbfffff, 7fffffff)]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    wav_nan_bits_negative_witness
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 11 filtered out; finished in 0.00s
+
+
+[test] $ cargo test --locked -p al-media --test formal_wav wav_nan_bits_negative_witness
+   Compiling al-media v0.1.0 (G:\orca\workspaces\audio-lens\al274-native-kani-float-semantics\crates\al-media)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 5.04s
+     Running tests\formal_wav.rs (target\debug\deps\formal_wav-1f29e7270127782c.exe)
+error: test failed, to rerun pass `-p al-media --test formal_wav`
+mbx[cache]: 0 hits, 1 misses, 1 not looked up, 2 incremental; 0 B downloaded, 0 B uploaded, 0 B stored locally
+mbx[savings]: 30.5 TiB logical of old files removed to date. the broom sends its regards.
+[test] ERROR task failed

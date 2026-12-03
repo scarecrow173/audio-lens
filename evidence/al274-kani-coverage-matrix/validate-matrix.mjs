@@ -404,6 +404,8 @@ if (matrix) {
     )
       fail("WAV NaN witness must record actual native failure and byte-for-byte restoration");
   }
+  if (!nanDesign?.kani_diagnosis_path || !exists(nanDesign.kani_diagnosis_path))
+    fail("WAV NaN Kani semantics diagnosis evidence is missing");
   const extractDesign = matrix.boundary_designs?.["MP4-PCM-EXTRACT-007"];
   if (
     extract?.requirement_state !== "Required" ||

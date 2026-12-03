@@ -6973,7 +6973,8 @@
       "f32_nan_bits": "Required/Fail: source 0x7f800001 -> f64 0x7ff8000020000000 -> wire 0x7fc00001",
       "connection": "production decode_wav/read_wav_range -> decode_samples -> decode_wav_pcm_f32_sample; WavWriter::write_samples -> WavEncoding::encode_sample -> encode_pcm_f32",
       "domain": "mono, 48000 Hz, one Float32 sample, fixed 44-byte header plus 4-byte payload; six explicit NaN bit patterns, not exhaustive",
-      "kani_probe": "Temporary constant scalar round-trip assertion reports SUCCESSFUL but disagrees with native witness. Rejected as NaN bit-preservation assurance; excluded from canonical registry and cost pack",
+      "kani_probe": "Kani 0.68.0 / CBMC 6.11.0 maps both 0x7f800001 and 0x7fc00001 to f64 0x7ff0000000000001 and back to f32 0x7f800001; equality succeeds only for the former in this pair. Excluded from native NaN bit-preservation assurance, canonical registry and cost pack",
+      "kani_diagnosis_path": "evidence/al274-native-kani-float-semantics/verification.md",
       "remaining": "sign/payload on other NaNs and targets remain unproven; whole-call/dynamic arbitrary length formal proof Deferred; implementation repair and contract decision require a separate slice",
       "overall_verdict_note": "WAV-PCM-CONV-007 and WAV-ROUNDTRIP-010 are Fail because an admitted source signaling NaN loses its quiet bit. Existing scalar classification and non-NaN proofs remain scoped Pass. No production semantics or contract change"
     },

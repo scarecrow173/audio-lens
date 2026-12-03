@@ -1,0 +1,18 @@
+ce2ae6036c2a773048424ce1dd01d1f20afb2c2c
+Caption        : Microsoft Windows 11 Pro
+Version        : 10.0.26300
+OSArchitecture : 64 ビット
+rustc 1.99.1 (58cf8f9c3 2026-10-13)
+binary: rustc
+commit-hash: 58cf8f9c35b355199727627d07ae34a4e2846d67
+commit-date: 2026-10-13
+host: x86_64-pc-windows-msvc
+release: 1.99.1
+LLVM version: 23.1.1
+v26.12.1
+Linux 6.6.87.2-microsoft-standard-WSL2 x86_64
+Kani Rust Verifier 0.68.0 (cargo plugin)
+CBMC 6.11.0
+6.11.0 (cbmc-6.11.0)
+nightly-2026-08-21-x86_64-unknown-linux-gnu
+ruviform.git#15a2d0ca618cfb6d5f28aea81c753982590a8a1d
