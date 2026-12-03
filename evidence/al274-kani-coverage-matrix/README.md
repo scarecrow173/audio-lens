@@ -2,9 +2,9 @@
 
 対象 Issue: `audio-lens#274`（本 slice は `Refs #274` であり、Issue close ではない）。
 
-baseline `origin/main`: `365053ba2f44b655e7a1b19572635ac5951a1ab6`（PR #319 merge commit）。
+baseline `origin/main`: `6ca980710fa7b34a3c29182f0c597ed8098711eb`（PR #344 merge commit）。
 
-以下の件数は初版の記録。現行は 85 canonical / 66 local / 19 legacy で、`mp4-pcm-decode` は validation 1、integer ordering 4、float ordering 2 の計 7 件。現行の base と件数は [coverage matrix](coverage-matrix.json)、float ordering の証跡は [slice verification](../al274-mp4-pcm-float-order-proof/verification.md) を参照。
+現行は 104 canonical / 85 local / 19 legacy / spike excluded 12 / 正規 proptest 13 / deterministic regression 15 / Property 30。`mp4-pcm-decode` は validation 1、integer ordering 4、float ordering 2 の計 7 件。現行の base と件数は [coverage matrix](coverage-matrix.json) を参照。
 
 ## 目的
 
@@ -32,13 +32,13 @@ top-level keys:
 
 - `baseline_origin_main`: matrix を作製した基準 SHA。
 - `vocabulary`: requirement state、verdict、assurance kind、canonical classification の語彙。
-- `counts`: 現行は canonical 104、canonical local 85、legacy inventory 19、spike excluded 12、正規 proptest 13、deterministic regression 11、Property 30。初版の記録は 76/57 だった。
+- `counts`: 現行は canonical 104、canonical local 85、legacy inventory 19、spike excluded 12、正規 proptest 13、deterministic regression 15、Property 30。初版の記録は 76/57 だった。
 - `execution_contract`: registry、選択再実行、assurance pack shape、Daily 集約の実行契約。runner semantics や CI 契約を変更しない。
 - `properties`: 30 Property の要求状態、Property-level verdict、Kani/proptest/Lean/Deferred 分担、接続条件、未証明 scope。
 - `harnesses`: 76 canonical harness の row。
 - `spike_excluded`: canonical coverage へ混ぜない 12 spike harness。
 - `proptest`: 13 正規 proptest。
-- `deterministic_regressions`: proptest 数に含めない deterministic regression 1 件。
+- `deterministic_regressions`: proptest 数に含めない deterministic regression 15 件。
 - `group_costs`: local proof group 別 cost summary。
 - `approval_required_decisions`: 既存 Required を弱める再分類。本 slice では空。
 
@@ -64,7 +64,7 @@ top-level keys:
 
 1. 要求状態と verdict は別軸である。Required でも未実走なら `NotRun`。
 2. local proof row の `Pass` は、その row に書いた input domain、bound、assume/stub、boundary内だけの `Bounded Exhaustive` verdict である。
-3. Property row の verdict は Property 全体の状態であり、local proof Pass と同義ではない。例えば `MP4-TABLE-005`、`MP4-PCM-EXTRACT-007`、AVI stream/movi/time/PCM は local proof Pass でも Property overall NotRun である。
+3. Property row の verdict は Property 全体の状態であり、local proof Pass と同義ではない。例えば `MP4-PCM-EXTRACT-007`、AVI stream/movi/time/PCM は local proof Pass でも Property overall NotRun である。`MP4-TABLE-005` は bounded connection assembly の Required member set が揃ったため Property overall Pass だが、任意長/full integer table と parser whole-call symbolic proof は Deferred のままである。
 4. legacy whole-call/end-to-end proof は assurance 計算へ使わない legacy inventory である。timeout evidence を proof 完了コストにしない。
 5. `spike_` harness は ablation/solver/stub 比較の実験資産であり、canonical coverage、件数、assurance verdict、cost集計へ混ぜない。
 6. `detect_format_signature_rules` は small legacy proof として Pass evidence を持つが、置換 proof とは境界が違うため、新旧の直接速度比には使わない。
@@ -77,7 +77,7 @@ top-level keys:
 - legacy inventory: 19（`detect_format_signature_rules` だけ Pass、残り 18 は timeout/NotRun inventory）
 - spike excluded: 12
 - 正規 proptest: 13
-- deterministic regression: 1（proptest 数に含めない）
+- deterministic regression: 15（proptest 数に含めない）
 - Property: 30
 
 ## Execution contract
@@ -100,7 +100,7 @@ mise exec -- node evidence/al274-kani-coverage-matrix/validate-matrix.mjs
 期待結果:
 
 ```text
-validate-matrix: PASS canonical=104 local=85 legacy=19 spike_excluded=12 proptest=13 deterministic=1 properties=30
+validate-matrix: PASS canonical=104 local=85 legacy=19 spike_excluded=12 proptest=13 deterministic=15 properties=30
 ```
 
-script は runner registry、group membership、matrix Property ID、canonical 76 harness の網羅、spike exclusion、正規 proptest inventory、evidence path existence、unknown harness、matrix 漏れ、重複を fail-closed に検査する。`tools/run-formal-kani.mjs` と formal test file は read-only で解析する。
+script は runner registry、group membership、matrix Property ID、canonical 104 harness の網羅、spike exclusion、正規 proptest inventory、evidence path existence、unknown harness、matrix 漏れ、重複を fail-closed に検査する。`tools/run-formal-kani.mjs` と formal test file は read-only で解析する。

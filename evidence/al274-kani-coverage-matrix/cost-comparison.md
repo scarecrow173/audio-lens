@@ -81,21 +81,20 @@ MP4 float C4/C5 ordering は `mp4-pcm-decode` の選択再実行に 2 件を追�
 4+ entries や任意長 stream への直接拡張は今回実装しない。必要な接続条件を先に定義し、実行戦術は後続 slice で評価する。
 
 <!-- al274-cost-matrix-completion:start -->
-## Controlled assurance-pack measurement
+## Controlled assurance-pack comparison judgments
 
-| lane | verdict breakdown | proofs | lane wall | observed attempt elapsed | max proof RSS | comparability |
-| --- | --- | ---: | ---: | ---: | ---: | --- |
-| `controlled-assurance-pack-2026-12-03T14-07-08-907Z` | `{"Pass":85}` | 85/85 | 2763.734 s | 2761.267 s | 4031720 KiB | pack内の同一条件集計。外部 lane との厳密比較は行わない |
-
-controlled lane の measured member cost は rerun scenario の予想 cost に使う。一方で lane process tree peak RSS は unmeasured、cache reuse は unknown、proptest/接続条件/legacy whole-call は lane 外である。
-
-### Updated comparison classification
+controlled lane `controlled-assurance-pack-2026-12-03T14-07-08-907Z` の wall time 2763.734 s、attempt elapsed sum 2761.267 s、observed max RSS 4031720 KiB。lane process-tree peak RSSは未計測。
 
 | comparison | classification | reason |
 | --- | --- | --- |
-| `controlled-pack-vs-separate-group-sums` | partial | 同じ proof populationと attempt cost を照合できるが、cache/build reuse と lane boundary が違うため lane wall time の厳密な新旧比較や速度比には使えない |
-| `new-local-vs-legacy-whole-call` | not-comparable | 旧 proof の大半は完了していないため完了時間と完了時 peak RSS が存在しない。timeout/abort を完了時間に転記せず、速度比・メモリ削減率を保証同等の根拠にしない |
-| `controlled-members-vs-prior-group-members` | partial | member ごとの観測値は参照できるが、cache と checkout の差を除いた厳密な性能比較ではない。差分を速度改善・悪化の証拠にしない |
+| controlled-pack-vs-separate-group-sums | partial | 同じ proof populationと attempt cost を照合できるが、cache/build reuse と lane boundary が違うため lane wall time の厳密な新旧比較や速度比には使えない |
+| new-local-vs-legacy-whole-call | not-comparable | 旧 proof の大半は完了していないため完了時間と完了時 peak RSS が存在しない。timeout/abort を完了時間に転記せず、速度比・メモリ削減率を保証同等の根拠にしない |
+| controlled-members-vs-prior-group-members | partial | member ごとの観測値は参照できるが、cache と checkout の差を除いた厳密な性能比較ではない。差分を速度改善・悪化の証拠にしない |
 
-厳密な旧新比較ができない理由は変わらない。旧 whole-call proof は大半が timeout/NotRun で完了時間と完了時 peak RSS がなく、保証範囲も公開 API whole-call と narrow local seam で異なる。timeout/abort を完了時間へ転記せず、速度比やメモリ削減率を保証同等の根拠にしない。
+## Defined rerun scenarios
+
+| scenario | impacted Property | members | expected measured attempt elapsed | completed proof cost | max RSS |
+| --- | --- | --- | ---: | ---: | ---: |
+| rerun-mp4-extract-sample-bytes-v1 | MP4-PCM-EXTRACT-007 | `mp4_extract_sample_bytes_copy_order_bounded_exact`<br>`mp4_extract_sample_bytes_first_error_bounded_exact` | 791.939 s | 791.939 s | 4031720 KiB |
+
 <!-- al274-cost-matrix-completion:end -->

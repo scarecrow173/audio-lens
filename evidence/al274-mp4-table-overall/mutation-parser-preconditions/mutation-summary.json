@@ -1,0 +1,23 @@
+{
+  "mutated_file": "crates/al-media/src/mp4.rs",
+  "original_sha256": "c2cc0b19698e7b606fcc6500d5aa3db2eeb66a8fb1a544d15c686efe649d78e8",
+  "restored_sha256": "c2cc0b19698e7b606fcc6500d5aa3db2eeb66a8fb1a544d15c686efe649d78e8",
+  "byte_for_byte_reverted": true,
+  "results": [
+    {
+      "mutation": "ctts-count-check-removed",
+      "oracle": "ctts_sample_count_mismatch_is_malformed",
+      "exit_code": 101,
+      "detected": true,
+      "log": "ctts-count-check-removed.log"
+    },
+    {
+      "mutation": "stsc-final-count-check-removed",
+      "oracle": "stsc_undermapped_sample_count_is_malformed",
+      "exit_code": 101,
+      "detected": true,
+      "log": "stsc-final-count-check-removed.log"
+    }
+  ],
+  "recorded_at": "2026-12-03T16:04:36.436106+00:00"
+}
