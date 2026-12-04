@@ -1,0 +1,19 @@
+--- a/crates/al-media/src/mp4.rs
++++ b/crates/al-media/src/mp4.rs
+@@ -764,14 +764,14 @@
+     let mut samples = Vec::with_capacity(table.sizes.len());
+     let mut idx = 0usize;
+     for (chunk_i, &(spc, sd)) in per_chunk.iter().enumerate() {
+-        append_chunk_samples(
++        let _ = append_chunk_samples(
+             &mut samples,
+             &table.sizes,
+             &mut idx,
+             table.chunk_offsets[chunk_i],
+             spc,
+             sd,
+-        )?;
++        );
+     }
+     if idx != table.sizes.len() {
+         return Err(MediaError::malformed(
