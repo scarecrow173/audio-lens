@@ -191,6 +191,15 @@ Ruviform 依存・pin 更新・契約 API 採用・consumer oracle に関する�
 - target exact `15a2d0ca` の upstream `ci` / `daily-ci` / `consumer-verify` は未観測で NotRun/unknown。直近 ancestor `9a965005` の `upstream-sysvad-comparison` run `47139955001` success は target exact Pass に昇格しない。interactive GUI-L2、EXT-L3、macOS/Linux、cross-consumer tuple、Kani、性能非回帰、merge 後統合 CI は別判定。
 - [設計](../designs/ruviform-15a2d0ca-rev-watch.md)・[仕様](../specs/ruviform-15a2d0ca-rev-watch.md)・[検証仕様](../test-specs/ruviform-15a2d0ca-rev-watch.md)・[実行記録](../../evidence/al127/15a2d0ca-verification.md)。rollback は `node tools/update-ruviform-rev.mjs 00d1aa2c4f2b68f545fa8e0898a51d238964b1ef` → `mise run sync-ui-deps` → pin guard 再実行。
 
+## AL#127 Ruviform pin b50dd296 追従
+
+- 固定候補 `b50dd296acee936bb218fd7c4a3e4c708f4da951` を AudioLens pin commit `f1b19fb985cc18d6ea27a2617558e62460c570e6` で検証した。`Cargo.lock` resolved SHA は固定候補と一致し、25 個の ruviform package が単一 SHA で解決された。upstream main は作業開始時と最終確認時の実測で候補と一致し、drift はなかった。
+- `15a2d0ca..b50dd296` は 17 commits / 167 files。lock 内では `ruviform-audio-test` だけに additive な PCM transfer/precision oracle 追加があり、既存 rf628 API の実装差分はない。`ruviform-audio-device`、driver、tooling、workflow、docs/evidence の差分は AL 依存木外として分類した。
+- `Cargo.lock` 差分は 25 個の ruviform source fragment のみで、manifest・無関係依存・gpui source の変更はない。vendor `REV` は固定候補と一致した。
+- Windows headless lane は exit 0。analysis 151 pass（rf628 oracle 7 pass を含む）、service 11 pass、CLI 50 pass、GUI 100 pass、TypeScript UI 113 pass、GPUI 118 pass、formal property 22 pass、OBS noninterference 2 pass。CLI headless 境界、`al-desktop` Native Build/Link、fail-closed blocked-probe（実 Window 9件 NotRun）も確認した。
+- target exact `b50dd296` の upstream `ci` / `daily-ci` / `consumer-verify` は未観測で NotRun/unknown。`ci-issue-tracker-reconcile` run `47349103142` success は製品検証の covering CI ではない。直近 ancestor `f8d6d7e5` の `ci` run `47318050683` / `daily-ci` run `47317987734` success は target exact Pass に昇格しない。interactive GUI-L2、EXT-L3、macOS/Linux、cross-consumer tuple、Kani、性能非回帰、merge 後統合 CI は別判定。
+- [設計](../designs/ruviform-b50dd296-rev-watch.md)・[仕様](../specs/ruviform-b50dd296-rev-watch.md)・[検証仕様](../test-specs/ruviform-b50dd296-rev-watch.md)・[実行記録](../../evidence/al127/b50dd296-verification.md)。rollback は `node tools/update-ruviform-rev.mjs 15a2d0ca618cfb6d5f28aea81c753982590a8a1d` → `mise run sync-ui-deps` → pin guard 再実行。
+
 ## 未検証・制約
 
 - canonical e2e +10%/locate +17% の net 回帰(#133)は未解消。ruviform 側の `prefers_direct` 係数 8.0 が pow2 radix-4 前提で誤判定すること、Full mode で tpl≈sig の smooth 化恩恵が薄いことを ruviform Issue として起票提案。
