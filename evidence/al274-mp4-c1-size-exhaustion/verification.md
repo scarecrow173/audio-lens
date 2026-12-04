@@ -69,8 +69,8 @@ pre-mutation canonical run も 12110 ms / max RSS 391268 KiB で 1/1 Pass だっ
 | `mise run fmt` | 0 | Pass |
 | `mise run check al-media` | 0 | Pass |
 | `mise run lint al-media` | 0 | Pass |
-| `mise run test al-media` | 0 | Pass |
-| `mise run test-formal` | 0 | Pass（3 passed） |
+| `mise run test al-media` | 0 | Pass（264 passed） |
+| `mise run test-formal` | 0 | Pass（22 passed） |
 | `node --check tools/run-formal-kani.mjs` / matrix scripts | 0 | Pass |
 | `node evidence/al274-kani-coverage-matrix/build-matrix.mjs` | 0 | Pass（canonical 115 / local 96 / legacy 19 / spike 12 / proptest 14） |
 | `node evidence/al274-kani-coverage-matrix/validate-matrix.mjs` | 0 | Pass |
