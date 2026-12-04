@@ -1,8 +1,8 @@
 	Command being timed: "cvc5 --force-logic=ALL --dt-stc-ind --int-wf-ind --incremental --tlimit-per=5000 evidence/al274-mp4-c1-caller-loop-induction/c1-caller-loop-induction.smt2"
-	User time (seconds): 0.05
+	User time (seconds): 0.04
 	System time (seconds): 0.01
 	Percent of CPU this job got: 101%
-	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:00.06
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:00.05
 	Average shared text size (kbytes): 0
 	Average unshared data size (kbytes): 0
 	Average stack size (kbytes): 0
@@ -12,7 +12,7 @@
 	Major (requiring I/O) page faults: 0
 	Minor (reclaiming a frame) page faults: 1707
 	Voluntary context switches: 23
-	Involuntary context switches: 3
+	Involuntary context switches: 1
 	Swaps: 0
 	File system inputs: 0
 	File system outputs: 0

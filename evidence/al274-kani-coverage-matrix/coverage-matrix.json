@@ -7892,7 +7892,7 @@
             "residual": "production build_chunk_map の outer loop/Vec growth/idx mutation への direct refinement、spc!=1、stsc expansion、cross-language oracle equivalence、allocation、parser whole-call は未接続",
             "sync_commit": "bc64b8af18e6cabac764c760ae0595511c2e6aaf",
             "artifact_path": "evidence/al274-mp4-c1-caller-loop-induction/c1-caller-loop-induction.smt2",
-            "artifact_sha256": "82b551fbd0588d706ab38c2c701de1a37f1fd845d20c3566249699c7174569bf",
+            "artifact_sha256": "3db135b389e7ee56b1e06c6e4546eab709b814dad19dd8c52950ae681ccd2af6",
             "evidence_path": "evidence/al274-mp4-c1-caller-loop-induction/boundary-analysis.md",
             "verification_path": "evidence/al274-mp4-c1-caller-loop-induction/verification.md",
             "result_path": "evidence/al274-mp4-c1-caller-loop-induction/model-canonical-post-revert/output.txt",

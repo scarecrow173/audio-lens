@@ -5,7 +5,7 @@
 - Issue: `scarecrow173/audio-lens#274`（この slice は `Refs #274`）
 - Sync Commit: `bc64b8af18e6cabac764c760ae0595511c2e6aaf`（PR #368 merged HEAD baseline）
 - artifact: `evidence/al274-mp4-c1-caller-loop-induction/c1-caller-loop-induction.smt2`
-- artifact SHA-256: `82b551fbd0588d706ab38c2c701de1a37f1fd845d20c3566249699c7174569bf`
+- artifact SHA-256: `3db135b389e7ee56b1e06c6e4546eab709b814dad19dd8c52950ae681ccd2af6`
 
 ## Canonical model verification
 
@@ -55,9 +55,9 @@ cost: elapsed 0.12 s、maximum RSS 25,856 KiB、exit 0（`/usr/bin/time -v`、po
 - false theorem injection: `trailing-exact-complement` の accepted 条件から `(= extra 0)` を除去。
 - raw solver result: `unknown`（`mutations/c1-trailing-counterexample/output.txt`）。
 - detection: canonical checker は exact output `unsat` を要求し、mutant run で exit 1 として拒否した（`mutations/c1-trailing-counterexample/checker-output.txt`）。これを Pass としていない。
-- pre-image SHA-256: `82b551fbd0588d706ab38c2c701de1a37f1fd845d20c3566249699c7174569bf`
-- mutant SHA-256: `1dabdc0bc8e89ec384e35748ed25f0cf8472d8d474a5a1147c8a499e5990dd16`
-- post-revert SHA-256: `82b551fbd0588d706ab38c2c701de1a37f1fd845d20c3566249699c7174569bf`
+- pre-image SHA-256: `3db135b389e7ee56b1e06c6e4546eab709b814dad19dd8c52950ae681ccd2af6`
+- mutant SHA-256: `30371af77a5fed04ac481e409345b8804bac845c82b3608592c701c1faaa3a5a`
+- post-revert SHA-256: `3db135b389e7ee56b1e06c6e4546eab709b814dad19dd8c52950ae681ccd2af6`
 - byte-for-byte revert: true
 
 ## Direct Kani loop-contract feasibility evidence
