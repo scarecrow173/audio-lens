@@ -75,7 +75,7 @@ pre-mutation canonical run も 12110 ms / max RSS 391268 KiB で 1/1 Pass だっ
 | `node evidence/al274-kani-coverage-matrix/build-matrix.mjs` | 0 | Pass（canonical 115 / local 96 / legacy 19 / spike 12 / proptest 14） |
 | `node evidence/al274-kani-coverage-matrix/validate-matrix.mjs` | 0 | Pass |
 | `mise run measure-formal-cost-smoke` | 0 | Pass（`errors: []`） |
-| `prek run --all-files` | 0 | Pass（初回は biome が generated matrix JSON を format し exit 1、format 反映後の再実行で Pass） |
+| `prek run --all-files` | 0 | Pass（evidence 追跡後の最終 run。先行 run/commit hook では biome が JSON formatting、whitespace hook が raw evidence の trailing whitespace/EOF を正規化した） |
 
 ログと exit code は `validation/`、matrix build/validate は `evidence/al274-kani-coverage-matrix/build-matrix-run.txt` / `validate-matrix-run.txt` に保存した。
 
