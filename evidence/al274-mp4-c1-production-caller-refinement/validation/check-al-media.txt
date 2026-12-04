@@ -1,5 +1,28 @@
 [check] $ cargo check --locked --all-targets -p al-media
+    Checking ruviform-media-core v0.1.0 (https://github.com/scarecrow173/ruviform.git#b50dd296)
+   Compiling al-core v0.1.0 (G:\orca\workspaces\audio-lens\al274-mp4-c1-caller-refine\crates\al-core)
+    Checking ruviform-io-file v0.1.0 (https://github.com/scarecrow173/ruviform.git#b50dd296)
+mbx[warning]: prediction was not restored: absolute path has no stable cache mapping: C:\Users\akiyoshi\.cargo\git\checkouts\ruviform-8f0ffdb08acc57df\b50dd29\crates\ruviform-media-core\src\lib.rs
+mbx[warning]: result was not stored: absolute path has no stable cache mapping: C:\Users\akiyoshi\.cargo\git\checkouts\ruviform-8f0ffdb08acc57df\b50dd29\crates\ruviform-media-core\src\lib.rs
+    Checking ruviform-video-core v0.1.0 (https://github.com/scarecrow173/ruviform.git#b50dd296)
+    Checking ruviform-audio-core v0.1.0 (https://github.com/scarecrow173/ruviform.git#b50dd296)
+mbx[warning]: prediction was not restored: absolute path has no stable cache mapping: C:\Users\akiyoshi\.cargo\git\checkouts\ruviform-8f0ffdb08acc57df\b50dd29\crates\ruviform-io-file\src\lib.rs
+mbx[warning]: prediction was not restored: absolute path has no stable cache mapping: C:\Users\akiyoshi\.cargo\git\checkouts\ruviform-8f0ffdb08acc57df\b50dd29\crates\ruviform-audio-core\src\lib.rs
+mbx[warning]: prediction was not restored: absolute path has no stable cache mapping: C:\Users\akiyoshi\.cargo\git\checkouts\ruviform-8f0ffdb08acc57df\b50dd29\crates\ruviform-video-core\src\lib.rs
+mbx[warning]: result was not stored: absolute path has no stable cache mapping: C:\Users\akiyoshi\.cargo\git\checkouts\ruviform-8f0ffdb08acc57df\b50dd29\crates\ruviform-video-core\src\lib.rs
+mbx[warning]: result was not stored: absolute path has no stable cache mapping: C:\Users\akiyoshi\.cargo\git\checkouts\ruviform-8f0ffdb08acc57df\b50dd29\crates\ruviform-audio-core\src\lib.rs
+    Checking ruviform-media-io v0.1.0 (https://github.com/scarecrow173/ruviform.git#b50dd296)
+mbx[warning]: prediction was not restored: absolute path has no stable cache mapping: C:\Users\akiyoshi\.cargo\git\checkouts\ruviform-8f0ffdb08acc57df\b50dd29\crates\ruviform-media-io\src\lib.rs
+mbx[warning]: result was not stored: absolute path has no stable cache mapping: C:\Users\akiyoshi\.cargo\git\checkouts\ruviform-8f0ffdb08acc57df\b50dd29\crates\ruviform-io-file\src\lib.rs
+    Checking al-job v0.1.0 (G:\orca\workspaces\audio-lens\al274-mp4-c1-caller-refine\crates\al-job)
+mbx[warning]: result was not stored: absolute path has no stable cache mapping: C:\Users\akiyoshi\.cargo\git\checkouts\ruviform-8f0ffdb08acc57df\b50dd29\crates\ruviform-media-io\src\lib.rs
+    Checking ruviform-io-symphonia v0.1.0 (https://github.com/scarecrow173/ruviform.git#b50dd296)
+    Checking ruviform-io-avi v0.1.0 (https://github.com/scarecrow173/ruviform.git#b50dd296)
+mbx[warning]: prediction was not restored: absolute path has no stable cache mapping: C:\Users\akiyoshi\.cargo\git\checkouts\ruviform-8f0ffdb08acc57df\b50dd29\crates\ruviform-io-symphonia\src\lib.rs
+mbx[warning]: prediction was not restored: absolute path has no stable cache mapping: C:\Users\akiyoshi\.cargo\git\checkouts\ruviform-8f0ffdb08acc57df\b50dd29\crates\ruviform-io-avi\src\lib.rs
+mbx[warning]: result was not stored: absolute path has no stable cache mapping: C:\Users\akiyoshi\.cargo\git\checkouts\ruviform-8f0ffdb08acc57df\b50dd29\crates\ruviform-io-avi\src\lib.rs
+mbx[warning]: result was not stored: absolute path has no stable cache mapping: C:\Users\akiyoshi\.cargo\git\checkouts\ruviform-8f0ffdb08acc57df\b50dd29\crates\ruviform-io-symphonia\src\lib.rs
     Checking al-media v0.1.0 (G:\orca\workspaces\audio-lens\al274-mp4-c1-caller-refine\crates\al-media)
-    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.25s
-mbx[cache]: 0 hits, 0 misses, 9 not looked up, 11 incremental; 0 B downloaded, 0 B uploaded, 0 B stored locally
-mbx[savings]: across 12751 builds, rustc has been excused from 6d 19h of its duties.
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.57s
+mbx[cache]: 1 hits, 1 misses, 12 not looked up, 13 incremental; 0 B downloaded, 0 B uploaded, 0 B stored locally
+mbx[savings]: 409115 compilations old. not one compiled twice.

@@ -1,6 +1,6 @@
 # MP4-PCM-EXTRACT-007 C1 production caller refinement boundary analysis
 
-対象 Issue は `Refs #274`。base は `f019a0851d965a47117777ff72393c432c7e412c`（PR #368/#369/#371 統合済み `origin/main`）である。この evidence は production `build_chunk_map` caller の state-transition seam を machine-check する最小 subboundary の記録であり、production caller loop 全体の arbitrary-length theorem、cross-language oracle equivalence、Property overall の Pass ではない。
+対象 Issue は `Refs #274`。base は `5c05516488fe82b2b0d28ddf61dd615678e05ddf`（PR #368/#369/#371/#372/#373 統合済み `origin/main`）である。この evidence は production `build_chunk_map` caller の state-transition seam を machine-check する最小 subboundary の記録であり、production caller loop 全体の arbitrary-length theorem、cross-language oracle equivalence、Property overall の Pass ではない。
 
 ## 1. 既存 coverage と残っていた gap
 

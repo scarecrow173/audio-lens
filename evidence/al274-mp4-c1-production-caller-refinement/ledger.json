@@ -1,7 +1,7 @@
 {
   "issue": "scarecrow173/audio-lens#274",
   "boundary": "MP4-PCM-EXTRACT-007 C1 spc=1 production caller adapter step/terminal refinement",
-  "sync_commit": "f019a0851d965a47117777ff72393c432c7e412c",
+  "sync_commit": "5c05516488fe82b2b0d28ddf61dd615678e05ddf",
   "verified_mp4_sha256": "a900d0781572bdbd3930fa594edafe203fb48e8ff5fdc5ba33e7442e2192aac0",
   "harnesses": [
     "mp4_c1_caller_adapter_step_arbitrary_prefix_exact",
@@ -13,8 +13,8 @@
   "post_revert_cost": {
     "selected_proofs": 2,
     "verified_proofs": 2,
-    "total_elapsed_ms": 124522,
-    "max_observed_rss_kb": 5075612,
+    "total_elapsed_ms": 150963,
+    "max_observed_rss_kb": 5080012,
     "rss_measured_proofs": 2,
     "peak_memory_measurement": "/usr/bin/time -v"
   },
@@ -75,56 +75,56 @@
       "exit": 0,
       "verdict": "pass",
       "proofs": "2/2",
-      "elapsed_ms": 23091,
-      "max_rss_kb": 650204
+      "elapsed_ms": 23618,
+      "max_rss_kb": 649968
     },
     {
       "group": "mp4-c1-caller-success",
       "exit": 0,
       "verdict": "pass",
       "proofs": "1/1",
-      "elapsed_ms": 23501,
-      "max_rss_kb": 2220276
+      "elapsed_ms": 24529,
+      "max_rss_kb": 2216396
     },
     {
       "group": "mp4-c1-chunk-loop",
       "exit": 0,
       "verdict": "pass",
       "proofs": "1/1",
-      "elapsed_ms": 9976,
-      "max_rss_kb": 398444
+      "elapsed_ms": 10229,
+      "max_rss_kb": 395020
     },
     {
       "group": "mp4-c1-production-seam",
       "exit": 0,
       "verdict": "pass",
       "proofs": "1/1",
-      "elapsed_ms": 13054,
-      "max_rss_kb": 462660
+      "elapsed_ms": 14182,
+      "max_rss_kb": 459256
     },
     {
       "group": "mp4-c1-size-exhaustion",
       "exit": 0,
       "verdict": "pass",
       "proofs": "1/1",
-      "elapsed_ms": 9034,
-      "max_rss_kb": 395296
+      "elapsed_ms": 9665,
+      "max_rss_kb": 392692
     },
     {
       "group": "mp4-pcm-connection",
       "exit": 0,
       "verdict": "pass",
       "proofs": "4/4",
-      "elapsed_ms": 213651,
-      "max_rss_kb": 3084480
+      "elapsed_ms": 542728,
+      "max_rss_kb": 3080248
     },
     {
       "group": "mp4-table-chunk-map",
       "exit": 0,
       "verdict": "pass",
       "proofs": "14/14",
-      "elapsed_ms": 179239,
-      "max_rss_kb": 2585444
+      "elapsed_ms": 812389,
+      "max_rss_kb": 2583104
     }
   ],
   "direct_loop_contract": {

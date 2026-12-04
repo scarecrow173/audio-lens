@@ -1,7 +1,7 @@
 [lint] $ if [ "$#" -lt 1 ]; then
-    Blocking waiting for file lock on package cache
-    Blocking waiting for file lock on package cache
+   Compiling al-core v0.1.0 (G:\orca\workspaces\audio-lens\al274-mp4-c1-caller-refine\crates\al-core)
+    Checking al-job v0.1.0 (G:\orca\workspaces\audio-lens\al274-mp4-c1-caller-refine\crates\al-job)
     Checking al-media v0.1.0 (G:\orca\workspaces\audio-lens\al274-mp4-c1-caller-refine\crates\al-media)
-    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.58s
-mbx[cache]: 0 hits, 2 misses, 9 not looked up, 11 incremental; 0 B downloaded, 0 B uploaded, 0 B stored locally
-mbx[savings]: rustc believes it compiled everything. it is down 6d 19h across 12752 builds. let it believe.
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.33s
+mbx[cache]: 1 hits, 1 misses, 12 not looked up, 13 incremental; 0 B downloaded, 0 B uploaded, 0 B stored locally
+mbx[savings]: 31.9 TiB logical of old build output has been shown the door.

@@ -1,6 +1,6 @@
 # MP4 C1 production caller refinement verification
 
-対象 Issue: `Refs #274`。対象 base / Production Sync Commit は `f019a0851d965a47117777ff72393c432c7e412c`。この記録は production caller adapter refinement の evidence であり、production caller loop 全体、cross-language oracle equivalence、C1/C2/C5 production arbitrary-length connection、Property overall Pass ではない。ローカル検証は変更範囲の検証であり、統合検証は merge 後の対象 main SHA に対する CI 証拠で判定する。
+対象 Issue: `Refs #274`。対象 base / Production Sync Commit は `5c05516488fe82b2b0d28ddf61dd615678e05ddf`。この記録は production caller adapter refinement の evidence であり、production caller loop 全体、cross-language oracle equivalence、C1/C2/C5 production arbitrary-length connection、Property overall Pass ではない。ローカル検証は変更範囲の検証であり、統合検証は merge 後の対象 main SHA に対する CI 証拠で判定する。
 
 検証した `crates/al-media/src/mp4.rs` の working tree SHA-256 は `a900d0781572bdbd3930fa594edafe203fb48e8ff5fdc5ba33e7442e2192aac0`。production の sample 生成順・公開 API・error precedence は変更していない。差分は `build_chunk_map` 内部状態を consuming `ChunkMapBuilder` へ集約する refactor、`#[cfg(kani)]` proof、runner/matrix/docs/evidence である。
 
@@ -22,13 +22,13 @@
 | lane exit | 0 |
 | runner verdict | pass |
 | Kani result | both harnesses `VERIFICATION:- SUCCESSFUL` |
-| post-revert cost | 124522 ms / 5075612 KiB、2/2 verified |
-| step cost | 102570 ms / 5075612 KiB |
-| terminal cost | 21952 ms / 2375200 KiB |
+| post-revert cost | 150963 ms / 5080012 KiB、2/2 verified |
+| step cost | 126982 ms / 5080012 KiB |
+| terminal cost | 23981 ms / 2374376 KiB |
 | pre-mutation canonical cost | 130715 ms / 5082392 KiB、2/2 verified |
 | evidence | `kani-canonical-post-revert/verdict.json`, `kani-canonical-post-revert/kani-*.txt` |
 
-timeout/resource limit は Pass に転用していない。step proof の max RSS 5075612 KiB（約 4.84 GiB）は高costとしてそのまま記録し、caller loop 全体や allocation model の改善へ補間しない。terminal proof は固定 error message comparison の unwind が必要で 2375200 KiB だった。
+timeout/resource limit は Pass に転用していない。step proof の max RSS 5080012 KiB（約 4.84 GiB）は高costとしてそのまま記録し、caller loop 全体や allocation model の改善へ補間しない。terminal proof は固定 error message comparison の unwind が必要で 2374376 KiB だった。
 
 ## cvc5 artifact regression
 
@@ -53,17 +53,19 @@ runner error、compile error、timeout、unwinding assertionは検出証拠に�
 
 | group | lane exit | verdict | proofs | cost |
 | --- | ---: | --- | ---: | --- |
-| `mp4-c1-caller-loop` | 0 | pass | 2/2 | 23091 ms / 650204 KiB |
-| `mp4-c1-caller-success` | 0 | pass | 1/1 | 23501 ms / 2220276 KiB |
-| `mp4-c1-chunk-loop` | 0 | pass | 1/1 | 9976 ms / 398444 KiB |
-| `mp4-c1-production-seam` | 0 | pass | 1/1 | 13054 ms / 462660 KiB |
-| `mp4-c1-size-exhaustion` | 0 | pass | 1/1 | 9034 ms / 395296 KiB |
-| `mp4-pcm-connection` | 0 | pass | 4/4 | 213651 ms / 3084480 KiB |
-| `mp4-table-chunk-map` | 0 | pass | 14/14 | 179239 ms / 2585444 KiB |
+| `mp4-c1-caller-loop` | 0 | pass | 2/2 | 23618 ms / 649968 KiB |
+| `mp4-c1-caller-success` | 0 | pass | 1/1 | 24529 ms / 2216396 KiB |
+| `mp4-c1-chunk-loop` | 0 | pass | 1/1 | 10229 ms / 395020 KiB |
+| `mp4-c1-production-seam` | 0 | pass | 1/1 | 14182 ms / 459256 KiB |
+| `mp4-c1-size-exhaustion` | 0 | pass | 1/1 | 9665 ms / 392692 KiB |
+| `mp4-pcm-connection` | 0 | pass | 4/4 | 542728 ms / 3080248 KiB |
+| `mp4-table-chunk-map` | 0 | pass | 14/14 | 812389 ms / 2583104 KiB |
 
 canonical command は `AL_KANI_HARNESS_GROUP=<group> AL_KANI_TIMEOUT_MS=600000 AL_KANI_LOG_DIR=evidence/al274-mp4-c1-production-caller-refinement/regressions/<group>/kani mise run test-formal-kani`。raw log、runner JSON、lane exit code は `regressions/<group>/` に保存した。
 
-`mp4-c1-caller-success` は旧 evidence の約 428 MiB から今回の 2220276 KiB へ増えた。これは adapter enum/state move が finite caller proof の symex cost を増やすことを示す。ただし新旧は同一 runner/environment の selective regression であり、旧 timeout whole-call proof との速度比ではない。
+最終的に `origin/main` `5c05516488fe82b2b0d28ddf61dd615678e05ddf`（Ruviform pin/docs index 更新）へ rebase した後、同じ working-tree `mp4.rs` SHA-256 に対して canonical adapter lane、`check`/`lint`/`test`/`test-formal` を再実行して Pass を確認した。表の selective regression も同じ rebase 後ソースで再実行したものへ同期する。
+
+`mp4-c1-caller-success` は旧 evidence の約 428 MiB から今回の 2216396 KiB へ増えた。これは adapter enum/state move が finite caller proof の symex cost を増やすことを示す。post-rebase selective regression では `mp4-pcm-connection` が 542728 ms / 3080248 KiB、`mp4-table-chunk-map` が 812389 ms / 2583104 KiB だった。これらは Pass した実測 cost であり、cache/環境差を速度比や任意長 proof の cost へ転用しない。新旧は同一 runner/environment の selective regression であり、旧 timeout whole-call proof との速度比ではない。
 
 ## Direct Kani loop contract feasibility
 

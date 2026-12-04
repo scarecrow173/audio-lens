@@ -1,4 +1,4 @@
-# exit=0 signal= timedOut=false error= elapsed_ms=33238 max_rss_kb=1011508
+# exit=0 signal= timedOut=false error= elapsed_ms=107037 max_rss_kb=1011760
 Kani Rust Verifier 0.68.0 (cargo plugin)
 CBMC 6.11.0
 warning: unused variable: `metric`
@@ -1750,58 +1750,58 @@ aborting path on assume(false) at file /home/runner/.rustup/toolchains/nightly-2
 aborting path on assume(false) at file crates/al-media/src/mp4.rs line 3491 column 5 function mp4::proofs::mp4_extract_sample_bytes_prefix_step_bounded_exact thread 0
 aborting path on assume(false) at file crates/al-media/src/mp4.rs line 3537 column 13 function mp4::proofs::mp4_extract_sample_bytes_prefix_step_bounded_exact thread 0
 aborting path on assume(false) at file /home/runner/.rustup/toolchains/nightly-2026-08-21-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/alloc/src/raw_vec/mod.rs line 872 column 5 function alloc::raw_vec::RawVecInner::deallocate thread 0
-Runtime Symex: 1.85049s
+Runtime Symex: 3.34786s
 size of program expression: 72125 steps
 slicing removed 56499 assignments
 Generated 3026 VCC(s), 1171 remaining after simplification
-Runtime Postprocess Equation: 0.0528167s
+Runtime Postprocess Equation: 0.211042s
 Passing problem to propositional reduction
 converting SSA
-Runtime Convert SSA: 0.256687s
+Runtime Convert SSA: 0.747747s
 Running propositional reduction
 Post-processing
-Runtime Post-process: 0.240417s
+Runtime Post-process: 0.771694s
 Solving with CaDiCaL 3.0.0
 375910 variables, 1209378 clauses
 SAT checker: instance is SATISFIABLE
-Runtime Solver: 2.59262s
-Runtime decision procedure: 2.86515s
+Runtime Solver: 12.772s
+Runtime decision procedure: 13.5632s
 Running propositional reduction
 Solving with CaDiCaL 3.0.0
 375911 variables, 1209379 clauses
 SAT checker: instance is SATISFIABLE
-Runtime Solver: 0.164911s
-Runtime decision procedure: 0.173166s
+Runtime Solver: 0.98086s
+Runtime decision procedure: 1.04367s
 Running propositional reduction
 Solving with CaDiCaL 3.0.0
 375912 variables, 1209380 clauses
 SAT checker: instance is SATISFIABLE
-Runtime Solver: 0.0817711s
-Runtime decision procedure: 0.0901964s
+Runtime Solver: 0.566583s
+Runtime decision procedure: 0.619516s
 Running propositional reduction
 Solving with CaDiCaL 3.0.0
 375913 variables, 1209381 clauses
 SAT checker: instance is SATISFIABLE
-Runtime Solver: 0.189182s
-Runtime decision procedure: 0.201324s
+Runtime Solver: 1.06417s
+Runtime decision procedure: 1.10544s
 Running propositional reduction
 Solving with CaDiCaL 3.0.0
 375914 variables, 1209382 clauses
 SAT checker: instance is SATISFIABLE
-Runtime Solver: 0.099874s
-Runtime decision procedure: 0.112862s
+Runtime Solver: 0.853194s
+Runtime decision procedure: 0.936492s
 Running propositional reduction
 Solving with CaDiCaL 3.0.0
 375915 variables, 1209383 clauses
 SAT checker: instance is SATISFIABLE
-Runtime Solver: 0.0154596s
-Runtime decision procedure: 0.0262713s
+Runtime Solver: 0.077961s
+Runtime decision procedure: 0.142259s
 Running propositional reduction
 Solving with CaDiCaL 3.0.0
 375916 variables, 1209384 clauses
 SAT checker: instance is UNSATISFIABLE
-Runtime Solver: 0.163547s
-Runtime decision procedure: 0.169712s
+Runtime Solver: 1.2217s
+Runtime decision procedure: 1.25208s
 
 RESULTS:
 Check 1: core::num::<impl usize>::checked_sub.arithmetic_overflow.1
@@ -8803,68 +8803,68 @@ SUMMARY:
  ** 0 of 1401 failed (8 unreachable)
 
 VERIFICATION:- SUCCESSFUL
-Verification Time: 23.15464s
+Verification Time: 84.90788s
 
 Manual Harness Summary:
 Complete - 1 successfully verified harnesses, 0 failures, 1 total.
 
    Compiling al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.42s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.71s
 warning: the following packages contain code that will be rejected by a future version of Rust: al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
 note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 30`
    Compiling al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.18s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.19s
 warning: the following packages contain code that will be rejected by a future version of Rust: al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
 note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 30`
    Compiling al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.46s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.47s
 warning: the following packages contain code that will be rejected by a future version of Rust: al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
 note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 30`
    Compiling al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.27s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.28s
 warning: the following packages contain code that will be rejected by a future version of Rust: al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
 note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 30`
    Compiling al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.22s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.29s
 warning: the following packages contain code that will be rejected by a future version of Rust: al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
 note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 30`
    Compiling al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.22s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.33s
 warning: the following packages contain code that will be rejected by a future version of Rust: al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
 note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 30`
    Compiling al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.31s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.62s
 warning: the following packages contain code that will be rejected by a future version of Rust: al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
 note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 30`
    Compiling al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.18s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.24s
 warning: the following packages contain code that will be rejected by a future version of Rust: al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
 note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 30`
    Compiling al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.20s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.33s
 warning: the following packages contain code that will be rejected by a future version of Rust: al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
 note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 30`
    Compiling al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.14s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.23s
 warning: the following packages contain code that will be rejected by a future version of Rust: al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
 note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 30`
 	Command being timed: "cargo kani -p al-media --tests --harness mp4_extract_sample_bytes_prefix_step_bounded_exact -Z stubbing"
-	User time (seconds): 31.54
-	System time (seconds): 3.61
-	Percent of CPU this job got: 105%
-	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:33.20
+	User time (seconds): 102.60
+	System time (seconds): 10.53
+	Percent of CPU this job got: 106%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 1:46.06
 	Average shared text size (kbytes): 0
 	Average unshared data size (kbytes): 0
 	Average stack size (kbytes): 0
 	Average total size (kbytes): 0
-	Maximum resident set size (kbytes): 1011508
+	Maximum resident set size (kbytes): 1011760
 	Average resident set size (kbytes): 0
-	Major (requiring I/O) page faults: 0
-	Minor (reclaiming a frame) page faults: 532339
-	Voluntary context switches: 67841
-	Involuntary context switches: 169
+	Major (requiring I/O) page faults: 6
+	Minor (reclaiming a frame) page faults: 511132
+	Voluntary context switches: 64386
+	Involuntary context switches: 279
 	Swaps: 0
-	File system inputs: 576
+	File system inputs: 960
 	File system outputs: 96344
 	Socket messages sent: 0
 	Socket messages received: 0
