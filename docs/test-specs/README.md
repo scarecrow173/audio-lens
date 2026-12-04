@@ -94,6 +94,7 @@ Directory: `docs/test-specs`
 | TESTSPEC-al274CloseoutReassessment | Issue #274 closeout reassessment verification rules | proposed | [al274-closeout-reassessment.md](./al274-closeout-reassessment.md) |
 | TEST-15a2d0ca127revwatch01 | Ruviform 15a2d0ca 追従の検証仕様 | approved | [ruviform-15a2d0ca-rev-watch.md](./ruviform-15a2d0ca-rev-watch.md) |
 | TEST-b50dd296127revwatch01 | Ruviform b50dd296 追従の検証仕様 | approved | [ruviform-b50dd296-rev-watch.md](./ruviform-b50dd296-rev-watch.md) |
+| TEST-9b9cf71e127revwatch01 | Ruviform 9b9cf71e 追従の検証仕様 | approved | [ruviform-9b9cf71e-rev-watch.md](./ruviform-9b9cf71e-rev-watch.md) |
 ## Settled <!-- doc-suite:settled-index -->
 
 | ID | Title | Status | File |

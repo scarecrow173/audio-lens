@@ -102,6 +102,7 @@ Directory: `docs/designs`
 | DES-al274CloseoutReassessment | Issue #274 closeout reassessment design | draft | [al274-closeout-reassessment.md](./al274-closeout-reassessment.md) |
 | DESIGN-15a2d0ca127revwatch | Ruviform 15a2d0ca 追従の依存境界 | approved | [ruviform-15a2d0ca-rev-watch.md](./ruviform-15a2d0ca-rev-watch.md) |
 | DESIGN-b50dd296127revwatch | Ruviform b50dd296 追従の依存境界 | approved | [ruviform-b50dd296-rev-watch.md](./ruviform-b50dd296-rev-watch.md) |
+| DESIGN-9b9cf71e127revwatch | Ruviform 9b9cf71e 追従の依存境界 | approved | [ruviform-9b9cf71e-rev-watch.md](./ruviform-9b9cf71e-rev-watch.md) |
 ## Settled <!-- doc-suite:settled-index -->
 
 | ID | Title | Status | File |
