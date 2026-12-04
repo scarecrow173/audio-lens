@@ -1,0 +1,11 @@
+host=Windows x64 / Git Bash
+kani_runtime=WSL2 Ubuntu 24.04.4 LTS
+rustc=rustc 1.99.1 (58cf8f9c3 2026-10-13)
+mise=2026.11.2 windows-x64 (2026-11-05)
+node=v26.12.1
+kani=Kani Rust Verifier 0.68.0 (cargo plugin)
+cbmc=CBMC 6.11.0 (Kani bundled runtime report)
+base_sync_commit=77a3300e70c8b743bbfbdb8660b2c91f7ece60e7
+verified_mp4_git_blob=7e8e0ecc440e95dec10b5d80275a67729ef646c1
+verified_mp4_sha256=c4e044a50d64b242f4e197e64cffaa5445fc311582196d04b128d0a65234cc15
+ruviform_resolved_sha=15a2d0ca618cfb6d5f28aea81c753982590a8a1d

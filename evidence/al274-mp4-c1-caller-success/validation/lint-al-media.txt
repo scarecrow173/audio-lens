@@ -1,0 +1,8 @@
+[lint] $ if [ "$#" -lt 1 ]; then
+   Compiling al-core v0.1.0 (G:\orca\workspaces\audio-lens\al274-c1-caller-success\crates\al-core)
+    Checking al-testkit v0.1.0 (G:\orca\workspaces\audio-lens\al274-c1-caller-success\crates\al-testkit)
+    Checking al-job v0.1.0 (G:\orca\workspaces\audio-lens\al274-c1-caller-success\crates\al-job)
+    Checking al-media v0.1.0 (G:\orca\workspaces\audio-lens\al274-c1-caller-success\crates\al-media)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 5.61s
+mbx[cache]: 0 hits, 16 misses; 0 B downloaded, 0 B uploaded, 1.7 MiB stored locally
+mbx[savings]: 911.9 GiB of outputs materialized without a copy. the copy machine stays off.

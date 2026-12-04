@@ -1,0 +1,33 @@
+{
+  "mutations": [
+    {
+      "mutation_id": "c1-caller-first-chunk-index",
+      "semantic_mutation": "production build_chunk_map が per-chunk index table.chunk_offsets[chunk_i] ではなく常に table.chunk_offsets[0] を append_chunk_samples へ渡す",
+      "lane_command": "AL_KANI_HARNESS_GROUP=mp4-c1-caller-success AL_KANI_TIMEOUT_MS=600000 AL_KANI_LOG_DIR=evidence/al274-mp4-c1-caller-success/mutations/c1-caller-first-chunk-index/kani mise run test-formal-kani",
+      "lane_exit": 1,
+      "runner_verdict": "fail",
+      "target_harness": "mp4_c1_build_chunk_map_accepted_ordered_concat_bounded_exact",
+      "target_status": 1,
+      "target_detected": true,
+      "raw_result": "VERIFICATION:- FAILED",
+      "failed_check": "assertion failed: map.samples[i] == expected[i]",
+      "target_cost": {
+        "elapsed_ms": 22524,
+        "max_rss_kb": 348444
+      },
+      "lane_cost": {
+        "selected_proofs": 1,
+        "verified_proofs": 0,
+        "total_elapsed_ms": 22524,
+        "max_observed_rss_kb": 348444,
+        "rss_measured_proofs": 1,
+        "peak_memory_measurement": "/usr/bin/time -v"
+      },
+      "preimage_sha256": "3c2e0abe4696a9a4448f78e5d1f3083c6b13d4d8ebc84e8ff5b35ee376c04da7",
+      "mutant_sha256": "61fe4211ec1fab4805fe8887d06713e270c4480683bc06b3bda3dca24575c7f5",
+      "post_revert_sha256": "3c2e0abe4696a9a4448f78e5d1f3083c6b13d4d8ebc84e8ff5b35ee376c04da7",
+      "revert_cmp_exit": 0,
+      "byte_for_byte_revert": true
+    }
+  ]
+}

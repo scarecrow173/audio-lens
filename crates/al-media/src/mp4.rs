@@ -2756,6 +2756,47 @@ mod proofs {
         assert!(actual.is_err());
     }
 
+    fn c1_accepted_ordered_concat_model(
+        sizes: [u32; 3],
+        chunk_offsets: [u64; 2],
+    ) -> [(u64, u32, u32); 3] {
+        [
+            (chunk_offsets[0], sizes[0], 1),
+            (chunk_offsets[0] + u64::from(sizes[0]), sizes[1], 1),
+            (chunk_offsets[1], sizes[2], 2),
+        ]
+    }
+
+    #[kani::proof]
+    #[kani::unwind(5)]
+    fn mp4_c1_build_chunk_map_accepted_ordered_concat_bounded_exact() {
+        let size_values: [u8; 3] = kani::any();
+        let offset_values: [u8; 2] = kani::any();
+        let sizes = [
+            u32::from(size_values[0]),
+            u32::from(size_values[1]),
+            u32::from(size_values[2]),
+        ];
+        let chunk_offsets = [u64::from(offset_values[0]), u64::from(offset_values[1])];
+        let table = sample_table(
+            sizes.to_vec(),
+            chunk_offsets.to_vec(),
+            vec![(1, 2, 1), (2, 1, 2)],
+        );
+
+        let actual = build_chunk_map(&table);
+
+        assert!(actual.is_ok());
+        if let Ok(map) = actual {
+            let expected = c1_accepted_ordered_concat_model(sizes, chunk_offsets);
+            assert_eq!(map.samples.len(), sizes.len());
+            assert_eq!(map.samples.len(), expected.len());
+            for i in 0..expected.len() {
+                assert_eq!(map.samples[i], expected[i]);
+            }
+        }
+    }
+
     fn symbolic_sound_entry() -> SoundEntry {
         let format: [u8; 4] = kani::any();
         let channels: u16 = kani::any();
