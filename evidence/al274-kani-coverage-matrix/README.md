@@ -8,7 +8,7 @@ WAV-PCM-CONV-007 と WAV-ROUNDTRIP-010 は処理境界適用後の現行判定�
 
 baseline `origin/main`: `6ca980710fa7b34a3c29182f0c597ed8098711eb`（PR #344 merge commit）。
 
-現行は 117 canonical / 98 local / 19 legacy / spike excluded 12 / 正規 proptest 14 / deterministic regression 22 / Property 30。直近の追加は `mp4-c1-caller-loop` の production caller finite witness 2 件。WAV/MP4/AVI の公開 Float32 接続は固定例 3 件で検証する。現行の base と件数は [coverage matrix](coverage-matrix.json) を参照。
+現行は 118 canonical / 99 local / 19 legacy / spike excluded 12 / 正規 proptest 14 / deterministic regression 22 / Property 30。直近の追加は `mp4-c1-caller-success` の production caller accepted ordered concatenation finite refinement 1 件。WAV/MP4/AVI の公開 Float32 接続は固定例 3 件で検証する。現行の base と件数は [coverage matrix](coverage-matrix.json) を参照。
 
 ## 目的
 
@@ -36,10 +36,10 @@ top-level keys:
 
 - `baseline_origin_main`: matrix を作製した基準 SHA。
 - `vocabulary`: requirement state、verdict、assurance kind、canonical classification の語彙。
-- `counts`: canonical 117、canonical local 98、legacy inventory 19、spike excluded 12、正規 proptest 14、deterministic regression 22、Property 30。初版の記録は 76/57 だった。
+- `counts`: canonical 118、canonical local 99、legacy inventory 19、spike excluded 12、正規 proptest 14、deterministic regression 22、Property 30。初版の記録は 76/57 だった。
 - `execution_contract`: registry、選択再実行、assurance pack shape、Daily 集約の実行契約。runner semantics や CI 契約を変更しない。
 - `properties`: 30 Property の要求状態、Property-level verdict、Kani/proptest/Lean/Deferred 分担、接続条件、未証明 scope。
-- `harnesses`: 117 canonical harness の row。
+- `harnesses`: 118 canonical harness の row。
 - `spike_excluded`: canonical coverage へ混ぜない 12 spike harness。
 - `proptest`: 14 正規 proptest。
 - `deterministic_regressions`: proptest 数に含めない deterministic regression 22 件。
@@ -52,7 +52,7 @@ top-level keys:
 - `harness`: runner registry 上の canonical 名。
 - `property_ids`: 対応 Property ID。signature/corruption のように跨る場合は複数 ID を持つ。
 - `production_subject`: 検証対象の production seam または legacy whole-call 対象。
-- `canonical_classification`: `canonical local` / `legacy inventory` / `Deferred` / `retired-candidate` の一意分類。本 baseline では 98 local、19 legacy inventoryであり、`Deferred`/`retired-candidate` 単独 row はない。
+- `canonical_classification`: `canonical local` / `legacy inventory` / `Deferred` / `retired-candidate` の一意分類。本 baseline では 99 local、19 legacy inventoryであり、`Deferred`/`retired-candidate` 単独 row はない。
 - `requirement_state`: `Required` / `Deferred` / `NotApplicable`。
 - `verdict`: `Pass` / `Fail` / `NotRun` / `Unsupported`。timeout、missing environment、exit 0、CI green は Pass にしない。
 - `assurance_kind`: `Bounded Exhaustive` / `Property Tested` / `Model` / `None`。Property Tested Pass と Bounded Exhaustive Pass を同一視しない。
@@ -77,7 +77,7 @@ top-level keys:
 
 ## 分類結果
 
-- canonical harness: 117
+- canonical harness: 118
 - canonical local proof: 98（42 group、全件 Pass evidence）
 - legacy inventory: 19（`detect_format_signature_rules` だけ Pass、残り 18 は timeout/NotRun inventory）
 - spike excluded: 12
@@ -92,14 +92,14 @@ WAV-FMT-005 と WAV-WRITER-009 は `wav-fmt` / `wav-writer-structure` の各 2 p
 AVI-PCM-005 の `avi-pcm-integration` は局所 proof 3 件を追加した。
 接続の保証範囲と選択再実行の結果は [AVI slice](../al274-avi-pcm-conversion-proof/verification.md) を参照する。
 `cost_matrix.current_registry_extension` は過去の 85 member controlled pack と現在の追加 13 member を記録する。
-追加分の selective cost は実測済みで、現行 98 member controlled pack の wall time は NotRun/null である。
+追加分の selective cost は実測済みで、現行 99 member controlled pack の wall time は NotRun/null である。
 validator は過去の測定集合と現在の 98 proof の証跡を個別に検査する。
 
 - runner registry は `tools/run-formal-kani.mjs` の `HARNESSES` が正本であり、本 matrix は read-only で照合する。
 - `AL_KANI_HARNESS_GROUP` / `AL_KANI_HARNESSES` は選択再実行の入口である。group と subset は排他、unknown harness は fail-closed `not_run`。
 - Required assurance pack は local proof group で選択再実行する。legacy inventory は Required assurance 計算に入れない。
 - `assurance-pack` は legacy inventory を除く canonical local proof を 1 lane で選択する cost measurement 用 alias である。matrix row の `rerun_group` ではない。
-- 未指定の全件 lane は現行 runner semantics 上 117 件を逐次実行し、legacy timeout を含む。したがって全件 lane の非ゼロ/timeoutを assurance pack の Fail と読み替えない。
+- 未指定の全件 lane は現行 runner semantics 上 118 件を逐次実行し、legacy timeout を含む。したがって全件 lane の非ゼロ/timeoutを assurance pack の Fail と読み替えない。
 - Daily Full CI への集約は design contract として管理する。選択 group の登録は既存の runner と CI の実行契約に従う。
 
 ## Validation
@@ -113,7 +113,7 @@ mise exec -- node evidence/al274-kani-coverage-matrix/validate-matrix.mjs
 期待結果:
 
 ```text
-validate-matrix: PASS canonical=117 local=98 legacy=19 spike_excluded=12 proptest=14 deterministic=22 properties=30
+validate-matrix: PASS canonical=118 local=99 legacy=19 spike_excluded=12 proptest=14 deterministic=22 properties=30
 ```
 
-script は runner registry、group membership、matrix Property ID、canonical 117 harness の網羅、spike exclusion、正規 proptest inventory、evidence path existence、unknown harness、matrix 漏れ、重複を fail-closed に検査する。`tools/run-formal-kani.mjs` と formal test file は read-only で解析する。
+script は runner registry、group membership、matrix Property ID、canonical 118 harness の網羅、spike exclusion、正規 proptest inventory、evidence path existence、unknown harness、matrix 漏れ、重複を fail-closed に検査する。`tools/run-formal-kani.mjs` と formal test file は read-only で解析する。

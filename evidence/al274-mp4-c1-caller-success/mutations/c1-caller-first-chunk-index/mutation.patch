@@ -1,0 +1,11 @@
+--- a/crates/al-media/src/mp4.rs
++++ b/crates/al-media/src/mp4.rs
+@@ -768,7 +768,7 @@
+             &mut samples,
+             &table.sizes,
+             &mut idx,
+-            table.chunk_offsets[chunk_i],
++            table.chunk_offsets[0],
+             spc,
+             sd,
+         )?;

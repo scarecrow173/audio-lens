@@ -90,6 +90,8 @@ const verdictPath = {
   "mp4-c1-size-exhaustion":
     "evidence/al274-mp4-c1-size-exhaustion/kani-canonical-post-revert/verdict.json",
   "mp4-c1-caller-loop": "evidence/al274-mp4-c1-caller-loop/kani-canonical-post-revert/verdict.json",
+  "mp4-c1-caller-success":
+    "evidence/al274-mp4-c1-caller-success/kani-canonical-post-revert/verdict.json",
   "mp4-table-chunk-map":
     "evidence/al274-mp4-table-chunk-map-proof/kani-canonical-entrypoint/verdict.json",
   "mp4-table-time": "evidence/al274-mp4-table-residual-proof/kani-time/verdict.json",
@@ -715,6 +717,31 @@ const groupMeta = {
     ],
     "evidence/al274-mp4-c1-caller-loop/",
     "caller の first-error propagation と trailing exhaustion check を壊す production mutation を対象 proof が VERIFICATION:- FAILED で検出。byte-for-byte revert 後に post-revert canonical lane が再 Pass。",
+  ),
+  "mp4-c1-caller-success": meta(
+    ["MP4-PCM-EXTRACT-007"],
+    "crates/al-media/src/mp4.rs build_chunk_map caller success / ordered concatenation seam",
+    "2 chunk/3 sample の accepted finite domain。sizes len=3 exact、各 size は u8 由来 0..=255、各 chunk base は u8 由来 0..=255、stsc は fixed valid [(1,2,1),(2,1,2)]、sd は固定 distinct nonzero representative。small scalar により offset end overflow は発生せず map は受理される",
+    "2 chunk × 合計 3 sample、stsc 2 run、sizes len=3 exact、u8 scalar witness。任意長 chunk 列、任意 spc、full u64/u32 scalar domain、missing/trailing size、nonempty prefix は含まない",
+    "kani::assume・fmt/alloc/IO stub・proof-only production 置換なし。spc/shape は fixed representative。unwinding assertions 有効",
+    [
+      "accepted ordered concatenation/index correspondence refinement の 1 harness",
+      "fixed stsc expansion order、chunk_offsets[chunk_i] index 対応、chunk 内および cross-chunk tuple ordering、exact consumption を独立 finite oracle と照合。sd は control-flow に影響しない固定 representative",
+      "production build_chunk_map caller loop を直接呼ぶ。table parser、dynamic arbitrary length、diagnostics、I/O を除外",
+    ],
+    "append_chunk_samples の 1 transition proof と caller success finite refinement を、任意長 chunk/stsc/sizes domain へ合成すること。proof-local shell の composition と同じ transition が production caller の chunk 順・index 対応で使われることの残りの任意長接続、cross-language oracle equivalence は残る",
+    [
+      "C1 arbitrary-length production connection",
+      "production caller loop 全体の refinement",
+      "3+ chunk / spc 3+ / nonempty prefix / full u64/u32 scalar domain",
+      "missing/trailing size exhaustion の accepted path との任意順序合成",
+      "capacity/usize overflow/allocation",
+      "parser integration whole-call symbolic proof",
+      "diagnostics/I/O",
+      "公開 API 全体 no-panic",
+    ],
+    "evidence/al274-mp4-c1-caller-success/",
+    "caller が常に chunk_offsets[0] を使う production mutation を proof が VERIFICATION:- FAILED で検出。byte-for-byte revert 後に post-revert canonical lane が再 Pass。",
   ),
   "mp4-pcm-extraction": meta(
     ["MP4-PCM-EXTRACT-007"],
@@ -2306,6 +2333,7 @@ if (priorMatrix?.cost_matrix) {
     ...groups["mp4-c1-chunk-loop"],
     ...groups["mp4-c1-size-exhaustion"],
     ...groups["mp4-c1-caller-loop"],
+    ...groups["mp4-c1-caller-success"],
   ];
   matrix.cost_matrix.current_registry_extension = {
     selected_members: extensionMembers,
@@ -2324,6 +2352,7 @@ if (priorMatrix?.cost_matrix) {
       verdictPath["mp4-c1-chunk-loop"],
       verdictPath["mp4-c1-size-exhaustion"],
       verdictPath["mp4-c1-caller-loop"],
+      verdictPath["mp4-c1-caller-success"],
     ],
     boundary_evidence: "evidence/al274-wav-selective-closure/boundary-analysis.md",
   };
