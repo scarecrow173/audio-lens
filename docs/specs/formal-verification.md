@@ -605,6 +605,14 @@ suite と `#[cfg(kani)]` bounded proof harness を同居させる。
   Property overall は Required / NotRun のまま。Kani loop contract prototype の bottleneck 分解と counterexample
   injection/revert を evidence に記録する。
   [境界・counterexample injection・実測](../../evidence/al274-mp4-c1-caller-loop-induction/verification.md)。
+- **MP4-PCM-EXTRACT-007 C1 production caller adapter refinement**:
+  production `build_chunk_map` の mutable prefix/idx、`?` first-error collapse、trailing finish を consuming state machine
+  `ChunkMapBuilder` へ集約し、その adapter を直接呼ぶ 2 proof。step proof は任意長・任意内容 prefix、任意 idx/size/scalar で
+  spc=1 transition、accepted/rejected exact complement、tuple append、idx 進行、prefix 保存を照合する。terminal proof は
+  overflow error の absorbing state、accepted exact finish、trailing rejection、empty success を representative finite witness で照合する。
+  この Pass は adapter の 1 transition/finite terminal contract に限り、outer loop 全体の arbitrary-length composition、spc!=1、
+  stsc expansion、direct loop frame contract、cross-language oracle equivalence、Property overall は NotRun。
+  [境界・mutation・実測](../../evidence/al274-mp4-c1-production-caller-refinement/verification.md)。
 - **MP4-PCM-EXTRACT-007 C1 table→map モデル**:
   任意有限 run/chunk/sample、u64 chunk base、u32 size/spc/sd、任意の既処理 prefix を対象に、stsc run 展開と sample append の空の base/任意の 1 step、table exhaustion を Z3 で検査した。
   frontier/cursor の進行、checked offset、prefix 保存、size 0 の cursor 進行、最終 sample の overflow 拒否、残余 size の拒否を検査する。
@@ -1111,6 +1119,7 @@ RawVec/Layout/capacity 計算である。これらは検証対象の安全性・
   `"mp4-c1-caller-loop"` は production `build_chunk_map` の first-error stop / trailing rejection finite witness の 2 proof、
   `"mp4-c1-caller-success"` は production `build_chunk_map` の accepted ordered concatenation/index correspondence finite refinement の 1 proof、
   `"mp4-c1-arbitrary-caller"` は production `append_chunk_samples` の arbitrary-prefix unit append transition refinement の 1 proof、
+  `"mp4-c1-caller-adapter"` は production `ChunkMapBuilder` adapter の arbitrary-prefix step / terminal contract refinement の 2 proof、
   `"mp4-pcm-extraction"` は MP4-PCM-EXTRACT-007 scalar subboundary
   の 5 proof、`"mp4-pcm-stream-copy"` は MP4-PCM-EXTRACT-007 stream-copy subboundary
   の 2 proof、`"mp4-pcm-decode"` は MP4-PCM-EXTRACT-007 decode validation composition
@@ -1214,6 +1223,11 @@ RawVec/Layout/capacity 計算である。これらは検証対象の安全性・
   raw log の proof 結果、unwinding assertion、600 秒以内、実測 cost を確認する。
   この lane は spc=1 の append 1 transition と `2^40` 以下の allocation-model prefix だけを検査し、production caller loop 全体、spc!=1、cross-language oracle equivalence、Property overall の Pass へ転用しない。
   変更時は `mp4-c1-caller-success`、`mp4-c1-caller-loop`、`mp4-c1-size-exhaustion`、`mp4-c1-chunk-loop`、`mp4-c1-production-seam`、`mp4-pcm-connection`、`mp4-table-chunk-map` と native parser test も確認する。
+- `AL_KANI_HARNESS_GROUP=mp4-c1-caller-adapter AL_KANI_TIMEOUT_MS=600000 mise run test-formal-kani`:
+  MP4 C1 production caller adapter の arbitrary-prefix step / terminal contract refinement 2 proof を再実行する。
+  raw log の proof 結果、unwinding assertion、600 秒以内、実測 cost を確認する。
+  この lane は spc=1 の adapter 1 transition と finite terminal witness だけを検査し、production outer loop 全体、spc!=1、cross-language oracle equivalence、Property overall の Pass へ転用しない。
+  変更時は `mp4-c1-arbitrary-caller`、`mp4-c1-caller-success`、`mp4-c1-caller-loop`、`mp4-c1-size-exhaustion`、`mp4-c1-chunk-loop`、`mp4-c1-production-seam`、`mp4-pcm-connection`、`mp4-table-chunk-map` と native parser test も確認する。
 - `sh evidence/al274-mp4-c1-caller-loop-induction/check-c1-caller-loop-induction.sh`（WSL）:
   MP4 C1 spc=1 caller-loop result induction model を再実行する。exact output と post-revert SHA-256、0.12 s 級の実測 cost を確認する。
   この artifact は independent model であり、production caller loop 全体や Property overall の Pass へ転用しない。
