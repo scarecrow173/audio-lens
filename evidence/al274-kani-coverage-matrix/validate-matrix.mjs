@@ -565,6 +565,7 @@ if (matrix) {
   for (const [model, id, passPattern] of [
     [copyModel, "C2 selected-copy", /^C2 selected-copy model: Pass\r?$/m],
     [tableMapModel, "C1 table-map", /^C1 table-map model: Pass\r?$/m],
+    [callerLoopModel, "C1 caller-loop induction", /^C1 caller-loop induction model: Pass\r?$/m],
   ]) {
     if (
       model?.requirement_state !== "Required" ||

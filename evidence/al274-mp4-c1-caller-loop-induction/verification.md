@@ -92,6 +92,12 @@ cost: elapsed 0.12 s、maximum RSS 25,856 KiB、exit 0（`/usr/bin/time -v`、po
 - `node evidence/al274-kani-coverage-matrix/validate-matrix.mjs`: exit 0、`validate-matrix: PASS canonical=119 local=100`
 - `mise exec -- prek run --all-files`: exit 0
 
+## Post-merge process audit
+
+- PR #369 本文には autopilot-full の pstack Verification 記録がなく、Completion Gate の照合はこの記録欠落を `needs-fix` と判定した。Coordinator は判定完了前に PR #369 を merge したため、この経過を手続き上の欠陥として記録する。
+- merge commit `b6f11d700f2f09d233a172dcf0e63b2f4af176dd` に対する独立した read-only 事後検証では、artifact SHA-256、canonical output、counterexample injection、byte-for-byte revert、regression verdict、validation exit log が一致し、Pass 範囲の過剰主張は見つからなかった。分類は documentation-only で、substantive gap ではない。
+- この commit では、prototype notes が保存していない raw log を参照しない形へ修正し、`validate-matrix.mjs` が caller-loop model の hash・result・cost・sync commit を詳細検査するように補修する。
+
 ## 境界の正直な読み方
 
 Pass したのは spc=1 unit-chunk caller input に対する independent SMT result-induction model である。production `build_chunk_map` caller loop 全体、spc!=1、cross-language oracle equivalence、Property overall を Pass とは読み替えない。これらは Required / NotRun または Deferred のまま残る。
