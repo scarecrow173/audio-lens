@@ -1,0 +1,14 @@
+{
+  "mutation_id": "c1-trailing-counterexample",
+  "kind": "counterexample-injected theorem",
+  "injection": "trailing-exact-complement の右辺から (= extra 0) を除去し、未消費 size entry があっても accepted と主張する偽 theorem に置換する",
+  "preimage_sha256": "3db135b389e7ee56b1e06c6e4546eab709b814dad19dd8c52950ae681ccd2af6",
+  "mutant_sha256": "30371af77a5fed04ac481e409345b8804bac845c82b3608592c701c1faaa3a5a",
+  "injected_result": "unknown",
+  "detected": true,
+  "post_revert_sha256": "3db135b389e7ee56b1e06c6e4546eab709b814dad19dd8c52950ae681ccd2af6",
+  "byte_for_byte_revert": true,
+  "detection_meaning": "canonical checker は trailing-exact-complement=unsat を含む exact output を要求し、mutant での unknown を拒否して exit 1 になった。unknown/timeout/resource limit は Pass とみなさない",
+  "checker_exit": 1,
+  "checker_detected": true
+}

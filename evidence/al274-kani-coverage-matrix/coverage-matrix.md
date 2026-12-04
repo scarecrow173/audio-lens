@@ -96,6 +96,7 @@ MP4-TABLE-005 の Required member set は finite-shape local proof、prefix-tran
 | C5 index ↔ frame/channel and wire window | 独立整数モデル。N≤u64::MAX、幅 1/2/3/4/8、channel 1..=65535、完全 frame。任意の有効 index と座標 | Required | Pass | Theorem Proved |
 | C2 selected entry concatenation model | 独立 QF_UFLIA モデルの base と任意の 1 step の帰納義務。u64 offset/入力長、u32 size/description、任意有限 entry 数、位置関数の全 byte 値。数学的累積長、容量上限は条件付き | Required | Pass | Model |
 | C1 table → map induction model | 独立 QF_UFLIA モデルの stsc run/append step と table exhaustion の帰納義務。任意有限 run/chunk/sample、sentinel chunks+1 が u32 に収まる成功領域、u64 chunk base/offset、u32 size/spc/sd、任意の既処理 prefix。数学的 cursor/consumed | Required | Pass | Model |
+| C1 spc=1 caller-loop result induction model | 独立 cvc5 structural-induction モデルの zipped unit-chunk caller input、missing size、overflow、trailing exactness、result collapse、ordered concatenation/index correspondence の帰納義務。任意有限 unit chunk list、各 chunk の u64 base、現在 idx に対応する u32 size または exhaustion、nonzero u32 sd、追加の trailing size count。成功は no-overflow/no-missing/no-trailing の exact complement。Rust Vec/usize/allocation はモデル外 | Required | Pass | Model |
 | C1 table → map production connection | Rust chunk_samples/build_chunk_map/append_chunk_samples の任意長接続、Vec・usize/u32 変換、最初の error 停止 | Required | NotRun | — |
 | C2 selected entry concatenation | Rust caller/range/Vec の任意長接続と固定幅累積長の事前条件充足 | Required | NotRun | — |
 | C5 production refinement | Rust caller/固定幅算術との対応、scalar dispatch、Vec 出力 prefix の任意長合成 | Required | NotRun | — |
@@ -103,6 +104,8 @@ MP4-TABLE-005 の Required member set は finite-shape local proof、prefix-tran
 skip/選択 append で cursor 進行、順序・累積長・既出 byte 保存。選択 overflow は終端超過より先。最初の error で prefix を保って停止。帰納の合成は文書。Rust caller/range/Vec の refinement、4+ entries・全 byte 値の Kani exhaustive、allocation、parser whole-call はモデル外。post-revert は 0.02 s / 34048 KiB。Production Sync Commit は `f28e261c3115eb0c57b6f207af85f62cf57a212e`。[境界](../../evidence/al274-mp4-c1-c2-arbitrary-theorem/boundary-analysis.md)・[検証](../../evidence/al274-mp4-c1-c2-arbitrary-theorem/verification.md)。
 
 stsc append は frontier を進め assignment prefix を保存。sample append は cursor/map_len を進め tuple offset=base+consumed・prefix 保存・最終 sample の overflow 拒否。全 chunk 成功後は exact exhaustion。帰納の合成は文書。Rust caller/Vec/usize-u32 conversion の refinement、invalid run の任意長 exact complement、最初の error 停止、allocation、parser whole-call はモデル外。post-revert は 0.02 s / 33536 KiB。Production Sync Commit は `0d17586af8a05f9ae01471ae83dfff11b7e071a0`。[境界](../../evidence/al274-mp4-c1-table-map-arbitrary/boundary-analysis.md)・[検証](../../evidence/al274-mp4-c1-table-map-arbitrary/verification.md)。
+
+caller loop result は accepted exact complement に一致し、成功時の tuple 数は chunk 数、順序連結と index 対応を保つ。missing size/end overflow/trailing sizes は受理しない。production build_chunk_map の outer loop/Vec growth/idx mutation への direct refinement、spc!=1、stsc expansion、cross-language oracle equivalence、allocation、parser whole-call は未接続。post-revert は 0.12 s / 25856 KiB。Production Sync Commit は `bc64b8af18e6cabac764c760ae0595511c2e6aaf`。[境界](../../evidence/al274-mp4-c1-caller-loop-induction/boundary-analysis.md)・[検証](../../evidence/al274-mp4-c1-caller-loop-induction/verification.md)。
 
 ## MP4-PCM-EXTRACT-007 connection assembly
 
@@ -115,7 +118,7 @@ stsc append は frontier を進め assignment prefix を保存。sample append �
 | C5 scalar → frame alignment/interleaving | C3/C4 の width と scalar conversion。sample_index = frame * channels + channel | output index sample_index が wire window sample_index * width の scalar に対応し、prefix が保持される | mp4_decode_pcm_integer/float prefix step proofs Pass + 独立 C5 整数算術モデル Pass + 3ch/float generated parser oracle | Rust caller と decode/push の任意長 prefix 合成は NotRun。Kani の byte alphabet は有限 |
 | C6 declaration/parser → first PCM selection | 抽出有効な soun track と declaration order | 最初の PCM-decodable entryの1-based index/layoutをC1–C5へ渡し、最初のOkで選択を固定する | mp4_first_pcm_selection_len2_bounded_exact Pass + parser integration oracle | len3+ scanとparser whole-call symbolic proofは未証明 |
 
-C1/C2 の独立モデルの帰納義務と C5 の整数算術モデルは Pass。C1/C2/C5 の production 対応は Required/NotRun。Property overall は NotRun
+C1 table/caller-loop と C2 の独立モデルの帰納義務、C5 の整数算術モデルは Pass。C1/C2/C5 の production 対応は Required/NotRun。Property overall は NotRun
 
 ## Harness matrix
 

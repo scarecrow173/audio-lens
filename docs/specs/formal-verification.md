@@ -597,6 +597,14 @@ suite と `#[cfg(kani)]` bounded proof harness を同居させる。
   allocation/reallocation 自体は含まない。cvc5 の unit-chunk arbitrary finite list induction artifact を補助証拠として接続するが、
   cross-language oracle equivalence、spc!=1、production caller loop 全体、Property overall は NotRun。
   [境界・mutation・実測](../../evidence/al274-mp4-c1-arbitrary-caller/verification.md)。
+- **MP4-PCM-EXTRACT-007 C1 spc=1 caller-loop result induction model**:
+  independent cvc5 artifact が任意 finite zipped unit-chunk input について、accepted/error exact complement、
+  missing size/end overflow/trailing rejection、ordered concatenation/index correspondence、exact consumption を
+  structural induction で検査する。model artifact は Required / Pass。production `build_chunk_map` outer loop、
+  mutable `idx`、Vec growth/reallocation への direct refinement、spc!=1、cross-language oracle equivalence、
+  Property overall は Required / NotRun のまま。Kani loop contract prototype の bottleneck 分解と counterexample
+  injection/revert を evidence に記録する。
+  [境界・counterexample injection・実測](../../evidence/al274-mp4-c1-caller-loop-induction/verification.md)。
 - **MP4-PCM-EXTRACT-007 C1 table→map モデル**:
   任意有限 run/chunk/sample、u64 chunk base、u32 size/spc/sd、任意の既処理 prefix を対象に、stsc run 展開と sample append の空の base/任意の 1 step、table exhaustion を Z3 で検査した。
   frontier/cursor の進行、checked offset、prefix 保存、size 0 の cursor 進行、最終 sample の overflow 拒否、残余 size の拒否を検査する。
@@ -1206,6 +1214,9 @@ RawVec/Layout/capacity 計算である。これらは検証対象の安全性・
   raw log の proof 結果、unwinding assertion、600 秒以内、実測 cost を確認する。
   この lane は spc=1 の append 1 transition と `2^40` 以下の allocation-model prefix だけを検査し、production caller loop 全体、spc!=1、cross-language oracle equivalence、Property overall の Pass へ転用しない。
   変更時は `mp4-c1-caller-success`、`mp4-c1-caller-loop`、`mp4-c1-size-exhaustion`、`mp4-c1-chunk-loop`、`mp4-c1-production-seam`、`mp4-pcm-connection`、`mp4-table-chunk-map` と native parser test も確認する。
+- `sh evidence/al274-mp4-c1-caller-loop-induction/check-c1-caller-loop-induction.sh`（WSL）:
+  MP4 C1 spc=1 caller-loop result induction model を再実行する。exact output と post-revert SHA-256、0.12 s 級の実測 cost を確認する。
+  この artifact は independent model であり、production caller loop 全体や Property overall の Pass へ転用しない。
 - `AL_KANI_HARNESS_GROUP=mp4-pcm-extraction AL_KANI_TIMEOUT_MS=600000 mise run test-formal-kani`:
   MP4 sample byte range / integer PCM scalar conversion の局所契約を再実行する。
   raw log の proof 結果、unwinding assertion、600 秒以内、ピーク RSS 4 GiB 未満を確認する。
