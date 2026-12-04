@@ -1,0 +1,27 @@
+{
+  "issue": "scarecrow173/audio-lens#274",
+  "boundary": "MP4-PCM-EXTRACT-007 C1 size exhaustion / first-error ordering finite seam",
+  "sync_commit": "dff9f2f4f1ea2f545c3ba4714e447001fb9b83d3",
+  "verified_mp4_git_blob": "58411a8f69bcfe6b9624365ad03565ceb1bd291d",
+  "verified_mp4_sha256": "6db4ef0722aa30690ebbb9ab564044a408bdb6b18a817f4df41637c3ce0b9752",
+  "harness": "mp4_c1_second_chunk_missing_size_first_error_bounded_exact",
+  "rerun_group": "mp4-c1-size-exhaustion",
+  "canonical_command": "AL_KANI_HARNESS_GROUP=mp4-c1-size-exhaustion AL_KANI_TIMEOUT_MS=600000 AL_KANI_LOG_DIR=evidence/al274-mp4-c1-size-exhaustion/kani-canonical-post-revert mise run test-formal-kani",
+  "post_revert_verdict": "pass",
+  "post_revert_cost": { "elapsed_ms": 8307, "max_rss_kb": 344132 },
+  "mutation": {
+    "id": "c1-missing-size-as-zero",
+    "detected": true,
+    "failed_check": "assertion failed: actual.is_err()",
+    "cost": { "elapsed_ms": 7981, "max_rss_kb": 351064 },
+    "revert_cmp_exit": 0
+  },
+  "unproven_scope": [
+    "B3a-first",
+    "B3b trailing idx != sizes.len()",
+    "caller connection / production build_chunk_map loop",
+    "C1 arbitrary-length production connection",
+    "cross-language oracle equivalence",
+    "Property overall"
+  ]
+}

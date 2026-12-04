@@ -1,0 +1,15 @@
+--- a/crates/al-media/src/mp4.rs
++++ b/crates/al-media/src/mp4.rs
+@@ -745,11 +745,7 @@
+ ) -> Result<(), MediaError> {
+     let mut offset = chunk_offset;
+     for _ in 0..spc {
+-        let Some(&size) = sizes.get(*idx) else {
+-            return Err(MediaError::malformed(
+-                "stsc declares more samples than stsz",
+-            ));
+-        };
++        let size = sizes.get(*idx).copied().unwrap_or(0);
+         samples.push((offset, size, sd));
+         offset = offset
+             .checked_add(u64::from(size))
