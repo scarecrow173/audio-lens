@@ -1,0 +1,11 @@
+--- a/crates/al-media/src/mp4.rs
++++ b/crates/al-media/src/mp4.rs
+@@ -773,7 +773,7 @@
+             sd,
+         )?;
+     }
+-    if idx != table.sizes.len() {
++    if idx > table.sizes.len() {
+         return Err(MediaError::malformed(
+             "stsz declares more samples than stsc maps",
+         ));

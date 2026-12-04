@@ -1,0 +1,52 @@
+{
+  "mutations": [
+    {
+      "mutation_id": "c1-first-error-continues",
+      "lane_exit": 1,
+      "runner_verdict": "fail",
+      "target_harness": "mp4_c1_build_chunk_map_first_error_stop_bounded_exact",
+      "target_status": 1,
+      "target_detected": true,
+      "other_harness": "mp4_c1_build_chunk_map_trailing_overlong_bounded_exact",
+      "other_ok": true,
+      "target_cost": {
+        "elapsed_ms": 15034,
+        "max_rss_kb": 421256
+      },
+      "lane_cost": {
+        "selected_proofs": 2,
+        "verified_proofs": 1,
+        "total_elapsed_ms": 26753,
+        "max_observed_rss_kb": 421256,
+        "rss_measured_proofs": 2,
+        "peak_memory_measurement": "/usr/bin/time -v"
+      },
+      "revert_cmp_exit": 0,
+      "post_revert_sha256": "12f1218a55c62fec169b39fb4ffbb9bad980c2e3ecdffe8c5a399c18ed06b536"
+    },
+    {
+      "mutation_id": "c1-trailing-check-disabled",
+      "lane_exit": 1,
+      "runner_verdict": "fail",
+      "target_harness": "mp4_c1_build_chunk_map_trailing_overlong_bounded_exact",
+      "target_status": 1,
+      "target_detected": true,
+      "other_harness": "mp4_c1_build_chunk_map_first_error_stop_bounded_exact",
+      "other_ok": true,
+      "target_cost": {
+        "elapsed_ms": 10903,
+        "max_rss_kb": 420428
+      },
+      "lane_cost": {
+        "selected_proofs": 2,
+        "verified_proofs": 1,
+        "total_elapsed_ms": 23903,
+        "max_observed_rss_kb": 421976,
+        "rss_measured_proofs": 2,
+        "peak_memory_measurement": "/usr/bin/time -v"
+      },
+      "revert_cmp_exit": 0,
+      "post_revert_sha256": "12f1218a55c62fec169b39fb4ffbb9bad980c2e3ecdffe8c5a399c18ed06b536"
+    }
+  ]
+}

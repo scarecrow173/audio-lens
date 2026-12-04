@@ -2724,6 +2724,38 @@ mod proofs {
         assert_eq!(samples[0], (chunk_offsets[0], first_size, sds[0]));
     }
 
+    #[kani::proof]
+    #[kani::unwind(7)]
+    fn mp4_c1_build_chunk_map_first_error_stop_bounded_exact() {
+        let size = 1 + u32::from(kani::any::<u8>());
+        let second_offset = u64::from(kani::any::<u8>());
+        let table = sample_table(
+            vec![size],
+            vec![u64::MAX, second_offset],
+            vec![(1, 1, 1), (2, 1, 2)],
+        );
+
+        let actual = build_chunk_map(&table);
+
+        assert!(u128::from(u64::MAX) + u128::from(size) > u128::from(u64::MAX));
+        assert!(u128::from(second_offset) + u128::from(size) <= u128::from(u64::MAX));
+        assert!(actual.is_err());
+    }
+
+    #[kani::proof]
+    #[kani::unwind(5)]
+    fn mp4_c1_build_chunk_map_trailing_overlong_bounded_exact() {
+        let size_values: [u8; 2] = kani::any();
+        let chunk_offset: u8 = kani::any();
+        let sizes = vec![u32::from(size_values[0]), u32::from(size_values[1])];
+        let table = sample_table(sizes, vec![u64::from(chunk_offset)], vec![(1, 1, 1)]);
+
+        let actual = build_chunk_map(&table);
+
+        assert!(u128::from(chunk_offset) + u128::from(size_values[0]) <= u128::from(u64::MAX));
+        assert!(actual.is_err());
+    }
+
     fn symbolic_sound_entry() -> SoundEntry {
         let format: [u8; 4] = kani::any();
         let channels: u16 = kani::any();

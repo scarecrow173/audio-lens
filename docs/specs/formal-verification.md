@@ -65,7 +65,7 @@ Kani、TLA+、Lean は固定された昇格路ではなく、Property・保証�
 実行予算に応じて選ぶ補完的な手法である。Issue #274 における検証境界の
 正本は `docs/specs/formal-verification-boundary.md`、現行 registry と
 Property/cost の照合正本は `evidence/al274-kani-coverage-matrix/` である。
-現行の canonical harness は 115 件、その内訳は 96 local proof
+現行の canonical harness は 117 件、その内訳は 98 local proof
 (Pass evidence)と 19 legacy inventory、spike excluded は 12 件、正規
 proptest は 14 件、WAV/MP4/AVI parser oracle を含む deterministic regression は 22 件である。
 本文書は Property ごとの詳細な旧来仕様と設計経緯を保持するが、実行分類、
@@ -533,8 +533,8 @@ suite と `#[cfg(kani)]` bounded proof harness を同居させる。
   Accepted residual であり、NaN 分類と非 NaN 精度を要求する。f64 のワイヤ同一性と
   C2 の byte copy は無変換転送の規則を適用する。
   C1/C2/C5 は production seam の prefix-transition proof、documented induction、parser oracle で接続し、
-  C3/C4/C6 は既存 proof/oracle に接続する。C1 では `append_chunk_samples` の finite-prefix refinementと
-  2 chunk × 1 sample composition refinement が machine-checked Pass になったが、C1/C2/C5 の production 任意長接続は
+  C3/C4/C6 は既存 proof/oracle に接続する。C1 では `append_chunk_samples` の finite-prefix refinement、
+  2 chunk × 1 sample composition refinement、missing-size first-error seam、production caller の first-error/trailing finite witness が machine-checked Pass になったが、C1/C2/C5 の production 任意長接続は
   Required / NotRun とし、Property overall NotRun を維持する。
   [接続条件と手法の分担](../../evidence/al274-mp4-pcm-extract-boundary/boundary-analysis.md)と
   [C1/C2/C5 connection の実測](../../evidence/al274-mp4-pcm-connection-proof/verification.md)。
@@ -575,6 +575,13 @@ suite と `#[cfg(kani)]` bounded proof harness を同居させる。
   production `build_chunk_map` loop 全体、3+ chunk、spc!=1、nonempty prefix、full symbolic sd、capacity/usize/allocation、
   arbitrary-length production connection、SMT artifact と Rust oracle の cross-language machine proof は NotRun。
   [境界・mutation・実測](../../evidence/al274-mp4-c1-size-exhaustion/verification.md)。
+- **MP4-PCM-EXTRACT-007 C1 caller-loop finite connection witnesses**:
+  production `build_chunk_map` を直接呼ぶ 2 proof。first-error witness は sizes len=1、spc 1+1、第 1 chunk base `u64::MAX`、size 1..=256、第 2 chunk base 0..=255 で、最初の checked-add overflow 後に caller の `?` が後続 chunk を止め map を返さないことを検査する。
+  trailing witness は sizes len=2、spc 1、size/base とも `u8` 由来で append 成功後の `idx != sizes.len()` による map non-return を分離する。
+  `kani::assume`、fmt/alloc/IO stub、proof-only production 置換は使わない。この Pass は isolated finite witness に限り、
+  accepted ordered concatenation/index correspondence の独立 seam、任意長 caller loop、B2b/B2c、arbitrary trailing、
+  cross-language oracle equivalence、capacity/usize/allocation、parser whole-call、Property overall は NotRun。
+  [境界・mutation・実測](../../evidence/al274-mp4-c1-caller-loop/verification.md)。
 - **MP4-PCM-EXTRACT-007 C1 table→map モデル**:
   任意有限 run/chunk/sample、u64 chunk base、u32 size/spc/sd、任意の既処理 prefix を対象に、stsc run 展開と sample append の空の base/任意の 1 step、table exhaustion を Z3 で検査した。
   frontier/cursor の進行、checked offset、prefix 保存、size 0 の cursor 進行、最終 sample の overflow 拒否、残余 size の拒否を検査する。
@@ -1078,6 +1085,7 @@ RawVec/Layout/capacity 計算である。これらは検証対象の安全性・
   の 4 proof、`"mp4-c1-production-seam"` は C1 append finite-prefix production refinement の 1 proof、
   `"mp4-c1-chunk-loop"` は C1 two-chunk append composition refinement の 1 proof、
   `"mp4-c1-size-exhaustion"` は C1 size-exhaustion / first-error ordering refinement の 1 proof、
+  `"mp4-c1-caller-loop"` は production `build_chunk_map` の first-error stop / trailing rejection finite witness の 2 proof、
   `"mp4-pcm-extraction"` は MP4-PCM-EXTRACT-007 scalar subboundary
   の 5 proof、`"mp4-pcm-stream-copy"` は MP4-PCM-EXTRACT-007 stream-copy subboundary
   の 2 proof、`"mp4-pcm-decode"` は MP4-PCM-EXTRACT-007 decode validation composition
@@ -1166,6 +1174,11 @@ RawVec/Layout/capacity 計算である。これらは検証対象の安全性・
   raw log の proof 結果、unwinding assertion、600 秒以内、ピーク RSS 4 GiB 未満を確認する。
   この lane は exact sizes len=1、spc 1+1、固定 sd representative の proof shell だけを検査し、production loop 全体、trailing exhaustion、
   arbitrary-length production connection の Pass へ転用しない。変更時は `mp4-c1-production-seam`、`mp4-c1-chunk-loop`、`mp4-pcm-connection`、`mp4-table-chunk-map` と native parser test も確認する。
+- `AL_KANI_HARNESS_GROUP=mp4-c1-caller-loop AL_KANI_TIMEOUT_MS=600000 mise run test-formal-kani`:
+  MP4 C1 production caller loop の first-error stop / trailing rejection finite witness 2 proof を再実行する。
+  raw log の proof 結果、unwinding assertion、600 秒以内、ピーク RSS 4 GiB 未満を確認する。
+  この lane は isolated finite witness だけを検査し、production caller loop 全体、accepted ordered concatenation/index refinement、
+  arbitrary-length production connection の Pass へ転用しない。変更時は `mp4-c1-size-exhaustion`、`mp4-c1-chunk-loop`、`mp4-c1-production-seam`、`mp4-pcm-connection`、`mp4-table-chunk-map` と native parser test も確認する。
 - `AL_KANI_HARNESS_GROUP=mp4-pcm-extraction AL_KANI_TIMEOUT_MS=600000 mise run test-formal-kani`:
   MP4 sample byte range / integer PCM scalar conversion の局所契約を再実行する。
   raw log の proof 結果、unwinding assertion、600 秒以内、ピーク RSS 4 GiB 未満を確認する。

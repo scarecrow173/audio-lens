@@ -21,8 +21,8 @@
     ]
   },
   "counts": {
-    "canonical_harnesses": 115,
-    "canonical_local": 96,
+    "canonical_harnesses": 117,
+    "canonical_local": 98,
     "legacy_inventory": 19,
     "deferred_classification": 0,
     "retired_candidate_classification": 0,
@@ -36,7 +36,7 @@
     "selection": "AL_KANI_HARNESS_GROUPまたはAL_KANI_HARNESSES。unknownはfail-closed not_run。groupとsubsetは排他",
     "assurance_pack_shape": "Required local proofをgroupで選択再実行し、legacy inventoryはRequired assurance計算から外す。全件laneはlegacy timeoutを含む運用確認であって assurance pack Passの同義語ではない",
     "daily_aggregation": "Daily Full CIへ集約する設計契約を文書化するだけで、CI/workflowやrunner semanticsはこの sliceで変更しない",
-    "full_lane_note": "未指定全件実行は115件を逐次実行する現行runner semantics。本matrixはそのregistry coverageを照合するが、legacy timeoutを完了コストにしない"
+    "full_lane_note": "未指定全件実行は117件を逐次実行する現行runner semantics。本matrixはそのregistry coverageを照合するが、legacy timeoutを完了コストにしない"
   },
   "properties": [
     {
@@ -537,6 +537,8 @@
         "mp4_c1_append_chunk_model_refinement_bounded_exact",
         "mp4_c1_two_chunk_append_composition_bounded_exact",
         "mp4_c1_second_chunk_missing_size_first_error_bounded_exact",
+        "mp4_c1_build_chunk_map_first_error_stop_bounded_exact",
+        "mp4_c1_build_chunk_map_trailing_overlong_bounded_exact",
         "mp4_sample_byte_range_exact",
         "mp4_pcm_integer_sample_width8_exact",
         "mp4_pcm_integer_sample_width16_exact",
@@ -4250,6 +4252,110 @@
       "evidence_note": "evidence/al274-mp4-c1-size-exhaustion/ の boundary-analysis/verification/ledger に照合"
     },
     {
+      "harness": "mp4_c1_build_chunk_map_first_error_stop_bounded_exact",
+      "property_ids": ["MP4-PCM-EXTRACT-007"],
+      "production_subject": "crates/al-media/src/mp4.rs build_chunk_map caller loop / trailing exhaustion check",
+      "canonical_classification": "canonical local",
+      "requirement_state": "Required",
+      "verdict": "Pass",
+      "assurance_kind": "Bounded Exhaustive",
+      "assurance_target": "implementation",
+      "input_state_domain": "2 つの isolated finite witness。first-error 側は sizes len=1・spc 1+1・第1 chunk base u64::MAX・size 1..=256・第2 chunk base 0..=255。trailing 側は sizes len=2・spc 1・size/base とも u8 由来 0..=255。stsc は固定 valid shape、sd は固定 distinct nonzero representative",
+      "bound": "first-error は 2 chunk × 各 1 sample の extremal overflow witness、trailing は 1 chunk × 1 sample の small-scalar witness。任意長 chunk 列、任意 spc、full scalar domain、nonempty prefix は含まない",
+      "assume_stub": "kani::assume・fmt/alloc/IO stub・proof-only production 置換なし。Vec/state は production build_chunk_map 内部のものを使う。unwinding assertions 有効",
+      "boundary_split": {
+        "Harness": "first-error stop と trailing overlong rejection の 2 harness",
+        "Input Domain": "制御フローを分離する小さい有限 witness。full-width/任意長 input ではない",
+        "Boundary": "production build_chunk_map caller loop を直接呼ぶ。chunk_samples expansion は fixed valid shape、table parser/diagnostics は除外"
+      },
+      "connection_conditions": "proof-local shell と同じ append transition が caller で同じ順に使われること、accepted finite shape の chunk_offsets index 対応、任意長合成、B2b/B2c、B3 arbitrary trailing、cross-language oracle equivalence は残る",
+      "unproven_scope": [
+        "C1 arbitrary-length production connection",
+        "production caller loop 全体の refinement",
+        "accepted ordered concatenation/index correspondence の独立 seam",
+        "3+ chunk / spc!=1 / nonempty prefix / full u64/u32 scalar domain",
+        "capacity/usize overflow/allocation",
+        "parser integration whole-call symbolic proof",
+        "diagnostics/I/O",
+        "公開 API 全体 no-panic"
+      ],
+      "mutation_evidence": {
+        "status": "Pass",
+        "summary": "caller の first-error propagation と trailing exhaustion check を壊す production mutation を対象 proof が VERIFICATION:- FAILED で検出。byte-for-byte revert 後に post-revert canonical lane が再 Pass。",
+        "evidence_path": "evidence/al274-mp4-c1-caller-loop/"
+      },
+      "rerun_group": "mp4-c1-caller-loop",
+      "evidence_path": "evidence/al274-mp4-c1-caller-loop/kani-canonical-post-revert/verdict.json",
+      "cost": {
+        "comparability": "comparable-within-group",
+        "proof_elapsed_ms": 14861,
+        "proof_max_rss_kb": 420216,
+        "raw_result": "VERIFICATION:- SUCCESSFUL",
+        "timed_out": false,
+        "rerun_cost": {
+          "group": "mp4-c1-caller-loop",
+          "selected_proofs": 2,
+          "verified_proofs": 2,
+          "total_elapsed_ms": 25616,
+          "max_observed_rss_kb": 421052
+        },
+        "note": "同じ WSL/Kani/CBMC/ runner 条件の group内では比較できる。旧 whole-call timeoutや異なる cache 条件との速度比は計算しない"
+      },
+      "evidence_note": "evidence/al274-mp4-c1-caller-loop/ の boundary-analysis/verification/ledger に照合"
+    },
+    {
+      "harness": "mp4_c1_build_chunk_map_trailing_overlong_bounded_exact",
+      "property_ids": ["MP4-PCM-EXTRACT-007"],
+      "production_subject": "crates/al-media/src/mp4.rs build_chunk_map caller loop / trailing exhaustion check",
+      "canonical_classification": "canonical local",
+      "requirement_state": "Required",
+      "verdict": "Pass",
+      "assurance_kind": "Bounded Exhaustive",
+      "assurance_target": "implementation",
+      "input_state_domain": "2 つの isolated finite witness。first-error 側は sizes len=1・spc 1+1・第1 chunk base u64::MAX・size 1..=256・第2 chunk base 0..=255。trailing 側は sizes len=2・spc 1・size/base とも u8 由来 0..=255。stsc は固定 valid shape、sd は固定 distinct nonzero representative",
+      "bound": "first-error は 2 chunk × 各 1 sample の extremal overflow witness、trailing は 1 chunk × 1 sample の small-scalar witness。任意長 chunk 列、任意 spc、full scalar domain、nonempty prefix は含まない",
+      "assume_stub": "kani::assume・fmt/alloc/IO stub・proof-only production 置換なし。Vec/state は production build_chunk_map 内部のものを使う。unwinding assertions 有効",
+      "boundary_split": {
+        "Harness": "first-error stop と trailing overlong rejection の 2 harness",
+        "Input Domain": "制御フローを分離する小さい有限 witness。full-width/任意長 input ではない",
+        "Boundary": "production build_chunk_map caller loop を直接呼ぶ。chunk_samples expansion は fixed valid shape、table parser/diagnostics は除外"
+      },
+      "connection_conditions": "proof-local shell と同じ append transition が caller で同じ順に使われること、accepted finite shape の chunk_offsets index 対応、任意長合成、B2b/B2c、B3 arbitrary trailing、cross-language oracle equivalence は残る",
+      "unproven_scope": [
+        "C1 arbitrary-length production connection",
+        "production caller loop 全体の refinement",
+        "accepted ordered concatenation/index correspondence の独立 seam",
+        "3+ chunk / spc!=1 / nonempty prefix / full u64/u32 scalar domain",
+        "capacity/usize overflow/allocation",
+        "parser integration whole-call symbolic proof",
+        "diagnostics/I/O",
+        "公開 API 全体 no-panic"
+      ],
+      "mutation_evidence": {
+        "status": "Pass",
+        "summary": "caller の first-error propagation と trailing exhaustion check を壊す production mutation を対象 proof が VERIFICATION:- FAILED で検出。byte-for-byte revert 後に post-revert canonical lane が再 Pass。",
+        "evidence_path": "evidence/al274-mp4-c1-caller-loop/"
+      },
+      "rerun_group": "mp4-c1-caller-loop",
+      "evidence_path": "evidence/al274-mp4-c1-caller-loop/kani-canonical-post-revert/verdict.json",
+      "cost": {
+        "comparability": "comparable-within-group",
+        "proof_elapsed_ms": 10755,
+        "proof_max_rss_kb": 421052,
+        "raw_result": "VERIFICATION:- SUCCESSFUL",
+        "timed_out": false,
+        "rerun_cost": {
+          "group": "mp4-c1-caller-loop",
+          "selected_proofs": 2,
+          "verified_proofs": 2,
+          "total_elapsed_ms": 25616,
+          "max_observed_rss_kb": 421052
+        },
+        "note": "同じ WSL/Kani/CBMC/ runner 条件の group内では比較できる。旧 whole-call timeoutや異なる cache 条件との速度比は計算しない"
+      },
+      "evidence_note": "evidence/al274-mp4-c1-caller-loop/ の boundary-analysis/verification/ledger に照合"
+    },
+    {
       "harness": "mp4_sample_byte_range_exact",
       "property_ids": ["MP4-PCM-EXTRACT-007"],
       "production_subject": "mp4_sample_byte_range / decode_pcm_integer_sample",
@@ -7316,6 +7422,16 @@
       "evidence_path": "evidence/al274-mp4-c1-size-exhaustion/kani-canonical-post-revert/verdict.json",
       "lane": "post-revert"
     },
+    "mp4-c1-caller-loop": {
+      "verdict": "pass",
+      "selected_proofs": 2,
+      "verified_proofs": 2,
+      "total_elapsed_ms": 25616,
+      "max_observed_rss_kb": 421052,
+      "rss_measured_proofs": 2,
+      "evidence_path": "evidence/al274-mp4-c1-caller-loop/kani-canonical-post-revert/verdict.json",
+      "lane": "post-revert"
+    },
     "mp4-table-chunk-map": {
       "verdict": "pass",
       "selected_proofs": 14,
@@ -8798,9 +8914,11 @@
         "avi_audio_float32_nan_stereo_bounded_classification",
         "mp4_c1_append_chunk_model_refinement_bounded_exact",
         "mp4_c1_two_chunk_append_composition_bounded_exact",
-        "mp4_c1_second_chunk_missing_size_first_error_bounded_exact"
+        "mp4_c1_second_chunk_missing_size_first_error_bounded_exact",
+        "mp4_c1_build_chunk_map_first_error_stop_bounded_exact",
+        "mp4_c1_build_chunk_map_trailing_overlong_bounded_exact"
       ],
-      "current_member_count": 96,
+      "current_member_count": 98,
       "controlled_pack_verdict": "NotRun",
       "controlled_pack_elapsed_ms": null,
       "reason": "既存 controlled pack は当時の85 member の実測。追加 member は別 selective lane の cost で、現行 controlled pack の wall time は未測定。合算して補間しない",
@@ -8811,7 +8929,8 @@
         "evidence/al274-nan-classification-integration/kani/post-revert/avi-pcm-nan/verdict.json",
         "evidence/al274-mp4-c1-production-seam/kani-canonical-post-revert/verdict.json",
         "evidence/al274-mp4-c1-chunk-loop/kani-canonical-post-revert/verdict.json",
-        "evidence/al274-mp4-c1-size-exhaustion/kani-canonical-post-revert/verdict.json"
+        "evidence/al274-mp4-c1-size-exhaustion/kani-canonical-post-revert/verdict.json",
+        "evidence/al274-mp4-c1-caller-loop/kani-canonical-post-revert/verdict.json"
       ],
       "boundary_evidence": "evidence/al274-wav-selective-closure/boundary-analysis.md"
     }

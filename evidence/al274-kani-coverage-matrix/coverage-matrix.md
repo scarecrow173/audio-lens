@@ -6,8 +6,8 @@ baseline `origin/main`: `6ca980710fa7b34a3c29182f0c597ed8098711eb`。本表は `
 
 | 集合 | 件数 |
 | --- | ---: |
-| canonical harness | 115 |
-| canonical local proof | 96 |
+| canonical harness | 117 |
+| canonical local proof | 98 |
 | legacy inventory | 19 |
 | spike excluded | 12 |
 | 正規 proptest | 14 |
@@ -187,6 +187,8 @@ C1/C2 の独立モデルの帰納義務と C5 の整数算術モデルは Pass�
 | `mp4_c1_append_chunk_model_refinement_bounded_exact` | canonical local | MP4-PCM-EXTRACT-007 | Required | Pass | Bounded Exhaustive | 1 chunk/2 sample の finite-prefix step。任意長、spc!=2、任意 prefix length、multi-chunk composition は含まない | mp4-c1-production-seam | `evidence/al274-mp4-c1-production-seam/kani-canonical-post-revert/verdict.json` | 13.483 s / 406032 KiB |
 | `mp4_c1_two_chunk_append_composition_bounded_exact` | canonical local | MP4-PCM-EXTRACT-007 | Required | Pass | Bounded Exhaustive | 2 chunk × 各 1 sample の finite composition。sizes len=2 exact。missing/trailing size、nonempty prefix、spc 2+、任意長 chunk 列は含まない | mp4-c1-chunk-loop | `evidence/al274-mp4-c1-chunk-loop/kani-canonical-post-revert/verdict.json` | 42.596 s / 323256 KiB |
 | `mp4_c1_second_chunk_missing_size_first_error_bounded_exact` | canonical local | MP4-PCM-EXTRACT-007 | Required | Pass | Bounded Exhaustive | 2 chunk × 各 1 sample の finite composition。sizes len=1 exact。第1 chunk の missing size、trailing size exhaustion、nonempty prefix、spc 2+、任意長 chunk 列は含まない | mp4-c1-size-exhaustion | `evidence/al274-mp4-c1-size-exhaustion/kani-canonical-post-revert/verdict.json` | 8.307 s / 344132 KiB |
+| `mp4_c1_build_chunk_map_first_error_stop_bounded_exact` | canonical local | MP4-PCM-EXTRACT-007 | Required | Pass | Bounded Exhaustive | first-error は 2 chunk × 各 1 sample の extremal overflow witness、trailing は 1 chunk × 1 sample の small-scalar witness。任意長 chunk 列、任意 spc、full scalar domain、nonempty prefix は含まない | mp4-c1-caller-loop | `evidence/al274-mp4-c1-caller-loop/kani-canonical-post-revert/verdict.json` | 14.861 s / 420216 KiB |
+| `mp4_c1_build_chunk_map_trailing_overlong_bounded_exact` | canonical local | MP4-PCM-EXTRACT-007 | Required | Pass | Bounded Exhaustive | first-error は 2 chunk × 各 1 sample の extremal overflow witness、trailing は 1 chunk × 1 sample の small-scalar witness。任意長 chunk 列、任意 spc、full scalar domain、nonempty prefix は含まない | mp4-c1-caller-loop | `evidence/al274-mp4-c1-caller-loop/kani-canonical-post-revert/verdict.json` | 10.755 s / 421052 KiB |
 | `mp4_sample_byte_range_exact` | canonical local | MP4-PCM-EXTRACT-007 | Required | Pass | Bounded Exhaustive | width+1 unwind。dynamic Vec/multi-sample ordering/copy は含まない | mp4-pcm-extraction | `evidence/al274-mp4-pcm-extraction-proof/kani-post-revert/verdict.json` | 8.140 s / 311596 KiB |
 | `mp4_pcm_integer_sample_width8_exact` | canonical local | MP4-PCM-EXTRACT-007 | Required | Pass | Bounded Exhaustive | width+1 unwind。dynamic Vec/multi-sample ordering/copy は含まない | mp4-pcm-extraction | `evidence/al274-mp4-pcm-extraction-proof/kani-post-revert/verdict.json` | 7.444 s / 428588 KiB |
 | `mp4_pcm_integer_sample_width16_exact` | canonical local | MP4-PCM-EXTRACT-007 | Required | Pass | Bounded Exhaustive | width+1 unwind。dynamic Vec/multi-sample ordering/copy は含まない | mp4-pcm-extraction | `evidence/al274-mp4-pcm-extraction-proof/kani-post-revert/verdict.json` | 7.614 s / 429060 KiB |
