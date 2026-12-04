@@ -1,0 +1,7 @@
+Host: Windows 11 / MINGW64_NT-10.0-26300 x86_64
+Kani execution: WSL2 Ubuntu mirror (/home/akiyoshi/.cache/al-formal-kani), orchestrated by tools/run-formal-kani.mjs
+Base commit: 56ca5e83be93a2c97a3b4ba56acf87add7af806c test(verification): MP4 C1 の production seam を検証する
+Node: v26.12.1
+Rust: rustc 1.99.1 (58cf8f9c3 2026-10-13)
+mise: 2026.11.2 windows-x64
+Date (UTC): 2026-12-04

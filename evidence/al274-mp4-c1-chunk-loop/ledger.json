@@ -1,0 +1,80 @@
+{
+  "base_commit": "56ca5e83be93a2c97a3b4ba56acf87add7af806c",
+  "sync_commit": "56ca5e83be93a2c97a3b4ba56acf87add7af806c",
+  "mp4_rs_pre_mutation_sha256": "f138be23c5f785c43f30d803f55286a2e57d9c9c7c03a9df77ba0f041da0f737",
+  "canonical": {
+    "command": "AL_KANI_HARNESS_GROUP=mp4-c1-chunk-loop AL_KANI_TIMEOUT_MS=600000 AL_KANI_LOG_DIR=evidence/al274-mp4-c1-chunk-loop/kani-canonical mise run test-formal-kani",
+    "exit_code": 0,
+    "verdict": "pass",
+    "elapsed_ms": 45653,
+    "max_rss_kb": 347568,
+    "verdict_path": "evidence/al274-mp4-c1-chunk-loop/kani-canonical/verdict.json"
+  },
+  "resource_limit_decomposition": [
+    {
+      "shape": "spc=1+2 / full symbolic sd / exact-or-missing sizes",
+      "exit_code": 0,
+      "runner_verdict": "not_run",
+      "harness_status": 143,
+      "elapsed_ms": 182902,
+      "max_rss_kb": null,
+      "verdict_path": "evidence/al274-mp4-c1-chunk-loop/kani-resource-spc1plus2/verdict.json"
+    },
+    {
+      "shape": "spc=1+1 / full symbolic sd / exact-or-missing sizes",
+      "exit_code": 0,
+      "runner_verdict": "not_run",
+      "harness_status": 143,
+      "elapsed_ms": 98507,
+      "max_rss_kb": null,
+      "verdict_path": "evidence/al274-mp4-c1-chunk-loop/kani-resource-variable-shape-full-sd/verdict.json"
+    }
+  ],
+  "mutation": {
+    "id": "c1-idx-before-overflow-check",
+    "exit_code": 1,
+    "verdict": "fail",
+    "failed_check": "assertion failed: idx == expected_idx",
+    "elapsed_ms": 40297,
+    "max_rss_kb": 323580,
+    "post_revert_cmp_exit": 0,
+    "post_revert_sha256": "f138be23c5f785c43f30d803f55286a2e57d9c9c7c03a9df77ba0f041da0f737"
+  },
+  "post_revert_canonical": {
+    "command": "AL_KANI_HARNESS_GROUP=mp4-c1-chunk-loop AL_KANI_TIMEOUT_MS=600000 AL_KANI_LOG_DIR=evidence/al274-mp4-c1-chunk-loop/kani-canonical-post-revert mise run test-formal-kani",
+    "exit_code": 0,
+    "verdict": "pass",
+    "elapsed_ms": 42596,
+    "max_rss_kb": 323256,
+    "verdict_path": "evidence/al274-mp4-c1-chunk-loop/kani-canonical-post-revert/verdict.json"
+  },
+  "regressions": {
+    "mp4-c1-production-seam": {
+      "exit_code": 0,
+      "verdict": "pass",
+      "selected_proofs": 1,
+      "verified_proofs": 1,
+      "elapsed_ms": 15510,
+      "max_rss_kb": 458488,
+      "verdict_path": "evidence/al274-mp4-c1-chunk-loop/regression-mp4-c1-production-seam/verdict.json"
+    },
+    "mp4-pcm-connection": {
+      "exit_code": 0,
+      "verdict": "pass",
+      "selected_proofs": 4,
+      "verified_proofs": 4,
+      "elapsed_ms": 303036,
+      "max_rss_kb": 3312312,
+      "verdict_path": "evidence/al274-mp4-c1-chunk-loop/regression-mp4-pcm-connection/verdict.json"
+    },
+    "mp4-table-chunk-map": {
+      "exit_code": 0,
+      "verdict": "pass",
+      "selected_proofs": 14,
+      "verified_proofs": 14,
+      "elapsed_ms": 208982,
+      "max_rss_kb": 2599364,
+      "verdict_path": "evidence/al274-mp4-c1-chunk-loop/regression-mp4-table-chunk-map/verdict.json"
+    }
+  }
+}

@@ -1,0 +1,66 @@
+trim trailing whitespace.................................................Failed
+- hook id: trailing-whitespace
+- description: Trims trailing whitespace
+- exit code: 1
+- files were modified by this hook
+
+  Fixing evidence/al274-mp4-c1-chunk-loop/regression-mp4-table-chunk-map/kani-mp4_stsc_chunk_samples_len0_bounded_exact.txt
+  Fixing evidence/al274-mp4-c1-chunk-loop/regression-mp4-table-chunk-map/kani-mp4_chunk_map_helper_spc2_len1_reject_bounded_exact.txt
+  Fixing evidence/al274-mp4-c1-chunk-loop/regression-mp4-table-chunk-map/kani-mp4_stsc_chunk_samples_len2_chunks2_bounded_exact.txt
+  Fixing evidence/al274-mp4-c1-chunk-loop/regression-mp4-table-chunk-map/kani-mp4_chunk_map_helper_spc1_len1_bounded_exact.txt
+  Fixing evidence/al274-mp4-c1-chunk-loop/regression-mp4-pcm-connection/kani-mp4_decode_pcm_float_prefix_step_width32_bounded_exact.txt
+  Fixing evidence/al274-mp4-c1-chunk-loop/regression-mp4-pcm-connection/kani-mp4_chunk_map_prefix_step_bounded_exact.txt
+  Fixing evidence/al274-mp4-c1-chunk-loop/kani-resource-spc1plus2/kani-mp4_c1_two_chunk_append_composition_bounded_exact.txt
+  Fixing evidence/al274-mp4-c1-chunk-loop/regression-mp4-table-chunk-map/kani-mp4_stsc_chunk_samples_len2_chunks0_bounded_exact.txt
+  Fixing evidence/al274-mp4-c1-chunk-loop/mutations/c1-idx-before-overflow-check/kani/kani-mp4_c1_two_chunk_append_composition_bounded_exact.txt
+  Fixing evidence/al274-mp4-c1-chunk-loop/regression-mp4-table-chunk-map/kani-mp4_stsc_chunk_samples_len2_chunks1_bounded_exact.txt
+  Fixing evidence/al274-mp4-c1-chunk-loop/regression-mp4-table-chunk-map/kani-mp4_stsc_chunk_samples_len2_chunks3_bounded_exact.txt
+  Fixing evidence/al274-mp4-c1-chunk-loop/regression-mp4-c1-production-seam/kani-mp4_c1_append_chunk_model_refinement_bounded_exact.txt
+  Fixing evidence/al274-mp4-c1-chunk-loop/kani-canonical/kani-mp4_c1_two_chunk_append_composition_bounded_exact.txt
+  Fixing evidence/al274-mp4-c1-chunk-loop/regression-mp4-table-chunk-map/kani-mp4_chunk_map_end_to_end_single_sample_bounded_exact.txt
+  Fixing evidence/al274-mp4-c1-chunk-loop/regression-mp4-table-chunk-map/kani-mp4_chunk_map_end_to_end_overlong_sizes_reject_bounded_exact.txt
+  Fixing evidence/al274-mp4-c1-chunk-loop/regression-mp4-table-chunk-map/kani-mp4_stsc_chunk_samples_len1_bounded_exact.txt
+  Fixing evidence/al274-mp4-c1-chunk-loop/regression-mp4-table-chunk-map/kani-mp4_chunk_map_end_to_end_short_sizes_reject_bounded_exact.txt
+  Fixing evidence/al274-mp4-c1-chunk-loop/regression-mp4-table-chunk-map/kani-mp4_chunk_map_end_to_end_empty_bounded_exact.txt
+  Fixing evidence/al274-mp4-c1-chunk-loop/regression-mp4-pcm-connection/kani-mp4_decode_pcm_integer_prefix_step_width16_bounded_exact.txt
+  Fixing evidence/al274-mp4-c1-chunk-loop/regression-mp4-table-chunk-map/kani-mp4_chunk_map_helper_spc1_len0_reject_bounded_exact.txt
+  Fixing evidence/al274-mp4-c1-chunk-loop/regression-mp4-table-chunk-map/kani-mp4_chunk_map_helper_spc2_len2_bounded_exact.txt
+  Fixing evidence/al274-mp4-c1-chunk-loop/regression-mp4-pcm-connection/kani-mp4_extract_sample_bytes_prefix_step_bounded_exact.txt
+  Fixing evidence/al274-mp4-c1-chunk-loop/kani-resource-variable-shape-full-sd/kani-mp4_c1_two_chunk_append_composition_bounded_exact.txt
+  Fixing evidence/al274-mp4-c1-chunk-loop/kani-canonical-post-revert/kani-mp4_c1_two_chunk_append_composition_bounded_exact.txt
+fix end of files.........................................................Failed
+- hook id: end-of-file-fixer
+- description: Ensures that a file is either empty, or ends with one newline
+- exit code: 1
+- files were modified by this hook
+
+  Fixing evidence/al274-mp4-c1-chunk-loop/validation/test-formal.txt
+mixed line ending........................................................Passed
+fix utf-8 byte order marker..............................................Passed
+check yaml...............................................................Passed
+check toml...............................................................Passed
+detect private key.......................................................Passed
+check illegal windows names..........................(no files to check)Skipped
+biome check --write......................................................Failed
+- hook id: biome-check
+- files were modified by this hook
+
+  Checked 41 files in 59ms. No fixes applied.
+  Checked 41 files in 120ms. Fixed 2 files.
+  Checked 41 files in 55ms. Fixed 1 file.
+  Checked 41 files in 60ms. Fixed 1 file.
+  Checked 40 files in 87ms. No fixes applied.
+  Checked 40 files in 63ms. Fixed 1 file.
+  Checked 40 files in 99ms. No fixes applied.
+  Checked 40 files in 96ms. No fixes applied.
+  Checked 40 files in 137ms. No fixes applied.
+  Checked 40 files in 135ms. No fixes applied.
+  Checked 40 files in 76ms. No fixes applied.
+  Checked 40 files in 43ms. Fixed 1 file.
+  Checked 40 files in 53ms. No fixes applied.
+  Checked 40 files in 50ms. No fixes applied.
+  Checked 40 files in 59ms. Fixed 1 file.
+  Checked 40 files in 54ms. Fixed 2 files.
+actionlint (changed workflows)...........................................Passed
+check-ci-workflow........................................................Passed
+check-ci-tracker-workflows...............................................Passed

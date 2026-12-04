@@ -1,0 +1,14 @@
+--- preimage-mp4.rs
++++ mutant-mp4.rs
+@@ -751,10 +751,10 @@
+             ));
+         };
+         samples.push((offset, size, sd));
++        *idx += 1;
+         offset = offset
+             .checked_add(u64::from(size))
+             .ok_or_else(|| MediaError::malformed("chunk offset overflows"))?;
+-        *idx += 1;
+     }
+     Ok(())
+ }
