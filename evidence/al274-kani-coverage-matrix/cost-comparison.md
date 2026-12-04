@@ -39,6 +39,7 @@
 | `mp4-pcm-connection` | post-revert | pass | 4/4 | 257.564 s | 3158764 KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |
 | `mp4-c1-production-seam` | post-revert | pass | 1/1 | 13.483 s | 406032 KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |
 | `mp4-c1-chunk-loop` | post-revert | pass | 1/1 | 42.596 s | 323256 KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |
+| `mp4-c1-size-exhaustion` | post-revert | pass | 1/1 | 8.307 s | 344132 KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |
 | `mp4-table-chunk-map` | canonical-entrypoint | pass | 14/14 | 580.185 s | 2596916 KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |
 | `mp4-table-time` | canonical-or-final | pass | 3/3 | 32.144 s | 397952 KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |
 | `mp4-table-finite-shape` | canonical-or-final | pass | 6/6 | 67.644 s | 3610864 KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |
