@@ -2574,6 +2574,128 @@ mod proofs {
         }
     }
 
+    fn c1_two_chunk_append_composition_shell(
+        samples: &mut Vec<(u64, u32, u32)>,
+        sizes: &[u32],
+        idx: &mut usize,
+        chunk_offsets: [u64; 2],
+        sds: [u32; 2],
+    ) -> Result<(), MediaError> {
+        append_chunk_samples(samples, sizes, idx, chunk_offsets[0], 1, sds[0])?;
+        append_chunk_samples(samples, sizes, idx, chunk_offsets[1], 1, sds[1])?;
+        Ok(())
+    }
+
+    fn c1_append_composition_step_model(
+        expected: &mut [(u64, u32, u32); 2],
+        expected_len: &mut usize,
+        expected_idx: &mut usize,
+        size_storage: [u32; 2],
+        sizes_len: usize,
+        chunk_offset: u64,
+        spc: u32,
+        sd: u32,
+    ) -> C1AppendModelStatus {
+        let mut consumed = 0u128;
+        let mut status = C1AppendModelStatus::Success;
+        for _ in 0..spc {
+            if status != C1AppendModelStatus::Success {
+                break;
+            }
+            if *expected_idx >= sizes_len {
+                status = C1AppendModelStatus::MissingSize;
+                break;
+            }
+            let size = size_storage[*expected_idx];
+            let sample_offset_wide = u128::from(chunk_offset) + consumed;
+            expected[*expected_len] = (sample_offset_wide as u64, size, sd);
+            *expected_len += 1;
+            let sample_end = sample_offset_wide + u128::from(size);
+            if sample_end > u128::from(u64::MAX) {
+                status = C1AppendModelStatus::OffsetOverflow;
+            } else {
+                consumed += u128::from(size);
+                *expected_idx += 1;
+            }
+        }
+        status
+    }
+
+    fn c1_two_chunk_composition_model(
+        size_storage: [u32; 2],
+        sizes_len: usize,
+        chunk_offsets: [u64; 2],
+        sds: [u32; 2],
+    ) -> (bool, usize, usize, [(u64, u32, u32); 2]) {
+        let mut expected = [(0, 0, 0); 2];
+        let mut expected_len = 0usize;
+        let mut expected_idx = 0usize;
+        let first_status = c1_append_composition_step_model(
+            &mut expected,
+            &mut expected_len,
+            &mut expected_idx,
+            size_storage,
+            sizes_len,
+            chunk_offsets[0],
+            1,
+            sds[0],
+        );
+        if first_status != C1AppendModelStatus::Success {
+            return (false, expected_idx, expected_len, expected);
+        }
+        let second_status = c1_append_composition_step_model(
+            &mut expected,
+            &mut expected_len,
+            &mut expected_idx,
+            size_storage,
+            sizes_len,
+            chunk_offsets[1],
+            1,
+            sds[1],
+        );
+        (
+            second_status == C1AppendModelStatus::Success,
+            expected_idx,
+            expected_len,
+            expected,
+        )
+    }
+
+    #[kani::proof]
+    #[kani::unwind(9)]
+    fn mp4_c1_two_chunk_append_composition_bounded_exact() {
+        let size_storage: [u32; 2] = kani::any();
+        let chunk_offsets: [u64; 2] = kani::any();
+        let sds = [1u32, 2u32];
+        let sizes = size_storage.to_vec();
+        let mut samples = Vec::with_capacity(sizes.len());
+        let mut idx = 0usize;
+
+        let actual = c1_two_chunk_append_composition_shell(
+            &mut samples,
+            &sizes,
+            &mut idx,
+            chunk_offsets,
+            sds,
+        );
+        let (accept, expected_idx, expected_len, expected) =
+            c1_two_chunk_composition_model(size_storage, sizes.len(), chunk_offsets, sds);
+
+        assert_eq!(actual.is_ok(), accept);
+        assert_eq!(actual.is_err(), !accept);
+        assert_eq!(idx, expected_idx);
+        assert_eq!(samples.len(), expected_len);
+        for i in 0..2 {
+            if i < expected_len {
+                assert_eq!(samples.get(i).copied(), Some(expected[i]));
+            }
+        }
+        if accept {
+            assert_eq!(idx, sizes.len());
+            assert_eq!(samples.len(), idx);
+        }
+    }
+
     fn symbolic_sound_entry() -> SoundEntry {
         let format: [u8; 4] = kani::any();
         let channels: u16 = kani::any();

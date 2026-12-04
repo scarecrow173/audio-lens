@@ -1,0 +1,4 @@
+ts	phase	decision	why	evidence	result
+2026-12-04T06:04:54Z	start	started C1 chunk-loop composition slice	B2/B3 needed a smaller production seam before arbitrary-length synthesis	task_fc0756e8fc89	open
+2026-12-04T06:10:51Z	decompose	narrowed next seam to two 1-sample chunks after spc 1+2 exhausted memory budget	the failed shape was a boundary split rather than a proof pass	evidence/al274-mp4-c1-chunk-loop/kani-resource-spc1plus2/verdict.json	NotRun resource limit
+2026-12-04T06:26:00Z	boundary-select	selected exact sizes len=2 spc 1+1 fixed sd representative two-chunk seam	passed canonical proof with explicit narrowed domain	evidence/al274-mp4-c1-chunk-loop/kani-canonical-post-revert/verdict.json	Pass

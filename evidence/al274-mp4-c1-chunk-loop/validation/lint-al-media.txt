@@ -1,0 +1,8 @@
+[lint] $ if [ "$#" -lt 1 ]; then
+   Compiling al-core v0.1.0 (G:\orca\workspaces\audio-lens\al274-c1-chunk-loop\crates\al-core)
+    Checking al-testkit v0.1.0 (G:\orca\workspaces\audio-lens\al274-c1-chunk-loop\crates\al-testkit)
+    Checking al-job v0.1.0 (G:\orca\workspaces\audio-lens\al274-c1-chunk-loop\crates\al-job)
+    Checking al-media v0.1.0 (G:\orca\workspaces\audio-lens\al274-c1-chunk-loop\crates\al-media)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 6.06s
+mbx[cache]: 5 hits, 11 misses; 0 B downloaded, 0 B uploaded, 1.1 MiB stored locally
+mbx[savings]: 30.8 TiB logical of build debris has left the building.

@@ -163,3 +163,7 @@ Windows x86_64 で `mise exec -- node evidence/al274-kani-coverage-matrix/valida
 [今回の検証](../al274-wav-writer-float-encode-proof/verification.md) に
 WSL2 の raw proof・近傍再実行・限定的な旧新比較を記録した。
 WAV-PCM-CONV-007 Property 全体は NotRun を維持する。
+
+## 2026-12-04 update: MP4 C1 two-chunk append composition
+
+`mp4-c1-chunk-loop` を追加し、114 canonical / 95 local に同期した。post-revert canonical lane は 1/1 Pass、42.596 s、max RSS 323256 KiB。mutation lane は production `append_chunk_samples` の `idx` 更新を checked add 前へ移す変更を `mp4_c1_two_chunk_append_composition_bounded_exact` が `assertion failed: idx == expected_idx` / `VERIFICATION:- FAILED` で検出し、byte-for-byte revert 後に再 Pass した。validator は `validate-matrix: PASS canonical=114 local=95 legacy=19 spike_excluded=12 proptest=14 deterministic=22 properties=30`。詳細は `../al274-mp4-c1-chunk-loop/verification.md` と `ledger.json` を参照する。この proof は exact sizes len=2、spc 1+1、固定 distinct sd representative の finite composition に限られる。production `build_chunk_map` loop 全体、3+ chunk、spc!=1、nonempty prefix、missing/trailing size exhaustion、full symbolic sd、arbitrary-length production connection、MP4-PCM-EXTRACT-007 Property overall は NotRun のままである。

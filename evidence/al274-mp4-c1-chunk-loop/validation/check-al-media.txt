@@ -1,0 +1,5 @@
+[check] $ cargo check --locked --all-targets -p al-media
+    Checking al-media v0.1.0 (G:\orca\workspaces\audio-lens\al274-c1-chunk-loop\crates\al-media)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 4.45s
+mbx[cache]: 0 hits, 11 misses; 0 B downloaded, 0 B uploaded, 1.1 MiB stored locally
+mbx[savings]: 903.8 GiB on loan to every checkout simultaneously. the paperwork is an inode.
