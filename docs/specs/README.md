@@ -106,3 +106,5 @@ Directory: `docs/specs`
 | SPEC-034yYlFXqQaDagzQr4eXWW | 可視化データセット | superseded | [visualization-dataset.md](./visualization-dataset.md) |
 | SPEC-8ebead25b4a9b4cd70 | Ruviform a1dec6e1 追従仕様 | approved | [ruviform-a1dec6e1-rev-watch.md](./ruviform-a1dec6e1-rev-watch.md) |
 | SPEC-al274CloseoutEvaluation | Issue #274 closeout evidence evaluation | proposed | [al274-closeout-evaluation.md](./al274-closeout-evaluation.md) |
+| SPEC-66721351392754b0cda4 | Ruviform 8c1db4a3 追従仕様 | approved | [ruviform-8c1db4a3-rev-watch.md](./ruviform-8c1db4a3-rev-watch.md) |
+| SPEC-hDvlkUICOQWZbnaQJCKBFW | ruviform pin eea9e209 追従評価（AL#127 pin 追従 slice） | approved | [ruviform-eea9e209-rev-watch.md](./ruviform-eea9e209-rev-watch.md) |
