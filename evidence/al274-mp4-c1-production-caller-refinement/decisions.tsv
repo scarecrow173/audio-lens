@@ -1,0 +1,5 @@
+ts	phase	decision	why	evidence	result
+2026-12-04T15:22:51Z	start	started production caller refinement slice from origin/main f019a085	keep the work on the dispatch-specified branch and preserve a reviewable trail	git rev-parse origin/main	branch created
+2026-12-04T15:32:26Z	implementation	refactored build_chunk_map around a consuming ChunkMapBuilder state machine	centralize mutable idx, vector append state, first-error collapse, and trailing finish at one production seam without changing result semantics	crates/al-media/src/mp4.rs	fmt/check pass
+2026-12-04T16:06:08Z	verification	canonical adapter group passed after byte-for-byte revert	establish mutation detection without converting timeout or compile failure into Pass	kani-canonical-post-revert/verdict.json	2/2 pass 124522 ms / 5075612 KiB
+2026-12-04T16:20:00Z	verification	regression matrix and local validation completed	keep caller adapter cost and affected finite regression costs current rather than interpolating historical controlled-pack measurements	regressions/ validation/ matrix-validate.txt	all required selective lanes pass

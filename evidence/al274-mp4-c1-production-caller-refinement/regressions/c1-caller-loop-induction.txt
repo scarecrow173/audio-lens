@@ -1,0 +1,27 @@
+"accept-exact-complement"
+unsat
+"trailing-exact-complement"
+unsat
+"exact-consumption-length"
+unsat
+"result-tuples-correspondence"
+unsat
+"ordered-concatenation"
+unsat
+"index-correspondence"
+unsat
+"accepted-domain-witness"
+sat
+"missing-size-rejection-witness"
+sat
+"overflow-rejection-witness"
+sat
+"trailing-rejection-witness"
+sat
+"trailing-acceptance-counterexample-injection"
+unsat
+"missing-size-acceptance-counterexample-injection"
+unsat
+"overflow-acceptance-counterexample-injection"
+unsat
+C1 caller-loop induction model: Pass

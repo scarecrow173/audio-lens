@@ -109,18 +109,18 @@ if (matrix) {
   }
   for (const n of diff(names, runnerHarnesses)) fail(`matrix unknown harness: ${n}`);
   for (const n of diff(runnerHarnesses, names)) fail(`matrix missing canonical harness: ${n}`);
-  if (runnerHarnesses.length !== 119)
+  if (runnerHarnesses.length !== 121)
     fail(`runner canonical harness count mismatch: ${runnerHarnesses.length}`);
-  if (matrix.counts?.canonical_harnesses !== 119)
+  if (matrix.counts?.canonical_harnesses !== 121)
     fail(`matrix canonical count mismatch: ${matrix.counts?.canonical_harnesses}`);
 
   const classifications = rows.map((r) => r.canonical_classification);
   const countOf = (x) => classifications.filter((c) => c === x).length;
-  if (countOf("canonical local") !== 100)
+  if (countOf("canonical local") !== 102)
     fail(`canonical local count mismatch: ${countOf("canonical local")}`);
   if (countOf("legacy inventory") !== 19)
     fail(`legacy inventory count mismatch: ${countOf("legacy inventory")}`);
-  if (matrix.counts?.canonical_local !== 100) fail("matrix.counts.canonical_local mismatch");
+  if (matrix.counts?.canonical_local !== 102) fail("matrix.counts.canonical_local mismatch");
   if (matrix.counts?.legacy_inventory !== 19) fail("matrix.counts.legacy_inventory mismatch");
 
   const allowedClassification = new Set([
@@ -534,8 +534,13 @@ if (matrix) {
   const callerLoopModel = subboundaries.find(
     (row) => row.id === "C1 spc=1 caller-loop result induction model",
   );
+  const callerAdapter = subboundaries.find(
+    (row) => row.id === "C1 spc=1 production caller adapter refinement",
+  );
   const completedModels = [copyModel, tableMapModel, callerLoopModel];
-  const [indexModel, ...pending] = subboundaries.filter((row) => !completedModels.includes(row));
+  const [indexModel, ...pending] = subboundaries.filter(
+    (row) => !completedModels.includes(row) && row !== callerAdapter,
+  );
   if (
     !theorem?.evidence_path ||
     !exists(theorem.evidence_path) ||
@@ -561,6 +566,26 @@ if (matrix) {
     pending.some((row) => row.requirement_state !== "Required" || row.verdict !== "NotRun")
   ) {
     fail("MP4-PCM-EXTRACT-007 arbitrary-length theorem subboundary mismatch");
+  }
+  if (
+    callerAdapter?.requirement_state !== "Required" ||
+    callerAdapter?.verdict !== "Pass" ||
+    callerAdapter?.assurance_kind !== "Bounded Exhaustive" ||
+    !callerAdapter.evidence_path ||
+    !exists(callerAdapter.evidence_path) ||
+    !callerAdapter.verification_path ||
+    !exists(callerAdapter.verification_path) ||
+    !callerAdapter.result_path ||
+    !exists(callerAdapter.result_path) ||
+    JSON.parse(read(callerAdapter.result_path)).verdict !== "pass" ||
+    !/^[0-9a-f]{40}$/.test(callerAdapter.sync_commit ?? "") ||
+    !callerAdapter.domain ||
+    !callerAdapter.invariant ||
+    !callerAdapter.residual ||
+    !(callerAdapter.cost?.elapsed_s > 0) ||
+    !(callerAdapter.cost?.max_rss_kib > 0)
+  ) {
+    fail("MP4-PCM-EXTRACT-007 C1 caller adapter evidence mismatch");
   }
   for (const [model, id, passPattern] of [
     [copyModel, "C2 selected-copy", /^C2 selected-copy model: Pass\r?$/m],
@@ -640,6 +665,7 @@ if (matrix) {
       ...(groups["mp4-c1-caller-loop"] ?? []),
       ...(groups["mp4-c1-caller-success"] ?? []),
       ...(groups["mp4-c1-arbitrary-caller"] ?? []),
+      ...(groups["mp4-c1-caller-adapter"] ?? []),
     ];
     if (
       !extension ||
@@ -660,6 +686,7 @@ if (matrix) {
         matrix.group_costs?.["mp4-c1-caller-loop"]?.evidence_path,
         matrix.group_costs?.["mp4-c1-caller-success"]?.evidence_path,
         matrix.group_costs?.["mp4-c1-arbitrary-caller"]?.evidence_path,
+        matrix.group_costs?.["mp4-c1-caller-adapter"]?.evidence_path,
       ])
     )
       fail(

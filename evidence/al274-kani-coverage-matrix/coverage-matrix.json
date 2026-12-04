@@ -21,8 +21,8 @@
     ]
   },
   "counts": {
-    "canonical_harnesses": 119,
-    "canonical_local": 100,
+    "canonical_harnesses": 121,
+    "canonical_local": 102,
     "legacy_inventory": 19,
     "deferred_classification": 0,
     "retired_candidate_classification": 0,
@@ -36,7 +36,7 @@
     "selection": "AL_KANI_HARNESS_GROUPまたはAL_KANI_HARNESSES。unknownはfail-closed not_run。groupとsubsetは排他",
     "assurance_pack_shape": "Required local proofをgroupで選択再実行し、legacy inventoryはRequired assurance計算から外す。全件laneはlegacy timeoutを含む運用確認であって assurance pack Passの同義語ではない",
     "daily_aggregation": "Daily Full CIへ集約する設計契約を文書化するだけで、CI/workflowやrunner semanticsはこの sliceで変更しない",
-    "full_lane_note": "未指定全件実行は119件を逐次実行する現行runner semantics。本matrixはそのregistry coverageを照合するが、legacy timeoutを完了コストにしない"
+    "full_lane_note": "未指定全件実行は121件を逐次実行する現行runner semantics。本matrixはそのregistry coverageを照合するが、legacy timeoutを完了コストにしない"
   },
   "properties": [
     {
@@ -541,6 +541,8 @@
         "mp4_c1_build_chunk_map_trailing_overlong_bounded_exact",
         "mp4_c1_build_chunk_map_accepted_ordered_concat_bounded_exact",
         "mp4_c1_append_unit_step_arbitrary_prefix_exact",
+        "mp4_c1_caller_adapter_step_arbitrary_prefix_exact",
+        "mp4_c1_caller_adapter_terminal_contract_bounded_exact",
         "mp4_sample_byte_range_exact",
         "mp4_pcm_integer_sample_width8_exact",
         "mp4_pcm_integer_sample_width16_exact",
@@ -2548,19 +2550,19 @@
         "evidence_path": "evidence/al274-mp4-table-chunk-map-proof/"
       },
       "rerun_group": "mp4-table-chunk-map",
-      "evidence_path": "evidence/al274-mp4-table-chunk-map-proof/kani-canonical-entrypoint/verdict.json",
+      "evidence_path": "evidence/al274-mp4-c1-production-caller-refinement/regressions/mp4-table-chunk-map/kani/verdict.json",
       "cost": {
         "comparability": "comparable-within-group",
-        "proof_elapsed_ms": 17297,
-        "proof_max_rss_kb": 90420,
+        "proof_elapsed_ms": 7159,
+        "proof_max_rss_kb": 394888,
         "raw_result": "VERIFICATION:- SUCCESSFUL",
         "timed_out": false,
         "rerun_cost": {
           "group": "mp4-table-chunk-map",
           "selected_proofs": 14,
           "verified_proofs": 14,
-          "total_elapsed_ms": 580185,
-          "max_observed_rss_kb": 2596916
+          "total_elapsed_ms": 179239,
+          "max_observed_rss_kb": 2585444
         },
         "note": "同じ WSL/Kani/CBMC/ runner 条件の group内では比較できる。旧 whole-call timeoutや異なる cache 条件との速度比は計算しない"
       },
@@ -2602,19 +2604,19 @@
         "evidence_path": "evidence/al274-mp4-table-chunk-map-proof/"
       },
       "rerun_group": "mp4-table-chunk-map",
-      "evidence_path": "evidence/al274-mp4-table-chunk-map-proof/kani-canonical-entrypoint/verdict.json",
+      "evidence_path": "evidence/al274-mp4-c1-production-caller-refinement/regressions/mp4-table-chunk-map/kani/verdict.json",
       "cost": {
         "comparability": "comparable-within-group",
-        "proof_elapsed_ms": 72985,
-        "proof_max_rss_kb": 618500,
+        "proof_elapsed_ms": 18303,
+        "proof_max_rss_kb": 619992,
         "raw_result": "VERIFICATION:- SUCCESSFUL",
         "timed_out": false,
         "rerun_cost": {
           "group": "mp4-table-chunk-map",
           "selected_proofs": 14,
           "verified_proofs": 14,
-          "total_elapsed_ms": 580185,
-          "max_observed_rss_kb": 2596916
+          "total_elapsed_ms": 179239,
+          "max_observed_rss_kb": 2585444
         },
         "note": "同じ WSL/Kani/CBMC/ runner 条件の group内では比較できる。旧 whole-call timeoutや異なる cache 条件との速度比は計算しない"
       },
@@ -2656,19 +2658,19 @@
         "evidence_path": "evidence/al274-mp4-table-chunk-map-proof/"
       },
       "rerun_group": "mp4-table-chunk-map",
-      "evidence_path": "evidence/al274-mp4-table-chunk-map-proof/kani-canonical-entrypoint/verdict.json",
+      "evidence_path": "evidence/al274-mp4-c1-production-caller-refinement/regressions/mp4-table-chunk-map/kani/verdict.json",
       "cost": {
         "comparability": "comparable-within-group",
-        "proof_elapsed_ms": 51417,
-        "proof_max_rss_kb": 856484,
+        "proof_elapsed_ms": 13263,
+        "proof_max_rss_kb": 836528,
         "raw_result": "VERIFICATION:- SUCCESSFUL",
         "timed_out": false,
         "rerun_cost": {
           "group": "mp4-table-chunk-map",
           "selected_proofs": 14,
           "verified_proofs": 14,
-          "total_elapsed_ms": 580185,
-          "max_observed_rss_kb": 2596916
+          "total_elapsed_ms": 179239,
+          "max_observed_rss_kb": 2585444
         },
         "note": "同じ WSL/Kani/CBMC/ runner 条件の group内では比較できる。旧 whole-call timeoutや異なる cache 条件との速度比は計算しない"
       },
@@ -2710,19 +2712,19 @@
         "evidence_path": "evidence/al274-mp4-table-chunk-map-proof/"
       },
       "rerun_group": "mp4-table-chunk-map",
-      "evidence_path": "evidence/al274-mp4-table-chunk-map-proof/kani-canonical-entrypoint/verdict.json",
+      "evidence_path": "evidence/al274-mp4-c1-production-caller-refinement/regressions/mp4-table-chunk-map/kani/verdict.json",
       "cost": {
         "comparability": "comparable-within-group",
-        "proof_elapsed_ms": 82186,
-        "proof_max_rss_kb": 1411580,
+        "proof_elapsed_ms": 17550,
+        "proof_max_rss_kb": 1412560,
         "raw_result": "VERIFICATION:- SUCCESSFUL",
         "timed_out": false,
         "rerun_cost": {
           "group": "mp4-table-chunk-map",
           "selected_proofs": 14,
           "verified_proofs": 14,
-          "total_elapsed_ms": 580185,
-          "max_observed_rss_kb": 2596916
+          "total_elapsed_ms": 179239,
+          "max_observed_rss_kb": 2585444
         },
         "note": "同じ WSL/Kani/CBMC/ runner 条件の group内では比較できる。旧 whole-call timeoutや異なる cache 条件との速度比は計算しない"
       },
@@ -2764,19 +2766,19 @@
         "evidence_path": "evidence/al274-mp4-table-chunk-map-proof/"
       },
       "rerun_group": "mp4-table-chunk-map",
-      "evidence_path": "evidence/al274-mp4-table-chunk-map-proof/kani-canonical-entrypoint/verdict.json",
+      "evidence_path": "evidence/al274-mp4-c1-production-caller-refinement/regressions/mp4-table-chunk-map/kani/verdict.json",
       "cost": {
         "comparability": "comparable-within-group",
-        "proof_elapsed_ms": 57412,
-        "proof_max_rss_kb": 775080,
+        "proof_elapsed_ms": 13483,
+        "proof_max_rss_kb": 777728,
         "raw_result": "VERIFICATION:- SUCCESSFUL",
         "timed_out": false,
         "rerun_cost": {
           "group": "mp4-table-chunk-map",
           "selected_proofs": 14,
           "verified_proofs": 14,
-          "total_elapsed_ms": 580185,
-          "max_observed_rss_kb": 2596916
+          "total_elapsed_ms": 179239,
+          "max_observed_rss_kb": 2585444
         },
         "note": "同じ WSL/Kani/CBMC/ runner 条件の group内では比較できる。旧 whole-call timeoutや異なる cache 条件との速度比は計算しない"
       },
@@ -2818,19 +2820,19 @@
         "evidence_path": "evidence/al274-mp4-table-chunk-map-proof/"
       },
       "rerun_group": "mp4-table-chunk-map",
-      "evidence_path": "evidence/al274-mp4-table-chunk-map-proof/kani-canonical-entrypoint/verdict.json",
+      "evidence_path": "evidence/al274-mp4-c1-production-caller-refinement/regressions/mp4-table-chunk-map/kani/verdict.json",
       "cost": {
         "comparability": "comparable-within-group",
-        "proof_elapsed_ms": 146109,
-        "proof_max_rss_kb": 2596916,
+        "proof_elapsed_ms": 27693,
+        "proof_max_rss_kb": 2585444,
         "raw_result": "VERIFICATION:- SUCCESSFUL",
         "timed_out": false,
         "rerun_cost": {
           "group": "mp4-table-chunk-map",
           "selected_proofs": 14,
           "verified_proofs": 14,
-          "total_elapsed_ms": 580185,
-          "max_observed_rss_kb": 2596916
+          "total_elapsed_ms": 179239,
+          "max_observed_rss_kb": 2585444
         },
         "note": "同じ WSL/Kani/CBMC/ runner 条件の group内では比較できる。旧 whole-call timeoutや異なる cache 条件との速度比は計算しない"
       },
@@ -2872,19 +2874,19 @@
         "evidence_path": "evidence/al274-mp4-table-chunk-map-proof/"
       },
       "rerun_group": "mp4-table-chunk-map",
-      "evidence_path": "evidence/al274-mp4-table-chunk-map-proof/kani-canonical-entrypoint/verdict.json",
+      "evidence_path": "evidence/al274-mp4-c1-production-caller-refinement/regressions/mp4-table-chunk-map/kani/verdict.json",
       "cost": {
         "comparability": "comparable-within-group",
-        "proof_elapsed_ms": 15689,
-        "proof_max_rss_kb": 90968,
+        "proof_elapsed_ms": 6595,
+        "proof_max_rss_kb": 392328,
         "raw_result": "VERIFICATION:- SUCCESSFUL",
         "timed_out": false,
         "rerun_cost": {
           "group": "mp4-table-chunk-map",
           "selected_proofs": 14,
           "verified_proofs": 14,
-          "total_elapsed_ms": 580185,
-          "max_observed_rss_kb": 2596916
+          "total_elapsed_ms": 179239,
+          "max_observed_rss_kb": 2585444
         },
         "note": "同じ WSL/Kani/CBMC/ runner 条件の group内では比較できる。旧 whole-call timeoutや異なる cache 条件との速度比は計算しない"
       },
@@ -2926,19 +2928,19 @@
         "evidence_path": "evidence/al274-mp4-table-chunk-map-proof/"
       },
       "rerun_group": "mp4-table-chunk-map",
-      "evidence_path": "evidence/al274-mp4-table-chunk-map-proof/kani-canonical-entrypoint/verdict.json",
+      "evidence_path": "evidence/al274-mp4-c1-production-caller-refinement/regressions/mp4-table-chunk-map/kani/verdict.json",
       "cost": {
         "comparability": "comparable-within-group",
-        "proof_elapsed_ms": 21901,
-        "proof_max_rss_kb": 115176,
+        "proof_elapsed_ms": 7805,
+        "proof_max_rss_kb": 396704,
         "raw_result": "VERIFICATION:- SUCCESSFUL",
         "timed_out": false,
         "rerun_cost": {
           "group": "mp4-table-chunk-map",
           "selected_proofs": 14,
           "verified_proofs": 14,
-          "total_elapsed_ms": 580185,
-          "max_observed_rss_kb": 2596916
+          "total_elapsed_ms": 179239,
+          "max_observed_rss_kb": 2585444
         },
         "note": "同じ WSL/Kani/CBMC/ runner 条件の group内では比較できる。旧 whole-call timeoutや異なる cache 条件との速度比は計算しない"
       },
@@ -2980,19 +2982,19 @@
         "evidence_path": "evidence/al274-mp4-table-chunk-map-proof/"
       },
       "rerun_group": "mp4-table-chunk-map",
-      "evidence_path": "evidence/al274-mp4-table-chunk-map-proof/kani-canonical-entrypoint/verdict.json",
+      "evidence_path": "evidence/al274-mp4-c1-production-caller-refinement/regressions/mp4-table-chunk-map/kani/verdict.json",
       "cost": {
         "comparability": "comparable-within-group",
-        "proof_elapsed_ms": 22056,
-        "proof_max_rss_kb": 123344,
+        "proof_elapsed_ms": 8166,
+        "proof_max_rss_kb": 396440,
         "raw_result": "VERIFICATION:- SUCCESSFUL",
         "timed_out": false,
         "rerun_cost": {
           "group": "mp4-table-chunk-map",
           "selected_proofs": 14,
           "verified_proofs": 14,
-          "total_elapsed_ms": 580185,
-          "max_observed_rss_kb": 2596916
+          "total_elapsed_ms": 179239,
+          "max_observed_rss_kb": 2585444
         },
         "note": "同じ WSL/Kani/CBMC/ runner 条件の group内では比較できる。旧 whole-call timeoutや異なる cache 条件との速度比は計算しない"
       },
@@ -3034,19 +3036,19 @@
         "evidence_path": "evidence/al274-mp4-table-chunk-map-proof/"
       },
       "rerun_group": "mp4-table-chunk-map",
-      "evidence_path": "evidence/al274-mp4-table-chunk-map-proof/kani-canonical-entrypoint/verdict.json",
+      "evidence_path": "evidence/al274-mp4-c1-production-caller-refinement/regressions/mp4-table-chunk-map/kani/verdict.json",
       "cost": {
         "comparability": "comparable-within-group",
-        "proof_elapsed_ms": 23626,
-        "proof_max_rss_kb": 153100,
+        "proof_elapsed_ms": 8859,
+        "proof_max_rss_kb": 397732,
         "raw_result": "VERIFICATION:- SUCCESSFUL",
         "timed_out": false,
         "rerun_cost": {
           "group": "mp4-table-chunk-map",
           "selected_proofs": 14,
           "verified_proofs": 14,
-          "total_elapsed_ms": 580185,
-          "max_observed_rss_kb": 2596916
+          "total_elapsed_ms": 179239,
+          "max_observed_rss_kb": 2585444
         },
         "note": "同じ WSL/Kani/CBMC/ runner 条件の group内では比較できる。旧 whole-call timeoutや異なる cache 条件との速度比は計算しない"
       },
@@ -3088,19 +3090,19 @@
         "evidence_path": "evidence/al274-mp4-table-chunk-map-proof/"
       },
       "rerun_group": "mp4-table-chunk-map",
-      "evidence_path": "evidence/al274-mp4-table-chunk-map-proof/kani-canonical-entrypoint/verdict.json",
+      "evidence_path": "evidence/al274-mp4-c1-production-caller-refinement/regressions/mp4-table-chunk-map/kani/verdict.json",
       "cost": {
         "comparability": "comparable-within-group",
-        "proof_elapsed_ms": 24645,
-        "proof_max_rss_kb": 99120,
+        "proof_elapsed_ms": 9280,
+        "proof_max_rss_kb": 597440,
         "raw_result": "VERIFICATION:- SUCCESSFUL",
         "timed_out": false,
         "rerun_cost": {
           "group": "mp4-table-chunk-map",
           "selected_proofs": 14,
           "verified_proofs": 14,
-          "total_elapsed_ms": 580185,
-          "max_observed_rss_kb": 2596916
+          "total_elapsed_ms": 179239,
+          "max_observed_rss_kb": 2585444
         },
         "note": "同じ WSL/Kani/CBMC/ runner 条件の group内では比較できる。旧 whole-call timeoutや異なる cache 条件との速度比は計算しない"
       },
@@ -3142,19 +3144,19 @@
         "evidence_path": "evidence/al274-mp4-table-chunk-map-proof/"
       },
       "rerun_group": "mp4-table-chunk-map",
-      "evidence_path": "evidence/al274-mp4-table-chunk-map-proof/kani-canonical-entrypoint/verdict.json",
+      "evidence_path": "evidence/al274-mp4-c1-production-caller-refinement/regressions/mp4-table-chunk-map/kani/verdict.json",
       "cost": {
         "comparability": "comparable-within-group",
-        "proof_elapsed_ms": 17035,
-        "proof_max_rss_kb": 435976,
+        "proof_elapsed_ms": 15946,
+        "proof_max_rss_kb": 462156,
         "raw_result": "VERIFICATION:- SUCCESSFUL",
         "timed_out": false,
         "rerun_cost": {
           "group": "mp4-table-chunk-map",
           "selected_proofs": 14,
           "verified_proofs": 14,
-          "total_elapsed_ms": 580185,
-          "max_observed_rss_kb": 2596916
+          "total_elapsed_ms": 179239,
+          "max_observed_rss_kb": 2585444
         },
         "note": "同じ WSL/Kani/CBMC/ runner 条件の group内では比較できる。旧 whole-call timeoutや異なる cache 条件との速度比は計算しない"
       },
@@ -3196,19 +3198,19 @@
         "evidence_path": "evidence/al274-mp4-table-chunk-map-proof/"
       },
       "rerun_group": "mp4-table-chunk-map",
-      "evidence_path": "evidence/al274-mp4-table-chunk-map-proof/kani-canonical-entrypoint/verdict.json",
+      "evidence_path": "evidence/al274-mp4-c1-production-caller-refinement/regressions/mp4-table-chunk-map/kani/verdict.json",
       "cost": {
         "comparability": "comparable-within-group",
-        "proof_elapsed_ms": 10357,
-        "proof_max_rss_kb": 215200,
+        "proof_elapsed_ms": 9964,
+        "proof_max_rss_kb": 422712,
         "raw_result": "VERIFICATION:- SUCCESSFUL",
         "timed_out": false,
         "rerun_cost": {
           "group": "mp4-table-chunk-map",
           "selected_proofs": 14,
           "verified_proofs": 14,
-          "total_elapsed_ms": 580185,
-          "max_observed_rss_kb": 2596916
+          "total_elapsed_ms": 179239,
+          "max_observed_rss_kb": 2585444
         },
         "note": "同じ WSL/Kani/CBMC/ runner 条件の group内では比較できる。旧 whole-call timeoutや異なる cache 条件との速度比は計算しない"
       },
@@ -3250,19 +3252,19 @@
         "evidence_path": "evidence/al274-mp4-table-chunk-map-proof/"
       },
       "rerun_group": "mp4-table-chunk-map",
-      "evidence_path": "evidence/al274-mp4-table-chunk-map-proof/kani-canonical-entrypoint/verdict.json",
+      "evidence_path": "evidence/al274-mp4-c1-production-caller-refinement/regressions/mp4-table-chunk-map/kani/verdict.json",
       "cost": {
         "comparability": "comparable-within-group",
-        "proof_elapsed_ms": 17470,
-        "proof_max_rss_kb": 440220,
+        "proof_elapsed_ms": 15173,
+        "proof_max_rss_kb": 461060,
         "raw_result": "VERIFICATION:- SUCCESSFUL",
         "timed_out": false,
         "rerun_cost": {
           "group": "mp4-table-chunk-map",
           "selected_proofs": 14,
           "verified_proofs": 14,
-          "total_elapsed_ms": 580185,
-          "max_observed_rss_kb": 2596916
+          "total_elapsed_ms": 179239,
+          "max_observed_rss_kb": 2585444
         },
         "note": "同じ WSL/Kani/CBMC/ runner 条件の group内では比較できる。旧 whole-call timeoutや異なる cache 条件との速度比は計算しない"
       },
@@ -3917,19 +3919,19 @@
         "evidence_path": "evidence/al274-mp4-pcm-connection-proof/"
       },
       "rerun_group": "mp4-pcm-connection",
-      "evidence_path": "evidence/al274-mp4-pcm-connection-proof/kani-post-revert/verdict.json",
+      "evidence_path": "evidence/al274-mp4-c1-production-caller-refinement/regressions/mp4-pcm-connection/kani/verdict.json",
       "cost": {
         "comparability": "comparable-within-group",
-        "proof_elapsed_ms": 10867,
-        "proof_max_rss_kb": 448248,
+        "proof_elapsed_ms": 10803,
+        "proof_max_rss_kb": 457672,
         "raw_result": "VERIFICATION:- SUCCESSFUL",
         "timed_out": false,
         "rerun_cost": {
           "group": "mp4-pcm-connection",
           "selected_proofs": 4,
           "verified_proofs": 4,
-          "total_elapsed_ms": 257564,
-          "max_observed_rss_kb": 3158764
+          "total_elapsed_ms": 213651,
+          "max_observed_rss_kb": 3084480
         },
         "note": "同じ WSL/Kani/CBMC/ runner 条件の group内では比較できる。旧 whole-call timeoutや異なる cache 条件との速度比は計算しない"
       },
@@ -3971,19 +3973,19 @@
         "evidence_path": "evidence/al274-mp4-pcm-connection-proof/"
       },
       "rerun_group": "mp4-pcm-connection",
-      "evidence_path": "evidence/al274-mp4-pcm-connection-proof/kani-post-revert/verdict.json",
+      "evidence_path": "evidence/al274-mp4-c1-production-caller-refinement/regressions/mp4-pcm-connection/kani/verdict.json",
       "cost": {
         "comparability": "comparable-within-group",
-        "proof_elapsed_ms": 34634,
-        "proof_max_rss_kb": 979592,
+        "proof_elapsed_ms": 33238,
+        "proof_max_rss_kb": 1011508,
         "raw_result": "VERIFICATION:- SUCCESSFUL",
         "timed_out": false,
         "rerun_cost": {
           "group": "mp4-pcm-connection",
           "selected_proofs": 4,
           "verified_proofs": 4,
-          "total_elapsed_ms": 257564,
-          "max_observed_rss_kb": 3158764
+          "total_elapsed_ms": 213651,
+          "max_observed_rss_kb": 3084480
         },
         "note": "同じ WSL/Kani/CBMC/ runner 条件の group内では比較できる。旧 whole-call timeoutや異なる cache 条件との速度比は計算しない"
       },
@@ -4025,19 +4027,19 @@
         "evidence_path": "evidence/al274-mp4-pcm-connection-proof/"
       },
       "rerun_group": "mp4-pcm-connection",
-      "evidence_path": "evidence/al274-mp4-pcm-connection-proof/kani-post-revert/verdict.json",
+      "evidence_path": "evidence/al274-mp4-c1-production-caller-refinement/regressions/mp4-pcm-connection/kani/verdict.json",
       "cost": {
         "comparability": "comparable-within-group",
-        "proof_elapsed_ms": 102403,
-        "proof_max_rss_kb": 3158764,
+        "proof_elapsed_ms": 91200,
+        "proof_max_rss_kb": 3084480,
         "raw_result": "VERIFICATION:- SUCCESSFUL",
         "timed_out": false,
         "rerun_cost": {
           "group": "mp4-pcm-connection",
           "selected_proofs": 4,
           "verified_proofs": 4,
-          "total_elapsed_ms": 257564,
-          "max_observed_rss_kb": 3158764
+          "total_elapsed_ms": 213651,
+          "max_observed_rss_kb": 3084480
         },
         "note": "同じ WSL/Kani/CBMC/ runner 条件の group内では比較できる。旧 whole-call timeoutや異なる cache 条件との速度比は計算しない"
       },
@@ -4079,19 +4081,19 @@
         "evidence_path": "evidence/al274-mp4-pcm-connection-proof/"
       },
       "rerun_group": "mp4-pcm-connection",
-      "evidence_path": "evidence/al274-mp4-pcm-connection-proof/kani-post-revert/verdict.json",
+      "evidence_path": "evidence/al274-mp4-c1-production-caller-refinement/regressions/mp4-pcm-connection/kani/verdict.json",
       "cost": {
         "comparability": "comparable-within-group",
-        "proof_elapsed_ms": 109660,
-        "proof_max_rss_kb": 3053332,
+        "proof_elapsed_ms": 78410,
+        "proof_max_rss_kb": 3069504,
         "raw_result": "VERIFICATION:- SUCCESSFUL",
         "timed_out": false,
         "rerun_cost": {
           "group": "mp4-pcm-connection",
           "selected_proofs": 4,
           "verified_proofs": 4,
-          "total_elapsed_ms": 257564,
-          "max_observed_rss_kb": 3158764
+          "total_elapsed_ms": 213651,
+          "max_observed_rss_kb": 3084480
         },
         "note": "同じ WSL/Kani/CBMC/ runner 条件の group内では比較できる。旧 whole-call timeoutや異なる cache 条件との速度比は計算しない"
       },
@@ -4131,19 +4133,19 @@
         "evidence_path": "evidence/al274-mp4-c1-production-seam/"
       },
       "rerun_group": "mp4-c1-production-seam",
-      "evidence_path": "evidence/al274-mp4-c1-production-seam/kani-canonical-post-revert/verdict.json",
+      "evidence_path": "evidence/al274-mp4-c1-production-caller-refinement/regressions/mp4-c1-production-seam/kani/verdict.json",
       "cost": {
         "comparability": "comparable-within-group",
-        "proof_elapsed_ms": 13483,
-        "proof_max_rss_kb": 406032,
+        "proof_elapsed_ms": 13054,
+        "proof_max_rss_kb": 462660,
         "raw_result": "VERIFICATION:- SUCCESSFUL",
         "timed_out": false,
         "rerun_cost": {
           "group": "mp4-c1-production-seam",
           "selected_proofs": 1,
           "verified_proofs": 1,
-          "total_elapsed_ms": 13483,
-          "max_observed_rss_kb": 406032
+          "total_elapsed_ms": 13054,
+          "max_observed_rss_kb": 462660
         },
         "note": "同じ WSL/Kani/CBMC/ runner 条件の group内では比較できる。旧 whole-call timeoutや異なる cache 条件との速度比は計算しない"
       },
@@ -4183,19 +4185,19 @@
         "evidence_path": "evidence/al274-mp4-c1-chunk-loop/"
       },
       "rerun_group": "mp4-c1-chunk-loop",
-      "evidence_path": "evidence/al274-mp4-c1-chunk-loop/kani-canonical-post-revert/verdict.json",
+      "evidence_path": "evidence/al274-mp4-c1-production-caller-refinement/regressions/mp4-c1-chunk-loop/kani/verdict.json",
       "cost": {
         "comparability": "comparable-within-group",
-        "proof_elapsed_ms": 42596,
-        "proof_max_rss_kb": 323256,
+        "proof_elapsed_ms": 9976,
+        "proof_max_rss_kb": 398444,
         "raw_result": "VERIFICATION:- SUCCESSFUL",
         "timed_out": false,
         "rerun_cost": {
           "group": "mp4-c1-chunk-loop",
           "selected_proofs": 1,
           "verified_proofs": 1,
-          "total_elapsed_ms": 42596,
-          "max_observed_rss_kb": 323256
+          "total_elapsed_ms": 9976,
+          "max_observed_rss_kb": 398444
         },
         "note": "同じ WSL/Kani/CBMC/ runner 条件の group内では比較できる。旧 whole-call timeoutや異なる cache 条件との速度比は計算しない"
       },
@@ -4235,19 +4237,19 @@
         "evidence_path": "evidence/al274-mp4-c1-size-exhaustion/"
       },
       "rerun_group": "mp4-c1-size-exhaustion",
-      "evidence_path": "evidence/al274-mp4-c1-size-exhaustion/kani-canonical-post-revert/verdict.json",
+      "evidence_path": "evidence/al274-mp4-c1-production-caller-refinement/regressions/mp4-c1-size-exhaustion/kani/verdict.json",
       "cost": {
         "comparability": "comparable-within-group",
-        "proof_elapsed_ms": 8307,
-        "proof_max_rss_kb": 344132,
+        "proof_elapsed_ms": 9034,
+        "proof_max_rss_kb": 395296,
         "raw_result": "VERIFICATION:- SUCCESSFUL",
         "timed_out": false,
         "rerun_cost": {
           "group": "mp4-c1-size-exhaustion",
           "selected_proofs": 1,
           "verified_proofs": 1,
-          "total_elapsed_ms": 8307,
-          "max_observed_rss_kb": 344132
+          "total_elapsed_ms": 9034,
+          "max_observed_rss_kb": 395296
         },
         "note": "同じ WSL/Kani/CBMC/ runner 条件の group内では比較できる。旧 whole-call timeoutや異なる cache 条件との速度比は計算しない"
       },
@@ -4287,19 +4289,19 @@
         "evidence_path": "evidence/al274-mp4-c1-caller-loop/"
       },
       "rerun_group": "mp4-c1-caller-loop",
-      "evidence_path": "evidence/al274-mp4-c1-caller-loop/kani-canonical-post-revert/verdict.json",
+      "evidence_path": "evidence/al274-mp4-c1-production-caller-refinement/regressions/mp4-c1-caller-loop/kani/verdict.json",
       "cost": {
         "comparability": "comparable-within-group",
-        "proof_elapsed_ms": 14861,
-        "proof_max_rss_kb": 420216,
+        "proof_elapsed_ms": 13491,
+        "proof_max_rss_kb": 650204,
         "raw_result": "VERIFICATION:- SUCCESSFUL",
         "timed_out": false,
         "rerun_cost": {
           "group": "mp4-c1-caller-loop",
           "selected_proofs": 2,
           "verified_proofs": 2,
-          "total_elapsed_ms": 25616,
-          "max_observed_rss_kb": 421052
+          "total_elapsed_ms": 23091,
+          "max_observed_rss_kb": 650204
         },
         "note": "同じ WSL/Kani/CBMC/ runner 条件の group内では比較できる。旧 whole-call timeoutや異なる cache 条件との速度比は計算しない"
       },
@@ -4339,19 +4341,19 @@
         "evidence_path": "evidence/al274-mp4-c1-caller-loop/"
       },
       "rerun_group": "mp4-c1-caller-loop",
-      "evidence_path": "evidence/al274-mp4-c1-caller-loop/kani-canonical-post-revert/verdict.json",
+      "evidence_path": "evidence/al274-mp4-c1-production-caller-refinement/regressions/mp4-c1-caller-loop/kani/verdict.json",
       "cost": {
         "comparability": "comparable-within-group",
-        "proof_elapsed_ms": 10755,
-        "proof_max_rss_kb": 421052,
+        "proof_elapsed_ms": 9600,
+        "proof_max_rss_kb": 424564,
         "raw_result": "VERIFICATION:- SUCCESSFUL",
         "timed_out": false,
         "rerun_cost": {
           "group": "mp4-c1-caller-loop",
           "selected_proofs": 2,
           "verified_proofs": 2,
-          "total_elapsed_ms": 25616,
-          "max_observed_rss_kb": 421052
+          "total_elapsed_ms": 23091,
+          "max_observed_rss_kb": 650204
         },
         "note": "同じ WSL/Kani/CBMC/ runner 条件の group内では比較できる。旧 whole-call timeoutや異なる cache 条件との速度比は計算しない"
       },
@@ -4391,19 +4393,19 @@
         "evidence_path": "evidence/al274-mp4-c1-caller-success/"
       },
       "rerun_group": "mp4-c1-caller-success",
-      "evidence_path": "evidence/al274-mp4-c1-caller-success/kani-canonical-post-revert/verdict.json",
+      "evidence_path": "evidence/al274-mp4-c1-production-caller-refinement/regressions/mp4-c1-caller-success/kani/verdict.json",
       "cost": {
         "comparability": "comparable-within-group",
-        "proof_elapsed_ms": 18696,
-        "proof_max_rss_kb": 425044,
+        "proof_elapsed_ms": 23501,
+        "proof_max_rss_kb": 2220276,
         "raw_result": "VERIFICATION:- SUCCESSFUL",
         "timed_out": false,
         "rerun_cost": {
           "group": "mp4-c1-caller-success",
           "selected_proofs": 1,
           "verified_proofs": 1,
-          "total_elapsed_ms": 18696,
-          "max_observed_rss_kb": 425044
+          "total_elapsed_ms": 23501,
+          "max_observed_rss_kb": 2220276
         },
         "note": "同じ WSL/Kani/CBMC/ runner 条件の group内では比較できる。旧 whole-call timeoutや異なる cache 条件との速度比は計算しない"
       },
@@ -4459,6 +4461,110 @@
         "note": "同じ WSL/Kani/CBMC/ runner 条件の group内では比較できる。旧 whole-call timeoutや異なる cache 条件との速度比は計算しない"
       },
       "evidence_note": "evidence/al274-mp4-c1-arbitrary-caller/ の boundary-analysis/verification/ledger に照合"
+    },
+    {
+      "harness": "mp4_c1_caller_adapter_step_arbitrary_prefix_exact",
+      "property_ids": ["MP4-PCM-EXTRACT-007"],
+      "production_subject": "crates/al-media/src/mp4.rs ChunkMapBuilder production state-transition adapter / build_chunk_map caller seam",
+      "canonical_classification": "canonical local",
+      "requirement_state": "Required",
+      "verdict": "Pass",
+      "assurance_kind": "Bounded Exhaustive",
+      "assurance_target": "implementation",
+      "input_state_domain": "step proof は samples prefix が Kani allocation model 上の任意長・任意内容・spare capacity 1、idx が sizes.len 以下、sizes が任意長/任意 u32、chunk_offset/sd が full scalar。terminal proof は overflow sticky/accepted/trailing/empty の representative finite scalar witness",
+      "bound": "adapter の 1 append transition と terminal contract。spc=1 のみ。stsc expansion、複数 chunk caller loop 全体、allocation/reallocation 自体、table parser は含まない",
+      "assume_stub": "kani::assume は allocation model の object-layout bound と idx<=sizes.len の入力整形だけ。fmt/IO stub・proof-only production 置換なし。unwinding assertions 有効。terminal proof の error message 照合に必要な固定 memcmp 展開だけ unwind を広げる",
+      "boundary_split": {
+        "Harness": "arbitrary-prefix adapter step と bounded terminal contract の 2 harness",
+        "Input Domain": "step は missing/exact size、overflow、idx、tuple 値、prefix 保持を任意 prefix/full scalar で照合。terminal は first-error sticky collapse、accepted exact finish、trailing rejection、empty successを代表 witnessで照合",
+        "Boundary": "production ChunkMapBuilder と append_chunk_samples を直接呼ぶ。build_chunk_map outer loop の任意長合成、chunk_samples expansion、table parser、diagnosticsを除外"
+      },
+      "connection_conditions": "cvc5 caller-loop induction model の result-level exactnessと、production append arbitrary-prefix proofとの間で、production adapter が Building/Rejected state を経て同じ unit transition と terminal error/success shapeへ写ることを固定する。任意長 outer-loop composition と cross-language memory-model equivalence は残る",
+      "unproven_scope": [
+        "production build_chunk_map outer loop 全体の arbitrary-length refinement",
+        "spc!=1 / stsc expansion / missing と accepted の任意順序合成",
+        "allocation/reallocation 自体と usize object-limit 2^40 超",
+        "Vec frame/outer-loop invariant の direct Kani loop contract",
+        "cross-language oracle/memory-model equivalence",
+        "parser integration whole-call symbolic proof",
+        "diagnostics/I/O",
+        "公開 API 全体 no-panic"
+      ],
+      "mutation_evidence": {
+        "status": "Pass",
+        "summary": "adapter が rejection を保持せず次 chunk で Building へ戻る production mutation を terminal proof が VERIFICATION:- FAILED で検出し、byte-for-byte revert 後に canonical lane が再 Pass。",
+        "evidence_path": "evidence/al274-mp4-c1-production-caller-refinement/"
+      },
+      "rerun_group": "mp4-c1-caller-adapter",
+      "evidence_path": "evidence/al274-mp4-c1-production-caller-refinement/kani-canonical-post-revert/verdict.json",
+      "cost": {
+        "comparability": "comparable-within-group",
+        "proof_elapsed_ms": 102570,
+        "proof_max_rss_kb": 5075612,
+        "raw_result": "VERIFICATION:- SUCCESSFUL",
+        "timed_out": false,
+        "rerun_cost": {
+          "group": "mp4-c1-caller-adapter",
+          "selected_proofs": 2,
+          "verified_proofs": 2,
+          "total_elapsed_ms": 124522,
+          "max_observed_rss_kb": 5075612
+        },
+        "note": "同じ WSL/Kani/CBMC/ runner 条件の group内では比較できる。旧 whole-call timeoutや異なる cache 条件との速度比は計算しない"
+      },
+      "evidence_note": "evidence/al274-mp4-c1-production-caller-refinement/ の boundary-analysis/verification/ledger に照合"
+    },
+    {
+      "harness": "mp4_c1_caller_adapter_terminal_contract_bounded_exact",
+      "property_ids": ["MP4-PCM-EXTRACT-007"],
+      "production_subject": "crates/al-media/src/mp4.rs ChunkMapBuilder production state-transition adapter / build_chunk_map caller seam",
+      "canonical_classification": "canonical local",
+      "requirement_state": "Required",
+      "verdict": "Pass",
+      "assurance_kind": "Bounded Exhaustive",
+      "assurance_target": "implementation",
+      "input_state_domain": "step proof は samples prefix が Kani allocation model 上の任意長・任意内容・spare capacity 1、idx が sizes.len 以下、sizes が任意長/任意 u32、chunk_offset/sd が full scalar。terminal proof は overflow sticky/accepted/trailing/empty の representative finite scalar witness",
+      "bound": "adapter の 1 append transition と terminal contract。spc=1 のみ。stsc expansion、複数 chunk caller loop 全体、allocation/reallocation 自体、table parser は含まない",
+      "assume_stub": "kani::assume は allocation model の object-layout bound と idx<=sizes.len の入力整形だけ。fmt/IO stub・proof-only production 置換なし。unwinding assertions 有効。terminal proof の error message 照合に必要な固定 memcmp 展開だけ unwind を広げる",
+      "boundary_split": {
+        "Harness": "arbitrary-prefix adapter step と bounded terminal contract の 2 harness",
+        "Input Domain": "step は missing/exact size、overflow、idx、tuple 値、prefix 保持を任意 prefix/full scalar で照合。terminal は first-error sticky collapse、accepted exact finish、trailing rejection、empty successを代表 witnessで照合",
+        "Boundary": "production ChunkMapBuilder と append_chunk_samples を直接呼ぶ。build_chunk_map outer loop の任意長合成、chunk_samples expansion、table parser、diagnosticsを除外"
+      },
+      "connection_conditions": "cvc5 caller-loop induction model の result-level exactnessと、production append arbitrary-prefix proofとの間で、production adapter が Building/Rejected state を経て同じ unit transition と terminal error/success shapeへ写ることを固定する。任意長 outer-loop composition と cross-language memory-model equivalence は残る",
+      "unproven_scope": [
+        "production build_chunk_map outer loop 全体の arbitrary-length refinement",
+        "spc!=1 / stsc expansion / missing と accepted の任意順序合成",
+        "allocation/reallocation 自体と usize object-limit 2^40 超",
+        "Vec frame/outer-loop invariant の direct Kani loop contract",
+        "cross-language oracle/memory-model equivalence",
+        "parser integration whole-call symbolic proof",
+        "diagnostics/I/O",
+        "公開 API 全体 no-panic"
+      ],
+      "mutation_evidence": {
+        "status": "Pass",
+        "summary": "adapter が rejection を保持せず次 chunk で Building へ戻る production mutation を terminal proof が VERIFICATION:- FAILED で検出し、byte-for-byte revert 後に canonical lane が再 Pass。",
+        "evidence_path": "evidence/al274-mp4-c1-production-caller-refinement/"
+      },
+      "rerun_group": "mp4-c1-caller-adapter",
+      "evidence_path": "evidence/al274-mp4-c1-production-caller-refinement/kani-canonical-post-revert/verdict.json",
+      "cost": {
+        "comparability": "comparable-within-group",
+        "proof_elapsed_ms": 21952,
+        "proof_max_rss_kb": 2375200,
+        "raw_result": "VERIFICATION:- SUCCESSFUL",
+        "timed_out": false,
+        "rerun_cost": {
+          "group": "mp4-c1-caller-adapter",
+          "selected_proofs": 2,
+          "verified_proofs": 2,
+          "total_elapsed_ms": 124522,
+          "max_observed_rss_kb": 5075612
+        },
+        "note": "同じ WSL/Kani/CBMC/ runner 条件の group内では比較できる。旧 whole-call timeoutや異なる cache 条件との速度比は計算しない"
+      },
+      "evidence_note": "evidence/al274-mp4-c1-production-caller-refinement/ の boundary-analysis/verification/ledger に照合"
     },
     {
       "harness": "mp4_sample_byte_range_exact",
@@ -7491,61 +7597,61 @@
       "verdict": "pass",
       "selected_proofs": 4,
       "verified_proofs": 4,
-      "total_elapsed_ms": 257564,
-      "max_observed_rss_kb": 3158764,
+      "total_elapsed_ms": 213651,
+      "max_observed_rss_kb": 3084480,
       "rss_measured_proofs": 4,
-      "evidence_path": "evidence/al274-mp4-pcm-connection-proof/kani-post-revert/verdict.json",
-      "lane": "post-revert"
+      "evidence_path": "evidence/al274-mp4-c1-production-caller-refinement/regressions/mp4-pcm-connection/kani/verdict.json",
+      "lane": "canonical-or-final"
     },
     "mp4-c1-production-seam": {
       "verdict": "pass",
       "selected_proofs": 1,
       "verified_proofs": 1,
-      "total_elapsed_ms": 13483,
-      "max_observed_rss_kb": 406032,
+      "total_elapsed_ms": 13054,
+      "max_observed_rss_kb": 462660,
       "rss_measured_proofs": 1,
-      "evidence_path": "evidence/al274-mp4-c1-production-seam/kani-canonical-post-revert/verdict.json",
-      "lane": "post-revert"
+      "evidence_path": "evidence/al274-mp4-c1-production-caller-refinement/regressions/mp4-c1-production-seam/kani/verdict.json",
+      "lane": "canonical-or-final"
     },
     "mp4-c1-chunk-loop": {
       "verdict": "pass",
       "selected_proofs": 1,
       "verified_proofs": 1,
-      "total_elapsed_ms": 42596,
-      "max_observed_rss_kb": 323256,
+      "total_elapsed_ms": 9976,
+      "max_observed_rss_kb": 398444,
       "rss_measured_proofs": 1,
-      "evidence_path": "evidence/al274-mp4-c1-chunk-loop/kani-canonical-post-revert/verdict.json",
-      "lane": "post-revert"
+      "evidence_path": "evidence/al274-mp4-c1-production-caller-refinement/regressions/mp4-c1-chunk-loop/kani/verdict.json",
+      "lane": "canonical-or-final"
     },
     "mp4-c1-size-exhaustion": {
       "verdict": "pass",
       "selected_proofs": 1,
       "verified_proofs": 1,
-      "total_elapsed_ms": 8307,
-      "max_observed_rss_kb": 344132,
+      "total_elapsed_ms": 9034,
+      "max_observed_rss_kb": 395296,
       "rss_measured_proofs": 1,
-      "evidence_path": "evidence/al274-mp4-c1-size-exhaustion/kani-canonical-post-revert/verdict.json",
-      "lane": "post-revert"
+      "evidence_path": "evidence/al274-mp4-c1-production-caller-refinement/regressions/mp4-c1-size-exhaustion/kani/verdict.json",
+      "lane": "canonical-or-final"
     },
     "mp4-c1-caller-loop": {
       "verdict": "pass",
       "selected_proofs": 2,
       "verified_proofs": 2,
-      "total_elapsed_ms": 25616,
-      "max_observed_rss_kb": 421052,
+      "total_elapsed_ms": 23091,
+      "max_observed_rss_kb": 650204,
       "rss_measured_proofs": 2,
-      "evidence_path": "evidence/al274-mp4-c1-caller-loop/kani-canonical-post-revert/verdict.json",
-      "lane": "post-revert"
+      "evidence_path": "evidence/al274-mp4-c1-production-caller-refinement/regressions/mp4-c1-caller-loop/kani/verdict.json",
+      "lane": "canonical-or-final"
     },
     "mp4-c1-caller-success": {
       "verdict": "pass",
       "selected_proofs": 1,
       "verified_proofs": 1,
-      "total_elapsed_ms": 18696,
-      "max_observed_rss_kb": 425044,
+      "total_elapsed_ms": 23501,
+      "max_observed_rss_kb": 2220276,
       "rss_measured_proofs": 1,
-      "evidence_path": "evidence/al274-mp4-c1-caller-success/kani-canonical-post-revert/verdict.json",
-      "lane": "post-revert"
+      "evidence_path": "evidence/al274-mp4-c1-production-caller-refinement/regressions/mp4-c1-caller-success/kani/verdict.json",
+      "lane": "canonical-or-final"
     },
     "mp4-c1-arbitrary-caller": {
       "verdict": "pass",
@@ -7557,15 +7663,25 @@
       "evidence_path": "evidence/al274-mp4-c1-arbitrary-caller/kani-canonical-post-revert/verdict.json",
       "lane": "post-revert"
     },
+    "mp4-c1-caller-adapter": {
+      "verdict": "pass",
+      "selected_proofs": 2,
+      "verified_proofs": 2,
+      "total_elapsed_ms": 124522,
+      "max_observed_rss_kb": 5075612,
+      "rss_measured_proofs": 2,
+      "evidence_path": "evidence/al274-mp4-c1-production-caller-refinement/kani-canonical-post-revert/verdict.json",
+      "lane": "post-revert"
+    },
     "mp4-table-chunk-map": {
       "verdict": "pass",
       "selected_proofs": 14,
       "verified_proofs": 14,
-      "total_elapsed_ms": 580185,
-      "max_observed_rss_kb": 2596916,
+      "total_elapsed_ms": 179239,
+      "max_observed_rss_kb": 2585444,
       "rss_measured_proofs": 14,
-      "evidence_path": "evidence/al274-mp4-table-chunk-map-proof/kani-canonical-entrypoint/verdict.json",
-      "lane": "canonical-entrypoint"
+      "evidence_path": "evidence/al274-mp4-c1-production-caller-refinement/regressions/mp4-table-chunk-map/kani/verdict.json",
+      "lane": "canonical-or-final"
     },
     "mp4-table-time": {
       "verdict": "pass",
@@ -7902,6 +8018,25 @@
             }
           },
           {
+            "id": "C1 spc=1 production caller adapter refinement",
+            "target": "production ChunkMapBuilder の 1 append transition、first-error absorbing state、terminal finish",
+            "domain": "step は任意長/任意内容 prefix、idx<=sizes.len、任意長/任意 u32 sizes、full u64 base/full u32 sd の spc=1。terminal は sticky/accepted/trailing/empty の representative finite scalar witness。Rust Vec object layout は 2^40 以下",
+            "requirement_state": "Required",
+            "verdict": "Pass",
+            "assurance_kind": "Bounded Exhaustive",
+            "invariant": "accepted advance は size presence/no-overflow exact complementで idx+1・tuple append・prefix保存。error は Rejected へ collapseし、finish は trailing exactnessと first error/empty/accepted result shapeを保つ",
+            "residual": "outer loop の arbitrary-length composition、spc!=1/stsc expansion、allocation/reallocation 自体、direct loop frame contract、cross-language memory-model equivalence、parser whole-call は未接続",
+            "sync_commit": "f019a0851d965a47117777ff72393c432c7e412c",
+            "artifact_path": "crates/al-media/src/mp4.rs",
+            "evidence_path": "evidence/al274-mp4-c1-production-caller-refinement/boundary-analysis.md",
+            "verification_path": "evidence/al274-mp4-c1-production-caller-refinement/verification.md",
+            "result_path": "evidence/al274-mp4-c1-production-caller-refinement/kani-canonical-post-revert/verdict.json",
+            "cost": {
+              "elapsed_s": 124.522,
+              "max_rss_kib": 5075612
+            }
+          },
+          {
             "id": "C1 table → map production connection",
             "target": "Rust chunk_samples/build_chunk_map/append_chunk_samples の任意長接続、Vec・usize/u32 変換、最初の error 停止",
             "requirement_state": "Required",
@@ -7926,8 +8061,8 @@
           "id": "C1 sample table → chunk map",
           "precondition": "parser が stts/stsz count 一致と table validation を通し、build_chunk_map が idx=0・空 prefix から同じ append transition を適用する",
           "postcondition": "各 chunk の ordered suffix を prefix 保持で追加し、count mismatch/overflow では map を返さない",
-          "evidence": "mp4-table-finite-shape Pass + mp4_chunk_map_prefix_step_bounded_exact Pass + 独立 C1 モデルの帰納義務 Pass + multi-chunk parser oracle",
-          "residual": "Rust 任意長接続、usize/u32 sentinel、invalid run exact complement、最初の error 停止は NotRun。spc/sizes len 5+ と whole parser symbolic proofは未証明"
+          "evidence": "mp4-table-finite-shape Pass + mp4_chunk_map_prefix_step_bounded_exact Pass + mp4-c1-arbitrary-caller Pass + mp4-c1-caller-adapter Pass + 独立 C1 モデルの帰納義務 Pass + multi-chunk parser oracle",
+          "residual": "adapter step/terminal refinementは Pass だが、Rust outer loop 任意長接続、usize/u32 sentinel、invalid run exact complement、spc!=1/stsc expansion、cross-language memory-model equivalenceは NotRun。spc/sizes len 5+ と whole parser symbolic proofは未証明"
         },
         {
           "id": "C2 chunk map → sample extraction/copy",
@@ -9063,9 +9198,11 @@
         "mp4_c1_build_chunk_map_first_error_stop_bounded_exact",
         "mp4_c1_build_chunk_map_trailing_overlong_bounded_exact",
         "mp4_c1_build_chunk_map_accepted_ordered_concat_bounded_exact",
-        "mp4_c1_append_unit_step_arbitrary_prefix_exact"
+        "mp4_c1_append_unit_step_arbitrary_prefix_exact",
+        "mp4_c1_caller_adapter_step_arbitrary_prefix_exact",
+        "mp4_c1_caller_adapter_terminal_contract_bounded_exact"
       ],
-      "current_member_count": 100,
+      "current_member_count": 102,
       "controlled_pack_verdict": "NotRun",
       "controlled_pack_elapsed_ms": null,
       "reason": "既存 controlled pack は当時の85 member の実測。追加 member は別 selective lane の cost で、現行 controlled pack の wall time は未測定。合算して補間しない",
@@ -9074,12 +9211,13 @@
         "evidence/al274-wav-selective-closure/kani/post-revert/wav-writer-structure/verdict.json",
         "evidence/al274-avi-pcm-conversion-proof/kani/verdict.json",
         "evidence/al274-nan-classification-integration/kani/post-revert/avi-pcm-nan/verdict.json",
-        "evidence/al274-mp4-c1-production-seam/kani-canonical-post-revert/verdict.json",
-        "evidence/al274-mp4-c1-chunk-loop/kani-canonical-post-revert/verdict.json",
-        "evidence/al274-mp4-c1-size-exhaustion/kani-canonical-post-revert/verdict.json",
-        "evidence/al274-mp4-c1-caller-loop/kani-canonical-post-revert/verdict.json",
-        "evidence/al274-mp4-c1-caller-success/kani-canonical-post-revert/verdict.json",
-        "evidence/al274-mp4-c1-arbitrary-caller/kani-canonical-post-revert/verdict.json"
+        "evidence/al274-mp4-c1-production-caller-refinement/regressions/mp4-c1-production-seam/kani/verdict.json",
+        "evidence/al274-mp4-c1-production-caller-refinement/regressions/mp4-c1-chunk-loop/kani/verdict.json",
+        "evidence/al274-mp4-c1-production-caller-refinement/regressions/mp4-c1-size-exhaustion/kani/verdict.json",
+        "evidence/al274-mp4-c1-production-caller-refinement/regressions/mp4-c1-caller-loop/kani/verdict.json",
+        "evidence/al274-mp4-c1-production-caller-refinement/regressions/mp4-c1-caller-success/kani/verdict.json",
+        "evidence/al274-mp4-c1-arbitrary-caller/kani-canonical-post-revert/verdict.json",
+        "evidence/al274-mp4-c1-production-caller-refinement/kani-canonical-post-revert/verdict.json"
       ],
       "boundary_evidence": "evidence/al274-wav-selective-closure/boundary-analysis.md"
     }

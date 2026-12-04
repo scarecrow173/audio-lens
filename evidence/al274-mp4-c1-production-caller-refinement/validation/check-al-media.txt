@@ -1,0 +1,5 @@
+[check] $ cargo check --locked --all-targets -p al-media
+    Checking al-media v0.1.0 (G:\orca\workspaces\audio-lens\al274-mp4-c1-caller-refine\crates\al-media)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.25s
+mbx[cache]: 0 hits, 0 misses, 9 not looked up, 11 incremental; 0 B downloaded, 0 B uploaded, 0 B stored locally
+mbx[savings]: across 12751 builds, rustc has been excused from 6d 19h of its duties.

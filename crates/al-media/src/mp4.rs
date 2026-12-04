@@ -759,26 +759,57 @@ fn append_chunk_samples(
     Ok(())
 }
 
+enum ChunkMapBuilder {
+    Building {
+        samples: Vec<(u64, u32, u32)>,
+        idx: usize,
+    },
+    Rejected(MediaError),
+}
+
+impl ChunkMapBuilder {
+    fn new(sample_capacity: usize) -> Self {
+        Self::Building {
+            samples: Vec::with_capacity(sample_capacity),
+            idx: 0,
+        }
+    }
+
+    fn append_chunk(self, sizes: &[u32], chunk_offset: u64, spc: u32, sd: u32) -> Self {
+        match self {
+            Self::Building {
+                mut samples,
+                mut idx,
+            } => match append_chunk_samples(&mut samples, sizes, &mut idx, chunk_offset, spc, sd) {
+                Ok(()) => Self::Building { samples, idx },
+                Err(error) => Self::Rejected(error),
+            },
+            Self::Rejected(error) => Self::Rejected(error),
+        }
+    }
+
+    fn finish(self, sizes_len: usize) -> Result<ChunkMap, MediaError> {
+        match self {
+            Self::Building { samples, idx } => {
+                if idx != sizes_len {
+                    return Err(MediaError::malformed(
+                        "stsz declares more samples than stsc maps",
+                    ));
+                }
+                Ok(ChunkMap { samples })
+            }
+            Self::Rejected(error) => Err(error),
+        }
+    }
+}
+
 fn build_chunk_map(table: &SampleTable) -> Result<ChunkMap, MediaError> {
     let per_chunk = chunk_samples(&table.stsc, table.chunk_offsets.len())?;
-    let mut samples = Vec::with_capacity(table.sizes.len());
-    let mut idx = 0usize;
+    let mut builder = ChunkMapBuilder::new(table.sizes.len());
     for (chunk_i, &(spc, sd)) in per_chunk.iter().enumerate() {
-        append_chunk_samples(
-            &mut samples,
-            &table.sizes,
-            &mut idx,
-            table.chunk_offsets[chunk_i],
-            spc,
-            sd,
-        )?;
+        builder = builder.append_chunk(&table.sizes, table.chunk_offsets[chunk_i], spc, sd);
     }
-    if idx != table.sizes.len() {
-        return Err(MediaError::malformed(
-            "stsz declares more samples than stsc maps",
-        ));
-    }
-    Ok(ChunkMap { samples })
+    builder.finish(table.sizes.len())
 }
 
 fn audio_unavailable(
@@ -2824,6 +2855,87 @@ mod proofs {
         if witness_live {
             assert_eq!(samples[witness_pos], witness_value);
         }
+    }
+
+    #[kani::proof]
+    #[kani::unwind(4)]
+    fn mp4_c1_caller_adapter_step_arbitrary_prefix_exact() {
+        let samples = any_vec_with_spare::<(u64, u32, u32)>();
+        let sizes = kani::arbitrary::any_vec_unbounded::<u32>();
+        kani::assume(sizes.len() <= C1_ARBITRARY_PREFIX_ALLOC_LIMIT);
+        let idx = samples.len();
+        kani::assume(idx <= sizes.len());
+        let chunk_offset: u64 = kani::any();
+        let sd: u32 = kani::any();
+        let old_len = samples.len();
+        let old_idx = idx;
+        let witness_pos: usize = kani::any();
+        let witness_live = witness_pos < old_len;
+        let witness_value = if witness_live {
+            samples[witness_pos]
+        } else {
+            (0, 0, 0)
+        };
+        let size_at_idx = sizes.get(idx).copied();
+        let overflows = size_at_idx
+            .map(|size| u128::from(chunk_offset) + u128::from(size) > u128::from(u64::MAX))
+            .unwrap_or(false);
+        let expected_advance = size_at_idx.is_some() && !overflows;
+        let builder = ChunkMapBuilder::Building { samples, idx };
+
+        let builder = builder.append_chunk(&sizes, chunk_offset, 1, sd);
+
+        let advanced = matches!(&builder, ChunkMapBuilder::Building { .. });
+        assert_eq!(advanced, expected_advance);
+        if let ChunkMapBuilder::Building { samples, idx } = &builder {
+            let size = size_at_idx.expect("advanced transition has a size");
+            assert!(!overflows);
+            assert_eq!(*idx, old_idx + 1);
+            assert_eq!(samples.len(), old_len + 1);
+            assert_eq!(samples[old_len], (chunk_offset, size, sd));
+            if witness_live {
+                assert_eq!(samples[witness_pos], witness_value);
+            }
+        }
+    }
+
+    #[kani::proof]
+    #[kani::unwind(50)]
+    fn mp4_c1_caller_adapter_terminal_contract_bounded_exact() {
+        let size: u8 = kani::any();
+        let sd: u32 = kani::any();
+        let size = u32::from(size) + 1;
+        let sizes = [size];
+
+        let builder = ChunkMapBuilder::new(sizes.len())
+            .append_chunk(&sizes, u64::MAX, 1, sd)
+            .append_chunk(&sizes, 0, 1, sd);
+        let sticky = builder.finish(sizes.len());
+        assert!(matches!(
+            sticky,
+            Err(MediaError::Malformed { ref reason }) if reason == "chunk offset overflows"
+        ));
+
+        let accepted = ChunkMapBuilder::new(sizes.len())
+            .append_chunk(&sizes, 0, 1, sd)
+            .finish(sizes.len());
+        assert!(matches!(
+            accepted,
+            Ok(ChunkMap { ref samples }) if samples.as_slice() == [(0, size, sd)]
+        ));
+
+        let trailing = ChunkMapBuilder::new(sizes.len()).finish(sizes.len());
+        assert!(matches!(
+            trailing,
+            Err(MediaError::Malformed { ref reason })
+                if reason == "stsz declares more samples than stsc maps"
+        ));
+
+        let empty = ChunkMapBuilder::new(0).finish(0);
+        assert!(matches!(
+            empty,
+            Ok(ChunkMap { ref samples }) if samples.is_empty()
+        ));
     }
 
     #[kani::proof]

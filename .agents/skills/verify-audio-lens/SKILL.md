@@ -451,6 +451,13 @@ mise run test-formal-kani   # Kani bounded proofs, environment-gated
   f32 NaN のビット同一性は現行契約外の Accepted residual だが、NaN 分類と
   f64 のワイヤ同一性は維持する。証跡は
   `evidence/al274-mp4-pcm-connection-proof/` を参照する。
+- MP4 C1 caller adapter（`ChunkMapBuilder` / `build_chunk_map` seam）を変更する場合は
+  `AL_KANI_HARNESS_GROUP=mp4-c1-caller-adapter AL_KANI_TIMEOUT_MS=600000 mise run test-formal-kani`
+  を実行し、2 proof の raw success、lane pass、600 秒以内、実測 RSS を確認する。
+  これは spc=1 adapter step と finite terminal witness の保証であり、outer loop 任意長合成、spc!=1/stsc expansion、cross-language oracle equivalence、parser whole-call、Property overall は保証外である。
+  近傍の `mp4-c1-arbitrary-caller`、C1 finite regression、`mp4-pcm-connection`、
+  `mp4-table-chunk-map`、`mise run test al-media` と `mise run test-formal` も実行する。証跡は
+  `evidence/al274-mp4-c1-production-caller-refinement/` を参照する。
 - For a change to AVI audio selection or append order, run
   `AL_KANI_HARNESS_GROUP=avi-wb-concatenation AL_KANI_TIMEOUT_MS=600000 mise run test-formal-kani`
   and check both the verdict and the raw proof result. Unlike the `strf`

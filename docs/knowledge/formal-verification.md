@@ -248,6 +248,8 @@ documented induction、4+ entries/multi-chunk/大容量は deterministic parser 
 この induction は machine-checked theorem ではないため Property overall は NotRun のままである。
 f32 NaN のビット同一性のような現行契約外の Accepted residual は、Required な接続の未実施と区別する。
 
+C1 production caller adapter では、outer loop 内の mutable prefix/idx と `?` early return を consuming state machine へ集約すると、1 transition を arbitrary prefix で直接検査できる。ただし、同じ proof に terminal/finish/sticky branchまで畳み込むと enum の Vec/error move が symex を急増させた。今回は arbitrary-prefix step と bounded terminal contract を分け、step は約 109 秒・5.08 GB 級、terminal は約 22 秒・2.38 GB 級だった。adapter refinement が Passしても outer loop 任意長合成や direct loop frame invariant は未証明である。
+
 fixed 2-entry first PCM selection では、scan 自体の bound より固定 4-byte fourcc 比較の
 builtin 展開が支配し、`#[kani::unwind(5)]` が必要だった。post-revert canonical lane は
 約 9.9 秒・peak RSS 約 339 MiB で、先頭 entry skip mutation を `index == 0` の反例で検出した。
