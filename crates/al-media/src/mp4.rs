@@ -2696,6 +2696,34 @@ mod proofs {
         }
     }
 
+    #[kani::proof]
+    #[kani::unwind(9)]
+    fn mp4_c1_second_chunk_missing_size_first_error_bounded_exact() {
+        let first_size: u32 = kani::any();
+        let chunk_offsets: [u64; 2] = kani::any();
+        let sds = [1u32, 2u32];
+        let sizes = vec![first_size];
+        let mut samples = Vec::with_capacity(sizes.len());
+        let mut idx = 0usize;
+
+        let actual = c1_two_chunk_append_composition_shell(
+            &mut samples,
+            &sizes,
+            &mut idx,
+            chunk_offsets,
+            sds,
+        );
+
+        let first_end = u128::from(chunk_offsets[0]) + u128::from(first_size);
+        let first_overflow = first_end > u128::from(u64::MAX);
+        let expected_idx = if first_overflow { 0 } else { 1 };
+
+        assert!(actual.is_err());
+        assert_eq!(idx, expected_idx);
+        assert_eq!(samples.len(), 1);
+        assert_eq!(samples[0], (chunk_offsets[0], first_size, sds[0]));
+    }
+
     fn symbolic_sound_entry() -> SoundEntry {
         let format: [u8; 4] = kani::any();
         let channels: u16 = kani::any();

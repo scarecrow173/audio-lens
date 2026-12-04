@@ -1,0 +1,8 @@
+[lint] $ if [ "$#" -lt 1 ]; then
+   Compiling al-core v0.1.0 (G:\orca\workspaces\audio-lens\al274-c1-size-exhaustion\crates\al-core)
+    Checking al-testkit v0.1.0 (G:\orca\workspaces\audio-lens\al274-c1-size-exhaustion\crates\al-testkit)
+    Checking al-job v0.1.0 (G:\orca\workspaces\audio-lens\al274-c1-size-exhaustion\crates\al-job)
+    Checking al-media v0.1.0 (G:\orca\workspaces\audio-lens\al274-c1-size-exhaustion\crates\al-media)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 5.14s
+mbx[cache]: 5 hits, 11 misses; 0 B downloaded, 0 B uploaded, 1.1 MiB stored locally
+mbx[savings]: across 12551 builds, rustc has been excused from 6d 17h of its duties.
