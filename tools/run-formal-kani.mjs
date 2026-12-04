@@ -269,6 +269,7 @@ const MP4_PCM_CONNECTION_HARNESSES = [
   "mp4_decode_pcm_integer_prefix_step_width16_bounded_exact",
   "mp4_decode_pcm_float_prefix_step_width32_bounded_exact",
 ];
+const MP4_C1_PRODUCTION_SEAM_HARNESSES = ["mp4_c1_append_chunk_model_refinement_bounded_exact"];
 const MP4_PCM_EXTRACTION_HARNESSES = [
   "mp4_sample_byte_range_exact",
   "mp4_pcm_integer_sample_width8_exact",
@@ -344,6 +345,7 @@ const HARNESS_GROUPS = {
   "mp4-pcm-declaration": MP4_PCM_DECLARATION_HARNESSES,
   "mp4-pcm-first-selection": MP4_PCM_FIRST_SELECTION_HARNESSES,
   "mp4-pcm-connection": MP4_PCM_CONNECTION_HARNESSES,
+  "mp4-c1-production-seam": MP4_C1_PRODUCTION_SEAM_HARNESSES,
   "mp4-pcm-extraction": MP4_PCM_EXTRACTION_HARNESSES,
   "mp4-pcm-stream-copy": MP4_PCM_STREAM_COPY_HARNESSES,
   "mp4-pcm-decode": MP4_PCM_DECODE_HARNESSES,
@@ -401,6 +403,7 @@ const HARNESSES = [
   ...MP4_PCM_DECLARATION_HARNESSES,
   ...MP4_PCM_FIRST_SELECTION_HARNESSES,
   ...MP4_PCM_CONNECTION_HARNESSES,
+  ...MP4_C1_PRODUCTION_SEAM_HARNESSES,
   ...MP4_PCM_EXTRACTION_HARNESSES,
   ...MP4_PCM_STREAM_COPY_HARNESSES,
   ...MP4_PCM_DECODE_HARNESSES,

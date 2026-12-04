@@ -1,0 +1,32 @@
+trim trailing whitespace.................................................Passed
+fix end of files.........................................................Passed
+mixed line ending........................................................Passed
+fix utf-8 byte order marker..............................................Passed
+check yaml...............................................................Passed
+check toml...............................................................Passed
+detect private key.......................................................Passed
+check illegal windows names..........................(no files to check)Skipped
+biome check --write......................................................Failed
+- hook id: biome-check
+- files were modified by this hook
+
+  Checked 40 files in 62ms. No fixes applied.
+  Checked 40 files in 99ms. Fixed 1 file.
+  Checked 40 files in 64ms. No fixes applied.
+  Checked 39 files in 78ms. No fixes applied.
+  Checked 39 files in 75ms. No fixes applied.
+  Checked 39 files in 82ms. No fixes applied.
+  Checked 39 files in 78ms. No fixes applied.
+  Checked 39 files in 77ms. No fixes applied.
+  Checked 39 files in 96ms. Fixed 1 file.
+  Checked 39 files in 64ms. No fixes applied.
+  Checked 39 files in 85ms. No fixes applied.
+  Checked 39 files in 57ms. No fixes applied.
+  Checked 39 files in 54ms. No fixes applied.
+  Checked 39 files in 95ms. No fixes applied.
+  Checked 39 files in 80ms. No fixes applied.
+  Checked 39 files in 106ms. No fixes applied.
+actionlint (changed workflows)...........................................Passed
+check-ci-workflow........................................................Passed
+check-ci-tracker-workflows...............................................Passed
+prek_final_exit=1

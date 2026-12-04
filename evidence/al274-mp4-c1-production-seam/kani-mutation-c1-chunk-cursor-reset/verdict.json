@@ -1,0 +1,29 @@
+{
+  "lane": "test-formal-kani",
+  "verdict": "fail",
+  "reason": "1 harness(es) failed verification (0 verified): mp4_c1_append_chunk_model_refinement_bounded_exact",
+  "env": "Ubuntu",
+  "details": [
+    {
+      "harness": "mp4_c1_append_chunk_model_refinement_bounded_exact",
+      "ok": false,
+      "bad": true,
+      "timedOut": false,
+      "status": 1,
+      "started_at": "2026-12-04T05:01:31.487Z",
+      "ended_at": "2026-12-04T05:01:46.773Z",
+      "elapsed_ms": 15286,
+      "max_rss_kb": 457540,
+      "peak_memory_measurement": "/usr/bin/time -v",
+      "tail": "\tSwaps: 0\n\tFile system inputs: 712\n\tFile system outputs: 153824\n\tSocket messages sent: 0\n\tSocket messages received: 0\n\tSignals delivered: 0\n\tPage size (bytes): 4096\n\tExit status: 1"
+    }
+  ],
+  "cost_summary": {
+    "selected_proofs": 1,
+    "verified_proofs": 0,
+    "total_elapsed_ms": 15286,
+    "max_observed_rss_kb": 457540,
+    "rss_measured_proofs": 1,
+    "peak_memory_measurement": "/usr/bin/time -v"
+  }
+}

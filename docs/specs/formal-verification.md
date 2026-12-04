@@ -65,7 +65,7 @@ Kani、TLA+、Lean は固定された昇格路ではなく、Property・保証�
 実行予算に応じて選ぶ補完的な手法である。Issue #274 における検証境界の
 正本は `docs/specs/formal-verification-boundary.md`、現行 registry と
 Property/cost の照合正本は `evidence/al274-kani-coverage-matrix/` である。
-現行の canonical harness は 112 件、その内訳は 93 local proof
+現行の canonical harness は 113 件、その内訳は 94 local proof
 (Pass evidence)と 19 legacy inventory、spike excluded は 12 件、正規
 proptest は 14 件、WAV/MP4/AVI parser oracle を含む deterministic regression は 22 件である。
 本文書は Property ごとの詳細な旧来仕様と設計経緯を保持するが、実行分類、
@@ -91,7 +91,7 @@ diagnostics、I/O、allocation、公開 API 全体 no-panic は Deferred/未証�
 WAV-PCM-CONV-007 overall と MP4/AVI の判断へ転用しない。
 再実行、bound、mutation、cost、Sync Commit は
 [WAV slice 証跡](../../evidence/al274-wav-selective-closure/verification.md)を参照する。
-既存 controlled pack は 85 member の過去の実測で、現行 93 member pack は未測定である。
+既存 controlled pack は 85 member の過去の実測で、現行 94 member pack は未測定である。
 
 ## PCM の処理境界と assurance 判定
 
@@ -533,7 +533,8 @@ suite と `#[cfg(kani)]` bounded proof harness を同居させる。
   Accepted residual であり、NaN 分類と非 NaN 精度を要求する。f64 のワイヤ同一性と
   C2 の byte copy は無変換転送の規則を適用する。
   C1/C2/C5 は production seam の prefix-transition proof、documented induction、parser oracle で接続し、
-  C3/C4/C6 は既存 proof/oracle に接続する。C1/C2/C5 の production 任意長接続は Required / NotRun とし、
+  C3/C4/C6 は既存 proof/oracle に接続する。C1 では `append_chunk_samples` の finite-prefix refinement が
+  machine-checked Pass になったが、C1/C2/C5 の production 任意長接続は Required / NotRun とし、
   Property overall NotRun を維持する。
   [接続条件と手法の分担](../../evidence/al274-mp4-pcm-extract-boundary/boundary-analysis.md)と
   [C1/C2/C5 connection の実測](../../evidence/al274-mp4-pcm-connection-proof/verification.md)。
@@ -546,6 +547,14 @@ suite と `#[cfg(kani)]` bounded proof harness を同居させる。
   `kani::assume`、fmt/alloc/IO stub、proof-only production 置換は使わない。任意長は documented induction、
   4+ entries/multi-chunk/3ch/float stream は deterministic parser oracle で補完し、machine-checked arbitrary-length theorem とは分類しない。
   [境界・mutation・実測](../../evidence/al274-mp4-pcm-connection-proof/verification.md)。
+- **MP4-PCM-EXTRACT-007 C1 append finite-prefix production refinement**:
+  production `append_chunk_samples` を直接呼ぶ 1 proof。既処理 2 tuple prefix、spc=2、残り sizes len=2/1、
+  full u64 chunk base、full u32 current size/sd を対象に、accept/reject exact complement、prefix 保存、
+  sample offset `chunk_base + consumed`、missing size、checked-add overflow 時の partial push と idx 非進行を
+  proof-local independent oracle と照合する。`kani::assume`、fmt/alloc/IO stub、proof-only production 置換は使わない。
+  この Pass は 1 chunk/2 sample finite-prefix subboundary に限り、任意長 chunk loop composition、
+  size exhaustion、capacity/usize/allocation、SMT artifact と Rust oracle の cross-language machine proof は NotRun。
+  [境界・mutation・実測](../../evidence/al274-mp4-c1-production-seam/verification.md)。
 - **MP4-PCM-EXTRACT-007 C1 table→map モデル**:
   任意有限 run/chunk/sample、u64 chunk base、u32 size/spc/sd、任意の既処理 prefix を対象に、stsc run 展開と sample append の空の base/任意の 1 step、table exhaustion を Z3 で検査した。
   frontier/cursor の進行、checked offset、prefix 保存、size 0 の cursor 進行、最終 sample の overflow 拒否、残余 size の拒否を検査する。
@@ -1021,8 +1030,8 @@ RawVec/Layout/capacity 計算である。これらは検証対象の安全性・
   `formal_wav`、`formal_containers`、`pcm_nan_classification` で再実行する。
 - `mise run test-formal-kani`: Kani lane。env-detect の結果に
   応じて pass/fail/not_run/unsupported を JSON verdict で返す。
-  登録 harness は 112 件(WAV 30 +
-  MP4 scan 1 + MP4 table chunk-map 14 + MP4 table time 3 + MP4 table finite-shape 6 + MP4 PCM declaration/capability 2 + MP4 PCM first-selection 1 + MP4 PCM connection 4 + MP4 PCM extraction 5 + MP4 PCM stream copy 2 + MP4 PCM decode validation/ordering 7 + MP4 PCM float conversion 2 + MP4/AVI boundary 2 +
+  登録 harness は 113 件(WAV 30 +
+  MP4 scan 1 + MP4 table chunk-map 14 + MP4 table time 3 + MP4 table finite-shape 6 + MP4 PCM declaration/capability 2 + MP4 PCM first-selection 1 + MP4 PCM connection 4 + MP4 C1 production seam 1 + MP4 PCM extraction 5 + MP4 PCM stream copy 2 + MP4 PCM decode validation/ordering 7 + MP4 PCM float conversion 2 + MP4/AVI boundary 2 +
   AVI movi tag 1 + AVI movi composition 1 +
   AVI movi scan 1 + AVI stream kind 1 + AVI strh declaration 1 + AVI video strf declaration 1 +
   AVI audio strf declaration 1 + format signature 1 + AVI strf capture 3 +
@@ -1046,7 +1055,8 @@ RawVec/Layout/capacity 計算である。これらは検証対象の安全性・
   materialization subboundary の compositional split 14 proof、`"mp4-table-time"` は stts/ctts/PTS time accumulation finite-shape subboundary の 3 proof、`"mp4-table-finite-shape"` は spc 3/4・sizes len 3/4・multi-chunk end-to-end finite-shape subboundary の 6 proof、`"mp4-pcm-declaration"` は MP4-PCM-DECL-006 declaration/capability
   の 2 proof、`"mp4-pcm-first-selection"` は MP4-PCM-EXTRACT-007 C6 fixed 2-entry
   first PCM selection の 1 proof、`"mp4-pcm-connection"` は MP4-PCM-EXTRACT-007 C1/C2/C5 prefix-transition connection
-  の 4 proof、`"mp4-pcm-extraction"` は MP4-PCM-EXTRACT-007 scalar subboundary
+  の 4 proof、`"mp4-c1-production-seam"` は C1 append finite-prefix production refinement の 1 proof、
+  `"mp4-pcm-extraction"` は MP4-PCM-EXTRACT-007 scalar subboundary
   の 5 proof、`"mp4-pcm-stream-copy"` は MP4-PCM-EXTRACT-007 stream-copy subboundary
   の 2 proof、`"mp4-pcm-decode"` は MP4-PCM-EXTRACT-007 decode validation composition
   と fixed stereo/two-frame integer/float stream ordering/interleaving の 7 proof、
@@ -1119,6 +1129,11 @@ RawVec/Layout/capacity 計算である。これらは検証対象の安全性・
   raw log の proof 結果、unwinding assertion、600 秒以内、ピーク RSS 4 GiB 未満を確認する。
   任意長は documented induction、4+ entries/multi-chunk/3ch/float stream は parser oracle の補完であり、
   この lane の Pass を任意長 machine-checked theorem へ転用しない。変更時は関連する既存 group と native parser test も確認する。
+- `AL_KANI_HARNESS_GROUP=mp4-c1-production-seam AL_KANI_TIMEOUT_MS=600000 mise run test-formal-kani`:
+  MP4 C1 append finite-prefix production refinement の 1 proof を再実行する。
+  raw log の proof 結果、unwinding assertion、600 秒以内、ピーク RSS 4 GiB 未満を確認する。
+  この lane は 1 chunk/2 sample の seam だけを検査し、任意長 production connection や chunk loop composition の
+  Pass へ転用しない。変更時は `mp4-pcm-connection`、`mp4-table-chunk-map` と native parser test も確認する。
 - `AL_KANI_HARNESS_GROUP=mp4-pcm-extraction AL_KANI_TIMEOUT_MS=600000 mise run test-formal-kani`:
   MP4 sample byte range / integer PCM scalar conversion の局所契約を再実行する。
   raw log の proof 結果、unwinding assertion、600 秒以内、ピーク RSS 4 GiB 未満を確認する。

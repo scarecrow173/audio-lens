@@ -1,0 +1,42 @@
+{
+  "schema": "al274-c1-production-seam-mutation/v1",
+  "target_harness": "mp4_c1_append_chunk_model_refinement_bounded_exact",
+  "mutations": [
+    {
+      "mutation_id": "c1-idx-before-checked-add",
+      "production_semantic_change": "append_chunk_samples が checked-add overflow 判定より先に idx を進める",
+      "diff": "mutation/c1-idx-before-checked-add.diff",
+      "target_harness": "mp4_c1_append_chunk_model_refinement_bounded_exact",
+      "lane_exit_code": 1,
+      "lane_verdict": "fail",
+      "raw_verification_failed": true,
+      "failed_check": "assertion failed: idx == expected_idx",
+      "elapsed_ms": 13641,
+      "max_rss_kb": 380080
+    },
+    {
+      "mutation_id": "c1-chunk-cursor-reset",
+      "production_semantic_change": "append_chunk_samples が各 sample で offset cursor を chunk base へ戻し、2 個目以降の sample offset に consumed size を反映しない",
+      "diff": "mutation/c1-chunk-cursor-reset.diff",
+      "target_harness": "mp4_c1_append_chunk_model_refinement_bounded_exact",
+      "lane_exit_code": 1,
+      "lane_verdict": "fail",
+      "raw_verification_failed": true,
+      "failed_check": "assertion failed: actual.is_ok() == status == C1AppendModelStatus::Success",
+      "elapsed_ms": 15286,
+      "max_rss_kb": 457540
+    }
+  ],
+  "all_lane_exit_1": true,
+  "all_raw_verification_failed": true,
+  "byte_for_byte_revert": true,
+  "revert_evidence": ["mutation/revert-check.txt", "mutation/cursor-revert-check.txt"],
+  "post_revert": {
+    "lane_exit_code": 0,
+    "lane_verdict": "pass",
+    "verified_proofs": 1,
+    "elapsed_ms": 13483,
+    "max_rss_kb": 406032,
+    "evidence": "kani-canonical-post-revert/verdict.json"
+  }
+}

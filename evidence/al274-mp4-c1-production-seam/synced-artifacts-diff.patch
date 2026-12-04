@@ -1,0 +1,311 @@
+diff --git a/docs/specs/formal-verification-boundary.md b/docs/specs/formal-verification-boundary.md
+index a4ff9690..53b0f8da 100644
+--- a/docs/specs/formal-verification-boundary.md
++++ b/docs/specs/formal-verification-boundary.md
+@@ -93,7 +93,7 @@ Kani local proof の第一候補は次の性質である。
+
+ ### 現行 assurance pack の成立状況
+
+-現行 registry は 112 canonical harness、93 local proof、19 legacy inventory、spike excluded 12 件である。直近の追加は AVI-PCM-005 の Float32 NaN stereo 接続 1 件。local proof の Pass は各境界の実行証跡で判断する。legacy の `detect_format_signature_rules` のみ small legacy Pass、残りは timeout/NotRun evidence である。30 Property の coverage matrix は正規 proptest 14 件と deterministic regression 22 件を分けて数える。既存 controlled pack の 85 member は実測済みで、現行 93 member pack は未測定である。
++現行 registry は 113 canonical harness、94 local proof、19 legacy inventory、spike excluded 12 件である。直近の追加は MP4-PCM-EXTRACT-007 C1 append finite-prefix production refinement 1 件。local proof の Pass は各境界の実行証跡で判断する。legacy の `detect_format_signature_rules` のみ small legacy Pass、残りは timeout/NotRun evidence である。30 Property の coverage matrix は正規 proptest 14 件と deterministic regression 22 件を分けて数える。既存 controlled pack の 85 member は実測済みで、現行 94 member pack は未測定である。
+
+ 2026-11-30 時点の照合正本は `evidence/al274-kani-coverage-matrix/coverage-matrix.json` / `coverage-matrix.md` / `cost-comparison.md` である。matrix は各 harness の Property ID、production subject、requirement state、verdict、assurance kind、input/state domain、bound、assume/stub、boundary split、接続条件、未証明 scope、mutation evidence、rerun group、evidence path、cost comparability を保持し、`validate-matrix.mjs` が runner registry・group・spike exclusion・proptest inventory・evidence path existence を fail-closed で照合する。
+
+@@ -119,6 +119,7 @@ Kani local proof の第一候補は次の性質である。
+ | MP4-PCM-EXTRACT-007 C4/C5 float stream ordering / `mp4-pcm-decode` | production `decode_pcm_bytes` の fixed stereo/two-frame、幅別 16/32 byte × 両 endian、有限 alphabet の全組合せ。型ラベル、4 sample、各位置で非 NaN の bit 同一性または NaN 分類 | [2 local proof は Pass](../../evidence/al274-mp4-pcm-float-order-proof/verification.md)、Property 全体は NotRun | alphabet 外の stream、NaN 同士の区別、別の channel/frame 数、任意長 Vec/stream、multi-chunk、C1/C2 任意長接続、parser integration whole-call symbolic proof、compressed codec semantics、diagnostics、I/O、allocation、公開 API 全体 no-panic |
+ | MP4-PCM-EXTRACT-007 C6 fixed 2-entry first PCM selection / `mp4_first_pcm_selection_len2_bounded_exact` | 固定 2 entry の full scalar declaration domainで first-match/skip-first/no-match complementと unsupported capability non-skipを証明。parser oracleは実 `decode_mp4` の multi-description/track fallback、最初の `Ok` 固定、secondary/missing/incomplete table 分類を観測する | [1 local proof は Pass](../../evidence/al274-mp4-pcm-first-selection-proof/verification.md)、Property 全体は NotRun | len3 以降、任意長 Vec、parser integration whole-call symbolic proof、sample table/payload conversion、compressed codec semantics、diagnostics、I/O、allocation、公開 API 全体 no-panic |
+ | MP4-PCM-EXTRACT-007 C1/C2/C5 prefix-transition connection / `mp4-pcm-connection` | production `append_chunk_samples`・`append_mp4_sample_bytes`・`append_decoded_pcm_sample` の 1 step/prefix transition。C1 は full scalar offset/size/sd を持つ 1 chunk/2 sample step、C2 は filter/range/copy/error precedence と prefix 非破壊、C5 は integer width16 3ch×2frame・float width32 2ch×2frame の全座標で wire window `sample_index * width`・output index・prefix 保持を証明。任意長は documented induction、4+ entries/multi-chunk/3ch/float stream は parser oracle で補完する | [4 local proof は Pass](../../evidence/al274-mp4-pcm-connection-proof/verification.md)、Property 全体は NotRun | 任意長 invariant の machine-checked theorem、4+ entries/任意 byte alphabet/大容量 stream の Kani exhaustive proof、len3+ scan、multi-chunk whole-table materialization、parser integration whole-call symbolic proof、compressed codec semantics、diagnostics、I/O、allocation、公開 API 全体 no-panic |
++| MP4-PCM-EXTRACT-007 C1 append finite-prefix production refinement / `mp4-c1-production-seam` | production `append_chunk_samples` を直接呼び、既処理 2 tuple prefix、spc=2、残り sizes len=2/1、full u64 chunk base、full u32 size/sd で accept/reject、prefix 保存、sample offset `chunk_base + consumed`、partial push、idx 進行/非進行を独立 oracle と照合 | [1 local proof は Pass](../../evidence/al274-mp4-c1-production-seam/verification.md)、C1 arbitrary-length production connection は Required / NotRun、Property 全体は NotRun | 任意 prefix length、spc!=2、3+ remaining sizes、任意長 chunk loop composition、任意長 size exhaustion、capacity/usize/allocation、SMT artifact と Rust oracle の cross-language machine proof、parser integration whole-call symbolic proof、diagnostics、I/O、公開 API 全体 no-panic |
+ | AVI-CHUNK-001 / `avi_chunk_step_exact` | RIFF chunk boundary/padding/progress | Pass | nested LIST/OpenDML/idx1 semantic |
+ | AVI-MOVI-003 / tag/entry/scan collection proof | decimal stream prefix、LIST/rec 判定、3 entry collect/skip/stop | local proof は Pass、Property 全体は NotRun | body boundary/lifetime composition、4件以上、実 Vec accumulation、無制限 iteration |
+ | AVI-STREAM-002 / kind/strh/strf/capture/presence proof | stream kind、strh/strf fixed header extraction、capture ordering、strh presence | local proof は Pass、Property 全体は NotRun | 任意長 nested walker、複数 strl、完全な declaration correspondence |
+@@ -137,7 +138,7 @@ MP4-PCM-EXTRACT-007 の [接続条件 C1–C6](../../evidence/al274-mp4-pcm-extr
+
+ [C1/C2 の継続 slice](../../evidence/al274-mp4-c1-c2-arbitrary-theorem/boundary-analysis.md)で、C2 の空の base と任意の 1 step の帰納義務を独立モデルで検査した。u64 offset/入力長、u32 size/description、任意有限 entry 数と位置関数の全 byte 値を対象とする。モデルは選択順、累積長、進行、prefix 保存、overflow を優先する最初の error を扱う。モデルは Required / Pass（Model）で、帰納の合成は文書に記す。C2 の Rust caller/range/Vec、固定幅累積長と capacity 上限の事前条件充足は Required / NotRun。4+ entries や全 byte alphabet の production Kani 網羅、parser whole-call、I/O と allocator はモデルの範囲外。Property overall は NotRun。Lean 等の手法の採否は未決定。[Sync Commit・mutation・費用](../../evidence/al274-mp4-c1-c2-arbitrary-theorem/verification.md)
+
+-[C1 table→map の継続 slice](../../evidence/al274-mp4-c1-table-map-arbitrary/boundary-analysis.md)で、stsc run 展開、chunk 内 checked offset、cursor/map prefix、entries exhaustion の base と任意の 1 step を独立モデルで検査した。任意有限 run/chunk/sample、u64 chunk base、u32 size/spc/sd、任意の既処理 prefix を対象とし、sentinel `chunks + 1` が u32 に収まる成功領域に限る。モデルは Required / Pass（Model）で、帰納の合成は文書に記す。Rust の `chunk_samples`/`build_chunk_map`/`append_chunk_samples`、Vec、usize/u32 変換、invalid run の任意長 exact complement、最初の error での停止への接続は Required / NotRun。4+ entries や multi-chunk の production Kani 網羅、parser whole-call、I/O と allocator はモデルの範囲外。Property overall は NotRun。[Sync Commit・mutation・費用](../../evidence/al274-mp4-c1-table-map-arbitrary/verification.md)
++[C1 table→map の継続 slice](../../evidence/al274-mp4-c1-table-map-arbitrary/boundary-analysis.md)で、stsc run 展開、chunk 内 checked offset、cursor/map prefix、entries exhaustion の base と任意の 1 step を独立モデルで検査した。任意有限 run/chunk/sample、u64 chunk base、u32 size/spc/sd、任意の既処理 prefix を対象とし、sentinel `chunks + 1` が u32 に収まる成功領域に限る。モデルは Required / Pass（Model）で、帰納の合成は文書に記す。Rust の `chunk_samples`/`build_chunk_map`/`append_chunk_samples`、Vec、usize/u32 変換、invalid run の任意長 exact complement、最初の error での停止への接続は Required / NotRun だった。継続 slice では `append_chunk_samples` の 1 chunk/2 sample finite-prefix refinement だけが Required / Pass（implementation）になり、任意長 production connection、chunk loop composition、size exhaustion は Required / NotRun のままである。4+ entries や multi-chunk の production Kani 網羅、parser whole-call、I/O と allocator はモデルの範囲外。Property overall は NotRun。[Sync Commit・mutation・費用](../../evidence/al274-mp4-c1-table-map-arbitrary/verification.md)と[production seam 証跡](../../evidence/al274-mp4-c1-production-seam/verification.md)
+
+ ### PCM の処理境界と NaN 契約
+
+@@ -173,6 +174,7 @@ WAV の [native negative witness](../../evidence/al274-wav-nan-bits-proof/verifi
+ | MP4-PCM-EXTRACT-007 C5 の sample index ↔ frame/channel・wire window | 独立整数モデルを既存 Z3 で検査 | 完全 frame、対応 width、正の u16 channel、u64 表現範囲。offset bounds と進行 | モデル Required / Pass |
+ | MP4-PCM-EXTRACT-007 C2 の選択 entry 連結モデル | Z3 で独立モデルの帰納義務を検査し、文書で帰納を合成 | 空の base、skip/append/error、prefix と byte 位置、進行と累積長。容量上限は条件付き | モデル Required / Pass |
+ | MP4-PCM-EXTRACT-007 C1 table→map モデル | Z3 で stsc run 展開と sample append の base/step、table exhaustion の線形算術を検査し、文書で帰納を合成 | 任意有限 run/chunk/sample、sentinel が u32 に収まる成功領域、u64 offset、u32 size/spc/sd、任意の既処理 prefix | モデル Required / Pass |
++| MP4-PCM-EXTRACT-007 C1 append finite-prefix production refinement | Kani で production `append_chunk_samples` と独立 finite-prefix oracle を照合 | 既処理 2 tuple prefix、spc=2、sizes len 3/4、full u64 base/full u32 size/sd。missing/overflow の partial push と idx 更新順を含む | implementation subboundary Required / Pass |
+ | MP4-PCM-EXTRACT-007 C1/C2/C5 の任意長 prefix/連結/index invariant の production 対応 | machine-checked theorem。残る接続の手法は未選定 | table→map、選択 entry の順序付き連結、sample index→frame/channel の production 接続。I/O/allocator 自体は含めない | Required / NotRun |
+ | その他の任意長・任意回数の termination/accumulation/overflow invariant | Lean 等の候補。採否は未決定で Required assurance にはしない | 無制限 scan、長い packet 列の timing accumulation、u64 全域の不変条件、bit-level PCM conversion の数学的性質 | Unsupported / evaluation not run |
+ | 公開 API 全体 no-panic、diagnostics、I/O、allocation、formatter、深い walker、dynamic arbitrary length Vec の symbolic whole-call proof | 形式的検証を直接適用しない / Deferred | legacy whole-call proof が狙った範囲 | Deferred または NotRun。legacy timeout を Pass にしない |
+@@ -257,7 +259,7 @@ Lean の導入候補は、Kani の bounded model checking では任意長・任
+ | MP4-STRUCT-004 required boxes/facts | proptest primary | Property Tested Pass / formal Deferred | whole-structure formal proof 未実装 |
+ | MP4-TABLE-005 sample table arithmetic | Kani local + parser integration oracle | local proof は Pass、Property 全体は NotRun | 任意長/full integer table、5+ entry/chunk/sample、parser integration whole-call symbolic proof、PCM extraction/conversion |
+ | MP4-PCM-DECL-006 PCM codec declaration/capability | Kani local + proptest/concrete matrix | Pass | parser integration、sample table、PCM extraction/conversion、payload semantics、diagnostics、I/O、allocation |
+-| MP4-PCM-EXTRACT-007 PCM extraction arithmetic | Kani local + 独立モデル + proptest/parser oracle | scalar（float を含む）/stream-copy/decode validation・ordering/fixed 2-entry first selection/C1-C2-C5 prefix-transition local proof と C2/C5 独立モデルは Pass、Property 全体は NotRun | 任意長 invariant の production 接続、4 entry 以上・任意 byte alphabet/大容量 stream の Kani exhaustive proof、len3+ description scan、multi-chunk whole-table materialization、f32 → f64 の NaN sign/payload/quiet bit は Accepted residual。parser integration whole-call symbolic proof、compressed codec semantics |
++| MP4-PCM-EXTRACT-007 PCM extraction arithmetic | Kani local + 独立モデル + proptest/parser oracle | scalar（float を含む）/stream-copy/decode validation・ordering/fixed 2-entry first selection/C1-C2-C5 prefix-transition/C1 append finite-prefix production refinement local proof と C1/C2/C5 独立モデルは Pass、Property 全体は NotRun | 任意長 invariant の production 接続、4 entry 以上・任意 byte alphabet/大容量 stream の Kani exhaustive proof、len3+ description scan、multi-chunk whole-table materialization、f32 → f64 の NaN sign/payload/quiet bit は Accepted residual。parser integration whole-call symbolic proof、compressed codec semantics |
+ | MP4-PARTIAL-008 partial ingest | proptest primary | Property Tested Pass / formal Deferred | formal proof は適用しない |
+ | MP4-ROUNDTRIP-009 round-trip | proptest primary | Property Tested Pass / formal Deferred | symbolic end-to-end Kani は Deferred |
+ | MP4-CORRUPT-010 corruption no-panic | proptest primary | Property Tested Pass / formal Deferred | whole-call Kani は Deferred |
+diff --git a/docs/specs/formal-verification.md b/docs/specs/formal-verification.md
+index 7d5e409c..16ae04a2 100644
+--- a/docs/specs/formal-verification.md
++++ b/docs/specs/formal-verification.md
+@@ -65,7 +65,7 @@ Kani、TLA+、Lean は固定された昇格路ではなく、Property・保証
+ 実行予算に応じて選ぶ補完的な手法である。Issue #274 における検証境界の
+ 正本は `docs/specs/formal-verification-boundary.md`、現行 registry と
+ Property/cost の照合正本は `evidence/al274-kani-coverage-matrix/` である。
+-現行の canonical harness は 112 件、その内訳は 93 local proof
++現行の canonical harness は 113 件、その内訳は 94 local proof
+ (Pass evidence)と 19 legacy inventory、spike excluded は 12 件、正規
+ proptest は 14 件、WAV/MP4/AVI parser oracle を含む deterministic regression は 22 件である。
+ 本文書は Property ごとの詳細な旧来仕様と設計経緯を保持するが、実行分類、
+@@ -91,7 +91,7 @@ diagnostics、I/O、allocation、公開 API 全体 no-panic は Deferred/未証
+ WAV-PCM-CONV-007 overall と MP4/AVI の判断へ転用しない。
+ 再実行、bound、mutation、cost、Sync Commit は
+ [WAV slice 証跡](../../evidence/al274-wav-selective-closure/verification.md)を参照する。
+-既存 controlled pack は 85 member の過去の実測で、現行 93 member pack は未測定である。
++既存 controlled pack は 85 member の過去の実測で、現行 94 member pack は未測定である。
+
+ ## PCM の処理境界と assurance 判定
+
+@@ -533,7 +533,8 @@ suite と `#[cfg(kani)]` bounded proof harness を同居させる。
+   Accepted residual であり、NaN 分類と非 NaN 精度を要求する。f64 のワイヤ同一性と
+   C2 の byte copy は無変換転送の規則を適用する。
+   C1/C2/C5 は production seam の prefix-transition proof、documented induction、parser oracle で接続し、
+-  C3/C4/C6 は既存 proof/oracle に接続する。C1/C2/C5 の production 任意長接続は Required / NotRun とし、
++  C3/C4/C6 は既存 proof/oracle に接続する。C1 では `append_chunk_samples` の finite-prefix refinement が
++  machine-checked Pass になったが、C1/C2/C5 の production 任意長接続は Required / NotRun とし、
+   Property overall NotRun を維持する。
+   [接続条件と手法の分担](../../evidence/al274-mp4-pcm-extract-boundary/boundary-analysis.md)と
+   [C1/C2/C5 connection の実測](../../evidence/al274-mp4-pcm-connection-proof/verification.md)。
+@@ -546,6 +547,14 @@ suite と `#[cfg(kani)]` bounded proof harness を同居させる。
+   `kani::assume`、fmt/alloc/IO stub、proof-only production 置換は使わない。任意長は documented induction、
+   4+ entries/multi-chunk/3ch/float stream は deterministic parser oracle で補完し、machine-checked arbitrary-length theorem とは分類しない。
+   [境界・mutation・実測](../../evidence/al274-mp4-pcm-connection-proof/verification.md)。
++- **MP4-PCM-EXTRACT-007 C1 append finite-prefix production refinement**:
++  production `append_chunk_samples` を直接呼ぶ 1 proof。既処理 2 tuple prefix、spc=2、残り sizes len=2/1、
++  full u64 chunk base、full u32 current size/sd を対象に、accept/reject exact complement、prefix 保存、
++  sample offset `chunk_base + consumed`、missing size、checked-add overflow 時の partial push と idx 非進行を
++  proof-local independent oracle と照合する。`kani::assume`、fmt/alloc/IO stub、proof-only production 置換は使わない。
++  この Pass は 1 chunk/2 sample finite-prefix subboundary に限り、任意長 chunk loop composition、
++  size exhaustion、capacity/usize/allocation、SMT artifact と Rust oracle の cross-language machine proof は NotRun。
++  [境界・mutation・実測](../../evidence/al274-mp4-c1-production-seam/verification.md)。
+ - **MP4-PCM-EXTRACT-007 C1 table→map モデル**:
+   任意有限 run/chunk/sample、u64 chunk base、u32 size/spc/sd、任意の既処理 prefix を対象に、stsc run 展開と sample append の空の base/任意の 1 step、table exhaustion を Z3 で検査した。
+   frontier/cursor の進行、checked offset、prefix 保存、size 0 の cursor 進行、最終 sample の overflow 拒否、残余 size の拒否を検査する。
+@@ -1021,8 +1030,8 @@ RawVec/Layout/capacity 計算である。これらは検証対象の安全性・
+   `formal_wav`、`formal_containers`、`pcm_nan_classification` で再実行する。
+ - `mise run test-formal-kani`: Kani lane。env-detect の結果に
+   応じて pass/fail/not_run/unsupported を JSON verdict で返す。
+-  登録 harness は 112 件(WAV 30 +
+-  MP4 scan 1 + MP4 table chunk-map 14 + MP4 table time 3 + MP4 table finite-shape 6 + MP4 PCM declaration/capability 2 + MP4 PCM first-selection 1 + MP4 PCM connection 4 + MP4 PCM extraction 5 + MP4 PCM stream copy 2 + MP4 PCM decode validation/ordering 7 + MP4 PCM float conversion 2 + MP4/AVI boundary 2 +
++  登録 harness は 113 件(WAV 30 +
++  MP4 scan 1 + MP4 table chunk-map 14 + MP4 table time 3 + MP4 table finite-shape 6 + MP4 PCM declaration/capability 2 + MP4 PCM first-selection 1 + MP4 PCM connection 4 + MP4 C1 production seam 1 + MP4 PCM extraction 5 + MP4 PCM stream copy 2 + MP4 PCM decode validation/ordering 7 + MP4 PCM float conversion 2 + MP4/AVI boundary 2 +
+   AVI movi tag 1 + AVI movi composition 1 +
+   AVI movi scan 1 + AVI stream kind 1 + AVI strh declaration 1 + AVI video strf declaration 1 +
+   AVI audio strf declaration 1 + format signature 1 + AVI strf capture 3 +
+@@ -1046,7 +1055,8 @@ RawVec/Layout/capacity 計算である。これらは検証対象の安全性・
+   materialization subboundary の compositional split 14 proof、`"mp4-table-time"` は stts/ctts/PTS time accumulation finite-shape subboundary の 3 proof、`"mp4-table-finite-shape"` は spc 3/4・sizes len 3/4・multi-chunk end-to-end finite-shape subboundary の 6 proof、`"mp4-pcm-declaration"` は MP4-PCM-DECL-006 declaration/capability
+   の 2 proof、`"mp4-pcm-first-selection"` は MP4-PCM-EXTRACT-007 C6 fixed 2-entry
+   first PCM selection の 1 proof、`"mp4-pcm-connection"` は MP4-PCM-EXTRACT-007 C1/C2/C5 prefix-transition connection
+-  の 4 proof、`"mp4-pcm-extraction"` は MP4-PCM-EXTRACT-007 scalar subboundary
++  の 4 proof、`"mp4-c1-production-seam"` は C1 append finite-prefix production refinement の 1 proof、
++  `"mp4-pcm-extraction"` は MP4-PCM-EXTRACT-007 scalar subboundary
+   の 5 proof、`"mp4-pcm-stream-copy"` は MP4-PCM-EXTRACT-007 stream-copy subboundary
+   の 2 proof、`"mp4-pcm-decode"` は MP4-PCM-EXTRACT-007 decode validation composition
+   と fixed stereo/two-frame integer/float stream ordering/interleaving の 7 proof、
+@@ -1119,6 +1129,11 @@ RawVec/Layout/capacity 計算である。これらは検証対象の安全性・
+   raw log の proof 結果、unwinding assertion、600 秒以内、ピーク RSS 4 GiB 未満を確認する。
+   任意長は documented induction、4+ entries/multi-chunk/3ch/float stream は parser oracle の補完であり、
+   この lane の Pass を任意長 machine-checked theorem へ転用しない。変更時は関連する既存 group と native parser test も確認する。
++- `AL_KANI_HARNESS_GROUP=mp4-c1-production-seam AL_KANI_TIMEOUT_MS=600000 mise run test-formal-kani`:
++  MP4 C1 append finite-prefix production refinement の 1 proof を再実行する。
++  raw log の proof 結果、unwinding assertion、600 秒以内、ピーク RSS 4 GiB 未満を確認する。
++  この lane は 1 chunk/2 sample の seam だけを検査し、任意長 production connection や chunk loop composition の
++  Pass へ転用しない。変更時は `mp4-pcm-connection`、`mp4-table-chunk-map` と native parser test も確認する。
+ - `AL_KANI_HARNESS_GROUP=mp4-pcm-extraction AL_KANI_TIMEOUT_MS=600000 mise run test-formal-kani`:
+   MP4 sample byte range / integer PCM scalar conversion の局所契約を再実行する。
+   raw log の proof 結果、unwinding assertion、600 秒以内、ピーク RSS 4 GiB 未満を確認する。
+diff --git a/evidence/al274-kani-coverage-matrix/build-matrix.mjs b/evidence/al274-kani-coverage-matrix/build-matrix.mjs
+index b7923e71..e9160652 100644
+--- a/evidence/al274-kani-coverage-matrix/build-matrix.mjs
++++ b/evidence/al274-kani-coverage-matrix/build-matrix.mjs
+@@ -84,6 +84,8 @@ const verdictPath = {
+   "mp4-pcm-first-selection":
+     "evidence/al274-mp4-pcm-first-selection-proof/kani-post-revert/verdict.json",
+   "mp4-pcm-connection": "evidence/al274-mp4-pcm-connection-proof/kani-post-revert/verdict.json",
++  "mp4-c1-production-seam":
++    "evidence/al274-mp4-c1-production-seam/kani-canonical-post-revert/verdict.json",
+   "mp4-table-chunk-map":
+     "evidence/al274-mp4-table-chunk-map-proof/kani-canonical-entrypoint/verdict.json",
+   "mp4-table-time": "evidence/al274-mp4-table-residual-proof/kani-time/verdict.json",
+@@ -610,6 +612,31 @@ const groupMeta = {
+     "evidence/al274-mp4-pcm-connection-proof/",
+     "chunk cursor reset、sample-description filter inversion、wire window shift の 3 mutationが対象 proofで検出され、byte-for-byte revert後に再Pass。",
+   ),
++  "mp4-c1-production-seam": meta(
++    ["MP4-PCM-EXTRACT-007"],
++    "crates/al-media/src/mp4.rs append_chunk_samples",
++    "既処理 2 sample の full tuple prefix、spc=2、残り sizes len=2(exact)または1(missing)、full u64 chunk base、full u32 current size/sd。proof-local independent oracle は chunk base + consumed size sum の u128 wide arithmetic で sample offset/end を計算する",
++    "1 chunk/2 sample の finite-prefix step。任意長、spc!=2、任意 prefix length、multi-chunk composition は含まない",
++    "kani::assume・fmt/alloc/IO stub・proof-only production 置換なし。missing/exact は sizes.len の exact finite reparameterization。unwinding assertions 有効",
++    [
++      "finite-prefix exact refinement の 1 harness",
++      "tuple prefix/current sizes/base/sd は full scalar。prefix length/spc/sizes shape だけ bounded",
++      "production append_chunk_samples seam。build_chunk_map の chunk loop、table parser、dynamic allocation、diagnostics を除外",
++    ],
++    "build_chunk_map が各 chunk boundary で同じ append_chunk_samples を idx/prefix を保ったまま呼ぶこと。SMT 独立モデルとの語彙対応は evidence の coupling table で固定するが、SMT artifact 自体と Rust oracle の等価性は cross-language machine proof ではない",
++    [
++      "C1 arbitrary-length production connection",
++      "spc!=2 / sizes len 3+ / 任意 prefix length",
++      "chunk loop composition",
++      "size exhaustion trailing mismatch",
++      "capacity/usize overflow/allocation",
++      "parser integration whole-call symbolic proof",
++      "diagnostics/I/O",
++      "公開 API 全体 no-panic",
++    ],
++    "evidence/al274-mp4-c1-production-seam/",
++    "overflow checked-add 前に idx を進める mutation と chunk cursor を base へ戻す mutationを proof が VERIFICATION:- FAILED で検出。byte-for-byte revert 後に post-revert canonical lane が再 Pass。",
++  ),
+   "mp4-pcm-extraction": meta(
+     ["MP4-PCM-EXTRACT-007"],
+     "mp4_sample_byte_range / decode_pcm_integer_sample",
+@@ -2196,6 +2223,7 @@ if (priorMatrix?.cost_matrix) {
+     ...groups["wav-writer-structure"],
+     ...groups["avi-pcm-integration"],
+     ...groups["avi-pcm-nan"],
++    ...groups["mp4-c1-production-seam"],
+   ];
+   matrix.cost_matrix.current_registry_extension = {
+     selected_members: extensionMembers,
+@@ -2210,6 +2238,7 @@ if (priorMatrix?.cost_matrix) {
+       verdictPath["wav-writer-structure"],
+       verdictPath["avi-pcm-integration"],
+       verdictPath["avi-pcm-nan"],
++      verdictPath["mp4-c1-production-seam"],
+     ],
+     boundary_evidence: "evidence/al274-wav-selective-closure/boundary-analysis.md",
+   };
+diff --git a/evidence/al274-kani-coverage-matrix/validate-matrix.mjs b/evidence/al274-kani-coverage-matrix/validate-matrix.mjs
+index 15170d81..576df692 100644
+--- a/evidence/al274-kani-coverage-matrix/validate-matrix.mjs
++++ b/evidence/al274-kani-coverage-matrix/validate-matrix.mjs
+@@ -109,18 +109,18 @@ if (matrix) {
+   }
+   for (const n of diff(names, runnerHarnesses)) fail(`matrix unknown harness: ${n}`);
+   for (const n of diff(runnerHarnesses, names)) fail(`matrix missing canonical harness: ${n}`);
+-  if (runnerHarnesses.length !== 112)
++  if (runnerHarnesses.length !== 113)
+     fail(`runner canonical harness count mismatch: ${runnerHarnesses.length}`);
+-  if (matrix.counts?.canonical_harnesses !== 112)
++  if (matrix.counts?.canonical_harnesses !== 113)
+     fail(`matrix canonical count mismatch: ${matrix.counts?.canonical_harnesses}`);
+
+   const classifications = rows.map((r) => r.canonical_classification);
+   const countOf = (x) => classifications.filter((c) => c === x).length;
+-  if (countOf("canonical local") !== 93)
++  if (countOf("canonical local") !== 94)
+     fail(`canonical local count mismatch: ${countOf("canonical local")}`);
+   if (countOf("legacy inventory") !== 19)
+     fail(`legacy inventory count mismatch: ${countOf("legacy inventory")}`);
+-  if (matrix.counts?.canonical_local !== 93) fail("matrix.counts.canonical_local mismatch");
++  if (matrix.counts?.canonical_local !== 94) fail("matrix.counts.canonical_local mismatch");
+   if (matrix.counts?.legacy_inventory !== 19) fail("matrix.counts.legacy_inventory mismatch");
+
+   const allowedClassification = new Set([
+@@ -630,6 +630,7 @@ if (matrix) {
+       ...(groups["wav-writer-structure"] ?? []),
+       ...(groups["avi-pcm-integration"] ?? []),
+       ...(groups["avi-pcm-nan"] ?? []),
++      ...(groups["mp4-c1-production-seam"] ?? []),
+     ];
+     if (
+       !extension ||
+@@ -644,6 +645,7 @@ if (matrix) {
+         matrix.group_costs?.["wav-writer-structure"]?.evidence_path,
+         matrix.group_costs?.["avi-pcm-integration"]?.evidence_path,
+         matrix.group_costs?.["avi-pcm-nan"]?.evidence_path,
++        matrix.group_costs?.["mp4-c1-production-seam"]?.evidence_path,
+       ])
+     )
+       fail(
+diff --git a/mise.toml b/mise.toml
+index 28e34cb6..68985b41 100644
+--- a/mise.toml
++++ b/mise.toml
+@@ -256,7 +256,7 @@ run = "cargo test --locked -p al-media --test formal_wav --test formal_container
+ # AVI strf capture 3 件 + AVI wb concatenation 1 件 + AVI PCM integration 3 件 +
+ # AVI strh presence 1 件 +
+ # AVI clock start 1 件 + AVI clock advance 2 件 + AVI clock composition 3 件 +
+-# AVI Float32 NaN stereo 接続 1 件 + legacy containers 10 件の計 112 件。
++# AVI Float32 NaN stereo 接続 1 件 + C1 append finite-prefix production refinement 1 件 + legacy containers 10 件の計 113 件。
+ # runner は全 harness に `-Z stubbing`
+ # を渡して stub attribute 機構を有効化するが、stub attribute を
+ # 持たない harness の検証意味論は変わらない。
+@@ -287,6 +287,7 @@ run = "cargo test --locked -p al-media --test formal_wav --test formal_container
+ # `"mp4-pcm-declaration"` は MP4-PCM-DECL-006 declaration/capability の 2 proof、
+ # `"mp4-pcm-first-selection"` は MP4-PCM-EXTRACT-007 C6 fixed 2-entry first PCM selection の 1 proof、
+ # `"mp4-pcm-connection"` は MP4-PCM-EXTRACT-007 C1/C2/C5 prefix-transition connection の 4 proof、
++# `"mp4-c1-production-seam"` は C1 append finite-prefix production refinement の 1 proof、
+ # `"mp4-pcm-extraction"` は MP4-PCM-EXTRACT-007 scalar subboundary
+ # (sample byte range + integer conversion) の 5 proof、
+ # `"mp4-pcm-stream-copy"` は MP4-PCM-EXTRACT-007 bounded sample-stream
+@@ -325,7 +326,7 @@ run = "cargo test --locked -p al-media --test formal_wav --test formal_container
+ # 上記 group は Required local proof の選択再実行単位として使う。
+ # 19 件の legacy inventory は Required assurance 計算に含めず、
+ # spike_ harness は canonical registry/coverage に混ぜない。
+-# 未指定の全件 lane は現行 runner semantics 上 112 件を逐次実行する
++# 未指定の全件 lane は現行 runner semantics 上 113 件を逐次実行する
+ # 運用確認であり、legacy timeout を含むため assurance pack Pass の
+ # 同義語ではない。Daily Full CI への集約は design contract として
+ # 維持するが、この task/workflow/runner semantics は変更しない。
+@@ -337,18 +338,18 @@ run = "cargo test --locked -p al-media --test formal_wav --test formal_container
+ # (環境不在は lane 失敗ではない — POLICIES §3)。実走して
+ # verification 結果が出れば pass/fail で exit 0/1 の fail-closed。
+ [tasks.test-formal-kani]
+-description = "al-media WAV+MP4/AVI Kani bounded proofs via env-detect (112 registry harnesses or assurance-pack alias, Issue #256/#274)"
++description = "al-media WAV+MP4/AVI Kani bounded proofs via env-detect (113 registry harnesses or assurance-pack alias, Issue #256/#274)"
+ run = "node tools/run-formal-kani.mjs"
+
+ # Issue #274 AC9: controlled assurance-pack cost measurement。
+ # `assurance-pack` alias は legacy inventory を除く canonical local proof
+-# 93 件を 1 lane で逐次実行する。既存 85 件の測定は過去の集合であり、
++# 94 件を 1 lane で逐次実行する。既存 85 件の測定は過去の集合であり、
+ # 現行 pack の cost とは区別する。measure-formal-cost は Run/Attempt/
+ # Aggregate/Comparison を evidence/al274-cost-matrix-completion/ に記録し、
+ # coverage matrix を更新する。smoke は選択単位の static validation のみで
+ # Kani を実行しない。
+ [tasks.measure-formal-cost]
+-description = "Run controlled al-media canonical-local Kani assurance-pack cost measurement (93 proofs, long manual lane)"
++description = "Run controlled al-media canonical-local Kani assurance-pack cost measurement (94 proofs, long manual lane)"
+ run = "node tools/measure-formal-cost.mjs --execute"
+
+ [tasks.measure-formal-cost-smoke]
+diff --git a/tools/run-formal-kani.mjs b/tools/run-formal-kani.mjs
+index 1a1439fa..e8f1d2c6 100644
+--- a/tools/run-formal-kani.mjs
++++ b/tools/run-formal-kani.mjs
+@@ -269,6 +269,7 @@ const MP4_PCM_CONNECTION_HARNESSES = [
+   "mp4_decode_pcm_integer_prefix_step_width16_bounded_exact",
+   "mp4_decode_pcm_float_prefix_step_width32_bounded_exact",
+ ];
++const MP4_C1_PRODUCTION_SEAM_HARNESSES = ["mp4_c1_append_chunk_model_refinement_bounded_exact"];
+ const MP4_PCM_EXTRACTION_HARNESSES = [
+   "mp4_sample_byte_range_exact",
+   "mp4_pcm_integer_sample_width8_exact",
+@@ -344,6 +345,7 @@ const HARNESS_GROUPS = {
+   "mp4-pcm-declaration": MP4_PCM_DECLARATION_HARNESSES,
+   "mp4-pcm-first-selection": MP4_PCM_FIRST_SELECTION_HARNESSES,
+   "mp4-pcm-connection": MP4_PCM_CONNECTION_HARNESSES,
++  "mp4-c1-production-seam": MP4_C1_PRODUCTION_SEAM_HARNESSES,
+   "mp4-pcm-extraction": MP4_PCM_EXTRACTION_HARNESSES,
+   "mp4-pcm-stream-copy": MP4_PCM_STREAM_COPY_HARNESSES,
+   "mp4-pcm-decode": MP4_PCM_DECODE_HARNESSES,
+@@ -401,6 +403,7 @@ const HARNESSES = [
+   ...MP4_PCM_DECLARATION_HARNESSES,
+   ...MP4_PCM_FIRST_SELECTION_HARNESSES,
+   ...MP4_PCM_CONNECTION_HARNESSES,
++  ...MP4_C1_PRODUCTION_SEAM_HARNESSES,
+   ...MP4_PCM_EXTRACTION_HARNESSES,
+   ...MP4_PCM_STREAM_COPY_HARNESSES,
+   ...MP4_PCM_DECODE_HARNESSES,
