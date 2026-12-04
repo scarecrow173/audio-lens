@@ -1,0 +1,6 @@
+--- a/crates/al-media/src/mp4.rs
++++ b/crates/al-media/src/mp4.rs
+@@ fn append_chunk_samples
+     for _ in 0..spc {
++        offset = chunk_offset;
+         let Some(&size) = sizes.get(*idx) else {

@@ -1,0 +1,20 @@
+== os ==
+MINGW64_NT-10.0-26300 DESKTOP-NH00KUI 3.6.7-fb42d713.x86_64 2026-03-29 11:44 UTC x86_64 Msys
+== mise ==
+2026.11.2 windows-x64 (2026-11-05)
+== node ==
+v26.12.1
+== rustc ==
+rustc 1.99.1 (58cf8f9c3 2026-10-13)
+== cargo ==
+cargo 1.99.1 (5f94df478 2026-08-27)
+== git base ==
+f8be2bd98caaa37d9145aaa8cd52fbd388d0b41b
+== wsl/kani ==
+Ubuntu 24.04.4 LTS
+Linux DESKTOP-NH00KUI 6.6.87.2-microsoft-standard-WSL2 #1 SMP PREEMPT_DYNAMIC Thu Jun  5 18:30:46 UTC 2025 x86_64 x86_64 x86_64 GNU/Linux
+Kani Rust Verifier 0.68.0 (cargo plugin)
+CBMC 6.11.0
+Kani Rust Verifier 0.68.0 (standalone)
+CBMC 6.11.0
+Z3 version 5.3.3 - 64 bit - build hashcode 430d19e697e2ec9bad79ff210d41b4a7a5fcfa3e

@@ -2494,6 +2494,86 @@ mod proofs {
         }
     }
 
+    #[derive(Clone, Copy, PartialEq, Eq)]
+    enum C1AppendModelStatus {
+        Success,
+        MissingSize,
+        OffsetOverflow,
+    }
+
+    fn c1_append_finite_prefix_model(
+        prefix: [(u64, u32, u32); 2],
+        current_sizes: [u32; 2],
+        sizes_len: usize,
+        chunk_offset: u64,
+        sd: u32,
+    ) -> (C1AppendModelStatus, usize, usize, [(u64, u32, u32); 4]) {
+        let mut expected = [(0, 0, 0); 4];
+        expected[0] = prefix[0];
+        expected[1] = prefix[1];
+        let mut expected_len = 2usize;
+        let mut expected_idx = 2usize;
+        let mut consumed = 0u128;
+        let mut status = C1AppendModelStatus::Success;
+
+        for _ in 0..2 {
+            if status != C1AppendModelStatus::Success {
+                break;
+            }
+            if expected_idx >= sizes_len {
+                status = C1AppendModelStatus::MissingSize;
+                break;
+            }
+            let size = current_sizes[expected_idx - 2];
+            let sample_offset_wide = u128::from(chunk_offset) + consumed;
+            let sample_offset = sample_offset_wide as u64;
+            expected[expected_len] = (sample_offset, size, sd);
+            expected_len += 1;
+            let sample_end = sample_offset_wide + u128::from(size);
+            if sample_end > u128::from(u64::MAX) {
+                status = C1AppendModelStatus::OffsetOverflow;
+            } else {
+                consumed += u128::from(size);
+                expected_idx += 1;
+            }
+        }
+
+        (status, expected_idx, expected_len, expected)
+    }
+
+    #[kani::proof]
+    #[kani::unwind(5)]
+    fn mp4_c1_append_chunk_model_refinement_bounded_exact() {
+        let prefix: [(u64, u32, u32); 2] = kani::any();
+        let current_sizes: [u32; 2] = kani::any();
+        let chunk_offset: u64 = kani::any();
+        let sd: u32 = kani::any();
+        let exact_sizes: bool = kani::any();
+        let mut sizes = Vec::new();
+        sizes.push(0);
+        sizes.push(0);
+        sizes.push(current_sizes[0]);
+        if exact_sizes {
+            sizes.push(current_sizes[1]);
+        }
+        let mut samples = prefix.to_vec();
+        let mut idx = 2usize;
+
+        let actual = append_chunk_samples(&mut samples, &sizes, &mut idx, chunk_offset, 2, sd);
+        let (status, expected_idx, expected_len, expected) =
+            c1_append_finite_prefix_model(prefix, current_sizes, sizes.len(), chunk_offset, sd);
+
+        assert_eq!(actual.is_ok(), status == C1AppendModelStatus::Success);
+        assert_eq!(actual.is_err(), status != C1AppendModelStatus::Success);
+        assert_eq!(idx, expected_idx);
+        assert_eq!(samples.len(), expected_len);
+        for i in 0..4 {
+            if i < expected_len {
+                assert_eq!(samples[i], expected[i]);
+            }
+        }
+    }
+
     fn symbolic_sound_entry() -> SoundEntry {
         let format: [u8; 4] = kani::any();
         let channels: u16 = kani::any();

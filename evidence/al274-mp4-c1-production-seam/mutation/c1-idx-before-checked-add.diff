@@ -1,0 +1,9 @@
+--- a/crates/al-media/src/mp4.rs
++++ b/crates/al-media/src/mp4.rs
+@@ fn append_chunk_samples
+         samples.push((offset, size, sd));
++        *idx += 1;
+         offset = offset
+             .checked_add(u64::from(size))
+             .ok_or_else(|| MediaError::malformed("chunk offset overflows"))?;
+-        *idx += 1;

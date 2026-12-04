@@ -84,6 +84,8 @@ const verdictPath = {
   "mp4-pcm-first-selection":
     "evidence/al274-mp4-pcm-first-selection-proof/kani-post-revert/verdict.json",
   "mp4-pcm-connection": "evidence/al274-mp4-pcm-connection-proof/kani-post-revert/verdict.json",
+  "mp4-c1-production-seam":
+    "evidence/al274-mp4-c1-production-seam/kani-canonical-post-revert/verdict.json",
   "mp4-table-chunk-map":
     "evidence/al274-mp4-table-chunk-map-proof/kani-canonical-entrypoint/verdict.json",
   "mp4-table-time": "evidence/al274-mp4-table-residual-proof/kani-time/verdict.json",
@@ -609,6 +611,31 @@ const groupMeta = {
     ],
     "evidence/al274-mp4-pcm-connection-proof/",
     "chunk cursor reset、sample-description filter inversion、wire window shift の 3 mutationが対象 proofで検出され、byte-for-byte revert後に再Pass。",
+  ),
+  "mp4-c1-production-seam": meta(
+    ["MP4-PCM-EXTRACT-007"],
+    "crates/al-media/src/mp4.rs append_chunk_samples",
+    "既処理 2 sample の full tuple prefix、spc=2、残り sizes len=2(exact)または1(missing)、full u64 chunk base、full u32 current size/sd。proof-local independent oracle は chunk base + consumed size sum の u128 wide arithmetic で sample offset/end を計算する",
+    "1 chunk/2 sample の finite-prefix step。任意長、spc!=2、任意 prefix length、multi-chunk composition は含まない",
+    "kani::assume・fmt/alloc/IO stub・proof-only production 置換なし。missing/exact は sizes.len の exact finite reparameterization。unwinding assertions 有効",
+    [
+      "finite-prefix exact refinement の 1 harness",
+      "tuple prefix/current sizes/base/sd は full scalar。prefix length/spc/sizes shape だけ bounded",
+      "production append_chunk_samples seam。build_chunk_map の chunk loop、table parser、dynamic allocation、diagnostics を除外",
+    ],
+    "build_chunk_map が各 chunk boundary で同じ append_chunk_samples を idx/prefix を保ったまま呼ぶこと。SMT 独立モデルとの語彙対応は evidence の coupling table で固定するが、SMT artifact 自体と Rust oracle の等価性は cross-language machine proof ではない",
+    [
+      "C1 arbitrary-length production connection",
+      "spc!=2 / sizes len 3+ / 任意 prefix length",
+      "chunk loop composition",
+      "size exhaustion trailing mismatch",
+      "capacity/usize overflow/allocation",
+      "parser integration whole-call symbolic proof",
+      "diagnostics/I/O",
+      "公開 API 全体 no-panic",
+    ],
+    "evidence/al274-mp4-c1-production-seam/",
+    "overflow checked-add 前に idx を進める mutation と chunk cursor を base へ戻す mutationを proof が VERIFICATION:- FAILED で検出。byte-for-byte revert 後に post-revert canonical lane が再 Pass。",
   ),
   "mp4-pcm-extraction": meta(
     ["MP4-PCM-EXTRACT-007"],
@@ -2196,6 +2223,7 @@ if (priorMatrix?.cost_matrix) {
     ...groups["wav-writer-structure"],
     ...groups["avi-pcm-integration"],
     ...groups["avi-pcm-nan"],
+    ...groups["mp4-c1-production-seam"],
   ];
   matrix.cost_matrix.current_registry_extension = {
     selected_members: extensionMembers,
@@ -2210,6 +2238,7 @@ if (priorMatrix?.cost_matrix) {
       verdictPath["wav-writer-structure"],
       verdictPath["avi-pcm-integration"],
       verdictPath["avi-pcm-nan"],
+      verdictPath["mp4-c1-production-seam"],
     ],
     boundary_evidence: "evidence/al274-wav-selective-closure/boundary-analysis.md",
   };

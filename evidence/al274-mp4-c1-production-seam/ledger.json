@@ -1,0 +1,87 @@
+{
+  "schema": "al274-proof-ledger/v1",
+  "issue": "audio-lens#274",
+  "task_id": "task_953cf5587ab5",
+  "dispatch_id": "ctx_0eb0c993ffd4",
+  "branch": "test/274-mp4-c1-production-seam",
+  "base_origin_main": "f8be2bd98caaa37d9145aaa8cd52fbd388d0b41b",
+  "final_origin_main": "f8be2bd98caaa37d9145aaa8cd52fbd388d0b41b",
+  "sync_commit": "f8be2bd98caaa37d9145aaa8cd52fbd388d0b41b",
+  "production_semantics_changed": false,
+  "base_mp4_git_blob": "57db62e03831ccc8b2490a9b6313e32e794616a9",
+  "verified_mp4_git_blob": "085a984f7ac1f667aeb340a58ccfb0c247f732fb",
+  "verified_source_sha256": "9bc89a55063d48c33f6e4c54597b85154b2555a7fedc476fbf7ce60b69fc6e83",
+  "ruviform_resolved_sha": "15a2d0ca618cfb6d5f28aea81c753982590a8a1d",
+  "property": "MP4-PCM-EXTRACT-007 C1 append finite-prefix production refinement",
+  "requirement_state": "Required",
+  "assurance_kind": "Bounded Exhaustive",
+  "assurance_target": "implementation",
+  "verdict": "Pass",
+  "c1_arbitrary_length_production_connection": "Required/NotRun",
+  "property_overall_verdict": "NotRun",
+  "integrated_verdict": "NotRun",
+  "boundary": "boundary-analysis.md",
+  "environment": "environment.txt",
+  "per_harness_budget": {
+    "elapsed_ms_inclusive": 600000,
+    "max_rss_kib_exclusive": 4194304
+  },
+  "canonical": {
+    "group": "mp4-c1-production-seam",
+    "exit_code": 0,
+    "lane_verdict": "pass",
+    "verified_proofs": 1,
+    "total_elapsed_ms": 13483,
+    "max_observed_rss_kb": 406032,
+    "pre_mutation_evidence": "kani-canonical/verdict.json",
+    "evidence": "kani-canonical-post-revert/verdict.json",
+    "new_proofs": [
+      {
+        "harness": "mp4_c1_append_chunk_model_refinement_bounded_exact",
+        "elapsed_ms": 13483,
+        "max_rss_kb": 406032,
+        "status": 0,
+        "timed_out": false
+      }
+    ]
+  },
+  "mutation": {
+    "expected_failure": true,
+    "mutations": 2,
+    "all_failed_verification": true,
+    "failed_assertions": ["idx == expected_idx", "accept/reject exact complement"],
+    "evidence": "mutation-summary.json",
+    "revert_evidence": "mutation/revert-check.txt; mutation/cursor-revert-check.txt",
+    "byte_for_byte": true
+  },
+  "regression": {
+    "mp4-pcm-connection": "exit 0 / pass 4/4 / 249993 ms / 3087544 KiB",
+    "mp4-table-chunk-map": "exit 0 / pass 14/14 / 234072 ms / 2600432 KiB"
+  },
+  "matrix": {
+    "canonical_harnesses": 113,
+    "canonical_local": 94,
+    "legacy_inventory": 19,
+    "spike_excluded": 12,
+    "proptest": 14,
+    "deterministic_regressions": 22,
+    "validate": "PASS",
+    "controlled_pack_94_member_measurement": "NotRun"
+  },
+  "boundary_verdicts": {
+    "append_chunk_samples_finite_prefix": "Required/Pass",
+    "chunk_loop_composition": "Required/NotRun",
+    "size_exhaustion_first_error_ordering": "Required/NotRun"
+  },
+  "unproven_scope": [
+    "C1 arbitrary-length production connection",
+    "arbitrary prefix length/spc/remaining sizes",
+    "chunk loop composition and size exhaustion over arbitrary finite tables",
+    "capacity/usize/allocation",
+    "SMT artifact to Rust oracle cross-language machine equivalence",
+    "parser integration whole-call symbolic proof",
+    "diagnostics/I/O/public API no-panic"
+  ],
+  "rf_return": "候補なし、Issue 未起票",
+  "verification": "verification.md"
+}
