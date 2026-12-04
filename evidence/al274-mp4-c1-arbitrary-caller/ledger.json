@@ -1,0 +1,128 @@
+{
+  "issue": "scarecrow173/audio-lens#274",
+  "boundary": "MP4-PCM-EXTRACT-007 C1 arbitrary-prefix unit append transition / arbitrary finite unit-list induction coupling",
+  "sync_commit": "65a2b8c3cbcffea015874fa65053a30c02b3449e",
+  "verified_mp4_sha256": "d9e81d07fb067f28993f46b7433d57738f2b10b98870c71cfa83e693b120dd00",
+  "harnesses": ["mp4_c1_append_unit_step_arbitrary_prefix_exact"],
+  "rerun_group": "mp4-c1-arbitrary-caller",
+  "canonical_command": "AL_KANI_HARNESS_GROUP=mp4-c1-arbitrary-caller AL_KANI_TIMEOUT_MS=600000 AL_KANI_LOG_DIR=evidence/al274-mp4-c1-arbitrary-caller/kani-canonical-post-revert mise run test-formal-kani",
+  "post_revert_verdict": "pass",
+  "post_revert_cost": {
+    "selected_proofs": 1,
+    "verified_proofs": 1,
+    "total_elapsed_ms": 54783,
+    "max_observed_rss_kb": 4212860,
+    "rss_measured_proofs": 1,
+    "peak_memory_measurement": "/usr/bin/time -v"
+  },
+  "pre_mutation_canonical_cost": {
+    "selected_proofs": 1,
+    "verified_proofs": 1,
+    "total_elapsed_ms": 52628,
+    "max_observed_rss_kb": 4214692,
+    "rss_measured_proofs": 1,
+    "peak_memory_measurement": "/usr/bin/time -v"
+  },
+  "mutations": [
+    {
+      "mutation_id": "c1-append-offset",
+      "semantic_mutation": "production append_chunk_samples が push する tuple offset を offset ではなく offset.wrapping_add(1) にする",
+      "lane_command": "AL_KANI_HARNESS_GROUP=mp4-c1-arbitrary-caller AL_KANI_TIMEOUT_MS=600000 AL_KANI_LOG_DIR=evidence/al274-mp4-c1-arbitrary-caller/mutations/c1-append-offset/kani mise run test-formal-kani",
+      "lane_exit": 1,
+      "runner_verdict": "fail",
+      "target_harness": "mp4_c1_append_unit_step_arbitrary_prefix_exact",
+      "target_status": 1,
+      "target_detected": true,
+      "raw_result": "VERIFICATION:- FAILED",
+      "failed_check": "assertion failed: samples[old_len] == (chunk_offset, size, sd)",
+      "target_cost": {
+        "elapsed_ms": 48023,
+        "max_rss_kb": 4213004
+      },
+      "lane_cost": {
+        "selected_proofs": 1,
+        "verified_proofs": 0,
+        "total_elapsed_ms": 48023,
+        "max_observed_rss_kb": 4213004,
+        "rss_measured_proofs": 1,
+        "peak_memory_measurement": "/usr/bin/time -v"
+      },
+      "preimage_sha256": "d9e81d07fb067f28993f46b7433d57738f2b10b98870c71cfa83e693b120dd00",
+      "mutant_sha256": "9894cd0b705436de9e1d2eabba30eb8fe37f47dbb76f20c5e1ac2a04517533a0",
+      "post_revert_sha256": "d9e81d07fb067f28993f46b7433d57738f2b10b98870c71cfa83e693b120dd00",
+      "byte_for_byte_revert": true,
+      "revert_note": "SHA-256 が pre-mutation working-tree bytes と一致。差異調査で生じた CRLF/LF 差も最終的に pre-image bytes へ戻した"
+    }
+  ],
+  "cvc5_artifact": {
+    "command": "sh evidence/al274-mp4-c1-arbitrary-caller/check-c1-caller-induction.sh",
+    "verdict": "Pass",
+    "queries": [
+      "singleton-production-step-shape: unsat",
+      "ordered-concatenation: unsat",
+      "exact-consumption-length: unsat",
+      "index-correspondence: unsat",
+      "accepted-domain-witness: sat"
+    ],
+    "evidence": "evidence/al274-mp4-c1-arbitrary-caller/model-smoke.txt"
+  },
+  "regressions": [
+    {
+      "group": "mp4-c1-caller-loop",
+      "exit": 0,
+      "verdict": "pass",
+      "proofs": "2/2",
+      "elapsed_ms": 21378,
+      "max_rss_kb": 423684
+    },
+    {
+      "group": "mp4-c1-caller-success",
+      "exit": 0,
+      "verdict": "pass",
+      "proofs": "1/1",
+      "elapsed_ms": 13950,
+      "max_rss_kb": 427660
+    },
+    {
+      "group": "mp4-c1-chunk-loop",
+      "exit": 0,
+      "verdict": "pass",
+      "proofs": "1/1",
+      "elapsed_ms": 10372,
+      "max_rss_kb": 397704
+    },
+    {
+      "group": "mp4-c1-production-seam",
+      "exit": 0,
+      "verdict": "pass",
+      "proofs": "1/1",
+      "elapsed_ms": 13094,
+      "max_rss_kb": 462008
+    },
+    {
+      "group": "mp4-c1-size-exhaustion",
+      "exit": 0,
+      "verdict": "pass",
+      "proofs": "1/1",
+      "elapsed_ms": 9362,
+      "max_rss_kb": 394652
+    },
+    {
+      "group": "mp4-pcm-connection",
+      "exit": 0,
+      "verdict": "pass",
+      "proofs": "4/4",
+      "elapsed_ms": 236135,
+      "max_rss_kb": 3074928
+    },
+    {
+      "group": "mp4-table-chunk-map",
+      "exit": 0,
+      "verdict": "pass",
+      "proofs": "14/14",
+      "elapsed_ms": 197317,
+      "max_rss_kb": 2595852
+    }
+  ],
+  "verified_mp4_git_blob": "c5ccd7137fa3b3b4c18fdcd207736644c1c249be"
+}

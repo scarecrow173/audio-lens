@@ -92,6 +92,8 @@ const verdictPath = {
   "mp4-c1-caller-loop": "evidence/al274-mp4-c1-caller-loop/kani-canonical-post-revert/verdict.json",
   "mp4-c1-caller-success":
     "evidence/al274-mp4-c1-caller-success/kani-canonical-post-revert/verdict.json",
+  "mp4-c1-arbitrary-caller":
+    "evidence/al274-mp4-c1-arbitrary-caller/kani-canonical-post-revert/verdict.json",
   "mp4-table-chunk-map":
     "evidence/al274-mp4-table-chunk-map-proof/kani-canonical-entrypoint/verdict.json",
   "mp4-table-time": "evidence/al274-mp4-table-residual-proof/kani-time/verdict.json",
@@ -742,6 +744,30 @@ const groupMeta = {
     ],
     "evidence/al274-mp4-c1-caller-success/",
     "caller が常に chunk_offsets[0] を使う production mutation を proof が VERIFICATION:- FAILED で検出。byte-for-byte revert 後に post-revert canonical lane が再 Pass。",
+  ),
+  "mp4-c1-arbitrary-caller": meta(
+    ["MP4-PCM-EXTRACT-007"],
+    "crates/al-media/src/mp4.rs append_chunk_samples arbitrary-prefix unit-step seam",
+    "samples prefix は Kani allocation model 上の任意長・任意内容・spare capacity 1、idx は sizes.len 以下の全位置、sizes は任意長/任意 u32 内容、chunk_offset/sd は full scalar。len は object layout を表現できる 2^40 以下の proof boundary",
+    "append 1 transition。spc=1 のみ。build_chunk_map/chunk_samples/table parser/複数 chunk caller loop 全体、allocation/reallocation 自体は含まない",
+    "kani::assume は allocation model の object-layout bound と idx<=sizes.len の入力整形だけ。fmt/IO stub・proof-only production 置換なし。unwinding assertions 有効。Vec content は Kani の uninitialized-allocation validity hook で任意化する",
+    [
+      "arbitrary-prefix unit append transition refinement の 1 harness",
+      "missing/exact size、overflow partial push、idx 非対称、tuple 値、prefix 保持を full scalar/任意位置 witness で照合",
+      "production append_chunk_samples を直接呼ぶ。caller loop 全体、stsc expansion、table parser、diagnostics を除外",
+    ],
+    "cvc5 の unit-chunk caller induction artifact が任意有限 list の ordered concatenation/exact consumption/index correspondenceを Pass。Kani artifact はその singleton transition shape が production append_chunk_samples の spc=1 transition と一致することを任意 prefix 上で示す。spc!=1、stsc expansion、caller loop 全体、cross-language oracle equivalence は残る",
+    [
+      "spc!=1 / stsc expansion / build_chunk_map caller loop 全体の任意長 refinement",
+      "allocation/reallocation 自体と usize object-limit 2^40 超",
+      "missing/trailing size exhaustion の任意順序合成",
+      "parser integration whole-call symbolic proof",
+      "cross-language oracle equivalence",
+      "diagnostics/I/O",
+      "公開 API 全体 no-panic",
+    ],
+    "evidence/al274-mp4-c1-arbitrary-caller/",
+    "append tuple の offset を 1 ずらす production mutation を proof が VERIFICATION:- FAILED で検出し、byte-for-byte revert 後に canonical lane が再 Pass。",
   ),
   "mp4-pcm-extraction": meta(
     ["MP4-PCM-EXTRACT-007"],
@@ -1517,13 +1543,13 @@ function allocationFor(id) {
   if (id === "MP4-PCM-EXTRACT-007") {
     return {
       kani_exhaustive_scope:
-        "固定幅 scalar と range、validation/dispatch 算術、fixed stereo/two-frame ordering、C1/C2/C5 の production seam prefix-transition（Pass は宣言済み領域のみ）",
+        "固定幅 scalar と range、validation/dispatch 算術、fixed stereo/two-frame ordering、C1 arbitrary-prefix unit transition と C1/C2/C5 の production seam prefix-transition（Pass は宣言済み領域のみ）",
       bounded_model_scope:
         "table/copy/frame の有限形状と prefix step。独立 C1/C2 モデルは任意位置の帰納義務、C5 モデルは整数算術を検査。production の 4+ entries・複数 chunk・大容量は parser oracle/generated regression で補完する",
       proptest_integration_scope:
         "独立 oracle による stream/shape/順序に加え、実 parser の multi-description/track selection、最初の Ok 固定、unsupported/missing table observation、incomplete table の structural 分類を deterministic oracle で確認する。Fuzzing は異常入力探索。Required な形式的接続の代替にはしない",
       lean_candidate_scope:
-        "Lean: 任意長 prefix/連結/index の machine-check。TLA+: track 選択遷移。本 slice では導入せず documented induction と区別する",
+        "Lean/cvc5: 任意長 prefix/連結/index の machine-check。C1 unit-list induction artifact は Pass、production caller 全体との cross-language equivalence は残る。TLA+: track 選択遷移",
       deferred_scope:
         "任意長 Vec の確保・I/O・診断・公開 API 全体 no-panic・圧縮 codec 復号の直接 whole-call proof は設計境界外",
     };
@@ -2334,6 +2360,7 @@ if (priorMatrix?.cost_matrix) {
     ...groups["mp4-c1-size-exhaustion"],
     ...groups["mp4-c1-caller-loop"],
     ...groups["mp4-c1-caller-success"],
+    ...groups["mp4-c1-arbitrary-caller"],
   ];
   matrix.cost_matrix.current_registry_extension = {
     selected_members: extensionMembers,
@@ -2353,6 +2380,7 @@ if (priorMatrix?.cost_matrix) {
       verdictPath["mp4-c1-size-exhaustion"],
       verdictPath["mp4-c1-caller-loop"],
       verdictPath["mp4-c1-caller-success"],
+      verdictPath["mp4-c1-arbitrary-caller"],
     ],
     boundary_evidence: "evidence/al274-wav-selective-closure/boundary-analysis.md",
   };

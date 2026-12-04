@@ -65,7 +65,7 @@ Kani、TLA+、Lean は固定された昇格路ではなく、Property・保証�
 実行予算に応じて選ぶ補完的な手法である。Issue #274 における検証境界の
 正本は `docs/specs/formal-verification-boundary.md`、現行 registry と
 Property/cost の照合正本は `evidence/al274-kani-coverage-matrix/` である。
-現行の canonical harness は 118 件、その内訳は 99 local proof
+現行の canonical harness は 119 件、その内訳は 100 local proof
 (Pass evidence)と 19 legacy inventory、spike excluded は 12 件、正規
 proptest は 14 件、WAV/MP4/AVI parser oracle を含む deterministic regression は 22 件である。
 本文書は Property ごとの詳細な旧来仕様と設計経緯を保持するが、実行分類、
@@ -91,7 +91,7 @@ diagnostics、I/O、allocation、公開 API 全体 no-panic は Deferred/未証�
 WAV-PCM-CONV-007 overall と MP4/AVI の判断へ転用しない。
 再実行、bound、mutation、cost、Sync Commit は
 [WAV slice 証跡](../../evidence/al274-wav-selective-closure/verification.md)を参照する。
-既存 controlled pack は 85 member の過去の実測で、現行 96 member pack は未測定である。
+既存 controlled pack は 85 member の過去の実測で、現行 100 member pack は未測定である。
 
 ## PCM の処理境界と assurance 判定
 
@@ -589,6 +589,14 @@ suite と `#[cfg(kani)]` bounded proof harness を同居させる。
   この Pass は fixed 2 chunk/3 sample finite seam に限り、任意長 caller loop、3+ chunk、他の spc/stsc shape、full scalar domain、
   error/accept complement の任意順序合成、cross-language oracle equivalence、capacity/usize/allocation、parser whole-call、Property overall は NotRun。
   [境界・mutation・実測](../../evidence/al274-mp4-c1-caller-success/verification.md)。
+- **MP4-PCM-EXTRACT-007 C1 arbitrary-prefix unit append transition refinement**:
+  production `append_chunk_samples` を直接呼ぶ 1 proof。Kani allocation model 上の任意長・任意内容 prefix、
+  `idx <= sizes.len()` の全位置、任意長/任意 u32 `sizes`、full u64 chunk base/full u32 sd を対象に、
+  spc=1 の append tuple、missing/exact complement、checked-add overflow 時の partial push と idx 非進行、
+  no-overflow時の idx 進行、任意 witness位置の prefix 保存を照合する。len は object layout boundary `2^40` 以下で、
+  allocation/reallocation 自体は含まない。cvc5 の unit-chunk arbitrary finite list induction artifact を補助証拠として接続するが、
+  cross-language oracle equivalence、spc!=1、production caller loop 全体、Property overall は NotRun。
+  [境界・mutation・実測](../../evidence/al274-mp4-c1-arbitrary-caller/verification.md)。
 - **MP4-PCM-EXTRACT-007 C1 table→map モデル**:
   任意有限 run/chunk/sample、u64 chunk base、u32 size/spc/sd、任意の既処理 prefix を対象に、stsc run 展開と sample append の空の base/任意の 1 step、table exhaustion を Z3 で検査した。
   frontier/cursor の進行、checked offset、prefix 保存、size 0 の cursor 進行、最終 sample の overflow 拒否、残余 size の拒否を検査する。
@@ -1094,6 +1102,7 @@ RawVec/Layout/capacity 計算である。これらは検証対象の安全性・
   `"mp4-c1-size-exhaustion"` は C1 size-exhaustion / first-error ordering refinement の 1 proof、
   `"mp4-c1-caller-loop"` は production `build_chunk_map` の first-error stop / trailing rejection finite witness の 2 proof、
   `"mp4-c1-caller-success"` は production `build_chunk_map` の accepted ordered concatenation/index correspondence finite refinement の 1 proof、
+  `"mp4-c1-arbitrary-caller"` は production `append_chunk_samples` の arbitrary-prefix unit append transition refinement の 1 proof、
   `"mp4-pcm-extraction"` は MP4-PCM-EXTRACT-007 scalar subboundary
   の 5 proof、`"mp4-pcm-stream-copy"` は MP4-PCM-EXTRACT-007 stream-copy subboundary
   の 2 proof、`"mp4-pcm-decode"` は MP4-PCM-EXTRACT-007 decode validation composition
@@ -1192,6 +1201,11 @@ RawVec/Layout/capacity 計算である。これらは検証対象の安全性・
   raw log の proof 結果、unwinding assertion、600 秒以内、ピーク RSS 4 GiB 未満を確認する。
   この lane は fixed 2 chunk/3 sample finite seam だけを検査し、production caller loop 全体や arbitrary-length production connection の Pass へ転用しない。
   変更時は `mp4-c1-caller-loop`、`mp4-c1-size-exhaustion`、`mp4-c1-chunk-loop`、`mp4-c1-production-seam`、`mp4-pcm-connection`、`mp4-table-chunk-map` と native parser test も確認する。
+- `AL_KANI_HARNESS_GROUP=mp4-c1-arbitrary-caller AL_KANI_TIMEOUT_MS=600000 mise run test-formal-kani`:
+  MP4 C1 production append の arbitrary-prefix unit transition refinement 1 proof を再実行する。
+  raw log の proof 結果、unwinding assertion、600 秒以内、実測 cost を確認する。
+  この lane は spc=1 の append 1 transition と `2^40` 以下の allocation-model prefix だけを検査し、production caller loop 全体、spc!=1、cross-language oracle equivalence、Property overall の Pass へ転用しない。
+  変更時は `mp4-c1-caller-success`、`mp4-c1-caller-loop`、`mp4-c1-size-exhaustion`、`mp4-c1-chunk-loop`、`mp4-c1-production-seam`、`mp4-pcm-connection`、`mp4-table-chunk-map` と native parser test も確認する。
 - `AL_KANI_HARNESS_GROUP=mp4-pcm-extraction AL_KANI_TIMEOUT_MS=600000 mise run test-formal-kani`:
   MP4 sample byte range / integer PCM scalar conversion の局所契約を再実行する。
   raw log の proof 結果、unwinding assertion、600 秒以内、ピーク RSS 4 GiB 未満を確認する。
