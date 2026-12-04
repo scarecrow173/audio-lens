@@ -200,6 +200,15 @@ Ruviform 依存・pin 更新・契約 API 採用・consumer oracle に関する�
 - target exact `b50dd296` の upstream `ci` / `daily-ci` / `consumer-verify` は未観測で NotRun/unknown。`ci-issue-tracker-reconcile` run `47349103142` success は製品検証の covering CI ではない。直近 ancestor `f8d6d7e5` の `ci` run `47318050683` / `daily-ci` run `47317987734` success は target exact Pass に昇格しない。interactive GUI-L2、EXT-L3、macOS/Linux、cross-consumer tuple、Kani、性能非回帰、merge 後統合 CI は別判定。
 - [設計](../designs/ruviform-b50dd296-rev-watch.md)・[仕様](../specs/ruviform-b50dd296-rev-watch.md)・[検証仕様](../test-specs/ruviform-b50dd296-rev-watch.md)・[実行記録](../../evidence/al127/b50dd296-verification.md)。rollback は `node tools/update-ruviform-rev.mjs 15a2d0ca618cfb6d5f28aea81c753982590a8a1d` → `mise run sync-ui-deps` → pin guard 再実行。
 
+## AL#127 Ruviform pin 9b9cf71e 追従
+
+- 固定候補 `9b9cf71e6d848247399491ded86372d17445727c` を AudioLens pin commit `40fdac885587c821b01d79f8bfca9ddacda3b55d` で検証した。`Cargo.lock` resolved SHA は固定候補と一致し、25 個の ruviform package が単一 SHA で解決された。upstream main は作業開始時は候補と一致したが、最終確認時は `a7d36141f349ea7c1634c6718cf6aaef61a9dfb3` へ進んだ。drift は 1 commit / 2 files の docs/evidence で、固定候補は `9b9cf71e` に固定した。
+- `b50dd296..9b9cf71e` は 1 commit / 5 files。lock 内では `ruviform-audio-test` だけに additive な endian repacking oracle 追加があり、既存 rf628 API の実装差分はない。新 API と transfer/precision oracle の AL direct use は 0 件で、既存 direct use は rf628 fixture/oracle に限られる。
+- `Cargo.lock` 差分は 25 個の ruviform source fragment のみで、manifest・無関係依存・gpui source の変更はない。upstream `ui/` TypeScript source に差分はなく、vendor `REV` は固定候補と一致した。
+- Windows headless lane は exit 0。media 264 pass、analysis 151 pass（rf628 oracle 7 pass を含む）、service 11 pass、CLI 50 pass、GUI 100 pass、TypeScript UI 113 pass、GPUI 118 pass、formal property 22 pass、OBS noninterference 2 pass。CLI headless 境界、`al-desktop` Native Build/Link、fail-closed blocked-probe（実 Window 9件 NotRun）も確認した。
+- target exact `9b9cf71e` の upstream `ci` / `daily-ci` / `consumer-verify` は未観測で NotRun/unknown。check runs は 0 件、commit status は `pending` / 0 件だった。rf#1181 は upstream Full CI failure tracker だが target exact 証拠ではない。interactive GUI-L2、EXT-L3、macOS/Linux、cross-consumer tuple、Kani、性能非回帰、merge 後統合 CI は別判定。
+- [設計](../designs/ruviform-9b9cf71e-rev-watch.md)・[仕様](../specs/ruviform-9b9cf71e-rev-watch.md)・[検証仕様](../test-specs/ruviform-9b9cf71e-rev-watch.md)・[実行記録](../../evidence/al127/9b9cf71e-verification.md)。rollback は `node tools/update-ruviform-rev.mjs b50dd296acee936bb218fd7c4a3e4c708f4da951` → `mise run sync-ui-deps` → pin guard 再実行。
+
 ## 未検証・制約
 
 - canonical e2e +10%/locate +17% の net 回帰(#133)は未解消。ruviform 側の `prefers_direct` 係数 8.0 が pow2 radix-4 前提で誤判定すること、Full mode で tpl≈sig の smooth 化恩恵が薄いことを ruviform Issue として起票提案。
