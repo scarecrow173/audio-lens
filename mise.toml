@@ -258,7 +258,8 @@ run = "cargo test --locked -p al-media --test formal_wav --test formal_container
 # AVI clock start 1 件 + AVI clock advance 2 件 + AVI clock composition 3 件 +
 # AVI Float32 NaN stereo 接続 1 件 + C1 append finite-prefix production refinement 1 件 +
 # C1 two-chunk append composition 1 件 + C1 second-chunk missing-size first-error 1 件 +
-# C1 caller-loop finite witness 2 件 + C1 accepted caller success 1 件 + legacy containers 10 件の計 118 件。
+# C1 caller-loop finite witness 2 件 + C1 accepted caller success 1 件 +
+# C1 arbitrary-prefix unit-step 1 件 + legacy containers 10 件の計 119 件。
 # runner は全 harness に `-Z stubbing`
 # を渡して stub attribute 機構を有効化するが、stub attribute を
 # 持たない harness の検証意味論は変わらない。
@@ -332,7 +333,7 @@ run = "cargo test --locked -p al-media --test formal_wav --test formal_container
 # 上記 group は Required local proof の選択再実行単位として使う。
 # 19 件の legacy inventory は Required assurance 計算に含めず、
 # spike_ harness は canonical registry/coverage に混ぜない。
-# 未指定の全件 lane は現行 runner semantics 上 118 件を逐次実行する
+# 未指定の全件 lane は現行 runner semantics 上 119 件を逐次実行する
 # 運用確認であり、legacy timeout を含むため assurance pack Pass の
 # 同義語ではない。Daily Full CI への集約は design contract として
 # 維持するが、この task/workflow/runner semantics は変更しない。
@@ -344,18 +345,18 @@ run = "cargo test --locked -p al-media --test formal_wav --test formal_container
 # (環境不在は lane 失敗ではない — POLICIES §3)。実走して
 # verification 結果が出れば pass/fail で exit 0/1 の fail-closed。
 [tasks.test-formal-kani]
-description = "al-media WAV+MP4/AVI Kani bounded proofs via env-detect (118 registry harnesses or assurance-pack alias, Issue #256/#274)"
+description = "al-media WAV+MP4/AVI Kani bounded proofs via env-detect (119 registry harnesses or assurance-pack alias, Issue #256/#274)"
 run = "node tools/run-formal-kani.mjs"
 
 # Issue #274 AC9: controlled assurance-pack cost measurement。
 # `assurance-pack` alias は legacy inventory を除く canonical local proof
-# 99 件を 1 lane で逐次実行する。既存 85 件の測定は過去の集合であり、
+# 100 件を 1 lane で逐次実行する。既存 85 件の測定は過去の集合であり、
 # 現行 pack の cost とは区別する。measure-formal-cost は Run/Attempt/
 # Aggregate/Comparison を evidence/al274-cost-matrix-completion/ に記録し、
 # coverage matrix を更新する。smoke は選択単位の static validation のみで
 # Kani を実行しない。
 [tasks.measure-formal-cost]
-description = "Run controlled al-media canonical-local Kani assurance-pack cost measurement (99 proofs, long manual lane)"
+description = "Run controlled al-media canonical-local Kani assurance-pack cost measurement (100 proofs, long manual lane)"
 run = "node tools/measure-formal-cost.mjs --execute"
 
 [tasks.measure-formal-cost-smoke]

@@ -42,6 +42,7 @@
 | `mp4-c1-size-exhaustion` | post-revert | pass | 1/1 | 8.307 s | 344132 KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |
 | `mp4-c1-caller-loop` | post-revert | pass | 2/2 | 25.616 s | 421052 KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |
 | `mp4-c1-caller-success` | post-revert | pass | 1/1 | 18.696 s | 425044 KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |
+| `mp4-c1-arbitrary-caller` | post-revert | pass | 1/1 | 54.783 s | 4212860 KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |
 | `mp4-table-chunk-map` | canonical-entrypoint | pass | 14/14 | 580.185 s | 2596916 KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |
 | `mp4-table-time` | canonical-or-final | pass | 3/3 | 32.144 s | 397952 KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |
 | `mp4-table-finite-shape` | canonical-or-final | pass | 6/6 | 67.644 s | 3610864 KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |

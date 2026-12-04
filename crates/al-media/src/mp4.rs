@@ -2767,6 +2767,65 @@ mod proofs {
         ]
     }
 
+    const C1_ARBITRARY_PREFIX_ALLOC_LIMIT: usize = 1usize << 40;
+
+    fn any_vec_with_spare<T>() -> Vec<T> {
+        let len: usize = kani::any();
+        let elem = std::mem::size_of::<T>();
+        kani::assume(len <= C1_ARBITRARY_PREFIX_ALLOC_LIMIT);
+        kani::assume(len + 1 <= (isize::MAX as usize) / elem);
+        let layout = std::alloc::Layout::array::<T>(len + 1).unwrap();
+        let ptr = unsafe { std::alloc::alloc(layout) };
+        kani::assume(!ptr.is_null());
+        kani::arbitrary::slice_validity_assume::<T>(ptr, len);
+        unsafe { Vec::from_raw_parts(ptr as *mut T, len, len + 1) }
+    }
+
+    #[kani::proof]
+    #[kani::unwind(4)]
+    fn mp4_c1_append_unit_step_arbitrary_prefix_exact() {
+        let mut samples = any_vec_with_spare::<(u64, u32, u32)>();
+        let sizes = kani::arbitrary::any_vec_unbounded::<u32>();
+        kani::assume(sizes.len() <= C1_ARBITRARY_PREFIX_ALLOC_LIMIT);
+        let mut idx: usize = kani::any();
+        kani::assume(idx <= sizes.len());
+        let chunk_offset: u64 = kani::any();
+        let sd: u32 = kani::any();
+        let old_len = samples.len();
+        let old_idx = idx;
+        let witness_pos: usize = kani::any();
+        let witness_live = witness_pos < old_len;
+        let witness_value = if witness_live {
+            samples[witness_pos]
+        } else {
+            (0, 0, 0)
+        };
+        let size_at_idx = sizes.get(idx).copied();
+
+        let actual = append_chunk_samples(&mut samples, &sizes, &mut idx, chunk_offset, 1, sd);
+
+        if let Some(size) = size_at_idx {
+            let end = u128::from(chunk_offset) + u128::from(size);
+            let overflows = end > u128::from(u64::MAX);
+            assert_eq!(actual.is_ok(), !overflows);
+            assert_eq!(actual.is_err(), overflows);
+            assert_eq!(samples.len(), old_len + 1);
+            assert_eq!(samples[old_len], (chunk_offset, size, sd));
+            if overflows {
+                assert_eq!(idx, old_idx);
+            } else {
+                assert_eq!(idx, old_idx + 1);
+            }
+        } else {
+            assert!(actual.is_err());
+            assert_eq!(samples.len(), old_len);
+            assert_eq!(idx, old_idx);
+        }
+        if witness_live {
+            assert_eq!(samples[witness_pos], witness_value);
+        }
+    }
+
     #[kani::proof]
     #[kani::unwind(5)]
     fn mp4_c1_build_chunk_map_accepted_ordered_concat_bounded_exact() {

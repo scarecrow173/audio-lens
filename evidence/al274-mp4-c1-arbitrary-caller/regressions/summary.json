@@ -1,0 +1,58 @@
+[
+  {
+    "group": "mp4-c1-caller-loop",
+    "exit": 0,
+    "verdict": "pass",
+    "proofs": "2/2",
+    "elapsed_ms": 21378,
+    "max_rss_kb": 423684
+  },
+  {
+    "group": "mp4-c1-caller-success",
+    "exit": 0,
+    "verdict": "pass",
+    "proofs": "1/1",
+    "elapsed_ms": 13950,
+    "max_rss_kb": 427660
+  },
+  {
+    "group": "mp4-c1-chunk-loop",
+    "exit": 0,
+    "verdict": "pass",
+    "proofs": "1/1",
+    "elapsed_ms": 10372,
+    "max_rss_kb": 397704
+  },
+  {
+    "group": "mp4-c1-production-seam",
+    "exit": 0,
+    "verdict": "pass",
+    "proofs": "1/1",
+    "elapsed_ms": 13094,
+    "max_rss_kb": 462008
+  },
+  {
+    "group": "mp4-c1-size-exhaustion",
+    "exit": 0,
+    "verdict": "pass",
+    "proofs": "1/1",
+    "elapsed_ms": 9362,
+    "max_rss_kb": 394652
+  },
+  {
+    "group": "mp4-pcm-connection",
+    "exit": 0,
+    "verdict": "pass",
+    "proofs": "4/4",
+    "elapsed_ms": 236135,
+    "max_rss_kb": 3074928
+  },
+  {
+    "group": "mp4-table-chunk-map",
+    "exit": 0,
+    "verdict": "pass",
+    "proofs": "14/14",
+    "elapsed_ms": 197317,
+    "max_rss_kb": 2595852
+  }
+]

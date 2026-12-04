@@ -281,6 +281,7 @@ const MP4_C1_CALLER_LOOP_HARNESSES = [
 const MP4_C1_CALLER_SUCCESS_HARNESSES = [
   "mp4_c1_build_chunk_map_accepted_ordered_concat_bounded_exact",
 ];
+const MP4_C1_ARBITRARY_CALLER_HARNESSES = ["mp4_c1_append_unit_step_arbitrary_prefix_exact"];
 const MP4_PCM_EXTRACTION_HARNESSES = [
   "mp4_sample_byte_range_exact",
   "mp4_pcm_integer_sample_width8_exact",
@@ -361,6 +362,7 @@ const HARNESS_GROUPS = {
   "mp4-c1-size-exhaustion": MP4_C1_SIZE_EXHAUSTION_HARNESSES,
   "mp4-c1-caller-loop": MP4_C1_CALLER_LOOP_HARNESSES,
   "mp4-c1-caller-success": MP4_C1_CALLER_SUCCESS_HARNESSES,
+  "mp4-c1-arbitrary-caller": MP4_C1_ARBITRARY_CALLER_HARNESSES,
   "mp4-pcm-extraction": MP4_PCM_EXTRACTION_HARNESSES,
   "mp4-pcm-stream-copy": MP4_PCM_STREAM_COPY_HARNESSES,
   "mp4-pcm-decode": MP4_PCM_DECODE_HARNESSES,
@@ -423,6 +425,7 @@ const HARNESSES = [
   ...MP4_C1_SIZE_EXHAUSTION_HARNESSES,
   ...MP4_C1_CALLER_LOOP_HARNESSES,
   ...MP4_C1_CALLER_SUCCESS_HARNESSES,
+  ...MP4_C1_ARBITRARY_CALLER_HARNESSES,
   ...MP4_PCM_EXTRACTION_HARNESSES,
   ...MP4_PCM_STREAM_COPY_HARNESSES,
   ...MP4_PCM_DECODE_HARNESSES,
