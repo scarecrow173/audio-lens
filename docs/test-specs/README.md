@@ -100,3 +100,5 @@ Directory: `docs/test-specs`
 | TSPEC-034z99BMV8hBTVwYrwacBo | 可視化・エクスポート検証 | superseded | [visualization-export.md](./visualization-export.md) |
 | TSPEC-95de8a8613cf6cabb6 | Ruviform a1dec6e1 追従検証仕様 | approved | [ruviform-a1dec6e1-rev-watch.md](./ruviform-a1dec6e1-rev-watch.md) |
 | TSPEC-al274CloseoutEvaluation | Issue #274 closeout evidence evaluation の検証 | proposed | [al274-closeout-evaluation.md](./al274-closeout-evaluation.md) |
+| TSPEC-9e72598750d4d4ac9742 | Ruviform 8c1db4a3 追従検証仕様 | approved | [ruviform-8c1db4a3-rev-watch.md](./ruviform-8c1db4a3-rev-watch.md) |
+| TSPEC-ydJqlePUkMViYuADBejzZi | ruviform eea9e209 pin 追従の検証仕様 | approved | [ruviform-eea9e209-rev-watch.md](./ruviform-eea9e209-rev-watch.md) |

@@ -109,3 +109,5 @@ Directory: `docs/designs`
 | DESIGN-034yYLceYoIOUbV56hSfsg | 可視化・エクスポート設計 | superseded | [visualization-export.md](./visualization-export.md) |
 | DESIGN-829e6705fb3b23c08d | Ruviform a1dec6e1 追従設計 | approved | [ruviform-a1dec6e1-rev-watch.md](./ruviform-a1dec6e1-rev-watch.md) |
 | DESIGN-al274CloseoutEvaluation | Issue #274 closeout evidence evaluation の設計 | draft | [al274-closeout-evaluation.md](./al274-closeout-evaluation.md) |
+| DESIGN-ba0b25d4699a32d5f03b | Ruviform 8c1db4a3 追従設計 | approved | [ruviform-8c1db4a3-rev-watch.md](./ruviform-8c1db4a3-rev-watch.md) |
+| DESIGN-VxibNPMtkHUoSzNPFJPOgN | ruviform eea9e209 pin 追従の設計 | approved | [ruviform-eea9e209-rev-watch.md](./ruviform-eea9e209-rev-watch.md) |
