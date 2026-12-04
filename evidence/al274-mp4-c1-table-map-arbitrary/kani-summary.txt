@@ -1,0 +1,3 @@
+mp4-pcm-connection exit=0 verdict=pass proofs=4/4 proof_elapsed_sum_s=214.114 harness_span_s=214.118 max_rss_kib=3072396
+mp4-table-chunk-map exit=0 verdict=pass proofs=14/14 proof_elapsed_sum_s=136.106 harness_span_s=136.126 max_rss_kib=2597648
+lane_wall_s=not-measured (wrapper did not time the outer mise process; harness timestamps and per-proof costs above are exact)

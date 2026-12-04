@@ -1,0 +1,16 @@
+date_utc=2026-12-04T04:17:47Z
+os=Microsoft Windows 11 Pro x64 10.0.26300
+rust=rustc 1.99.1 (58cf8f9c3 2026-10-13)
+cargo=cargo 1.99.1 (5f94df478 2026-08-27)
+node=v26.12.1
+mise=2026.11.2 windows-x64 (2026-11-05)
+git_head=0d17586af8a05f9ae01471ae83dfff11b7e071a0
+sync_commit=0d17586af8a05f9ae01471ae83dfff11b7e071a0
+mp4_rs_blob=57db62e03831ccc8b2490a9b6313e32e794616a9
+sync_mp4_rs_blob=57db62e03831ccc8b2490a9b6313e32e794616a9
+ruviform_sha=15a2d0ca618cfb6d5f28aea81c753982590a8a1d
+wsl_kernel=Linux 6.6.87.2-microsoft-standard-WSL2
+wsl_arch=x86_64
+z3=Z3 version 5.3.3 - 64 bit - build hashcode 430d19e697e2ec9bad79ff210d41b4a7a5fcfa3e
+kani=Kani Rust Verifier 0.68.0 (cargo plugin)
+cbmc=CBMC 6.11.0

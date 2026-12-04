@@ -1,0 +1,55 @@
+stsc-base-domain
+sat
+stsc-run-step-progress
+unsat
+stsc-prefix-preservation
+unsat
+stsc-suffix-assignment-and-chunk-window
+unsat
+stsc-final-cover
+unsat
+stsc-nonfinal-frontier
+unsat
+append-base-domain
+sat
+append-success-progress-cursor-and-offset
+sat
+append-cursor-map-invariant
+unsat
+append-prefix-preservation
+unsat
+append-suffix-tuple
+unsat
+append-zero-size-progress
+sat
+append-final-sample-is-checked
+unsat
+append-missing-size-priority
+unsat
+append-overflow-classification-and-partial-tuple
+unsat
+append-success-domain
+sat
+append-overflow-domain
+sat
+append-missing-domain
+sat
+table-chunk-composition-domain
+sat
+table-chunk-progress-and-cursor-map-invariant
+unsat
+table-final-exact-exhaustion-accepts
+unsat
+table-trailing-size-reject
+unsat
+C1 table-map model: unexpected solver results
+concrete-zero-size-shift-witness
+sat
+((chunk-base 0)
+ (consumed 0)
+ (sample-offset 0)
+ (current-size 0)
+ (next-sample-offset 1)
+ (next-consumed 0)
+ (idx 0)
+ (next-idx 1))

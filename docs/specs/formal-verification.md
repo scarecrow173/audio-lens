@@ -98,7 +98,7 @@ WAV-PCM-CONV-007 overall と MP4/AVI の判断へ転用しない。
 2026-12-04 の[境界判断](../../evidence/al274-assurance-boundary-decision/decision.md)では、
 MP4-PCM-EXTRACT-007 の documented induction + parser oracle だけで overall Pass としない。
 C1/C2/C5 の任意長合成の machine-checked theorem と production 対応を Required とし、
-C2 の独立モデルの帰納義務と C5 の整数算術サブ境界は Pass。任意長の production 合成が未取得のため overall NotRun を維持する。
+C1/C2 の独立モデルの帰納義務と C5 の整数算術サブ境界は Pass。任意長の production 合成が未取得のため overall NotRun を維持する。
 既存 bounded proof と oracle の Pass はその宣言領域だけの保証である。
 
 WAV・MP4・AVI には共通の処理契約を適用する。同一 PCM 形式の無変換転送ではサンプル語の全ビットを保存する。浮動小数点の精度変換では、signaling と quiet の両方を NaN として扱い、変換の各方向で NaN → NaN と既存の非 NaN 精度を要求する。精度変換で NaN の符号・payload・quiet bit の完全保存は Accepted residual とする。DSP・解析・再生の非有限値処理は各製品境界で規定する。[PCM の処理境界と NaN 契約](./formal-verification-boundary.md#pcm-の処理境界と-nan-契約)
@@ -533,7 +533,7 @@ suite と `#[cfg(kani)]` bounded proof harness を同居させる。
   Accepted residual であり、NaN 分類と非 NaN 精度を要求する。f64 のワイヤ同一性と
   C2 の byte copy は無変換転送の規則を適用する。
   C1/C2/C5 は production seam の prefix-transition proof、documented induction、parser oracle で接続し、
-  C3/C4/C6 は既存 proof/oracle に接続する。C1 の任意長 table→map、C2/C5 の production 任意長接続は Required / NotRun とし、
+  C3/C4/C6 は既存 proof/oracle に接続する。C1/C2/C5 の production 任意長接続は Required / NotRun とし、
   Property overall NotRun を維持する。
   [接続条件と手法の分担](../../evidence/al274-mp4-pcm-extract-boundary/boundary-analysis.md)と
   [C1/C2/C5 connection の実測](../../evidence/al274-mp4-pcm-connection-proof/verification.md)。
@@ -546,6 +546,13 @@ suite と `#[cfg(kani)]` bounded proof harness を同居させる。
   `kani::assume`、fmt/alloc/IO stub、proof-only production 置換は使わない。任意長は documented induction、
   4+ entries/multi-chunk/3ch/float stream は deterministic parser oracle で補完し、machine-checked arbitrary-length theorem とは分類しない。
   [境界・mutation・実測](../../evidence/al274-mp4-pcm-connection-proof/verification.md)。
+- **MP4-PCM-EXTRACT-007 C1 table→map モデル**:
+  任意有限 run/chunk/sample、u64 chunk base、u32 size/spc/sd、任意の既処理 prefix を対象に、stsc run 展開と sample append の空の base/任意の 1 step、table exhaustion を Z3 で検査した。
+  frontier/cursor の進行、checked offset、prefix 保存、size 0 の cursor 進行、最終 sample の overflow 拒否、残余 size の拒否を検査する。
+  数学的整数と位置関数の独立モデルは Required / Pass（Model）。帰納の合成は文書に記す。
+  Rust の `chunk_samples`/`build_chunk_map`/`append_chunk_samples`、Vec、usize/u32 変換、invalid run の任意長 exact complement、最初の error での停止への接続は Required / NotRun。
+  4+ entries や multi-chunk の production Kani 網羅、parser whole-call、allocation はモデルの範囲外。
+  [境界・Sync Commit・実測](../../evidence/al274-mp4-c1-table-map-arbitrary/verification.md)。
 - **MP4-PCM-EXTRACT-007 C2 の選択 entry 連結モデル**:
   u64 offset/入力長、u32 size/description、任意有限 entry 数と位置関数の全 byte 値を対象に、空の base と任意の 1 step を Z3 で検査した。
   skip/append での処理件数の進行、順序と累積長、prefix 保存、overflow を優先する最初の error を検査する。
