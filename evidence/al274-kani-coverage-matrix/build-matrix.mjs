@@ -9,6 +9,7 @@ const outDir = "evidence/al274-kani-coverage-matrix";
 const mp4TheoremEvidence = "evidence/al274-mp4-arbitrary-length-theorem";
 const mp4CopyModelEvidence = "evidence/al274-mp4-c1-c2-arbitrary-theorem";
 const mp4TableMapModelEvidence = "evidence/al274-mp4-c1-table-map-arbitrary";
+const mp4CallerLoopModelEvidence = "evidence/al274-mp4-c1-caller-loop-induction";
 const baseline = "6ca980710fa7b34a3c29182f0c597ed8098711eb";
 const runnerPath = "tools/run-formal-kani.mjs";
 const runner = fs.readFileSync(path.join(repo, runnerPath), "utf8");
@@ -1603,7 +1604,7 @@ const connectionOverride = {
   "MP4-TABLE-005":
     "parser が stts/ctts/stsz count 一致と stsc/stsz 写像数を保証し、pts_series と build_chunk_map を production timing/extraction path から呼ぶこと。finite-shape proof は fixed structural representative、mp4_chunk_map_prefix_step_bounded_exact は prefix 保持の 1 transition、parser oracle は実 decode_mp4 の受理/拒否接続観測。任意長合成は documented induction、whole-call symbolic proof は Deferred",
   "MP4-PCM-EXTRACT-007":
-    "C1 table→map、C2 description index→filter/copy、C3 bytes/layout→validation、C4 width/layout→scalar、C5 sample index→frame/channel、C6 parser→first PCM selection。C1/C2 の独立モデルの帰納義務と C5 の整数算術モデルは Pass。C1/C2/C5 の production 対応は Required/NotRun",
+    "C1 table→map、C2 description index→filter/copy、C3 bytes/layout→validation、C4 width/layout→scalar、C5 sample index→frame/channel、C6 parser→first PCM selection。C1 table/caller-loop と C2 の独立モデルの帰納義務、C5 の整数算術モデルは Pass。C1/C2/C5 の production 対応は Required/NotRun",
   "AVI-TIME-004":
     "packet_ticks が avi_stream_clock_initial/step の production seam を使い、scalar error を既存 malformed reason へ写像すること。1 packet state composition は Pass、複数 packet accumulation/stream separation/parser integration の接続は未証明",
 };
@@ -2245,6 +2246,27 @@ const matrix = {
             cost: { elapsed_s: 0.02, max_rss_kib: 33536 },
           },
           {
+            id: "C1 spc=1 caller-loop result induction model",
+            target:
+              "独立 cvc5 structural-induction モデルの zipped unit-chunk caller input、missing size、overflow、trailing exactness、result collapse、ordered concatenation/index correspondence の帰納義務",
+            domain:
+              "任意有限 unit chunk list、各 chunk の u64 base、現在 idx に対応する u32 size または exhaustion、nonzero u32 sd、追加の trailing size count。成功は no-overflow/no-missing/no-trailing の exact complement。Rust Vec/usize/allocation はモデル外",
+            requirement_state: "Required",
+            verdict: "Pass",
+            assurance_kind: "Model",
+            invariant:
+              "caller loop result は accepted exact complement に一致し、成功時の tuple 数は chunk 数、順序連結と index 対応を保つ。missing size/end overflow/trailing sizes は受理しない",
+            residual:
+              "production build_chunk_map の outer loop/Vec growth/idx mutation への direct refinement、spc!=1、stsc expansion、cross-language oracle equivalence、allocation、parser whole-call は未接続",
+            sync_commit: "bc64b8af18e6cabac764c760ae0595511c2e6aaf",
+            artifact_path: `${mp4CallerLoopModelEvidence}/c1-caller-loop-induction.smt2`,
+            artifact_sha256: "82b551fbd0588d706ab38c2c701de1a37f1fd845d20c3566249699c7174569bf",
+            evidence_path: `${mp4CallerLoopModelEvidence}/boundary-analysis.md`,
+            verification_path: `${mp4CallerLoopModelEvidence}/verification.md`,
+            result_path: `${mp4CallerLoopModelEvidence}/model-canonical-post-revert/output.txt`,
+            cost: { elapsed_s: 0.12, max_rss_kib: 25856 },
+          },
+          {
             id: "C1 table → map production connection",
             target:
               "Rust chunk_samples/build_chunk_map/append_chunk_samples の任意長接続、Vec・usize/u32 変換、最初の error 停止",
@@ -2326,7 +2348,7 @@ const matrix = {
         },
       ],
       overall_verdict_note:
-        "C1/C2 の独立モデルの帰納義務と C5 の整数算術モデルは Pass。C1/C2/C5 の production 対応は Required/NotRun。Property overall は NotRun",
+        "C1 table/caller-loop と C2 の独立モデルの帰納義務、C5 の整数算術モデルは Pass。C1/C2/C5 の production 対応は Required/NotRun。Property overall は NotRun",
     },
   },
   cost_matrix_design: {

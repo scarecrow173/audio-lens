@@ -1,0 +1,2 @@
+"accept-exact-complement"
+cvc5 interrupted by SIGTERM.

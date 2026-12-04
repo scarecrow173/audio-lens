@@ -531,7 +531,10 @@ if (matrix) {
   const subboundaries = theorem?.subboundaries ?? [];
   const copyModel = subboundaries.find((row) => row.id === "C2 selected entry concatenation model");
   const tableMapModel = subboundaries.find((row) => row.id === "C1 table → map induction model");
-  const completedModels = [copyModel, tableMapModel];
+  const callerLoopModel = subboundaries.find(
+    (row) => row.id === "C1 spc=1 caller-loop result induction model",
+  );
+  const completedModels = [copyModel, tableMapModel, callerLoopModel];
   const [indexModel, ...pending] = subboundaries.filter((row) => !completedModels.includes(row));
   if (
     !theorem?.evidence_path ||

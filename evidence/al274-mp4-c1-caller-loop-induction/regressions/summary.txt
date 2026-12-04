@@ -1,0 +1,10 @@
+| group | exit | verdict | proofs | elapsed ms | max RSS KiB |
+| --- | ---: | --- | --- | ---: | ---: |
+| mp4-c1-arbitrary-caller | 0 | pass | 1/1 | 56186 | 4214832 |
+| mp4-c1-caller-success | 0 | pass | 1/1 | 16974 | 427484 |
+| mp4-c1-caller-loop | 0 | pass | 2/2 | 21829 | 423236 |
+| mp4-c1-size-exhaustion | 0 | pass | 1/1 | 9588 | 394780 |
+| mp4-c1-chunk-loop | 0 | pass | 1/1 | 11936 | 397592 |
+| mp4-c1-production-seam | 0 | pass | 1/1 | 19395 | 461980 |
+| mp4-pcm-connection | 0 | pass | 4/4 | 225009 | 3077528 |
+| mp4-table-chunk-map | 0 | pass | 14/14 | 297456 | 2601928 |

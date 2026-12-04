@@ -1,0 +1,13 @@
+"accept-exact-complement"
+unsat
+"trailing-exact-complement"
+unknown
+"exact-consumption-length"
+unsat
+"result-tuples-correspondence"
+unsat
+"ordered-concatenation"
+unsat
+"index-correspondence"
+unsat
+C1 caller-loop induction model: unexpected solver results
