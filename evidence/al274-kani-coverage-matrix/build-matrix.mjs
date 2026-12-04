@@ -8,6 +8,7 @@ const repo = process.cwd();
 const outDir = "evidence/al274-kani-coverage-matrix";
 const mp4TheoremEvidence = "evidence/al274-mp4-arbitrary-length-theorem";
 const mp4CopyModelEvidence = "evidence/al274-mp4-c1-c2-arbitrary-theorem";
+const mp4TableMapModelEvidence = "evidence/al274-mp4-c1-table-map-arbitrary";
 const baseline = "6ca980710fa7b34a3c29182f0c597ed8098711eb";
 const runnerPath = "tools/run-formal-kani.mjs";
 const runner = fs.readFileSync(path.join(repo, runnerPath), "utf8");
@@ -1385,7 +1386,7 @@ function allocationFor(id) {
       kani_exhaustive_scope:
         "固定幅 scalar と range、validation/dispatch 算術、fixed stereo/two-frame ordering、C1/C2/C5 の production seam prefix-transition（Pass は宣言済み領域のみ）",
       bounded_model_scope:
-        "table/copy/frame の有限形状と prefix step。独立 C2 モデルは任意位置の帰納義務、C5 モデルは整数算術を検査。production の 4+ entries・複数 chunk・大容量は parser oracle/generated regression で補完する",
+        "table/copy/frame の有限形状と prefix step。独立 C1/C2 モデルは任意位置の帰納義務、C5 モデルは整数算術を検査。production の 4+ entries・複数 chunk・大容量は parser oracle/generated regression で補完する",
       proptest_integration_scope:
         "独立 oracle による stream/shape/順序に加え、実 parser の multi-description/track selection、最初の Ok 固定、unsupported/missing table observation、incomplete table の structural 分類を deterministic oracle で確認する。Fuzzing は異常入力探索。Required な形式的接続の代替にはしない",
       lean_candidate_scope:
@@ -1443,7 +1444,7 @@ const connectionOverride = {
   "MP4-TABLE-005":
     "parser が stts/ctts/stsz count 一致と stsc/stsz 写像数を保証し、pts_series と build_chunk_map を production timing/extraction path から呼ぶこと。finite-shape proof は fixed structural representative、mp4_chunk_map_prefix_step_bounded_exact は prefix 保持の 1 transition、parser oracle は実 decode_mp4 の受理/拒否接続観測。任意長合成は documented induction、whole-call symbolic proof は Deferred",
   "MP4-PCM-EXTRACT-007":
-    "C1 table→map、C2 description index→filter/copy、C3 bytes/layout→validation、C4 width/layout→scalar、C5 sample index→frame/channel、C6 parser→first PCM selection。C2 の独立モデルの帰納義務と C5 の整数算術モデルは Pass。C1 の任意長合成と C2/C5 の production 対応は Required/NotRun",
+    "C1 table→map、C2 description index→filter/copy、C3 bytes/layout→validation、C4 width/layout→scalar、C5 sample index→frame/channel、C6 parser→first PCM selection。C1/C2 の独立モデルの帰納義務と C5 の整数算術モデルは Pass。C1/C2/C5 の production 対応は Required/NotRun",
   "AVI-TIME-004":
     "packet_ticks が avi_stream_clock_initial/step の production seam を使い、scalar error を既存 malformed reason へ写像すること。1 packet state composition は Pass、複数 packet accumulation/stream separation/parser integration の接続は未証明",
 };
@@ -1862,8 +1863,7 @@ const matrix = {
       {
         property_ids: ["MP4-PCM-EXTRACT-007"],
         boundary: "transparent same-format transfer",
-        scope:
-          "C2 の任意長 production 接続。C1 の map と C5 の production refinement を含む Property 全体",
+        scope: "C1/C2 の任意長 production 接続。C5 production refinement を含む Property 全体",
         requirement_state: "Required",
         verdict: "NotRun",
         evidence_path: "evidence/al274-assurance-boundary-decision/decision.md",
@@ -2066,8 +2066,29 @@ const matrix = {
             cost: { elapsed_s: 0.02, max_rss_kib: 34048 },
           },
           {
-            id: "C1 table → map",
-            target: "stsc run 展開、chunk 内 checked offset、cursor と map prefix",
+            id: "C1 table → map induction model",
+            target: "独立 QF_UFLIA モデルの stsc run/append step と table exhaustion の帰納義務",
+            domain:
+              "任意有限 run/chunk/sample、sentinel chunks+1 が u32 に収まる成功領域、u64 chunk base/offset、u32 size/spc/sd、任意の既処理 prefix。数学的 cursor/consumed",
+            requirement_state: "Required",
+            verdict: "Pass",
+            assurance_kind: "Model",
+            invariant:
+              "stsc append は frontier を進め assignment prefix を保存。sample append は cursor/map_len を進め tuple offset=base+consumed・prefix 保存・最終 sample の overflow 拒否。全 chunk 成功後は exact exhaustion",
+            residual:
+              "帰納の合成は文書。Rust caller/Vec/usize-u32 conversion の refinement、invalid run の任意長 exact complement、最初の error 停止、allocation、parser whole-call はモデル外",
+            sync_commit: "0d17586af8a05f9ae01471ae83dfff11b7e071a0",
+            artifact_path: `${mp4TableMapModelEvidence}/c1-table-map.smt2`,
+            artifact_sha256: "0ae3953d47f65b9df7473efb8377a80f3687e7bd385fbc93af2764b3fa83e0e3",
+            evidence_path: `${mp4TableMapModelEvidence}/boundary-analysis.md`,
+            verification_path: `${mp4TableMapModelEvidence}/verification.md`,
+            result_path: `${mp4TableMapModelEvidence}/c1-post-revert.txt`,
+            cost: { elapsed_s: 0.02, max_rss_kib: 33536 },
+          },
+          {
+            id: "C1 table → map production connection",
+            target:
+              "Rust chunk_samples/build_chunk_map/append_chunk_samples の任意長接続、Vec・usize/u32 変換、最初の error 停止",
             requirement_state: "Required",
             verdict: "NotRun",
           },
@@ -2093,9 +2114,9 @@ const matrix = {
           postcondition:
             "各 chunk の ordered suffix を prefix 保持で追加し、count mismatch/overflow では map を返さない",
           evidence:
-            "mp4-table-finite-shape Pass + mp4_chunk_map_prefix_step_bounded_exact Pass + documented induction + multi-chunk parser oracle",
+            "mp4-table-finite-shape Pass + mp4_chunk_map_prefix_step_bounded_exact Pass + 独立 C1 モデルの帰納義務 Pass + multi-chunk parser oracle",
           residual:
-            "任意長 invariant は machine-checked theorem ではない。spc/sizes len 5+ と whole parser symbolic proofは未証明",
+            "Rust 任意長接続、usize/u32 sentinel、invalid run exact complement、最初の error 停止は NotRun。spc/sizes len 5+ と whole parser symbolic proofは未証明",
         },
         {
           id: "C2 chunk map → sample extraction/copy",
@@ -2146,7 +2167,7 @@ const matrix = {
         },
       ],
       overall_verdict_note:
-        "C2 の独立モデルの帰納義務と C5 の整数算術モデルは Pass。C1 の任意長合成と C2/C5 の production 対応は Required/NotRun。Property overall は NotRun",
+        "C1/C2 の独立モデルの帰納義務と C5 の整数算術モデルは Pass。C1/C2/C5 の production 対応は Required/NotRun。Property overall は NotRun",
     },
   },
   cost_matrix_design: {
@@ -2286,7 +2307,7 @@ md += `\n[fixed small float C4/C5 の接続と入力領域](../../${mp4ExtractDe
 md += `\n[fixed 2-entry first PCM selection の接続と入力領域](../../${mp4ExtractDesign.first_selection.evidence_path})。selection proof は scan order/stop rule のみを担い、parser whole-call symbolic proof や len3 以降へ転用しない。\n`;
 md += `\n[C1/C2/C5 prefix-transition connection の接続と入力領域](../../${mp4ExtractDesign.connection_closure.evidence_path})。documented induction は machine-checked arbitrary-length theorem と同じ assurance kind ではない。\n`;
 const mp4Theorem = mp4ExtractDesign.arbitrary_length_theorem;
-md += `\n[任意長証明の境界](../../${mp4Theorem.evidence_path})と[C5 の補助モデル検証](../../${mp4Theorem.verification_path})。\n\n| 接続 | 検証対象 | 要求 | 判定 | 保証種別 |\n| --- | --- | --- | --- | --- |\n`;
+md += `\n[任意長証明の境界](../../${mp4Theorem.evidence_path})と[C5 の補助モデル検証](../../${mp4Theorem.verification_path})。C1/C2 のモデルは各行の evidence を参照する。\n\n| 接続 | 検証対象 | 要求 | 判定 | 保証種別 |\n| --- | --- | --- | --- | --- |\n`;
 for (const row of mp4Theorem.subboundaries) {
   md += `| ${esc(row.id)} | ${esc(row.domain ? `${row.target}。${row.domain}` : row.target)} | ${row.requirement_state} | ${row.verdict} | ${row.assurance_kind ?? "—"} |\n`;
 }
@@ -2331,7 +2352,7 @@ cost += `\n## 実装済み proof familyの要点\n\n| family | canonical/post-re
 | WAV writer integer encode | 上表の post-revert 3 proof。単独 solver spike と decode 3 group の近傍再実行コストは [slice verification](../al274-wav-writer-integer-encode-proof/verification.md) | 全 f64 bit pattern の scalar encode と wire byte exactness を照合。legacy S16/S24/S32 writer whole-call は表現可能値での round-trip を対象とし、600 s trial は 631–632 s で timeout（symex 中の RSS 2.1–2.2 GiB、peak ではない）。保証も計測条件も違い、速度比は算出しない |
 | WAV writer float encode | 上表の post-revert 2 proof。spike と近傍再実行コストは [slice verification](../al274-wav-writer-float-encode-proof/verification.md) | 全 f64 bit pattern の scalar encode を照合。legacy Float32 whole-call round-trip trial は 947 s で timeout（symex 中の 2.4 GiB は peak ではない）、Float64 trial の完了値はない。保証と計測条件が異なるため速度比は算出しない |
 | MP4 PCM declaration/capability | initial 21.483 s / 336772 KiB、post-revert 19.373 s / 315984 KiB | cache条件差は保証差ではない。選択再実行は約20秒級 |\n| MP4 table chunk-map | canonical entrypoint 580.185 s / 2596916 KiB、post-revert direct runner 151.571 s / 2596700 KiB | compositional familyはpassするが、len2/chunks3 proofが高cost。direct dynamic trialのabort値は完了costにしない |\n| MP4 PCM scalar extraction/integer conversion | initial 179.887 s / 429548 KiB、post-revert 39.997 s / 429148 KiB | cacheが温まったpost-revertは約40秒。両条件を混ぜた速度比は計算しない |\n| MP4 PCM stream-copy | canonical 254.409 s / 3525628 KiB、post-revert 383.199 s / 3526920 KiB | first-error proofがcost cliff。3 entry/10 byte/最大6 byte outputでも max RSS 3526920 KiB(約3.53 GB、約3.36 GiB)に達した |
-| MP4 PCM decode validation/ordering | canonical 84.794 s / 507316 KiB、post-revert 89.121 s / 507660 KiB | symbolic shape selector を固定 stereo/two-frame へ structural split したことで production decode stream proof が予算内に入った。mono/他 frame 数・任意長は未証明 |\n| MP4 PCM connection prefix-transition | 上表の mp4-pcm-connection 4 proof | C1/C2/C5 の 1 step proof を production seam で実施。任意長は documented induction と parser oracle に分け、表の完了時間を任意長 proof の cost に転用しない |\n| AVI PCM integration | 上表の avi-pcm-integration 3 proof | 先行 wb 連結は byte copy まで。新 proof は mono 1 sample と固定異常入力を実 decoder まで通す。旧 whole-call は timeout で計測条件も異なる。[検証証跡](../al274-avi-pcm-conversion-proof/verification.md) |
+| MP4 PCM decode validation/ordering | canonical 84.794 s / 507316 KiB、post-revert 89.121 s / 507660 KiB | symbolic shape selector を固定 stereo/two-frame へ structural split したことで production decode stream proof が予算内に入った。mono/他 frame 数・任意長は未証明 |\n| MP4 PCM connection prefix-transition | 上表の mp4-pcm-connection 4 proof | C1/C2/C5 の 1 step proof を production seam で実施。任意長は独立モデルの帰納義務と parser oracle に分け、表の完了時間を任意長 proof の cost に転用しない |\n| AVI PCM integration | 上表の avi-pcm-integration 3 proof | 先行 wb 連結は byte copy まで。新 proof は mono 1 sample と固定異常入力を実 decoder まで通す。旧 whole-call は timeout で計測条件も異なる。[検証証跡](../al274-avi-pcm-conversion-proof/verification.md) |
 | AVI Float32 NaN stereo 接続 | 上表の avi-pcm-nan 1 proof | mono の有限 float proof に対し、先頭 channel の全 Float32 NaN 語を stereo 2 frame の実 WAVEFORMATEX decoder へ接続する。異なる入力領域の追加費用として記録する。[検証証跡](../al274-nan-classification-integration/verification.md) |\n\n## stream-copy cost cliff\n\n\`mp4_extract_sample_bytes_first_error_bounded_exact\` は post-revert で 259.420 s・3526920 KiBだった。Specで「約3.53 GiB」と呼ばれている値は、正確には 3526920 KiB、十進では約3.53 GB、二進では約3.36 GiBである。重要なのは単位の丸めではなく、3 entry・10 byte data・選択ごと最大2 byteという小さい bounded streamでも 4 GiB未満の設計天井へ比較的近いことである。\n\nこの事実から、4+ entries、任意長 Vec、multi-chunk table materialization、float conversion、frame/interleaving、parser integrationへ直接拡張しない。拡張には、memoryを支配する cross product/oracle/production loop分解の再設計が先である。\n\n## 旧 whole-call proofとの比較不能条件\n\n- 旧 canonical laneは 1500 秒/proofで 20/21 が timeoutした。timeout到達は proof完了コストではない。\n- trial capは 600/900/1200 秒、canonical capは1500秒であり、条件が異なる。\n- 旧RSSの多くは進行中サンプルで、新規local proofは \`/usr/bin/time -v\` のmax RSSである。\n- 保証範囲も違う。旧proofはwriter/container/allocation/fmtを含むwhole-callで、新規proofは狭いlocal seamである。\n- したがって速度比・メモリ削減率は計算しない。comparableなのは同一group内の選択再実行costだけである。partialなのはdetect_format small proof程度で、boundary差を考慮しても直接比較はしない。\n\n## 次のimplementation candidate(実装しない前提の優先順位)
 
 production \`decode_pcm_bytes\` の mid-sample/mid-frame validation と fixed small integer stream order/interleaving proof は PR #313 で実装済み。WAV-PCM-LAYOUT-006 scalar validation は PR #316、WAV-PCM-CONV-007 integer decode は PR #319、float decode は PR #321 で実証した。writer integer / float encode scalar は全 \`f64\` bit pattern を実用予算内で照合できた。次候補は MP4/AVI residual の個別 boundary analysis である。mono/他 frame 数・任意長 stream は decode validation/ordering の residual として別途評価する。

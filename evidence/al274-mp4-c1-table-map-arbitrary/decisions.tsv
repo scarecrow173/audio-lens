@@ -1,0 +1,5 @@
+what	why	evidence	result
+C1 table→map の base/step を線形算術で検査する	任意長 Vec・multi-chunk table を直接展開する場合は既存 Kani の cost cliff がある	c1-table-map.smt2	stsc/append/table exhaustion の反例照会を実行
+sample offset を chunk base と consumed の関係で抽象化する	production cursorだけでは chunk 内 checked offset の帰納仮定を表せない	boundary-analysis.md	sample_offset = chunk_base + consumed を明示し、overflow と prefix 保存を検査
+consumed=0 で next_offset を進める mutation を注入する	zero-size sample でも cursor 進行と offset 不変を oracle が区別することを確認する	c1-counterexample.txt	2件の proof obligation が unexpected sat となり byte-for-byte revert 後に Pass
+既存の二つの Kani group を再実行する	production seam と C1 table 境界の有界回帰を確認する	kani-summary.txt	mp4-pcm-connection 4/4 と mp4-table-chunk-map 14/14 が Pass
