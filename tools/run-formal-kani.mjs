@@ -271,6 +271,9 @@ const MP4_PCM_CONNECTION_HARNESSES = [
 ];
 const MP4_C1_PRODUCTION_SEAM_HARNESSES = ["mp4_c1_append_chunk_model_refinement_bounded_exact"];
 const MP4_C1_CHUNK_LOOP_HARNESSES = ["mp4_c1_two_chunk_append_composition_bounded_exact"];
+const MP4_C1_SIZE_EXHAUSTION_HARNESSES = [
+  "mp4_c1_second_chunk_missing_size_first_error_bounded_exact",
+];
 const MP4_PCM_EXTRACTION_HARNESSES = [
   "mp4_sample_byte_range_exact",
   "mp4_pcm_integer_sample_width8_exact",
@@ -348,6 +351,7 @@ const HARNESS_GROUPS = {
   "mp4-pcm-connection": MP4_PCM_CONNECTION_HARNESSES,
   "mp4-c1-production-seam": MP4_C1_PRODUCTION_SEAM_HARNESSES,
   "mp4-c1-chunk-loop": MP4_C1_CHUNK_LOOP_HARNESSES,
+  "mp4-c1-size-exhaustion": MP4_C1_SIZE_EXHAUSTION_HARNESSES,
   "mp4-pcm-extraction": MP4_PCM_EXTRACTION_HARNESSES,
   "mp4-pcm-stream-copy": MP4_PCM_STREAM_COPY_HARNESSES,
   "mp4-pcm-decode": MP4_PCM_DECODE_HARNESSES,
@@ -407,6 +411,7 @@ const HARNESSES = [
   ...MP4_PCM_CONNECTION_HARNESSES,
   ...MP4_C1_PRODUCTION_SEAM_HARNESSES,
   ...MP4_C1_CHUNK_LOOP_HARNESSES,
+  ...MP4_C1_SIZE_EXHAUSTION_HARNESSES,
   ...MP4_PCM_EXTRACTION_HARNESSES,
   ...MP4_PCM_STREAM_COPY_HARNESSES,
   ...MP4_PCM_DECODE_HARNESSES,
