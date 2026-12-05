@@ -1,0 +1,33 @@
+$ mise exec -- prek run --all-files
+trim trailing whitespace.................................................Passed
+fix end of files.........................................................Passed
+mixed line ending........................................................Passed
+fix utf-8 byte order marker..............................................Passed
+check yaml...............................................................Passed
+check toml...............................................................Passed
+detect private key.......................................................Passed
+check illegal windows names..........................(no files to check)Skipped
+biome check --write......................................................Failed
+- hook id: biome-check
+- files were modified by this hook
+
+  Checked 46 files in 152ms. No fixes applied.
+  Checked 46 files in 175ms. No fixes applied.
+  Checked 46 files in 170ms. No fixes applied.
+  Checked 46 files in 154ms. No fixes applied.
+  Checked 46 files in 150ms. No fixes applied.
+  Checked 46 files in 119ms. No fixes applied.
+  Checked 46 files in 69ms. No fixes applied.
+  Checked 46 files in 159ms. Fixed 1 file.
+  Checked 46 files in 123ms. No fixes applied.
+  Checked 46 files in 147ms. No fixes applied.
+  Checked 46 files in 134ms. No fixes applied.
+  Checked 46 files in 125ms. No fixes applied.
+  Checked 46 files in 128ms. No fixes applied.
+  Checked 46 files in 143ms. No fixes applied.
+  Checked 45 files in 151ms. No fixes applied.
+  Checked 45 files in 116ms. No fixes applied.
+actionlint (changed workflows)...........................................Passed
+check-ci-workflow........................................................Passed
+check-ci-tracker-workflows...............................................Passed
+exit=1
