@@ -9,7 +9,7 @@
 
 ## upstream drift
 
-作業開始時の `git ls-remote https://github.com/scarecrow173/ruviform.git refs/heads/main` は候補 `8ed7cd7dd8e5e42eb43fe9bc280ed77f1eabd677` だった。最終確認時も同じ SHA で、drift はなかった。AudioLens upstream main も最終確認時に base `c72f9e22517b6a03750a6ddb35826451c781a0f4` と一致した。
+作業開始時と lane 完了直後の `git ls-remote https://github.com/scarecrow173/ruviform.git refs/heads/main` は候補 `8ed7cd7dd8e5e42eb43fe9bc280ed77f1eabd677` だった。PR 作成後の最終確認では upstream main が `46d2d1a646c73548bc8d131032f49d00cabd91b7` へ進んだ。`8ed7cd7d..46d2d1a6` は 1 commit / 6 files で、`.github/workflows/consumer-verify.yml`、`ci/consumer-verify` contract test、rf281 docs/test-spec/evidence の consumer-verify wiring 差分である。これは検証済み target に含まれない post-target drift なので、target は `8ed7cd7d` に固定し、未検証の drift を採用候補へ昇格しない。AudioLens upstream main は最終確認時に base `c72f9e22517b6a03750a6ddb35826451c781a0f4` と一致した。
 
 ## 上流差分と AudioLens の利用範囲
 
@@ -27,7 +27,7 @@ no-position input provenance test は `capture=None` と `frame_position=None` �
 
 | コマンド | exit | 観測結果 |
 | --- | ---: | --- |
-| `git ls-remote https://github.com/scarecrow173/ruviform.git refs/heads/main` | 0 | 開始時・最終確認時とも候補 `8ed7cd7d...`。 |
+| `git ls-remote https://github.com/scarecrow173/ruviform.git refs/heads/main` | 0 | 開始時・lane 完了時は候補 `8ed7cd7d...`。PR 作成後の最終確認では `46d2d1a6...` へ drift。 |
 | `node tools/update-ruviform-rev.mjs 8ed7cd7dd8e5e42eb43fe9bc280ed77f1eabd677` | 0 | 25 packages を候補 SHA へ更新。 |
 | `mise run sync-ui-deps` | 0 | `ui/vendor/ruviform/REV` が候補 SHA に一致。vendor は gitignore 対象。 |
 | `mise exec -- cargo fetch --locked` | 0 | locked fetch 成立。依存取得の補助証拠であり、canonical は mise task。 |
@@ -81,7 +81,7 @@ GPUI 系の compile/build では既存の `proc-macro-error2 v2.0.1` 将来互�
 | FORMAL | Pass | property suite 22 pass。Kani 証明とは別。 |
 | HYGIENE | Pass | toolchain/fmt/prek が exit 0。docs/evidence 追加後にも prek を再実行して exit 0。 |
 | REAL | Pass（blocked-probe 形状） | 9 cases が実 Window Pass を主張せず `not_run` / `environment_blocked`。GUI-L2 Pass ではない。 |
-| DRIFT | Pass | upstream main は開始時・最終確認時とも固定候補 `8ed7cd7d` と一致。 |
+| DRIFT | Pass | upstream main は最終確認で `46d2d1a6` へ進んだが、post-target drift として記録し、固定候補 `8ed7cd7d` を維持。 |
 
 ## pstack Verification
 
