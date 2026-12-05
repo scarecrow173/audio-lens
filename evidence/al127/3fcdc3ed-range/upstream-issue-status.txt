@@ -1,0 +1,6 @@
+$ gh issue view rf1171/rf1191/rf465/rf251/rf1118 status summary
+{"closedAt":null,"number":1171,"state":"OPEN","title":"[design/test] PCM サンプル語の無変換転送・精度変換契約と検証支援","url":"https://github.com/scarecrow173/ruviform/issues/1171"}
+{"closedAt":"2026-12-05T12:23:54Z","number":1191,"state":"CLOSED","title":"[bug/audio] virtual device loss で typed invalidation が surface しない","url":"https://github.com/scarecrow173/ruviform/issues/1191"}
+{"closedAt":null,"number":465,"state":"OPEN","title":"[migration/ui] Legacy WebView基盤の段階的廃止・撤去とGPUI移行後の3repo整合","url":"https://github.com/scarecrow173/ruviform/issues/465"}
+{"closedAt":"2026-12-05T15:36:00Z","number":251,"state":"CLOSED","title":"[audio-device] real backend input plumbing・実機検証（#187 design/PoC 後続実装）","url":"https://github.com/scarecrow173/ruviform/issues/251"}
+{"closedAt":"2026-12-05T16:08:28Z","number":1118,"state":"CLOSED","title":"[bug/audio] output timestamp の間欠的 mid-stream backward-then-catch-up","url":"https://github.com/scarecrow173/ruviform/issues/1118"}

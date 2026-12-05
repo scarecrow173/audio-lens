@@ -1,0 +1,205 @@
+$ git ls-remote https://github.com/scarecrow173/ruviform.git refs/heads/main
+3fcdc3ed2f6cc7a88cb4614ac769dac3044d4c3d	refs/heads/main
+
+$ git -C G:/repositry/audio-products/ruviform log --oneline --no-decorate 8ed7cd7d..3fcdc3ed
+3fcdc3ed docs(rf1118): closeout再評価3のdocs indexを更新 (#1203)
+b4086fa1 docs(rf1118): closeout再評価3の最終監査証跡を追加 (#1202)
+6b73dd3f docs(rf251): closeout evidence を最新 classification へ更新する (Refs #251) (#1201)
+543dced7 test(driver): evaluate device-loss eject invalidation path (rf#1191) (#1196)
+16844674 chore(ui): legacy browser/showcase 基盤の原子的物理撤去と CI/mise 契約更新 (#1197)
+ba59dbee docs(rf1171): ADR index に非有限PCM policy seamを追加 (#1199)
+4ae20a36 docs(rf1171): 非有限PCM policy seamの配置ADRを追加 (#1198)
+46d2d1a6 ci(consumer-verify): Synvelis OBS非干渉oracleをcanonical wiringへ接続 (#1195)
+
+$ git -C G:/repositry/audio-products/ruviform diff --stat 8ed7cd7d..3fcdc3ed
+ .github/workflows/ci.yml                           |  145 +-
+ .github/workflows/consumer-verify.yml              |   58 +-
+ .github/workflows/virtual-audio-driver-probe.yml   |    2 +-
+ .../tests/consumer-verify-yml-contract.test.mjs    |   44 +-
+ ci/daily/tests/ci-yml-contract.test.mjs            |   50 +-
+ docs/adr/README.md                                 |    1 +
+ docs/adr/issue-1171-nonfinite-pcm-policy-seam.md   |  231 +++
+ .../issue-465-legacy-webview-retirement-status.md  |   13 +-
+ docs/designs/README.md                             |    1 +
+ .../issue-1171-pcm-transfer-precision-oracle.md    |    4 +-
+ .../designs/issue-281-obs-consumer-oracle-lanes.md |   17 +-
+ docs/designs/issue-465-legacy-webview-p0p1.md      |   22 +-
+ docs/designs/rf1118-closeout-reassessment-3.md     |   95 +
+ .../issue-465-legacy-webview-inventory.md          |   51 +-
+ docs/evidence/audio-device-midi-evidence.md        |   18 +-
+ docs/impl/exp/rf1118-closeout-reassessment-3.md    |   86 +
+ docs/impl/ir/rf1118-closeout-reassessment-3.md     |   82 +
+ docs/specs/README.md                               |    1 +
+ docs/specs/issue-281-obs-consumer-oracle-lanes.md  |   29 +-
+ docs/specs/issue-465-legacy-webview-p0p1.md        |   26 +-
+ docs/specs/rf1118-closeout-reassessment-3.md       |   88 +
+ docs/test-specs/README.md                          |    1 +
+ .../issue-281-obs-consumer-oracle-lanes.md         |   19 +-
+ docs/test-specs/rf1118-closeout-reassessment-3.md  |   72 +
+ drivers/rvf-virtual-audio/common.cpp               |    7 +-
+ .../closeout-reassessment-3-artifact-audit.json    | 2095 ++++++++++++++++++++
+ evidence/rf1118/closeout-reassessment-3.md         |  181 ++
+ .../rf1171/nonfinite-pcm-policy-seam-adr/README.md |   90 +
+ evidence/rf1191/device-loss-invalidation.md        |  159 ++
+ evidence/rf251-audio-input/report.md               |  323 +--
+ evidence/rf281/obs-consumer-oracle-wiring.md       |   58 +
+ evidence/rf465/README.md                           |   36 +-
+ evidence/rf465/d1d2-removal-2026-12-05.json        |  143 ++
+ evidence/rf465/decision-log.tsv                    |    5 +
+ evidence/rf465/inventory.json                      |   94 +-
+ mise.toml                                          |   96 +-
+ tools/testsigned-driver/README.md                  |    2 +-
+ tools/testsigned-driver/TestDevice.ps1             |   54 +-
+ tools/virtual-audio-driver/Invoke-FaultCases.ps1   |   85 +-
+ ui/browser-test/README.md                          |   47 -
+ ui/browser-test/package-lock.json                  |   96 -
+ ui/browser-test/package.json                       |   21 -
+ ui/browser-test/page/analysis.ts                   |   41 -
+ ui/browser-test/page/daw.ts                        |   24 -
+ ui/browser-test/page/lifecycle.ts                  |   41 -
+ ui/browser-test/page/rvf-page.ts                   |  297 ---
+ ui/browser-test/page/showcase.ts                   |   49 -
+ ui/browser-test/pages/analysis.html                |   35 -
+ ui/browser-test/pages/daw.html                     |   35 -
+ ui/browser-test/pages/lifecycle.html               |   35 -
+ ui/browser-test/pages/showcase.html                |   35 -
+ ui/browser-test/playwright.config.ts               |   44 -
+ ui/browser-test/src/a11y.ts                        |   55 -
+ ui/browser-test/src/canvas.ts                      |  388 ----
+ ui/browser-test/src/control.ts                     |  219 --
+ ui/browser-test/src/events.ts                      |  166 --
+ ui/browser-test/src/evidence.ts                    |  146 --
+ ui/browser-test/src/fixtures.ts                    |   52 -
+ ui/browser-test/src/harness.ts                     |  260 ---
+ ui/browser-test/src/index.ts                       |   39 -
+ ui/browser-test/src/poll.ts                        |   56 -
+ ui/browser-test/src/protocol.ts                    |  166 --
+ ui/browser-test/src/receipts.ts                    |  102 -
+ ui/browser-test/src/serve.ts                       |  114 --
+ ui/browser-test/src/states.ts                      |   83 -
+ ui/browser-test/src/theme.ts                       |   66 -
+ ui/browser-test/test/analysis.spec.ts              |  220 --
+ ui/browser-test/test/daw.spec.ts                   |   81 -
+ ui/browser-test/test/lifecycle.spec.ts             |   78 -
+ ui/browser-test/test/showcase-gesture.spec.ts      |  148 --
+ ui/browser-test/test/showcase-states.spec.ts       |  133 --
+ ui/browser-test/test/showcase-theme.spec.ts        |   78 -
+ ui/browser-test/test/viz-canvas.spec.ts            |  109 -
+ ui/browser-test/tsconfig.build.json                |   12 -
+ ui/browser-test/tsconfig.json                      |   29 -
+ ui/showcase/README.md                              |  180 --
+ ui/showcase/examples/showcase.html                 |  134 --
+ ui/showcase/package-lock.json                      |  142 --
+ ui/showcase/package.json                           |   20 -
+ ui/showcase/src/consumers.ts                       |  314 ---
+ ui/showcase/src/demo-data.ts                       |  184 --
+ ui/showcase/src/demo-gateway.ts                    |  293 ---
+ ui/showcase/src/index.ts                           |   27 -
+ ui/showcase/src/mount.ts                           |  508 -----
+ ui/showcase/src/themes.ts                          |  126 --
+ ui/showcase/test/a11y.test.ts                      |  249 ---
+ ui/showcase/test/consumers.test.ts                 |  313 ---
+ ui/showcase/test/deps.test.ts                      |  227 ---
+ ui/showcase/test/env.ts                            |  355 ----
+ ui/showcase/test/helpers.ts                        |  143 --
+ ui/showcase/test/showcase.test.ts                  |  235 ---
+ ui/showcase/test/theme-matrix.test.ts              |  292 ---
+ ui/showcase/tsconfig.build.json                    |   18 -
+ ui/showcase/tsconfig.json                          |   26 -
+ 94 files changed, 3978 insertions(+), 7992 deletions(-)
+
+$ git -C G:/repositry/audio-products/ruviform diff --name-status 8ed7cd7d..3fcdc3ed
+M	.github/workflows/ci.yml
+M	.github/workflows/consumer-verify.yml
+M	.github/workflows/virtual-audio-driver-probe.yml
+M	ci/consumer-verify/tests/consumer-verify-yml-contract.test.mjs
+M	ci/daily/tests/ci-yml-contract.test.mjs
+M	docs/adr/README.md
+A	docs/adr/issue-1171-nonfinite-pcm-policy-seam.md
+M	docs/adr/issue-465-legacy-webview-retirement-status.md
+M	docs/designs/README.md
+M	docs/designs/issue-1171-pcm-transfer-precision-oracle.md
+M	docs/designs/issue-281-obs-consumer-oracle-lanes.md
+M	docs/designs/issue-465-legacy-webview-p0p1.md
+A	docs/designs/rf1118-closeout-reassessment-3.md
+M	docs/discovery/issue-465-legacy-webview-inventory.md
+M	docs/evidence/audio-device-midi-evidence.md
+A	docs/impl/exp/rf1118-closeout-reassessment-3.md
+A	docs/impl/ir/rf1118-closeout-reassessment-3.md
+M	docs/specs/README.md
+M	docs/specs/issue-281-obs-consumer-oracle-lanes.md
+M	docs/specs/issue-465-legacy-webview-p0p1.md
+A	docs/specs/rf1118-closeout-reassessment-3.md
+M	docs/test-specs/README.md
+M	docs/test-specs/issue-281-obs-consumer-oracle-lanes.md
+A	docs/test-specs/rf1118-closeout-reassessment-3.md
+M	drivers/rvf-virtual-audio/common.cpp
+A	evidence/rf1118/closeout-reassessment-3-artifact-audit.json
+A	evidence/rf1118/closeout-reassessment-3.md
+A	evidence/rf1171/nonfinite-pcm-policy-seam-adr/README.md
+A	evidence/rf1191/device-loss-invalidation.md
+M	evidence/rf251-audio-input/report.md
+A	evidence/rf281/obs-consumer-oracle-wiring.md
+M	evidence/rf465/README.md
+A	evidence/rf465/d1d2-removal-2026-12-05.json
+M	evidence/rf465/decision-log.tsv
+M	evidence/rf465/inventory.json
+M	mise.toml
+M	tools/testsigned-driver/README.md
+M	tools/testsigned-driver/TestDevice.ps1
+M	tools/virtual-audio-driver/Invoke-FaultCases.ps1
+D	ui/browser-test/README.md
+D	ui/browser-test/package-lock.json
+D	ui/browser-test/package.json
+D	ui/browser-test/page/analysis.ts
+D	ui/browser-test/page/daw.ts
+D	ui/browser-test/page/lifecycle.ts
+D	ui/browser-test/page/rvf-page.ts
+D	ui/browser-test/page/showcase.ts
+D	ui/browser-test/pages/analysis.html
+D	ui/browser-test/pages/daw.html
+D	ui/browser-test/pages/lifecycle.html
+D	ui/browser-test/pages/showcase.html
+D	ui/browser-test/playwright.config.ts
+D	ui/browser-test/src/a11y.ts
+D	ui/browser-test/src/canvas.ts
+D	ui/browser-test/src/control.ts
+D	ui/browser-test/src/events.ts
+D	ui/browser-test/src/evidence.ts
+D	ui/browser-test/src/fixtures.ts
+D	ui/browser-test/src/harness.ts
+D	ui/browser-test/src/index.ts
+D	ui/browser-test/src/poll.ts
+D	ui/browser-test/src/protocol.ts
+D	ui/browser-test/src/receipts.ts
+D	ui/browser-test/src/serve.ts
+D	ui/browser-test/src/states.ts
+D	ui/browser-test/src/theme.ts
+D	ui/browser-test/test/analysis.spec.ts
+D	ui/browser-test/test/daw.spec.ts
+D	ui/browser-test/test/lifecycle.spec.ts
+D	ui/browser-test/test/showcase-gesture.spec.ts
+D	ui/browser-test/test/showcase-states.spec.ts
+D	ui/browser-test/test/showcase-theme.spec.ts
+D	ui/browser-test/test/viz-canvas.spec.ts
+D	ui/browser-test/tsconfig.build.json
+D	ui/browser-test/tsconfig.json
+D	ui/showcase/README.md
+D	ui/showcase/examples/showcase.html
+D	ui/showcase/package-lock.json
+D	ui/showcase/package.json
+D	ui/showcase/src/consumers.ts
+D	ui/showcase/src/demo-data.ts
+D	ui/showcase/src/demo-gateway.ts
+D	ui/showcase/src/index.ts
+D	ui/showcase/src/mount.ts
+D	ui/showcase/src/themes.ts
+D	ui/showcase/test/a11y.test.ts
+D	ui/showcase/test/consumers.test.ts
+D	ui/showcase/test/deps.test.ts
+D	ui/showcase/test/env.ts
+D	ui/showcase/test/helpers.ts
+D	ui/showcase/test/showcase.test.ts
+D	ui/showcase/test/theme-matrix.test.ts
+D	ui/showcase/tsconfig.build.json
+D	ui/showcase/tsconfig.json

@@ -1,0 +1,18 @@
+$ gh run list -R scarecrow173/ruviform --commit 3fcdc3ed2f6cc7a88cb4614ac769dac3044d4c3d --limit 50 --json databaseId,workflowName,displayTitle,headSha,event,status,conclusion,url,createdAt
+[]
+gh_exit=0
+
+$ gh api repos/scarecrow173/ruviform/commits/3fcdc3ed.../status
+{"state":"pending","statuses":[],"total_count":0}
+gh_exit=0
+
+$ gh pr view 1200 -R scarecrow173/ruviform --json number,state,title,url,mergedAt
+GraphQL: Could not resolve to a PullRequest with the number of 1200. (repository.pullRequest)
+gh_exit=1
+$ gh api repos/scarecrow173/ruviform/commits/3fcdc3ed.../check-runs
+{"check_runs":[],"total_count":0}
+gh_exit=0
+
+$ gh issue view 1200 -R scarecrow173/ruviform --json number,state,title,url,closedAt
+{"closedAt":null,"number":1200,"state":"OPEN","title":"[TIM-03 upstream] 絶対 due・fail-closed late・atomic control group・correlation token の scheduled control contract","url":"https://github.com/scarecrow173/ruviform/issues/1200"}
+gh_exit=0

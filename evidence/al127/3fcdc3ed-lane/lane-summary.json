@@ -1,0 +1,437 @@
+{
+  "generated_at": "2026-12-05T17:26:04.733Z",
+  "resultLine": "canonical_lane_result=all-exit-0",
+  "allExitZero": true,
+  "entries": [
+    {
+      "ordinal": 1,
+      "name": "verify-toolchain",
+      "exit": 0,
+      "seconds": 2,
+      "log": "logs/01-verify-toolchain.log",
+      "cargoTotals": {
+        "passed": 0,
+        "failed": 0,
+        "ignored": 0,
+        "suites": 0
+      },
+      "nodeTest": {}
+    },
+    {
+      "ordinal": 2,
+      "name": "sync-ui-deps",
+      "exit": 0,
+      "seconds": 0,
+      "log": "logs/02-sync-ui-deps.log",
+      "cargoTotals": {
+        "passed": 0,
+        "failed": 0,
+        "ignored": 0,
+        "suites": 0
+      },
+      "nodeTest": {}
+    },
+    {
+      "ordinal": 3,
+      "name": "cargo-fetch-locked",
+      "exit": 0,
+      "seconds": 2,
+      "log": "logs/03-cargo-fetch-locked.log",
+      "cargoTotals": {
+        "passed": 0,
+        "failed": 0,
+        "ignored": 0,
+        "suites": 0
+      },
+      "nodeTest": {}
+    },
+    {
+      "ordinal": 4,
+      "name": "check-ruviform-lock",
+      "exit": 0,
+      "seconds": 1,
+      "log": "logs/04-check-ruviform-lock.log",
+      "cargoTotals": {
+        "passed": 0,
+        "failed": 0,
+        "ignored": 0,
+        "suites": 0
+      },
+      "nodeTest": {}
+    },
+    {
+      "ordinal": 5,
+      "name": "check-ruviform-rev",
+      "exit": 0,
+      "seconds": 0,
+      "log": "logs/05-check-ruviform-rev.log",
+      "cargoTotals": {
+        "passed": 0,
+        "failed": 0,
+        "ignored": 0,
+        "suites": 0
+      },
+      "nodeTest": {}
+    },
+    {
+      "ordinal": 6,
+      "name": "check-ruviform-rev-require-vendor",
+      "exit": 0,
+      "seconds": 0,
+      "log": "logs/06-check-ruviform-rev-require-vendor.log",
+      "cargoTotals": {
+        "passed": 0,
+        "failed": 0,
+        "ignored": 0,
+        "suites": 0
+      },
+      "nodeTest": {}
+    },
+    {
+      "ordinal": 7,
+      "name": "fmt",
+      "exit": 0,
+      "seconds": 2,
+      "log": "logs/07-fmt.log",
+      "cargoTotals": {
+        "passed": 0,
+        "failed": 0,
+        "ignored": 0,
+        "suites": 0
+      },
+      "nodeTest": {}
+    },
+    {
+      "ordinal": 8,
+      "name": "check-al-media",
+      "exit": 0,
+      "seconds": 20,
+      "log": "logs/08-check-al-media.log",
+      "cargoTotals": {
+        "passed": 0,
+        "failed": 0,
+        "ignored": 0,
+        "suites": 0
+      },
+      "nodeTest": {}
+    },
+    {
+      "ordinal": 9,
+      "name": "test-al-media",
+      "exit": 0,
+      "seconds": 28,
+      "log": "logs/09-test-al-media.log",
+      "cargoTotals": {
+        "passed": 264,
+        "failed": 0,
+        "ignored": 0,
+        "suites": 11
+      },
+      "nodeTest": {}
+    },
+    {
+      "ordinal": 10,
+      "name": "check-al-analysis",
+      "exit": 0,
+      "seconds": 21,
+      "log": "logs/10-check-al-analysis.log",
+      "cargoTotals": {
+        "passed": 0,
+        "failed": 0,
+        "ignored": 0,
+        "suites": 0
+      },
+      "nodeTest": {}
+    },
+    {
+      "ordinal": 11,
+      "name": "test-al-analysis",
+      "exit": 0,
+      "seconds": 125,
+      "log": "logs/11-test-al-analysis.log",
+      "cargoTotals": {
+        "passed": 151,
+        "failed": 0,
+        "ignored": 0,
+        "suites": 8
+      },
+      "nodeTest": {}
+    },
+    {
+      "ordinal": 12,
+      "name": "check-al-service",
+      "exit": 0,
+      "seconds": 10,
+      "log": "logs/12-check-al-service.log",
+      "cargoTotals": {
+        "passed": 0,
+        "failed": 0,
+        "ignored": 0,
+        "suites": 0
+      },
+      "nodeTest": {}
+    },
+    {
+      "ordinal": 13,
+      "name": "test-al-service",
+      "exit": 0,
+      "seconds": 15,
+      "log": "logs/13-test-al-service.log",
+      "cargoTotals": {
+        "passed": 11,
+        "failed": 0,
+        "ignored": 0,
+        "suites": 3
+      },
+      "nodeTest": {}
+    },
+    {
+      "ordinal": 14,
+      "name": "check-al-cli",
+      "exit": 0,
+      "seconds": 12,
+      "log": "logs/14-check-al-cli.log",
+      "cargoTotals": {
+        "passed": 0,
+        "failed": 0,
+        "ignored": 0,
+        "suites": 0
+      },
+      "nodeTest": {}
+    },
+    {
+      "ordinal": 15,
+      "name": "test-al-cli",
+      "exit": 0,
+      "seconds": 43,
+      "log": "logs/15-test-al-cli.log",
+      "cargoTotals": {
+        "passed": 50,
+        "failed": 0,
+        "ignored": 0,
+        "suites": 6
+      },
+      "nodeTest": {}
+    },
+    {
+      "ordinal": 16,
+      "name": "test-al-cli-obs-noninterference",
+      "exit": 0,
+      "seconds": 18,
+      "log": "logs/16-test-al-cli-obs-noninterference.log",
+      "cargoTotals": {
+        "passed": 2,
+        "failed": 0,
+        "ignored": 0,
+        "suites": 1
+      },
+      "nodeTest": {}
+    },
+    {
+      "ordinal": 17,
+      "name": "check-cli-headless",
+      "exit": 0,
+      "seconds": 9,
+      "log": "logs/17-check-cli-headless.log",
+      "cargoTotals": {
+        "passed": 0,
+        "failed": 0,
+        "ignored": 0,
+        "suites": 0
+      },
+      "nodeTest": {}
+    },
+    {
+      "ordinal": 18,
+      "name": "check-al-gui",
+      "exit": 0,
+      "seconds": 14,
+      "log": "logs/18-check-al-gui.log",
+      "cargoTotals": {
+        "passed": 0,
+        "failed": 0,
+        "ignored": 0,
+        "suites": 0
+      },
+      "nodeTest": {}
+    },
+    {
+      "ordinal": 19,
+      "name": "lint-al-gui",
+      "exit": 0,
+      "seconds": 11,
+      "log": "logs/19-lint-al-gui.log",
+      "cargoTotals": {
+        "passed": 0,
+        "failed": 0,
+        "ignored": 0,
+        "suites": 0
+      },
+      "nodeTest": {}
+    },
+    {
+      "ordinal": 20,
+      "name": "test-al-gui",
+      "exit": 0,
+      "seconds": 42,
+      "log": "logs/20-test-al-gui.log",
+      "cargoTotals": {
+        "passed": 100,
+        "failed": 0,
+        "ignored": 0,
+        "suites": 16
+      },
+      "nodeTest": {}
+    },
+    {
+      "ordinal": 21,
+      "name": "check-ui",
+      "exit": 0,
+      "seconds": 7,
+      "log": "logs/21-check-ui.log",
+      "cargoTotals": {
+        "passed": 0,
+        "failed": 0,
+        "ignored": 0,
+        "suites": 0
+      },
+      "nodeTest": {}
+    },
+    {
+      "ordinal": 22,
+      "name": "test-ui",
+      "exit": 0,
+      "seconds": 5,
+      "log": "logs/22-test-ui.log",
+      "cargoTotals": {
+        "passed": 0,
+        "failed": 0,
+        "ignored": 0,
+        "suites": 0
+      },
+      "nodeTest": {
+        "tests": 113,
+        "suites": 36,
+        "pass": 113,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      }
+    },
+    {
+      "ordinal": 23,
+      "name": "check-ui-gpui",
+      "exit": 0,
+      "seconds": 200,
+      "log": "logs/23-check-ui-gpui.log",
+      "cargoTotals": {
+        "passed": 0,
+        "failed": 0,
+        "ignored": 0,
+        "suites": 0
+      },
+      "nodeTest": {}
+    },
+    {
+      "ordinal": 24,
+      "name": "lint-ui-gpui",
+      "exit": 0,
+      "seconds": 13,
+      "log": "logs/24-lint-ui-gpui.log",
+      "cargoTotals": {
+        "passed": 0,
+        "failed": 0,
+        "ignored": 0,
+        "suites": 0
+      },
+      "nodeTest": {}
+    },
+    {
+      "ordinal": 25,
+      "name": "test-ui-gpui",
+      "exit": 0,
+      "seconds": 280,
+      "log": "logs/25-test-ui-gpui.log",
+      "cargoTotals": {
+        "passed": 118,
+        "failed": 0,
+        "ignored": 0,
+        "suites": 17
+      },
+      "nodeTest": {}
+    },
+    {
+      "ordinal": 26,
+      "name": "build-ui-gpui",
+      "exit": 0,
+      "seconds": 289,
+      "log": "logs/26-build-ui-gpui.log",
+      "cargoTotals": {
+        "passed": 0,
+        "failed": 0,
+        "ignored": 0,
+        "suites": 0
+      },
+      "nodeTest": {}
+    },
+    {
+      "ordinal": 27,
+      "name": "test-ui-gpui-real-headless",
+      "exit": 0,
+      "seconds": 235,
+      "log": "logs/27-test-ui-gpui-real-headless.log",
+      "cargoTotals": {
+        "passed": 0,
+        "failed": 0,
+        "ignored": 0,
+        "suites": 0
+      },
+      "nodeTest": {}
+    },
+    {
+      "ordinal": 28,
+      "name": "test-formal",
+      "exit": 0,
+      "seconds": 13,
+      "log": "logs/28-test-formal.log",
+      "cargoTotals": {
+        "passed": 22,
+        "failed": 0,
+        "ignored": 0,
+        "suites": 3
+      },
+      "nodeTest": {}
+    },
+    {
+      "ordinal": 29,
+      "name": "prek-run-all-files",
+      "exit": 0,
+      "seconds": 29,
+      "log": "logs/29-prek-run-all-files.log",
+      "cargoTotals": {
+        "passed": 0,
+        "failed": 0,
+        "ignored": 0,
+        "suites": 0
+      },
+      "nodeTest": {}
+    }
+  ],
+  "environment": {
+    "date": "2026-12-05T17:01:16Z",
+    "pwd": "/g/orca/workspaces/audio-lens/al127-pin-3fcdc3ed",
+    "uname": "MINGW64_NT-10.0-26300 DESKTOP-NH00KUI 3.6.7-fb42d713.x86_64 2026-03-29 11:44 UTC x86_64 Msys",
+    "git_head": "9fcde51f98f463e61c2fc340f2ae9479aa1ce502",
+    "git_branch": "chore/127-ruviform-pin-3fcdc3ed",
+    "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+    "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
+    "mise": "2026.11.2 windows-x64 (2026-11-05)",
+    "mise WARN  mise version 2026.11.14 available": "",
+    "mise WARN  mise was installed by WinGet, update it with:": "",
+    "  winget upgrade jdx.mise": "",
+    "node": "v26.12.1",
+    "npm": "11.20.0",
+    "prek": "prek 0.5.7 (8569a4ac5 2026-10-21)"
+  }
+}

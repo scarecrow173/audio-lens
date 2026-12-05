@@ -1,0 +1,69 @@
+$ rg -n "ruviform_audio_test|PcmFixture|PcmScenario|PcmSegment|PcmPattern|PcmCompare|pcm_assert_eq|pcm_reference_block|pcm_describe_f32_bits|pcm_describe_f64_bits" crates ui --glob "!**/node_modules/**" --glob "!**/vendor/**"
+crates\al-analysis\Cargo.toml:29:# `PcmFixture::new` が要求する SampleRate 型の構築用。
+crates\al-analysis\tests\rf628_oracle.rs:3://! `ruviform-audio-test` の deterministic PCM fixture(`PcmFixture`/
+crates\al-analysis\tests\rf628_oracle.rs:4://! `PcmScenario`)を入力生成に使い、f32→f64 exact widen →
+crates\al-analysis\tests\rf628_oracle.rs:8://! pcm_reference_block` の独立再実装出力を f64 へ widen した統計量と、
+crates\al-analysis\tests\rf628_oracle.rs:33:use ruviform_audio_test::oracle::{PcmCompare, pcm_assert_eq, pcm_reference_block};
+crates\al-analysis\tests\rf628_oracle.rs:34:use ruviform_audio_test::pcm::{PcmFixture, PcmPattern, PcmScenario, PcmSegment};
+crates\al-analysis\tests\rf628_oracle.rs:45:fn fixture(pattern: PcmPattern, channels: u16) -> PcmFixture {
+crates\al-analysis\tests\rf628_oracle.rs:46:    PcmFixture::new(sample_rate(), channels, pattern).expect("valid fixture")
+crates\al-analysis\tests\rf628_oracle.rs:51:fn render_fixture(fixture: &PcmFixture, start: u64, frames: u64) -> Vec<Vec<f64>> {
+crates\al-analysis\tests\rf628_oracle.rs:77:fn render_scenario(scenario: &PcmScenario, total_frames: u64) -> Vec<Vec<f64>> {
+crates\al-analysis\tests\rf628_oracle.rs:98:/// `pcm_reference_block`(spec の独立再実装)を直接使う。
+crates\al-analysis\tests\rf628_oracle.rs:99:fn oracle_channel_f64(fixture: &PcmFixture, frames: u64, channel: u16) -> Vec<f64> {
+crates\al-analysis\tests\rf628_oracle.rs:106:            pcm_reference_block(fixture, pos, n, channel)
+crates\al-analysis\tests\rf628_oracle.rs:351:    let cases: &[(&str, PcmPattern, PcmCompare)] = &[
+crates\al-analysis\tests\rf628_oracle.rs:352:        ("silence", PcmPattern::Silence, PcmCompare::Exact),
+crates\al-analysis\tests\rf628_oracle.rs:355:            PcmPattern::Constant { value: 0.25 },
+crates\al-analysis\tests\rf628_oracle.rs:356:            PcmCompare::Exact,
+crates\al-analysis\tests\rf628_oracle.rs:360:            PcmPattern::Impulse {
+crates\al-analysis\tests\rf628_oracle.rs:364:            PcmCompare::Exact,
+crates\al-analysis\tests\rf628_oracle.rs:368:            PcmPattern::Ramp {
+crates\al-analysis\tests\rf628_oracle.rs:372:            PcmCompare::Exact,
+crates\al-analysis\tests\rf628_oracle.rs:376:            PcmPattern::Square {
+crates\al-analysis\tests\rf628_oracle.rs:380:            PcmCompare::Exact,
+crates\al-analysis\tests\rf628_oracle.rs:384:            PcmPattern::Sine {
+crates\al-analysis\tests\rf628_oracle.rs:388:            PcmCompare::AbsEpsilon(1e-5),
+crates\al-analysis\tests\rf628_oracle.rs:392:            PcmPattern::Sweep {
+crates\al-analysis\tests\rf628_oracle.rs:398:            PcmCompare::AbsEpsilon(1e-5),
+crates\al-analysis\tests\rf628_oracle.rs:402:            PcmPattern::Noise {
+crates\al-analysis\tests\rf628_oracle.rs:406:            PcmCompare::Exact,
+crates\al-analysis\tests\rf628_oracle.rs:417:                let want = pcm_reference_block(&fx, 0, frames as u32, ch as u16);
+crates\al-analysis\tests\rf628_oracle.rs:418:                pcm_assert_eq(got, &want, *mode).unwrap_or_else(|e| panic!("{name} ch{ch}: {e}"));
+crates\al-analysis\tests\rf628_oracle.rs:430:    let fx = fixture(PcmPattern::Constant { value: 0.25 }, 1);
+crates\al-analysis\tests\rf628_oracle.rs:467:            PcmPattern::Sine {
+crates\al-analysis\tests\rf628_oracle.rs:475:            PcmPattern::Square {
+crates\al-analysis\tests\rf628_oracle.rs:514:        PcmPattern::Noise {
+crates\al-analysis\tests\rf628_oracle.rs:541:        PcmPattern::Noise {
+crates\al-analysis\tests\rf628_oracle.rs:573:/// contiguous `PcmScenario`(Noise→Sine→Square、48kHz・計 30 秒)を
+crates\al-analysis\tests\rf628_oracle.rs:584:        PcmPattern::Noise {
+crates\al-analysis\tests\rf628_oracle.rs:588:        PcmPattern::Sine {
+crates\al-analysis\tests\rf628_oracle.rs:592:        PcmPattern::Square {
+crates\al-analysis\tests\rf628_oracle.rs:600:        segments.push(PcmSegment {
+crates\al-analysis\tests\rf628_oracle.rs:607:    let scenario = PcmScenario::new(segments).expect("contiguous scenario");
+crates\al-analysis\tests\rf628_oracle.rs:691:/// 非連続 `PcmScenario` の gap frame を `f64::NAN` として
+crates\al-analysis\tests\rf628_oracle.rs:705:    let scenario = PcmScenario::new(vec![
+crates\al-analysis\tests\rf628_oracle.rs:706:        PcmSegment {
+crates\al-analysis\tests\rf628_oracle.rs:710:                PcmPattern::Sine {
+crates\al-analysis\tests\rf628_oracle.rs:717:        PcmSegment {
+crates\al-analysis\tests\rf628_oracle.rs:720:            fixture: fixture(PcmPattern::Constant { value: 0.4 }, 1),
+rg_exit=0
+
+$ cargo tree --locked -i ruviform-audio-test (auxiliary evidence; canonical = mise)
+ruviform-audio-test v0.1.0 (https://github.com/scarecrow173/ruviform.git#3fcdc3ed)
+[dev-dependencies]
+└── al-analysis v0.1.0 (G:\orca\workspaces\audio-lens\al127-pin-3fcdc3ed\crates\al-analysis)
+    └── al-service v0.1.0 (G:\orca\workspaces\audio-lens\al127-pin-3fcdc3ed\crates\al-service)
+        ├── al-cli v0.1.0 (G:\orca\workspaces\audio-lens\al127-pin-3fcdc3ed\crates\al-cli)
+        └── al-gui v0.1.0 (G:\orca\workspaces\audio-lens\al127-pin-3fcdc3ed\crates\al-gui)
+cargo_tree_exit=0
+
+$ cargo tree --locked -i ruviform-io-wav (auxiliary evidence; expected absent)
+error: package ID specification `ruviform-io-wav` did not match any packages
+
+help: a package with a similar name exists: `ruviform-io-avi`
+cargo_tree_exit=101
+
+$ cargo tree --locked -i ruviform-audio-device (auxiliary evidence; expected absent)
+error: package ID specification `ruviform-audio-device` did not match any packages
+cargo_tree_exit=101

@@ -1,0 +1,332 @@
+--- 46d2d1a6 ---
+46d2d1a6 ci(consumer-verify): Synvelis OBS非干渉oracleをcanonical wiringへ接続 (#1195)
+Synvelis側にcanonical OBS non-interference oracleが用意されたため、
+static owner not_runの記録をprobe→run→recordへ置き換える。
+file不在・probe未完了・test失敗を区別し、rf628や広いlaneの結果を
+代用Passにしない契約をcontract testとdoc chainへ固定する。
+
+Refs #281
+
+Generated with [Devin](https://devin.ai)
+
+Co-authored-by: Devin <158243242+devin-ai-integration[bot]@users.noreply.github.com>
+
+ .github/workflows/consumer-verify.yml              | 58 +++++++++++++---------
+ .../tests/consumer-verify-yml-contract.test.mjs    | 44 +++++++++++-----
+ .../designs/issue-281-obs-consumer-oracle-lanes.md | 17 ++++---
+ docs/specs/issue-281-obs-consumer-oracle-lanes.md  | 29 +++++------
+ .../issue-281-obs-consumer-oracle-lanes.md         | 19 ++++---
+ evidence/rf281/obs-consumer-oracle-wiring.md       | 58 ++++++++++++++++++++++
+ 6 files changed, 161 insertions(+), 64 deletions(-)
+ create mode 100644 evidence/rf281/obs-consumer-oracle-wiring.md
+
+--- 4ae20a36 ---
+4ae20a36 docs(rf1171): 非有限PCM policy seamの配置ADRを追加 (#1198)
+owner が caller-selectable な非有限値処理の配置を判断できるよう、
+責務境界別の選択肢、RT 制約、consumer ownership、移行影響を
+design-only の推奨として整理する。
+
+Generated with [Devin](https://devin.ai)
+
+Co-authored-by: Devin <158243242+devin-ai-integration[bot]@users.noreply.github.com>
+
+ docs/adr/issue-1171-nonfinite-pcm-policy-seam.md   | 231 +++++++++++++++++++++
+ .../issue-1171-pcm-transfer-precision-oracle.md    |   4 +-
+ .../rf1171/nonfinite-pcm-policy-seam-adr/README.md |  90 ++++++++
+ 3 files changed, 324 insertions(+), 1 deletion(-)
+ create mode 100644 docs/adr/issue-1171-nonfinite-pcm-policy-seam.md
+ create mode 100644 evidence/rf1171/nonfinite-pcm-policy-seam-adr/README.md
+
+--- ba59dbee ---
+ba59dbee docs(rf1171): ADR index に非有限PCM policy seamを追加 (#1199)
+
+
+ docs/adr/README.md | 1 +
+ 1 file changed, 1 insertion(+)
+
+--- 16844674 ---
+16844674 chore(ui): legacy browser/showcase 基盤の原子的物理撤去と CI/mise 契約更新 (#1197)
+* chore(ui): legacy browser/showcase 基盤を撤去
+
+ui/browser-test と ui/showcase は consumer の active 参照がなく、
+両者が相互依存する leaf package であるため、1 PR の原子的撤去の
+実装側として tracked file・mise task・CI step を一体で除去する。
+ui-verify/ui-verify-macos の job ID と checkout SHA evidence は維持し、
+WebView/headless/components/viz/binding/guitest lane は残す。
+
+Refs #465
+
+Generated with [Devin](https://devin.ai)
+
+Co-Authored-By: Devin <158243242+devin-ai-integration[bot]@users.noreply.github.com>
+
+* docs(rf465): D1/D2 撤去実施済みへ台帳と証跡を現行化
+
+ui/browser-test・ui/showcase の原子的物理撤去に伴い、lease 内 4 docs
+と evidence/rf465 を「削除可（条件付き）」から「撤去済み」へ更新する。
+
+- inventory 4 docs: D1/D2 の行別判定を撤去実施済みへ更新し、D7 の
+  legacy lane 整理状態と consumer pin 再実測値（AL/SV とも 8ed7cd7d）を
+  現行化。WebView crate・vendored ui/*・poc の保留判定は変更しない
+- inventory.json: RV-009/RV-010 に current_state removed、RV-006/RV-021
+  の CI/mise lane 記述を post-removal へ現行化し、RV-011〜RV-014 の
+  consumers から撤去済み package 参照を除去
+- decision-log.tsv: 撤去・契約更新・docs 判断を append-only で追記
+- d1d2-removal-2026-12-05.json: 対象 SHA、consumer read-only sweep、
+  削除ファイル集計、CI/mise diff 要約、検証コマンド、pstack
+  Verification を機械可読で記録
+
+Refs #465
+
+Generated with [Devin](https://devin.ai)
+
+Co-Authored-By: Devin <158243242+devin-ai-integration[bot]@users.noreply.github.com>
+
+* test(ci): retired needle の guard を sweep と両立させる
+
+ci.yml の再混入を検査する禁止文字列を source 内に連続で残さず、runtime で完全文字列へ復元する。あわせて D1/D2 evidence に fmt-check/prek/run sweep/mutation probe の記録を補完する。
+
+Refs #465
+
+---------
+
+Co-authored-by: Devin <158243242+devin-ai-integration[bot]@users.noreply.github.com>
+
+ .github/workflows/ci.yml                           | 145 +-----
+ ci/daily/tests/ci-yml-contract.test.mjs            |  50 +-
+ .../issue-465-legacy-webview-retirement-status.md  |  13 +-
+ docs/designs/issue-465-legacy-webview-p0p1.md      |  22 +-
+ .../issue-465-legacy-webview-inventory.md          |  51 ++-
+ docs/specs/issue-465-legacy-webview-p0p1.md        |  26 +-
+ evidence/rf465/README.md                           |  36 +-
+ evidence/rf465/d1d2-removal-2026-12-05.json        | 143 ++++++
+ evidence/rf465/decision-log.tsv                    |   5 +
+ evidence/rf465/inventory.json                      |  94 ++--
+ mise.toml                                          |  96 +---
+ ui/browser-test/README.md                          |  47 --
+ ui/browser-test/package-lock.json                  |  96 ----
+ ui/browser-test/package.json                       |  21 -
+ ui/browser-test/page/analysis.ts                   |  41 --
+ ui/browser-test/page/daw.ts                        |  24 -
+ ui/browser-test/page/lifecycle.ts                  |  41 --
+ ui/browser-test/page/rvf-page.ts                   | 297 ------------
+ ui/browser-test/page/showcase.ts                   |  49 --
+ ui/browser-test/pages/analysis.html                |  35 --
+ ui/browser-test/pages/daw.html                     |  35 --
+ ui/browser-test/pages/lifecycle.html               |  35 --
+ ui/browser-test/pages/showcase.html                |  35 --
+ ui/browser-test/playwright.config.ts               |  44 --
+ ui/browser-test/src/a11y.ts                        |  55 ---
+ ui/browser-test/src/canvas.ts                      | 388 ----------------
+ ui/browser-test/src/control.ts                     | 219 ---------
+ ui/browser-test/src/events.ts                      | 166 -------
+ ui/browser-test/src/evidence.ts                    | 146 ------
+ ui/browser-test/src/fixtures.ts                    |  52 ---
+ ui/browser-test/src/harness.ts                     | 260 -----------
+ ui/browser-test/src/index.ts                       |  39 --
+ ui/browser-test/src/poll.ts                        |  56 ---
+ ui/browser-test/src/protocol.ts                    | 166 -------
+ ui/browser-test/src/receipts.ts                    | 102 -----
+ ui/browser-test/src/serve.ts                       | 114 -----
+ ui/browser-test/src/states.ts                      |  83 ----
+ ui/browser-test/src/theme.ts                       |  66 ---
+ ui/browser-test/test/analysis.spec.ts              | 220 ---------
+ ui/browser-test/test/daw.spec.ts                   |  81 ----
+ ui/browser-test/test/lifecycle.spec.ts             |  78 ----
+ ui/browser-test/test/showcase-gesture.spec.ts      | 148 ------
+ ui/browser-test/test/showcase-states.spec.ts       | 133 ------
+ ui/browser-test/test/showcase-theme.spec.ts        |  78 ----
+ ui/browser-test/test/viz-canvas.spec.ts            | 109 -----
+ ui/browser-test/tsconfig.build.json                |  12 -
+ ui/browser-test/tsconfig.json                      |  29 --
+ ui/showcase/README.md                              | 180 --------
+ ui/showcase/examples/showcase.html                 | 134 ------
+ ui/showcase/package-lock.json                      | 142 ------
+ ui/showcase/package.json                           |  20 -
+ ui/showcase/src/consumers.ts                       | 314 -------------
+ ui/showcase/src/demo-data.ts                       | 184 --------
+ ui/showcase/src/demo-gateway.ts                    | 293 ------------
+ ui/showcase/src/index.ts                           |  27 --
+ ui/showcase/src/mount.ts                           | 508 ---------------------
+ ui/showcase/src/themes.ts                          | 126 -----
+ ui/showcase/test/a11y.test.ts                      | 249 ----------
+ ui/showcase/test/consumers.test.ts                 | 313 -------------
+ ui/showcase/test/deps.test.ts                      | 227 ---------
+ ui/showcase/test/env.ts                            | 355 --------------
+ ui/showcase/test/helpers.ts                        | 143 ------
+ ui/showcase/test/showcase.test.ts                  | 235 ----------
+ ui/showcase/test/theme-matrix.test.ts              | 292 ------------
+ ui/showcase/tsconfig.build.json                    |  18 -
+ ui/showcase/tsconfig.json                          |  26 --
+ 66 files changed, 322 insertions(+), 7745 deletions(-)
+ create mode 100644 evidence/rf465/d1d2-removal-2026-12-05.json
+ delete mode 100644 ui/browser-test/README.md
+ delete mode 100644 ui/browser-test/package-lock.json
+ delete mode 100644 ui/browser-test/package.json
+ delete mode 100644 ui/browser-test/page/analysis.ts
+ delete mode 100644 ui/browser-test/page/daw.ts
+ delete mode 100644 ui/browser-test/page/lifecycle.ts
+ delete mode 100644 ui/browser-test/page/rvf-page.ts
+ delete mode 100644 ui/browser-test/page/showcase.ts
+ delete mode 100644 ui/browser-test/pages/analysis.html
+ delete mode 100644 ui/browser-test/pages/daw.html
+ delete mode 100644 ui/browser-test/pages/lifecycle.html
+ delete mode 100644 ui/browser-test/pages/showcase.html
+ delete mode 100644 ui/browser-test/playwright.config.ts
+ delete mode 100644 ui/browser-test/src/a11y.ts
+ delete mode 100644 ui/browser-test/src/canvas.ts
+ delete mode 100644 ui/browser-test/src/control.ts
+ delete mode 100644 ui/browser-test/src/events.ts
+ delete mode 100644 ui/browser-test/src/evidence.ts
+ delete mode 100644 ui/browser-test/src/fixtures.ts
+ delete mode 100644 ui/browser-test/src/harness.ts
+ delete mode 100644 ui/browser-test/src/index.ts
+ delete mode 100644 ui/browser-test/src/poll.ts
+ delete mode 100644 ui/browser-test/src/protocol.ts
+ delete mode 100644 ui/browser-test/src/receipts.ts
+ delete mode 100644 ui/browser-test/src/serve.ts
+ delete mode 100644 ui/browser-test/src/states.ts
+ delete mode 100644 ui/browser-test/src/theme.ts
+ delete mode 100644 ui/browser-test/test/analysis.spec.ts
+ delete mode 100644 ui/browser-test/test/daw.spec.ts
+ delete mode 100644 ui/browser-test/test/lifecycle.spec.ts
+ delete mode 100644 ui/browser-test/test/showcase-gesture.spec.ts
+ delete mode 100644 ui/browser-test/test/showcase-states.spec.ts
+ delete mode 100644 ui/browser-test/test/showcase-theme.spec.ts
+ delete mode 100644 ui/browser-test/test/viz-canvas.spec.ts
+ delete mode 100644 ui/browser-test/tsconfig.build.json
+ delete mode 100644 ui/browser-test/tsconfig.json
+ delete mode 100644 ui/showcase/README.md
+ delete mode 100644 ui/showcase/examples/showcase.html
+ delete mode 100644 ui/showcase/package-lock.json
+ delete mode 100644 ui/showcase/package.json
+ delete mode 100644 ui/showcase/src/consumers.ts
+ delete mode 100644 ui/showcase/src/demo-data.ts
+ delete mode 100644 ui/showcase/src/demo-gateway.ts
+ delete mode 100644 ui/showcase/src/index.ts
+ delete mode 100644 ui/showcase/src/mount.ts
+ delete mode 100644 ui/showcase/src/themes.ts
+ delete mode 100644 ui/showcase/test/a11y.test.ts
+ delete mode 100644 ui/showcase/test/consumers.test.ts
+ delete mode 100644 ui/showcase/test/deps.test.ts
+ delete mode 100644 ui/showcase/test/env.ts
+ delete mode 100644 ui/showcase/test/helpers.ts
+ delete mode 100644 ui/showcase/test/showcase.test.ts
+ delete mode 100644 ui/showcase/test/theme-matrix.test.ts
+ delete mode 100644 ui/showcase/tsconfig.build.json
+ delete mode 100644 ui/showcase/tsconfig.json
+
+--- 543dced7 ---
+543dced7 test(driver): evaluate device-loss eject invalidation path (rf#1191) (#1196)
+* docs(evidence): device loss invalidation の第一境界を記録 (rf#1191)
+
+Generated with [Devin](https://devin.ai)
+
+Co-Authored-By: Devin <158243242+devin-ai-integration[bot]@users.noreply.github.com>
+
+* docs(evidence): fresh EXT-L3 の device loss 結果を記録 (rf#1191)
+
+Generated with [Devin](https://devin.ai)
+
+Co-Authored-By: Devin <158243242+devin-ai-integration[bot]@users.noreply.github.com>
+
+* docs(evidence): evidence-only commit の対象 SHA を明記 (rf#1191)
+
+Generated with [Devin](https://devin.ai)
+
+Co-Authored-By: Devin <158243242+devin-ai-integration[bot]@users.noreply.github.com>
+
+* test(driver): use documented eject removal path (rf#1191)
+
+Refs #1191
+
+Generated with [Devin](https://devin.ai)
+
+Co-Authored-By: Devin <158243242+devin-ai-integration[bot]@users.noreply.github.com>
+
+* docs(evidence): record eject-path device-loss evaluation (rf#1191)
+
+Refs #1191
+
+Generated with [Devin](https://devin.ai)
+
+Co-Authored-By: Devin <158243242+devin-ai-integration[bot]@users.noreply.github.com>
+
+* test(driver): preserve device-loss recovery fallback (rf#1191)
+
+Keep CM_Request_Device_Eject as an observable precheck, but fall back to
+the established remove/recreate stimulus when PnP vetoes eject so the
+recovery measurement is not degraded. Preserve capability and veto output
+when the eject request fails.
+
+Generated with [Devin](https://devin.ai)
+
+Co-Authored-By: Devin <158243242+devin-ai-integration[bot]@users.noreply.github.com>
+
+* docs(evidence): record round 2 device-loss probe results (rf#1191)
+
+Document the fresh probe artifact so the eject veto context, actual
+remove/recreate stimulus, open-stream Unsupported classification, and
+separate recreation/manual reopen capability are not conflated. Record the
+production-adjacent driver capability review, AC4/AC5 non-regression
+evidence, and lease bookkeeping needed for the round 2 review.
+
+Generated with [Devin](https://devin.ai)
+
+Co-Authored-By: Devin <158243242+devin-ai-integration[bot]@users.noreply.github.com>
+
+---------
+
+Co-authored-by: Devin <158243242+devin-ai-integration[bot]@users.noreply.github.com>
+
+ .github/workflows/virtual-audio-driver-probe.yml |   2 +-
+ drivers/rvf-virtual-audio/common.cpp             |   7 +-
+ evidence/rf1191/device-loss-invalidation.md      | 159 +++++++++++++++++++++++
+ tools/testsigned-driver/README.md                |   2 +-
+ tools/testsigned-driver/TestDevice.ps1           |  54 +++++++-
+ tools/virtual-audio-driver/Invoke-FaultCases.ps1 |  85 ++++++++----
+ 6 files changed, 278 insertions(+), 31 deletions(-)
+ create mode 100644 evidence/rf1191/device-loss-invalidation.md
+
+--- 6b73dd3f ---
+6b73dd3f docs(rf251): closeout evidence を最新 classification へ更新する (Refs #251) (#1201)
+rf#1186/rf#1191 の formal classification と close target SHA chain evidence を照合し、exact-SHA NotRun と capability 別 verdict を混ぜない記録へ更新するため。
+
+Generated with [Devin](https://devin.ai)
+
+Co-authored-by: Devin <158243242+devin-ai-integration[bot]@users.noreply.github.com>
+
+ docs/evidence/audio-device-midi-evidence.md |  18 +-
+ evidence/rf251-audio-input/report.md        | 323 ++++++++++++++++------------
+ 2 files changed, 190 insertions(+), 151 deletions(-)
+
+--- b4086fa1 ---
+b4086fa1 docs(rf1118): closeout再評価3の最終監査証跡を追加 (#1202)
+Generated with [Devin](https://devin.ai)
+
+Co-authored-by: Devin <158243242+devin-ai-integration[bot]@users.noreply.github.com>
+
+ docs/designs/rf1118-closeout-reassessment-3.md     |   95 +
+ docs/impl/exp/rf1118-closeout-reassessment-3.md    |   86 +
+ docs/impl/ir/rf1118-closeout-reassessment-3.md     |   82 +
+ docs/specs/rf1118-closeout-reassessment-3.md       |   88 +
+ docs/test-specs/rf1118-closeout-reassessment-3.md  |   72 +
+ .../closeout-reassessment-3-artifact-audit.json    | 2095 ++++++++++++++++++++
+ evidence/rf1118/closeout-reassessment-3.md         |  181 ++
+ 7 files changed, 2699 insertions(+)
+ create mode 100644 docs/designs/rf1118-closeout-reassessment-3.md
+ create mode 100644 docs/impl/exp/rf1118-closeout-reassessment-3.md
+ create mode 100644 docs/impl/ir/rf1118-closeout-reassessment-3.md
+ create mode 100644 docs/specs/rf1118-closeout-reassessment-3.md
+ create mode 100644 docs/test-specs/rf1118-closeout-reassessment-3.md
+ create mode 100644 evidence/rf1118/closeout-reassessment-3-artifact-audit.json
+ create mode 100644 evidence/rf1118/closeout-reassessment-3.md
+
+--- 3fcdc3ed ---
+3fcdc3ed docs(rf1118): closeout再評価3のdocs indexを更新 (#1203)
+
+
+ docs/designs/README.md    | 1 +
+ docs/specs/README.md      | 1 +
+ docs/test-specs/README.md | 1 +
+ 3 files changed, 3 insertions(+)
