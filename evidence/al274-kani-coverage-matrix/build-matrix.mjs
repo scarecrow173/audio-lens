@@ -10,7 +10,7 @@ const mp4TheoremEvidence = "evidence/al274-mp4-arbitrary-length-theorem";
 const mp4CopyModelEvidence = "evidence/al274-mp4-c1-c2-arbitrary-theorem";
 const mp4TableMapModelEvidence = "evidence/al274-mp4-c1-table-map-arbitrary";
 const mp4CallerLoopModelEvidence = "evidence/al274-mp4-c1-caller-loop-induction";
-const baseline = "6ca980710fa7b34a3c29182f0c597ed8098711eb";
+const baseline = "93b6092a3cc4e4b7d556721dbc25a75daa86cd65";
 const runnerPath = "tools/run-formal-kani.mjs";
 const runner = fs.readFileSync(path.join(repo, runnerPath), "utf8");
 const priorMatrixPath = path.join(repo, outDir, "coverage-matrix.json");
@@ -85,23 +85,23 @@ const verdictPath = {
   "mp4-pcm-first-selection":
     "evidence/al274-mp4-pcm-first-selection-proof/kani-post-revert/verdict.json",
   "mp4-pcm-connection":
-    "evidence/al274-mp4-c1-production-connection/regressions/mp4-pcm-connection/verdict.json",
+    "evidence/al274-mp4-c1-symbolic-index/regressions/mp4-pcm-connection/verdict.json",
   "mp4-c1-production-seam":
-    "evidence/al274-mp4-c1-production-connection/regressions/mp4-c1-production-seam/verdict.json",
+    "evidence/al274-mp4-c1-symbolic-index/regressions/mp4-c1-production-seam/verdict.json",
   "mp4-c1-chunk-loop":
-    "evidence/al274-mp4-c1-production-connection/regressions/mp4-c1-chunk-loop/verdict.json",
+    "evidence/al274-mp4-c1-symbolic-index/regressions/mp4-c1-chunk-loop/verdict.json",
   "mp4-c1-size-exhaustion":
-    "evidence/al274-mp4-c1-production-connection/regressions/mp4-c1-size-exhaustion/verdict.json",
+    "evidence/al274-mp4-c1-symbolic-index/regressions/mp4-c1-size-exhaustion/verdict.json",
   "mp4-c1-caller-loop":
-    "evidence/al274-mp4-c1-production-connection/regressions/mp4-c1-caller-loop/verdict.json",
+    "evidence/al274-mp4-c1-symbolic-index/regressions/mp4-c1-caller-loop/verdict.json",
   "mp4-c1-caller-success":
-    "evidence/al274-mp4-c1-production-connection/regressions/mp4-c1-caller-success/verdict.json",
+    "evidence/al274-mp4-c1-symbolic-index/regressions/mp4-c1-caller-success/verdict.json",
   "mp4-c1-arbitrary-caller":
-    "evidence/al274-mp4-c1-production-connection/regressions/mp4-c1-arbitrary-caller/verdict.json",
+    "evidence/al274-mp4-c1-symbolic-index/regressions/mp4-c1-arbitrary-caller/verdict.json",
   "mp4-c1-caller-adapter":
-    "evidence/al274-mp4-c1-production-connection/kani-caller-adapter/verdict.json",
+    "evidence/al274-mp4-c1-symbolic-index/kani-caller-adapter-post-revert/verdict.json",
   "mp4-table-chunk-map":
-    "evidence/al274-mp4-c1-production-connection/regressions/mp4-table-chunk-map/verdict.json",
+    "evidence/al274-mp4-c1-symbolic-index/regressions/mp4-table-chunk-map/verdict.json",
   "mp4-table-time": "evidence/al274-mp4-table-residual-proof/kani-time/verdict.json",
   "mp4-table-finite-shape":
     "evidence/al274-mp4-table-residual-proof/kani-finite-shape/verdict.json",
@@ -778,12 +778,12 @@ const groupMeta = {
   "mp4-c1-caller-adapter": meta(
     ["MP4-PCM-EXTRACT-007"],
     "crates/al-media/src/mp4.rs ChunkMapBuilder production state-transition adapter / build_chunk_map caller seam",
-    "step proof は samples prefix が Kani allocation model 上の任意長・任意内容・spare capacity 1、idx が sizes.len 以下、sizes が任意長/任意 u32、chunk_offset/sd が full scalar。terminal proof は overflow sticky/accepted/trailing/empty と、長4 expanded input の非零代表 index 2 に対する production outer-loop seam witness",
-    "adapter の 1 append transition、terminal contract、C1-PC-OL1a representative nonzero index production outer-loop seam。spc=1 のみ。stsc expansion、複数 chunk caller loop 全体、allocation/reallocation 自体、table parser は含まない",
+    "step proof は samples prefix が Kani allocation model 上の任意長・任意内容・spare capacity 1、idx が sizes.len 以下、sizes が任意長/任意 u32、chunk_offset/sd が full scalar。terminal proof は overflow sticky/accepted/trailing/empty、長4 expanded input の非零代表 index 2、長1..=4 finite expanded inputの symbolic index quantification に対する production outer-loop seam witness",
+    "adapter の 1 append transition、terminal contract、C1-PC-OL1a representative nonzero index production outer-loop seam、C1-PC-OL1b finite-shape symbolic index quantification。spc=1 のみ。stsc expansion、複数 chunk caller loop 全体、allocation/reallocation 自体、table parser は含まない",
     "kani::assume は allocation model の object-layout bound と idx<=sizes.len の入力整形だけ。fmt/IO stub・proof-only production 置換なし。unwinding assertions 有効。terminal proof の error message 照合に必要な固定 memcmp 展開だけ unwind を広げる",
     [
-      "arbitrary-prefix adapter step と bounded terminal contract / OL1a seam witness の 2 harness",
-      "step は missing/exact size、overflow、idx、tuple 値、prefix 保持を任意 prefix/full scalar で照合。terminal は production seam の index pairing、first-error sticky collapse、Rejected absorbing、accepted exact finish、trailing rejection、empty successを代表 witnessで照合",
+      "arbitrary-prefix adapter step と bounded terminal contract / OL1a representative witness / OL1b symbolic index witness の 2 harness",
+      "step は missing/exact size、overflow、idx、tuple 値、prefix 保持を任意 prefix/full scalar で照合。terminal は production seam の index pairing、first-error sticky collapse、Rejected absorbing、accepted exact finish、trailing rejection、empty successを代表 witnessで照合し、長1..=4 finite shapeの symbolic index pairing/exactly one append/Rejected absorbingを distinct scalarで照合",
       "production ChunkMapBuilder・append_chunk_samples・build_chunk_map outer-loop body seam append_chunk_map_entry を直接呼ぶ。build_chunk_map outer loop の任意長合成、chunk_samples expansion、table parser、diagnosticsを除外",
     ],
     "cvc5 caller-loop induction model の result-level exactnessと、production append arbitrary-prefix proofとの間で、production adapter が Building/Rejected state を経て同じ unit transition と terminal error/success shapeへ写ることを固定する。任意長 outer-loop composition と cross-language memory-model equivalence は残る",
@@ -797,8 +797,8 @@ const groupMeta = {
       "diagnostics/I/O",
       "公開 API 全体 no-panic",
     ],
-    "evidence/al274-mp4-c1-production-connection/",
-    "production seam が chunk_offsets[chunk_i] ではなく chunk_offsets[0] を使う index pairing mutation を terminal proof が VERIFICATION:- FAILED で検出し、byte-for-byte revert 後に canonical lane を再実行。",
+    "evidence/al274-mp4-c1-symbolic-index/",
+    "production seam が chunk_offsets[chunk_i] ではなく chunk_offsets[0] を使う index pairing mutation を terminal proof の symbolic index assertion が VERIFICATION:- FAILED で検出し、byte-for-byte revert 後に canonical lane を再実行。",
   ),
   "mp4-pcm-extraction": meta(
     ["MP4-PCM-EXTRACT-007"],
@@ -2309,13 +2309,13 @@ const matrix = {
               "accepted advance は size presence/no-overflow exact complementで idx+1・tuple append・prefix保存。error は Rejected へ collapseし、finish は trailing exactnessと first error/empty/accepted result shapeを保つ",
             residual:
               "outer loop の arbitrary-length composition、spc!=1/stsc expansion、allocation/reallocation 自体、direct loop frame contract、cross-language memory-model equivalence、parser whole-call は未接続",
-            sync_commit: "5c05516488fe82b2b0d28ddf61dd615678e05ddf",
+            sync_commit: "93b6092a3cc4e4b7d556721dbc25a75daa86cd65",
             artifact_path: "crates/al-media/src/mp4.rs",
-            evidence_path: "evidence/al274-mp4-c1-production-connection/boundary-analysis.md",
-            verification_path: "evidence/al274-mp4-c1-production-connection/verification.md",
+            evidence_path: "evidence/al274-mp4-c1-symbolic-index/boundary-analysis.md",
+            verification_path: "evidence/al274-mp4-c1-symbolic-index/verification.md",
             result_path:
-              "evidence/al274-mp4-c1-production-connection/kani-caller-adapter/verdict.json",
-            cost: { elapsed_s: 344.925, max_rss_kib: 5081624 },
+              "evidence/al274-mp4-c1-symbolic-index/kani-caller-adapter-post-revert/verdict.json",
+            cost: { elapsed_s: 199.528, max_rss_kib: 5082488 },
           },
           {
             id: "C1-PC-OL1a production outer-loop representative index seam",
@@ -2330,13 +2330,34 @@ const matrix = {
               "seam は同じ chunk_i で per_chunk entry と chunk_offsets entryを読み、append transitionをちょうど1回適用する。Rejected は absorbing no-op。overflow は sticky error、accepted/trailing/empty finish shapeを保つ",
             residual:
               "symbolic index quantification、arbitrary prefix との合成、outer-loop arbitrary composition/induction、複数 iteration、Vec frame/allocation、spc!=1、stsc expansion、sentinel conversion、cross-language equivalence、parser whole-call は未接続",
-            sync_commit: "7e1203765bd9b2f89760f824176c960dc010795d",
+            sync_commit: "93b6092a3cc4e4b7d556721dbc25a75daa86cd65",
             artifact_path: "crates/al-media/src/mp4.rs",
             evidence_path: "evidence/al274-mp4-c1-production-connection/boundary-analysis.md",
             verification_path: "evidence/al274-mp4-c1-production-connection/verification.md",
             result_path:
-              "evidence/al274-mp4-c1-production-connection/kani-caller-adapter/verdict.json",
-            cost: { elapsed_s: 33.224, max_rss_kib: 2374712 },
+              "evidence/al274-mp4-c1-symbolic-index/kani-caller-adapter-post-revert/verdict.json",
+            cost: { elapsed_s: 77.437, max_rss_kib: 3465944 },
+          },
+          {
+            id: "C1-PC-OL1b production outer-loop symbolic index seam",
+            target:
+              "production build_chunk_map outer-loop body seam append_chunk_map_entry の symbolic index quantification",
+            domain:
+              "already-expanded per_chunk 長1..=4・全 entry spc=1 の finite shapeを exhaustive case splitし、各 shapeで symbolic chunk_i（0 <= chunk_i < len）。sd は full u32、sample size は u8-derived positive scalar、offset/sd decoy は distinct scalar。builder は empty initial state と Rejected。arbitrary prefix allocation との合成は除外",
+            requirement_state: "Required",
+            verdict: "Pass",
+            assurance_kind: "Bounded Exhaustive",
+            invariant:
+              "seam は全ての finite len/index で同じ chunk_i の per_chunk entry と chunk_offsets entryを読み、append transitionをちょうど1回適用する。accepted finish は expected tuple exactnessを保ち、Rejected は absorbing no-op。wrong-entry use、indexずれ、double appendを distinct scalarで検査する",
+            residual:
+              "arbitrary prefix allocation との合成、outer-loop arbitrary composition/induction、複数 iteration、Vec frame/allocation、spc!=1、stsc expansion、sentinel conversion、cross-language equivalence、parser whole-call は未接続",
+            sync_commit: "93b6092a3cc4e4b7d556721dbc25a75daa86cd65",
+            artifact_path: "crates/al-media/src/mp4.rs",
+            evidence_path: "evidence/al274-mp4-c1-symbolic-index/boundary-analysis.md",
+            verification_path: "evidence/al274-mp4-c1-symbolic-index/verification.md",
+            result_path:
+              "evidence/al274-mp4-c1-symbolic-index/kani-caller-adapter-post-revert/verdict.json",
+            cost: { elapsed_s: 77.437, max_rss_kib: 3465944 },
           },
           {
             id: "C1 table → map production connection",
@@ -2369,7 +2390,7 @@ const matrix = {
           evidence:
             "mp4-table-finite-shape Pass + mp4_chunk_map_prefix_step_bounded_exact Pass + mp4-c1-arbitrary-caller Pass + mp4-c1-caller-adapter Pass + 独立 C1 モデルの帰納義務 Pass + multi-chunk parser oracle",
           residual:
-            "adapter step/terminal refinementと C1-PC-OL1a representative outer-loop seam は Pass だが、arbitrary prefix と index pairing の合成、Rust outer loop 任意長接続、usize/u32 sentinel、invalid run exact complement、spc!=1/stsc expansion、cross-language memory-model equivalenceは NotRun。spc/sizes len 5+ と whole parser symbolic proofは未証明",
+            "adapter step/terminal refinement、C1-PC-OL1a representative outer-loop seam、C1-PC-OL1b finite-shape symbolic index quantification は Pass だが、arbitrary prefix と index pairing の合成、Rust outer loop 任意長接続、usize/u32 sentinel、invalid run exact complement、spc!=1/stsc expansion、cross-language memory-model equivalenceは NotRun。spc/sizes len 5+ と whole parser symbolic proofは未証明",
         },
         {
           id: "C2 chunk map → sample extraction/copy",
@@ -2618,9 +2639,9 @@ cost += `\n## 実装済み proof familyの要点\n\n| family | canonical/post-re
 | WAV PCM float conversion | spike f32 0.456 s solver / 6.92 s wall / 320296 KiB、f64 0.158 s solver / 8.93 s wall / 313784 KiB。canonical final 14.427 s / 317700 KiB | fixed symbolic byte storage の全 bit patternでも solver cost は小さく、5分/4GiB予算内。f32 NaN は payload/sign exactness を主張しない分類証明 |
 | WAV writer integer encode | 上表の post-revert 3 proof。単独 solver spike と decode 3 group の近傍再実行コストは [slice verification](../al274-wav-writer-integer-encode-proof/verification.md) | 全 f64 bit pattern の scalar encode と wire byte exactness を照合。legacy S16/S24/S32 writer whole-call は表現可能値での round-trip を対象とし、600 s trial は 631–632 s で timeout（symex 中の RSS 2.1–2.2 GiB、peak ではない）。保証も計測条件も違い、速度比は算出しない |
 | WAV writer float encode | 上表の post-revert 2 proof。spike と近傍再実行コストは [slice verification](../al274-wav-writer-float-encode-proof/verification.md) | 全 f64 bit pattern の scalar encode を照合。legacy Float32 whole-call round-trip trial は 947 s で timeout（symex 中の 2.4 GiB は peak ではない）、Float64 trial の完了値はない。保証と計測条件が異なるため速度比は算出しない |
-| MP4 PCM declaration/capability | initial 21.483 s / 336772 KiB、post-revert 19.373 s / 315984 KiB | cache条件差は保証差ではない。選択再実行は約20秒級 |\n| MP4 table chunk-map | post-rebase selective regression 812.389 s / 2583104 KiB。adapter前は canonical entrypoint 580.185 s / 2596916 KiB、post-revert direct runner 151.571 s / 2596700 KiB | compositional familyはpassするが、len2/chunks3 proofが高cost。entrypoint/direct/selective laneとcache条件を同一視しない。direct dynamic trialのabort値は完了costにしない |\n| MP4 PCM scalar extraction/integer conversion | initial 179.887 s / 429548 KiB、post-revert 39.997 s / 429148 KiB | cacheが温まったpost-revertは約40秒。両条件を混ぜた速度比は計算しない |\n| MP4 PCM stream-copy | canonical 254.409 s / 3525628 KiB、post-revert 383.199 s / 3526920 KiB | first-error proofがcost cliff。3 entry/10 byte/最大6 byte outputでも max RSS 3526920 KiB(約3.53 GB、約3.36 GiB)に達した |
-| MP4 PCM decode validation/ordering | canonical 84.794 s / 507316 KiB、post-revert 89.121 s / 507660 KiB | symbolic shape selector を固定 stereo/two-frame へ structural split したことで production decode stream proof が予算内に入った。mono/他 frame 数・任意長は未証明 |\n| MP4 PCM connection prefix-transition | 上表の mp4-pcm-connection 4 proof（post-rebase selective regression 542.728 s / 3080248 KiB） | C1/C2/C5 の 1 step proof を production seam で実施。任意長は独立モデルの帰納義務と parser oracle に分け、表の完了時間を任意長 proof の cost に転用しない |
-| MP4 C1 caller adapter | post-revert canonical 344.925 s / 5081624 KiB | step proof が任意 prefix/full scalarのため約4.84 GiBと高cost。terminal proofとの分割で branch explosion を抑えたが、outer loop 任意長 proof のcostではない。OL1a seam witness追加後の同じrunner条件では cold cache compileを含み大幅増加した。cache条件を同一視しない |\n| AVI PCM integration | 上表の avi-pcm-integration 3 proof | 先行 wb 連結は byte copy まで。新 proof は mono 1 sample と固定異常入力を実 decoder まで通す。旧 whole-call は timeout で計測条件も異なる。[検証証跡](../al274-avi-pcm-conversion-proof/verification.md) |
+| MP4 PCM declaration/capability | initial 21.483 s / 336772 KiB、post-revert 19.373 s / 315984 KiB | cache条件差は保証差ではない。選択再実行は約20秒級 |\n| MP4 table chunk-map | 現行 regression 648.289 s / 2591544 KiB。過去の post-rebase selective regression は 812.389 s / 2583104 KiB、adapter前 canonical entrypoint は 580.185 s / 2596916 KiB、post-revert direct runner は 151.571 s / 2596700 KiB | compositional familyはpassするが、len2/chunks3 proofが高cost。entrypoint/direct/selective laneとcache条件を同一視しない。direct dynamic trialのabort値は完了costにしない |\n| MP4 PCM scalar extraction/integer conversion | initial 179.887 s / 429548 KiB、post-revert 39.997 s / 429148 KiB | cacheが温まったpost-revertは約40秒。両条件を混ぜた速度比は計算しない |\n| MP4 PCM stream-copy | canonical 254.409 s / 3525628 KiB、post-revert 383.199 s / 3526920 KiB | first-error proofがcost cliff。3 entry/10 byte/最大6 byte outputでも max RSS 3526920 KiB(約3.53 GB、約3.36 GiB)に達した |
+| MP4 PCM decode validation/ordering | canonical 84.794 s / 507316 KiB、post-revert 89.121 s / 507660 KiB | symbolic shape selector を固定 stereo/two-frame へ structural split したことで production decode stream proof が予算内に入った。mono/他 frame 数・任意長は未証明 |\n| MP4 PCM connection prefix-transition | 上表の mp4-pcm-connection 4 proof（現行 regression 636.513 s / 3096528 KiB、過去の post-rebase selective regression 542.728 s / 3080248 KiB） | C1/C2/C5 の 1 step proof を production seam で実施。任意長は独立モデルの帰納義務と parser oracle に分け、表の完了時間を任意長 proof の cost に転用しない |
+| MP4 C1 caller adapter | post-revert canonical 199.528 s / 5082488 KiB | step proof が任意 prefix/full scalarのため約4.85 GiBと高cost。terminal proofとの分割で branch explosion を抑えたが、outer loop 任意長 proof のcostではない。OL1b symbolic index witness追加後の post-revert canonical lane の実測であり、OL1a時点や mutation lane とは cache/入力条件が異なるため速度比を保証根拠にしない |\n| AVI PCM integration | 上表の avi-pcm-integration 3 proof | 先行 wb 連結は byte copy まで。新 proof は mono 1 sample と固定異常入力を実 decoder まで通す。旧 whole-call は timeout で計測条件も異なる。[検証証跡](../al274-avi-pcm-conversion-proof/verification.md) |
 | AVI Float32 NaN stereo 接続 | 上表の avi-pcm-nan 1 proof | mono の有限 float proof に対し、先頭 channel の全 Float32 NaN 語を stereo 2 frame の実 WAVEFORMATEX decoder へ接続する。異なる入力領域の追加費用として記録する。[検証証跡](../al274-nan-classification-integration/verification.md) |\n\n## stream-copy cost cliff\n\n\`mp4_extract_sample_bytes_first_error_bounded_exact\` は post-revert で 259.420 s・3526920 KiBだった。Specで「約3.53 GiB」と呼ばれている値は、正確には 3526920 KiB、十進では約3.53 GB、二進では約3.36 GiBである。重要なのは単位の丸めではなく、3 entry・10 byte data・選択ごと最大2 byteという小さい bounded streamでも 4 GiB未満の設計天井へ比較的近いことである。\n\nこの事実から、4+ entries、任意長 Vec、multi-chunk table materialization、float conversion、frame/interleaving、parser integrationへ直接拡張しない。拡張には、memoryを支配する cross product/oracle/production loop分解の再設計が先である。\n\n## 旧 whole-call proofとの比較不能条件\n\n- 旧 canonical laneは 1500 秒/proofで 20/21 が timeoutした。timeout到達は proof完了コストではない。\n- trial capは 600/900/1200 秒、canonical capは1500秒であり、条件が異なる。\n- 旧RSSの多くは進行中サンプルで、新規local proofは \`/usr/bin/time -v\` のmax RSSである。\n- 保証範囲も違う。旧proofはwriter/container/allocation/fmtを含むwhole-callで、新規proofは狭いlocal seamである。\n- したがって速度比・メモリ削減率は計算しない。comparableなのは同一group内の選択再実行costだけである。partialなのはdetect_format small proof程度で、boundary差を考慮しても直接比較はしない。\n\n## 次のimplementation candidate(実装しない前提の優先順位)
 
 production \`decode_pcm_bytes\` の mid-sample/mid-frame validation と fixed small integer stream order/interleaving proof は PR #313 で実装済み。WAV-PCM-LAYOUT-006 scalar validation は PR #316、WAV-PCM-CONV-007 integer decode は PR #319、float decode は PR #321 で実証した。writer integer / float encode scalar は全 \`f64\` bit pattern を実用予算内で照合できた。次候補は MP4/AVI residual の個別 boundary analysis である。mono/他 frame 数・任意長 stream は decode validation/ordering の residual として別途評価する。

@@ -540,9 +540,16 @@ if (matrix) {
   const outerLoopSeam = subboundaries.find(
     (row) => row.id === "C1-PC-OL1a production outer-loop representative index seam",
   );
+  const outerLoopSymbolic = subboundaries.find(
+    (row) => row.id === "C1-PC-OL1b production outer-loop symbolic index seam",
+  );
   const completedModels = [copyModel, tableMapModel, callerLoopModel];
   const [indexModel, ...pending] = subboundaries.filter(
-    (row) => !completedModels.includes(row) && row !== callerAdapter && row !== outerLoopSeam,
+    (row) =>
+      !completedModels.includes(row) &&
+      row !== callerAdapter &&
+      row !== outerLoopSeam &&
+      row !== outerLoopSymbolic,
   );
   if (
     !theorem?.evidence_path ||
@@ -589,6 +596,26 @@ if (matrix) {
     !(outerLoopSeam.cost?.max_rss_kib > 0)
   ) {
     fail("MP4-PCM-EXTRACT-007 C1-PC-OL1a outer-loop seam evidence mismatch");
+  }
+  if (
+    outerLoopSymbolic?.requirement_state !== "Required" ||
+    outerLoopSymbolic?.verdict !== "Pass" ||
+    outerLoopSymbolic?.assurance_kind !== "Bounded Exhaustive" ||
+    !outerLoopSymbolic.evidence_path ||
+    !exists(outerLoopSymbolic.evidence_path) ||
+    !outerLoopSymbolic.verification_path ||
+    !exists(outerLoopSymbolic.verification_path) ||
+    !outerLoopSymbolic.result_path ||
+    !exists(outerLoopSymbolic.result_path) ||
+    JSON.parse(read(outerLoopSymbolic.result_path)).verdict !== "pass" ||
+    !/^[0-9a-f]{40}$/.test(outerLoopSymbolic.sync_commit ?? "") ||
+    !outerLoopSymbolic.domain ||
+    !outerLoopSymbolic.invariant ||
+    !outerLoopSymbolic.residual ||
+    !(outerLoopSymbolic.cost?.elapsed_s > 0) ||
+    !(outerLoopSymbolic.cost?.max_rss_kib > 0)
+  ) {
+    fail("MP4-PCM-EXTRACT-007 C1-PC-OL1b symbolic index seam evidence mismatch");
   }
   if (
     callerAdapter?.requirement_state !== "Required" ||

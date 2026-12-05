@@ -1,0 +1,10 @@
+$ mise run lint al-media
+[lint] $ if [ "$#" -lt 1 ]; then
+   Compiling al-core v0.1.0 (G:\orca\workspaces\audio-lens\al274-symbolic-index\crates\al-core)
+    Checking al-testkit v0.1.0 (G:\orca\workspaces\audio-lens\al274-symbolic-index\crates\al-testkit)
+    Checking al-job v0.1.0 (G:\orca\workspaces\audio-lens\al274-symbolic-index\crates\al-job)
+    Checking al-media v0.1.0 (G:\orca\workspaces\audio-lens\al274-symbolic-index\crates\al-media)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 5.98s
+mbx[cache]: 0 hits, 16 misses; 0 B downloaded, 0 B uploaded, 1.7 MiB stored locally
+mbx[savings]: 20.7 TiB logical of target/ had outlived its checkouts. it has been dealt with.
+exit=0
