@@ -81,6 +81,14 @@ GPUI 系の compile/build では既存の `proc-macro-error2 v2.0.1` 将来互�
 | REAL | Pass（blocked-probe 形状） | 9 cases が実 Window Pass を主張せず `not_run` / `environment_blocked`。GUI-L2 Pass ではない。 |
 | DRIFT | Pass | upstream main は開始時・最終確認時とも固定候補 `cdabcbfd` と一致。 |
 
+## pstack Verification
+
+| 分類 | 結果 | 記録 |
+| --- | --- | --- |
+| Runtime Verification | Pass（変更範囲・Windows headless） | 実装後の実バイナリ/実サービス経路を canonical mise lane で実行した。pin guard、media/analysis/service/CLI の check/test、CLI headless 境界、GUI/UI/GPUI headless、`al-desktop` Native Build/Link、blocked-probe、OBS noninterference、fmt/prek は上表のとおり exit 0。これはローカル変更範囲の Runtime Verification であり、merge 後統合 CI や interactive GUI-L2 の Pass ではない。 |
+| Formal Verification | NotApplicable（証明系として）。repository formal lane は Pass | pstack 上の証明系 Formal Verification（Kani/model checking 等）は、この additive/test-only dependency pin slice に要求される証明 artifact がないため実施しなかった。`mise run test-formal` は実行済みで 22 pass / 0 fail だが、WAV/MP4/AVI property suite であり Kani 証明ではない。この境界を変更しない。 |
+| session subagent / independent review | NotRun | この Dispatch は helper worker/subagent を要求せず、worker preamble も「unless the task asks」条件で単独作業を指示していたため、worker 側の session subagent review は実施しなかった。レビュー未実施を実施済みと見せない。Coordinator の completion gate review は worker 内レビューではなく統合側の独立確認として扱う。 |
+
 ## upstream CI / consumer-verify
 
 target exact `cdabcbfd` では GitHub check runs が 1 件だけ観測され、`ci-issue-tracker-reconcile` の `reconcile` success（run `47423835813`、https://github.com/scarecrow173/ruviform/actions/runs/47423835813）だった。commit status は `pending` で status 0 件だった。`gh run list --repo scarecrow173/ruviform --commit cdabcbfd...` でも upstream `ci` / `daily-ci` / `consumer-verify` は観測されなかった。したがって upstream covering CI は NotRun/unknown とする。`ci-issue-tracker-reconcile` は製品検証の covering CI ではなく、ancestor や別 SHA の成功を target exact の Pass に昇格しない。
