@@ -1,0 +1,94 @@
+{
+  "lane": "test-formal-kani",
+  "verdict": "not_run",
+  "reason": "5/6 harness(es) verified; incomplete: mp4_chunk_map_end_to_end_len3_multi_chunk_fixed_shape_exact(exit 15)",
+  "env": "Ubuntu",
+  "details": [
+    {
+      "harness": "mp4_stsc_chunk_samples_len3_fixed_shape_exact",
+      "ok": true,
+      "bad": false,
+      "timedOut": false,
+      "status": 0,
+      "started_at": "2026-12-05T22:32:27.795Z",
+      "ended_at": "2026-12-05T22:32:41.426Z",
+      "elapsed_ms": 13631,
+      "max_rss_kb": 403932,
+      "peak_memory_measurement": "/usr/bin/time -v",
+      "tail": "\tSwaps: 0\n\tFile system inputs: 617128\n\tFile system outputs: 81368\n\tSocket messages sent: 0\n\tSocket messages received: 0\n\tSignals delivered: 0\n\tPage size (bytes): 4096\n\tExit status: 0"
+    },
+    {
+      "harness": "mp4_chunk_map_helper_spc3_len3_bounded_exact",
+      "ok": true,
+      "bad": false,
+      "timedOut": false,
+      "status": 0,
+      "started_at": "2026-12-05T22:32:41.428Z",
+      "ended_at": "2026-12-05T22:32:53.140Z",
+      "elapsed_ms": 11712,
+      "max_rss_kb": 394536,
+      "peak_memory_measurement": "/usr/bin/time -v",
+      "tail": "\tSwaps: 0\n\tFile system inputs: 2880\n\tFile system outputs: 79264\n\tSocket messages sent: 0\n\tSocket messages received: 0\n\tSignals delivered: 0\n\tPage size (bytes): 4096\n\tExit status: 0"
+    },
+    {
+      "harness": "mp4_chunk_map_helper_spc3_len4_bounded_exact",
+      "ok": true,
+      "bad": false,
+      "timedOut": false,
+      "status": 0,
+      "started_at": "2026-12-05T22:32:53.141Z",
+      "ended_at": "2026-12-05T22:33:03.882Z",
+      "elapsed_ms": 10742,
+      "max_rss_kb": 395640,
+      "peak_memory_measurement": "/usr/bin/time -v",
+      "tail": "\tSwaps: 0\n\tFile system inputs: 912\n\tFile system outputs: 79264\n\tSocket messages sent: 0\n\tSocket messages received: 0\n\tSignals delivered: 0\n\tPage size (bytes): 4096\n\tExit status: 0"
+    },
+    {
+      "harness": "mp4_chunk_map_helper_spc4_len3_reject_bounded_exact",
+      "ok": true,
+      "bad": false,
+      "timedOut": false,
+      "status": 0,
+      "started_at": "2026-12-05T22:33:03.884Z",
+      "ended_at": "2026-12-05T22:33:15.147Z",
+      "elapsed_ms": 11263,
+      "max_rss_kb": 395716,
+      "peak_memory_measurement": "/usr/bin/time -v",
+      "tail": "\tSwaps: 0\n\tFile system inputs: 512\n\tFile system outputs: 79256\n\tSocket messages sent: 0\n\tSocket messages received: 0\n\tSignals delivered: 0\n\tPage size (bytes): 4096\n\tExit status: 0"
+    },
+    {
+      "harness": "mp4_chunk_map_helper_spc4_len4_bounded_exact",
+      "ok": true,
+      "bad": false,
+      "timedOut": false,
+      "status": 0,
+      "started_at": "2026-12-05T22:33:15.148Z",
+      "ended_at": "2026-12-05T22:33:26.504Z",
+      "elapsed_ms": 11357,
+      "max_rss_kb": 395616,
+      "peak_memory_measurement": "/usr/bin/time -v",
+      "tail": "\tSwaps: 0\n\tFile system inputs: 1136\n\tFile system outputs: 79264\n\tSocket messages sent: 0\n\tSocket messages received: 0\n\tSignals delivered: 0\n\tPage size (bytes): 4096\n\tExit status: 0"
+    },
+    {
+      "harness": "mp4_chunk_map_end_to_end_len3_multi_chunk_fixed_shape_exact",
+      "ok": false,
+      "bad": false,
+      "timedOut": false,
+      "status": 15,
+      "started_at": "2026-12-05T22:33:26.505Z",
+      "ended_at": "2026-12-05T22:36:34.500Z",
+      "elapsed_ms": 187994,
+      "max_rss_kb": null,
+      "peak_memory_measurement": "/usr/bin/time -v",
+      "tail": "   Compiling al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.21s\nwarning: the following packages contain code that will be rejected by a future version of Rust: al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)\nnote: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 39`\n   Compiling al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.15s\nwarning: the following packages contain code that will be rejected by a future version of Rust: al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)\nnote: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 39`"
+    }
+  ],
+  "cost_summary": {
+    "selected_proofs": 6,
+    "verified_proofs": 5,
+    "total_elapsed_ms": 246699,
+    "max_observed_rss_kb": 403932,
+    "rss_measured_proofs": 5,
+    "peak_memory_measurement": "/usr/bin/time -v"
+  }
+}

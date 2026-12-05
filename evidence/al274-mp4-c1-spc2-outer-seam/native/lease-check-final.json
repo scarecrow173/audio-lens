@@ -1,0 +1,37 @@
+{
+  "checked_at": "2026-12-05T22:49:49.777Z",
+  "fetched": false,
+  "fetch_errors": [],
+  "dispatches": [
+    {
+      "dispatch_id": "ctx_b3ea62f119e4",
+      "issue": "scarecrow173/audio-lens#274",
+      "worktree": "G:/orca/workspaces/audio-lens/al274-spc2-proof",
+      "lease": [
+        "crates/al-media/src/mp4.rs",
+        "tools/run-formal-kani.mjs",
+        "docs/specs/formal-verification.md",
+        "docs/specs/formal-verification-boundary.md",
+        "docs/knowledge/formal-verification.md",
+        ".agents/skills/verify-audio-lens/SKILL.md",
+        "evidence/al274-kani-coverage-matrix/",
+        "evidence/al274-mp4-c1-spc2-outer-seam/"
+      ],
+      "main": "origin/main",
+      "merge_base": "7ff19f2003d8bb968f2fa59d460680b02cc30cb1",
+      "head": "d5953fc987d7017acacf147f7b86c5f3ef9bb601",
+      "committed": true,
+      "changed_count": 150,
+      "out_of_lease": [],
+      "shared": []
+    }
+  ],
+  "overlaps": [],
+  "summary": {
+    "dispatches": 1,
+    "out_of_lease": [],
+    "overlaps": 0,
+    "merge_conflicts": 0,
+    "errors": []
+  }
+}

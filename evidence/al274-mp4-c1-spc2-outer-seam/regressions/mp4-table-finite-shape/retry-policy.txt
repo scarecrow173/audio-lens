@@ -1,0 +1,2 @@
+attempt1 preserved: incomplete exit 15 without verification result; retry-first once for suspected WSL/infrastructure termination
+attempt2 preserved: retry after attempt1 exit15 also incomplete exit1 without verification result; WSL orphan cleanup performed before final retry

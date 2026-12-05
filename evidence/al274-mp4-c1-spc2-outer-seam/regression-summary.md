@@ -9,6 +9,7 @@
 | mp4-c1-production-seam | pass | 1/1 | 13523 | 460364 | 0 | all 1 kani harness(es) verified |
 | mp4-pcm-connection | pass | 4/4 | 216890 | 3082144 | 0 | all 4 kani harness(es) verified |
 | mp4-table-chunk-map | pass | 14/14 | 186378 | 2595556 | 0 | all 14 kani harness(es) verified |
+| mp4-table-finite-shape | not_run | 5/6 | 94969 | 215904 | 0 | incomplete: mp4_chunk_map_end_to_end_len3_multi_chunk_fixed_shape_exact(exit 1) |
 
-total verified proofs: 27
-total elapsed ms (simple sum, not a comparable cross-lane wall-time measurement): 681781
+total verified proofs: 32 of 33 required regression proofs; mp4-table-finite-shape lane is not Pass
+total elapsed ms (simple sum, not a comparable cross-lane wall-time measurement): 776750

@@ -69,7 +69,21 @@ KANI_JOBS=1 AL_KANI_HARNESS_GROUP=mp4-c1-spc2-outer-seam AL_KANI_TIMEOUT_MS=6000
 
 WSL cvc5 regression は exit 0 で、`C1 caller-loop induction model: Pass` を確認した。raw output は `regressions/c1-caller-loop-induction/output.txt` にある。
 
-Kani regression lanes は `KANI_JOBS=1` / `AL_KANI_TIMEOUT_MS=600000` で順次実行した。`mp4-c1-caller-adapter` 2/2、`mp4-c1-arbitrary-caller` 1/1、`mp4-c1-caller-success` 1/1、`mp4-c1-caller-loop` 2/2、`mp4-c1-size-exhaustion` 1/1、`mp4-c1-chunk-loop` 1/1、`mp4-c1-production-seam` 1/1、`mp4-pcm-connection` 4/4、`mp4-table-chunk-map` 14/14 がすべて lane exit 0 / verdict Pass で、合計 27/27 proof だった。lane wall time の単純合計は 681.781 s だが、cache/compile 条件をまたぐ速度比には使わない。詳細は `regression-summary.md` と `regressions/<group>/` を参照する。
+Kani regression lanes は `KANI_JOBS=1` / `AL_KANI_TIMEOUT_MS=600000` で順次実行した。`mp4-c1-caller-adapter` 2/2、`mp4-c1-arbitrary-caller` 1/1、`mp4-c1-caller-success` 1/1、`mp4-c1-caller-loop` 2/2、`mp4-c1-size-exhaustion` 1/1、`mp4-c1-chunk-loop` 1/1、`mp4-c1-production-seam` 1/1、`mp4-pcm-connection` 4/4、`mp4-table-chunk-map` 14/14 は lane exit 0 / verdict Pass で、合計 27/27 proof だった。mandatory `mp4-table-finite-shape` も正規コマンドで実行したが、`mp4_chunk_map_end_to_end_len3_multi_chunk_fixed_shape_exact` が verification result に到達せず、lane verdict は Pass ではない。attempt1 は exit 15、retry attempt2/3 と single/harness rebuilt retry は exit 1 で、5/6 proofのみ verified / total verified 32/33、required lane は未解消の NotRun である。timeout verdict ではなく、WSL/infrastructure termination を疑って retry-first policy を `regressions/mp4-table-finite-shape/retry-policy.txt` に記録し、WSL orphan cleanup と Kani target cache rebuild retryも実施した。詳細は `regression-summary.md` と `regressions/<group>/` を参照する。
+
+## pstack Verification
+
+### Runtime Verification
+
+対象は native/mise 系の変更範囲検証で、`mise run fmt`、`mise run check al-media`、`mise run lint al-media`、`mise run test al-media`、`mise run test-formal`、`mise run measure-formal-cost-smoke` はすべて exit 0、`git diff --check` と最終 `prek run --all-files` も exit 0 だった。logs は `native/` に保存した。
+
+### Formal Verification
+
+対象は Kani/SMT/mutation/matrix で、canonical target lane は 4/4 Pass、mutation lane は 4/4 assertion failure による意図した検出、byte-for-byte revert 後 post-revert lane は 4/4 Pass、cvc5 regression は Pass、coverage matrix validator は PASS だった。既存 regression 9 groups は 27/27 Pass だが、mandatory `mp4-table-finite-shape` は 5/6 verified / lane NotRun で、`mp4_chunk_map_end_to_end_len3_multi_chunk_fixed_shape_exact` が verification result に到達しなかったため formal regression closure は未解消である。
+
+### pstack subagent review/verification
+
+NotRun。ユーザー指定により subagent/worker を使わず、親 session で direct に調査・編集・検証したため、pstack subagent review/verification は実施していない。
 
 ## coverage matrix synchronization
 
