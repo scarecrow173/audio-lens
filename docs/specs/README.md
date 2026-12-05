@@ -102,6 +102,7 @@ Directory: `docs/specs`
 | SPEC-b50dd296127revwatch01 | Ruviform b50dd296 追従仕様 | approved | [ruviform-b50dd296-rev-watch.md](./ruviform-b50dd296-rev-watch.md) |
 | SPEC-9b9cf71e127revwatch01 | Ruviform 9b9cf71e 追従仕様 | approved | [ruviform-9b9cf71e-rev-watch.md](./ruviform-9b9cf71e-rev-watch.md) |
 | SPEC-cdabcbfd127revwatch01 | Ruviform cdabcbfd 追従仕様 | approved | [ruviform-cdabcbfd-rev-watch.md](./ruviform-cdabcbfd-rev-watch.md) |
+| SPEC-8ed7cd7d127revwatch01 | Ruviform 8ed7cd7d 追従仕様 | approved | [ruviform-8ed7cd7d-rev-watch.md](./ruviform-8ed7cd7d-rev-watch.md) |
 ## Settled <!-- doc-suite:settled-index -->
 
 | ID | Title | Status | File |
