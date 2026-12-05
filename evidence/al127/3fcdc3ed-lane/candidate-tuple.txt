@@ -1,0 +1,8 @@
+audio_lens_base=9fcde51f98f463e61c2fc340f2ae9479aa1ce502
+pin_commit=4a0ec1778401ba02ff6f3014f56e2961e5077daa
+branch=chore/127-ruviform-pin-3fcdc3ed
+before_pin=8ed7cd7dd8e5e42eb43fe9bc280ed77f1eabd677
+target_pin=3fcdc3ed2f6cc7a88cb4614ac769dac3044d4c3d
+cargo_lock_resolved=ruviform lockfile rev: 3fcdc3ed2f6cc7a88cb4614ac769dac3044d4c3d (25 packages, https://github.com/scarecrow173/ruviform.git)
+vendor_rev=3fcdc3ed2f6cc7a88cb4614ac769dac3044d4c3d
+windows_version=Microsoft Windows [Version 10.0.26300.9974]

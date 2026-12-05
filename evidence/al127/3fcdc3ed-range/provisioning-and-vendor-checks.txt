@@ -1,0 +1,11 @@
+$ rg -n -i "virtual[- ]audio|testsigned|TestDevice|Invoke-FaultCases|Invoke-XrunCases|driver/harness|device-loss" mise.toml tools .github --glob "!**/node_modules/**"
+rg_exit=1 (1 means no matches)
+
+$ rg -n "ui/(core|components|binding|viz)|ruviform-ui" tools/sync-ruviform-ui.mjs ui/package.json
+tools/sync-ruviform-ui.mjs:1:// Sync the ruviform `ui/*` TypeScript packages (ui/core, ui/components,
+tools/sync-ruviform-ui.mjs:2:// ui/binding, ui/viz — Issues #258/#259/#260/#261) into `ui/vendor/ruviform/`
+tools/sync-ruviform-ui.mjs:15://   node tools/sync-ruviform-ui.mjs           ensure the vendor tree matches the lockfile SHA
+tools/sync-ruviform-ui.mjs:16://   node tools/sync-ruviform-ui.mjs --check   fail unless it already matches
+tools/sync-ruviform-ui.mjs:32:const PACKAGES = ["ui/core", "ui/components", "ui/binding", "ui/viz"];
+tools/sync-ruviform-ui.mjs:94:  console.error("run `node tools/sync-ruviform-ui.mjs` (or `mise run sync-ui-deps`)");
+rg_exit=0

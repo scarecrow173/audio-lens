@@ -1,0 +1,8 @@
+$ git diff --name-only 8ed7cd7d..3fcdc3ed -- crates
+count=0
+
+$ git diff --name-only 8ed7cd7d..3fcdc3ed -- Cargo.lock Cargo.toml crates/**/Cargo.toml
+count=0
+
+$ git diff --name-only 8ed7cd7d..3fcdc3ed -- ui/core ui/components ui/binding ui/viz
+count=0

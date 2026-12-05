@@ -1,0 +1,892 @@
+--- selected diff: drivers/tools ---
+diff --git a/.github/workflows/virtual-audio-driver-probe.yml b/.github/workflows/virtual-audio-driver-probe.yml
+index 286e7cd0..db6c895d 100644
+--- a/.github/workflows/virtual-audio-driver-probe.yml
++++ b/.github/workflows/virtual-audio-driver-probe.yml
+@@ -1000,7 +1000,7 @@ jobs:
+       # fault-cases: Issue #1002 Slice G — AC5 fault harness の provisioned
+       # 実走。os-endpoint-wiring が必要とする mic consent provisioning を
+       # 汚染しないよう wiring 後・cleanup 前に置く。OS 状態制御（devnode
+-      # disable/enable/remove/recreate・mic consent Deny/Allow・service restart・
++      # disable/enable/eject precheck/remove/recreate・mic consent Deny/Allow・service restart・
+       # removal wait のための Kernel-PnP diagnostic channel の一時有効化）はこの
+       # stage に閉じ、Rust test は Expected/Observed oracle と reopen
+       # recovery だけを担当する。controller 未 armed の canonical lane では
+diff --git a/drivers/rvf-virtual-audio/common.cpp b/drivers/rvf-virtual-audio/common.cpp
+index 2bb38c9a..72fd033e 100644
+--- a/drivers/rvf-virtual-audio/common.cpp
++++ b/drivers/rvf-virtual-audio/common.cpp
+@@ -1733,10 +1733,13 @@ Return Value:
+
+ --*/
+ {
+-    UNREFERENCED_PARAMETER(PowerDeviceCaps);
+-
+     DPF_ENTER(("[CAdapterCommon::QueryDeviceCapabilities]"));
+
++    // Root-enumerated software endpoints are dynamically removable and carry
++    // no physical-device state that must be quiesced before disappearance.
++    PowerDeviceCaps->Removable = TRUE;
++    PowerDeviceCaps->SurpriseRemovalOK = TRUE;
++
+     return (STATUS_SUCCESS);
+ } // QueryDeviceCapabilities
+
+diff --git a/tools/testsigned-driver/README.md b/tools/testsigned-driver/README.md
+index 254d5a39..9a1aac34 100644
+--- a/tools/testsigned-driver/README.md
++++ b/tools/testsigned-driver/README.md
+@@ -8,7 +8,7 @@ runner job から呼ばれ、test-signed driver package（`drivers/testsigned-nu
+ | ファイル | 役割 |
+ | --- | --- |
+ | `probe-stage.ps1` | workflow の各 step が dot-source する stage 記録ヘルパ。`Out-Probe`（生ログ tee）・`Add-StageRecord`/`Get-StageStatus`（stage↔status の JSON 記録 — `ok`/`absent`/`blocked`/`not_run`/`error`）・`Set-ProbeState`/`Get-ProbeState`（証明書 thumbprint・published INF 名・devnode instance id の stage 間受け渡し）・`Find-Tool`（PATH → `Windows Kits\10\bin` 探索）。 |
+-| `TestDevice.ps1` | root-enumerated devnode の作成・driver 結合・削除。runner に `devcon` が absent（`evidence/rf952/probe-env-*.txt` 実測）のため、`devcon install` 相当を setupapi/newdev の P/Invoke（`SetupDiCreateDeviceInfo` → `DIF_REGISTERDEVICE` → `newdev!UpdateDriverForPlugAndPlayDevices`）で実装する。`-Action remove` は `DiUninstallDevice` 経路。 |
++| `TestDevice.ps1` | root-enumerated devnode の作成・driver 結合・削除。runner に `devcon` が absent（`evidence/rf952/probe-env-*.txt` 実測）のため、`devcon install` 相当を setupapi/newdev の P/Invoke（`SetupDiCreateDeviceInfo` → `DIF_REGISTERDEVICE` → `newdev!UpdateDriverForPlugAndPlayDevices`）で実装する。`-Action remove` は `DiUninstallDevice` 経路、`-Action eject` は SurpriseRemovalOK device 向けの `CM_Request_Device_Eject` 経路で、veto/failure 時も capability bitmask・CONFIGRET・veto detail を出力してから fail-closed に終了する。cleanup/uninstall は `remove` を authoritative に使う。 |
+
+ ## 実行前提
+
+diff --git a/tools/testsigned-driver/TestDevice.ps1 b/tools/testsigned-driver/TestDevice.ps1
+index 1bf4578c..76606fee 100644
+--- a/tools/testsigned-driver/TestDevice.ps1
++++ b/tools/testsigned-driver/TestDevice.ps1
+@@ -20,13 +20,19 @@
+ #     devnode 自体は削除せず、workflow の fault-cases stage が endpoint
+ #     loss/recovery を同期させる。instance 不在・権限不足・PnP 操作失敗は
+ #     例外として fail-closed に返し、成功時のみ disabled=/enabled= 行を出す。
++#   -Action eject:
++#     SurpriseRemovalOK を返す device 向けの documented removal request として
++#     cfgmgr32!CM_Locate_DevNode + CM_Request_Device_Eject を実行する。
++#     成功は API invocation の CR_SUCCESS を意味し、devnode absence 自体は
++#     caller が別途観測する。cleanup/uninstall の authoritative 経路は
++#     引き続き -Action remove (DiUninstallDevice) とする。
+ #
+ # 署名・証明書 store 変更・driver install 自体はこの script の責務外
+ # （workflow の runner job 内でのみ実行。worker ホストでは構文確認まで）。
+
+ [CmdletBinding()]
+ param(
+-    [Parameter(Mandatory)][ValidateSet('create', 'remove', 'disable', 'enable')][string]$Action,
++    [Parameter(Mandatory)][ValidateSet('create', 'remove', 'disable', 'enable', 'eject')][string]$Action,
+     [string]$HardwareId = 'ROOT\RvfTestSigned',
+     [string]$ClassName = 'System',
+     [string]$ClassGuid = '4d36e97d-e325-11ce-bfc1-08002be10318',
+@@ -107,6 +113,15 @@ public static class RvfTestDevice
+         IntPtr hwndParent, IntPtr DeviceInfoSet,
+         ref SP_DEVINFO_DATA DeviceInfoData, uint Flags, out bool NeedReboot);
+
++    [DllImport("cfgmgr32.dll", CharSet = CharSet.Unicode)]
++    static extern uint CM_Locate_DevNodeW(
++        out uint pdnDevInst, string pDeviceID, uint ulFlags);
++
++    [DllImport("cfgmgr32.dll", CharSet = CharSet.Unicode)]
++    static extern uint CM_Request_Device_EjectW(
++        uint dnDevInst, out int pVetoType,
++        StringBuilder pszVetoName, uint ulNameLength, uint ulFlags);
++
+     static readonly IntPtr InvalidHandle = new IntPtr(-1);
+
+     static void Check(bool ok, string api)
+@@ -175,6 +190,21 @@ public static class RvfTestDevice
+         return ok;
+     }
+
++    public static uint Eject(string instanceId, out string detail)
++    {
++        uint devInst;
++        uint cr = CM_Locate_DevNodeW(out devInst, instanceId, 0);
++        if (cr != 0) {
++            throw new Exception("CM_Locate_DevNode failed: CONFIGRET=" + cr);
++        }
++        int vetoType = 0;
++        StringBuilder vetoName = new StringBuilder(260);
++        cr = CM_Request_Device_EjectW(devInst, out vetoType, vetoName, (uint)vetoName.Capacity, 0);
++        detail = "configret=" + cr + " veto_type=" + vetoType +
++            " veto_name=" + vetoName.ToString();
++        return cr;
++    }
++
+     public static bool Remove(string instanceId)
+     {
+         IntPtr set = SetupDiGetClassDevsW(IntPtr.Zero, "ROOT", IntPtr.Zero, DIGCF_ALLCLASSES);
+@@ -235,6 +265,28 @@ if ($Action -eq 'create') {
+     }
+     $removed = [RvfTestDevice]::Remove($InstanceId)
+     "removed=$removed"
++} elseif ($Action -eq 'eject') {
++    if (-not $InstanceId) {
++        throw 'eject requires -InstanceId'
++    }
++    try {
++        $capProperty = Get-PnpDeviceProperty -InstanceId $InstanceId -KeyName 'DEVPKEY_Device_Capabilities' -ErrorAction Stop
++        $capability = [uint32]$capProperty.Data
++        "device_capabilities=0x$($capability.ToString('x8'))"
++        "cap_removable=$(($capability -band 0x4) -ne 0)"
++        "cap_surprise_removal_ok=$(($capability -band 0x80) -ne 0)"
++    } catch {
++        "device_capabilities=unavailable error=$($_.Exception.Message)"
++    }
++    $detail = [string]::Empty
++    $configret = [RvfTestDevice]::Eject($InstanceId, [ref]$detail)
++    "method=CM_Request_Device_Eject"
++    $invocation = if ($configret -eq 0) { 'success' } else { 'failed' }
++    "eject_invocation=$invocation"
++    $detail
++    if ($configret -ne 0) {
++        throw "CM_Request_Device_Eject failed: $detail"
++    }
+ } else {
+     if (-not $InstanceId) {
+         throw "$Action requires -InstanceId"
+diff --git a/tools/virtual-audio-driver/Invoke-FaultCases.ps1 b/tools/virtual-audio-driver/Invoke-FaultCases.ps1
+index dda5b071..6ad13f8e 100644
+--- a/tools/virtual-audio-driver/Invoke-FaultCases.ps1
++++ b/tools/virtual-audio-driver/Invoke-FaultCases.ps1
+@@ -260,14 +260,26 @@ function Restart-FaultAudioServices {
+ }
+
+ function Invoke-TestDeviceState([string]$action, [string]$instanceId) {
++  $out = [Collections.Generic.List[object]]::new()
++  $errorRecords = [Collections.Generic.List[object]]::new()
+   try {
+-    $out = @(& ./tools/testsigned-driver/TestDevice.ps1 -Action $action -InstanceId $instanceId 2>&1)
+-    return [ordered]@{ success = $true; output = $out; error = '' }
++    & ./tools/testsigned-driver/TestDevice.ps1 -Action $action -InstanceId $instanceId 2>&1 | ForEach-Object {
++      $out.Add($_)
++      if ($_ -is [System.Management.Automation.ErrorRecord]) { $errorRecords.Add($_) }
++    }
++    if ($errorRecords.Count) {
++      return [ordered]@{ success = $false; output = $out.ToArray(); error = "$($errorRecords[0].Exception.Message)" }
++    }
++    return [ordered]@{ success = $true; output = $out.ToArray(); error = '' }
+   } catch {
+-    return [ordered]@{ success = $false; output = @(); error = $_.Exception.Message }
++    return [ordered]@{ success = $false; output = $out.ToArray(); error = $_.Exception.Message }
+   }
+ }
+
++function Test-FaultRecreateStimulus([string]$value) {
++  return $value -in @('remove-recreate', 'eject-recreate')
++}
++
+ function Invoke-TestDeviceCreate {
+   $output = [Collections.Generic.List[object]]::new()
+   try {
+@@ -602,6 +614,7 @@ if (-not $canRun) {
+   $midiBefore = Invoke-MidiWinmmProbe 'before-disable'
+   $disableAttempted = $false
+   $stimulus = 'none'
++  $ejectPrecheck = 'not-run'
+   $enableOk = $false
+   $observedSignal = $false
+   $job = $null
+@@ -684,28 +697,48 @@ if (-not $canRun) {
+         $stimulus = 'disable-enable'
+       } else {
+         # Disable-PnpDevice/pnputil can refuse a devnode while audio
+-        # streams are open. In that case fall back to a true PnP
+-        # removal while the streams are live, then recreate the same
+-        # root-enumerated devnode after the test has closed them.
+-        # The preferred disable/enable result and this fallback are
+-        # distinguished in the log and case detail.
+-        Write-FaultLog 'disable failed; attempting remove/recreate fallback while streams are live'
++        # streams are open. Evaluate the documented
++        # CM_Request_Device_Eject path first as a non-destructive stimulus
++        # probe: when PnP vetoes it, keep the established remove/recreate
++        # fallback instead of degrading the recovery measurement. If the
++        # eject request is accepted, it is itself the removal stimulus.
++        Write-FaultLog 'disable failed; evaluating eject path before remove/recreate fallback while streams are live'
+         $gateBase = Join-Path $PWD "fault-device-loss-removal-gate-$os"
+         $removalGateCapture = Start-RvfRemovalGateCapture $gateBase
+         Add-DeviceLossControllerEvent "observation=removal_gate_capture phase=start realtime_started=$($removalGateCapture.realtime.session_started) realtime_consumer=$($removalGateCapture.realtime.consumer_started) deferred_started=$($removalGateCapture.deferred.session_started)"
+         Write-FaultLog "removal gate capture: realtime_started=$($removalGateCapture.realtime.session_started) consumer=$($removalGateCapture.realtime.consumer_started) deferred_started=$($removalGateCapture.deferred.session_started)"
+         $removeInvocationUtc = [DateTime]::UtcNow
+-        Add-DeviceLossControllerEvent "operation=remove phase=begin instance_id=$iid"
+-        $removeInvoke = Invoke-TestDeviceState 'remove' $iid
+-        Add-DeviceLossControllerEvent "operation=remove phase=end instance_id=$iid success=$($removeInvoke.success)"
+-        $removeInvoke.output | ForEach-Object { "    remove-fallback: $_" | Out-Probe $log | Out-Null }
+-        if ($removeInvoke.error) { Write-FaultLog "remove fallback error: $($removeInvoke.error)" }
+-        Write-FaultLog "remove fallback success=$($removeInvoke.success)"
+-        if ($removeInvoke.success) {
++        Add-DeviceLossControllerEvent "operation=eject_precheck phase=begin instance_id=$iid"
++        $ejectInvoke = Invoke-TestDeviceState 'eject' $iid
++        Add-DeviceLossControllerEvent "operation=eject_precheck phase=end instance_id=$iid success=$($ejectInvoke.success)"
++        $ejectInvoke.output | ForEach-Object { "    eject-precheck: $_" | Out-Probe $log | Out-Null }
++        if ($ejectInvoke.error) { Write-FaultLog "eject precheck error: $($ejectInvoke.error)" }
++        Write-FaultLog "eject precheck success=$($ejectInvoke.success)"
++        if ($ejectInvoke.success) {
+           $disableAttempted = $true
+-          $stimulus = 'remove-recreate'
++          $stimulus = 'eject-recreate'
++          $ejectPrecheck = 'accepted'
+         } else {
+-          $script:harnessProblems += 'device-loss-stimulus-failed'
++          $ejectPrecheck = 'failed'
++          $ejectText = ((@($ejectInvoke.output) + @($ejectInvoke.error)) -join ' ')
++          if ($ejectText -match 'configret=(\d+)') {
++            $ejectPrecheck = "cr$($Matches[1])"
++            if ($ejectText -match 'veto_type=(\d+)') { $ejectPrecheck += "-veto$($Matches[1])" }
++          }
++          Write-FaultLog 'eject precheck did not apply a removal; attempting remove/recreate fallback while streams are live'
++          $removeInvocationUtc = [DateTime]::UtcNow
++          Add-DeviceLossControllerEvent "operation=remove phase=begin instance_id=$iid eject_precheck=failed"
++          $removeInvoke = Invoke-TestDeviceState 'remove' $iid
++          Add-DeviceLossControllerEvent "operation=remove phase=end instance_id=$iid success=$($removeInvoke.success)"
++          $removeInvoke.output | ForEach-Object { "    remove-fallback: $_" | Out-Probe $log | Out-Null }
++          if ($removeInvoke.error) { Write-FaultLog "remove fallback error: $($removeInvoke.error)" }
++          Write-FaultLog "remove fallback success=$($removeInvoke.success)"
++          if ($removeInvoke.success) {
++            $disableAttempted = $true
++            $stimulus = 'remove-recreate'
++          } else {
++            $script:harnessProblems += 'device-loss-stimulus-failed'
++          }
+         }
+       }
+       if ($disableAttempted) {
+@@ -723,7 +756,7 @@ if (-not $canRun) {
+         $audioDuring = Invoke-AudioEndpointProbe 'during-disable'
+         Add-DeviceLossControllerEvent "phase=before_restore audio_pairs=$($audioDuring.pair_count) audio_exit=$($audioDuring.exit) file=$($audioDuring.file)"
+         Save-DeviceLossDevnode 'pnp-before-restore' $iid
+-        if ($stimulus -eq 'remove-recreate') {
++        if (Test-FaultRecreateStimulus $stimulus) {
+           Add-DeviceLossControllerEvent 'operation=post_measurement_handle_release phase=begin'
+           $handleReleasePhase = Restart-FaultAudioServicesDetailed 'post-measurement-handle-release' 'after-observed-file+after-during-disable-invalidation-observation+before-lifecycle-gate-wait'
+           $handleReleasePhase['trigger'] = [ordered]@{
+@@ -752,7 +785,7 @@ if (-not $canRun) {
+         Write-FaultLog "enable success=$($enableInvoke.success)"
+         $enableOk = [bool]$enableInvoke.success
+         if (-not $enableOk) { $script:harnessProblems += 'device-loss-enable-failed' }
+-      } elseif ($stimulus -eq 'remove-recreate') {
++      } elseif (Test-FaultRecreateStimulus $stimulus) {
+         $removalWait = Wait-RemovalTerminalEvidence `
+           -instanceId $iid `
+           -renderEndpointId $jobEnv['RUVIFORM_FAULT_RENDER_ID'] `
+@@ -828,7 +861,7 @@ if (-not $canRun) {
+       if ($enableOk) {
+         "restored stimulus=$stimulus $([DateTime]::UtcNow.ToString('o'))" | Set-Content -LiteralPath "$PWD\$restore" -Encoding utf8
+         Save-DeviceLossDevnode 'pnp-after-restore' $iid
+-        if ($stimulus -eq 'remove-recreate') {
++        if (Test-FaultRecreateStimulus $stimulus) {
+           # Recreation returns after driver binding, before PortCls/WinMM and
+           # the MMDevice endpoint surface necessarily finish re-enumerating.
+           # Restart the user-mode audio services once, then poll both surfaces
+@@ -878,10 +911,10 @@ if (-not $canRun) {
+       }
+     }
+   } finally {
+-    $removalWaitBlocksRecreate = ($stimulus -eq 'remove-recreate' -and $removalWait -and -not $removalWait.recovery_allowed)
++    $removalWaitBlocksRecreate = ((Test-FaultRecreateStimulus $stimulus) -and $removalWait -and -not $removalWait.recovery_allowed)
+     if ($disableAttempted -and -not $enableOk -and -not $removalWaitBlocksRecreate) {
+       Add-DeviceLossControllerEvent "phase=finally_restore_begin stimulus=$stimulus instance_id=$iid"
+-      if ($stimulus -eq 'remove-recreate') {
++      if (Test-FaultRecreateStimulus $stimulus) {
+         Write-FaultLog 'finally restore: attempting devnode recreate'
+         $finallyInvoke = Invoke-TestDeviceCreate
+       } else {
+@@ -892,7 +925,7 @@ if (-not $canRun) {
+       if ($finallyInvoke.error) { Write-FaultLog "finally-restore error: $($finallyInvoke.error)" }
+       if ($finallyInvoke.success) {
+         $enableOk = $true
+-        if ($stimulus -eq 'remove-recreate' -and $finallyInvoke.instance_id) {
++        if ((Test-FaultRecreateStimulus $stimulus) -and $finallyInvoke.instance_id) {
+           $iid = $finallyInvoke.instance_id
+           Set-ProbeState $state 'instance_id' $iid
+         }
+@@ -928,11 +961,11 @@ if (-not $canRun) {
+       ForEach-Object { $_.line } | Set-Content -LiteralPath $timeline -Encoding utf8
+     Write-FaultLog "device-loss timeline file=$timeline records=$($script:deviceLossTimeline.Count)"
+   }
+-  $recoveryBlockedByRemovalWait = ($stimulus -eq 'remove-recreate' -and $removalWait -and -not $removalWait.recovery_allowed)
++  $recoveryBlockedByRemovalWait = ((Test-FaultRecreateStimulus $stimulus) -and $removalWait -and -not $removalWait.recovery_allowed)
+   if (-not $observedSignal) { $script:harnessProblems += 'device-loss-observed-signal-missing' }
+   if (-not $enableOk -and -not $recoveryBlockedByRemovalWait) { $script:harnessProblems += 'device-loss-restoration-incomplete' }
+   $deviceResult = Read-FaultCaseResult $case "$PWD\$resultFile" $jobOutput
+-  $deviceResult.detail = "stimulus=$stimulus; $($deviceResult.detail)"
++  $deviceResult.detail = "stimulus=$stimulus; eject_precheck=$ejectPrecheck; $($deviceResult.detail)"
+   if ($recoveryBlockedByRemovalWait) {
+     $deviceResult.result = $removalWait.case_verdict
+     $deviceResult.detail = "removal-wait-$($removalWait.verdict); recreate-not-run; file=$removalWaitFile; original=$($deviceResult.detail)"
+
+--- selected diff: mise/workflow contract summary ---
+diff --git a/.github/workflows/ci.yml b/.github/workflows/ci.yml
+index aac958c0..467824a7 100644
+--- a/.github/workflows/ci.yml
++++ b/.github/workflows/ci.yml
+@@ -799,11 +799,6 @@ jobs:
+       CARGO_INCREMENTAL: "0"
+       # checkout-sha artifact leg name (Issue #366 sha evidence)
+       CHECKOUT_LEG: ui-verify-${{ matrix.os }}
+-      # Issue #332 (CI-OPT-05): pin the Playwright browser directory inside the
+-      # workspace so `actions/cache` can use one relative path on all three
+-      # OSes (defaults differ per OS). Install and test steps resolve the
+-      # same directory; local runs keep the OS-default path.
+-      PLAYWRIGHT_BROWSERS_PATH: ${{ github.workspace }}/.cache/ms-playwright
+     steps:
+       - name: Checkout repository
+         uses: actions/checkout@v7.0.1
+@@ -900,7 +895,7 @@ jobs:
+           if [ -n "${ACTIONS_RESULTS_URL:-}" ]; then echo "ACTIONS_RESULTS_URL: set"; else echo "::warning::ACTIONS_RESULTS_URL missing — sccache GHA backend disabled (local disk fallback)"; fi
+           if [ -n "${ACTIONS_RUNTIME_TOKEN:-}" ]; then echo "ACTIONS_RUNTIME_TOKEN: set"; else echo "::warning::ACTIONS_RUNTIME_TOKEN missing — sccache GHA backend disabled (local disk fallback)"; fi
+
+-      # Issue #330: install every ui/* package-lock once per job. The
++      # Issue #330: install the five ui/* package-locks once per job. The
+       # check/test/build tasks below `depends` on the same freshness-checked
+       # install-ui-* tasks, so their npm ci is skipped while the lockfiles
+       # are unchanged — each package is installed exactly once here.
+@@ -956,92 +951,11 @@ jobs:
+       - name: Test UI guitest (mise run test-ui-guitest)
+         run: mise run test-ui-guitest
+
+-      - name: Type-check UI showcase (mise run check-ui-showcase)
+-        run: mise run check-ui-showcase
+-
+-      - name: Test UI showcase (mise run test-ui-showcase)
+-        run: mise run test-ui-showcase
+-
+-      - name: Build UI showcase dist (mise run build-ui-showcase)
+-        run: mise run build-ui-showcase
+-
+-      - name: Type-check UI browser-test harness (mise run check-ui-browser-test)
+-        run: mise run check-ui-browser-test
+-
+-      # Chromium system libraries for the Playwright-managed browser; needed
+-      # once on Linux only. Requires the ui/browser-test node_modules that
+-      # the check step above (via install-ui-browser-test) already installed.
+-      # Issue #332: OS system libraries are a separate layer from the browser
+-      # binary cache below — they always run, cached browser or not.
+-      - name: Install Playwright browser system deps (Linux)
+-        if: runner.os == 'Linux'
+-        run: npm --prefix ui/browser-test exec -- playwright install-deps chromium
+-
+-      # Browser binary cache (Issue #332): the key is pinned to the Playwright
+-      # version and the Chromium revision the lockfile resolves to — a bump
+-      # changes the key and falls back to a plain install. No restore-keys:
+-      # restoring a stale-version cache only carries unused revisions.
+-      - name: Read Playwright browser version/revision
+-        id: pw-meta
+-        shell: bash
+-        run: |
+-          set -euo pipefail
+-          version="$(mise exec -- node -p "require('./ui/browser-test/node_modules/@playwright/test/package.json').version")"
+-          revision="$(mise exec -- node -p "require('./ui/browser-test/node_modules/playwright-core/browsers.json').browsers.find(b=>b.name==='chromium').revision")"
+-          test -n "$version" && test -n "$revision"
+-          echo "version=$version" >> "$GITHUB_OUTPUT"
+-          echo "revision=$revision" >> "$GITHUB_OUTPUT"
+-
+-      - name: Restore Playwright Chromium cache
+-        uses: actions/cache@v6.1.0
+-        with:
+-          path: .cache/ms-playwright
+-          key: playwright-${{ runner.os }}-${{ runner.arch }}-pw${{ steps.pw-meta.outputs.version }}-chromium${{ steps.pw-meta.outputs.revision }}
+-
+-      # `playwright install` is revision-idempotent: a cache hit makes this a
+-      # ~1-3s presence check, a miss downloads the pinned revision. This step
+-      # is the browser-download measurement point (kept out of the test step).
+-      - name: Prepare Playwright Chromium (mise run install-ui-browser-chromium)
+-        run: mise run install-ui-browser-chromium
+-
+-      # A restored directory whose binaries are corrupt can still satisfy
+-      # playwright's presence check, so validate with a real headless launch
+-      # (the same headless-shell path the test suite uses). On failure, wipe
+-      # the directory and reinstall — never proceed to tests on an
+-      # unvalidated browser. Linux needs the system deps installed above.
+-      - name: Validate Playwright Chromium launch
+-        shell: bash
+-        run: |
+-          set -u
+-          probe="${RUNNER_TEMP:-$(mktemp -d)}/chromium-launch-probe.png"
+-          if ! npm --prefix ui/browser-test exec -- playwright screenshot --browser chromium about:blank "$probe"; then
+-            echo "::warning::cached Chromium failed launch validation; wiping ${PLAYWRIGHT_BROWSERS_PATH} and reinstalling"
+-            rm -rf "${PLAYWRIGHT_BROWSERS_PATH:?must be a non-empty workspace path}"
+-            mise run install-ui-browser-chromium
+-            npm --prefix ui/browser-test exec -- playwright screenshot --browser chromium about:blank "$probe"
+-          fi
+-
+-      - name: Run UI browser tests (mise run test-ui-browser)
+-        run: mise run test-ui-browser
+-
+       - name: sccache statistics
+         if: vars.CI_SCCACHE_DISABLE != '1'
+         shell: bash
+         run: sccache --show-stats || true
+
+-      # Browser-lane evidence only (Issue #294 gate input): evidence.json
+-      # records env/revision/seed and pass/fail/skipped per spec; failure
+-      # traces and screenshots land here too. Never an OS WebView / native
+-      # GPU / product E2E signal.
+-      - name: Upload UI browser evidence (browser lane)
+-        if: always()
+-        uses: actions/upload-artifact@v4
+-        with:
+-          name: ui-browser-evidence-${{ matrix.os }}-attempt-${{ github.run_attempt }}
+-          path: ui/browser-test/test-results/
+-          if-no-files-found: warn
+-          retention-days: 30
+-
+   # macOS leg of `ui-verify` (Issue #333/#326 rev 2026-11-05,
+   # kept in #366 Stage 1): identical lane steps minus the Linux-only
+   # WebKitGTK/system-deps steps, physically separate job — `ci-summary`
+@@ -1053,7 +967,6 @@ jobs:
+       CARGO_INCREMENTAL: "0"
+       # checkout-sha artifact leg name (Issue #366 sha evidence)
+       CHECKOUT_LEG: ui-verify-macos
+-      PLAYWRIGHT_BROWSERS_PATH: ${{ github.workspace }}/.cache/ms-playwright
+     steps:
+       - name: Checkout repository
+         uses: actions/checkout@v7.0.1
+@@ -1191,67 +1104,11 @@ jobs:
+       - name: Test UI guitest (mise run test-ui-guitest)
+         run: mise run test-ui-guitest
+
+-      - name: Type-check UI showcase (mise run check-ui-showcase)
+-        run: mise run check-ui-showcase
+-
+-      - name: Test UI showcase (mise run test-ui-showcase)
+-        run: mise run test-ui-showcase
+-
+-      - name: Build UI showcase dist (mise run build-ui-showcase)
+-        run: mise run build-ui-showcase
+-
+-      - name: Type-check UI browser-test harness (mise run check-ui-browser-test)
+-        run: mise run check-ui-browser-test
+-
+-      - name: Read Playwright browser version/revision
+-        id: pw-meta
+-        shell: bash
+-        run: |
+-          set -euo pipefail
+-          version="$(mise exec -- node -p "require('./ui/browser-test/node_modules/@playwright/test/package.json').version")"
+-          revision="$(mise exec -- node -p "require('./ui/browser-test/node_modules/playwright-core/browsers.json').browsers.find(b=>b.name==='chromium').revision")"
+-          test -n "$version" && test -n "$revision"
+-          echo "version=$version" >> "$GITHUB_OUTPUT"
+-          echo "revision=$revision" >> "$GITHUB_OUTPUT"
+-
+-      - name: Restore Playwright Chromium cache
+-        uses: actions/cache@v6.1.0
+-        with:
+-          path: .cache/ms-playwright
+-          key: playwright-${{ runner.os }}-${{ runner.arch }}-pw${{ steps.pw-meta.outputs.version }}-chromium${{ steps.pw-meta.outputs.revision }}
+-
+-      - name: Prepare Playwright Chromium (mise run install-ui-browser-chromium)
+-        run: mise run install-ui-browser-chromium
+-
+-      - name: Validate Playwright Chromium launch
+-        shell: bash
+-        run: |
+-          set -u
+-          probe="${RUNNER_TEMP:-$(mktemp -d)}/chromium-launch-probe.png"
+-          if ! npm --prefix ui/browser-test exec -- playwright screenshot --browser chromium about:blank "$probe"; then
+-            echo "::warning::cached Chromium failed launch validation; wiping ${PLAYWRIGHT_BROWSERS_PATH} and reinstalling"
+-            rm -rf "${PLAYWRIGHT_BROWSERS_PATH:?must be a non-empty workspace path}"
+-            mise run install-ui-browser-chromium
+-            npm --prefix ui/browser-test exec -- playwright screenshot --browser chromium about:blank "$probe"
+-          fi
+-
+-      - name: Run UI browser tests (mise run test-ui-browser)
+-        run: mise run test-ui-browser
+-
+       - name: sccache statistics
+         if: vars.CI_SCCACHE_DISABLE != '1'
+         shell: bash
+         run: sccache --show-stats || true
+
+-      - name: Upload UI browser evidence (browser lane)
+-        if: always()
+-        uses: actions/upload-artifact@v4
+-        with:
+-          name: ui-browser-evidence-macos-attempt-${{ github.run_attempt }}
+-          path: ui/browser-test/test-results/
+-          if-no-files-found: warn
+-          retention-days: 30
+-
+   bench:
+     name: bench
+     runs-on: ubuntu-latest
+diff --git a/.github/workflows/consumer-verify.yml b/.github/workflows/consumer-verify.yml
+index c5d927b6..fc3cd119 100644
+--- a/.github/workflows/consumer-verify.yml
++++ b/.github/workflows/consumer-verify.yml
+@@ -72,15 +72,15 @@ name: consumer-verify
+ # - audio-lens は crates/al-cli/tests/observability.rs（Logging 系）と
+ #   crates/al-cli/tests/obs_noninterference.rs（f64/CLI/privacy 非干渉系）、
+ #   synvelis は crates/synvelis-app/tests/logging.rs（Logging/subscriber/
+-#   sink-failure 系）を rf628 lane から独立して file 単位 probe→run→record
+-#   する。canonical file 不在は owner 付き not_run、probe 未完了はその
+-#   outcome を写し、check/test 等の広い lane へ依存しない。
+-# - synvelis の PCM/RT/Project logging/privacy non-interference oracle は
+-#   canonical test file/command 未定義のため static な owner 付き not_run 行
+-#   とし、rf628_oracle・test-rt・test-full で代用しない。
+-# - lane 行は resolved_ruviform_sha と oracle を記録する。OBS canonical
+-#   test が versioned fixture の利用を示さない限り fixture_version は記録
+-#   せず、machine-readable emitter 未接続の expected/observed も捏造しない。
++#   sink-failure 系）と crates/synvelis-app/tests/obs_noninterference.rs
++#   （PCM/RT/Project logging/privacy 非干渉系）を rf628 lane から独立して
++#   file 単位 probe→run→record する。canonical file 不在は owner 付き
++#   not_run、probe 未完了はその outcome を写し、check/test 等の広い lane
++#   へ依存しない。
++# - lane 行は resolved_ruviform_sha と oracle を記録する。consumer-verify
++#   側の per-case ingest・fixture/case/version 意味論は exact tuple
++#   acceptance 側の後続 gate なので、fixture_version と lane 行の
++#   expected/observed は記録せず、値を捏造・転用しない。
+
+ on:
+   workflow_dispatch:
+@@ -703,9 +703,10 @@ jobs:
+             else
+               rec "${CONSUMER_NAME}-rf628-oracle|$DEF|$RUVIFORM_REV|rf628_oracle|$FIXTURE_VER" "rf628 oracle (al-analysis --test rf628_oracle) @ ruviform $RUVIFORM_REV" "mise run test al-analysis --test rf628_oracle" "consumer oracle" "$(o '${{ steps.oracle_probe.outcome }}')" "oracle probe 未完了（consumer checkout/tuple 未確立）"
+             fi
+-            # OBS consumer oracle lane（Issue #281 / OBS-06）— fixture_version は
+-            # OBS canonical test の versioned fixture 利用を確認できないため省略し、
+-            # expected/observed も machine-readable emitter 未接続のため記録しない。
++            # OBS consumer oracle lane（Issue #281 / OBS-06）— consumer-verify 側の
++            # per-case ingest・fixture/case/version 意味論は exact tuple acceptance 側の
++            # 後続 gate。値を捏造・転用しないため、fixture_version と lane 行の
++            # expected/observed は記録せず lane outcome のみを残す。
+             if [ "${{ steps.obs_oracle_probe.outputs.obs_logging }}" = "1" ]; then
+               rec "${CONSUMER_NAME}-obs-logging-oracle|$DEF|$RUVIFORM_REV|observability" "OBS logging oracle (al-cli --test observability) @ ruviform $RUVIFORM_REV" "mise run test al-cli --test observability" "consumer obs oracle" "$(o '${{ steps.obs_al_logging.outcome }}')"
+             elif [ "${{ steps.obs_oracle_probe.outputs.obs_logging }}" = "0" ]; then
+@@ -1048,22 +1049,29 @@ jobs:
+           git lfs pull
+           mise run test synvelis-recording --test rf628_oracle_rt_alloc
+       # OBS consumer oracle lane（Issue #281 / OBS-06）。rf628 oracle と独立に
+-      # Logging の canonical test file を probe し、存在すれば canonical command
+-      # で実行する。PCM/RT/Project non-interference oracle は canonical test が
+-      # 未定義のため実行せず、record 側で owner 付き not_run を記録する。
++      # Logging / non-interference の canonical test file を probe し、存在すれば
++      # file ごとの canonical command で実行する。check/test lane の成否には
++      # 依存しない（独立 oracle 判定）。
+       - name: OBS oracle test probe (consumer checkout)
+         id: obs_oracle_probe
+         if: steps.gate.outputs.gate == 'run' && steps.resolution.outputs.tuple_ok == 'true' && steps.presence.outputs.presence == 'present'
+         run: |
+           set -euo pipefail
+-          obs_logging=0
++          obs_logging=0; obs_noninterference=0
+           [ -f "$CONSUMER_DIR/crates/synvelis-app/tests/logging.rs" ] && obs_logging=1
++          [ -f "$CONSUMER_DIR/crates/synvelis-app/tests/obs_noninterference.rs" ] && obs_noninterference=1
+           echo "obs_logging=$obs_logging" >> "$GITHUB_OUTPUT"
++          echo "obs_noninterference=$obs_noninterference" >> "$GITHUB_OUTPUT"
+       - name: OBS logging oracle lane (synvelis-app --test logging)
+         id: obs_sv_logging
+         if: steps.gate.outputs.gate == 'run' && steps.resolution.outputs.tuple_ok == 'true' && steps.presence.outputs.presence == 'present' && steps.fetch.outcome == 'success' && steps.obs_oracle_probe.outputs.obs_logging == '1'
+         working-directory: ${{ runner.temp }}/synvelis
+         run: mise run test synvelis-app --test logging
++      - name: OBS non-interference oracle lane (synvelis-app --test obs_noninterference)
++        id: obs_sv_noninterference
++        if: steps.gate.outputs.gate == 'run' && steps.resolution.outputs.tuple_ok == 'true' && steps.presence.outputs.presence == 'present' && steps.fetch.outcome == 'success' && steps.obs_oracle_probe.outputs.obs_noninterference == '1'
++        working-directory: ${{ runner.temp }}/synvelis
++        run: mise run test synvelis-app --test obs_noninterference
+       # UI headless lane 群（sync-ui-deps は内部 git fetch — cleanup より前）。
+       - name: sync-ui-deps (vendor を候補 SHA で再生成)
+         id: sync_ui
+@@ -1274,9 +1282,10 @@ jobs:
+             else
+               rec "${CONSUMER_NAME}-rf628-oracle-rt-alloc|$DEF|$RUVIFORM_REV|rf628_oracle_rt_alloc|$FIXTURE_VER" "rf628 oracle RT-alloc (synvelis-recording --test rf628_oracle_rt_alloc) @ ruviform $RUVIFORM_REV" "mise run test synvelis-recording --test rf628_oracle_rt_alloc" "consumer oracle" "$(o '${{ steps.oracle_probe.outcome }}')" "oracle probe 未完了（consumer checkout/tuple 未確立）"
+             fi
+-            # OBS consumer oracle lane（Issue #281 / OBS-06）— fixture_version は
+-            # OBS canonical test の versioned fixture 利用を確認できないため省略し、
+-            # expected/observed も machine-readable emitter 未接続のため記録しない。
++            # OBS consumer oracle lane（Issue #281 / OBS-06）— consumer-verify 側の
++            # per-case ingest・fixture/case/version 意味論は exact tuple acceptance 側の
++            # 後続 gate。値を捏造・転用しないため、fixture_version と lane 行の
++            # expected/observed は記録せず lane outcome のみを残す。
+             if [ "${{ steps.obs_oracle_probe.outputs.obs_logging }}" = "1" ]; then
+               rec "${CONSUMER_NAME}-obs-logging-oracle|$DEF|$RUVIFORM_REV|logging" "OBS logging oracle (synvelis-app --test logging) @ ruviform $RUVIFORM_REV" "mise run test synvelis-app --test logging" "consumer obs oracle" "$(o '${{ steps.obs_sv_logging.outcome }}')"
+             elif [ "${{ steps.obs_oracle_probe.outputs.obs_logging }}" = "0" ]; then
+@@ -1284,10 +1293,13 @@ jobs:
+             else
+               rec "${CONSUMER_NAME}-obs-logging-oracle|$DEF|$RUVIFORM_REV|logging" "OBS logging oracle (synvelis-app --test logging) @ ruviform $RUVIFORM_REV" "mise run test synvelis-app --test logging" "consumer obs oracle" "$(o '${{ steps.obs_oracle_probe.outcome }}')" "OBS oracle probe 未完了（consumer checkout/tuple 未確立）"
+             fi
+-            # SV PCM/RT/Project logging/privacy non-interference oracle は canonical
+-            # test file/command 未定義。ruviform 側で製品 oracle を実装せず、owner
+-            # 付き not_run として正直に記録する（rf628/test-rt/test-full 代用禁止）。
+-            rec "${CONSUMER_NAME}-obs-noninterference-oracle|$DEF|$RUVIFORM_REV|obs_noninterference" "OBS PCM/RT/Project non-interference oracle" "-" "consumer obs oracle" "not_run" "canonical test file/command 未定義（scarecrow173/synvelis#28 Owner — Synvelis 側で canonical oracle を実装し、file/command を含む consumer ref で再実行。rf628_oracle/rf628_oracle_rt_alloc/test-rt/test-full 代用の偽 pass 禁止）"
++            if [ "${{ steps.obs_oracle_probe.outputs.obs_noninterference }}" = "1" ]; then
++              rec "${CONSUMER_NAME}-obs-noninterference-oracle|$DEF|$RUVIFORM_REV|obs_noninterference" "OBS non-interference oracle (synvelis-app --test obs_noninterference) @ ruviform $RUVIFORM_REV" "mise run test synvelis-app --test obs_noninterference" "consumer obs oracle" "$(o '${{ steps.obs_sv_noninterference.outcome }}')"
++            elif [ "${{ steps.obs_oracle_probe.outputs.obs_noninterference }}" = "0" ]; then
++              rec "${CONSUMER_NAME}-obs-noninterference-oracle|$DEF|$RUVIFORM_REV|obs_noninterference" "OBS non-interference oracle (synvelis-app --test obs_noninterference) @ ruviform $RUVIFORM_REV" "mise run test synvelis-app --test obs_noninterference" "consumer obs oracle" "not_run" "consumer ref に obs_noninterference test 未同梱（scarecrow173/synvelis#28 Owner — canonical file crates/synvelis-app/tests/obs_noninterference.rs を含む consumer ref で再実行。rf628_oracle/rf628_oracle_rt_alloc/test-rt/test-full 代用の偽 pass 禁止）"
++            else
++              rec "${CONSUMER_NAME}-obs-noninterference-oracle|$DEF|$RUVIFORM_REV|obs_noninterference" "OBS non-interference oracle (synvelis-app --test obs_noninterference) @ ruviform $RUVIFORM_REV" "mise run test synvelis-app --test obs_noninterference" "consumer obs oracle" "$(o '${{ steps.obs_oracle_probe.outcome }}')" "OBS oracle probe 未完了（consumer checkout/tuple 未確立）"
++            fi
+             rec "${CONSUMER_NAME}-ui-vendor-sync|$DEF" "mise run sync-ui-deps (vendor 再生成)" "mise run sync-ui-deps" "ui vendor" "$(o '${{ steps.sync_ui.outcome }}')"
+             rec "${CONSUMER_NAME}-ui-setup|$DEF" "mise run setup-ui (npm ci)" "mise run setup-ui" "ui headless" "$(o '${{ steps.setup_ui.outcome }}')"
+             rec "${CONSUMER_NAME}-ui-check|$DEF" "mise run check-ui (typecheck+vendor)" "mise run check-ui" "ui headless" "$(o '${{ steps.check_ui.outcome }}')"
+diff --git a/ci/consumer-verify/tests/consumer-verify-yml-contract.test.mjs b/ci/consumer-verify/tests/consumer-verify-yml-contract.test.mjs
+index b1eed62a..09c38f12 100644
+--- a/ci/consumer-verify/tests/consumer-verify-yml-contract.test.mjs
++++ b/ci/consumer-verify/tests/consumer-verify-yml-contract.test.mjs
+@@ -404,6 +404,15 @@ for (const [name, job] of [
+             runId: "obs_sv_logging",
+             owner: "scarecrow173/synvelis#28",
+           },
++          {
++            slug: "obs-noninterference-oracle",
++            path: "crates/synvelis-app/tests/obs_noninterference.rs",
++            command: "mise run test synvelis-app --test obs_noninterference",
++            oracle: "obs_noninterference",
++            probe: "obs_noninterference",
++            runId: "obs_sv_noninterference",
++            owner: "scarecrow173/synvelis#28",
++          },
+         ];
+     const record = job.slice(job.indexOf("Record evidence"));
+     const presence = name === "verify-synvelis" ? " && steps.presence.outputs.presence == 'present'" : "";
+@@ -426,19 +435,22 @@ for (const [name, job] of [
+         `${lane.slug} must have probe-run-record 3 branches with resolved sha + oracle and no fixture_version`);
+       assert.ok(record.includes(`（${lane.owner} Owner`),
+         `${lane.slug} target-absent row must keep owner ${lane.owner}`);
++      const absentRows = record.split("\n").filter((line) =>
++        line.includes(`-${lane.slug}|`) && line.includes('"not_run"'));
++      assert.equal(absentRows.length, 1,
++        `${lane.slug} must have exactly one target-absent not_run row`);
++      assert.ok(absentRows[0].includes("代用の偽 pass 禁止"),
++        `${lane.slug} target-absent row must forbid substitute lanes`);
+       assert.ok(record.includes("OBS oracle probe 未完了（consumer checkout/tuple 未確立）"),
+         `${lane.slug} probe-incomplete branch missing`);
+     }
+     if (name === "verify-synvelis") {
+-      const staticRow = 'rec "${CONSUMER_NAME}-obs-noninterference-oracle|$DEF|$RUVIFORM_REV|obs_noninterference" "OBS PCM/RT/Project non-interference oracle" "-" "consumer obs oracle" "not_run"';
+-      assert.ok(record.includes(staticRow),
+-        "SV full non-interference oracle must be a static owner not_run row");
+-      assert.ok(record.includes("canonical test file/command 未定義"),
+-        "SV full non-interference row must state that the canonical test is undefined");
+-      assert.ok(record.includes("scarecrow173/synvelis#28 Owner"),
+-        "SV full non-interference row must keep scarecrow173/synvelis#28 as owner");
+       assert.ok(record.includes("rf628_oracle/rf628_oracle_rt_alloc/test-rt/test-full 代用の偽 pass 禁止"),
+-        "SV full non-interference row must forbid substitute lanes");
++        "SV non-interference target-absent row must forbid broad/rt substitute lanes");
++      assert.ok(!record.includes('"OBS PCM/RT/Project non-interference oracle" "-"'),
++        "SV non-interference oracle must not remain a static command-less row");
++      assert.ok(!record.includes("canonical test file/command 未定義"),
++        "SV non-interference oracle must not keep the stale undefined-canonical reason");
+     }
+   });
+ }
+@@ -452,6 +464,8 @@ test("contract: OBS canonical map matches doc chain and honest evidence boundary
+     "mise run test al-cli --test obs_noninterference",
+     "crates/synvelis-app/tests/logging.rs",
+     "mise run test synvelis-app --test logging",
++    "crates/synvelis-app/tests/obs_noninterference.rs",
++    "mise run test synvelis-app --test obs_noninterference",
+     "obs-logging-oracle",
+     "obs-noninterference-oracle",
+     "scarecrow173/audio-lens#127",
+@@ -595,13 +609,17 @@ for (const [name, job] of [
+     }
+     // default classification constant exists and is the headless/infra default
+     assert.ok(/DEF="OS-L1\|deterministic-backend\|Required"/.test(job), "DEF default classification missing");
+-    // resolved_ruviform_sha is bound only on candidate-bound rows: GUI
+-    // contract rows (boundary+semantic x3), rf628 consumer oracle rows, and
+-    // OBS consumer oracle rows. OBS rows omit fixture_version honestly.
++    // resolved_ruviform_sha is bound only on candidate-bound rows. The count
++    // is derived from record branches, not lane count: GUI boundary/semantic
++    // rows (2 lanes x 3 branches = 6), rf628 oracle file rows (AL 1 file x 3
++    // branches = 3; SV 2 files x 3 branches = 6), and OBS oracle file rows
++    // (AL logging+non-interference 2 files x 3 branches = 6; SV
++    // logging+non-interference 2 files x 3 branches = 6). OBS rows omit
++    // fixture_version honestly.
+     const rshaRows = specs.filter((s) => s.includes("$RUVIFORM_REV"));
+-    const expectedRsha = name === "verify-audiolens" ? 15 : 16;
++    const expectedRsha = name === "verify-audiolens" ? 15 : 18;
+     assert.ok(rshaRows.length === expectedRsha,
+-      `expected ${expectedRsha} candidate-bound rows (gui x3 + oracle file rows), got ${rshaRows.length}`);
++      `expected ${expectedRsha} candidate-bound rows (gui 6 + rf628 file rows + OBS file rows), got ${rshaRows.length}`);
+     for (const s of rshaRows) {
+       assert.ok(/-(gui-(boundary|semantic)|rf628-oracle(-rt-alloc)?)\|/.test(s)
+         || s.includes("-obs-logging-oracle|") || s.includes("-obs-noninterference-oracle|"),
+diff --git a/ci/daily/tests/ci-yml-contract.test.mjs b/ci/daily/tests/ci-yml-contract.test.mjs
+index 9691d335..346d341e 100644
+--- a/ci/daily/tests/ci-yml-contract.test.mjs
++++ b/ci/daily/tests/ci-yml-contract.test.mjs
+@@ -38,6 +38,14 @@ function readWorkflow(name) {
+   return readFileSync(join(WORKFLOWS_DIR, name), "utf8").replace(/^﻿/, ""); // strip UTF-8 BOM
+ }
+
++function ciJob(ci, id) {
++  const start = ci.indexOf("\n  " + id + ":\n");
++  assert.ok(start >= 0, "missing CI job " + id);
++  const rest = ci.slice(start + 1);
++  const next = rest.slice(1).search(/\n  [A-Za-z][\w-]*:\n/);
++  return next < 0 ? rest : rest.slice(0, next + 1);
++}
++
+ const stripComment = (line) => line.replace(/(^|\s)#.*$/, "");
+ const unquote = (s) => s.trim().replace(/^['"]|['"]$/g, "");
+
+@@ -246,13 +254,7 @@ test("self-check: nested keys and comments are not triggers", () => {
+ // native build/link and feature execution must remain independently gated.
+ test("CI: Linux owns shared lint; Windows/macOS retain OS-L1 checks", () => {
+   const ci = readWorkflow("ci.yml");
+-  function job(id) {
+-    const start = ci.indexOf("\n  " + id + ":\n");
+-    assert.ok(start >= 0, "missing CI job " + id);
+-    const rest = ci.slice(start + 1);
+-    const next = rest.slice(1).search(/\n  [A-Za-z][\w-]*:\n/);
+-    return next < 0 ? rest : rest.slice(0, next + 1);
+-  }
++  const job = (id) => ciJob(ci, id);
+   const verify = job("verify");
+   const mac = job("verify-macos");
+   for (const command of ["mise exec -- prek run --all-files", "mise run fmt-check", "mise run lint-full"]) {
+@@ -283,3 +285,37 @@ test("CI: Linux owns shared lint; Windows/macOS retain OS-L1 checks", () => {
+     assert.ok(/\brun: mise run test-/.test(job(j)), j + ": no native test");
+   }
+ });
++
++test("CI: ui-verify lanes keep IDs without retired browser/showcase surface", () => {
++  const ci = readWorkflow("ci.yml");
++  for (const id of ["ui-verify", "ui-verify-macos"]) {
++    const body = ciJob(ci, id);
++    assert.ok(
++      body.includes("- name: Install UI npm dependencies (mise run setup-ui)"),
++      id + ": setup-ui step missing",
++    );
++  }
++  const retiredNeedles = [
++    ["install-ui-", "showcase"],
++    ["install-ui-", "browser-", "test"],
++    ["install-ui-", "browser-", "chromium"],
++    ["check-ui-", "showcase"],
++    ["test-ui-", "showcase"],
++    ["build-ui-", "showcase"],
++    ["check-ui-", "browser-", "test"],
++    ["test-ui-", "browser"],
++    ["ui-browser-", "evidence-"],
++    ["PLAYWRIGHT_", "BROWSERS_PATH"],
++    ["ui/", "browser-test"],
++    ["ui/", "showcase"],
++    ["Install Playwright ", "browser system deps"],
++    ["Read Playwright ", "browser version/revision"],
++    ["Restore Playwright ", "Chromium cache"],
++    ["Prepare Playwright ", "Chromium"],
++    ["Validate Playwright ", "Chromium launch"],
++    ["Run UI ", "browser tests"],
++  ].map((parts) => parts.join(""));
++  for (const retired of retiredNeedles) {
++    assert.ok(!ci.includes(retired), retired + " returned to ci.yml");
++  }
++});
+diff --git a/mise.toml b/mise.toml
+index a6121219..bc3203c6 100644
+--- a/mise.toml
++++ b/mise.toml
+@@ -1085,42 +1085,17 @@ description = "Install ui/guitest deps via npm ci from package-lock (skipped whi
+ sources = ["ui/guitest/package-lock.json", "ui/guitest/package.json"]
+ outputs = ["ui/guitest/node_modules/.package-lock.json"]
+ run = "npm --prefix ui/guitest ci --no-audit --no-fund"
+-[tasks.install-ui-showcase]
+-description = "Install ui/showcase deps via npm ci from package-lock (skipped while lockfile/manifest and node_modules marker are unchanged)"
+-sources = ["ui/showcase/package-lock.json", "ui/showcase/package.json"]
+-outputs = ["ui/showcase/node_modules/.package-lock.json"]
+-run = "npm --prefix ui/showcase ci --no-audit --no-fund"
+-[tasks.install-ui-browser-test]
+-description = "Install ui/browser-test deps via npm ci from package-lock (skipped while lockfile/manifest and node_modules marker are unchanged)"
+-sources = ["ui/browser-test/package-lock.json", "ui/browser-test/package.json"]
+-outputs = ["ui/browser-test/node_modules/.package-lock.json"]
+-run = "npm --prefix ui/browser-test ci --no-audit --no-fund"
+-
+-# Issue #332 (CI-OPT-05): browser binary install is a dedicated task so the
+-# download is a separately measurable step in CI. `playwright install` is
+-# revision-idempotent — existing binaries make it a fast no-op (~1-3s), so no
+-# mise sources/outputs freshness: the browser path is PLAYWRIGHT_BROWSERS_PATH
+-# dependent and playwright's own per-revision presence check is the
+-# authoritative skip. OS system libraries stay out of this task (Linux CI
+-# runs `playwright install-deps` separately; local runs stay non-privileged).
+-[tasks.install-ui-browser-chromium]
+-description = "Install the pinned Playwright Chromium (+headless shell, ffmpeg) browsers — idempotent per-revision check, downloads only what is missing (deps via install-ui-browser-test)"
+-depends = ["install-ui-browser-test"]
+-run = "npm --prefix ui/browser-test exec -- playwright install chromium"
+-
+ # Aggregate install entry point (Issue #330): the ui-verify CI job runs this
+ # once so each package-lock gets a single `npm ci` per job; the verify tasks
+ # below reuse the prepared node_modules via freshness-skipped depends.
+ [tasks.setup-ui]
+-description = "Install all seven ui/* npm deps once per lockfile (CI ui-verify preparation step; verify tasks reuse the result via freshness-skipped depends)"
++description = "Install the five ui/* npm deps once per lockfile (CI ui-verify preparation step; verify tasks reuse the result via freshness-skipped depends)"
+ depends = [
+   "install-ui-core",
+   "install-ui-components",
+   "install-ui-viz",
+   "install-ui-binding",
+   "install-ui-guitest",
+-  "install-ui-showcase",
+-  "install-ui-browser-test",
+ ]
+
+ # UI headless lane (Issue #258): the framework-neutral plain-TypeScript
+@@ -1243,75 +1218,6 @@ description = "Run fixture conformance + replay/oracle tests via node --test (he
+ depends = ["install-ui-guitest"]
+ run = "npm --prefix ui/guitest test"
+
+-# UI showcase lane (Issue #263): the design-system showcase +
+-# verification fixtures under ui/showcase — the theme matrix (Reference
+-# Light/Dark + DAW/analysis exemplars + custom skin), ruviform-owned
+-# deterministic demo data and generic BindingPort gateways, the
+-# standalone vanilla-WebComponents page, and the headless regression /
+-# a11y / cross-consumer / dependency-audit tests over the public
+-# ui/components + ui/viz + ui/binding surfaces. Same discipline:
+-# deps come from install-ui-showcase, node is the pinned mise
+-# toolchain, and no UI framework/runtime or renderer dependency may be
+-# added (happy-dom plus fake 2D/GL contexts are test-only
+-# devDependencies). Real WebView/GPU/pixel/multiwindow evidence is out
+-# of scope for this lane — it stays on the #243 manual gates.
+-[tasks.check-ui-showcase]
+-description = "Type-check the showcase + verification fixtures (tsc --noEmit; deps via install-ui-showcase)"
+-depends = ["install-ui-showcase"]
+-run = "npm --prefix ui/showcase run typecheck"
+-[tasks.test-ui-showcase]
+-description = "Run showcase tests via node --test (happy-dom + fake canvas/GL, no real GPU/WebView; deps via install-ui-showcase)"
+-depends = ["install-ui-showcase"]
+-run = "npm --prefix ui/showcase test"
+-# The showcase build emits one composite dist (tsconfig.build.json compiles
+-# showcase + core + components + viz + binding src with rootDir ".."), so its
+-# sources span all five package trees — ui/browser-test typechecks/tests
+-# against this dist via `depends` (Issue #310/#330).
+-[tasks.build-ui-showcase]
+-description = "Emit the composite dist/ build for the static showcase page (tsc over showcase+core+components+viz+binding src; deps via install-ui-showcase; skipped while sources and dist are unchanged)"
+-depends = ["install-ui-showcase"]
+-sources = [
+-  "ui/showcase/src/**/*.ts",
+-  "ui/showcase/tsconfig*.json",
+-  "ui/showcase/package.json",
+-  "ui/core/src/**/*.ts",
+-  "ui/components/src/**/*.ts",
+-  "ui/viz/src/**/*.ts",
+-  "ui/binding/src/**/*.ts",
+-]
+-outputs = ["ui/showcase/dist/**/*"]
+-run = "npm --prefix ui/showcase run build"
+-
+-# UI browser-test lane (Issue #310): framework-neutral real-browser GUI
+-# verification — Playwright drives the actual Web Components in a real
+-# Chromium DOM over hermetic fixture pages served straight from workspace
+-# dist/ (no server process, deterministic clock/seed/viewport). Depends on
+-# the showcase dist the same way the import map serves it, so the showcase
+-# build is pinned via `depends`. The Chromium browser install lives in
+-# `install-ui-browser-chromium` (Issue #332) so CI can cache/measure it
+-# separately; `test-ui-browser` resolves it via `depends` so local runs
+-# stay self-sufficient. Linux runners additionally need the
+-# browser system libraries once (`playwright install-deps chromium`,
+-# requires sudo) — CI performs that step; it is deliberately not inside
+-# this task so local runs stay non-privileged. Browser PASS here is
+-# browser-lane evidence only: it is NOT OS WebView, native GPU, or
+-# product E2E evidence (those stay RF-GT-04 #313 / RF-GT-05 #314).
+-[tasks.check-ui-browser-test]
+-description = "Type-check the browser-test harness (tsc --noEmit; typechecks against ui/showcase dist declarations; deps via install-ui-browser-test + build-ui-showcase)"
+-depends = ["install-ui-browser-test", "build-ui-showcase"]
+-run = "npm --prefix ui/browser-test run typecheck"
+-[tasks.test-ui-browser]
+-description = "Build fixture page modules and run the Playwright browser suite (real browser DOM; writes test-results/evidence.json with env/revision/seed/outcomes; Chromium install resolved via install-ui-browser-chromium + showcase dist via build-ui-showcase deps)"
+-depends = [
+-  "install-ui-browser-test",
+-  "build-ui-showcase",
+-  "install-ui-browser-chromium",
+-]
+-run = [
+-  "npm --prefix ui/browser-test run build",
+-  "npm --prefix ui/browser-test test",
+-]
+-
+ [tasks.test-ofx]
+ description = "Run OFX native host and fixture contract tests"
+ run = "cargo test -p ruviform-plugin-ofx"

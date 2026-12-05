@@ -227,6 +227,16 @@ Ruviform 依存・pin 更新・契約 API 採用・consumer oracle に関する�
 - target exact `8ed7cd7d` の upstream `ci` run `47470270457` は success。同 SHA の `daily-ci` run `47470243703` は decision-only success、`consumer-verify` は未観測で NotRun/unknown。interactive GUI-L2、EXT-L3、macOS/Linux、cross-consumer tuple、Kani、性能非回帰、merge 後統合 CI は別判定。
 - [設計](../designs/ruviform-8ed7cd7d-rev-watch.md)・[仕様](../specs/ruviform-8ed7cd7d-rev-watch.md)・[検証仕様](../test-specs/ruviform-8ed7cd7d-rev-watch.md)・[実行記録](../../evidence/al127/8ed7cd7d-verification.md)。rollback は `node tools/update-ruviform-rev.mjs cdabcbfd6316a840172f82b4421d6f1b91cea7b9` → `mise run sync-ui-deps` → pin guard 再実行。
 
+## AL#127 Ruviform pin 3fcdc3ed 追従
+
+- 固定候補 `3fcdc3ed2f6cc7a88cb4614ac769dac3044d4c3d` を AudioLens pin commit `4a0ec1778401ba02ff6f3014f56e2961e5077daa` で検証した。`Cargo.lock` resolved SHA は固定候補と一致し、25 個の ruviform package が単一 SHA で解決された。upstream main は作業開始時と終了時の両方で固定候補と一致し、post-target drift はなかった。AudioLens `origin/main` も dispatch base `9fcde51f98f463e61c2fc340f2ae9479aa1ce502` から進んでいなかった。
+- `8ed7cd7d..3fcdc3ed` は実測で線形 8 commits / 94 files（+3978/−7992）。upstream `crates/`、upstream lock/manifest、AudioLens vendor 対象の `ui/core`/`ui/components`/`ui/binding`/`ui/viz` はすべて diff 0 files。non-crate diff は consumer-verify wiring、rf#1171 ADR、legacy `ui/browser-test`/`ui/showcase` removal、rf#1191 driver/harness、rf#251/rf#1118 closeout docs へ分類した。
+- rf#1191 は pinned checkout 内の driver/harness measurement surface の変化だが、AudioLens の `mise.toml`、`tools/`、`.github/` に virtual audio driver/harness provision 経路はない。consumer provisioning benefit、device-loss recovery、EXT-L3 Pass とは記録しない。
+- `Cargo.lock` 差分は 25 個の ruviform source fragment のみで、manifest・無関係依存・gpui source の変更はない。vendor `REV` は固定候補と一致した。`crates/al-analysis/tests/rf628_oracle.rs` の変更は不要だった。
+- Windows headless canonical lane 29 件はすべて exit 0。media 264 pass、analysis 151 pass（rf628 oracle 7 pass）、service 11 pass、CLI 50 pass、OBS noninterference 2 pass、GUI 100 pass、TypeScript UI 113 pass、GPUI 118 pass、formal property 22 pass。CLI headless 境界、`al-desktop` Native Build/Link、fail-closed blocked-probe（run + 9 cases、実 Window 未開始）も確認した。
+- target exact `3fcdc3ed` の upstream `ci`/`daily-ci`/`consumer-verify` は未観測で NotRun/unknown。interactive GUI-L2、EXT-L3、macOS/Linux、cross-consumer tuple、Kani、性能非回帰、merge 後統合 CI は別判定。
+- [設計](../designs/al127-ruviform-pin-3fcdc3ed.md)・[仕様](../specs/al127-ruviform-pin-3fcdc3ed.md)・[検証仕様](../test-specs/al127-ruviform-pin-3fcdc3ed.md)・[実行記録](../../evidence/al127/3fcdc3ed-verification.md)。rollback は `node tools/update-ruviform-rev.mjs 8ed7cd7dd8e5e42eb43fe9bc280ed77f1eabd677` → `mise run sync-ui-deps` → pin guard 再実行。
+
 ## 未検証・制約
 
 - canonical e2e +10%/locate +17% の net 回帰(#133)は未解消。ruviform 側の `prefers_direct` 係数 8.0 が pow2 radix-4 前提で誤判定すること、Full mode で tpl≈sig の smooth 化恩恵が薄いことを ruviform Issue として起票提案。

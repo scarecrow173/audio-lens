@@ -1,0 +1,8 @@
+$ git rev-list --count 8ed7cd7d..3fcdc3ed
+8
+$ git rev-list --min-parents=2 --count 8ed7cd7d..3fcdc3ed
+0
+$ git diff --name-only count
+94
+$ git diff --shortstat
+ 94 files changed, 3978 insertions(+), 7992 deletions(-)

@@ -1,0 +1,15 @@
+date=2026-12-05T17:01:16Z
+pwd=/g/orca/workspaces/audio-lens/al127-pin-3fcdc3ed
+uname=MINGW64_NT-10.0-26300 DESKTOP-NH00KUI 3.6.7-fb42d713.x86_64 2026-03-29 11:44 UTC x86_64 Msys
+git_head=9fcde51f98f463e61c2fc340f2ae9479aa1ce502
+git_branch=chore/127-ruviform-pin-3fcdc3ed
+rustc=rustc 1.99.1 (58cf8f9c3 2026-10-13)
+cargo=cargo 1.99.1 (5f94df478 2026-08-27)
+mise=2026.11.2 windows-x64 (2026-11-05)
+mise WARN  mise version 2026.11.14 available
+mise WARN  mise was installed by WinGet, update it with:
+
+  winget upgrade jdx.mise
+node=v26.12.1
+npm=11.20.0
+prek=prek 0.5.7 (8569a4ac5 2026-10-21)
