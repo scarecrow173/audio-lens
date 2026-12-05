@@ -97,6 +97,7 @@ Directory: `docs/test-specs`
 | TEST-9b9cf71e127revwatch01 | Ruviform 9b9cf71e 追従の検証仕様 | approved | [ruviform-9b9cf71e-rev-watch.md](./ruviform-9b9cf71e-rev-watch.md) |
 | TEST-cdabcbfd127revwatch01 | Ruviform cdabcbfd 追従の検証仕様 | approved | [ruviform-cdabcbfd-rev-watch.md](./ruviform-cdabcbfd-rev-watch.md) |
 | TEST-8ed7cd7d127revwatch01 | Ruviform 8ed7cd7d 追従の検証仕様 | approved | [ruviform-8ed7cd7d-rev-watch.md](./ruviform-8ed7cd7d-rev-watch.md) |
+| TEST-al127-3fcdc3ed-pin01 | Ruviform 3fcdc3ed pin 追従の検証仕様 | approved | [al127-ruviform-pin-3fcdc3ed.md](./al127-ruviform-pin-3fcdc3ed.md) |
 ## Settled <!-- doc-suite:settled-index -->
 
 | ID | Title | Status | File |

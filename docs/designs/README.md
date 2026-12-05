@@ -105,6 +105,7 @@ Directory: `docs/designs`
 | DESIGN-9b9cf71e127revwatch | Ruviform 9b9cf71e 追従の依存境界 | approved | [ruviform-9b9cf71e-rev-watch.md](./ruviform-9b9cf71e-rev-watch.md) |
 | DESIGN-cdabcbfd127revwatch | Ruviform cdabcbfd 追従の依存境界 | approved | [ruviform-cdabcbfd-rev-watch.md](./ruviform-cdabcbfd-rev-watch.md) |
 | DESIGN-8ed7cd7d127revwatch | Ruviform 8ed7cd7d 追従の依存境界 | approved | [ruviform-8ed7cd7d-rev-watch.md](./ruviform-8ed7cd7d-rev-watch.md) |
+| DESIGN-al127-3fcdc3ed-pin | Ruviform 3fcdc3ed pin 追従の依存境界 | approved | [al127-ruviform-pin-3fcdc3ed.md](./al127-ruviform-pin-3fcdc3ed.md) |
 ## Settled <!-- doc-suite:settled-index -->
 
 | ID | Title | Status | File |
