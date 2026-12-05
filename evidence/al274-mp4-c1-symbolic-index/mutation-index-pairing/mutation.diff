@@ -1,0 +1,11 @@
+--- mp4.rs.before
++++ mp4.rs.mutated
+@@ -811,7 +811,7 @@
+     chunk_i: usize,
+ ) -> ChunkMapBuilder {
+     let &(spc, sd) = &per_chunk[chunk_i];
+-    builder.append_chunk(sizes, chunk_offsets[chunk_i], spc, sd)
++    builder.append_chunk(sizes, chunk_offsets[0], spc, sd)
+ }
+
+ fn build_chunk_map(table: &SampleTable) -> Result<ChunkMap, MediaError> {

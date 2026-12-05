@@ -1,0 +1,42 @@
+{
+  "lane": "test-formal-kani",
+  "verdict": "fail",
+  "reason": "1 harness(es) failed verification (1 verified): mp4_c1_caller_adapter_terminal_contract_bounded_exact",
+  "env": "Ubuntu",
+  "details": [
+    {
+      "harness": "mp4_c1_caller_adapter_step_arbitrary_prefix_exact",
+      "ok": true,
+      "bad": false,
+      "timedOut": false,
+      "status": 0,
+      "started_at": "2026-12-05T14:41:34.720Z",
+      "ended_at": "2026-12-05T14:50:34.649Z",
+      "elapsed_ms": 539930,
+      "max_rss_kb": 5076156,
+      "peak_memory_measurement": "/usr/bin/time -v",
+      "tail": "\tSwaps: 0\n\tFile system inputs: 80\n\tFile system outputs: 152304\n\tSocket messages sent: 0\n\tSocket messages received: 0\n\tSignals delivered: 0\n\tPage size (bytes): 4096\n\tExit status: 0"
+    },
+    {
+      "harness": "mp4_c1_caller_adapter_terminal_contract_bounded_exact",
+      "ok": false,
+      "bad": true,
+      "timedOut": false,
+      "status": 1,
+      "started_at": "2026-12-05T14:50:34.652Z",
+      "ended_at": "2026-12-05T14:53:01.288Z",
+      "elapsed_ms": 146636,
+      "max_rss_kb": 2560420,
+      "peak_memory_measurement": "/usr/bin/time -v",
+      "tail": "\tSwaps: 0\n\tFile system inputs: 0\n\tFile system outputs: 80600\n\tSocket messages sent: 0\n\tSocket messages received: 0\n\tSignals delivered: 0\n\tPage size (bytes): 4096\n\tExit status: 1"
+    }
+  ],
+  "cost_summary": {
+    "selected_proofs": 2,
+    "verified_proofs": 1,
+    "total_elapsed_ms": 686566,
+    "max_observed_rss_kb": 5076156,
+    "rss_measured_proofs": 2,
+    "peak_memory_measurement": "/usr/bin/time -v"
+  }
+}

@@ -39,7 +39,7 @@ OL1a の measured blocker は、symbolic index と arbitrary prefix allocation �
 ### 2.2 期待する接続
 
 - `Building` input では symbolic `chunk_i` の全値について、対象 entry の `(spc, sd)` と `chunk_offsets[chunk_i]` が同じ index で pair され、既存 adapter step refinement と同じ state transition になる。
-- accepted 時は 1 tuple だけが追加され、`idx` がちょうど1進み、二重 append・欠損 append・wrong-entry use がないことを tuple の offset/size/sd と len/idx で検査する。
+- accepted 時は 1 tuple だけが追加され、二重 append・欠損 append・wrong-entry use がないことを、terminal `ChunkMap` の exact tuple列と必要な場合の内部 len/idx 観測で検査する。
 - `Rejected` input では absorbing no-op を保つ。後続 entry が valid でも `Building` へ戻らず、error が上書きされないことを検査する。
 - index pairing のずれ、wrong-entry use、double append、error 後の再実行を検査対象にする。error 後の内部的な再実行回数は externally visible state だけでは完全には観測できないため、single-call seam 構造と mutation evidence を併せて記録し、観測不能な内部呼出回数まで Pass と読み替えない。
 
