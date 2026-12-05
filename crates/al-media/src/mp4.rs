@@ -2949,6 +2949,50 @@ mod proofs {
             ChunkMapBuilder::Rejected(MediaError::Malformed { ref reason }) if reason.is_empty()
         ));
 
+        macro_rules! check_symbolic_index_case {
+            ($len:literal, $per_chunk:expr, $chunk_offsets:expr) => {{
+                let chunk_i: usize = kani::any();
+                kani::assume(chunk_i < $len);
+                let per_chunk: [(u32, u32); $len] = $per_chunk;
+                let chunk_offsets: [u64; $len] = $chunk_offsets;
+                let builder = ChunkMapBuilder::new(sizes.len());
+                let builder =
+                    append_chunk_map_entry(builder, &sizes, &chunk_offsets, &per_chunk, chunk_i);
+                let expected = (chunk_offsets[chunk_i], size, per_chunk[chunk_i].1);
+                let finished = builder.finish(sizes.len());
+                assert!(matches!(
+                    finished,
+                    Ok(ChunkMap { ref samples }) if samples.as_slice() == [expected]
+                ));
+
+                let rejected = ChunkMapBuilder::Rejected(MediaError::malformed(""));
+                let rejected =
+                    append_chunk_map_entry(rejected, &sizes, &chunk_offsets, &per_chunk, chunk_i);
+                assert!(matches!(
+                    rejected,
+                    ChunkMapBuilder::Rejected(MediaError::Malformed { ref reason }) if reason.is_empty()
+                ));
+            }};
+        }
+
+        check_symbolic_index_case!(1, [(1, sd)], [0]);
+        check_symbolic_index_case!(2, [(1, sd), (1, sd.wrapping_add(1))], [0, 16]);
+        check_symbolic_index_case!(
+            3,
+            [(1, sd), (1, sd.wrapping_add(1)), (1, sd.wrapping_add(2))],
+            [0, 16, 32]
+        );
+        check_symbolic_index_case!(
+            4,
+            [
+                (1, sd),
+                (1, sd.wrapping_add(1)),
+                (1, sd.wrapping_add(2)),
+                (1, sd.wrapping_add(3)),
+            ],
+            [0, 16, 32, 48]
+        );
+
         let accepted = ChunkMapBuilder::new(sizes.len())
             .append_chunk(&sizes, 0, 1, sd)
             .finish(sizes.len());
