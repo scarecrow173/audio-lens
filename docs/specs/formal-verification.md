@@ -1119,7 +1119,7 @@ RawVec/Layout/capacity 計算である。これらは検証対象の安全性・
   `"mp4-c1-caller-loop"` は production `build_chunk_map` の first-error stop / trailing rejection finite witness の 2 proof、
   `"mp4-c1-caller-success"` は production `build_chunk_map` の accepted ordered concatenation/index correspondence finite refinement の 1 proof、
   `"mp4-c1-arbitrary-caller"` は production `append_chunk_samples` の arbitrary-prefix unit append transition refinement の 1 proof、
-  `"mp4-c1-caller-adapter"` は production `ChunkMapBuilder` adapter の arbitrary-prefix step / terminal contract refinement の 2 proof、
+  `"mp4-c1-caller-adapter"` は production `ChunkMapBuilder` adapter の arbitrary-prefix step / terminal contract refinement と C1-PC-OL1a representative outer-loop seam witness の 2 proof、
   `"mp4-pcm-extraction"` は MP4-PCM-EXTRACT-007 scalar subboundary
   の 5 proof、`"mp4-pcm-stream-copy"` は MP4-PCM-EXTRACT-007 stream-copy subboundary
   の 2 proof、`"mp4-pcm-decode"` は MP4-PCM-EXTRACT-007 decode validation composition
@@ -1224,9 +1224,9 @@ RawVec/Layout/capacity 計算である。これらは検証対象の安全性・
   この lane は spc=1 の append 1 transition と `2^40` 以下の allocation-model prefix だけを検査し、production caller loop 全体、spc!=1、cross-language oracle equivalence、Property overall の Pass へ転用しない。
   変更時は `mp4-c1-caller-success`、`mp4-c1-caller-loop`、`mp4-c1-size-exhaustion`、`mp4-c1-chunk-loop`、`mp4-c1-production-seam`、`mp4-pcm-connection`、`mp4-table-chunk-map` と native parser test も確認する。
 - `AL_KANI_HARNESS_GROUP=mp4-c1-caller-adapter AL_KANI_TIMEOUT_MS=600000 mise run test-formal-kani`:
-  MP4 C1 production caller adapter の arbitrary-prefix step / terminal contract refinement 2 proof を再実行する。
+  MP4 C1 production caller adapter の arbitrary-prefix step / terminal contract refinement と C1-PC-OL1a representative outer-loop seam witness 2 proof を再実行する。
   raw log の proof 結果、unwinding assertion、600 秒以内、実測 cost を確認する。
-  この lane は spc=1 の adapter 1 transition と finite terminal witness だけを検査し、production outer loop 全体、spc!=1、cross-language oracle equivalence、Property overall の Pass へ転用しない。
+  この lane は spc=1 の adapter 1 transition、finite terminal witness、非零代表 index seam だけを検査し、production outer loop 全体、arbitrary prefix と index pairing の合成、spc!=1、cross-language oracle equivalence、Property overall の Pass へ転用しない。
   変更時は `mp4-c1-arbitrary-caller`、`mp4-c1-caller-success`、`mp4-c1-caller-loop`、`mp4-c1-size-exhaustion`、`mp4-c1-chunk-loop`、`mp4-c1-production-seam`、`mp4-pcm-connection`、`mp4-table-chunk-map` と native parser test も確認する。
 - `sh evidence/al274-mp4-c1-caller-loop-induction/check-c1-caller-loop-induction.sh`（WSL）:
   MP4 C1 spc=1 caller-loop result induction model を再実行する。exact output と post-revert SHA-256、0.12 s 級の実測 cost を確認する。

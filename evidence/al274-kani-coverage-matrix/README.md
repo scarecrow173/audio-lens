@@ -8,7 +8,7 @@ WAV-PCM-CONV-007 と WAV-ROUNDTRIP-010 は処理境界適用後の現行判定�
 
 baseline `origin/main`: `6ca980710fa7b34a3c29182f0c597ed8098711eb`（PR #344 merge commit）。
 
-現行は 118 canonical / 99 local / 19 legacy / spike excluded 12 / 正規 proptest 14 / deterministic regression 22 / Property 30。直近の追加は `mp4-c1-caller-success` の production caller accepted ordered concatenation finite refinement 1 件。WAV/MP4/AVI の公開 Float32 接続は固定例 3 件で検証する。現行の base と件数は [coverage matrix](coverage-matrix.json) を参照。
+現行は 121 canonical / 102 local / 19 legacy / spike excluded 12 / 正規 proptest 14 / deterministic regression 22 / Property 30。直近の変更は `mp4-c1-caller-adapter` の C1 production outer-loop representative index seam refinement。WAV/MP4/AVI の公開 Float32 接続は固定例 3 件で検証する。現行の base と件数は [coverage matrix](coverage-matrix.json) を参照。
 
 ## 目的
 

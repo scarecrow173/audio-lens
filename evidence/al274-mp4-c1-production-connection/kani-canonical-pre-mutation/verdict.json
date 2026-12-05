@@ -1,0 +1,42 @@
+{
+  "lane": "test-formal-kani",
+  "verdict": "not_run",
+  "reason": "1/2 harness(es) verified; incomplete: mp4_c1_caller_adapter_step_arbitrary_prefix_exact(exit 15)",
+  "env": "Ubuntu",
+  "details": [
+    {
+      "harness": "mp4_c1_caller_adapter_step_arbitrary_prefix_exact",
+      "ok": false,
+      "bad": false,
+      "timedOut": false,
+      "status": 15,
+      "started_at": "2026-12-05T08:28:00.600Z",
+      "ended_at": "2026-12-05T08:31:08.137Z",
+      "elapsed_ms": 187537,
+      "max_rss_kb": null,
+      "peak_memory_measurement": "/usr/bin/time -v",
+      "tail": "warning: the following packages contain code that will be rejected by a future version of Rust: al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)\nnote: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 31`\n    Blocking waiting for file lock on package cache\n    Blocking waiting for file lock on package cache\n   Compiling al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.30s\nwarning: the following packages contain code that will be rejected by a future version of Rust: al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)\nnote: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 31`"
+    },
+    {
+      "harness": "mp4_c1_caller_adapter_terminal_contract_bounded_exact",
+      "ok": true,
+      "bad": false,
+      "timedOut": false,
+      "status": 0,
+      "started_at": "2026-12-05T08:31:08.139Z",
+      "ended_at": "2026-12-05T08:31:37.550Z",
+      "elapsed_ms": 29412,
+      "max_rss_kb": 2374904,
+      "peak_memory_measurement": "/usr/bin/time -v",
+      "tail": "\tSwaps: 0\n\tFile system inputs: 743648\n\tFile system outputs: 78864\n\tSocket messages sent: 0\n\tSocket messages received: 0\n\tSignals delivered: 0\n\tPage size (bytes): 4096\n\tExit status: 0"
+    }
+  ],
+  "cost_summary": {
+    "selected_proofs": 2,
+    "verified_proofs": 1,
+    "total_elapsed_ms": 216949,
+    "max_observed_rss_kb": 2374904,
+    "rss_measured_proofs": 1,
+    "peak_memory_measurement": "/usr/bin/time -v"
+  }
+}

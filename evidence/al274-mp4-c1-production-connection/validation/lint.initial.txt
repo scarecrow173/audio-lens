@@ -1,0 +1,8 @@
+[lint] $ if [ "$#" -lt 1 ]; then
+   Compiling al-core v0.1.0 (G:\orca\workspaces\audio-lens\al274-mp4-c1-connection\crates\al-core)
+    Checking al-testkit v0.1.0 (G:\orca\workspaces\audio-lens\al274-mp4-c1-connection\crates\al-testkit)
+    Checking al-job v0.1.0 (G:\orca\workspaces\audio-lens\al274-mp4-c1-connection\crates\al-job)
+    Checking al-media v0.1.0 (G:\orca\workspaces\audio-lens\al274-mp4-c1-connection\crates\al-media)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 8.63s
+mbx[cache]: 0 hits, 16 misses; 0 B downloaded, 0 B uploaded, 1.7 MiB stored locally
+mbx[savings]: lent the same 959.1 GiB to every checkout at once. none of them has checked.

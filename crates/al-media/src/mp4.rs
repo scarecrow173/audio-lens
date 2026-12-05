@@ -803,11 +803,28 @@ impl ChunkMapBuilder {
     }
 }
 
+fn append_chunk_map_entry(
+    builder: ChunkMapBuilder,
+    sizes: &[u32],
+    chunk_offsets: &[u64],
+    per_chunk: &[(u32, u32)],
+    chunk_i: usize,
+) -> ChunkMapBuilder {
+    let &(spc, sd) = &per_chunk[chunk_i];
+    builder.append_chunk(sizes, chunk_offsets[chunk_i], spc, sd)
+}
+
 fn build_chunk_map(table: &SampleTable) -> Result<ChunkMap, MediaError> {
     let per_chunk = chunk_samples(&table.stsc, table.chunk_offsets.len())?;
     let mut builder = ChunkMapBuilder::new(table.sizes.len());
-    for (chunk_i, &(spc, sd)) in per_chunk.iter().enumerate() {
-        builder = builder.append_chunk(&table.sizes, table.chunk_offsets[chunk_i], spc, sd);
+    for chunk_i in 0..per_chunk.len() {
+        builder = append_chunk_map_entry(
+            builder,
+            &table.sizes,
+            &table.chunk_offsets,
+            &per_chunk,
+            chunk_i,
+        );
     }
     builder.finish(table.sizes.len())
 }
@@ -2907,13 +2924,29 @@ mod proofs {
         let size = u32::from(size) + 1;
         let sizes = [size];
 
-        let builder = ChunkMapBuilder::new(sizes.len())
-            .append_chunk(&sizes, u64::MAX, 1, sd)
+        let chunk_i = 2usize;
+        let per_chunk = [
+            (1, sd.wrapping_add(1)),
+            (1, sd.wrapping_add(2)),
+            (1, sd),
+            (1, sd.wrapping_add(3)),
+        ];
+        let chunk_offsets = [1, 2, u64::MAX, 3];
+        let builder = ChunkMapBuilder::new(sizes.len());
+        let builder = append_chunk_map_entry(builder, &sizes, &chunk_offsets, &per_chunk, chunk_i)
             .append_chunk(&sizes, 0, 1, sd);
         let sticky = builder.finish(sizes.len());
         assert!(matches!(
             sticky,
             Err(MediaError::Malformed { ref reason }) if reason == "chunk offset overflows"
+        ));
+
+        let rejected = ChunkMapBuilder::Rejected(MediaError::malformed(""));
+        let rejected =
+            append_chunk_map_entry(rejected, &sizes, &chunk_offsets, &per_chunk, chunk_i);
+        assert!(matches!(
+            rejected,
+            ChunkMapBuilder::Rejected(MediaError::Malformed { ref reason }) if reason.is_empty()
         ));
 
         let accepted = ChunkMapBuilder::new(sizes.len())

@@ -537,9 +537,12 @@ if (matrix) {
   const callerAdapter = subboundaries.find(
     (row) => row.id === "C1 spc=1 production caller adapter refinement",
   );
+  const outerLoopSeam = subboundaries.find(
+    (row) => row.id === "C1-PC-OL1a production outer-loop representative index seam",
+  );
   const completedModels = [copyModel, tableMapModel, callerLoopModel];
   const [indexModel, ...pending] = subboundaries.filter(
-    (row) => !completedModels.includes(row) && row !== callerAdapter,
+    (row) => !completedModels.includes(row) && row !== callerAdapter && row !== outerLoopSeam,
   );
   if (
     !theorem?.evidence_path ||
@@ -566,6 +569,26 @@ if (matrix) {
     pending.some((row) => row.requirement_state !== "Required" || row.verdict !== "NotRun")
   ) {
     fail("MP4-PCM-EXTRACT-007 arbitrary-length theorem subboundary mismatch");
+  }
+  if (
+    outerLoopSeam?.requirement_state !== "Required" ||
+    outerLoopSeam?.verdict !== "Pass" ||
+    outerLoopSeam?.assurance_kind !== "Bounded Exhaustive" ||
+    !outerLoopSeam.evidence_path ||
+    !exists(outerLoopSeam.evidence_path) ||
+    !outerLoopSeam.verification_path ||
+    !exists(outerLoopSeam.verification_path) ||
+    !outerLoopSeam.result_path ||
+    !exists(outerLoopSeam.result_path) ||
+    JSON.parse(read(outerLoopSeam.result_path)).verdict !== "pass" ||
+    !/^[0-9a-f]{40}$/.test(outerLoopSeam.sync_commit ?? "") ||
+    !outerLoopSeam.domain ||
+    !outerLoopSeam.invariant ||
+    !outerLoopSeam.residual ||
+    !(outerLoopSeam.cost?.elapsed_s > 0) ||
+    !(outerLoopSeam.cost?.max_rss_kib > 0)
+  ) {
+    fail("MP4-PCM-EXTRACT-007 C1-PC-OL1a outer-loop seam evidence mismatch");
   }
   if (
     callerAdapter?.requirement_state !== "Required" ||

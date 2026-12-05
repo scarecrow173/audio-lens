@@ -1,0 +1,8 @@
+2026-12-05T18:08:36+09:00
+wsl_shutdown_exit=0
+canonical_retry1_start=2026-12-05T18:08:55+09:00
+canonical_retry1_end=2026-12-05T18:16:09+09:00 exit=0
+mutation_retry1_start=2026-12-05T18:16:40+09:00
+mutation_retry1_end=2026-12-05T18:21:15+09:00 exit=1
+postrevert_regressions_start=2026-12-05T18:21:31+09:00
+postrevert_regressions_end=2026-12-05T18:55:24+09:00 exit=0
