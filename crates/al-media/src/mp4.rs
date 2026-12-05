@@ -2936,11 +2936,6 @@ mod proofs {
         let builder = append_chunk_map_entry(builder, &sizes, &chunk_offsets, &per_chunk, chunk_i)
             .append_chunk(&sizes, 0, 1, sd);
         let sticky = builder.finish(sizes.len());
-        assert!(matches!(
-            sticky,
-            Err(MediaError::Malformed { ref reason }) if reason == "chunk offset overflows"
-        ));
-
         let rejected = ChunkMapBuilder::Rejected(MediaError::malformed(""));
         let rejected =
             append_chunk_map_entry(rejected, &sizes, &chunk_offsets, &per_chunk, chunk_i);
@@ -2992,6 +2987,11 @@ mod proofs {
             ],
             [0, 16, 32, 48]
         );
+
+        assert!(matches!(
+            sticky,
+            Err(MediaError::Malformed { ref reason }) if reason == "chunk offset overflows"
+        ));
 
         let accepted = ChunkMapBuilder::new(sizes.len())
             .append_chunk(&sizes, 0, 1, sd)
