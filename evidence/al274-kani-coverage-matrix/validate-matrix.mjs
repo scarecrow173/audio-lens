@@ -176,10 +176,20 @@ if (matrix) {
         fail(`${row.harness}: canonical local proof must remain Required in this matrix`);
       if (row.assurance_kind !== "Bounded Exhaustive")
         fail(`${row.harness}: canonical local proof must be Bounded Exhaustive`);
-      if (row.verdict !== "Pass")
-        fail(
-          `${row.harness}: canonical local matrix verdict is not Pass (${row.verdict}); do not infer missing execution as Pass`,
-        );
+      if (row.verdict !== "Pass") {
+        const finiteShapeHistoricalNotRun =
+          row.rerun_group === "mp4-table-finite-shape" &&
+          row.harness === "mp4_chunk_map_end_to_end_len3_multi_chunk_fixed_shape_exact" &&
+          row.verdict === "NotRun" &&
+          row.current_fresh_verdict?.status === "NotRun" &&
+          row.historical_evidence?.status === "Pass" &&
+          row.historical_evidence?.evidence_path &&
+          exists(row.historical_evidence.evidence_path);
+        if (!finiteShapeHistoricalNotRun)
+          fail(
+            `${row.harness}: canonical local matrix verdict is not Pass (${row.verdict}); do not infer missing execution as Pass`,
+          );
+      }
     }
     if (row.canonical_classification === "legacy inventory" && row.rerun_group != null)
       fail(`${row.harness}: legacy row must not have local rerun group`);
@@ -697,8 +707,11 @@ if (matrix) {
   const tableDesign = matrix.boundary_designs?.["MP4-TABLE-005"];
   if (
     table?.requirement_state !== "Required" ||
-    table?.overall_verdict !== "Pass" ||
+    table?.overall_verdict !== "NotRun" ||
     !/任意長|whole-call/.test(tableDesign?.overall_verdict_note ?? "") ||
+    !/historical pre-refactor evidence/.test(tableDesign?.overall_verdict_note ?? "") ||
+    !/current fresh lane は/.test(tableDesign?.overall_verdict_note ?? "") ||
+    !/follow-up slice/.test(tableDesign?.overall_verdict_note ?? "") ||
     !Array.isArray(tableDesign?.connection_assembly) ||
     tableDesign.connection_assembly.length !== 3 ||
     !tableDesign?.required_member_set?.kani_proofs?.includes(

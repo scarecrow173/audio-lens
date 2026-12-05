@@ -106,7 +106,7 @@ const verdictPath = {
     "evidence/al274-mp4-c1-spc2-outer-seam/regressions/mp4-table-chunk-map/verdict.json",
   "mp4-table-time": "evidence/al274-mp4-table-residual-proof/kani-time/verdict.json",
   "mp4-table-finite-shape":
-    "evidence/al274-mp4-table-residual-proof/kani-finite-shape/verdict.json",
+    "evidence/al274-mp4-c1-spc2-outer-seam/regressions/mp4-table-finite-shape/verdict.json",
   "mp4-pcm-extraction": "evidence/al274-mp4-pcm-extraction-proof/kani-post-revert/verdict.json",
   "mp4-pcm-stream-copy": "evidence/al274-mp4-pcm-stream-copy-proof/kani-post-revert/verdict.json",
   "mp4-pcm-decode": `${floatOrderEvidence}kani-post-revert/verdict.json`,
@@ -1523,6 +1523,39 @@ for (const harness of harnesses) {
   });
 }
 
+for (const row of rows) {
+  if (row.rerun_group === "mp4-table-finite-shape") {
+    const incompleteHarness =
+      row.harness === "mp4_chunk_map_end_to_end_len3_multi_chunk_fixed_shape_exact";
+    row.current_fresh_verdict = {
+      status: incompleteHarness ? "NotRun" : "Pass",
+      evidence_path:
+        "evidence/al274-mp4-c1-spc2-outer-seam/regressions/mp4-table-finite-shape/verdict.json",
+      summary: incompleteHarness
+        ? "current implementation fresh lane is inconclusive: mp4_chunk_map_end_to_end_len3_multi_chunk_fixed_shape_exact did not reach a verification result after retry-first attempts; measured state space grew from approximately 127.9k steps/5535 VCC historically (stored raw logs: 127977 steps; gate summary: 127936 steps) to 163936 steps/6727 VCC currently. Timeout/incomplete solver evidence is not coverage."
+        : "current implementation fresh lane verified this harness, but the finite-shape group remains NotRun because mp4_chunk_map_end_to_end_len3_multi_chunk_fixed_shape_exact did not reach a verification result. This harness-level Pass is not Property overall coverage closure.",
+    };
+    row.historical_evidence = {
+      status: "Pass",
+      evidence_path: "evidence/al274-mp4-table-residual-proof/kani-finite-shape/verdict.json",
+      proof_elapsed_ms:
+        row.harness === "mp4_chunk_map_end_to_end_len3_multi_chunk_fixed_shape_exact"
+          ? 35127
+          : null,
+      proof_max_rss_kb:
+        row.harness === "mp4_chunk_map_end_to_end_len3_multi_chunk_fixed_shape_exact"
+          ? 3610864
+          : null,
+      group_total_elapsed_ms: 67644,
+      group_max_observed_rss_kb: 3610864,
+      note: "HISTORICAL pre-refactor evidence only; not a fresh verdict for the current implementation.",
+    };
+    row.evidence_note = incompleteHarness
+      ? "current fresh verdict is NotRun; historical Pass/cost is pre-refactor evidence only. finite-shape proof-cost decomposition is split out as a Coordinator-owned follow-up slice under issue #274."
+      : "current harness verdict is Pass, but finite-shape group and MP4-TABLE-005 overall remain NotRun because the end-to-end finite-shape harness is inconclusive. historical Pass/cost is pre-refactor evidence only. finite-shape proof-cost decomposition is split out as a Coordinator-owned follow-up slice under issue #274.";
+  }
+}
+
 const classification = JSON.parse(
   fs.readFileSync("evidence/al274-boundary/classification.json", "utf8"),
 );
@@ -1545,7 +1578,7 @@ const verdictOverride = {
   "MP4-BOX-002": "Pass",
   "MP4-SCAN-003": "Pass",
   "MP4-STRUCT-004": "Property Tested Pass / formal Deferred",
-  "MP4-TABLE-005": "Pass",
+  "MP4-TABLE-005": "NotRun",
   "MP4-PCM-DECL-006": "Pass",
   "MP4-PCM-EXTRACT-007": "local proof Pass / Property overall NotRun",
   "MP4-PARTIAL-008": "Property Tested Pass / formal Deferred",
@@ -1614,7 +1647,7 @@ function allocationFor(id) {
   if (id === "MP4-TABLE-005") {
     return {
       kani_exhaustive_scope:
-        "stts/ctts/PTS の fixed run-table arithmetic、spc 3/4・sizes len 3/4、stsc 3 entry・4 chunk・5 sample の fixed multi-chunk composition（Pass は宣言済み領域のみ）",
+        "stts/ctts/PTS の fixed run-table arithmetic、spc 3/4・sizes len 3/4、stsc 3 entry・4 chunk・5 sample の fixed multi-chunk composition（end-to-end current fresh verdict は NotRun）",
       bounded_model_scope:
         "run/table/chunk/sample 数と assignment を finite representative に固定。append prefix transition と documented induction を接続に使うが、任意長の machine-checked theorem とはしない",
       proptest_integration_scope:
@@ -2176,7 +2209,7 @@ const matrix = {
         kani_proofs: [
           "mp4-table-chunk-map group 14 proof",
           "mp4-table-time group 3 proof",
-          "mp4-table-finite-shape group 6 proof",
+          "mp4-table-finite-shape group 6 proof（current fresh NotRun / historical pre-refactor Pass）",
           "mp4_chunk_map_prefix_step_bounded_exact",
         ],
         deterministic_parser_oracle: [
@@ -2212,7 +2245,7 @@ const matrix = {
           postcondition:
             "sample decode order の (file offset,size,sd) map が prefix を保って構築され、count mismatch/overflow では malformed を返す",
           evidence:
-            "mp4-table-chunk-map 14 proof + mp4-table-finite-shape 6 proof + mp4_chunk_map_prefix_step_bounded_exact Pass + stsc over/undermapping parser oracle",
+            "mp4-table-chunk-map 14 proof + mp4_chunk_map_prefix_step_bounded_exact Pass + stsc over/undermapping parser oracle。mp4-table-finite-shape 6 proof は historical pre-refactor Pass evidence だが current fresh verdict は NotRun",
           residual:
             "stsc first/spc 全 integer combination、spc/sizes len 5+、任意長/full integer table は Deferred。任意長合成は documented induction であり machine-checked theorem ではない",
         },
@@ -2229,7 +2262,7 @@ const matrix = {
         },
       ],
       overall_verdict_note:
-        "MP4-TABLE-005 の Required member set は finite-shape local proof、prefix-transition connection、parser integration oracle、mutation、controlled cost evidence であり、現行 evidence ではすべて Pass。したがって Property overall は Pass とする。これは任意長/full integer table や parser whole-call symbolic proof の Pass ではなく、それらは Deferred/未証明領域として残る",
+        "MP4-TABLE-005 の finite-shape local proof Pass/cost は historical pre-refactor evidence（end-to-end 35.127 s / 3610864 KiB、group 67.644 s / 3610864 KiB）であり、current implementation の fresh verdict ではない。current fresh lane は state-space growth（historical 約127.9k steps/5535 VCC、stored raw logs 127977 steps / gate summary 127936 steps vs current 163936 steps/6727 VCC）の後に solver/verifier が inconclusive で、finite-shape group は NotRun。timeout/inconclusive を coverage に数えず、MP4-TABLE-005 overall は NotRun とする。proof-cost decomposition は issue #274 の Coordinator-owned follow-up slice へ分離する。任意長/full integer table や parser whole-call symbolic proof は引き続き Deferred/未証明領域として残る",
     },
     "MP4-PCM-EXTRACT-007": {
       evidence_path: "evidence/al274-mp4-pcm-extract-boundary/boundary-analysis.md",
@@ -2682,6 +2715,13 @@ fs.writeFileSync(path.join(outDir, "coverage-matrix.md"), md);
 let cost = `# AL#274 assurance-cost matrix\n\nこの表は観測済み proof/group の費用を記録する。[完全 cost matrix の設計](cost-matrix-design.md)は Property/assurance pack、legacy inventory、mutation、cache/lane、再実行シナリオと比較条件を定義する。Property/pack は未計測で、欠測を補間しない。旧 whole-call timeout は proof 完了時間に含めない。\n\n## Group別 canonical/post-revert cost\n\n| group | lane | verdict | proofs | total elapsed | max RSS | 再実行costの解釈 | comparability |\n| --- | --- | --- | ---: | ---: | ---: | --- | --- |\n`;
 for (const [g, c] of Object.entries(groupCost)) {
   cost += `| \`${g}\` | ${c.lane} | ${c.verdict} | ${c.verified_proofs}/${c.selected_proofs} | ${(c.total_elapsed_ms / 1000).toFixed(3)} s | ${c.max_observed_rss_kb} KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |\n`;
+}
+if (groupCost["mp4-table-finite-shape"]?.verdict === "not_run") {
+  cost += `
+## MP4 table finite-shape historical/current separation
+
+\`mp4-table-finite-shape\` の current fresh verdict は NotRun で、5/6 proof verified、\`mp4_chunk_map_end_to_end_len3_multi_chunk_fixed_shape_exact\` は verification result 未到達である。historical pre-refactor evidence は同 harness 35.127 s / 3610864 KiB、group 67.644 s / 3610864 KiB の Pass だが、current implementation の fresh verdict ではない。stored raw logs の state space は historical 127977 steps / 5535 VCC（gate summary では 127936 steps）から current 163936 steps / 6727 VCC へ増えた。timeout/inconclusive solver record は coverage に数えず、proof-cost decomposition は issue #274 の Coordinator-owned follow-up slice へ分離する。
+`;
 }
 cost += `\n## 実装済み proof familyの要点\n\n| family | canonical/post-revert cost | cost判断 |\n| --- | --- | --- |\n| WAV PCM integer conversion | pre-mutation 31.093 s / 320680 KiB、post-revert 25.610 s / 320196 KiB | width別 4 proof の選択再実行は約26秒級。cache条件差を速度比へ使わない |
 | WAV PCM float conversion | spike f32 0.456 s solver / 6.92 s wall / 320296 KiB、f64 0.158 s solver / 8.93 s wall / 313784 KiB。canonical final 14.427 s / 317700 KiB | fixed symbolic byte storage の全 bit patternでも solver cost は小さく、5分/4GiB予算内。f32 NaN は payload/sign exactness を主張しない分類証明 |

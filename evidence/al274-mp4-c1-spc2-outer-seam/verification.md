@@ -71,6 +71,8 @@ WSL cvc5 regression は exit 0 で、`C1 caller-loop induction model: Pass` を�
 
 Kani regression lanes は `KANI_JOBS=1` / `AL_KANI_TIMEOUT_MS=600000` で順次実行した。`mp4-c1-caller-adapter` 2/2、`mp4-c1-arbitrary-caller` 1/1、`mp4-c1-caller-success` 1/1、`mp4-c1-caller-loop` 2/2、`mp4-c1-size-exhaustion` 1/1、`mp4-c1-chunk-loop` 1/1、`mp4-c1-production-seam` 1/1、`mp4-pcm-connection` 4/4、`mp4-table-chunk-map` 14/14 は lane exit 0 / verdict Pass で、合計 27/27 proof だった。mandatory `mp4-table-finite-shape` も正規コマンドで実行したが、`mp4_chunk_map_end_to_end_len3_multi_chunk_fixed_shape_exact` が verification result に到達せず、lane verdict は Pass ではない。attempt1 は exit 15、retry attempt2/3 と single/harness rebuilt retry は exit 1 で、5/6 proofのみ verified / total verified 32/33、required lane は未解消の NotRun である。timeout verdict ではなく、WSL/infrastructure termination を疑って retry-first policy を `regressions/mp4-table-finite-shape/retry-policy.txt` に記録し、WSL orphan cleanup と Kani target cache rebuild retryも実施した。詳細は `regression-summary.md` と `regressions/<group>/` を参照する。
 
+最終 reconciliation では、Coordinator 判断により、この finite-shape proof-cost blow-up は builder refactor に起因する main 既存の独立問題として扱う。対象 harness body は `origin/main` と本 branch で byte-identical であり、本 slice は production semantics を変更していない。historical Pass/cost は pre-refactor evidence であり current implementation の fresh verdict ではないため、current fresh verdict は NotRun のまま coverage に数えない。stored raw logs では state space が historical 127977 steps / 5535 VCC（gate summary では 127936 steps）から current 163936 steps / 6727 VCC へ増え、current run は solver/verifier の verdict に到達しなかった。finite-shape proof-cost decomposition は issue #274 の Coordinator-owned follow-up slice へ分離した。詳細は `finite-shape-reconciliation.md` を参照する。
+
 ## pstack Verification
 
 ### Runtime Verification
@@ -79,7 +81,7 @@ Kani regression lanes は `KANI_JOBS=1` / `AL_KANI_TIMEOUT_MS=600000` で順次�
 
 ### Formal Verification
 
-対象は Kani/SMT/mutation/matrix で、canonical target lane は 4/4 Pass、mutation lane は 4/4 assertion failure による意図した検出、byte-for-byte revert 後 post-revert lane は 4/4 Pass、cvc5 regression は Pass、coverage matrix validator は PASS だった。既存 regression 9 groups は 27/27 Pass だが、mandatory `mp4-table-finite-shape` は 5/6 verified / lane NotRun で、`mp4_chunk_map_end_to_end_len3_multi_chunk_fixed_shape_exact` が verification result に到達しなかったため formal regression closure は未解消である。
+対象は Kani/SMT/mutation/matrix で、canonical target lane は 4/4 Pass、mutation lane は 4/4 assertion failure による意図した検出、byte-for-byte revert 後 post-revert lane は 4/4 Pass、cvc5 regression は Pass、coverage matrix validator は PASS だった。既存 regression 9 groups は 27/27 Pass だが、mandatory `mp4-table-finite-shape` は 5/6 verified / lane NotRun で、`mp4_chunk_map_end_to_end_len3_multi_chunk_fixed_shape_exact` が verification result に到達しなかった。final reconciliation 後も current fresh verdict は NotRun のままだが、この cost blow-up は main 既存の独立問題として issue #274 の Coordinator-owned follow-up slice へ分離し、historical pre-refactor Pass/cost を current assurance へ転用しない。
 
 ### pstack subagent review/verification
 
@@ -89,7 +91,7 @@ NotRun。ユーザー指定により subagent/worker を使わず、親 session 
 
 - `node evidence/al274-kani-coverage-matrix/build-matrix.mjs`: exit 0、`harnesses=125, local=106, legacy=19, spike=12, proptest=14`（`../al274-kani-coverage-matrix/build-matrix-run.log`）
 - `node evidence/al274-kani-coverage-matrix/validate-matrix.mjs`: exit 0、`validate-matrix: PASS canonical=125 local=106 legacy=19 spike_excluded=12 proptest=14 deterministic=22 properties=30`（`../al274-kani-coverage-matrix/validate-matrix-run.log`）
-- matrix baseline は `7ff19f2003d8bb968f2fa59d460680b02cc30cb1`。新規 group `mp4-c1-spc2-outer-seam` の verdict path は post-revert canonical lane、既存 C1/MP4 regression group の verdict path は本 slice の regression evidenceへ同期した。
+- matrix baseline は `7ff19f2003d8bb968f2fa59d460680b02cc30cb1`。新規 group `mp4-c1-spc2-outer-seam` の verdict path は post-revert canonical lane、既存 C1/MP4 regression group の verdict path は本 slice の regression evidenceへ同期した。`mp4-table-finite-shape` は current fresh NotRun を verdict path とし、historical pre-refactor Pass/cost は `historical_evidence` として明示する。MP4-TABLE-005 overall は NotRun に戻し、timeout/inconclusive を coverage へ数えない。
 
 ## main synchronization
 

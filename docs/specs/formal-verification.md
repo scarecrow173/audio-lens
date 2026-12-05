@@ -1194,6 +1194,7 @@ RawVec/Layout/capacity 計算である。これらは検証対象の安全性・
   MP4 spc 3/4・sizes len 3/4・multi-chunk end-to-end finite-shape proof を再実行する。
   raw log の proof 結果、unwinding assertion、600 秒以内、ピーク RSS 4 GiB 未満を確認する。
   end-to-end composition は u8 bounded scalar であり、full-width overflow exactness は append seam の証拠と合成して読む。
+  current fresh verdict は `mp4_chunk_map_end_to_end_len3_multi_chunk_fixed_shape_exact` の proof-cost blow-up により NotRun で、historical pre-refactor Pass/cost を current assurance へ転用しない。この cost decomposition は issue #274 の follow-up slice で扱う。
   変更時は `mp4-table-chunk-map`、`mp4-table-time` と native parser test も確認する。
 - `AL_KANI_HARNESS_GROUP=mp4-pcm-first-selection AL_KANI_TIMEOUT_MS=600000 mise run test-formal-kani`:
   MP4 fixed 2-entry first PCM selection の first-match/skip-first/complement を再実行する。

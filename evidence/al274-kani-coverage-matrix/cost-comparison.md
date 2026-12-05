@@ -47,11 +47,15 @@
 | `mp4-c1-spc2-outer-seam` | post-revert | pass | 4/4 | 44.190 s | 395676 KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |
 | `mp4-table-chunk-map` | canonical-or-final | pass | 14/14 | 186.378 s | 2595556 KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |
 | `mp4-table-time` | canonical-or-final | pass | 3/3 | 32.144 s | 397952 KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |
-| `mp4-table-finite-shape` | canonical-or-final | pass | 6/6 | 67.644 s | 3610864 KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |
+| `mp4-table-finite-shape` | canonical-or-final | not_run | 5/6 | 94.969 s | 215904 KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |
 | `mp4-pcm-extraction` | post-revert | pass | 5/5 | 39.997 s | 429148 KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |
 | `mp4-pcm-stream-copy` | post-revert | pass | 2/2 | 383.199 s | 3526920 KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |
 | `mp4-pcm-decode` | post-revert | pass | 7/7 | 106.755 s | 517060 KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |
 | `mp4-pcm-float-conversion` | post-revert-canonical | pass | 2/2 | 17.085 s | 322620 KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |
+
+## MP4 table finite-shape historical/current separation
+
+`mp4-table-finite-shape` の current fresh verdict は NotRun で、5/6 proof verified、`mp4_chunk_map_end_to_end_len3_multi_chunk_fixed_shape_exact` は verification result 未到達である。historical pre-refactor evidence は同 harness 35.127 s / 3610864 KiB、group 67.644 s / 3610864 KiB の Pass だが、current implementation の fresh verdict ではない。stored raw logs の state space は historical 127977 steps / 5535 VCC（gate summary では 127936 steps）から current 163936 steps / 6727 VCC へ増えた。timeout/inconclusive solver record は coverage に数えず、proof-cost decomposition は issue #274 の Coordinator-owned follow-up slice へ分離する。
 
 ## 実装済み proof familyの要点
 
