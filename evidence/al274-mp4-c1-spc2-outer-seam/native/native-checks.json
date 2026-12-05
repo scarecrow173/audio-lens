@@ -1,0 +1,47 @@
+[
+  {
+    "task": "fmt",
+    "exit_code": 0,
+    "log": "evidence\\al274-mp4-c1-spc2-outer-seam\\native\\fmt.log"
+  },
+  {
+    "task": "check al-media",
+    "exit_code": 0,
+    "log": "evidence\\al274-mp4-c1-spc2-outer-seam\\native\\check_al-media.log"
+  },
+  {
+    "task": "lint al-media",
+    "exit_code": 0,
+    "log": "evidence\\al274-mp4-c1-spc2-outer-seam\\native\\lint_al-media.log"
+  },
+  {
+    "task": "test al-media",
+    "exit_code": 0,
+    "log": "evidence\\al274-mp4-c1-spc2-outer-seam\\native\\test_al-media.log"
+  },
+  {
+    "task": "test-formal",
+    "exit_code": 0,
+    "log": "evidence\\al274-mp4-c1-spc2-outer-seam\\native\\test-formal.log"
+  },
+  {
+    "task": "measure-formal-cost-smoke",
+    "exit_code": 0,
+    "log": "evidence\\al274-mp4-c1-spc2-outer-seam\\native\\measure-formal-cost-smoke.log"
+  },
+  {
+    "task": "git diff --check",
+    "exit_code": 0,
+    "log": "evidence\\al274-mp4-c1-spc2-outer-seam\\native\\git-diff-check-final2.txt"
+  },
+  {
+    "task": "prek initial",
+    "exit_code": 1,
+    "log": "evidence\\al274-mp4-c1-spc2-outer-seam\\native\\prek-initial.log"
+  },
+  {
+    "task": "prek final",
+    "exit_code": 0,
+    "log": "evidence\\al274-mp4-c1-spc2-outer-seam\\native\\prek-final4.log"
+  }
+]

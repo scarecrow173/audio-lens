@@ -1,0 +1,10 @@
+== fmt ==
+fmt exit=0
+== check al-media ==
+check al-media exit=0
+== lint al-media ==
+lint al-media exit=0
+== test al-media ==
+test al-media exit=0
+== test-formal ==
+test-formal exit=0

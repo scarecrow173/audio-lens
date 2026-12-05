@@ -65,7 +65,7 @@ Kani、TLA+、Lean は固定された昇格路ではなく、Property・保証�
 実行予算に応じて選ぶ補完的な手法である。Issue #274 における検証境界の
 正本は `docs/specs/formal-verification-boundary.md`、現行 registry と
 Property/cost の照合正本は `evidence/al274-kani-coverage-matrix/` である。
-現行の canonical harness は 121 件、その内訳は 102 local proof
+現行の canonical harness は 125 件、その内訳は 106 local proof
 (Pass evidence)と 19 legacy inventory、spike excluded は 12 件、正規
 proptest は 14 件、WAV/MP4/AVI parser oracle を含む deterministic regression は 22 件である。
 本文書は Property ごとの詳細な旧来仕様と設計経緯を保持するが、実行分類、
@@ -91,7 +91,7 @@ diagnostics、I/O、allocation、公開 API 全体 no-panic は Deferred/未証�
 WAV-PCM-CONV-007 overall と MP4/AVI の判断へ転用しない。
 再実行、bound、mutation、cost、Sync Commit は
 [WAV slice 証跡](../../evidence/al274-wav-selective-closure/verification.md)を参照する。
-既存 controlled pack は 85 member の過去の実測で、現行 100 member pack は未測定である。
+既存 controlled pack は 85 member の過去の実測で、現行 106 member pack は未測定である。
 
 ## PCM の処理境界と assurance 判定
 
@@ -617,6 +617,17 @@ suite と `#[cfg(kani)]` bounded proof harness を同居させる。
   allocation/Vec frame、sentinel conversion、cross-language oracle equivalence、Property overall は NotRun。
   [adapter refinement](../../evidence/al274-mp4-c1-production-caller-refinement/verification.md)と
   [OL1b の境界・mutation・実測](../../evidence/al274-mp4-c1-symbolic-index/verification.md)。
+- **MP4-PCM-EXTRACT-007 C1 spc=2 outer-loop seam composition**:
+  production `append_chunk_map_entry`、`append_chunk_samples`、`ChunkMapBuilder` を直接呼ぶ 4 proof。
+  already-expanded `per_chunk` 長4を固定し、position 0..3 を exhaustive finite case splitで覆う。target entry は `spc=2`、
+  decoy entry は `spc=1` の distinct `sd`/offset、`sizes` は len2 exact/full u32、target base は full u64、初期 builder は empty/Rejected。
+  same-index pairing、accepted 2 tuple の ordered concatenation/cursor arithmetic/exact consumption、first/second end overflow の
+  accepted/rejected exact complement、`Rejected` absorbing を independent scalar oracle で照合する。
+  `kani::assume`、fmt/alloc/IO stub、proof-only production 置換は使わない。
+  この Pass は len4 fixed/constant position case splitの 1 iteration seam に限り、arbitrary prefix composition、outer loop 全体、
+  Vec frame/allocation、arbitrary spc/spc>=3、missing/trailing synthesis、stsc expansion、sentinel conversion、cross-language oracle equivalence、
+  parser whole-call、Property overall は NotRun。
+  [境界・mutation・実測](../../evidence/al274-mp4-c1-spc2-outer-seam/verification.md)。
 - **MP4-PCM-EXTRACT-007 C1 table→map モデル**:
   任意有限 run/chunk/sample、u64 chunk base、u32 size/spc/sd、任意の既処理 prefix を対象に、stsc run 展開と sample append の空の base/任意の 1 step、table exhaustion を Z3 で検査した。
   frontier/cursor の進行、checked offset、prefix 保存、size 0 の cursor 進行、最終 sample の overflow 拒否、残余 size の拒否を検査する。
@@ -1092,8 +1103,8 @@ RawVec/Layout/capacity 計算である。これらは検証対象の安全性・
   `formal_wav`、`formal_containers`、`pcm_nan_classification` で再実行する。
 - `mise run test-formal-kani`: Kani lane。env-detect の結果に
   応じて pass/fail/not_run/unsupported を JSON verdict で返す。
-  登録 harness は 121 件(canonical local 102 + legacy inventory 19)。
-  canonical local の内訳は WAV local 21 + MP4/AVI/format local 81。group 単位の正本は
+  登録 harness は 125 件(canonical local 106 + legacy inventory 19)。
+  canonical local の内訳は WAV local 21 + MP4/AVI/format local 85。group 単位の正本は
   runner registry と coverage matrix であり、legacy inventory は WAV/container/format whole-call 19。
   `AL_KANI_HARNESS_GROUP="wav-fmt"` は WAV-FMT-005 の 2 proof、
   `"wav-writer-structure"` は WAV-WRITER-009 の 2 proof、
@@ -1119,6 +1130,7 @@ RawVec/Layout/capacity 計算である。これらは検証対象の安全性・
   `"mp4-c1-caller-success"` は production `build_chunk_map` の accepted ordered concatenation/index correspondence finite refinement の 1 proof、
   `"mp4-c1-arbitrary-caller"` は production `append_chunk_samples` の arbitrary-prefix unit append transition refinement の 1 proof、
   `"mp4-c1-caller-adapter"` は production `ChunkMapBuilder` adapter の arbitrary-prefix step / terminal contract refinement、C1-PC-OL1a representative outer-loop seam witness、C1-PC-OL1b symbolic index quantification の 2 proof、
+  `"mp4-c1-spc2-outer-seam"` は C1-PC-SPC2-OL1 spc=2 outer-loop seam composition の 4 proof、
   `"mp4-pcm-extraction"` は MP4-PCM-EXTRACT-007 scalar subboundary
   の 5 proof、`"mp4-pcm-stream-copy"` は MP4-PCM-EXTRACT-007 stream-copy subboundary
   の 2 proof、`"mp4-pcm-decode"` は MP4-PCM-EXTRACT-007 decode validation composition
@@ -1227,6 +1239,11 @@ RawVec/Layout/capacity 計算である。これらは検証対象の安全性・
   raw log の proof 結果、unwinding assertion、600 秒以内、実測 cost を確認する。
   この lane は spc=1 の adapter 1 transition、finite terminal witness、非零代表 index seam、長1..=4 finite expanded input上の symbolic index quantification だけを検査し、production outer loop 全体、arbitrary prefix と index pairing の合成、spc!=1、allocation/Vec frame、sentinel conversion、cross-language oracle equivalence、Property overall の Pass へ転用しない。
   変更時は `mp4-c1-arbitrary-caller`、`mp4-c1-caller-success`、`mp4-c1-caller-loop`、`mp4-c1-size-exhaustion`、`mp4-c1-chunk-loop`、`mp4-c1-production-seam`、`mp4-pcm-connection`、`mp4-table-chunk-map` と native parser test も確認する。
+- `AL_KANI_HARNESS_GROUP=mp4-c1-spc2-outer-seam AL_KANI_TIMEOUT_MS=600000 mise run test-formal-kani`:
+  MP4 C1 spc=2 outer-loop seam composition の 4 proof を再実行する。
+  raw log の proof 結果、unwinding assertion、600 秒以内、実測 cost を確認する。
+  この lane は len4 fixed/position 0..3 finite case split・empty initial stateの 1 iteration seam だけを検査し、production outer loop 全体、arbitrary prefix composition、Vec frame/allocation、arbitrary spc/spc>=3、missing/trailing synthesis、stsc expansion、sentinel conversion、cross-language oracle equivalence、Property overall の Pass へ転用しない。
+  変更時は `mp4-c1-caller-adapter`、`mp4-c1-arbitrary-caller`、`mp4-c1-caller-success`、`mp4-c1-caller-loop`、`mp4-c1-size-exhaustion`、`mp4-c1-chunk-loop`、`mp4-c1-production-seam`、`mp4-pcm-connection`、`mp4-table-chunk-map` と native parser test も確認する。
 - `sh evidence/al274-mp4-c1-caller-loop-induction/check-c1-caller-loop-induction.sh`（WSL）:
   MP4 C1 spc=1 caller-loop result induction model を再実行する。exact output と post-revert SHA-256、0.12 s 級の実測 cost を確認する。
   この artifact は independent model であり、production caller loop 全体や Property overall の Pass へ転用しない。

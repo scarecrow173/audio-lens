@@ -1,0 +1,68 @@
+{
+  "lane": "test-formal-kani",
+  "verdict": "fail",
+  "reason": "4 harness(es) failed verification (0 verified): mp4_c1_spc2_outer_seam_pos0_bounded_exact, mp4_c1_spc2_outer_seam_pos1_bounded_exact, mp4_c1_spc2_outer_seam_pos2_bounded_exact, mp4_c1_spc2_outer_seam_pos3_bounded_exact",
+  "env": "Ubuntu",
+  "details": [
+    {
+      "harness": "mp4_c1_spc2_outer_seam_pos0_bounded_exact",
+      "ok": false,
+      "bad": true,
+      "timedOut": false,
+      "status": 1,
+      "started_at": "2026-12-05T21:26:27.734Z",
+      "ended_at": "2026-12-05T21:26:40.715Z",
+      "elapsed_ms": 12981,
+      "max_rss_kb": 393396,
+      "peak_memory_measurement": "/usr/bin/time -v",
+      "tail": "\tSwaps: 0\n\tFile system inputs: 671024\n\tFile system outputs: 144336\n\tSocket messages sent: 0\n\tSocket messages received: 0\n\tSignals delivered: 0\n\tPage size (bytes): 4096\n\tExit status: 1"
+    },
+    {
+      "harness": "mp4_c1_spc2_outer_seam_pos1_bounded_exact",
+      "ok": false,
+      "bad": true,
+      "timedOut": false,
+      "status": 1,
+      "started_at": "2026-12-05T21:26:40.716Z",
+      "ended_at": "2026-12-05T21:26:50.646Z",
+      "elapsed_ms": 9930,
+      "max_rss_kb": 394824,
+      "peak_memory_measurement": "/usr/bin/time -v",
+      "tail": "\tSwaps: 0\n\tFile system inputs: 328\n\tFile system outputs: 78920\n\tSocket messages sent: 0\n\tSocket messages received: 0\n\tSignals delivered: 0\n\tPage size (bytes): 4096\n\tExit status: 1"
+    },
+    {
+      "harness": "mp4_c1_spc2_outer_seam_pos2_bounded_exact",
+      "ok": false,
+      "bad": true,
+      "timedOut": false,
+      "status": 1,
+      "started_at": "2026-12-05T21:26:50.647Z",
+      "ended_at": "2026-12-05T21:27:00.370Z",
+      "elapsed_ms": 9723,
+      "max_rss_kb": 395292,
+      "peak_memory_measurement": "/usr/bin/time -v",
+      "tail": "\tSwaps: 0\n\tFile system inputs: 328\n\tFile system outputs: 78896\n\tSocket messages sent: 0\n\tSocket messages received: 0\n\tSignals delivered: 0\n\tPage size (bytes): 4096\n\tExit status: 1"
+    },
+    {
+      "harness": "mp4_c1_spc2_outer_seam_pos3_bounded_exact",
+      "ok": false,
+      "bad": true,
+      "timedOut": false,
+      "status": 1,
+      "started_at": "2026-12-05T21:27:00.371Z",
+      "ended_at": "2026-12-05T21:27:10.469Z",
+      "elapsed_ms": 10098,
+      "max_rss_kb": 395328,
+      "peak_memory_measurement": "/usr/bin/time -v",
+      "tail": "\tSwaps: 0\n\tFile system inputs: 176\n\tFile system outputs: 78880\n\tSocket messages sent: 0\n\tSocket messages received: 0\n\tSignals delivered: 0\n\tPage size (bytes): 4096\n\tExit status: 1"
+    }
+  ],
+  "cost_summary": {
+    "selected_proofs": 4,
+    "verified_proofs": 0,
+    "total_elapsed_ms": 42732,
+    "max_observed_rss_kb": 395328,
+    "rss_measured_proofs": 4,
+    "peak_memory_measurement": "/usr/bin/time -v"
+  }
+}

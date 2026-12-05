@@ -36,15 +36,16 @@
 | `avi-clock-composition` | post-revert | pass | 3/3 | 47.137 s | 323176 KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |
 | `mp4-pcm-declaration` | post-revert | pass | 2/2 | 19.373 s | 315984 KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |
 | `mp4-pcm-first-selection` | post-revert | pass | 1/1 | 9.916 s | 347564 KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |
-| `mp4-pcm-connection` | canonical-or-final | pass | 4/4 | 636.513 s | 3096528 KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |
-| `mp4-c1-production-seam` | canonical-or-final | pass | 1/1 | 27.537 s | 459496 KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |
-| `mp4-c1-chunk-loop` | canonical-or-final | pass | 1/1 | 38.322 s | 397328 KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |
-| `mp4-c1-size-exhaustion` | canonical-or-final | pass | 1/1 | 28.115 s | 395824 KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |
-| `mp4-c1-caller-loop` | canonical-or-final | pass | 2/2 | 57.967 s | 655348 KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |
-| `mp4-c1-caller-success` | canonical-or-final | pass | 1/1 | 38.262 s | 2210088 KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |
-| `mp4-c1-arbitrary-caller` | canonical-or-final | pass | 1/1 | 90.512 s | 4211604 KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |
-| `mp4-c1-caller-adapter` | post-revert | pass | 2/2 | 199.528 s | 5082488 KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |
-| `mp4-table-chunk-map` | canonical-or-final | pass | 14/14 | 648.289 s | 2591544 KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |
+| `mp4-pcm-connection` | canonical-or-final | pass | 4/4 | 216.890 s | 3082144 KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |
+| `mp4-c1-production-seam` | canonical-or-final | pass | 1/1 | 13.523 s | 460364 KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |
+| `mp4-c1-chunk-loop` | canonical-or-final | pass | 1/1 | 10.983 s | 398060 KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |
+| `mp4-c1-size-exhaustion` | canonical-or-final | pass | 1/1 | 9.596 s | 395740 KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |
+| `mp4-c1-caller-loop` | canonical-or-final | pass | 2/2 | 23.557 s | 654880 KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |
+| `mp4-c1-caller-success` | canonical-or-final | pass | 1/1 | 24.816 s | 2215132 KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |
+| `mp4-c1-arbitrary-caller` | canonical-or-final | pass | 1/1 | 51.695 s | 4214032 KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |
+| `mp4-c1-caller-adapter` | canonical-or-final | pass | 2/2 | 144.343 s | 5081916 KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |
+| `mp4-c1-spc2-outer-seam` | post-revert | pass | 4/4 | 44.190 s | 395676 KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |
+| `mp4-table-chunk-map` | canonical-or-final | pass | 14/14 | 186.378 s | 2595556 KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |
 | `mp4-table-time` | canonical-or-final | pass | 3/3 | 32.144 s | 397952 KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |
 | `mp4-table-finite-shape` | canonical-or-final | pass | 6/6 | 67.644 s | 3610864 KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |
 | `mp4-pcm-extraction` | post-revert | pass | 5/5 | 39.997 s | 429148 KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |
@@ -61,12 +62,13 @@
 | WAV writer integer encode | 上表の post-revert 3 proof。単独 solver spike と decode 3 group の近傍再実行コストは [slice verification](../al274-wav-writer-integer-encode-proof/verification.md) | 全 f64 bit pattern の scalar encode と wire byte exactness を照合。legacy S16/S24/S32 writer whole-call は表現可能値での round-trip を対象とし、600 s trial は 631–632 s で timeout（symex 中の RSS 2.1–2.2 GiB、peak ではない）。保証も計測条件も違い、速度比は算出しない |
 | WAV writer float encode | 上表の post-revert 2 proof。spike と近傍再実行コストは [slice verification](../al274-wav-writer-float-encode-proof/verification.md) | 全 f64 bit pattern の scalar encode を照合。legacy Float32 whole-call round-trip trial は 947 s で timeout（symex 中の 2.4 GiB は peak ではない）、Float64 trial の完了値はない。保証と計測条件が異なるため速度比は算出しない |
 | MP4 PCM declaration/capability | initial 21.483 s / 336772 KiB、post-revert 19.373 s / 315984 KiB | cache条件差は保証差ではない。選択再実行は約20秒級 |
-| MP4 table chunk-map | 現行 regression 648.289 s / 2591544 KiB。過去の post-rebase selective regression は 812.389 s / 2583104 KiB、adapter前 canonical entrypoint は 580.185 s / 2596916 KiB、post-revert direct runner は 151.571 s / 2596700 KiB | compositional familyはpassするが、len2/chunks3 proofが高cost。entrypoint/direct/selective laneとcache条件を同一視しない。direct dynamic trialのabort値は完了costにしない |
+| MP4 table chunk-map | 現行 regression 186.378 s / 2595556 KiB。過去の post-rebase selective regression は 812.389 s / 2583104 KiB、adapter前 canonical entrypoint は 580.185 s / 2596916 KiB、post-revert direct runner は 151.571 s / 2596700 KiB | compositional familyはpassするが、len2/chunks3 proofが高cost。entrypoint/direct/selective laneとcache条件を同一視しない。direct dynamic trialのabort値は完了costにしない |
 | MP4 PCM scalar extraction/integer conversion | initial 179.887 s / 429548 KiB、post-revert 39.997 s / 429148 KiB | cacheが温まったpost-revertは約40秒。両条件を混ぜた速度比は計算しない |
 | MP4 PCM stream-copy | canonical 254.409 s / 3525628 KiB、post-revert 383.199 s / 3526920 KiB | first-error proofがcost cliff。3 entry/10 byte/最大6 byte outputでも max RSS 3526920 KiB(約3.53 GB、約3.36 GiB)に達した |
 | MP4 PCM decode validation/ordering | canonical 84.794 s / 507316 KiB、post-revert 89.121 s / 507660 KiB | symbolic shape selector を固定 stereo/two-frame へ structural split したことで production decode stream proof が予算内に入った。mono/他 frame 数・任意長は未証明 |
-| MP4 PCM connection prefix-transition | 上表の mp4-pcm-connection 4 proof（現行 regression 636.513 s / 3096528 KiB、過去の post-rebase selective regression 542.728 s / 3080248 KiB） | C1/C2/C5 の 1 step proof を production seam で実施。任意長は独立モデルの帰納義務と parser oracle に分け、表の完了時間を任意長 proof の cost に転用しない |
-| MP4 C1 caller adapter | post-revert canonical 199.528 s / 5082488 KiB | step proof が任意 prefix/full scalarのため約4.85 GiBと高cost。terminal proofとの分割で branch explosion を抑えたが、outer loop 任意長 proof のcostではない。OL1b symbolic index witness追加後の post-revert canonical lane の実測であり、OL1a時点や mutation lane とは cache/入力条件が異なるため速度比を保証根拠にしない |
+| MP4 PCM connection prefix-transition | 上表の mp4-pcm-connection 4 proof（現行 regression 216.890 s / 3082144 KiB、過去の post-rebase selective regression 542.728 s / 3080248 KiB） | C1/C2/C5 の 1 step proof を production seam で実施。任意長は独立モデルの帰納義務と parser oracle に分け、表の完了時間を任意長 proof の cost に転用しない |
+| MP4 C1 caller adapter | 現行 regression 144.343 s / 5081916 KiB | step proof が任意 prefix/full scalarのため約4.85 GiBと高cost。terminal proofとの分割で branch explosion を抑えたが、outer loop 任意長 proof のcostではない。現行 regression lane の実測であり、OL1b時点の post-revert canonical lane や mutation lane とは cache/入力条件が異なるため速度比を保証根拠にしない |
+| MP4 C1 spc=2 outer seam | post-revert canonical 44.190 s / 395676 KiB | len4 fixed・position case split・empty initial stateへの structural split で 4 proof を実用予算内に収めた。arbitrary prefix/whole-loop composition のcostではなく、他 lenや spc>=3 へ転用しない |
 | AVI PCM integration | 上表の avi-pcm-integration 3 proof | 先行 wb 連結は byte copy まで。新 proof は mono 1 sample と固定異常入力を実 decoder まで通す。旧 whole-call は timeout で計測条件も異なる。[検証証跡](../al274-avi-pcm-conversion-proof/verification.md) |
 | AVI Float32 NaN stereo 接続 | 上表の avi-pcm-nan 1 proof | mono の有限 float proof に対し、先頭 channel の全 Float32 NaN 語を stereo 2 frame の実 WAVEFORMATEX decoder へ接続する。異なる入力領域の追加費用として記録する。[検証証跡](../al274-nan-classification-integration/verification.md) |
 
