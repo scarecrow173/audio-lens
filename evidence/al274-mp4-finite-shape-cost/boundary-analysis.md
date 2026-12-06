@@ -10,6 +10,10 @@
 
 証明対象外は freeze のとおりであり、stsc expansion widening、arbitrary prefix、whole-loop/Vec allocation generalization、cross-language equivalence、parser whole-call、C2/C5、Property overall をこの slice の Pass 範囲に混入しない。timeout、OOM、inconclusive solver record、coverage を減らす bound 削減、oracle weakening は Pass/coverage に数えない。
 
+## 入力材料パスの確認
+
+Coordinator 指定の補助材料パス `evidence/al274-kani-coverage-matrix/finite-shape-reconciliation.md` は、dispatch 時点の main `993e055da3051d3ff5d403e3fc63cceb84647271` には存在しない。現行 main での正本は `evidence/al274-mp4-c1-spc2-outer-seam/finite-shape-reconciliation.md` であり、この slice ではそちらを参照した。過去 evidence は読んだが編集していない。historical pre-refactor Pass/cost を current coverage に転用しないという判断も、この正本 reconciliation に従う。
+
 ## 採用した境界調整
 
 採用案は、harness 分割ではなく semantic-preserving production seam 調整である。`build_chunk_map` の outer-loop body seam `append_chunk_map_entry` は残し、証明義務と入力形状は変えずに、proof-cost を増大させた `ChunkMapBuilder` enum state machine を取り除いた。
