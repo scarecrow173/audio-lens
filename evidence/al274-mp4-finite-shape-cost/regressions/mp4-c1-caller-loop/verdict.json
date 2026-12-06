@@ -1,0 +1,42 @@
+{
+  "lane": "test-formal-kani",
+  "verdict": "pass",
+  "reason": "all 2 kani harness(es) verified",
+  "env": "Ubuntu",
+  "details": [
+    {
+      "harness": "mp4_c1_build_chunk_map_first_error_stop_bounded_exact",
+      "ok": true,
+      "bad": false,
+      "timedOut": false,
+      "status": 0,
+      "started_at": "2026-12-06T02:00:16.728Z",
+      "ended_at": "2026-12-06T02:00:28.255Z",
+      "elapsed_ms": 11527,
+      "max_rss_kb": 423568,
+      "peak_memory_measurement": "/usr/bin/time -v",
+      "tail": "\tSwaps: 0\n\tFile system inputs: 24\n\tFile system outputs: 84080\n\tSocket messages sent: 0\n\tSocket messages received: 0\n\tSignals delivered: 0\n\tPage size (bytes): 4096\n\tExit status: 0"
+    },
+    {
+      "harness": "mp4_c1_build_chunk_map_trailing_overlong_bounded_exact",
+      "ok": true,
+      "bad": false,
+      "timedOut": false,
+      "status": 0,
+      "started_at": "2026-12-06T02:00:28.257Z",
+      "ended_at": "2026-12-06T02:00:38.050Z",
+      "elapsed_ms": 9793,
+      "max_rss_kb": 421472,
+      "peak_memory_measurement": "/usr/bin/time -v",
+      "tail": "\tSwaps: 0\n\tFile system inputs: 256\n\tFile system outputs: 84088\n\tSocket messages sent: 0\n\tSocket messages received: 0\n\tSignals delivered: 0\n\tPage size (bytes): 4096\n\tExit status: 0"
+    }
+  ],
+  "cost_summary": {
+    "selected_proofs": 2,
+    "verified_proofs": 2,
+    "total_elapsed_ms": 21320,
+    "max_observed_rss_kb": 423568,
+    "rss_measured_proofs": 2,
+    "peak_memory_measurement": "/usr/bin/time -v"
+  }
+}

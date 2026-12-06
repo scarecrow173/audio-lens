@@ -1,0 +1,55 @@
+{
+  "lane": "test-formal-kani",
+  "verdict": "pass",
+  "reason": "all 3 kani harness(es) verified",
+  "env": "Ubuntu",
+  "details": [
+    {
+      "harness": "mp4_stts_dts_series_finite_shape_exact",
+      "ok": true,
+      "bad": false,
+      "timedOut": false,
+      "status": 0,
+      "started_at": "2026-12-06T01:54:13.350Z",
+      "ended_at": "2026-12-06T01:54:28.594Z",
+      "elapsed_ms": 15244,
+      "max_rss_kb": 408076,
+      "peak_memory_measurement": "/usr/bin/time -v",
+      "tail": "\tSwaps: 0\n\tFile system inputs: 0\n\tFile system outputs: 81712\n\tSocket messages sent: 0\n\tSocket messages received: 0\n\tSignals delivered: 0\n\tPage size (bytes): 4096\n\tExit status: 0"
+    },
+    {
+      "harness": "mp4_ctts_cts_series_finite_shape_exact",
+      "ok": true,
+      "bad": false,
+      "timedOut": false,
+      "status": 0,
+      "started_at": "2026-12-06T01:54:28.596Z",
+      "ended_at": "2026-12-06T01:54:36.681Z",
+      "elapsed_ms": 8085,
+      "max_rss_kb": 383256,
+      "peak_memory_measurement": "/usr/bin/time -v",
+      "tail": "\tSwaps: 0\n\tFile system inputs: 256\n\tFile system outputs: 77096\n\tSocket messages sent: 0\n\tSocket messages received: 0\n\tSignals delivered: 0\n\tPage size (bytes): 4096\n\tExit status: 0"
+    },
+    {
+      "harness": "mp4_sample_table_pts_series_finite_shape_exact",
+      "ok": true,
+      "bad": false,
+      "timedOut": false,
+      "status": 0,
+      "started_at": "2026-12-06T01:54:36.682Z",
+      "ended_at": "2026-12-06T01:54:47.713Z",
+      "elapsed_ms": 11031,
+      "max_rss_kb": 392712,
+      "peak_memory_measurement": "/usr/bin/time -v",
+      "tail": "\tSwaps: 0\n\tFile system inputs: 536\n\tFile system outputs: 78592\n\tSocket messages sent: 0\n\tSocket messages received: 0\n\tSignals delivered: 0\n\tPage size (bytes): 4096\n\tExit status: 0"
+    }
+  ],
+  "cost_summary": {
+    "selected_proofs": 3,
+    "verified_proofs": 3,
+    "total_elapsed_ms": 34360,
+    "max_observed_rss_kb": 408076,
+    "rss_measured_proofs": 3,
+    "peak_memory_measurement": "/usr/bin/time -v"
+  }
+}

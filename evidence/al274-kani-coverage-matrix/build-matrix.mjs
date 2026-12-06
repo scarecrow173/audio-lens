@@ -10,7 +10,7 @@ const mp4TheoremEvidence = "evidence/al274-mp4-arbitrary-length-theorem";
 const mp4CopyModelEvidence = "evidence/al274-mp4-c1-c2-arbitrary-theorem";
 const mp4TableMapModelEvidence = "evidence/al274-mp4-c1-table-map-arbitrary";
 const mp4CallerLoopModelEvidence = "evidence/al274-mp4-c1-caller-loop-induction";
-const baseline = "7ff19f2003d8bb968f2fa59d460680b02cc30cb1";
+const baseline = "993e055da3051d3ff5d403e3fc63cceb84647271";
 const runnerPath = "tools/run-formal-kani.mjs";
 const runner = fs.readFileSync(path.join(repo, runnerPath), "utf8");
 const priorMatrixPath = path.join(repo, outDir, "coverage-matrix.json");
@@ -85,28 +85,28 @@ const verdictPath = {
   "mp4-pcm-first-selection":
     "evidence/al274-mp4-pcm-first-selection-proof/kani-post-revert/verdict.json",
   "mp4-pcm-connection":
-    "evidence/al274-mp4-c1-spc2-outer-seam/regressions/mp4-pcm-connection/verdict.json",
+    "evidence/al274-mp4-finite-shape-cost/regressions/mp4-pcm-connection/verdict.json",
   "mp4-c1-production-seam":
-    "evidence/al274-mp4-c1-spc2-outer-seam/regressions/mp4-c1-production-seam/verdict.json",
+    "evidence/al274-mp4-finite-shape-cost/regressions/mp4-c1-production-seam/verdict.json",
   "mp4-c1-chunk-loop":
-    "evidence/al274-mp4-c1-spc2-outer-seam/regressions/mp4-c1-chunk-loop/verdict.json",
+    "evidence/al274-mp4-finite-shape-cost/regressions/mp4-c1-chunk-loop/verdict.json",
   "mp4-c1-size-exhaustion":
-    "evidence/al274-mp4-c1-spc2-outer-seam/regressions/mp4-c1-size-exhaustion/verdict.json",
+    "evidence/al274-mp4-finite-shape-cost/regressions/mp4-c1-size-exhaustion/verdict.json",
   "mp4-c1-caller-loop":
-    "evidence/al274-mp4-c1-spc2-outer-seam/regressions/mp4-c1-caller-loop/verdict.json",
+    "evidence/al274-mp4-finite-shape-cost/regressions/mp4-c1-caller-loop/verdict.json",
   "mp4-c1-caller-success":
-    "evidence/al274-mp4-c1-spc2-outer-seam/regressions/mp4-c1-caller-success/verdict.json",
+    "evidence/al274-mp4-finite-shape-cost/regressions/mp4-c1-caller-success/verdict.json",
   "mp4-c1-arbitrary-caller":
-    "evidence/al274-mp4-c1-spc2-outer-seam/regressions/mp4-c1-arbitrary-caller/verdict.json",
+    "evidence/al274-mp4-finite-shape-cost/regressions/mp4-c1-arbitrary-caller/verdict.json",
   "mp4-c1-caller-adapter":
-    "evidence/al274-mp4-c1-spc2-outer-seam/regressions/mp4-c1-caller-adapter/verdict.json",
+    "evidence/al274-mp4-finite-shape-cost/regressions/mp4-c1-caller-adapter/verdict.json",
   "mp4-c1-spc2-outer-seam":
-    "evidence/al274-mp4-c1-spc2-outer-seam/kani-target-post-revert/verdict.json",
+    "evidence/al274-mp4-finite-shape-cost/regressions/mp4-c1-spc2-outer-seam/verdict.json",
   "mp4-table-chunk-map":
-    "evidence/al274-mp4-c1-spc2-outer-seam/regressions/mp4-table-chunk-map/verdict.json",
-  "mp4-table-time": "evidence/al274-mp4-table-residual-proof/kani-time/verdict.json",
+    "evidence/al274-mp4-finite-shape-cost/regressions/mp4-table-chunk-map/verdict.json",
+  "mp4-table-time": "evidence/al274-mp4-finite-shape-cost/regressions/mp4-table-time/verdict.json",
   "mp4-table-finite-shape":
-    "evidence/al274-mp4-c1-spc2-outer-seam/regressions/mp4-table-finite-shape/verdict.json",
+    "evidence/al274-mp4-finite-shape-cost/regressions/mp4-table-finite-shape/verdict.json",
   "mp4-pcm-extraction": "evidence/al274-mp4-pcm-extraction-proof/kani-post-revert/verdict.json",
   "mp4-pcm-stream-copy": "evidence/al274-mp4-pcm-stream-copy-proof/kani-post-revert/verdict.json",
   "mp4-pcm-decode": `${floatOrderEvidence}kani-post-revert/verdict.json`,
@@ -551,8 +551,8 @@ const groupMeta = {
       "I/O/allocation/diagnostic",
       "公開 API 全体 no-panic",
     ],
-    "evidence/al274-mp4-table-residual-proof/",
-    "append_chunk_samples の checked_add overflow rejection を wrapping_add へ壊す mutation を finite-shape proof が検出。",
+    "evidence/al274-mp4-finite-shape-cost/",
+    "append_chunk_samples の intra-chunk cursor base を壊す mutation を finite-shape target proof が検出。",
   ),
   "mp4-pcm-declaration": meta(
     ["MP4-PCM-DECL-006"],
@@ -779,16 +779,16 @@ const groupMeta = {
   ),
   "mp4-c1-caller-adapter": meta(
     ["MP4-PCM-EXTRACT-007"],
-    "crates/al-media/src/mp4.rs ChunkMapBuilder production state-transition adapter / build_chunk_map caller seam",
-    "step proof は samples prefix が Kani allocation model 上の任意長・任意内容・spare capacity 1、idx が sizes.len 以下、sizes が任意長/任意 u32、chunk_offset/sd が full scalar。terminal proof は overflow sticky/accepted/trailing/empty、長4 expanded input の非零代表 index 2、長1..=4 finite expanded inputの symbolic index quantification に対する production outer-loop seam witness",
+    "crates/al-media/src/mp4.rs append_chunk_map_entry / finish_chunk_map production caller seam",
+    "step proof は samples prefix が Kani allocation model 上の任意長・任意内容・spare capacity 1、idx が sizes.len 以下、sizes が任意長/任意 u32、chunk_offset/sd が full scalar。terminal proof は overflow partial append/accepted/trailing/empty、長4 expanded input の非零代表 index 2、長1..=4 finite expanded inputの symbolic index quantification に対する production outer-loop seam witness",
     "adapter の 1 append transition、terminal contract、C1-PC-OL1a representative nonzero index production outer-loop seam、C1-PC-OL1b finite-shape symbolic index quantification。spc=1 のみ。stsc expansion、複数 chunk caller loop 全体、allocation/reallocation 自体、table parser は含まない",
     "kani::assume は allocation model の object-layout bound と idx<=sizes.len の入力整形だけ。fmt/IO stub・proof-only production 置換なし。unwinding assertions 有効。terminal proof の error message 照合に必要な固定 memcmp 展開だけ unwind を広げる",
     [
       "arbitrary-prefix adapter step と bounded terminal contract / OL1a representative witness / OL1b symbolic index witness の 2 harness",
-      "step は missing/exact size、overflow、idx、tuple 値、prefix 保持を任意 prefix/full scalar で照合。terminal は production seam の index pairing、first-error sticky collapse、Rejected absorbing、accepted exact finish、trailing rejection、empty successを代表 witnessで照合し、長1..=4 finite shapeの symbolic index pairing/exactly one append/Rejected absorbingを distinct scalarで照合",
-      "production ChunkMapBuilder・append_chunk_samples・build_chunk_map outer-loop body seam append_chunk_map_entry を直接呼ぶ。build_chunk_map outer loop の任意長合成、chunk_samples expansion、table parser、diagnosticsを除外",
+      "step は missing/exact size、overflow、idx、tuple 値、prefix 保持を任意 prefix/full scalar で照合。terminal は production seam の index pairing、direct first-error Result、accepted exact finish、trailing rejection、empty successを代表 witnessで照合し、長1..=4 finite shapeの symbolic index pairing/exactly one appendを distinct scalarで照合",
+      "production append_chunk_samples・build_chunk_map outer-loop body seam append_chunk_map_entry・finish_chunk_map を直接呼ぶ。build_chunk_map outer loop の任意長合成、chunk_samples expansion、table parser、diagnosticsを除外",
     ],
-    "cvc5 caller-loop induction model の result-level exactnessと、production append arbitrary-prefix proofとの間で、production adapter が Building/Rejected state を経て同じ unit transition と terminal error/success shapeへ写ることを固定する。任意長 outer-loop composition と cross-language memory-model equivalence は残る",
+    "cvc5 caller-loop induction model の result-level exactnessと、production append arbitrary-prefix proofとの間で、production seam が mutable samples/idx state と direct Result を経て同じ unit transition と terminal error/success shapeへ写ることを固定する。任意長 outer-loop composition と cross-language memory-model equivalence は残る",
     [
       "production build_chunk_map outer loop 全体の arbitrary-length refinement",
       "spc!=1 / stsc expansion / missing と accepted の任意順序合成",
@@ -804,13 +804,13 @@ const groupMeta = {
   ),
   "mp4-c1-spc2-outer-seam": meta(
     ["MP4-PCM-EXTRACT-007"],
-    "crates/al-media/src/mp4.rs append_chunk_samples intra-chunk transition / ChunkMapBuilder production adapter / append_chunk_map_entry outer-loop seam",
-    "already-expanded per_chunk len 4 fixed、positions 0..3 exhaustive finite case split、target entry spc=2/full u32 sd/full u64 target base、decoy entries spc=1 distinct sd/offset、sizes len2 exact full u32。builder は empty initial state と Rejected",
+    "crates/al-media/src/mp4.rs append_chunk_samples intra-chunk transition / append_chunk_map_entry outer-loop seam",
+    "already-expanded per_chunk len 4 fixed、positions 0..3 exhaustive finite case split、target entry spc=2/full u32 sd/full u64 target base、decoy entries spc=1 distinct sd/offset、sizes len2 exact full u32。初期 state は empty samples/idx",
     "spc=2 intra-chunk transition composed with OL1b finite outer-loop index seam。constant position case splitのみ。stsc expansion、whole-loop composition、arbitrary prefix、Vec frame/allocation、arbitrary spc/spc>=3、missing/trailing synthesis、table parser は含まない",
-    "kani::assume・fmt/IO stub・proof-only production 置換なし。unwinding assertions 有効。production append_chunk_map_entry/append_chunk_samples/ChunkMapBuilder を直接呼ぶ",
+    "kani::assume・fmt/IO stub・proof-only production 置換なし。unwinding assertions 有効。production append_chunk_map_entry/append_chunk_samples/finish_chunk_map を直接呼ぶ",
     [
       "position 0..3 の finite case split 4 harness",
-      "same-index pairing、accepted 2 tuple ordered concatenation/cursor arithmetic/exact consumption、overflow accepted/rejected exact complement、Rejected absorbing を full scalar size/base/sd で照合",
+      "same-index pairing、accepted 2 tuple ordered concatenation/cursor arithmetic/exact consumption、overflow accepted/rejected exact complement を full scalar size/base/sd で照合",
       "production outer-loop seam を 1 iterationだけ呼ぶ。複数 iteration/caller loop 全体、arbitrary prefix composition、stsc expansion、parser、diagnosticsを除外",
     ],
     "OL1b の finite outer-loop index seam に spc=2 intra-chunk cursor arithmeticを重ね、production seamが same-index pairingを保ったまま2 sample ordered concatenationを生成することを固定する。arbitrary prefix/whole-loop compositionと cross-language memory-model equivalence は残る",
@@ -1525,34 +1525,37 @@ for (const harness of harnesses) {
 
 for (const row of rows) {
   if (row.rerun_group === "mp4-table-finite-shape") {
-    const incompleteHarness =
+    const targetHarness =
       row.harness === "mp4_chunk_map_end_to_end_len3_multi_chunk_fixed_shape_exact";
+    const freshPass = groupCost["mp4-table-finite-shape"]?.verdict === "pass";
     row.current_fresh_verdict = {
-      status: incompleteHarness ? "NotRun" : "Pass",
+      status: freshPass ? "Pass" : targetHarness ? "NotRun" : "Pass",
       evidence_path:
-        "evidence/al274-mp4-c1-spc2-outer-seam/regressions/mp4-table-finite-shape/verdict.json",
-      summary: incompleteHarness
-        ? "current implementation fresh lane is inconclusive: mp4_chunk_map_end_to_end_len3_multi_chunk_fixed_shape_exact did not reach a verification result after retry-first attempts; measured state space grew from approximately 127.9k steps/5535 VCC historically (stored raw logs: 127977 steps; gate summary: 127936 steps) to 163936 steps/6727 VCC currently. Timeout/incomplete solver evidence is not coverage."
-        : "current implementation fresh lane verified this harness, but the finite-shape group remains NotRun because mp4_chunk_map_end_to_end_len3_multi_chunk_fixed_shape_exact did not reach a verification result. This harness-level Pass is not Property overall coverage closure.",
+        "evidence/al274-mp4-finite-shape-cost/regressions/mp4-table-finite-shape/verdict.json",
+      summary: freshPass
+        ? targetHarness
+          ? "current implementation fresh lane verified this harness after semantic-preserving proof-cost decomposition: 128707 steps / 5989 VCC in the standalone target measurement, 47.657 s / 3514068 KiB standalone, and 160.363 s / 3511388 KiB in the canonical 6-proof group. This fixed-shape Pass is not arbitrary-length or Property-wide symbolic coverage by itself."
+          : "current implementation fresh lane verified this harness in the mp4-table-finite-shape group. This harness-level Pass is not Property overall coverage closure by itself."
+        : targetHarness
+          ? "current implementation fresh lane is inconclusive: mp4_chunk_map_end_to_end_len3_multi_chunk_fixed_shape_exact did not reach a verification result. Timeout/incomplete solver evidence is not coverage."
+          : "current implementation fresh lane verified this harness, but the finite-shape group remains NotRun because mp4_chunk_map_end_to_end_len3_multi_chunk_fixed_shape_exact did not reach a verification result. This harness-level Pass is not Property overall coverage closure.",
     };
     row.historical_evidence = {
       status: "Pass",
       evidence_path: "evidence/al274-mp4-table-residual-proof/kani-finite-shape/verdict.json",
-      proof_elapsed_ms:
-        row.harness === "mp4_chunk_map_end_to_end_len3_multi_chunk_fixed_shape_exact"
-          ? 35127
-          : null,
-      proof_max_rss_kb:
-        row.harness === "mp4_chunk_map_end_to_end_len3_multi_chunk_fixed_shape_exact"
-          ? 3610864
-          : null,
+      proof_elapsed_ms: targetHarness ? 35127 : null,
+      proof_max_rss_kb: targetHarness ? 3610864 : null,
       group_total_elapsed_ms: 67644,
       group_max_observed_rss_kb: 3610864,
       note: "HISTORICAL pre-refactor evidence only; not a fresh verdict for the current implementation.",
     };
-    row.evidence_note = incompleteHarness
-      ? "current fresh verdict is NotRun; historical Pass/cost is pre-refactor evidence only. finite-shape proof-cost decomposition is split out as a Coordinator-owned follow-up slice under issue #274."
-      : "current harness verdict is Pass, but finite-shape group and MP4-TABLE-005 overall remain NotRun because the end-to-end finite-shape harness is inconclusive. historical Pass/cost is pre-refactor evidence only. finite-shape proof-cost decomposition is split out as a Coordinator-owned follow-up slice under issue #274.";
+    row.evidence_note = freshPass
+      ? targetHarness
+        ? "current fresh verdict is Pass after removing the costly enum state representation while preserving the outer-loop seam; historical Pass/cost remains pre-refactor comparison evidence only. See evidence/al274-mp4-finite-shape-cost/."
+        : "current harness verdict is Pass in the fresh finite-shape group. historical Pass/cost remains pre-refactor comparison evidence only; this harness alone is not Property overall coverage closure."
+      : targetHarness
+        ? "current fresh verdict is NotRun; historical Pass/cost is pre-refactor evidence only. finite-shape proof-cost decomposition remains incomplete."
+        : "current harness verdict is Pass, but finite-shape group and MP4-TABLE-005 overall remain NotRun because the end-to-end finite-shape harness is inconclusive. historical Pass/cost is pre-refactor evidence only.";
   }
 }
 
@@ -1578,7 +1581,7 @@ const verdictOverride = {
   "MP4-BOX-002": "Pass",
   "MP4-SCAN-003": "Pass",
   "MP4-STRUCT-004": "Property Tested Pass / formal Deferred",
-  "MP4-TABLE-005": "NotRun",
+  "MP4-TABLE-005": groupCost["mp4-table-finite-shape"]?.verdict === "pass" ? "Pass" : "NotRun",
   "MP4-PCM-DECL-006": "Pass",
   "MP4-PCM-EXTRACT-007": "local proof Pass / Property overall NotRun",
   "MP4-PARTIAL-008": "Property Tested Pass / formal Deferred",
@@ -1647,7 +1650,7 @@ function allocationFor(id) {
   if (id === "MP4-TABLE-005") {
     return {
       kani_exhaustive_scope:
-        "stts/ctts/PTS の fixed run-table arithmetic、spc 3/4・sizes len 3/4、stsc 3 entry・4 chunk・5 sample の fixed multi-chunk composition（end-to-end current fresh verdict は NotRun）",
+        "stts/ctts/PTS の fixed run-table arithmetic、spc 3/4・sizes len 3/4、stsc 3 entry・4 chunk・5 sample の fixed multi-chunk composition",
       bounded_model_scope:
         "run/table/chunk/sample 数と assignment を finite representative に固定。append prefix transition と documented induction を接続に使うが、任意長の machine-checked theorem とはしない",
       proptest_integration_scope:
@@ -2004,7 +2007,7 @@ const deterministic = [
 
 const matrix = {
   schema: "al274-kani-coverage-matrix/v1",
-  generated_at: "2026-12-04",
+  generated_at: "2026-12-06",
   baseline_origin_main: baseline,
   issue: "https://github.com/scarecrow173/audio-lens/issues/274",
   purpose:
@@ -2209,7 +2212,7 @@ const matrix = {
         kani_proofs: [
           "mp4-table-chunk-map group 14 proof",
           "mp4-table-time group 3 proof",
-          "mp4-table-finite-shape group 6 proof（current fresh NotRun / historical pre-refactor Pass）",
+          "mp4-table-finite-shape group 6 proof（current fresh Pass。historical pre-refactor Pass は別証拠として分離）",
           "mp4_chunk_map_prefix_step_bounded_exact",
         ],
         deterministic_parser_oracle: [
@@ -2245,7 +2248,7 @@ const matrix = {
           postcondition:
             "sample decode order の (file offset,size,sd) map が prefix を保って構築され、count mismatch/overflow では malformed を返す",
           evidence:
-            "mp4-table-chunk-map 14 proof + mp4_chunk_map_prefix_step_bounded_exact Pass + stsc over/undermapping parser oracle。mp4-table-finite-shape 6 proof は historical pre-refactor Pass evidence だが current fresh verdict は NotRun",
+            "mp4-table-chunk-map 14 proof + mp4_chunk_map_prefix_step_bounded_exact Pass + stsc over/undermapping parser oracle。mp4-table-finite-shape 6 proof は proof-cost decomposition 後の current fresh verdict で Pass",
           residual:
             "stsc first/spc 全 integer combination、spc/sizes len 5+、任意長/full integer table は Deferred。任意長合成は documented induction であり machine-checked theorem ではない",
         },
@@ -2262,7 +2265,7 @@ const matrix = {
         },
       ],
       overall_verdict_note:
-        "MP4-TABLE-005 の finite-shape local proof Pass/cost は historical pre-refactor evidence（end-to-end 35.127 s / 3610864 KiB、group 67.644 s / 3610864 KiB）であり、current implementation の fresh verdict ではない。current fresh lane は state-space growth（historical 約127.9k steps/5535 VCC、stored raw logs 127977 steps / gate summary 127936 steps vs current 163936 steps/6727 VCC）の後に solver/verifier が inconclusive で、finite-shape group は NotRun。timeout/inconclusive を coverage に数えず、MP4-TABLE-005 overall は NotRun とする。proof-cost decomposition は issue #274 の Coordinator-owned follow-up slice へ分離する。任意長/full integer table や parser whole-call symbolic proof は引き続き Deferred/未証明領域として残る",
+        "MP4-TABLE-005 の finite-shape local proof は proof-cost decomposition 後の current fresh lane で 6/6 Pass（end-to-end 160.363 s / 3511388 KiB、group 247.893 s / 3511388 KiB）。historical pre-refactor Pass/cost（end-to-end 35.127 s / 3610864 KiB、group 67.644 s / 3610864 KiB）は比較証拠として残すが current assurance の根拠ではない。timeout/inconclusive を coverage に数えず、任意長/full integer table や parser whole-call symbolic proof は引き続き Deferred/未証明領域として残る。Property overall Pass は bounded model + deterministic parser oracle + documented induction の宣言範囲に限る",
     },
     "MP4-PCM-EXTRACT-007": {
       evidence_path: "evidence/al274-mp4-pcm-extract-boundary/boundary-analysis.md",
@@ -2358,85 +2361,85 @@ const matrix = {
           {
             id: "C1 spc=1 production caller adapter refinement",
             target:
-              "production ChunkMapBuilder の 1 append transition、first-error absorbing state、terminal finish",
+              "production append_chunk_map_entry/finish_chunk_map の 1 append transition、direct first-error Result、terminal finish",
             domain:
-              "step は任意長/任意内容 prefix、idx<=sizes.len、任意長/任意 u32 sizes、full u64 base/full u32 sd の spc=1。terminal は sticky/accepted/trailing/empty の representative finite scalar witness。Rust Vec object layout は 2^40 以下",
+              "step は任意長/任意内容 prefix、idx<=sizes.len、任意長/任意 u32 sizes、full u64 base/full u32 sd の spc=1。terminal は overflow partial append/accepted/trailing/empty の representative finite scalar witness。Rust Vec object layout は 2^40 以下",
             requirement_state: "Required",
             verdict: "Pass",
             assurance_kind: "Bounded Exhaustive",
             invariant:
-              "accepted advance は size presence/no-overflow exact complementで idx+1・tuple append・prefix保存。error は Rejected へ collapseし、finish は trailing exactnessと first error/empty/accepted result shapeを保つ",
+              "accepted advance は size presence/no-overflow exact complementで idx+1・tuple append・prefix保存。error は direct Result で caller を short-circuit し、finish は trailing exactnessと first error/empty/accepted result shapeを保つ",
             residual:
               "outer loop の arbitrary-length composition、spc!=1/stsc expansion、allocation/reallocation 自体、direct loop frame contract、cross-language memory-model equivalence、parser whole-call は未接続",
-            sync_commit: "93b6092a3cc4e4b7d556721dbc25a75daa86cd65",
+            sync_commit: "216679ea8313b2cb40cb5621616dc47b14442f96",
             artifact_path: "crates/al-media/src/mp4.rs",
-            evidence_path: "evidence/al274-mp4-c1-symbolic-index/boundary-analysis.md",
-            verification_path: "evidence/al274-mp4-c1-symbolic-index/verification.md",
+            evidence_path: "evidence/al274-mp4-finite-shape-cost/decomposition-design.md",
+            verification_path: "evidence/al274-mp4-finite-shape-cost/verification.md",
             result_path:
-              "evidence/al274-mp4-c1-symbolic-index/kani-caller-adapter-post-revert/verdict.json",
-            cost: { elapsed_s: 199.528, max_rss_kib: 5082488 },
+              "evidence/al274-mp4-finite-shape-cost/regressions/mp4-c1-caller-adapter/verdict.json",
+            cost: { elapsed_s: 83.282, max_rss_kib: 4217712 },
           },
           {
             id: "C1-PC-OL1a production outer-loop representative index seam",
             target:
               "production build_chunk_map outer-loop body seam append_chunk_map_entry の 1 iteration/index refinement",
             domain:
-              "already-expanded per_chunk 長4・spc=1・非零代表 index 2。sd は full u32、target offset は overflow sticky witness。builder は empty initial state と Rejected。Vec/arbitrary prefix との合成は除外",
+              "already-expanded per_chunk 長4・spc=1・非零代表 index 2。sd は full u32、target offset は overflow sticky witness。初期 state は empty samples/idx。Vec/arbitrary prefix との合成は除外",
             requirement_state: "Required",
             verdict: "Pass",
             assurance_kind: "Bounded Exhaustive",
             invariant:
-              "seam は同じ chunk_i で per_chunk entry と chunk_offsets entryを読み、append transitionをちょうど1回適用する。Rejected は absorbing no-op。overflow は sticky error、accepted/trailing/empty finish shapeを保つ",
+              "seam は同じ chunk_i で per_chunk entry と chunk_offsets entryを読み、append transitionをちょうど1回適用する。overflow は direct first-error Result、accepted/trailing/empty finish shapeを保つ",
             residual:
               "symbolic index quantification、arbitrary prefix との合成、outer-loop arbitrary composition/induction、複数 iteration、Vec frame/allocation、spc!=1、stsc expansion、sentinel conversion、cross-language equivalence、parser whole-call は未接続",
-            sync_commit: "93b6092a3cc4e4b7d556721dbc25a75daa86cd65",
+            sync_commit: "216679ea8313b2cb40cb5621616dc47b14442f96",
             artifact_path: "crates/al-media/src/mp4.rs",
-            evidence_path: "evidence/al274-mp4-c1-production-connection/boundary-analysis.md",
-            verification_path: "evidence/al274-mp4-c1-production-connection/verification.md",
+            evidence_path: "evidence/al274-mp4-finite-shape-cost/decomposition-design.md",
+            verification_path: "evidence/al274-mp4-finite-shape-cost/verification.md",
             result_path:
-              "evidence/al274-mp4-c1-symbolic-index/kani-caller-adapter-post-revert/verdict.json",
-            cost: { elapsed_s: 77.437, max_rss_kib: 3465944 },
+              "evidence/al274-mp4-finite-shape-cost/regressions/mp4-c1-caller-adapter/verdict.json",
+            cost: { elapsed_s: 30.937, max_rss_kib: 799296 },
           },
           {
             id: "C1-PC-OL1b production outer-loop symbolic index seam",
             target:
               "production build_chunk_map outer-loop body seam append_chunk_map_entry の symbolic index quantification",
             domain:
-              "already-expanded per_chunk 長1..=4・全 entry spc=1 の finite shapeを exhaustive case splitし、各 shapeで symbolic chunk_i（0 <= chunk_i < len）。sd は full u32、sample size は u8-derived positive scalar、offset/sd decoy は distinct scalar。builder は empty initial state と Rejected。arbitrary prefix allocation との合成は除外",
+              "already-expanded per_chunk 長1..=4・全 entry spc=1 の finite shapeを exhaustive case splitし、各 shapeで symbolic chunk_i（0 <= chunk_i < len）。sd は full u32、sample size は u8-derived positive scalar、offset/sd decoy は distinct scalar。初期 state は empty samples/idx。arbitrary prefix allocation との合成は除外",
             requirement_state: "Required",
             verdict: "Pass",
             assurance_kind: "Bounded Exhaustive",
             invariant:
-              "seam は全ての finite len/index で同じ chunk_i の per_chunk entry と chunk_offsets entryを読み、append transitionをちょうど1回適用する。accepted finish は expected tuple exactnessを保ち、Rejected は absorbing no-op。wrong-entry use、indexずれ、double appendを distinct scalarで検査する",
+              "seam は全ての finite len/index で同じ chunk_i の per_chunk entry と chunk_offsets entryを読み、append transitionをちょうど1回適用する。accepted finish は expected tuple exactnessを保ち、wrong-entry use、indexずれ、double appendを distinct scalarで検査する",
             residual:
               "arbitrary prefix allocation との合成、outer-loop arbitrary composition/induction、複数 iteration、Vec frame/allocation、spc!=1、stsc expansion、sentinel conversion、cross-language equivalence、parser whole-call は未接続",
-            sync_commit: "93b6092a3cc4e4b7d556721dbc25a75daa86cd65",
+            sync_commit: "216679ea8313b2cb40cb5621616dc47b14442f96",
             artifact_path: "crates/al-media/src/mp4.rs",
-            evidence_path: "evidence/al274-mp4-c1-symbolic-index/boundary-analysis.md",
-            verification_path: "evidence/al274-mp4-c1-symbolic-index/verification.md",
+            evidence_path: "evidence/al274-mp4-finite-shape-cost/decomposition-design.md",
+            verification_path: "evidence/al274-mp4-finite-shape-cost/verification.md",
             result_path:
-              "evidence/al274-mp4-c1-symbolic-index/kani-caller-adapter-post-revert/verdict.json",
-            cost: { elapsed_s: 77.437, max_rss_kib: 3465944 },
+              "evidence/al274-mp4-finite-shape-cost/regressions/mp4-c1-caller-adapter/verdict.json",
+            cost: { elapsed_s: 30.937, max_rss_kib: 799296 },
           },
           {
             id: "C1-PC-SPC2-OL1 spc=2 outer-loop seam composition",
             target: "spc=2 intra-chunk transition composed with OL1b finite outer-loop index seam",
             domain:
-              "already-expanded per_chunk len4 fixed、positions 0..3 exhaustive finite case split、target entry spc=2、decoy entries spc=1 distinct sd/offset、sizes len2 exact/full u32、target base full u64、empty initial Building/Rejected。arbitrary prefix allocation との合成は除外",
+              "already-expanded per_chunk len4 fixed、positions 0..3 exhaustive finite case split、target entry spc=2、decoy entries spc=1 distinct sd/offset、sizes len2 exact/full u32、target base full u64、empty initial samples/idx。arbitrary prefix allocation との合成は除外",
             requirement_state: "Required",
             verdict: "Pass",
             assurance_kind: "Bounded Exhaustive",
             invariant:
-              "seam は同じ chunk_i の entry/offsetを使い、accepted では target sd の 2 tuple を ordered concatenationで追加し、2件目 offset=base+sizes[0]、idx exact consumptionを保つ。first/second end overflow は rejected exact complementで、Rejected は absorbing no-op",
+              "seam は同じ chunk_i の entry/offsetを使い、accepted では target sd の 2 tuple を ordered concatenationで追加し、2件目 offset=base+sizes[0]、idx exact consumptionを保つ。first/second end overflow は rejected exact complementで、direct first-error Result を返す",
             residual:
               "arbitrary prefix allocation との合成、outer-loop arbitrary composition/induction、複数 iteration、Vec frame/allocation、arbitrary spc/spc>=3、missing/trailing synthesis、stsc expansion、sentinel conversion、cross-language equivalence、parser whole-call は未接続",
-            sync_commit: "93b6092a3cc4e4b7d556721dbc25a75daa86cd65",
+            sync_commit: "216679ea8313b2cb40cb5621616dc47b14442f96",
             artifact_path: "crates/al-media/src/mp4.rs",
-            evidence_path: "evidence/al274-mp4-c1-spc2-outer-seam/boundary-analysis.md",
-            verification_path: "evidence/al274-mp4-c1-spc2-outer-seam/verification.md",
+            evidence_path: "evidence/al274-mp4-finite-shape-cost/decomposition-design.md",
+            verification_path: "evidence/al274-mp4-finite-shape-cost/verification.md",
             result_path:
-              "evidence/al274-mp4-c1-spc2-outer-seam/kani-target-post-revert/verdict.json",
-            cost: { elapsed_s: 44.19, max_rss_kib: 395676 },
+              "evidence/al274-mp4-finite-shape-cost/regressions/mp4-c1-spc2-outer-seam/verdict.json",
+            cost: { elapsed_s: 42.017, max_rss_kib: 394084 },
           },
           {
             id: "C1 table → map production connection",
@@ -2467,7 +2470,7 @@ const matrix = {
           postcondition:
             "各 chunk の ordered suffix を prefix 保持で追加し、count mismatch/overflow では map を返さない",
           evidence:
-            "mp4-table-finite-shape（5/6 harness current Pass / end-to-end current fresh NotRun。Pass/cost は historical pre-refactor evidence only で current coverage に数えない） + mp4_chunk_map_prefix_step_bounded_exact Pass + mp4-c1-arbitrary-caller Pass + mp4-c1-caller-adapter Pass + mp4-c1-spc2-outer-seam Pass + 独立 C1 モデルの帰納義務 Pass + multi-chunk parser oracle",
+            "mp4-table-finite-shape（proof-cost decomposition 後の current fresh lane で 6/6 Pass） + mp4_chunk_map_prefix_step_bounded_exact Pass + mp4-c1-arbitrary-caller Pass + mp4-c1-caller-adapter Pass + mp4-c1-spc2-outer-seam Pass + 独立 C1 モデルの帰納義務 Pass + multi-chunk parser oracle",
           residual:
             "adapter step/terminal refinement、C1-PC-OL1a representative outer-loop seam、C1-PC-OL1b finite-shape symbolic index quantification、C1-PC-SPC2-OL1 spc=2 finite seam composition は Pass だが、arbitrary prefix と index pairing の合成、Rust outer loop 任意長接続、usize/u32 sentinel、invalid run exact complement、arbitrary spc/spc>=3/missing-trailing synthesis/stsc expansion、cross-language memory-model equivalenceは NotRun。spc/sizes len 5+ と whole parser symbolic proofは未証明",
         },
@@ -2723,21 +2726,19 @@ let cost = `# AL#274 assurance-cost matrix\n\nこの表は観測済み proof/gro
 for (const [g, c] of Object.entries(groupCost)) {
   cost += `| \`${g}\` | ${c.lane} | ${c.verdict} | ${c.verified_proofs}/${c.selected_proofs} | ${(c.total_elapsed_ms / 1000).toFixed(3)} s | ${c.max_observed_rss_kb} KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |\n`;
 }
-if (groupCost["mp4-table-finite-shape"]?.verdict === "not_run") {
-  cost += `
+cost += `
 ## MP4 table finite-shape historical/current separation
 
-\`mp4-table-finite-shape\` の current fresh verdict は NotRun で、5/6 proof verified、\`mp4_chunk_map_end_to_end_len3_multi_chunk_fixed_shape_exact\` は verification result 未到達である。historical pre-refactor evidence は同 harness 35.127 s / 3610864 KiB、group 67.644 s / 3610864 KiB の Pass だが、current implementation の fresh verdict ではない。stored raw logs の state space は historical 127977 steps / 5535 VCC（gate summary では 127936 steps）から current 163936 steps / 6727 VCC へ増えた。timeout/inconclusive solver record は coverage に数えず、proof-cost decomposition は issue #274 の Coordinator-owned follow-up slice へ分離する。
+\`mp4-table-finite-shape\` の current fresh verdict は proof-cost decomposition 後に 6/6 Pass で、\`mp4_chunk_map_end_to_end_len3_multi_chunk_fixed_shape_exact\` は canonical group 内で 160.363 s / 3511388 KiB、standalone target measurement で 47.657 s / 3514068 KiB だった。state space は standalone measurement で 128707 steps / 5989 VCC / 858 remaining VCC である。historical pre-refactor evidence は同 harness 35.127 s / 3610864 KiB、group 67.644 s / 3610864 KiB の Pass だが、current implementation の fresh verdict ではない。pre-change current implementation は 163936 steps / 6727 VCC / 1428 remaining VCC へ増えて verdict 未到達だった。timeout/inconclusive solver record は coverage に数えない。
 `;
-}
 cost += `\n## 実装済み proof familyの要点\n\n| family | canonical/post-revert cost | cost判断 |\n| --- | --- | --- |\n| WAV PCM integer conversion | pre-mutation 31.093 s / 320680 KiB、post-revert 25.610 s / 320196 KiB | width別 4 proof の選択再実行は約26秒級。cache条件差を速度比へ使わない |
 | WAV PCM float conversion | spike f32 0.456 s solver / 6.92 s wall / 320296 KiB、f64 0.158 s solver / 8.93 s wall / 313784 KiB。canonical final 14.427 s / 317700 KiB | fixed symbolic byte storage の全 bit patternでも solver cost は小さく、5分/4GiB予算内。f32 NaN は payload/sign exactness を主張しない分類証明 |
 | WAV writer integer encode | 上表の post-revert 3 proof。単独 solver spike と decode 3 group の近傍再実行コストは [slice verification](../al274-wav-writer-integer-encode-proof/verification.md) | 全 f64 bit pattern の scalar encode と wire byte exactness を照合。legacy S16/S24/S32 writer whole-call は表現可能値での round-trip を対象とし、600 s trial は 631–632 s で timeout（symex 中の RSS 2.1–2.2 GiB、peak ではない）。保証も計測条件も違い、速度比は算出しない |
 | WAV writer float encode | 上表の post-revert 2 proof。spike と近傍再実行コストは [slice verification](../al274-wav-writer-float-encode-proof/verification.md) | 全 f64 bit pattern の scalar encode を照合。legacy Float32 whole-call round-trip trial は 947 s で timeout（symex 中の 2.4 GiB は peak ではない）、Float64 trial の完了値はない。保証と計測条件が異なるため速度比は算出しない |
-| MP4 PCM declaration/capability | initial 21.483 s / 336772 KiB、post-revert 19.373 s / 315984 KiB | cache条件差は保証差ではない。選択再実行は約20秒級 |\n| MP4 table chunk-map | 現行 regression 186.378 s / 2595556 KiB。過去の post-rebase selective regression は 812.389 s / 2583104 KiB、adapter前 canonical entrypoint は 580.185 s / 2596916 KiB、post-revert direct runner は 151.571 s / 2596700 KiB | compositional familyはpassするが、len2/chunks3 proofが高cost。entrypoint/direct/selective laneとcache条件を同一視しない。direct dynamic trialのabort値は完了costにしない |\n| MP4 PCM scalar extraction/integer conversion | initial 179.887 s / 429548 KiB、post-revert 39.997 s / 429148 KiB | cacheが温まったpost-revertは約40秒。両条件を混ぜた速度比は計算しない |\n| MP4 PCM stream-copy | canonical 254.409 s / 3525628 KiB、post-revert 383.199 s / 3526920 KiB | first-error proofがcost cliff。3 entry/10 byte/最大6 byte outputでも max RSS 3526920 KiB(約3.53 GB、約3.36 GiB)に達した |
-| MP4 PCM decode validation/ordering | canonical 84.794 s / 507316 KiB、post-revert 89.121 s / 507660 KiB | symbolic shape selector を固定 stereo/two-frame へ structural split したことで production decode stream proof が予算内に入った。mono/他 frame 数・任意長は未証明 |\n| MP4 PCM connection prefix-transition | 上表の mp4-pcm-connection 4 proof（現行 regression 216.890 s / 3082144 KiB、過去の post-rebase selective regression 542.728 s / 3080248 KiB） | C1/C2/C5 の 1 step proof を production seam で実施。任意長は独立モデルの帰納義務と parser oracle に分け、表の完了時間を任意長 proof の cost に転用しない |
-| MP4 C1 caller adapter | 現行 regression 144.343 s / 5081916 KiB | step proof が任意 prefix/full scalarのため約4.85 GiBと高cost。terminal proofとの分割で branch explosion を抑えたが、outer loop 任意長 proof のcostではない。現行 regression lane の実測であり、OL1b時点の post-revert canonical lane や mutation lane とは cache/入力条件が異なるため速度比を保証根拠にしない |
-| MP4 C1 spc=2 outer seam | post-revert canonical 44.190 s / 395676 KiB | len4 fixed・position case split・empty initial stateへの structural split で 4 proof を実用予算内に収めた。arbitrary prefix/whole-loop composition のcostではなく、他 lenや spc>=3 へ転用しない |\n| AVI PCM integration | 上表の avi-pcm-integration 3 proof | 先行 wb 連結は byte copy まで。新 proof は mono 1 sample と固定異常入力を実 decoder まで通す。旧 whole-call は timeout で計測条件も異なる。[検証証跡](../al274-avi-pcm-conversion-proof/verification.md) |
+| MP4 PCM declaration/capability | initial 21.483 s / 336772 KiB、post-revert 19.373 s / 315984 KiB | cache条件差は保証差ではない。選択再実行は約20秒級 |\n| MP4 table chunk-map | proof-cost decomposition後 regression 480.221 s / 2595048 KiB。過去の post-rebase selective regression は 812.389 s / 2583104 KiB、adapter前 canonical entrypoint は 580.185 s / 2596916 KiB、post-revert direct runner は 151.571 s / 2596700 KiB | compositional familyはpassするが、len2/chunks3 proofが高cost。entrypoint/direct/selective laneとcache条件を同一視しない。direct dynamic trialのabort値は完了costにしない |\n| MP4 PCM scalar extraction/integer conversion | initial 179.887 s / 429548 KiB、post-revert 39.997 s / 429148 KiB | cacheが温まったpost-revertは約40秒。両条件を混ぜた速度比は計算しない |\n| MP4 PCM stream-copy | canonical 254.409 s / 3525628 KiB、post-revert 383.199 s / 3526920 KiB | first-error proofがcost cliff。3 entry/10 byte/最大6 byte outputでも max RSS 3526920 KiB(約3.53 GB、約3.36 GiB)に達した |
+| MP4 PCM decode validation/ordering | canonical 84.794 s / 507316 KiB、post-revert 89.121 s / 507660 KiB | symbolic shape selector を固定 stereo/two-frame へ structural split したことで production decode stream proof が予算内に入った。mono/他 frame 数・任意長は未証明 |\n| MP4 PCM connection prefix-transition | 上表の mp4-pcm-connection 4 proof（proof-cost decomposition後 regression 264.471 s / 3081532 KiB、過去の post-rebase selective regression 542.728 s / 3080248 KiB） | C1/C2/C5 の 1 step proof を production seam で実施。任意長は独立モデルの帰納義務と parser oracle に分け、表の完了時間を任意長 proof の cost に転用しない |
+| MP4 C1 caller adapter | proof-cost decomposition後 regression 83.282 s / 4217712 KiB | step proof が任意 prefix/full scalarのため max RSS 4217712 KiB（約4.02 GiB）と高cost。terminal proofとの分割で branch explosion を抑えたが、outer loop 任意長 proof のcostではない。現行 regression lane の実測であり、OL1b時点の post-revert canonical lane や mutation lane とは cache/入力条件が異なるため速度比を保証根拠にしない |
+| MP4 C1 spc=2 outer seam | proof-cost decomposition後 regression 42.017 s / 394084 KiB | len4 fixed・position case split・empty initial stateへの structural split で 4 proof を実用予算内に収めた。arbitrary prefix/whole-loop composition のcostではなく、他 lenや spc>=3 へ転用しない |\n| AVI PCM integration | 上表の avi-pcm-integration 3 proof | 先行 wb 連結は byte copy まで。新 proof は mono 1 sample と固定異常入力を実 decoder まで通す。旧 whole-call は timeout で計測条件も異なる。[検証証跡](../al274-avi-pcm-conversion-proof/verification.md) |
 | AVI Float32 NaN stereo 接続 | 上表の avi-pcm-nan 1 proof | mono の有限 float proof に対し、先頭 channel の全 Float32 NaN 語を stereo 2 frame の実 WAVEFORMATEX decoder へ接続する。異なる入力領域の追加費用として記録する。[検証証跡](../al274-nan-classification-integration/verification.md) |\n\n## stream-copy cost cliff\n\n\`mp4_extract_sample_bytes_first_error_bounded_exact\` は post-revert で 259.420 s・3526920 KiBだった。Specで「約3.53 GiB」と呼ばれている値は、正確には 3526920 KiB、十進では約3.53 GB、二進では約3.36 GiBである。重要なのは単位の丸めではなく、3 entry・10 byte data・選択ごと最大2 byteという小さい bounded streamでも 4 GiB未満の設計天井へ比較的近いことである。\n\nこの事実から、4+ entries、任意長 Vec、multi-chunk table materialization、float conversion、frame/interleaving、parser integrationへ直接拡張しない。拡張には、memoryを支配する cross product/oracle/production loop分解の再設計が先である。\n\n## 旧 whole-call proofとの比較不能条件\n\n- 旧 canonical laneは 1500 秒/proofで 20/21 が timeoutした。timeout到達は proof完了コストではない。\n- trial capは 600/900/1200 秒、canonical capは1500秒であり、条件が異なる。\n- 旧RSSの多くは進行中サンプルで、新規local proofは \`/usr/bin/time -v\` のmax RSSである。\n- 保証範囲も違う。旧proofはwriter/container/allocation/fmtを含むwhole-callで、新規proofは狭いlocal seamである。\n- したがって速度比・メモリ削減率は計算しない。comparableなのは同一group内の選択再実行costだけである。partialなのはdetect_format small proof程度で、boundary差を考慮しても直接比較はしない。\n\n## 次のimplementation candidate(実装しない前提の優先順位)
 
 production \`decode_pcm_bytes\` の mid-sample/mid-frame validation と fixed small integer stream order/interleaving proof は PR #313 で実装済み。WAV-PCM-LAYOUT-006 scalar validation は PR #316、WAV-PCM-CONV-007 integer decode は PR #319、float decode は PR #321 で実証した。writer integer / float encode scalar は全 \`f64\` bit pattern を実用予算内で照合できた。次候補は MP4/AVI residual の個別 boundary analysis である。mono/他 frame 数・任意長 stream は decode validation/ordering の residual として別途評価する。

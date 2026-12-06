@@ -1,0 +1,5 @@
+[check] $ cargo check --locked --all-targets -p al-media
+    Checking al-media v0.1.0 (G:\orca\workspaces\audio-lens\al274-finite-shape-cost\crates\al-media)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.09s
+mbx[cache]: 0 hits, 2 misses, 9 not looked up, 11 incremental; 0 B downloaded, 0 B uploaded, 0 B stored locally
+mbx[savings]: 7d 5h not spent compiling, over 13599 builds. what you did instead is between you and the terminal.
