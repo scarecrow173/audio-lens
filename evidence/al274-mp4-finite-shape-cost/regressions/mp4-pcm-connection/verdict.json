@@ -1,0 +1,68 @@
+{
+  "lane": "test-formal-kani",
+  "verdict": "pass",
+  "reason": "all 4 kani harness(es) verified",
+  "env": "Ubuntu",
+  "details": [
+    {
+      "harness": "mp4_chunk_map_prefix_step_bounded_exact",
+      "ok": true,
+      "bad": false,
+      "timedOut": false,
+      "status": 0,
+      "started_at": "2026-12-06T01:54:53.563Z",
+      "ended_at": "2026-12-06T01:55:07.165Z",
+      "elapsed_ms": 13601,
+      "max_rss_kb": 455288,
+      "peak_memory_measurement": "/usr/bin/time -v",
+      "tail": "\tSwaps: 0\n\tFile system inputs: 512\n\tFile system outputs: 89728\n\tSocket messages sent: 0\n\tSocket messages received: 0\n\tSignals delivered: 0\n\tPage size (bytes): 4096\n\tExit status: 0"
+    },
+    {
+      "harness": "mp4_extract_sample_bytes_prefix_step_bounded_exact",
+      "ok": true,
+      "bad": false,
+      "timedOut": false,
+      "status": 0,
+      "started_at": "2026-12-06T01:55:07.167Z",
+      "ended_at": "2026-12-06T01:55:58.977Z",
+      "elapsed_ms": 51810,
+      "max_rss_kb": 1011508,
+      "peak_memory_measurement": "/usr/bin/time -v",
+      "tail": "\tSwaps: 0\n\tFile system inputs: 0\n\tFile system outputs: 96784\n\tSocket messages sent: 0\n\tSocket messages received: 0\n\tSignals delivered: 0\n\tPage size (bytes): 4096\n\tExit status: 0"
+    },
+    {
+      "harness": "mp4_decode_pcm_integer_prefix_step_width16_bounded_exact",
+      "ok": true,
+      "bad": false,
+      "timedOut": false,
+      "status": 0,
+      "started_at": "2026-12-06T01:55:58.979Z",
+      "ended_at": "2026-12-06T01:57:53.466Z",
+      "elapsed_ms": 114487,
+      "max_rss_kb": 3081532,
+      "peak_memory_measurement": "/usr/bin/time -v",
+      "tail": "\tSwaps: 0\n\tFile system inputs: 904\n\tFile system outputs: 93576\n\tSocket messages sent: 0\n\tSocket messages received: 0\n\tSignals delivered: 0\n\tPage size (bytes): 4096\n\tExit status: 0"
+    },
+    {
+      "harness": "mp4_decode_pcm_float_prefix_step_width32_bounded_exact",
+      "ok": true,
+      "bad": false,
+      "timedOut": false,
+      "status": 0,
+      "started_at": "2026-12-06T01:57:53.467Z",
+      "ended_at": "2026-12-06T01:59:18.040Z",
+      "elapsed_ms": 84573,
+      "max_rss_kb": 3005084,
+      "peak_memory_measurement": "/usr/bin/time -v",
+      "tail": "\tSwaps: 0\n\tFile system inputs: 528\n\tFile system outputs: 94136\n\tSocket messages sent: 0\n\tSocket messages received: 0\n\tSignals delivered: 0\n\tPage size (bytes): 4096\n\tExit status: 0"
+    }
+  ],
+  "cost_summary": {
+    "selected_proofs": 4,
+    "verified_proofs": 4,
+    "total_elapsed_ms": 264471,
+    "max_observed_rss_kb": 3081532,
+    "rss_measured_proofs": 4,
+    "peak_memory_measurement": "/usr/bin/time -v"
+  }
+}

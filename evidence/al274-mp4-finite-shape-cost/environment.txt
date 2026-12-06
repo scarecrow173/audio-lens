@@ -1,0 +1,9 @@
+host:
+MINGW64_NT-10.0-26300 DESKTOP-NH00KUI 3.6.7-fb42d713.x86_64 2026-03-29 11:44 UTC x86_64 Msys
+wsl-kani:
+Kani Rust Verifier 0.68.0 (cargo plugin)
+CBMC 6.11.0
+               total        used        free      shared  buff/cache   available
+Mem:           32056         953       30704          29         743       31102
+date:
+2026-12-06T02:00:42Z

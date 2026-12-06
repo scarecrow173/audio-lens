@@ -1,7 +1,7 @@
 {
   "schema": "al274-kani-coverage-matrix/v1",
-  "generated_at": "2026-12-04",
-  "baseline_origin_main": "7ff19f2003d8bb968f2fa59d460680b02cc30cb1",
+  "generated_at": "2026-12-06",
+  "baseline_origin_main": "993e055da3051d3ff5d403e3fc63cceb84647271",
   "issue": "https://github.com/scarecrow173/audio-lens/issues/274",
   "purpose": "canonical Kani registry、legacy inventory、spike exclusion、proptest laneを Property 起点の assurance/cost matrix へ正規化・同期する。runner semantics変更ではない",
   "vocabulary": {
@@ -427,7 +427,7 @@
       "family": "MP4",
       "property": "sample table offset/count/size/time 計算",
       "requirement_state": "Required",
-      "overall_verdict": "NotRun",
+      "overall_verdict": "Pass",
       "required_assurance": "Bounded Exhaustive local",
       "method": "Kani local + proptest roundtrip",
       "granularity": "sample-table arithmetic",
@@ -460,7 +460,7 @@
         "mp4_chunk_map_prefix_step_bounded_exact"
       ],
       "method_allocation": {
-        "kani_exhaustive_scope": "stts/ctts/PTS の fixed run-table arithmetic、spc 3/4・sizes len 3/4、stsc 3 entry・4 chunk・5 sample の fixed multi-chunk composition（end-to-end current fresh verdict は NotRun）",
+        "kani_exhaustive_scope": "stts/ctts/PTS の fixed run-table arithmetic、spc 3/4・sizes len 3/4、stsc 3 entry・4 chunk・5 sample の fixed multi-chunk composition",
         "bounded_model_scope": "run/table/chunk/sample 数と assignment を finite representative に固定。append prefix transition と documented induction を接続に使うが、任意長の machine-checked theorem とはしない",
         "proptest_integration_scope": "synthetic MP4 を実 parser/decode path に通す deterministic oracle が timing・packet length・PCM ordering・count mismatch 拒否の接続を補完する。形式的 whole-call proof ではない",
         "lean_candidate_scope": "Lean: 任意長 run/table accumulation と multi-chunk materialization invariant。採否未決定で Required assurance ではない",
@@ -2554,19 +2554,19 @@
         "evidence_path": "evidence/al274-mp4-table-chunk-map-proof/"
       },
       "rerun_group": "mp4-table-chunk-map",
-      "evidence_path": "evidence/al274-mp4-c1-spc2-outer-seam/regressions/mp4-table-chunk-map/verdict.json",
+      "evidence_path": "evidence/al274-mp4-finite-shape-cost/regressions/mp4-table-chunk-map/verdict.json",
       "cost": {
         "comparability": "comparable-within-group",
-        "proof_elapsed_ms": 7348,
-        "proof_max_rss_kb": 395528,
+        "proof_elapsed_ms": 35798,
+        "proof_max_rss_kb": 394400,
         "raw_result": "VERIFICATION:- SUCCESSFUL",
         "timed_out": false,
         "rerun_cost": {
           "group": "mp4-table-chunk-map",
           "selected_proofs": 14,
           "verified_proofs": 14,
-          "total_elapsed_ms": 186378,
-          "max_observed_rss_kb": 2595556
+          "total_elapsed_ms": 480221,
+          "max_observed_rss_kb": 2595048
         },
         "note": "同じ WSL/Kani/CBMC/ runner 条件の group内では比較できる。旧 whole-call timeoutや異なる cache 条件との速度比は計算しない"
       },
@@ -2608,19 +2608,19 @@
         "evidence_path": "evidence/al274-mp4-table-chunk-map-proof/"
       },
       "rerun_group": "mp4-table-chunk-map",
-      "evidence_path": "evidence/al274-mp4-c1-spc2-outer-seam/regressions/mp4-table-chunk-map/verdict.json",
+      "evidence_path": "evidence/al274-mp4-finite-shape-cost/regressions/mp4-table-chunk-map/verdict.json",
       "cost": {
         "comparability": "comparable-within-group",
-        "proof_elapsed_ms": 18709,
-        "proof_max_rss_kb": 617744,
+        "proof_elapsed_ms": 107497,
+        "proof_max_rss_kb": 616536,
         "raw_result": "VERIFICATION:- SUCCESSFUL",
         "timed_out": false,
         "rerun_cost": {
           "group": "mp4-table-chunk-map",
           "selected_proofs": 14,
           "verified_proofs": 14,
-          "total_elapsed_ms": 186378,
-          "max_observed_rss_kb": 2595556
+          "total_elapsed_ms": 480221,
+          "max_observed_rss_kb": 2595048
         },
         "note": "同じ WSL/Kani/CBMC/ runner 条件の group内では比較できる。旧 whole-call timeoutや異なる cache 条件との速度比は計算しない"
       },
@@ -2662,19 +2662,19 @@
         "evidence_path": "evidence/al274-mp4-table-chunk-map-proof/"
       },
       "rerun_group": "mp4-table-chunk-map",
-      "evidence_path": "evidence/al274-mp4-c1-spc2-outer-seam/regressions/mp4-table-chunk-map/verdict.json",
+      "evidence_path": "evidence/al274-mp4-finite-shape-cost/regressions/mp4-table-chunk-map/verdict.json",
       "cost": {
         "comparability": "comparable-within-group",
-        "proof_elapsed_ms": 13135,
-        "proof_max_rss_kb": 835636,
+        "proof_elapsed_ms": 67868,
+        "proof_max_rss_kb": 837368,
         "raw_result": "VERIFICATION:- SUCCESSFUL",
         "timed_out": false,
         "rerun_cost": {
           "group": "mp4-table-chunk-map",
           "selected_proofs": 14,
           "verified_proofs": 14,
-          "total_elapsed_ms": 186378,
-          "max_observed_rss_kb": 2595556
+          "total_elapsed_ms": 480221,
+          "max_observed_rss_kb": 2595048
         },
         "note": "同じ WSL/Kani/CBMC/ runner 条件の group内では比較できる。旧 whole-call timeoutや異なる cache 条件との速度比は計算しない"
       },
@@ -2716,19 +2716,19 @@
         "evidence_path": "evidence/al274-mp4-table-chunk-map-proof/"
       },
       "rerun_group": "mp4-table-chunk-map",
-      "evidence_path": "evidence/al274-mp4-c1-spc2-outer-seam/regressions/mp4-table-chunk-map/verdict.json",
+      "evidence_path": "evidence/al274-mp4-finite-shape-cost/regressions/mp4-table-chunk-map/verdict.json",
       "cost": {
         "comparability": "comparable-within-group",
-        "proof_elapsed_ms": 18143,
-        "proof_max_rss_kb": 1412740,
+        "proof_elapsed_ms": 92219,
+        "proof_max_rss_kb": 1412168,
         "raw_result": "VERIFICATION:- SUCCESSFUL",
         "timed_out": false,
         "rerun_cost": {
           "group": "mp4-table-chunk-map",
           "selected_proofs": 14,
           "verified_proofs": 14,
-          "total_elapsed_ms": 186378,
-          "max_observed_rss_kb": 2595556
+          "total_elapsed_ms": 480221,
+          "max_observed_rss_kb": 2595048
         },
         "note": "同じ WSL/Kani/CBMC/ runner 条件の group内では比較できる。旧 whole-call timeoutや異なる cache 条件との速度比は計算しない"
       },
@@ -2770,19 +2770,19 @@
         "evidence_path": "evidence/al274-mp4-table-chunk-map-proof/"
       },
       "rerun_group": "mp4-table-chunk-map",
-      "evidence_path": "evidence/al274-mp4-c1-spc2-outer-seam/regressions/mp4-table-chunk-map/verdict.json",
+      "evidence_path": "evidence/al274-mp4-finite-shape-cost/regressions/mp4-table-chunk-map/verdict.json",
       "cost": {
         "comparability": "comparable-within-group",
-        "proof_elapsed_ms": 13770,
-        "proof_max_rss_kb": 778316,
+        "proof_elapsed_ms": 61648,
+        "proof_max_rss_kb": 774100,
         "raw_result": "VERIFICATION:- SUCCESSFUL",
         "timed_out": false,
         "rerun_cost": {
           "group": "mp4-table-chunk-map",
           "selected_proofs": 14,
           "verified_proofs": 14,
-          "total_elapsed_ms": 186378,
-          "max_observed_rss_kb": 2595556
+          "total_elapsed_ms": 480221,
+          "max_observed_rss_kb": 2595048
         },
         "note": "同じ WSL/Kani/CBMC/ runner 条件の group内では比較できる。旧 whole-call timeoutや異なる cache 条件との速度比は計算しない"
       },
@@ -2824,19 +2824,19 @@
         "evidence_path": "evidence/al274-mp4-table-chunk-map-proof/"
       },
       "rerun_group": "mp4-table-chunk-map",
-      "evidence_path": "evidence/al274-mp4-c1-spc2-outer-seam/regressions/mp4-table-chunk-map/verdict.json",
+      "evidence_path": "evidence/al274-mp4-finite-shape-cost/regressions/mp4-table-chunk-map/verdict.json",
       "cost": {
         "comparability": "comparable-within-group",
-        "proof_elapsed_ms": 31829,
-        "proof_max_rss_kb": 2595556,
+        "proof_elapsed_ms": 31731,
+        "proof_max_rss_kb": 2595048,
         "raw_result": "VERIFICATION:- SUCCESSFUL",
         "timed_out": false,
         "rerun_cost": {
           "group": "mp4-table-chunk-map",
           "selected_proofs": 14,
           "verified_proofs": 14,
-          "total_elapsed_ms": 186378,
-          "max_observed_rss_kb": 2595556
+          "total_elapsed_ms": 480221,
+          "max_observed_rss_kb": 2595048
         },
         "note": "同じ WSL/Kani/CBMC/ runner 条件の group内では比較できる。旧 whole-call timeoutや異なる cache 条件との速度比は計算しない"
       },
@@ -2878,19 +2878,19 @@
         "evidence_path": "evidence/al274-mp4-table-chunk-map-proof/"
       },
       "rerun_group": "mp4-table-chunk-map",
-      "evidence_path": "evidence/al274-mp4-c1-spc2-outer-seam/regressions/mp4-table-chunk-map/verdict.json",
+      "evidence_path": "evidence/al274-mp4-finite-shape-cost/regressions/mp4-table-chunk-map/verdict.json",
       "cost": {
         "comparability": "comparable-within-group",
-        "proof_elapsed_ms": 7013,
-        "proof_max_rss_kb": 392152,
+        "proof_elapsed_ms": 6890,
+        "proof_max_rss_kb": 391912,
         "raw_result": "VERIFICATION:- SUCCESSFUL",
         "timed_out": false,
         "rerun_cost": {
           "group": "mp4-table-chunk-map",
           "selected_proofs": 14,
           "verified_proofs": 14,
-          "total_elapsed_ms": 186378,
-          "max_observed_rss_kb": 2595556
+          "total_elapsed_ms": 480221,
+          "max_observed_rss_kb": 2595048
         },
         "note": "同じ WSL/Kani/CBMC/ runner 条件の group内では比較できる。旧 whole-call timeoutや異なる cache 条件との速度比は計算しない"
       },
@@ -2932,19 +2932,19 @@
         "evidence_path": "evidence/al274-mp4-table-chunk-map-proof/"
       },
       "rerun_group": "mp4-table-chunk-map",
-      "evidence_path": "evidence/al274-mp4-c1-spc2-outer-seam/regressions/mp4-table-chunk-map/verdict.json",
+      "evidence_path": "evidence/al274-mp4-finite-shape-cost/regressions/mp4-table-chunk-map/verdict.json",
       "cost": {
         "comparability": "comparable-within-group",
-        "proof_elapsed_ms": 8121,
-        "proof_max_rss_kb": 394404,
+        "proof_elapsed_ms": 8470,
+        "proof_max_rss_kb": 393964,
         "raw_result": "VERIFICATION:- SUCCESSFUL",
         "timed_out": false,
         "rerun_cost": {
           "group": "mp4-table-chunk-map",
           "selected_proofs": 14,
           "verified_proofs": 14,
-          "total_elapsed_ms": 186378,
-          "max_observed_rss_kb": 2595556
+          "total_elapsed_ms": 480221,
+          "max_observed_rss_kb": 2595048
         },
         "note": "同じ WSL/Kani/CBMC/ runner 条件の group内では比較できる。旧 whole-call timeoutや異なる cache 条件との速度比は計算しない"
       },
@@ -2986,19 +2986,19 @@
         "evidence_path": "evidence/al274-mp4-table-chunk-map-proof/"
       },
       "rerun_group": "mp4-table-chunk-map",
-      "evidence_path": "evidence/al274-mp4-c1-spc2-outer-seam/regressions/mp4-table-chunk-map/verdict.json",
+      "evidence_path": "evidence/al274-mp4-finite-shape-cost/regressions/mp4-table-chunk-map/verdict.json",
       "cost": {
         "comparability": "comparable-within-group",
-        "proof_elapsed_ms": 8491,
-        "proof_max_rss_kb": 394176,
+        "proof_elapsed_ms": 8722,
+        "proof_max_rss_kb": 394356,
         "raw_result": "VERIFICATION:- SUCCESSFUL",
         "timed_out": false,
         "rerun_cost": {
           "group": "mp4-table-chunk-map",
           "selected_proofs": 14,
           "verified_proofs": 14,
-          "total_elapsed_ms": 186378,
-          "max_observed_rss_kb": 2595556
+          "total_elapsed_ms": 480221,
+          "max_observed_rss_kb": 2595048
         },
         "note": "同じ WSL/Kani/CBMC/ runner 条件の group内では比較できる。旧 whole-call timeoutや異なる cache 条件との速度比は計算しない"
       },
@@ -3040,19 +3040,19 @@
         "evidence_path": "evidence/al274-mp4-table-chunk-map-proof/"
       },
       "rerun_group": "mp4-table-chunk-map",
-      "evidence_path": "evidence/al274-mp4-c1-spc2-outer-seam/regressions/mp4-table-chunk-map/verdict.json",
+      "evidence_path": "evidence/al274-mp4-finite-shape-cost/regressions/mp4-table-chunk-map/verdict.json",
       "cost": {
         "comparability": "comparable-within-group",
-        "proof_elapsed_ms": 9456,
-        "proof_max_rss_kb": 395612,
+        "proof_elapsed_ms": 9856,
+        "proof_max_rss_kb": 395020,
         "raw_result": "VERIFICATION:- SUCCESSFUL",
         "timed_out": false,
         "rerun_cost": {
           "group": "mp4-table-chunk-map",
           "selected_proofs": 14,
           "verified_proofs": 14,
-          "total_elapsed_ms": 186378,
-          "max_observed_rss_kb": 2595556
+          "total_elapsed_ms": 480221,
+          "max_observed_rss_kb": 2595048
         },
         "note": "同じ WSL/Kani/CBMC/ runner 条件の group内では比較できる。旧 whole-call timeoutや異なる cache 条件との速度比は計算しない"
       },
@@ -3094,19 +3094,19 @@
         "evidence_path": "evidence/al274-mp4-table-chunk-map-proof/"
       },
       "rerun_group": "mp4-table-chunk-map",
-      "evidence_path": "evidence/al274-mp4-c1-spc2-outer-seam/regressions/mp4-table-chunk-map/verdict.json",
+      "evidence_path": "evidence/al274-mp4-finite-shape-cost/regressions/mp4-table-chunk-map/verdict.json",
       "cost": {
         "comparability": "comparable-within-group",
-        "proof_elapsed_ms": 9629,
-        "proof_max_rss_kb": 594396,
+        "proof_elapsed_ms": 9795,
+        "proof_max_rss_kb": 591784,
         "raw_result": "VERIFICATION:- SUCCESSFUL",
         "timed_out": false,
         "rerun_cost": {
           "group": "mp4-table-chunk-map",
           "selected_proofs": 14,
           "verified_proofs": 14,
-          "total_elapsed_ms": 186378,
-          "max_observed_rss_kb": 2595556
+          "total_elapsed_ms": 480221,
+          "max_observed_rss_kb": 2595048
         },
         "note": "同じ WSL/Kani/CBMC/ runner 条件の group内では比較できる。旧 whole-call timeoutや異なる cache 条件との速度比は計算しない"
       },
@@ -3148,19 +3148,19 @@
         "evidence_path": "evidence/al274-mp4-table-chunk-map-proof/"
       },
       "rerun_group": "mp4-table-chunk-map",
-      "evidence_path": "evidence/al274-mp4-c1-spc2-outer-seam/regressions/mp4-table-chunk-map/verdict.json",
+      "evidence_path": "evidence/al274-mp4-finite-shape-cost/regressions/mp4-table-chunk-map/verdict.json",
       "cost": {
         "comparability": "comparable-within-group",
-        "proof_elapsed_ms": 15797,
-        "proof_max_rss_kb": 459716,
+        "proof_elapsed_ms": 15545,
+        "proof_max_rss_kb": 442396,
         "raw_result": "VERIFICATION:- SUCCESSFUL",
         "timed_out": false,
         "rerun_cost": {
           "group": "mp4-table-chunk-map",
           "selected_proofs": 14,
           "verified_proofs": 14,
-          "total_elapsed_ms": 186378,
-          "max_observed_rss_kb": 2595556
+          "total_elapsed_ms": 480221,
+          "max_observed_rss_kb": 2595048
         },
         "note": "同じ WSL/Kani/CBMC/ runner 条件の group内では比較できる。旧 whole-call timeoutや異なる cache 条件との速度比は計算しない"
       },
@@ -3202,19 +3202,19 @@
         "evidence_path": "evidence/al274-mp4-table-chunk-map-proof/"
       },
       "rerun_group": "mp4-table-chunk-map",
-      "evidence_path": "evidence/al274-mp4-c1-spc2-outer-seam/regressions/mp4-table-chunk-map/verdict.json",
+      "evidence_path": "evidence/al274-mp4-finite-shape-cost/regressions/mp4-table-chunk-map/verdict.json",
       "cost": {
         "comparability": "comparable-within-group",
-        "proof_elapsed_ms": 10043,
-        "proof_max_rss_kb": 420136,
+        "proof_elapsed_ms": 9768,
+        "proof_max_rss_kb": 418964,
         "raw_result": "VERIFICATION:- SUCCESSFUL",
         "timed_out": false,
         "rerun_cost": {
           "group": "mp4-table-chunk-map",
           "selected_proofs": 14,
           "verified_proofs": 14,
-          "total_elapsed_ms": 186378,
-          "max_observed_rss_kb": 2595556
+          "total_elapsed_ms": 480221,
+          "max_observed_rss_kb": 2595048
         },
         "note": "同じ WSL/Kani/CBMC/ runner 条件の group内では比較できる。旧 whole-call timeoutや異なる cache 条件との速度比は計算しない"
       },
@@ -3256,19 +3256,19 @@
         "evidence_path": "evidence/al274-mp4-table-chunk-map-proof/"
       },
       "rerun_group": "mp4-table-chunk-map",
-      "evidence_path": "evidence/al274-mp4-c1-spc2-outer-seam/regressions/mp4-table-chunk-map/verdict.json",
+      "evidence_path": "evidence/al274-mp4-finite-shape-cost/regressions/mp4-table-chunk-map/verdict.json",
       "cost": {
         "comparability": "comparable-within-group",
-        "proof_elapsed_ms": 14894,
-        "proof_max_rss_kb": 456188,
+        "proof_elapsed_ms": 14414,
+        "proof_max_rss_kb": 424424,
         "raw_result": "VERIFICATION:- SUCCESSFUL",
         "timed_out": false,
         "rerun_cost": {
           "group": "mp4-table-chunk-map",
           "selected_proofs": 14,
           "verified_proofs": 14,
-          "total_elapsed_ms": 186378,
-          "max_observed_rss_kb": 2595556
+          "total_elapsed_ms": 480221,
+          "max_observed_rss_kb": 2595048
         },
         "note": "同じ WSL/Kani/CBMC/ runner 条件の group内では比較できる。旧 whole-call timeoutや異なる cache 条件との速度比は計算しない"
       },
@@ -3306,19 +3306,19 @@
         "evidence_path": "evidence/al274-mp4-table-residual-proof/"
       },
       "rerun_group": "mp4-table-time",
-      "evidence_path": "evidence/al274-mp4-table-residual-proof/kani-time/verdict.json",
+      "evidence_path": "evidence/al274-mp4-finite-shape-cost/regressions/mp4-table-time/verdict.json",
       "cost": {
         "comparability": "comparable-within-group",
-        "proof_elapsed_ms": 14818,
-        "proof_max_rss_kb": 397952,
+        "proof_elapsed_ms": 15244,
+        "proof_max_rss_kb": 408076,
         "raw_result": "VERIFICATION:- SUCCESSFUL",
         "timed_out": false,
         "rerun_cost": {
           "group": "mp4-table-time",
           "selected_proofs": 3,
           "verified_proofs": 3,
-          "total_elapsed_ms": 32144,
-          "max_observed_rss_kb": 397952
+          "total_elapsed_ms": 34360,
+          "max_observed_rss_kb": 408076
         },
         "note": "同じ WSL/Kani/CBMC/ runner 条件の group内では比較できる。旧 whole-call timeoutや異なる cache 条件との速度比は計算しない"
       },
@@ -3356,19 +3356,19 @@
         "evidence_path": "evidence/al274-mp4-table-residual-proof/"
       },
       "rerun_group": "mp4-table-time",
-      "evidence_path": "evidence/al274-mp4-table-residual-proof/kani-time/verdict.json",
+      "evidence_path": "evidence/al274-mp4-finite-shape-cost/regressions/mp4-table-time/verdict.json",
       "cost": {
         "comparability": "comparable-within-group",
-        "proof_elapsed_ms": 7581,
-        "proof_max_rss_kb": 373812,
+        "proof_elapsed_ms": 8085,
+        "proof_max_rss_kb": 383256,
         "raw_result": "VERIFICATION:- SUCCESSFUL",
         "timed_out": false,
         "rerun_cost": {
           "group": "mp4-table-time",
           "selected_proofs": 3,
           "verified_proofs": 3,
-          "total_elapsed_ms": 32144,
-          "max_observed_rss_kb": 397952
+          "total_elapsed_ms": 34360,
+          "max_observed_rss_kb": 408076
         },
         "note": "同じ WSL/Kani/CBMC/ runner 条件の group内では比較できる。旧 whole-call timeoutや異なる cache 条件との速度比は計算しない"
       },
@@ -3406,19 +3406,19 @@
         "evidence_path": "evidence/al274-mp4-table-residual-proof/"
       },
       "rerun_group": "mp4-table-time",
-      "evidence_path": "evidence/al274-mp4-table-residual-proof/kani-time/verdict.json",
+      "evidence_path": "evidence/al274-mp4-finite-shape-cost/regressions/mp4-table-time/verdict.json",
       "cost": {
         "comparability": "comparable-within-group",
-        "proof_elapsed_ms": 9745,
-        "proof_max_rss_kb": 382016,
+        "proof_elapsed_ms": 11031,
+        "proof_max_rss_kb": 392712,
         "raw_result": "VERIFICATION:- SUCCESSFUL",
         "timed_out": false,
         "rerun_cost": {
           "group": "mp4-table-time",
           "selected_proofs": 3,
           "verified_proofs": 3,
-          "total_elapsed_ms": 32144,
-          "max_observed_rss_kb": 397952
+          "total_elapsed_ms": 34360,
+          "max_observed_rss_kb": 408076
         },
         "note": "同じ WSL/Kani/CBMC/ runner 条件の group内では比較できる。旧 whole-call timeoutや異なる cache 条件との速度比は計算しない"
       },
@@ -3454,31 +3454,31 @@
       ],
       "mutation_evidence": {
         "status": "Pass",
-        "summary": "append_chunk_samples の checked_add overflow rejection を wrapping_add へ壊す mutation を finite-shape proof が検出。",
-        "evidence_path": "evidence/al274-mp4-table-residual-proof/"
+        "summary": "append_chunk_samples の intra-chunk cursor base を壊す mutation を finite-shape target proof が検出。",
+        "evidence_path": "evidence/al274-mp4-finite-shape-cost/"
       },
       "rerun_group": "mp4-table-finite-shape",
-      "evidence_path": "evidence/al274-mp4-c1-spc2-outer-seam/regressions/mp4-table-finite-shape/verdict.json",
+      "evidence_path": "evidence/al274-mp4-finite-shape-cost/regressions/mp4-table-finite-shape/verdict.json",
       "cost": {
         "comparability": "comparable-within-group",
-        "proof_elapsed_ms": 7170,
-        "proof_max_rss_kb": 168720,
+        "proof_elapsed_ms": 12814,
+        "proof_max_rss_kb": 404164,
         "raw_result": "VERIFICATION:- SUCCESSFUL",
         "timed_out": false,
         "rerun_cost": {
           "group": "mp4-table-finite-shape",
           "selected_proofs": 6,
-          "verified_proofs": 5,
-          "total_elapsed_ms": 94969,
-          "max_observed_rss_kb": 215904
+          "verified_proofs": 6,
+          "total_elapsed_ms": 247893,
+          "max_observed_rss_kb": 3511388
         },
         "note": "同じ WSL/Kani/CBMC/ runner 条件の group内では比較できる。旧 whole-call timeoutや異なる cache 条件との速度比は計算しない"
       },
-      "evidence_note": "current harness verdict is Pass, but finite-shape group and MP4-TABLE-005 overall remain NotRun because the end-to-end finite-shape harness is inconclusive. historical Pass/cost is pre-refactor evidence only. finite-shape proof-cost decomposition is split out as a Coordinator-owned follow-up slice under issue #274.",
+      "evidence_note": "current harness verdict is Pass in the fresh finite-shape group. historical Pass/cost remains pre-refactor comparison evidence only; this harness alone is not Property overall coverage closure.",
       "current_fresh_verdict": {
         "status": "Pass",
-        "evidence_path": "evidence/al274-mp4-c1-spc2-outer-seam/regressions/mp4-table-finite-shape/verdict.json",
-        "summary": "current implementation fresh lane verified this harness, but the finite-shape group remains NotRun because mp4_chunk_map_end_to_end_len3_multi_chunk_fixed_shape_exact did not reach a verification result. This harness-level Pass is not Property overall coverage closure."
+        "evidence_path": "evidence/al274-mp4-finite-shape-cost/regressions/mp4-table-finite-shape/verdict.json",
+        "summary": "current implementation fresh lane verified this harness in the mp4-table-finite-shape group. This harness-level Pass is not Property overall coverage closure by itself."
       },
       "historical_evidence": {
         "status": "Pass",
@@ -3520,31 +3520,31 @@
       ],
       "mutation_evidence": {
         "status": "Pass",
-        "summary": "append_chunk_samples の checked_add overflow rejection を wrapping_add へ壊す mutation を finite-shape proof が検出。",
-        "evidence_path": "evidence/al274-mp4-table-residual-proof/"
+        "summary": "append_chunk_samples の intra-chunk cursor base を壊す mutation を finite-shape target proof が検出。",
+        "evidence_path": "evidence/al274-mp4-finite-shape-cost/"
       },
       "rerun_group": "mp4-table-finite-shape",
-      "evidence_path": "evidence/al274-mp4-c1-spc2-outer-seam/regressions/mp4-table-finite-shape/verdict.json",
+      "evidence_path": "evidence/al274-mp4-finite-shape-cost/regressions/mp4-table-finite-shape/verdict.json",
       "cost": {
         "comparability": "comparable-within-group",
-        "proof_elapsed_ms": 6263,
-        "proof_max_rss_kb": 199636,
+        "proof_elapsed_ms": 11336,
+        "proof_max_rss_kb": 395056,
         "raw_result": "VERIFICATION:- SUCCESSFUL",
         "timed_out": false,
         "rerun_cost": {
           "group": "mp4-table-finite-shape",
           "selected_proofs": 6,
-          "verified_proofs": 5,
-          "total_elapsed_ms": 94969,
-          "max_observed_rss_kb": 215904
+          "verified_proofs": 6,
+          "total_elapsed_ms": 247893,
+          "max_observed_rss_kb": 3511388
         },
         "note": "同じ WSL/Kani/CBMC/ runner 条件の group内では比較できる。旧 whole-call timeoutや異なる cache 条件との速度比は計算しない"
       },
-      "evidence_note": "current harness verdict is Pass, but finite-shape group and MP4-TABLE-005 overall remain NotRun because the end-to-end finite-shape harness is inconclusive. historical Pass/cost is pre-refactor evidence only. finite-shape proof-cost decomposition is split out as a Coordinator-owned follow-up slice under issue #274.",
+      "evidence_note": "current harness verdict is Pass in the fresh finite-shape group. historical Pass/cost remains pre-refactor comparison evidence only; this harness alone is not Property overall coverage closure.",
       "current_fresh_verdict": {
         "status": "Pass",
-        "evidence_path": "evidence/al274-mp4-c1-spc2-outer-seam/regressions/mp4-table-finite-shape/verdict.json",
-        "summary": "current implementation fresh lane verified this harness, but the finite-shape group remains NotRun because mp4_chunk_map_end_to_end_len3_multi_chunk_fixed_shape_exact did not reach a verification result. This harness-level Pass is not Property overall coverage closure."
+        "evidence_path": "evidence/al274-mp4-finite-shape-cost/regressions/mp4-table-finite-shape/verdict.json",
+        "summary": "current implementation fresh lane verified this harness in the mp4-table-finite-shape group. This harness-level Pass is not Property overall coverage closure by itself."
       },
       "historical_evidence": {
         "status": "Pass",
@@ -3586,31 +3586,31 @@
       ],
       "mutation_evidence": {
         "status": "Pass",
-        "summary": "append_chunk_samples の checked_add overflow rejection を wrapping_add へ壊す mutation を finite-shape proof が検出。",
-        "evidence_path": "evidence/al274-mp4-table-residual-proof/"
+        "summary": "append_chunk_samples の intra-chunk cursor base を壊す mutation を finite-shape target proof が検出。",
+        "evidence_path": "evidence/al274-mp4-finite-shape-cost/"
       },
       "rerun_group": "mp4-table-finite-shape",
-      "evidence_path": "evidence/al274-mp4-c1-spc2-outer-seam/regressions/mp4-table-finite-shape/verdict.json",
+      "evidence_path": "evidence/al274-mp4-finite-shape-cost/regressions/mp4-table-finite-shape/verdict.json",
       "cost": {
         "comparability": "comparable-within-group",
-        "proof_elapsed_ms": 6426,
-        "proof_max_rss_kb": 202328,
+        "proof_elapsed_ms": 11222,
+        "proof_max_rss_kb": 395740,
         "raw_result": "VERIFICATION:- SUCCESSFUL",
         "timed_out": false,
         "rerun_cost": {
           "group": "mp4-table-finite-shape",
           "selected_proofs": 6,
-          "verified_proofs": 5,
-          "total_elapsed_ms": 94969,
-          "max_observed_rss_kb": 215904
+          "verified_proofs": 6,
+          "total_elapsed_ms": 247893,
+          "max_observed_rss_kb": 3511388
         },
         "note": "同じ WSL/Kani/CBMC/ runner 条件の group内では比較できる。旧 whole-call timeoutや異なる cache 条件との速度比は計算しない"
       },
-      "evidence_note": "current harness verdict is Pass, but finite-shape group and MP4-TABLE-005 overall remain NotRun because the end-to-end finite-shape harness is inconclusive. historical Pass/cost is pre-refactor evidence only. finite-shape proof-cost decomposition is split out as a Coordinator-owned follow-up slice under issue #274.",
+      "evidence_note": "current harness verdict is Pass in the fresh finite-shape group. historical Pass/cost remains pre-refactor comparison evidence only; this harness alone is not Property overall coverage closure.",
       "current_fresh_verdict": {
         "status": "Pass",
-        "evidence_path": "evidence/al274-mp4-c1-spc2-outer-seam/regressions/mp4-table-finite-shape/verdict.json",
-        "summary": "current implementation fresh lane verified this harness, but the finite-shape group remains NotRun because mp4_chunk_map_end_to_end_len3_multi_chunk_fixed_shape_exact did not reach a verification result. This harness-level Pass is not Property overall coverage closure."
+        "evidence_path": "evidence/al274-mp4-finite-shape-cost/regressions/mp4-table-finite-shape/verdict.json",
+        "summary": "current implementation fresh lane verified this harness in the mp4-table-finite-shape group. This harness-level Pass is not Property overall coverage closure by itself."
       },
       "historical_evidence": {
         "status": "Pass",
@@ -3652,31 +3652,31 @@
       ],
       "mutation_evidence": {
         "status": "Pass",
-        "summary": "append_chunk_samples の checked_add overflow rejection を wrapping_add へ壊す mutation を finite-shape proof が検出。",
-        "evidence_path": "evidence/al274-mp4-table-residual-proof/"
+        "summary": "append_chunk_samples の intra-chunk cursor base を壊す mutation を finite-shape target proof が検出。",
+        "evidence_path": "evidence/al274-mp4-finite-shape-cost/"
       },
       "rerun_group": "mp4-table-finite-shape",
-      "evidence_path": "evidence/al274-mp4-c1-spc2-outer-seam/regressions/mp4-table-finite-shape/verdict.json",
+      "evidence_path": "evidence/al274-mp4-finite-shape-cost/regressions/mp4-table-finite-shape/verdict.json",
       "cost": {
         "comparability": "comparable-within-group",
-        "proof_elapsed_ms": 6428,
-        "proof_max_rss_kb": 211136,
+        "proof_elapsed_ms": 13012,
+        "proof_max_rss_kb": 395900,
         "raw_result": "VERIFICATION:- SUCCESSFUL",
         "timed_out": false,
         "rerun_cost": {
           "group": "mp4-table-finite-shape",
           "selected_proofs": 6,
-          "verified_proofs": 5,
-          "total_elapsed_ms": 94969,
-          "max_observed_rss_kb": 215904
+          "verified_proofs": 6,
+          "total_elapsed_ms": 247893,
+          "max_observed_rss_kb": 3511388
         },
         "note": "同じ WSL/Kani/CBMC/ runner 条件の group内では比較できる。旧 whole-call timeoutや異なる cache 条件との速度比は計算しない"
       },
-      "evidence_note": "current harness verdict is Pass, but finite-shape group and MP4-TABLE-005 overall remain NotRun because the end-to-end finite-shape harness is inconclusive. historical Pass/cost is pre-refactor evidence only. finite-shape proof-cost decomposition is split out as a Coordinator-owned follow-up slice under issue #274.",
+      "evidence_note": "current harness verdict is Pass in the fresh finite-shape group. historical Pass/cost remains pre-refactor comparison evidence only; this harness alone is not Property overall coverage closure.",
       "current_fresh_verdict": {
         "status": "Pass",
-        "evidence_path": "evidence/al274-mp4-c1-spc2-outer-seam/regressions/mp4-table-finite-shape/verdict.json",
-        "summary": "current implementation fresh lane verified this harness, but the finite-shape group remains NotRun because mp4_chunk_map_end_to_end_len3_multi_chunk_fixed_shape_exact did not reach a verification result. This harness-level Pass is not Property overall coverage closure."
+        "evidence_path": "evidence/al274-mp4-finite-shape-cost/regressions/mp4-table-finite-shape/verdict.json",
+        "summary": "current implementation fresh lane verified this harness in the mp4-table-finite-shape group. This harness-level Pass is not Property overall coverage closure by itself."
       },
       "historical_evidence": {
         "status": "Pass",
@@ -3718,31 +3718,31 @@
       ],
       "mutation_evidence": {
         "status": "Pass",
-        "summary": "append_chunk_samples の checked_add overflow rejection を wrapping_add へ壊す mutation を finite-shape proof が検出。",
-        "evidence_path": "evidence/al274-mp4-table-residual-proof/"
+        "summary": "append_chunk_samples の intra-chunk cursor base を壊す mutation を finite-shape target proof が検出。",
+        "evidence_path": "evidence/al274-mp4-finite-shape-cost/"
       },
       "rerun_group": "mp4-table-finite-shape",
-      "evidence_path": "evidence/al274-mp4-c1-spc2-outer-seam/regressions/mp4-table-finite-shape/verdict.json",
+      "evidence_path": "evidence/al274-mp4-finite-shape-cost/regressions/mp4-table-finite-shape/verdict.json",
       "cost": {
         "comparability": "comparable-within-group",
-        "proof_elapsed_ms": 7216,
-        "proof_max_rss_kb": 215904,
+        "proof_elapsed_ms": 39146,
+        "proof_max_rss_kb": 395504,
         "raw_result": "VERIFICATION:- SUCCESSFUL",
         "timed_out": false,
         "rerun_cost": {
           "group": "mp4-table-finite-shape",
           "selected_proofs": 6,
-          "verified_proofs": 5,
-          "total_elapsed_ms": 94969,
-          "max_observed_rss_kb": 215904
+          "verified_proofs": 6,
+          "total_elapsed_ms": 247893,
+          "max_observed_rss_kb": 3511388
         },
         "note": "同じ WSL/Kani/CBMC/ runner 条件の group内では比較できる。旧 whole-call timeoutや異なる cache 条件との速度比は計算しない"
       },
-      "evidence_note": "current harness verdict is Pass, but finite-shape group and MP4-TABLE-005 overall remain NotRun because the end-to-end finite-shape harness is inconclusive. historical Pass/cost is pre-refactor evidence only. finite-shape proof-cost decomposition is split out as a Coordinator-owned follow-up slice under issue #274.",
+      "evidence_note": "current harness verdict is Pass in the fresh finite-shape group. historical Pass/cost remains pre-refactor comparison evidence only; this harness alone is not Property overall coverage closure.",
       "current_fresh_verdict": {
         "status": "Pass",
-        "evidence_path": "evidence/al274-mp4-c1-spc2-outer-seam/regressions/mp4-table-finite-shape/verdict.json",
-        "summary": "current implementation fresh lane verified this harness, but the finite-shape group remains NotRun because mp4_chunk_map_end_to_end_len3_multi_chunk_fixed_shape_exact did not reach a verification result. This harness-level Pass is not Property overall coverage closure."
+        "evidence_path": "evidence/al274-mp4-finite-shape-cost/regressions/mp4-table-finite-shape/verdict.json",
+        "summary": "current implementation fresh lane verified this harness in the mp4-table-finite-shape group. This harness-level Pass is not Property overall coverage closure by itself."
       },
       "historical_evidence": {
         "status": "Pass",
@@ -3760,7 +3760,7 @@
       "production_subject": "chunk_samples / append_chunk_samples / build_chunk_map",
       "canonical_classification": "canonical local",
       "requirement_state": "Required",
-      "verdict": "NotRun",
+      "verdict": "Pass",
       "assurance_kind": "Bounded Exhaustive",
       "assurance_target": "implementation",
       "input_state_domain": "stsc 3 entry・4 chunk fixed assignment、spc/sizes.len (3,3),(3,4),(4,3),(4,4) の append は size/offset/sd full scalar。end-to-end 5 sample の size/offset は u8 bounded scalar",
@@ -3784,31 +3784,31 @@
       ],
       "mutation_evidence": {
         "status": "Pass",
-        "summary": "append_chunk_samples の checked_add overflow rejection を wrapping_add へ壊す mutation を finite-shape proof が検出。",
-        "evidence_path": "evidence/al274-mp4-table-residual-proof/"
+        "summary": "append_chunk_samples の intra-chunk cursor base を壊す mutation を finite-shape target proof が検出。",
+        "evidence_path": "evidence/al274-mp4-finite-shape-cost/"
       },
       "rerun_group": "mp4-table-finite-shape",
-      "evidence_path": "evidence/al274-mp4-c1-spc2-outer-seam/regressions/mp4-table-finite-shape/verdict.json",
+      "evidence_path": "evidence/al274-mp4-finite-shape-cost/regressions/mp4-table-finite-shape/verdict.json",
       "cost": {
         "comparability": "comparable-within-group",
-        "proof_elapsed_ms": 61466,
-        "proof_max_rss_kb": null,
-        "raw_result": "incomplete",
+        "proof_elapsed_ms": 160363,
+        "proof_max_rss_kb": 3511388,
+        "raw_result": "VERIFICATION:- SUCCESSFUL",
         "timed_out": false,
         "rerun_cost": {
           "group": "mp4-table-finite-shape",
           "selected_proofs": 6,
-          "verified_proofs": 5,
-          "total_elapsed_ms": 94969,
-          "max_observed_rss_kb": 215904
+          "verified_proofs": 6,
+          "total_elapsed_ms": 247893,
+          "max_observed_rss_kb": 3511388
         },
         "note": "同じ WSL/Kani/CBMC/ runner 条件の group内では比較できる。旧 whole-call timeoutや異なる cache 条件との速度比は計算しない"
       },
-      "evidence_note": "current fresh verdict is NotRun; historical Pass/cost is pre-refactor evidence only. finite-shape proof-cost decomposition is split out as a Coordinator-owned follow-up slice under issue #274.",
+      "evidence_note": "current fresh verdict is Pass after removing the costly enum state representation while preserving the outer-loop seam; historical Pass/cost remains pre-refactor comparison evidence only. See evidence/al274-mp4-finite-shape-cost/.",
       "current_fresh_verdict": {
-        "status": "NotRun",
-        "evidence_path": "evidence/al274-mp4-c1-spc2-outer-seam/regressions/mp4-table-finite-shape/verdict.json",
-        "summary": "current implementation fresh lane is inconclusive: mp4_chunk_map_end_to_end_len3_multi_chunk_fixed_shape_exact did not reach a verification result after retry-first attempts; measured state space grew from approximately 127.9k steps/5535 VCC historically (stored raw logs: 127977 steps; gate summary: 127936 steps) to 163936 steps/6727 VCC currently. Timeout/incomplete solver evidence is not coverage."
+        "status": "Pass",
+        "evidence_path": "evidence/al274-mp4-finite-shape-cost/regressions/mp4-table-finite-shape/verdict.json",
+        "summary": "current implementation fresh lane verified this harness after semantic-preserving proof-cost decomposition: 128707 steps / 5989 VCC in the standalone target measurement, 47.657 s / 3514068 KiB standalone, and 160.363 s / 3511388 KiB in the canonical 6-proof group. This fixed-shape Pass is not arbitrary-length or Property-wide symbolic coverage by itself."
       },
       "historical_evidence": {
         "status": "Pass",
@@ -4007,19 +4007,19 @@
         "evidence_path": "evidence/al274-mp4-pcm-connection-proof/"
       },
       "rerun_group": "mp4-pcm-connection",
-      "evidence_path": "evidence/al274-mp4-c1-spc2-outer-seam/regressions/mp4-pcm-connection/verdict.json",
+      "evidence_path": "evidence/al274-mp4-finite-shape-cost/regressions/mp4-pcm-connection/verdict.json",
       "cost": {
         "comparability": "comparable-within-group",
-        "proof_elapsed_ms": 10705,
-        "proof_max_rss_kb": 456188,
+        "proof_elapsed_ms": 13601,
+        "proof_max_rss_kb": 455288,
         "raw_result": "VERIFICATION:- SUCCESSFUL",
         "timed_out": false,
         "rerun_cost": {
           "group": "mp4-pcm-connection",
           "selected_proofs": 4,
           "verified_proofs": 4,
-          "total_elapsed_ms": 216890,
-          "max_observed_rss_kb": 3082144
+          "total_elapsed_ms": 264471,
+          "max_observed_rss_kb": 3081532
         },
         "note": "同じ WSL/Kani/CBMC/ runner 条件の group内では比較できる。旧 whole-call timeoutや異なる cache 条件との速度比は計算しない"
       },
@@ -4061,19 +4061,19 @@
         "evidence_path": "evidence/al274-mp4-pcm-connection-proof/"
       },
       "rerun_group": "mp4-pcm-connection",
-      "evidence_path": "evidence/al274-mp4-c1-spc2-outer-seam/regressions/mp4-pcm-connection/verdict.json",
+      "evidence_path": "evidence/al274-mp4-finite-shape-cost/regressions/mp4-pcm-connection/verdict.json",
       "cost": {
         "comparability": "comparable-within-group",
-        "proof_elapsed_ms": 33032,
-        "proof_max_rss_kb": 988280,
+        "proof_elapsed_ms": 51810,
+        "proof_max_rss_kb": 1011508,
         "raw_result": "VERIFICATION:- SUCCESSFUL",
         "timed_out": false,
         "rerun_cost": {
           "group": "mp4-pcm-connection",
           "selected_proofs": 4,
           "verified_proofs": 4,
-          "total_elapsed_ms": 216890,
-          "max_observed_rss_kb": 3082144
+          "total_elapsed_ms": 264471,
+          "max_observed_rss_kb": 3081532
         },
         "note": "同じ WSL/Kani/CBMC/ runner 条件の group内では比較できる。旧 whole-call timeoutや異なる cache 条件との速度比は計算しない"
       },
@@ -4115,19 +4115,19 @@
         "evidence_path": "evidence/al274-mp4-pcm-connection-proof/"
       },
       "rerun_group": "mp4-pcm-connection",
-      "evidence_path": "evidence/al274-mp4-c1-spc2-outer-seam/regressions/mp4-pcm-connection/verdict.json",
+      "evidence_path": "evidence/al274-mp4-finite-shape-cost/regressions/mp4-pcm-connection/verdict.json",
       "cost": {
         "comparability": "comparable-within-group",
-        "proof_elapsed_ms": 89202,
-        "proof_max_rss_kb": 3082144,
+        "proof_elapsed_ms": 114487,
+        "proof_max_rss_kb": 3081532,
         "raw_result": "VERIFICATION:- SUCCESSFUL",
         "timed_out": false,
         "rerun_cost": {
           "group": "mp4-pcm-connection",
           "selected_proofs": 4,
           "verified_proofs": 4,
-          "total_elapsed_ms": 216890,
-          "max_observed_rss_kb": 3082144
+          "total_elapsed_ms": 264471,
+          "max_observed_rss_kb": 3081532
         },
         "note": "同じ WSL/Kani/CBMC/ runner 条件の group内では比較できる。旧 whole-call timeoutや異なる cache 条件との速度比は計算しない"
       },
@@ -4169,19 +4169,19 @@
         "evidence_path": "evidence/al274-mp4-pcm-connection-proof/"
       },
       "rerun_group": "mp4-pcm-connection",
-      "evidence_path": "evidence/al274-mp4-c1-spc2-outer-seam/regressions/mp4-pcm-connection/verdict.json",
+      "evidence_path": "evidence/al274-mp4-finite-shape-cost/regressions/mp4-pcm-connection/verdict.json",
       "cost": {
         "comparability": "comparable-within-group",
-        "proof_elapsed_ms": 83951,
-        "proof_max_rss_kb": 3064076,
+        "proof_elapsed_ms": 84573,
+        "proof_max_rss_kb": 3005084,
         "raw_result": "VERIFICATION:- SUCCESSFUL",
         "timed_out": false,
         "rerun_cost": {
           "group": "mp4-pcm-connection",
           "selected_proofs": 4,
           "verified_proofs": 4,
-          "total_elapsed_ms": 216890,
-          "max_observed_rss_kb": 3082144
+          "total_elapsed_ms": 264471,
+          "max_observed_rss_kb": 3081532
         },
         "note": "同じ WSL/Kani/CBMC/ runner 条件の group内では比較できる。旧 whole-call timeoutや異なる cache 条件との速度比は計算しない"
       },
@@ -4221,19 +4221,19 @@
         "evidence_path": "evidence/al274-mp4-c1-production-seam/"
       },
       "rerun_group": "mp4-c1-production-seam",
-      "evidence_path": "evidence/al274-mp4-c1-spc2-outer-seam/regressions/mp4-c1-production-seam/verdict.json",
+      "evidence_path": "evidence/al274-mp4-finite-shape-cost/regressions/mp4-c1-production-seam/verdict.json",
       "cost": {
         "comparability": "comparable-within-group",
-        "proof_elapsed_ms": 13523,
-        "proof_max_rss_kb": 460364,
+        "proof_elapsed_ms": 13765,
+        "proof_max_rss_kb": 460060,
         "raw_result": "VERIFICATION:- SUCCESSFUL",
         "timed_out": false,
         "rerun_cost": {
           "group": "mp4-c1-production-seam",
           "selected_proofs": 1,
           "verified_proofs": 1,
-          "total_elapsed_ms": 13523,
-          "max_observed_rss_kb": 460364
+          "total_elapsed_ms": 13765,
+          "max_observed_rss_kb": 460060
         },
         "note": "同じ WSL/Kani/CBMC/ runner 条件の group内では比較できる。旧 whole-call timeoutや異なる cache 条件との速度比は計算しない"
       },
@@ -4273,19 +4273,19 @@
         "evidence_path": "evidence/al274-mp4-c1-chunk-loop/"
       },
       "rerun_group": "mp4-c1-chunk-loop",
-      "evidence_path": "evidence/al274-mp4-c1-spc2-outer-seam/regressions/mp4-c1-chunk-loop/verdict.json",
+      "evidence_path": "evidence/al274-mp4-finite-shape-cost/regressions/mp4-c1-chunk-loop/verdict.json",
       "cost": {
         "comparability": "comparable-within-group",
-        "proof_elapsed_ms": 10983,
-        "proof_max_rss_kb": 398060,
+        "proof_elapsed_ms": 10582,
+        "proof_max_rss_kb": 398084,
         "raw_result": "VERIFICATION:- SUCCESSFUL",
         "timed_out": false,
         "rerun_cost": {
           "group": "mp4-c1-chunk-loop",
           "selected_proofs": 1,
           "verified_proofs": 1,
-          "total_elapsed_ms": 10983,
-          "max_observed_rss_kb": 398060
+          "total_elapsed_ms": 10582,
+          "max_observed_rss_kb": 398084
         },
         "note": "同じ WSL/Kani/CBMC/ runner 条件の group内では比較できる。旧 whole-call timeoutや異なる cache 条件との速度比は計算しない"
       },
@@ -4325,19 +4325,19 @@
         "evidence_path": "evidence/al274-mp4-c1-size-exhaustion/"
       },
       "rerun_group": "mp4-c1-size-exhaustion",
-      "evidence_path": "evidence/al274-mp4-c1-spc2-outer-seam/regressions/mp4-c1-size-exhaustion/verdict.json",
+      "evidence_path": "evidence/al274-mp4-finite-shape-cost/regressions/mp4-c1-size-exhaustion/verdict.json",
       "cost": {
         "comparability": "comparable-within-group",
-        "proof_elapsed_ms": 9596,
-        "proof_max_rss_kb": 395740,
+        "proof_elapsed_ms": 9125,
+        "proof_max_rss_kb": 396132,
         "raw_result": "VERIFICATION:- SUCCESSFUL",
         "timed_out": false,
         "rerun_cost": {
           "group": "mp4-c1-size-exhaustion",
           "selected_proofs": 1,
           "verified_proofs": 1,
-          "total_elapsed_ms": 9596,
-          "max_observed_rss_kb": 395740
+          "total_elapsed_ms": 9125,
+          "max_observed_rss_kb": 396132
         },
         "note": "同じ WSL/Kani/CBMC/ runner 条件の group内では比較できる。旧 whole-call timeoutや異なる cache 条件との速度比は計算しない"
       },
@@ -4377,19 +4377,19 @@
         "evidence_path": "evidence/al274-mp4-c1-caller-loop/"
       },
       "rerun_group": "mp4-c1-caller-loop",
-      "evidence_path": "evidence/al274-mp4-c1-spc2-outer-seam/regressions/mp4-c1-caller-loop/verdict.json",
+      "evidence_path": "evidence/al274-mp4-finite-shape-cost/regressions/mp4-c1-caller-loop/verdict.json",
       "cost": {
         "comparability": "comparable-within-group",
-        "proof_elapsed_ms": 13853,
-        "proof_max_rss_kb": 654880,
+        "proof_elapsed_ms": 11527,
+        "proof_max_rss_kb": 423568,
         "raw_result": "VERIFICATION:- SUCCESSFUL",
         "timed_out": false,
         "rerun_cost": {
           "group": "mp4-c1-caller-loop",
           "selected_proofs": 2,
           "verified_proofs": 2,
-          "total_elapsed_ms": 23557,
-          "max_observed_rss_kb": 654880
+          "total_elapsed_ms": 21320,
+          "max_observed_rss_kb": 423568
         },
         "note": "同じ WSL/Kani/CBMC/ runner 条件の group内では比較できる。旧 whole-call timeoutや異なる cache 条件との速度比は計算しない"
       },
@@ -4429,19 +4429,19 @@
         "evidence_path": "evidence/al274-mp4-c1-caller-loop/"
       },
       "rerun_group": "mp4-c1-caller-loop",
-      "evidence_path": "evidence/al274-mp4-c1-spc2-outer-seam/regressions/mp4-c1-caller-loop/verdict.json",
+      "evidence_path": "evidence/al274-mp4-finite-shape-cost/regressions/mp4-c1-caller-loop/verdict.json",
       "cost": {
         "comparability": "comparable-within-group",
-        "proof_elapsed_ms": 9704,
-        "proof_max_rss_kb": 423264,
+        "proof_elapsed_ms": 9793,
+        "proof_max_rss_kb": 421472,
         "raw_result": "VERIFICATION:- SUCCESSFUL",
         "timed_out": false,
         "rerun_cost": {
           "group": "mp4-c1-caller-loop",
           "selected_proofs": 2,
           "verified_proofs": 2,
-          "total_elapsed_ms": 23557,
-          "max_observed_rss_kb": 654880
+          "total_elapsed_ms": 21320,
+          "max_observed_rss_kb": 423568
         },
         "note": "同じ WSL/Kani/CBMC/ runner 条件の group内では比較できる。旧 whole-call timeoutや異なる cache 条件との速度比は計算しない"
       },
@@ -4481,19 +4481,19 @@
         "evidence_path": "evidence/al274-mp4-c1-caller-success/"
       },
       "rerun_group": "mp4-c1-caller-success",
-      "evidence_path": "evidence/al274-mp4-c1-spc2-outer-seam/regressions/mp4-c1-caller-success/verdict.json",
+      "evidence_path": "evidence/al274-mp4-finite-shape-cost/regressions/mp4-c1-caller-success/verdict.json",
       "cost": {
         "comparability": "comparable-within-group",
-        "proof_elapsed_ms": 24816,
-        "proof_max_rss_kb": 2215132,
+        "proof_elapsed_ms": 14265,
+        "proof_max_rss_kb": 423804,
         "raw_result": "VERIFICATION:- SUCCESSFUL",
         "timed_out": false,
         "rerun_cost": {
           "group": "mp4-c1-caller-success",
           "selected_proofs": 1,
           "verified_proofs": 1,
-          "total_elapsed_ms": 24816,
-          "max_observed_rss_kb": 2215132
+          "total_elapsed_ms": 14265,
+          "max_observed_rss_kb": 423804
         },
         "note": "同じ WSL/Kani/CBMC/ runner 条件の group内では比較できる。旧 whole-call timeoutや異なる cache 条件との速度比は計算しない"
       },
@@ -4532,19 +4532,19 @@
         "evidence_path": "evidence/al274-mp4-c1-arbitrary-caller/"
       },
       "rerun_group": "mp4-c1-arbitrary-caller",
-      "evidence_path": "evidence/al274-mp4-c1-spc2-outer-seam/regressions/mp4-c1-arbitrary-caller/verdict.json",
+      "evidence_path": "evidence/al274-mp4-finite-shape-cost/regressions/mp4-c1-arbitrary-caller/verdict.json",
       "cost": {
         "comparability": "comparable-within-group",
-        "proof_elapsed_ms": 51695,
-        "proof_max_rss_kb": 4214032,
+        "proof_elapsed_ms": 51158,
+        "proof_max_rss_kb": 4208720,
         "raw_result": "VERIFICATION:- SUCCESSFUL",
         "timed_out": false,
         "rerun_cost": {
           "group": "mp4-c1-arbitrary-caller",
           "selected_proofs": 1,
           "verified_proofs": 1,
-          "total_elapsed_ms": 51695,
-          "max_observed_rss_kb": 4214032
+          "total_elapsed_ms": 51158,
+          "max_observed_rss_kb": 4208720
         },
         "note": "同じ WSL/Kani/CBMC/ runner 条件の group内では比較できる。旧 whole-call timeoutや異なる cache 条件との速度比は計算しない"
       },
@@ -4553,21 +4553,21 @@
     {
       "harness": "mp4_c1_caller_adapter_step_arbitrary_prefix_exact",
       "property_ids": ["MP4-PCM-EXTRACT-007"],
-      "production_subject": "crates/al-media/src/mp4.rs ChunkMapBuilder production state-transition adapter / build_chunk_map caller seam",
+      "production_subject": "crates/al-media/src/mp4.rs append_chunk_map_entry / finish_chunk_map production caller seam",
       "canonical_classification": "canonical local",
       "requirement_state": "Required",
       "verdict": "Pass",
       "assurance_kind": "Bounded Exhaustive",
       "assurance_target": "implementation",
-      "input_state_domain": "step proof は samples prefix が Kani allocation model 上の任意長・任意内容・spare capacity 1、idx が sizes.len 以下、sizes が任意長/任意 u32、chunk_offset/sd が full scalar。terminal proof は overflow sticky/accepted/trailing/empty、長4 expanded input の非零代表 index 2、長1..=4 finite expanded inputの symbolic index quantification に対する production outer-loop seam witness",
+      "input_state_domain": "step proof は samples prefix が Kani allocation model 上の任意長・任意内容・spare capacity 1、idx が sizes.len 以下、sizes が任意長/任意 u32、chunk_offset/sd が full scalar。terminal proof は overflow partial append/accepted/trailing/empty、長4 expanded input の非零代表 index 2、長1..=4 finite expanded inputの symbolic index quantification に対する production outer-loop seam witness",
       "bound": "adapter の 1 append transition、terminal contract、C1-PC-OL1a representative nonzero index production outer-loop seam、C1-PC-OL1b finite-shape symbolic index quantification。spc=1 のみ。stsc expansion、複数 chunk caller loop 全体、allocation/reallocation 自体、table parser は含まない",
       "assume_stub": "kani::assume は allocation model の object-layout bound と idx<=sizes.len の入力整形だけ。fmt/IO stub・proof-only production 置換なし。unwinding assertions 有効。terminal proof の error message 照合に必要な固定 memcmp 展開だけ unwind を広げる",
       "boundary_split": {
         "Harness": "arbitrary-prefix adapter step と bounded terminal contract / OL1a representative witness / OL1b symbolic index witness の 2 harness",
-        "Input Domain": "step は missing/exact size、overflow、idx、tuple 値、prefix 保持を任意 prefix/full scalar で照合。terminal は production seam の index pairing、first-error sticky collapse、Rejected absorbing、accepted exact finish、trailing rejection、empty successを代表 witnessで照合し、長1..=4 finite shapeの symbolic index pairing/exactly one append/Rejected absorbingを distinct scalarで照合",
-        "Boundary": "production ChunkMapBuilder・append_chunk_samples・build_chunk_map outer-loop body seam append_chunk_map_entry を直接呼ぶ。build_chunk_map outer loop の任意長合成、chunk_samples expansion、table parser、diagnosticsを除外"
+        "Input Domain": "step は missing/exact size、overflow、idx、tuple 値、prefix 保持を任意 prefix/full scalar で照合。terminal は production seam の index pairing、direct first-error Result、accepted exact finish、trailing rejection、empty successを代表 witnessで照合し、長1..=4 finite shapeの symbolic index pairing/exactly one appendを distinct scalarで照合",
+        "Boundary": "production append_chunk_samples・build_chunk_map outer-loop body seam append_chunk_map_entry・finish_chunk_map を直接呼ぶ。build_chunk_map outer loop の任意長合成、chunk_samples expansion、table parser、diagnosticsを除外"
       },
-      "connection_conditions": "cvc5 caller-loop induction model の result-level exactnessと、production append arbitrary-prefix proofとの間で、production adapter が Building/Rejected state を経て同じ unit transition と terminal error/success shapeへ写ることを固定する。任意長 outer-loop composition と cross-language memory-model equivalence は残る",
+      "connection_conditions": "cvc5 caller-loop induction model の result-level exactnessと、production append arbitrary-prefix proofとの間で、production seam が mutable samples/idx state と direct Result を経て同じ unit transition と terminal error/success shapeへ写ることを固定する。任意長 outer-loop composition と cross-language memory-model equivalence は残る",
       "unproven_scope": [
         "production build_chunk_map outer loop 全体の arbitrary-length refinement",
         "spc!=1 / stsc expansion / missing と accepted の任意順序合成",
@@ -4584,19 +4584,19 @@
         "evidence_path": "evidence/al274-mp4-c1-symbolic-index/"
       },
       "rerun_group": "mp4-c1-caller-adapter",
-      "evidence_path": "evidence/al274-mp4-c1-spc2-outer-seam/regressions/mp4-c1-caller-adapter/verdict.json",
+      "evidence_path": "evidence/al274-mp4-finite-shape-cost/regressions/mp4-c1-caller-adapter/verdict.json",
       "cost": {
         "comparability": "comparable-within-group",
-        "proof_elapsed_ms": 91488,
-        "proof_max_rss_kb": 5081916,
+        "proof_elapsed_ms": 52345,
+        "proof_max_rss_kb": 4217712,
         "raw_result": "VERIFICATION:- SUCCESSFUL",
         "timed_out": false,
         "rerun_cost": {
           "group": "mp4-c1-caller-adapter",
           "selected_proofs": 2,
           "verified_proofs": 2,
-          "total_elapsed_ms": 144343,
-          "max_observed_rss_kb": 5081916
+          "total_elapsed_ms": 83282,
+          "max_observed_rss_kb": 4217712
         },
         "note": "同じ WSL/Kani/CBMC/ runner 条件の group内では比較できる。旧 whole-call timeoutや異なる cache 条件との速度比は計算しない"
       },
@@ -4605,21 +4605,21 @@
     {
       "harness": "mp4_c1_caller_adapter_terminal_contract_bounded_exact",
       "property_ids": ["MP4-PCM-EXTRACT-007"],
-      "production_subject": "crates/al-media/src/mp4.rs ChunkMapBuilder production state-transition adapter / build_chunk_map caller seam",
+      "production_subject": "crates/al-media/src/mp4.rs append_chunk_map_entry / finish_chunk_map production caller seam",
       "canonical_classification": "canonical local",
       "requirement_state": "Required",
       "verdict": "Pass",
       "assurance_kind": "Bounded Exhaustive",
       "assurance_target": "implementation",
-      "input_state_domain": "step proof は samples prefix が Kani allocation model 上の任意長・任意内容・spare capacity 1、idx が sizes.len 以下、sizes が任意長/任意 u32、chunk_offset/sd が full scalar。terminal proof は overflow sticky/accepted/trailing/empty、長4 expanded input の非零代表 index 2、長1..=4 finite expanded inputの symbolic index quantification に対する production outer-loop seam witness",
+      "input_state_domain": "step proof は samples prefix が Kani allocation model 上の任意長・任意内容・spare capacity 1、idx が sizes.len 以下、sizes が任意長/任意 u32、chunk_offset/sd が full scalar。terminal proof は overflow partial append/accepted/trailing/empty、長4 expanded input の非零代表 index 2、長1..=4 finite expanded inputの symbolic index quantification に対する production outer-loop seam witness",
       "bound": "adapter の 1 append transition、terminal contract、C1-PC-OL1a representative nonzero index production outer-loop seam、C1-PC-OL1b finite-shape symbolic index quantification。spc=1 のみ。stsc expansion、複数 chunk caller loop 全体、allocation/reallocation 自体、table parser は含まない",
       "assume_stub": "kani::assume は allocation model の object-layout bound と idx<=sizes.len の入力整形だけ。fmt/IO stub・proof-only production 置換なし。unwinding assertions 有効。terminal proof の error message 照合に必要な固定 memcmp 展開だけ unwind を広げる",
       "boundary_split": {
         "Harness": "arbitrary-prefix adapter step と bounded terminal contract / OL1a representative witness / OL1b symbolic index witness の 2 harness",
-        "Input Domain": "step は missing/exact size、overflow、idx、tuple 値、prefix 保持を任意 prefix/full scalar で照合。terminal は production seam の index pairing、first-error sticky collapse、Rejected absorbing、accepted exact finish、trailing rejection、empty successを代表 witnessで照合し、長1..=4 finite shapeの symbolic index pairing/exactly one append/Rejected absorbingを distinct scalarで照合",
-        "Boundary": "production ChunkMapBuilder・append_chunk_samples・build_chunk_map outer-loop body seam append_chunk_map_entry を直接呼ぶ。build_chunk_map outer loop の任意長合成、chunk_samples expansion、table parser、diagnosticsを除外"
+        "Input Domain": "step は missing/exact size、overflow、idx、tuple 値、prefix 保持を任意 prefix/full scalar で照合。terminal は production seam の index pairing、direct first-error Result、accepted exact finish、trailing rejection、empty successを代表 witnessで照合し、長1..=4 finite shapeの symbolic index pairing/exactly one appendを distinct scalarで照合",
+        "Boundary": "production append_chunk_samples・build_chunk_map outer-loop body seam append_chunk_map_entry・finish_chunk_map を直接呼ぶ。build_chunk_map outer loop の任意長合成、chunk_samples expansion、table parser、diagnosticsを除外"
       },
-      "connection_conditions": "cvc5 caller-loop induction model の result-level exactnessと、production append arbitrary-prefix proofとの間で、production adapter が Building/Rejected state を経て同じ unit transition と terminal error/success shapeへ写ることを固定する。任意長 outer-loop composition と cross-language memory-model equivalence は残る",
+      "connection_conditions": "cvc5 caller-loop induction model の result-level exactnessと、production append arbitrary-prefix proofとの間で、production seam が mutable samples/idx state と direct Result を経て同じ unit transition と terminal error/success shapeへ写ることを固定する。任意長 outer-loop composition と cross-language memory-model equivalence は残る",
       "unproven_scope": [
         "production build_chunk_map outer loop 全体の arbitrary-length refinement",
         "spc!=1 / stsc expansion / missing と accepted の任意順序合成",
@@ -4636,19 +4636,19 @@
         "evidence_path": "evidence/al274-mp4-c1-symbolic-index/"
       },
       "rerun_group": "mp4-c1-caller-adapter",
-      "evidence_path": "evidence/al274-mp4-c1-spc2-outer-seam/regressions/mp4-c1-caller-adapter/verdict.json",
+      "evidence_path": "evidence/al274-mp4-finite-shape-cost/regressions/mp4-c1-caller-adapter/verdict.json",
       "cost": {
         "comparability": "comparable-within-group",
-        "proof_elapsed_ms": 52855,
-        "proof_max_rss_kb": 3464996,
+        "proof_elapsed_ms": 30937,
+        "proof_max_rss_kb": 799296,
         "raw_result": "VERIFICATION:- SUCCESSFUL",
         "timed_out": false,
         "rerun_cost": {
           "group": "mp4-c1-caller-adapter",
           "selected_proofs": 2,
           "verified_proofs": 2,
-          "total_elapsed_ms": 144343,
-          "max_observed_rss_kb": 5081916
+          "total_elapsed_ms": 83282,
+          "max_observed_rss_kb": 4217712
         },
         "note": "同じ WSL/Kani/CBMC/ runner 条件の group内では比較できる。旧 whole-call timeoutや異なる cache 条件との速度比は計算しない"
       },
@@ -4657,18 +4657,18 @@
     {
       "harness": "mp4_c1_spc2_outer_seam_pos0_bounded_exact",
       "property_ids": ["MP4-PCM-EXTRACT-007"],
-      "production_subject": "crates/al-media/src/mp4.rs append_chunk_samples intra-chunk transition / ChunkMapBuilder production adapter / append_chunk_map_entry outer-loop seam",
+      "production_subject": "crates/al-media/src/mp4.rs append_chunk_samples intra-chunk transition / append_chunk_map_entry outer-loop seam",
       "canonical_classification": "canonical local",
       "requirement_state": "Required",
       "verdict": "Pass",
       "assurance_kind": "Bounded Exhaustive",
       "assurance_target": "implementation",
-      "input_state_domain": "already-expanded per_chunk len 4 fixed、positions 0..3 exhaustive finite case split、target entry spc=2/full u32 sd/full u64 target base、decoy entries spc=1 distinct sd/offset、sizes len2 exact full u32。builder は empty initial state と Rejected",
+      "input_state_domain": "already-expanded per_chunk len 4 fixed、positions 0..3 exhaustive finite case split、target entry spc=2/full u32 sd/full u64 target base、decoy entries spc=1 distinct sd/offset、sizes len2 exact full u32。初期 state は empty samples/idx",
       "bound": "spc=2 intra-chunk transition composed with OL1b finite outer-loop index seam。constant position case splitのみ。stsc expansion、whole-loop composition、arbitrary prefix、Vec frame/allocation、arbitrary spc/spc>=3、missing/trailing synthesis、table parser は含まない",
-      "assume_stub": "kani::assume・fmt/IO stub・proof-only production 置換なし。unwinding assertions 有効。production append_chunk_map_entry/append_chunk_samples/ChunkMapBuilder を直接呼ぶ",
+      "assume_stub": "kani::assume・fmt/IO stub・proof-only production 置換なし。unwinding assertions 有効。production append_chunk_map_entry/append_chunk_samples/finish_chunk_map を直接呼ぶ",
       "boundary_split": {
         "Harness": "position 0..3 の finite case split 4 harness",
-        "Input Domain": "same-index pairing、accepted 2 tuple ordered concatenation/cursor arithmetic/exact consumption、overflow accepted/rejected exact complement、Rejected absorbing を full scalar size/base/sd で照合",
+        "Input Domain": "same-index pairing、accepted 2 tuple ordered concatenation/cursor arithmetic/exact consumption、overflow accepted/rejected exact complement を full scalar size/base/sd で照合",
         "Boundary": "production outer-loop seam を 1 iterationだけ呼ぶ。複数 iteration/caller loop 全体、arbitrary prefix composition、stsc expansion、parser、diagnosticsを除外"
       },
       "connection_conditions": "OL1b の finite outer-loop index seam に spc=2 intra-chunk cursor arithmeticを重ね、production seamが same-index pairingを保ったまま2 sample ordered concatenationを生成することを固定する。arbitrary prefix/whole-loop compositionと cross-language memory-model equivalence は残る",
@@ -4687,19 +4687,19 @@
         "evidence_path": "evidence/al274-mp4-c1-spc2-outer-seam/"
       },
       "rerun_group": "mp4-c1-spc2-outer-seam",
-      "evidence_path": "evidence/al274-mp4-c1-spc2-outer-seam/kani-target-post-revert/verdict.json",
+      "evidence_path": "evidence/al274-mp4-finite-shape-cost/regressions/mp4-c1-spc2-outer-seam/verdict.json",
       "cost": {
         "comparability": "comparable-within-group",
-        "proof_elapsed_ms": 11810,
-        "proof_max_rss_kb": 395676,
+        "proof_elapsed_ms": 10626,
+        "proof_max_rss_kb": 393984,
         "raw_result": "VERIFICATION:- SUCCESSFUL",
         "timed_out": false,
         "rerun_cost": {
           "group": "mp4-c1-spc2-outer-seam",
           "selected_proofs": 4,
           "verified_proofs": 4,
-          "total_elapsed_ms": 44190,
-          "max_observed_rss_kb": 395676
+          "total_elapsed_ms": 42017,
+          "max_observed_rss_kb": 394084
         },
         "note": "同じ WSL/Kani/CBMC/ runner 条件の group内では比較できる。旧 whole-call timeoutや異なる cache 条件との速度比は計算しない"
       },
@@ -4708,18 +4708,18 @@
     {
       "harness": "mp4_c1_spc2_outer_seam_pos1_bounded_exact",
       "property_ids": ["MP4-PCM-EXTRACT-007"],
-      "production_subject": "crates/al-media/src/mp4.rs append_chunk_samples intra-chunk transition / ChunkMapBuilder production adapter / append_chunk_map_entry outer-loop seam",
+      "production_subject": "crates/al-media/src/mp4.rs append_chunk_samples intra-chunk transition / append_chunk_map_entry outer-loop seam",
       "canonical_classification": "canonical local",
       "requirement_state": "Required",
       "verdict": "Pass",
       "assurance_kind": "Bounded Exhaustive",
       "assurance_target": "implementation",
-      "input_state_domain": "already-expanded per_chunk len 4 fixed、positions 0..3 exhaustive finite case split、target entry spc=2/full u32 sd/full u64 target base、decoy entries spc=1 distinct sd/offset、sizes len2 exact full u32。builder は empty initial state と Rejected",
+      "input_state_domain": "already-expanded per_chunk len 4 fixed、positions 0..3 exhaustive finite case split、target entry spc=2/full u32 sd/full u64 target base、decoy entries spc=1 distinct sd/offset、sizes len2 exact full u32。初期 state は empty samples/idx",
       "bound": "spc=2 intra-chunk transition composed with OL1b finite outer-loop index seam。constant position case splitのみ。stsc expansion、whole-loop composition、arbitrary prefix、Vec frame/allocation、arbitrary spc/spc>=3、missing/trailing synthesis、table parser は含まない",
-      "assume_stub": "kani::assume・fmt/IO stub・proof-only production 置換なし。unwinding assertions 有効。production append_chunk_map_entry/append_chunk_samples/ChunkMapBuilder を直接呼ぶ",
+      "assume_stub": "kani::assume・fmt/IO stub・proof-only production 置換なし。unwinding assertions 有効。production append_chunk_map_entry/append_chunk_samples/finish_chunk_map を直接呼ぶ",
       "boundary_split": {
         "Harness": "position 0..3 の finite case split 4 harness",
-        "Input Domain": "same-index pairing、accepted 2 tuple ordered concatenation/cursor arithmetic/exact consumption、overflow accepted/rejected exact complement、Rejected absorbing を full scalar size/base/sd で照合",
+        "Input Domain": "same-index pairing、accepted 2 tuple ordered concatenation/cursor arithmetic/exact consumption、overflow accepted/rejected exact complement を full scalar size/base/sd で照合",
         "Boundary": "production outer-loop seam を 1 iterationだけ呼ぶ。複数 iteration/caller loop 全体、arbitrary prefix composition、stsc expansion、parser、diagnosticsを除外"
       },
       "connection_conditions": "OL1b の finite outer-loop index seam に spc=2 intra-chunk cursor arithmeticを重ね、production seamが same-index pairingを保ったまま2 sample ordered concatenationを生成することを固定する。arbitrary prefix/whole-loop compositionと cross-language memory-model equivalence は残る",
@@ -4738,19 +4738,19 @@
         "evidence_path": "evidence/al274-mp4-c1-spc2-outer-seam/"
       },
       "rerun_group": "mp4-c1-spc2-outer-seam",
-      "evidence_path": "evidence/al274-mp4-c1-spc2-outer-seam/kani-target-post-revert/verdict.json",
+      "evidence_path": "evidence/al274-mp4-finite-shape-cost/regressions/mp4-c1-spc2-outer-seam/verdict.json",
       "cost": {
         "comparability": "comparable-within-group",
-        "proof_elapsed_ms": 10885,
-        "proof_max_rss_kb": 395384,
+        "proof_elapsed_ms": 10472,
+        "proof_max_rss_kb": 394016,
         "raw_result": "VERIFICATION:- SUCCESSFUL",
         "timed_out": false,
         "rerun_cost": {
           "group": "mp4-c1-spc2-outer-seam",
           "selected_proofs": 4,
           "verified_proofs": 4,
-          "total_elapsed_ms": 44190,
-          "max_observed_rss_kb": 395676
+          "total_elapsed_ms": 42017,
+          "max_observed_rss_kb": 394084
         },
         "note": "同じ WSL/Kani/CBMC/ runner 条件の group内では比較できる。旧 whole-call timeoutや異なる cache 条件との速度比は計算しない"
       },
@@ -4759,18 +4759,18 @@
     {
       "harness": "mp4_c1_spc2_outer_seam_pos2_bounded_exact",
       "property_ids": ["MP4-PCM-EXTRACT-007"],
-      "production_subject": "crates/al-media/src/mp4.rs append_chunk_samples intra-chunk transition / ChunkMapBuilder production adapter / append_chunk_map_entry outer-loop seam",
+      "production_subject": "crates/al-media/src/mp4.rs append_chunk_samples intra-chunk transition / append_chunk_map_entry outer-loop seam",
       "canonical_classification": "canonical local",
       "requirement_state": "Required",
       "verdict": "Pass",
       "assurance_kind": "Bounded Exhaustive",
       "assurance_target": "implementation",
-      "input_state_domain": "already-expanded per_chunk len 4 fixed、positions 0..3 exhaustive finite case split、target entry spc=2/full u32 sd/full u64 target base、decoy entries spc=1 distinct sd/offset、sizes len2 exact full u32。builder は empty initial state と Rejected",
+      "input_state_domain": "already-expanded per_chunk len 4 fixed、positions 0..3 exhaustive finite case split、target entry spc=2/full u32 sd/full u64 target base、decoy entries spc=1 distinct sd/offset、sizes len2 exact full u32。初期 state は empty samples/idx",
       "bound": "spc=2 intra-chunk transition composed with OL1b finite outer-loop index seam。constant position case splitのみ。stsc expansion、whole-loop composition、arbitrary prefix、Vec frame/allocation、arbitrary spc/spc>=3、missing/trailing synthesis、table parser は含まない",
-      "assume_stub": "kani::assume・fmt/IO stub・proof-only production 置換なし。unwinding assertions 有効。production append_chunk_map_entry/append_chunk_samples/ChunkMapBuilder を直接呼ぶ",
+      "assume_stub": "kani::assume・fmt/IO stub・proof-only production 置換なし。unwinding assertions 有効。production append_chunk_map_entry/append_chunk_samples/finish_chunk_map を直接呼ぶ",
       "boundary_split": {
         "Harness": "position 0..3 の finite case split 4 harness",
-        "Input Domain": "same-index pairing、accepted 2 tuple ordered concatenation/cursor arithmetic/exact consumption、overflow accepted/rejected exact complement、Rejected absorbing を full scalar size/base/sd で照合",
+        "Input Domain": "same-index pairing、accepted 2 tuple ordered concatenation/cursor arithmetic/exact consumption、overflow accepted/rejected exact complement を full scalar size/base/sd で照合",
         "Boundary": "production outer-loop seam を 1 iterationだけ呼ぶ。複数 iteration/caller loop 全体、arbitrary prefix composition、stsc expansion、parser、diagnosticsを除外"
       },
       "connection_conditions": "OL1b の finite outer-loop index seam に spc=2 intra-chunk cursor arithmeticを重ね、production seamが same-index pairingを保ったまま2 sample ordered concatenationを生成することを固定する。arbitrary prefix/whole-loop compositionと cross-language memory-model equivalence は残る",
@@ -4789,19 +4789,19 @@
         "evidence_path": "evidence/al274-mp4-c1-spc2-outer-seam/"
       },
       "rerun_group": "mp4-c1-spc2-outer-seam",
-      "evidence_path": "evidence/al274-mp4-c1-spc2-outer-seam/kani-target-post-revert/verdict.json",
+      "evidence_path": "evidence/al274-mp4-finite-shape-cost/regressions/mp4-c1-spc2-outer-seam/verdict.json",
       "cost": {
         "comparability": "comparable-within-group",
-        "proof_elapsed_ms": 10600,
-        "proof_max_rss_kb": 395544,
+        "proof_elapsed_ms": 10659,
+        "proof_max_rss_kb": 393940,
         "raw_result": "VERIFICATION:- SUCCESSFUL",
         "timed_out": false,
         "rerun_cost": {
           "group": "mp4-c1-spc2-outer-seam",
           "selected_proofs": 4,
           "verified_proofs": 4,
-          "total_elapsed_ms": 44190,
-          "max_observed_rss_kb": 395676
+          "total_elapsed_ms": 42017,
+          "max_observed_rss_kb": 394084
         },
         "note": "同じ WSL/Kani/CBMC/ runner 条件の group内では比較できる。旧 whole-call timeoutや異なる cache 条件との速度比は計算しない"
       },
@@ -4810,18 +4810,18 @@
     {
       "harness": "mp4_c1_spc2_outer_seam_pos3_bounded_exact",
       "property_ids": ["MP4-PCM-EXTRACT-007"],
-      "production_subject": "crates/al-media/src/mp4.rs append_chunk_samples intra-chunk transition / ChunkMapBuilder production adapter / append_chunk_map_entry outer-loop seam",
+      "production_subject": "crates/al-media/src/mp4.rs append_chunk_samples intra-chunk transition / append_chunk_map_entry outer-loop seam",
       "canonical_classification": "canonical local",
       "requirement_state": "Required",
       "verdict": "Pass",
       "assurance_kind": "Bounded Exhaustive",
       "assurance_target": "implementation",
-      "input_state_domain": "already-expanded per_chunk len 4 fixed、positions 0..3 exhaustive finite case split、target entry spc=2/full u32 sd/full u64 target base、decoy entries spc=1 distinct sd/offset、sizes len2 exact full u32。builder は empty initial state と Rejected",
+      "input_state_domain": "already-expanded per_chunk len 4 fixed、positions 0..3 exhaustive finite case split、target entry spc=2/full u32 sd/full u64 target base、decoy entries spc=1 distinct sd/offset、sizes len2 exact full u32。初期 state は empty samples/idx",
       "bound": "spc=2 intra-chunk transition composed with OL1b finite outer-loop index seam。constant position case splitのみ。stsc expansion、whole-loop composition、arbitrary prefix、Vec frame/allocation、arbitrary spc/spc>=3、missing/trailing synthesis、table parser は含まない",
-      "assume_stub": "kani::assume・fmt/IO stub・proof-only production 置換なし。unwinding assertions 有効。production append_chunk_map_entry/append_chunk_samples/ChunkMapBuilder を直接呼ぶ",
+      "assume_stub": "kani::assume・fmt/IO stub・proof-only production 置換なし。unwinding assertions 有効。production append_chunk_map_entry/append_chunk_samples/finish_chunk_map を直接呼ぶ",
       "boundary_split": {
         "Harness": "position 0..3 の finite case split 4 harness",
-        "Input Domain": "same-index pairing、accepted 2 tuple ordered concatenation/cursor arithmetic/exact consumption、overflow accepted/rejected exact complement、Rejected absorbing を full scalar size/base/sd で照合",
+        "Input Domain": "same-index pairing、accepted 2 tuple ordered concatenation/cursor arithmetic/exact consumption、overflow accepted/rejected exact complement を full scalar size/base/sd で照合",
         "Boundary": "production outer-loop seam を 1 iterationだけ呼ぶ。複数 iteration/caller loop 全体、arbitrary prefix composition、stsc expansion、parser、diagnosticsを除外"
       },
       "connection_conditions": "OL1b の finite outer-loop index seam に spc=2 intra-chunk cursor arithmeticを重ね、production seamが same-index pairingを保ったまま2 sample ordered concatenationを生成することを固定する。arbitrary prefix/whole-loop compositionと cross-language memory-model equivalence は残る",
@@ -4840,19 +4840,19 @@
         "evidence_path": "evidence/al274-mp4-c1-spc2-outer-seam/"
       },
       "rerun_group": "mp4-c1-spc2-outer-seam",
-      "evidence_path": "evidence/al274-mp4-c1-spc2-outer-seam/kani-target-post-revert/verdict.json",
+      "evidence_path": "evidence/al274-mp4-finite-shape-cost/regressions/mp4-c1-spc2-outer-seam/verdict.json",
       "cost": {
         "comparability": "comparable-within-group",
-        "proof_elapsed_ms": 10895,
-        "proof_max_rss_kb": 395268,
+        "proof_elapsed_ms": 10260,
+        "proof_max_rss_kb": 394084,
         "raw_result": "VERIFICATION:- SUCCESSFUL",
         "timed_out": false,
         "rerun_cost": {
           "group": "mp4-c1-spc2-outer-seam",
           "selected_proofs": 4,
           "verified_proofs": 4,
-          "total_elapsed_ms": 44190,
-          "max_observed_rss_kb": 395676
+          "total_elapsed_ms": 42017,
+          "max_observed_rss_kb": 394084
         },
         "note": "同じ WSL/Kani/CBMC/ runner 条件の group内では比較できる。旧 whole-call timeoutや異なる cache 条件との速度比は計算しない"
       },
@@ -7889,120 +7889,120 @@
       "verdict": "pass",
       "selected_proofs": 4,
       "verified_proofs": 4,
-      "total_elapsed_ms": 216890,
-      "max_observed_rss_kb": 3082144,
+      "total_elapsed_ms": 264471,
+      "max_observed_rss_kb": 3081532,
       "rss_measured_proofs": 4,
-      "evidence_path": "evidence/al274-mp4-c1-spc2-outer-seam/regressions/mp4-pcm-connection/verdict.json",
+      "evidence_path": "evidence/al274-mp4-finite-shape-cost/regressions/mp4-pcm-connection/verdict.json",
       "lane": "canonical-or-final"
     },
     "mp4-c1-production-seam": {
       "verdict": "pass",
       "selected_proofs": 1,
       "verified_proofs": 1,
-      "total_elapsed_ms": 13523,
-      "max_observed_rss_kb": 460364,
+      "total_elapsed_ms": 13765,
+      "max_observed_rss_kb": 460060,
       "rss_measured_proofs": 1,
-      "evidence_path": "evidence/al274-mp4-c1-spc2-outer-seam/regressions/mp4-c1-production-seam/verdict.json",
+      "evidence_path": "evidence/al274-mp4-finite-shape-cost/regressions/mp4-c1-production-seam/verdict.json",
       "lane": "canonical-or-final"
     },
     "mp4-c1-chunk-loop": {
       "verdict": "pass",
       "selected_proofs": 1,
       "verified_proofs": 1,
-      "total_elapsed_ms": 10983,
-      "max_observed_rss_kb": 398060,
+      "total_elapsed_ms": 10582,
+      "max_observed_rss_kb": 398084,
       "rss_measured_proofs": 1,
-      "evidence_path": "evidence/al274-mp4-c1-spc2-outer-seam/regressions/mp4-c1-chunk-loop/verdict.json",
+      "evidence_path": "evidence/al274-mp4-finite-shape-cost/regressions/mp4-c1-chunk-loop/verdict.json",
       "lane": "canonical-or-final"
     },
     "mp4-c1-size-exhaustion": {
       "verdict": "pass",
       "selected_proofs": 1,
       "verified_proofs": 1,
-      "total_elapsed_ms": 9596,
-      "max_observed_rss_kb": 395740,
+      "total_elapsed_ms": 9125,
+      "max_observed_rss_kb": 396132,
       "rss_measured_proofs": 1,
-      "evidence_path": "evidence/al274-mp4-c1-spc2-outer-seam/regressions/mp4-c1-size-exhaustion/verdict.json",
+      "evidence_path": "evidence/al274-mp4-finite-shape-cost/regressions/mp4-c1-size-exhaustion/verdict.json",
       "lane": "canonical-or-final"
     },
     "mp4-c1-caller-loop": {
       "verdict": "pass",
       "selected_proofs": 2,
       "verified_proofs": 2,
-      "total_elapsed_ms": 23557,
-      "max_observed_rss_kb": 654880,
+      "total_elapsed_ms": 21320,
+      "max_observed_rss_kb": 423568,
       "rss_measured_proofs": 2,
-      "evidence_path": "evidence/al274-mp4-c1-spc2-outer-seam/regressions/mp4-c1-caller-loop/verdict.json",
+      "evidence_path": "evidence/al274-mp4-finite-shape-cost/regressions/mp4-c1-caller-loop/verdict.json",
       "lane": "canonical-or-final"
     },
     "mp4-c1-caller-success": {
       "verdict": "pass",
       "selected_proofs": 1,
       "verified_proofs": 1,
-      "total_elapsed_ms": 24816,
-      "max_observed_rss_kb": 2215132,
+      "total_elapsed_ms": 14265,
+      "max_observed_rss_kb": 423804,
       "rss_measured_proofs": 1,
-      "evidence_path": "evidence/al274-mp4-c1-spc2-outer-seam/regressions/mp4-c1-caller-success/verdict.json",
+      "evidence_path": "evidence/al274-mp4-finite-shape-cost/regressions/mp4-c1-caller-success/verdict.json",
       "lane": "canonical-or-final"
     },
     "mp4-c1-arbitrary-caller": {
       "verdict": "pass",
       "selected_proofs": 1,
       "verified_proofs": 1,
-      "total_elapsed_ms": 51695,
-      "max_observed_rss_kb": 4214032,
+      "total_elapsed_ms": 51158,
+      "max_observed_rss_kb": 4208720,
       "rss_measured_proofs": 1,
-      "evidence_path": "evidence/al274-mp4-c1-spc2-outer-seam/regressions/mp4-c1-arbitrary-caller/verdict.json",
+      "evidence_path": "evidence/al274-mp4-finite-shape-cost/regressions/mp4-c1-arbitrary-caller/verdict.json",
       "lane": "canonical-or-final"
     },
     "mp4-c1-caller-adapter": {
       "verdict": "pass",
       "selected_proofs": 2,
       "verified_proofs": 2,
-      "total_elapsed_ms": 144343,
-      "max_observed_rss_kb": 5081916,
+      "total_elapsed_ms": 83282,
+      "max_observed_rss_kb": 4217712,
       "rss_measured_proofs": 2,
-      "evidence_path": "evidence/al274-mp4-c1-spc2-outer-seam/regressions/mp4-c1-caller-adapter/verdict.json",
+      "evidence_path": "evidence/al274-mp4-finite-shape-cost/regressions/mp4-c1-caller-adapter/verdict.json",
       "lane": "canonical-or-final"
     },
     "mp4-c1-spc2-outer-seam": {
       "verdict": "pass",
       "selected_proofs": 4,
       "verified_proofs": 4,
-      "total_elapsed_ms": 44190,
-      "max_observed_rss_kb": 395676,
+      "total_elapsed_ms": 42017,
+      "max_observed_rss_kb": 394084,
       "rss_measured_proofs": 4,
-      "evidence_path": "evidence/al274-mp4-c1-spc2-outer-seam/kani-target-post-revert/verdict.json",
-      "lane": "post-revert"
+      "evidence_path": "evidence/al274-mp4-finite-shape-cost/regressions/mp4-c1-spc2-outer-seam/verdict.json",
+      "lane": "canonical-or-final"
     },
     "mp4-table-chunk-map": {
       "verdict": "pass",
       "selected_proofs": 14,
       "verified_proofs": 14,
-      "total_elapsed_ms": 186378,
-      "max_observed_rss_kb": 2595556,
+      "total_elapsed_ms": 480221,
+      "max_observed_rss_kb": 2595048,
       "rss_measured_proofs": 14,
-      "evidence_path": "evidence/al274-mp4-c1-spc2-outer-seam/regressions/mp4-table-chunk-map/verdict.json",
+      "evidence_path": "evidence/al274-mp4-finite-shape-cost/regressions/mp4-table-chunk-map/verdict.json",
       "lane": "canonical-or-final"
     },
     "mp4-table-time": {
       "verdict": "pass",
       "selected_proofs": 3,
       "verified_proofs": 3,
-      "total_elapsed_ms": 32144,
-      "max_observed_rss_kb": 397952,
+      "total_elapsed_ms": 34360,
+      "max_observed_rss_kb": 408076,
       "rss_measured_proofs": 3,
-      "evidence_path": "evidence/al274-mp4-table-residual-proof/kani-time/verdict.json",
+      "evidence_path": "evidence/al274-mp4-finite-shape-cost/regressions/mp4-table-time/verdict.json",
       "lane": "canonical-or-final"
     },
     "mp4-table-finite-shape": {
-      "verdict": "not_run",
+      "verdict": "pass",
       "selected_proofs": 6,
-      "verified_proofs": 5,
-      "total_elapsed_ms": 94969,
-      "max_observed_rss_kb": 215904,
-      "rss_measured_proofs": 5,
-      "evidence_path": "evidence/al274-mp4-c1-spc2-outer-seam/regressions/mp4-table-finite-shape/verdict.json",
+      "verified_proofs": 6,
+      "total_elapsed_ms": 247893,
+      "max_observed_rss_kb": 3511388,
+      "rss_measured_proofs": 6,
+      "evidence_path": "evidence/al274-mp4-finite-shape-cost/regressions/mp4-table-finite-shape/verdict.json",
       "lane": "canonical-or-final"
     },
     "mp4-pcm-extraction": {
@@ -8188,7 +8188,7 @@
         "kani_proofs": [
           "mp4-table-chunk-map group 14 proof",
           "mp4-table-time group 3 proof",
-          "mp4-table-finite-shape group 6 proof（current fresh NotRun / historical pre-refactor Pass）",
+          "mp4-table-finite-shape group 6 proof（current fresh Pass。historical pre-refactor Pass は別証拠として分離）",
           "mp4_chunk_map_prefix_step_bounded_exact"
         ],
         "deterministic_parser_oracle": [
@@ -8217,7 +8217,7 @@
           "id": "T2 stsc/stsz/stco → chunk map",
           "precondition": "stsc entry が ascending/covering、stsz count と map 数が一致し、offset addition が u64 に収まる",
           "postcondition": "sample decode order の (file offset,size,sd) map が prefix を保って構築され、count mismatch/overflow では malformed を返す",
-          "evidence": "mp4-table-chunk-map 14 proof + mp4_chunk_map_prefix_step_bounded_exact Pass + stsc over/undermapping parser oracle。mp4-table-finite-shape 6 proof は historical pre-refactor Pass evidence だが current fresh verdict は NotRun",
+          "evidence": "mp4-table-chunk-map 14 proof + mp4_chunk_map_prefix_step_bounded_exact Pass + stsc over/undermapping parser oracle。mp4-table-finite-shape 6 proof は proof-cost decomposition 後の current fresh verdict で Pass",
           "residual": "stsc first/spc 全 integer combination、spc/sizes len 5+、任意長/full integer table は Deferred。任意長合成は documented induction であり machine-checked theorem ではない"
         },
         {
@@ -8228,7 +8228,7 @@
           "residual": "parser whole-call symbolic proof、全 codec、diagnostics、I/O、allocation、公開 API 全体 no-panic は Deferred/設計境界外"
         }
       ],
-      "overall_verdict_note": "MP4-TABLE-005 の finite-shape local proof Pass/cost は historical pre-refactor evidence（end-to-end 35.127 s / 3610864 KiB、group 67.644 s / 3610864 KiB）であり、current implementation の fresh verdict ではない。current fresh lane は state-space growth（historical 約127.9k steps/5535 VCC、stored raw logs 127977 steps / gate summary 127936 steps vs current 163936 steps/6727 VCC）の後に solver/verifier が inconclusive で、finite-shape group は NotRun。timeout/inconclusive を coverage に数えず、MP4-TABLE-005 overall は NotRun とする。proof-cost decomposition は issue #274 の Coordinator-owned follow-up slice へ分離する。任意長/full integer table や parser whole-call symbolic proof は引き続き Deferred/未証明領域として残る"
+      "overall_verdict_note": "MP4-TABLE-005 の finite-shape local proof は proof-cost decomposition 後の current fresh lane で 6/6 Pass（end-to-end 160.363 s / 3511388 KiB、group 247.893 s / 3511388 KiB）。historical pre-refactor Pass/cost（end-to-end 35.127 s / 3610864 KiB、group 67.644 s / 3610864 KiB）は比較証拠として残すが current assurance の根拠ではない。timeout/inconclusive を coverage に数えず、任意長/full integer table や parser whole-call symbolic proof は引き続き Deferred/未証明領域として残る。Property overall Pass は bounded model + deterministic parser oracle + documented induction の宣言範囲に限る"
     },
     "MP4-PCM-EXTRACT-007": {
       "evidence_path": "evidence/al274-mp4-pcm-extract-boundary/boundary-analysis.md",
@@ -8321,78 +8321,78 @@
           },
           {
             "id": "C1 spc=1 production caller adapter refinement",
-            "target": "production ChunkMapBuilder の 1 append transition、first-error absorbing state、terminal finish",
-            "domain": "step は任意長/任意内容 prefix、idx<=sizes.len、任意長/任意 u32 sizes、full u64 base/full u32 sd の spc=1。terminal は sticky/accepted/trailing/empty の representative finite scalar witness。Rust Vec object layout は 2^40 以下",
+            "target": "production append_chunk_map_entry/finish_chunk_map の 1 append transition、direct first-error Result、terminal finish",
+            "domain": "step は任意長/任意内容 prefix、idx<=sizes.len、任意長/任意 u32 sizes、full u64 base/full u32 sd の spc=1。terminal は overflow partial append/accepted/trailing/empty の representative finite scalar witness。Rust Vec object layout は 2^40 以下",
             "requirement_state": "Required",
             "verdict": "Pass",
             "assurance_kind": "Bounded Exhaustive",
-            "invariant": "accepted advance は size presence/no-overflow exact complementで idx+1・tuple append・prefix保存。error は Rejected へ collapseし、finish は trailing exactnessと first error/empty/accepted result shapeを保つ",
+            "invariant": "accepted advance は size presence/no-overflow exact complementで idx+1・tuple append・prefix保存。error は direct Result で caller を short-circuit し、finish は trailing exactnessと first error/empty/accepted result shapeを保つ",
             "residual": "outer loop の arbitrary-length composition、spc!=1/stsc expansion、allocation/reallocation 自体、direct loop frame contract、cross-language memory-model equivalence、parser whole-call は未接続",
-            "sync_commit": "93b6092a3cc4e4b7d556721dbc25a75daa86cd65",
+            "sync_commit": "216679ea8313b2cb40cb5621616dc47b14442f96",
             "artifact_path": "crates/al-media/src/mp4.rs",
-            "evidence_path": "evidence/al274-mp4-c1-symbolic-index/boundary-analysis.md",
-            "verification_path": "evidence/al274-mp4-c1-symbolic-index/verification.md",
-            "result_path": "evidence/al274-mp4-c1-symbolic-index/kani-caller-adapter-post-revert/verdict.json",
+            "evidence_path": "evidence/al274-mp4-finite-shape-cost/decomposition-design.md",
+            "verification_path": "evidence/al274-mp4-finite-shape-cost/verification.md",
+            "result_path": "evidence/al274-mp4-finite-shape-cost/regressions/mp4-c1-caller-adapter/verdict.json",
             "cost": {
-              "elapsed_s": 199.528,
-              "max_rss_kib": 5082488
+              "elapsed_s": 83.282,
+              "max_rss_kib": 4217712
             }
           },
           {
             "id": "C1-PC-OL1a production outer-loop representative index seam",
             "target": "production build_chunk_map outer-loop body seam append_chunk_map_entry の 1 iteration/index refinement",
-            "domain": "already-expanded per_chunk 長4・spc=1・非零代表 index 2。sd は full u32、target offset は overflow sticky witness。builder は empty initial state と Rejected。Vec/arbitrary prefix との合成は除外",
+            "domain": "already-expanded per_chunk 長4・spc=1・非零代表 index 2。sd は full u32、target offset は overflow sticky witness。初期 state は empty samples/idx。Vec/arbitrary prefix との合成は除外",
             "requirement_state": "Required",
             "verdict": "Pass",
             "assurance_kind": "Bounded Exhaustive",
-            "invariant": "seam は同じ chunk_i で per_chunk entry と chunk_offsets entryを読み、append transitionをちょうど1回適用する。Rejected は absorbing no-op。overflow は sticky error、accepted/trailing/empty finish shapeを保つ",
+            "invariant": "seam は同じ chunk_i で per_chunk entry と chunk_offsets entryを読み、append transitionをちょうど1回適用する。overflow は direct first-error Result、accepted/trailing/empty finish shapeを保つ",
             "residual": "symbolic index quantification、arbitrary prefix との合成、outer-loop arbitrary composition/induction、複数 iteration、Vec frame/allocation、spc!=1、stsc expansion、sentinel conversion、cross-language equivalence、parser whole-call は未接続",
-            "sync_commit": "93b6092a3cc4e4b7d556721dbc25a75daa86cd65",
+            "sync_commit": "216679ea8313b2cb40cb5621616dc47b14442f96",
             "artifact_path": "crates/al-media/src/mp4.rs",
-            "evidence_path": "evidence/al274-mp4-c1-production-connection/boundary-analysis.md",
-            "verification_path": "evidence/al274-mp4-c1-production-connection/verification.md",
-            "result_path": "evidence/al274-mp4-c1-symbolic-index/kani-caller-adapter-post-revert/verdict.json",
+            "evidence_path": "evidence/al274-mp4-finite-shape-cost/decomposition-design.md",
+            "verification_path": "evidence/al274-mp4-finite-shape-cost/verification.md",
+            "result_path": "evidence/al274-mp4-finite-shape-cost/regressions/mp4-c1-caller-adapter/verdict.json",
             "cost": {
-              "elapsed_s": 77.437,
-              "max_rss_kib": 3465944
+              "elapsed_s": 30.937,
+              "max_rss_kib": 799296
             }
           },
           {
             "id": "C1-PC-OL1b production outer-loop symbolic index seam",
             "target": "production build_chunk_map outer-loop body seam append_chunk_map_entry の symbolic index quantification",
-            "domain": "already-expanded per_chunk 長1..=4・全 entry spc=1 の finite shapeを exhaustive case splitし、各 shapeで symbolic chunk_i（0 <= chunk_i < len）。sd は full u32、sample size は u8-derived positive scalar、offset/sd decoy は distinct scalar。builder は empty initial state と Rejected。arbitrary prefix allocation との合成は除外",
+            "domain": "already-expanded per_chunk 長1..=4・全 entry spc=1 の finite shapeを exhaustive case splitし、各 shapeで symbolic chunk_i（0 <= chunk_i < len）。sd は full u32、sample size は u8-derived positive scalar、offset/sd decoy は distinct scalar。初期 state は empty samples/idx。arbitrary prefix allocation との合成は除外",
             "requirement_state": "Required",
             "verdict": "Pass",
             "assurance_kind": "Bounded Exhaustive",
-            "invariant": "seam は全ての finite len/index で同じ chunk_i の per_chunk entry と chunk_offsets entryを読み、append transitionをちょうど1回適用する。accepted finish は expected tuple exactnessを保ち、Rejected は absorbing no-op。wrong-entry use、indexずれ、double appendを distinct scalarで検査する",
+            "invariant": "seam は全ての finite len/index で同じ chunk_i の per_chunk entry と chunk_offsets entryを読み、append transitionをちょうど1回適用する。accepted finish は expected tuple exactnessを保ち、wrong-entry use、indexずれ、double appendを distinct scalarで検査する",
             "residual": "arbitrary prefix allocation との合成、outer-loop arbitrary composition/induction、複数 iteration、Vec frame/allocation、spc!=1、stsc expansion、sentinel conversion、cross-language equivalence、parser whole-call は未接続",
-            "sync_commit": "93b6092a3cc4e4b7d556721dbc25a75daa86cd65",
+            "sync_commit": "216679ea8313b2cb40cb5621616dc47b14442f96",
             "artifact_path": "crates/al-media/src/mp4.rs",
-            "evidence_path": "evidence/al274-mp4-c1-symbolic-index/boundary-analysis.md",
-            "verification_path": "evidence/al274-mp4-c1-symbolic-index/verification.md",
-            "result_path": "evidence/al274-mp4-c1-symbolic-index/kani-caller-adapter-post-revert/verdict.json",
+            "evidence_path": "evidence/al274-mp4-finite-shape-cost/decomposition-design.md",
+            "verification_path": "evidence/al274-mp4-finite-shape-cost/verification.md",
+            "result_path": "evidence/al274-mp4-finite-shape-cost/regressions/mp4-c1-caller-adapter/verdict.json",
             "cost": {
-              "elapsed_s": 77.437,
-              "max_rss_kib": 3465944
+              "elapsed_s": 30.937,
+              "max_rss_kib": 799296
             }
           },
           {
             "id": "C1-PC-SPC2-OL1 spc=2 outer-loop seam composition",
             "target": "spc=2 intra-chunk transition composed with OL1b finite outer-loop index seam",
-            "domain": "already-expanded per_chunk len4 fixed、positions 0..3 exhaustive finite case split、target entry spc=2、decoy entries spc=1 distinct sd/offset、sizes len2 exact/full u32、target base full u64、empty initial Building/Rejected。arbitrary prefix allocation との合成は除外",
+            "domain": "already-expanded per_chunk len4 fixed、positions 0..3 exhaustive finite case split、target entry spc=2、decoy entries spc=1 distinct sd/offset、sizes len2 exact/full u32、target base full u64、empty initial samples/idx。arbitrary prefix allocation との合成は除外",
             "requirement_state": "Required",
             "verdict": "Pass",
             "assurance_kind": "Bounded Exhaustive",
-            "invariant": "seam は同じ chunk_i の entry/offsetを使い、accepted では target sd の 2 tuple を ordered concatenationで追加し、2件目 offset=base+sizes[0]、idx exact consumptionを保つ。first/second end overflow は rejected exact complementで、Rejected は absorbing no-op",
+            "invariant": "seam は同じ chunk_i の entry/offsetを使い、accepted では target sd の 2 tuple を ordered concatenationで追加し、2件目 offset=base+sizes[0]、idx exact consumptionを保つ。first/second end overflow は rejected exact complementで、direct first-error Result を返す",
             "residual": "arbitrary prefix allocation との合成、outer-loop arbitrary composition/induction、複数 iteration、Vec frame/allocation、arbitrary spc/spc>=3、missing/trailing synthesis、stsc expansion、sentinel conversion、cross-language equivalence、parser whole-call は未接続",
-            "sync_commit": "93b6092a3cc4e4b7d556721dbc25a75daa86cd65",
+            "sync_commit": "216679ea8313b2cb40cb5621616dc47b14442f96",
             "artifact_path": "crates/al-media/src/mp4.rs",
-            "evidence_path": "evidence/al274-mp4-c1-spc2-outer-seam/boundary-analysis.md",
-            "verification_path": "evidence/al274-mp4-c1-spc2-outer-seam/verification.md",
-            "result_path": "evidence/al274-mp4-c1-spc2-outer-seam/kani-target-post-revert/verdict.json",
+            "evidence_path": "evidence/al274-mp4-finite-shape-cost/decomposition-design.md",
+            "verification_path": "evidence/al274-mp4-finite-shape-cost/verification.md",
+            "result_path": "evidence/al274-mp4-finite-shape-cost/regressions/mp4-c1-spc2-outer-seam/verdict.json",
             "cost": {
-              "elapsed_s": 44.19,
-              "max_rss_kib": 395676
+              "elapsed_s": 42.017,
+              "max_rss_kib": 394084
             }
           },
           {
@@ -8420,7 +8420,7 @@
           "id": "C1 sample table → chunk map",
           "precondition": "parser が stts/stsz count 一致と table validation を通し、build_chunk_map が idx=0・空 prefix から同じ append transition を適用する",
           "postcondition": "各 chunk の ordered suffix を prefix 保持で追加し、count mismatch/overflow では map を返さない",
-          "evidence": "mp4-table-finite-shape（5/6 harness current Pass / end-to-end current fresh NotRun。Pass/cost は historical pre-refactor evidence only で current coverage に数えない） + mp4_chunk_map_prefix_step_bounded_exact Pass + mp4-c1-arbitrary-caller Pass + mp4-c1-caller-adapter Pass + mp4-c1-spc2-outer-seam Pass + 独立 C1 モデルの帰納義務 Pass + multi-chunk parser oracle",
+          "evidence": "mp4-table-finite-shape（proof-cost decomposition 後の current fresh lane で 6/6 Pass） + mp4_chunk_map_prefix_step_bounded_exact Pass + mp4-c1-arbitrary-caller Pass + mp4-c1-caller-adapter Pass + mp4-c1-spc2-outer-seam Pass + 独立 C1 モデルの帰納義務 Pass + multi-chunk parser oracle",
           "residual": "adapter step/terminal refinement、C1-PC-OL1a representative outer-loop seam、C1-PC-OL1b finite-shape symbolic index quantification、C1-PC-SPC2-OL1 spc=2 finite seam composition は Pass だが、arbitrary prefix と index pairing の合成、Rust outer loop 任意長接続、usize/u32 sentinel、invalid run exact complement、arbitrary spc/spc>=3/missing-trailing synthesis/stsc expansion、cross-language memory-model equivalenceは NotRun。spc/sizes len 5+ と whole parser symbolic proofは未証明"
         },
         {
@@ -9072,7 +9072,7 @@
         "unit_type": "Property",
         "unit_id": "MP4-TABLE-005",
         "run_id": "controlled-assurance-pack-2026-12-03T14-07-08-907Z",
-        "property_overall_verdict": "NotRun",
+        "property_overall_verdict": "Pass",
         "requirement_state": "Required",
         "selected_members": [
           "mp4_stsc_chunk_samples_len0_bounded_exact",
@@ -9574,14 +9574,14 @@
         "evidence/al274-wav-selective-closure/kani/post-revert/wav-writer-structure/verdict.json",
         "evidence/al274-avi-pcm-conversion-proof/kani/verdict.json",
         "evidence/al274-nan-classification-integration/kani/post-revert/avi-pcm-nan/verdict.json",
-        "evidence/al274-mp4-c1-spc2-outer-seam/regressions/mp4-c1-production-seam/verdict.json",
-        "evidence/al274-mp4-c1-spc2-outer-seam/regressions/mp4-c1-chunk-loop/verdict.json",
-        "evidence/al274-mp4-c1-spc2-outer-seam/regressions/mp4-c1-size-exhaustion/verdict.json",
-        "evidence/al274-mp4-c1-spc2-outer-seam/regressions/mp4-c1-caller-loop/verdict.json",
-        "evidence/al274-mp4-c1-spc2-outer-seam/regressions/mp4-c1-caller-success/verdict.json",
-        "evidence/al274-mp4-c1-spc2-outer-seam/regressions/mp4-c1-arbitrary-caller/verdict.json",
-        "evidence/al274-mp4-c1-spc2-outer-seam/regressions/mp4-c1-caller-adapter/verdict.json",
-        "evidence/al274-mp4-c1-spc2-outer-seam/kani-target-post-revert/verdict.json"
+        "evidence/al274-mp4-finite-shape-cost/regressions/mp4-c1-production-seam/verdict.json",
+        "evidence/al274-mp4-finite-shape-cost/regressions/mp4-c1-chunk-loop/verdict.json",
+        "evidence/al274-mp4-finite-shape-cost/regressions/mp4-c1-size-exhaustion/verdict.json",
+        "evidence/al274-mp4-finite-shape-cost/regressions/mp4-c1-caller-loop/verdict.json",
+        "evidence/al274-mp4-finite-shape-cost/regressions/mp4-c1-caller-success/verdict.json",
+        "evidence/al274-mp4-finite-shape-cost/regressions/mp4-c1-arbitrary-caller/verdict.json",
+        "evidence/al274-mp4-finite-shape-cost/regressions/mp4-c1-caller-adapter/verdict.json",
+        "evidence/al274-mp4-finite-shape-cost/regressions/mp4-c1-spc2-outer-seam/verdict.json"
       ],
       "boundary_evidence": "evidence/al274-wav-selective-closure/boundary-analysis.md"
     }

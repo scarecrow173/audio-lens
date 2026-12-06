@@ -69,7 +69,7 @@ top-level keys:
 
 1. 要求状態と verdict は別軸である。Required でも未実走なら `NotRun`。
 2. local proof row の `Pass` は、その row に書いた input domain、bound、assume/stub、boundary内だけの `Bounded Exhaustive` verdict である。
-3. Property row の verdict は Property 全体の状態であり、local proof Pass と同義ではない。例えば `MP4-PCM-EXTRACT-007`、AVI stream/movi/time/PCM は local proof Pass でも Property overall NotRun である。`MP4-TABLE-005` は finite-shape local proof の current fresh verdict が NotRun のため Property overall NotRun である。historical pre-refactor Pass/cost は current assurance ではなく、任意長/full integer table と parser whole-call symbolic proof は Deferred のままである。
+3. Property row の verdict は Property 全体の状態であり、local proof Pass と同義ではない。例えば `MP4-PCM-EXTRACT-007`、AVI stream/movi/time/PCM は local proof Pass でも Property overall NotRun である。`MP4-TABLE-005` は finite-shape local proof の current fresh verdict が proof-cost decomposition 後に Pass へ戻ったため、bounded connection assembly の宣言範囲では Property overall Pass である。historical pre-refactor Pass/cost は current assurance の根拠ではなく、任意長/full integer table と parser whole-call symbolic proof は Deferred のままである。
 4. legacy whole-call/end-to-end proof は assurance 計算へ使わない legacy inventory である。timeout evidence を proof 完了コストにしない。
 5. `spike_` harness は ablation/solver/stub 比較の実験資産であり、canonical coverage、件数、assurance verdict、cost集計へ混ぜない。
 6. `detect_format_signature_rules` は small legacy proof として Pass evidence を持つが、置換 proof とは境界が違うため、新旧の直接速度比には使わない。

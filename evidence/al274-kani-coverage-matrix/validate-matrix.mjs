@@ -707,11 +707,14 @@ if (matrix) {
   const tableDesign = matrix.boundary_designs?.["MP4-TABLE-005"];
   if (
     table?.requirement_state !== "Required" ||
-    table?.overall_verdict !== "NotRun" ||
+    table?.overall_verdict !== "Pass" ||
     !/任意長|whole-call/.test(tableDesign?.overall_verdict_note ?? "") ||
-    !/historical pre-refactor evidence/.test(tableDesign?.overall_verdict_note ?? "") ||
-    !/current fresh lane は/.test(tableDesign?.overall_verdict_note ?? "") ||
-    !/follow-up slice/.test(tableDesign?.overall_verdict_note ?? "") ||
+    !/historical pre-refactor/.test(tableDesign?.overall_verdict_note ?? "") ||
+    !/current fresh lane で 6\/6 Pass/.test(tableDesign?.overall_verdict_note ?? "") ||
+    !/proof-cost decomposition/.test(tableDesign?.overall_verdict_note ?? "") ||
+    !/bounded model \+ deterministic parser oracle \+ documented induction/.test(
+      tableDesign?.overall_verdict_note ?? "",
+    ) ||
     !Array.isArray(tableDesign?.connection_assembly) ||
     tableDesign.connection_assembly.length !== 3 ||
     !tableDesign?.required_member_set?.kani_proofs?.includes(

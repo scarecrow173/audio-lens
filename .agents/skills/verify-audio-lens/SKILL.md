@@ -191,8 +191,8 @@ mise run test-formal-kani   # Kani bounded proofs, environment-gated
   `~/.local/bin`. Without it the harness fails closed to `not_run`.
   The solver is proof technology only — it does not narrow the input
   domain, oracle, or boundary.
-- The runner's `HARNESSES` array is the registry: 104 harnesses
-  (85 local proofs + 19 legacy inventory). The consolidated Property/cost matrix is
+- The runner's `HARNESSES` array is the registry: 125 harnesses
+  (106 local proofs + 19 legacy inventory). The consolidated Property/cost matrix is
   `evidence/al274-kani-coverage-matrix/coverage-matrix.json`; local proof
   Pass applies only to the declared input domain/bound/boundary and must not
   be read as dynamic arbitrary length, parser integration, public API
@@ -303,7 +303,7 @@ mise run test-formal-kani   # Kani bounded proofs, environment-gated
   `crates/al-media/src/avi.rs`; the format signature proof is registered in
   `crates/al-media/src/format.rs`. The two selection variables are mutually
   exclusive; unregistered names or groups are fail-closed `not_run`,
-  and leaving both unset runs all 104. Treat the unset full lane as the
+  and leaving both unset runs all 125. Treat the unset full lane as the
   current operational registry run, not as the assurance-pack acceptance
   shape: legacy inventory is excluded from Required assurance accounting,
   while Required local proofs are rerun by the property-local groups above.
@@ -454,20 +454,20 @@ mise run test-formal-kani   # Kani bounded proofs, environment-gated
   f32 NaN のビット同一性は現行契約外の Accepted residual だが、NaN 分類と
   f64 のワイヤ同一性は維持する。証跡は
   `evidence/al274-mp4-pcm-connection-proof/` を参照する。
-- MP4 C1 caller adapter（`ChunkMapBuilder` / `build_chunk_map` seam）を変更する場合は
+- MP4 C1 caller adapter（`append_chunk_map_entry` / `finish_chunk_map` / `build_chunk_map` seam）を変更する場合は
   `AL_KANI_HARNESS_GROUP=mp4-c1-caller-adapter AL_KANI_TIMEOUT_MS=600000 mise run test-formal-kani`
   を実行し、2 proof の raw success、lane pass、600 秒以内、実測 RSS を確認する。
   これは spc=1 adapter step と finite terminal witness の保証であり、outer loop 任意長合成、spc!=1/stsc expansion、cross-language oracle equivalence、parser whole-call、Property overall は保証外である。
   近傍の `mp4-c1-arbitrary-caller`、C1 finite regression、`mp4-pcm-connection`、
   `mp4-table-chunk-map`、`mise run test al-media` と `mise run test-formal` も実行する。証跡は
-  `evidence/al274-mp4-c1-production-caller-refinement/` と `evidence/al274-mp4-c1-symbolic-index/` を参照する。
+  `evidence/al274-mp4-c1-production-caller-refinement/`、`evidence/al274-mp4-c1-symbolic-index/`、proof-cost decomposition 後の `evidence/al274-mp4-finite-shape-cost/` を参照する。
 - MP4 C1 spc=2 intra-chunk transition または outer-loop seam を変更する場合は
   `AL_KANI_HARNESS_GROUP=mp4-c1-spc2-outer-seam AL_KANI_TIMEOUT_MS=600000 mise run test-formal-kani`
   を実行し、4 proof の raw success、lane pass、600 秒以内、実測 RSS を確認する。
   これは len4 fixed/position 0..3 finite case split・empty initial stateの 1 iteration seam の保証であり、outer loop 任意長合成、arbitrary prefix composition、Vec frame/allocation、arbitrary spc/spc>=3、missing/trailing synthesis、stsc expansion、cross-language oracle equivalence、parser whole-call、Property overall は保証外である。
   近傍の `mp4-c1-caller-adapter`、`mp4-c1-arbitrary-caller`、C1 finite regression、`mp4-pcm-connection`、
   `mp4-table-chunk-map`、`mise run test al-media` と `mise run test-formal` も実行する。証跡は
-  `evidence/al274-mp4-c1-spc2-outer-seam/` を参照する。
+  `evidence/al274-mp4-c1-spc2-outer-seam/` と proof-cost decomposition 後の `evidence/al274-mp4-finite-shape-cost/` を参照する。
 - For a change to AVI audio selection or append order, run
   `AL_KANI_HARNESS_GROUP=avi-wb-concatenation AL_KANI_TIMEOUT_MS=600000 mise run test-formal-kani`
   and check both the verdict and the raw proof result. Unlike the `strf`
