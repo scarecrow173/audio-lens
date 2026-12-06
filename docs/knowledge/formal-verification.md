@@ -219,7 +219,7 @@ mutation evidence が重要なのは、proof が単に何も検査していな�
 
 ## spike harness と正式 proof の分離
 
-`spike_` 12 件は runner registryの canonical 69 件に含まれない。spike は ablation、solver 実験、no-stub baseline、stub 組合せの比較に使う。正式 proof と同じ表に混ぜると、採用済み保証と実験結果の区別が失われる。
+`spike_` 12 件は runner registryの canonical 125 件に含まれない。spike は ablation、solver 実験、no-stub baseline、stub 組合せの比較に使う。正式 proof と同じ表に混ぜると、採用済み保証と実験結果の区別が失われる。
 
 分離の運用は次である。
 
@@ -265,7 +265,7 @@ width16 integer と width32 float の 1 sample step は約 118 秒/3.01 GiB・�
 
 C1 spc=2 outer-loop seam では、whole loop や任意長 prefix を直接広げず、already-expanded `per_chunk` 長4・position 0..3 の finite case split に分けると、spc=2 の intra-chunk cursor arithmetic と same-index pairing を production seam で実用予算内に検査できた。post-revert canonical lane は 4 proof 合計 44.190 秒・max RSS 395676 KiB で、checked add 後に cursor を chunk base へ戻す mutation を 4/4 harness の assertion failureで検出した。この形が有効なのは fixed len/constant position の 1 iteration seam であり、arbitrary prefix composition、whole-loop composition、Vec frame/allocation、arbitrary spc/spc>=3、missing/trailing synthesis、stsc expansion、parser whole-call、Property overall へ転用しない。
 
-関連する finite-shape regression では、`mp4_chunk_map_end_to_end_len3_multi_chunk_fixed_shape_exact` の state space が historical raw logs の 127977 steps / 5535 VCC から current 163936 steps / 6727 VCC へ増え、current fresh lane は verdict 未到達の NotRun だった。historical pre-refactor Pass/cost は current assurance ではない。timeout/incomplete solver record を coverage に数えず、proof-cost decomposition は issue #274 の follow-up slice へ分離する。
+関連する finite-shape regression では、`mp4_chunk_map_end_to_end_len3_multi_chunk_fixed_shape_exact` の state space が historical raw logs の 127977 steps / 5535 VCC から builder refactor 後の 163936 steps / 6727 VCC へ増え、一時 verdict 未到達の NotRun になった。proof-cost decomposition で enum state representation を除去し outer-loop seam を保持した結果、post-change は 128707 steps / 5989 VCC へ戻り、current fresh lane は 47.657 秒・3514068 KiB の standalone target measurement と 6/6 Pass の canonical group で Pass した。historical pre-refactor Pass/cost は current assurance の根拠ではなく、timeout/incomplete solver record を coverage に数えない。
 
 ## コスト比較の現状と未解決事項
 

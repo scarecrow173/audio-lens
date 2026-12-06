@@ -606,28 +606,28 @@ suite と `#[cfg(kani)]` bounded proof harness を同居させる。
   injection/revert を evidence に記録する。
   [境界・counterexample injection・実測](../../evidence/al274-mp4-c1-caller-loop-induction/verification.md)。
 - **MP4-PCM-EXTRACT-007 C1 production caller adapter refinement**:
-  production `build_chunk_map` の mutable prefix/idx、`?` first-error collapse、trailing finish を consuming state machine
-  `ChunkMapBuilder` へ集約し、その adapter を直接呼ぶ 2 proof。step proof は任意長・任意内容 prefix、任意 idx/size/scalar で
+  production `build_chunk_map` の mutable prefix/idx、`?` first-error collapse、trailing finish を
+  `append_chunk_map_entry` / `finish_chunk_map` seam 経由で直接検査する 2 proof。step proof は任意長・任意内容 prefix、任意 idx/size/scalar で
   spc=1 transition、accepted/rejected exact complement、tuple append、idx 進行、prefix 保存を照合する。terminal proof は
-  overflow error の absorbing state、accepted exact finish、trailing rejection、empty success、representative nonzero index seam witnessに加え、
+  overflow error の direct first-error Result と partial append、accepted exact finish、trailing rejection、empty success、representative nonzero index seam witnessに加え、
   already-expanded `per_chunk` 長1..=4・全 entry `spc=1` の finite shapeを exhaustive case splitし、各 shape の symbolic `chunk_i` について
-  production outer-loop seam `append_chunk_map_entry` の index pairing、exactly one append、`Rejected` absorbing を distinct `sd`/offset scalar で照合する。
+  production outer-loop seam `append_chunk_map_entry` の index pairing、exactly one append、direct first-error Result を distinct `sd`/offset scalar で照合する。
   この Pass は adapter の 1 transition、finite terminal contract、finite expanded input上の symbolic index quantificationに限り、
   arbitrary prefix と index pairing の合成、outer loop 全体の arbitrary-length composition、spc!=1、stsc expansion、direct loop frame contract、
   allocation/Vec frame、sentinel conversion、cross-language oracle equivalence、Property overall は NotRun。
   [adapter refinement](../../evidence/al274-mp4-c1-production-caller-refinement/verification.md)と
-  [OL1b の境界・mutation・実測](../../evidence/al274-mp4-c1-symbolic-index/verification.md)。
+  [OL1b の境界・mutation・実測](../../evidence/al274-mp4-c1-symbolic-index/verification.md)。proof-cost decomposition 後の現行 regression は [finite-shape cost evidence](../../evidence/al274-mp4-finite-shape-cost/verification.md)。
 - **MP4-PCM-EXTRACT-007 C1 spc=2 outer-loop seam composition**:
-  production `append_chunk_map_entry`、`append_chunk_samples`、`ChunkMapBuilder` を直接呼ぶ 4 proof。
+  production `append_chunk_map_entry`、`append_chunk_samples`、`finish_chunk_map` を直接呼ぶ 4 proof。
   already-expanded `per_chunk` 長4を固定し、position 0..3 を exhaustive finite case splitで覆う。target entry は `spc=2`、
-  decoy entry は `spc=1` の distinct `sd`/offset、`sizes` は len2 exact/full u32、target base は full u64、初期 builder は empty/Rejected。
+  decoy entry は `spc=1` の distinct `sd`/offset、`sizes` は len2 exact/full u32、target base は full u64、初期 state は empty samples/idx。
   same-index pairing、accepted 2 tuple の ordered concatenation/cursor arithmetic/exact consumption、first/second end overflow の
-  accepted/rejected exact complement、`Rejected` absorbing を independent scalar oracle で照合する。
+  accepted/rejected exact complement を independent scalar oracle で照合する。
   `kani::assume`、fmt/alloc/IO stub、proof-only production 置換は使わない。
   この Pass は len4 fixed/constant position case splitの 1 iteration seam に限り、arbitrary prefix composition、outer loop 全体、
   Vec frame/allocation、arbitrary spc/spc>=3、missing/trailing synthesis、stsc expansion、sentinel conversion、cross-language oracle equivalence、
   parser whole-call、Property overall は NotRun。
-  [境界・mutation・実測](../../evidence/al274-mp4-c1-spc2-outer-seam/verification.md)。
+  [境界・mutation・実測](../../evidence/al274-mp4-c1-spc2-outer-seam/verification.md)。proof-cost decomposition 後の現行 regression は [finite-shape cost evidence](../../evidence/al274-mp4-finite-shape-cost/verification.md)。
 - **MP4-PCM-EXTRACT-007 C1 table→map モデル**:
   任意有限 run/chunk/sample、u64 chunk base、u32 size/spc/sd、任意の既処理 prefix を対象に、stsc run 展開と sample append の空の base/任意の 1 step、table exhaustion を Z3 で検査した。
   frontier/cursor の進行、checked offset、prefix 保存、size 0 の cursor 進行、最終 sample の overflow 拒否、残余 size の拒否を検査する。
@@ -1129,7 +1129,7 @@ RawVec/Layout/capacity 計算である。これらは検証対象の安全性・
   `"mp4-c1-caller-loop"` は production `build_chunk_map` の first-error stop / trailing rejection finite witness の 2 proof、
   `"mp4-c1-caller-success"` は production `build_chunk_map` の accepted ordered concatenation/index correspondence finite refinement の 1 proof、
   `"mp4-c1-arbitrary-caller"` は production `append_chunk_samples` の arbitrary-prefix unit append transition refinement の 1 proof、
-  `"mp4-c1-caller-adapter"` は production `ChunkMapBuilder` adapter の arbitrary-prefix step / terminal contract refinement、C1-PC-OL1a representative outer-loop seam witness、C1-PC-OL1b symbolic index quantification の 2 proof、
+  `"mp4-c1-caller-adapter"` は production `append_chunk_map_entry` / `finish_chunk_map` seam の arbitrary-prefix step / terminal contract refinement、C1-PC-OL1a representative outer-loop seam witness、C1-PC-OL1b symbolic index quantification の 2 proof、
   `"mp4-c1-spc2-outer-seam"` は C1-PC-SPC2-OL1 spc=2 outer-loop seam composition の 4 proof、
   `"mp4-pcm-extraction"` は MP4-PCM-EXTRACT-007 scalar subboundary
   の 5 proof、`"mp4-pcm-stream-copy"` は MP4-PCM-EXTRACT-007 stream-copy subboundary
@@ -1194,7 +1194,7 @@ RawVec/Layout/capacity 計算である。これらは検証対象の安全性・
   MP4 spc 3/4・sizes len 3/4・multi-chunk end-to-end finite-shape proof を再実行する。
   raw log の proof 結果、unwinding assertion、600 秒以内、ピーク RSS 4 GiB 未満を確認する。
   end-to-end composition は u8 bounded scalar であり、full-width overflow exactness は append seam の証拠と合成して読む。
-  current fresh verdict は `mp4_chunk_map_end_to_end_len3_multi_chunk_fixed_shape_exact` の proof-cost blow-up により NotRun で、historical pre-refactor Pass/cost を current assurance へ転用しない。この cost decomposition は issue #274 の follow-up slice で扱う。
+  current fresh verdict は proof-cost decomposition 後に Pass で、historical pre-refactor Pass/cost を current assurance へ転用しない。原因分析・cost profile・mutation/revert 証拠は `evidence/al274-mp4-finite-shape-cost/` を参照する。
   変更時は `mp4-table-chunk-map`、`mp4-table-time` と native parser test も確認する。
 - `AL_KANI_HARNESS_GROUP=mp4-pcm-first-selection AL_KANI_TIMEOUT_MS=600000 mise run test-formal-kani`:
   MP4 fixed 2-entry first PCM selection の first-match/skip-first/complement を再実行する。
