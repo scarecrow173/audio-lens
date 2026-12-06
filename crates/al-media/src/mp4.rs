@@ -759,74 +759,46 @@ fn append_chunk_samples(
     Ok(())
 }
 
-enum ChunkMapBuilder {
-    Building {
-        samples: Vec<(u64, u32, u32)>,
-        idx: usize,
-    },
-    Rejected(MediaError),
-}
-
-impl ChunkMapBuilder {
-    fn new(sample_capacity: usize) -> Self {
-        Self::Building {
-            samples: Vec::with_capacity(sample_capacity),
-            idx: 0,
-        }
-    }
-
-    fn append_chunk(self, sizes: &[u32], chunk_offset: u64, spc: u32, sd: u32) -> Self {
-        match self {
-            Self::Building {
-                mut samples,
-                mut idx,
-            } => match append_chunk_samples(&mut samples, sizes, &mut idx, chunk_offset, spc, sd) {
-                Ok(()) => Self::Building { samples, idx },
-                Err(error) => Self::Rejected(error),
-            },
-            Self::Rejected(error) => Self::Rejected(error),
-        }
-    }
-
-    fn finish(self, sizes_len: usize) -> Result<ChunkMap, MediaError> {
-        match self {
-            Self::Building { samples, idx } => {
-                if idx != sizes_len {
-                    return Err(MediaError::malformed(
-                        "stsz declares more samples than stsc maps",
-                    ));
-                }
-                Ok(ChunkMap { samples })
-            }
-            Self::Rejected(error) => Err(error),
-        }
-    }
-}
-
 fn append_chunk_map_entry(
-    builder: ChunkMapBuilder,
+    samples: &mut Vec<(u64, u32, u32)>,
     sizes: &[u32],
+    idx: &mut usize,
     chunk_offsets: &[u64],
     per_chunk: &[(u32, u32)],
     chunk_i: usize,
-) -> ChunkMapBuilder {
+) -> Result<(), MediaError> {
     let &(spc, sd) = &per_chunk[chunk_i];
-    builder.append_chunk(sizes, chunk_offsets[chunk_i], spc, sd)
+    append_chunk_samples(samples, sizes, idx, chunk_offsets[chunk_i], spc, sd)
+}
+
+fn finish_chunk_map(
+    samples: Vec<(u64, u32, u32)>,
+    idx: usize,
+    sizes_len: usize,
+) -> Result<ChunkMap, MediaError> {
+    if idx != sizes_len {
+        return Err(MediaError::malformed(
+            "stsz declares more samples than stsc maps",
+        ));
+    }
+    Ok(ChunkMap { samples })
 }
 
 fn build_chunk_map(table: &SampleTable) -> Result<ChunkMap, MediaError> {
     let per_chunk = chunk_samples(&table.stsc, table.chunk_offsets.len())?;
-    let mut builder = ChunkMapBuilder::new(table.sizes.len());
+    let mut samples = Vec::with_capacity(table.sizes.len());
+    let mut idx = 0usize;
     for chunk_i in 0..per_chunk.len() {
-        builder = append_chunk_map_entry(
-            builder,
+        append_chunk_map_entry(
+            &mut samples,
             &table.sizes,
+            &mut idx,
             &table.chunk_offsets,
             &per_chunk,
             chunk_i,
-        );
+        )?;
     }
-    builder.finish(table.sizes.len())
+    finish_chunk_map(samples, idx, table.sizes.len())
 }
 
 fn audio_unavailable(
@@ -2877,10 +2849,10 @@ mod proofs {
     #[kani::proof]
     #[kani::unwind(4)]
     fn mp4_c1_caller_adapter_step_arbitrary_prefix_exact() {
-        let samples = any_vec_with_spare::<(u64, u32, u32)>();
+        let mut samples = any_vec_with_spare::<(u64, u32, u32)>();
         let sizes = kani::arbitrary::any_vec_unbounded::<u32>();
         kani::assume(sizes.len() <= C1_ARBITRARY_PREFIX_ALLOC_LIMIT);
-        let idx = samples.len();
+        let mut idx = samples.len();
         kani::assume(idx <= sizes.len());
         let chunk_offset: u64 = kani::any();
         let sd: u32 = kani::any();
@@ -2898,21 +2870,34 @@ mod proofs {
             .map(|size| u128::from(chunk_offset) + u128::from(size) > u128::from(u64::MAX))
             .unwrap_or(false);
         let expected_advance = size_at_idx.is_some() && !overflows;
-        let builder = ChunkMapBuilder::Building { samples, idx };
+        let per_chunk = [(1, sd)];
+        let chunk_offsets = [chunk_offset];
 
-        let builder = builder.append_chunk(&sizes, chunk_offset, 1, sd);
+        let actual = append_chunk_map_entry(
+            &mut samples,
+            &sizes,
+            &mut idx,
+            &chunk_offsets,
+            &per_chunk,
+            0,
+        );
 
-        let advanced = matches!(&builder, ChunkMapBuilder::Building { .. });
-        assert_eq!(advanced, expected_advance);
-        if let ChunkMapBuilder::Building { samples, idx } = &builder {
-            let size = size_at_idx.expect("advanced transition has a size");
-            assert!(!overflows);
-            assert_eq!(*idx, old_idx + 1);
+        assert_eq!(actual.is_ok(), expected_advance);
+        assert_eq!(actual.is_err(), !expected_advance);
+        if let Some(size) = size_at_idx {
             assert_eq!(samples.len(), old_len + 1);
             assert_eq!(samples[old_len], (chunk_offset, size, sd));
-            if witness_live {
-                assert_eq!(samples[witness_pos], witness_value);
+            if overflows {
+                assert_eq!(idx, old_idx);
+            } else {
+                assert_eq!(idx, old_idx + 1);
             }
+        } else {
+            assert_eq!(samples.len(), old_len);
+            assert_eq!(idx, old_idx);
+        }
+        if witness_live {
+            assert_eq!(samples[witness_pos], witness_value);
         }
     }
 
@@ -2932,17 +2917,23 @@ mod proofs {
             (1, sd.wrapping_add(3)),
         ];
         let chunk_offsets = [1, 2, u64::MAX, 3];
-        let builder = ChunkMapBuilder::new(sizes.len());
-        let builder = append_chunk_map_entry(builder, &sizes, &chunk_offsets, &per_chunk, chunk_i)
-            .append_chunk(&sizes, 0, 1, sd);
-        let sticky = builder.finish(sizes.len());
-        let rejected = ChunkMapBuilder::Rejected(MediaError::malformed(""));
-        let rejected =
-            append_chunk_map_entry(rejected, &sizes, &chunk_offsets, &per_chunk, chunk_i);
+        let mut overflowing_samples = Vec::with_capacity(sizes.len());
+        let mut overflowing_idx = 0usize;
+        let overflow = append_chunk_map_entry(
+            &mut overflowing_samples,
+            &sizes,
+            &mut overflowing_idx,
+            &chunk_offsets,
+            &per_chunk,
+            chunk_i,
+        );
         assert!(matches!(
-            rejected,
-            ChunkMapBuilder::Rejected(MediaError::Malformed { ref reason }) if reason.is_empty()
+            overflow,
+            Err(MediaError::Malformed { ref reason }) if reason == "chunk offset overflows"
         ));
+        assert_eq!(overflowing_samples.len(), 1);
+        assert_eq!(overflowing_samples[0], (u64::MAX, size, sd));
+        assert_eq!(overflowing_idx, 0);
 
         macro_rules! check_symbolic_index_case {
             ($len:literal, $per_chunk:expr, $chunk_offsets:expr) => {{
@@ -2950,22 +2941,22 @@ mod proofs {
                 kani::assume(chunk_i < $len);
                 let per_chunk: [(u32, u32); $len] = $per_chunk;
                 let chunk_offsets: [u64; $len] = $chunk_offsets;
-                let builder = ChunkMapBuilder::new(sizes.len());
-                let builder =
-                    append_chunk_map_entry(builder, &sizes, &chunk_offsets, &per_chunk, chunk_i);
+                let mut samples = Vec::with_capacity(sizes.len());
+                let mut idx = 0usize;
+                let appended = append_chunk_map_entry(
+                    &mut samples,
+                    &sizes,
+                    &mut idx,
+                    &chunk_offsets,
+                    &per_chunk,
+                    chunk_i,
+                );
+                assert!(appended.is_ok());
                 let expected = (chunk_offsets[chunk_i], size, per_chunk[chunk_i].1);
-                let finished = builder.finish(sizes.len());
+                let finished = finish_chunk_map(samples, idx, sizes.len());
                 assert!(matches!(
                     finished,
                     Ok(ChunkMap { ref samples }) if samples.as_slice() == [expected]
-                ));
-
-                let rejected = ChunkMapBuilder::Rejected(MediaError::malformed(""));
-                let rejected =
-                    append_chunk_map_entry(rejected, &sizes, &chunk_offsets, &per_chunk, chunk_i);
-                assert!(matches!(
-                    rejected,
-                    ChunkMapBuilder::Rejected(MediaError::Malformed { ref reason }) if reason.is_empty()
                 ));
             }};
         }
@@ -2988,27 +2979,31 @@ mod proofs {
             [0, 16, 32, 48]
         );
 
-        assert!(matches!(
-            sticky,
-            Err(MediaError::Malformed { ref reason }) if reason == "chunk offset overflows"
-        ));
-
-        let accepted = ChunkMapBuilder::new(sizes.len())
-            .append_chunk(&sizes, 0, 1, sd)
-            .finish(sizes.len());
+        let mut accepted_samples = Vec::with_capacity(sizes.len());
+        let mut accepted_idx = 0usize;
+        let accepted_append = append_chunk_map_entry(
+            &mut accepted_samples,
+            &sizes,
+            &mut accepted_idx,
+            &[0],
+            &[(1, sd)],
+            0,
+        );
+        assert!(accepted_append.is_ok());
+        let accepted = finish_chunk_map(accepted_samples, accepted_idx, sizes.len());
         assert!(matches!(
             accepted,
             Ok(ChunkMap { ref samples }) if samples.as_slice() == [(0, size, sd)]
         ));
 
-        let trailing = ChunkMapBuilder::new(sizes.len()).finish(sizes.len());
+        let trailing = finish_chunk_map(Vec::with_capacity(sizes.len()), 0, sizes.len());
         assert!(matches!(
             trailing,
             Err(MediaError::Malformed { ref reason })
                 if reason == "stsz declares more samples than stsc maps"
         ));
 
-        let empty = ChunkMapBuilder::new(0).finish(0);
+        let empty = finish_chunk_map(Vec::new(), 0, 0);
         assert!(matches!(
             empty,
             Ok(ChunkMap { ref samples }) if samples.is_empty()
@@ -3037,39 +3032,38 @@ mod proofs {
             let accept = first_end <= u128::from(u64::MAX)
                 && second_end <= u128::from(u64::MAX);
 
-            let builder = ChunkMapBuilder::new(sizes.len());
-            let builder =
-                append_chunk_map_entry(builder, &sizes, &chunk_offsets, &per_chunk, $pos);
-            let finished = builder.finish(sizes.len());
+            let mut samples = Vec::with_capacity(sizes.len());
+            let mut idx = 0usize;
+            let actual = append_chunk_map_entry(
+                &mut samples,
+                &sizes,
+                &mut idx,
+                &chunk_offsets,
+                &per_chunk,
+                $pos,
+            );
 
-            assert_eq!(finished.is_ok(), accept);
-            assert_eq!(finished.is_err(), !accept);
-            match finished {
-                Ok(map) => {
-                    let midpoint = first_end as u64;
-                    assert!(accept);
-                    assert_eq!(map.samples.len(), 2);
-                    assert_eq!(map.samples[0], (target_base, size0, sd));
-                    assert_eq!(map.samples[1], (midpoint, size1, sd));
+            assert_eq!(actual.is_ok(), accept);
+            assert_eq!(actual.is_err(), !accept);
+            if accept {
+                assert_eq!(idx, sizes.len());
+                let finished = finish_chunk_map(samples, idx, sizes.len());
+                match finished {
+                    Ok(map) => {
+                        let midpoint = first_end as u64;
+                        assert_eq!(map.samples.len(), 2);
+                        assert_eq!(map.samples[0], (target_base, size0, sd));
+                        assert_eq!(map.samples[1], (midpoint, size1, sd));
+                    }
+                    Err(_) => unreachable!("accepted exact shape finishes"),
                 }
-                Err(error) => {
-                    assert!(!accept);
-                    assert!(matches!(
-                        error,
-                        MediaError::Malformed { ref reason }
-                            if reason == "chunk offset overflows"
-                    ));
-                }
+            } else {
+                assert!(matches!(
+                    actual,
+                    Err(MediaError::Malformed { ref reason })
+                        if reason == "chunk offset overflows"
+                ));
             }
-
-            let rejected = ChunkMapBuilder::Rejected(MediaError::malformed(""));
-            let rejected =
-                append_chunk_map_entry(rejected, &sizes, &chunk_offsets, &per_chunk, $pos);
-            assert!(matches!(
-                rejected,
-                ChunkMapBuilder::Rejected(MediaError::Malformed { ref reason })
-                    if reason.is_empty()
-            ));
         }};
     }
 
