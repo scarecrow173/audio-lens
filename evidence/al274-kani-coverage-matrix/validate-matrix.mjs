@@ -725,6 +725,17 @@ if (matrix) {
   ) {
     fail("MP4-TABLE-005 design evidence or requirement/verdict mismatch");
   }
+  const renderedMatrixPath = "evidence/al274-kani-coverage-matrix/coverage-matrix.md";
+  if (exists(renderedMatrixPath) && matrix.group_costs) {
+    const rendered = read(renderedMatrixPath);
+    for (const [group, cost] of Object.entries(matrix.group_costs)) {
+      if (cost?.verdict === "pass") continue;
+      if (rendered.includes(`${group} Pass`))
+        fail(
+          `coverage-matrix.md renders ${group} as unqualified Pass although current fresh verdict is ${cost?.verdict}; historical/fresh separation required`,
+        );
+    }
+  }
   const costDesign = matrix.cost_matrix_design;
   if (
     !costDesign?.evidence_path ||

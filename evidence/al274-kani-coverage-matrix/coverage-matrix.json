@@ -8420,7 +8420,7 @@
           "id": "C1 sample table → chunk map",
           "precondition": "parser が stts/stsz count 一致と table validation を通し、build_chunk_map が idx=0・空 prefix から同じ append transition を適用する",
           "postcondition": "各 chunk の ordered suffix を prefix 保持で追加し、count mismatch/overflow では map を返さない",
-          "evidence": "mp4-table-finite-shape Pass + mp4_chunk_map_prefix_step_bounded_exact Pass + mp4-c1-arbitrary-caller Pass + mp4-c1-caller-adapter Pass + mp4-c1-spc2-outer-seam Pass + 独立 C1 モデルの帰納義務 Pass + multi-chunk parser oracle",
+          "evidence": "mp4-table-finite-shape（5/6 harness current Pass / end-to-end current fresh NotRun。Pass/cost は historical pre-refactor evidence only で current coverage に数えない） + mp4_chunk_map_prefix_step_bounded_exact Pass + mp4-c1-arbitrary-caller Pass + mp4-c1-caller-adapter Pass + mp4-c1-spc2-outer-seam Pass + 独立 C1 モデルの帰納義務 Pass + multi-chunk parser oracle",
           "residual": "adapter step/terminal refinement、C1-PC-OL1a representative outer-loop seam、C1-PC-OL1b finite-shape symbolic index quantification、C1-PC-SPC2-OL1 spc=2 finite seam composition は Pass だが、arbitrary prefix と index pairing の合成、Rust outer loop 任意長接続、usize/u32 sentinel、invalid run exact complement、arbitrary spc/spc>=3/missing-trailing synthesis/stsc expansion、cross-language memory-model equivalenceは NotRun。spc/sizes len 5+ と whole parser symbolic proofは未証明"
         },
         {

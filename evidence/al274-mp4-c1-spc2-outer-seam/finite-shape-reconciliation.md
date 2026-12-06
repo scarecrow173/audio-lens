@@ -40,3 +40,7 @@ Coordinator gate summary は historical を 127936 steps / 5535 VCC と記録し
 ## follow-up ownership
 
 finite-shape proof-cost decomposition は issue #274 の Coordinator-owned follow-up slice へ分離する。この slice では proof-cost decomposition を実装せず、finite-shape lane も再実行しない。MP4-TABLE-005 overall は coverage matrix 上 NotRun に戻し、current fresh verdict が Pass になるまで Pass へ戻さない。
+
+## round-3 rendering fix
+
+gate round-3 で、coverage matrix の MP4-PCM-EXTRACT-007 C1 connection assembly が `mp4-table-finite-shape Pass` を無修飾で render し、current coverage と誤読できる表現だったため修正した。`build-matrix.mjs` の当該 evidence 文字列を `mp4-table-finite-shape（5/6 harness current Pass / end-to-end current fresh NotRun。Pass/cost は historical pre-refactor evidence only で current coverage に数えない）` へ変更し、builder と validator の両方に「current fresh verdict が pass でない group を無修飾 `<group> Pass` として render したら失敗」とする fail-closed guard を追加した。proof、harness、runner、timeout policy の変更や Kani lane の再実行はない。

@@ -2467,7 +2467,7 @@ const matrix = {
           postcondition:
             "各 chunk の ordered suffix を prefix 保持で追加し、count mismatch/overflow では map を返さない",
           evidence:
-            "mp4-table-finite-shape Pass + mp4_chunk_map_prefix_step_bounded_exact Pass + mp4-c1-arbitrary-caller Pass + mp4-c1-caller-adapter Pass + mp4-c1-spc2-outer-seam Pass + 独立 C1 モデルの帰納義務 Pass + multi-chunk parser oracle",
+            "mp4-table-finite-shape（5/6 harness current Pass / end-to-end current fresh NotRun。Pass/cost は historical pre-refactor evidence only で current coverage に数えない） + mp4_chunk_map_prefix_step_bounded_exact Pass + mp4-c1-arbitrary-caller Pass + mp4-c1-caller-adapter Pass + mp4-c1-spc2-outer-seam Pass + 独立 C1 モデルの帰納義務 Pass + multi-chunk parser oracle",
           residual:
             "adapter step/terminal refinement、C1-PC-OL1a representative outer-loop seam、C1-PC-OL1b finite-shape symbolic index quantification、C1-PC-SPC2-OL1 spc=2 finite seam composition は Pass だが、arbitrary prefix と index pairing の合成、Rust outer loop 任意長接続、usize/u32 sentinel、invalid run exact complement、arbitrary spc/spc>=3/missing-trailing synthesis/stsc expansion、cross-language memory-model equivalenceは NotRun。spc/sizes len 5+ と whole parser symbolic proofは未証明",
         },
@@ -2710,6 +2710,13 @@ if (matrix.cost_matrix?.assurance_pack) {
 `;
 }
 
+for (const [g, c] of Object.entries(groupCost)) {
+  if (c.verdict === "pass") continue;
+  if (md.includes(`${g} Pass`))
+    throw new Error(
+      `coverage-matrix: group ${g} has current verdict ${c.verdict} but renders as unqualified Pass; qualify historical/fresh separation`,
+    );
+}
 fs.writeFileSync(path.join(outDir, "coverage-matrix.md"), md);
 
 let cost = `# AL#274 assurance-cost matrix\n\nこの表は観測済み proof/group の費用を記録する。[完全 cost matrix の設計](cost-matrix-design.md)は Property/assurance pack、legacy inventory、mutation、cache/lane、再実行シナリオと比較条件を定義する。Property/pack は未計測で、欠測を補間しない。旧 whole-call timeout は proof 完了時間に含めない。\n\n## Group別 canonical/post-revert cost\n\n| group | lane | verdict | proofs | total elapsed | max RSS | 再実行costの解釈 | comparability |\n| --- | --- | --- | ---: | ---: | ---: | --- | --- |\n`;
