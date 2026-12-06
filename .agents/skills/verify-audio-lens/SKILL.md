@@ -249,6 +249,9 @@ mise run test-formal-kani   # Kani bounded proofs, environment-gated
   (`mp4_chunk_map_prefix_step_bounded_exact`,
   `mp4_extract_sample_bytes_prefix_step_bounded_exact`, and the width-specific
   `mp4_decode_pcm_integer/float_prefix_step_*_bounded_exact` proofs);
+  `AL_KANI_HARNESS_GROUP="mp4-c1-spc2-outer-seam"` selects the four Required
+  MP4-PCM-EXTRACT-007 C1-PC-SPC2-OL1 spc=2 outer-loop seam composition proofs
+  (`mp4_c1_spc2_outer_seam_pos*_bounded_exact`);
   `AL_KANI_HARNESS_GROUP="mp4-pcm-extraction"` selects the five Required
   MP4-PCM-EXTRACT-007 scalar subboundary proofs (`mp4_sample_byte_range_exact`
   and `mp4_pcm_integer_sample_width8/16/24/32_exact`);
@@ -457,7 +460,14 @@ mise run test-formal-kani   # Kani bounded proofs, environment-gated
   これは spc=1 adapter step と finite terminal witness の保証であり、outer loop 任意長合成、spc!=1/stsc expansion、cross-language oracle equivalence、parser whole-call、Property overall は保証外である。
   近傍の `mp4-c1-arbitrary-caller`、C1 finite regression、`mp4-pcm-connection`、
   `mp4-table-chunk-map`、`mise run test al-media` と `mise run test-formal` も実行する。証跡は
-  `evidence/al274-mp4-c1-production-caller-refinement/` を参照する。
+  `evidence/al274-mp4-c1-production-caller-refinement/` と `evidence/al274-mp4-c1-symbolic-index/` を参照する。
+- MP4 C1 spc=2 intra-chunk transition または outer-loop seam を変更する場合は
+  `AL_KANI_HARNESS_GROUP=mp4-c1-spc2-outer-seam AL_KANI_TIMEOUT_MS=600000 mise run test-formal-kani`
+  を実行し、4 proof の raw success、lane pass、600 秒以内、実測 RSS を確認する。
+  これは len4 fixed/position 0..3 finite case split・empty initial stateの 1 iteration seam の保証であり、outer loop 任意長合成、arbitrary prefix composition、Vec frame/allocation、arbitrary spc/spc>=3、missing/trailing synthesis、stsc expansion、cross-language oracle equivalence、parser whole-call、Property overall は保証外である。
+  近傍の `mp4-c1-caller-adapter`、`mp4-c1-arbitrary-caller`、C1 finite regression、`mp4-pcm-connection`、
+  `mp4-table-chunk-map`、`mise run test al-media` と `mise run test-formal` も実行する。証跡は
+  `evidence/al274-mp4-c1-spc2-outer-seam/` を参照する。
 - For a change to AVI audio selection or append order, run
   `AL_KANI_HARNESS_GROUP=avi-wb-concatenation AL_KANI_TIMEOUT_MS=600000 mise run test-formal-kani`
   and check both the verdict and the raw proof result. Unlike the `strf`

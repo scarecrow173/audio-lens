@@ -1,0 +1,21 @@
+{
+  "id": "intra-chunk-cursor-reset",
+  "production_file": "crates/al-media/src/mp4.rs",
+  "mutation": "append_chunk_samples で checked_add 後に offset = chunk_offset を挿入し、spc=2 の 2 件目を chunk base へ戻す",
+  "evidence_path": "evidence/al274-mp4-c1-spc2-outer-seam/kani-mutation-cursor",
+  "lane_log": "evidence/al274-mp4-c1-spc2-outer-seam/kani-mutation-cursor-lane.txt",
+  "exit_code": 1,
+  "detected": true,
+  "failed_assertions": ["finished.is_ok() == accept", "map.samples[1] == (midpoint, size1, sd)"],
+  "harnesses": [
+    "mp4_c1_spc2_outer_seam_pos0_bounded_exact",
+    "mp4_c1_spc2_outer_seam_pos1_bounded_exact",
+    "mp4_c1_spc2_outer_seam_pos2_bounded_exact",
+    "mp4_c1_spc2_outer_seam_pos3_bounded_exact"
+  ],
+  "byte_for_byte_revert": true,
+  "original_sha256": "b7f6b08ef0ddd4e0ccf9ec55e659232ee49c2d25d4457c762050fa068c7020ba",
+  "mutated_sha256": "d4b830822636b9127e15ca54a82738c2979eda162a9ccc4417e402a38d9eca15",
+  "restored_sha256": "b7f6b08ef0ddd4e0ccf9ec55e659232ee49c2d25d4457c762050fa068c7020ba",
+  "cmp_exit_code": 0
+}

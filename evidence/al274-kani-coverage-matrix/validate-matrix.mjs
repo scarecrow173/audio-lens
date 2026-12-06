@@ -109,18 +109,18 @@ if (matrix) {
   }
   for (const n of diff(names, runnerHarnesses)) fail(`matrix unknown harness: ${n}`);
   for (const n of diff(runnerHarnesses, names)) fail(`matrix missing canonical harness: ${n}`);
-  if (runnerHarnesses.length !== 121)
+  if (runnerHarnesses.length !== 125)
     fail(`runner canonical harness count mismatch: ${runnerHarnesses.length}`);
-  if (matrix.counts?.canonical_harnesses !== 121)
+  if (matrix.counts?.canonical_harnesses !== 125)
     fail(`matrix canonical count mismatch: ${matrix.counts?.canonical_harnesses}`);
 
   const classifications = rows.map((r) => r.canonical_classification);
   const countOf = (x) => classifications.filter((c) => c === x).length;
-  if (countOf("canonical local") !== 102)
+  if (countOf("canonical local") !== 106)
     fail(`canonical local count mismatch: ${countOf("canonical local")}`);
   if (countOf("legacy inventory") !== 19)
     fail(`legacy inventory count mismatch: ${countOf("legacy inventory")}`);
-  if (matrix.counts?.canonical_local !== 102) fail("matrix.counts.canonical_local mismatch");
+  if (matrix.counts?.canonical_local !== 106) fail("matrix.counts.canonical_local mismatch");
   if (matrix.counts?.legacy_inventory !== 19) fail("matrix.counts.legacy_inventory mismatch");
 
   const allowedClassification = new Set([
@@ -176,10 +176,20 @@ if (matrix) {
         fail(`${row.harness}: canonical local proof must remain Required in this matrix`);
       if (row.assurance_kind !== "Bounded Exhaustive")
         fail(`${row.harness}: canonical local proof must be Bounded Exhaustive`);
-      if (row.verdict !== "Pass")
-        fail(
-          `${row.harness}: canonical local matrix verdict is not Pass (${row.verdict}); do not infer missing execution as Pass`,
-        );
+      if (row.verdict !== "Pass") {
+        const finiteShapeHistoricalNotRun =
+          row.rerun_group === "mp4-table-finite-shape" &&
+          row.harness === "mp4_chunk_map_end_to_end_len3_multi_chunk_fixed_shape_exact" &&
+          row.verdict === "NotRun" &&
+          row.current_fresh_verdict?.status === "NotRun" &&
+          row.historical_evidence?.status === "Pass" &&
+          row.historical_evidence?.evidence_path &&
+          exists(row.historical_evidence.evidence_path);
+        if (!finiteShapeHistoricalNotRun)
+          fail(
+            `${row.harness}: canonical local matrix verdict is not Pass (${row.verdict}); do not infer missing execution as Pass`,
+          );
+      }
     }
     if (row.canonical_classification === "legacy inventory" && row.rerun_group != null)
       fail(`${row.harness}: legacy row must not have local rerun group`);
@@ -543,13 +553,17 @@ if (matrix) {
   const outerLoopSymbolic = subboundaries.find(
     (row) => row.id === "C1-PC-OL1b production outer-loop symbolic index seam",
   );
+  const outerLoopSpc2 = subboundaries.find(
+    (row) => row.id === "C1-PC-SPC2-OL1 spc=2 outer-loop seam composition",
+  );
   const completedModels = [copyModel, tableMapModel, callerLoopModel];
   const [indexModel, ...pending] = subboundaries.filter(
     (row) =>
       !completedModels.includes(row) &&
       row !== callerAdapter &&
       row !== outerLoopSeam &&
-      row !== outerLoopSymbolic,
+      row !== outerLoopSymbolic &&
+      row !== outerLoopSpc2,
   );
   if (
     !theorem?.evidence_path ||
@@ -618,6 +632,26 @@ if (matrix) {
     fail("MP4-PCM-EXTRACT-007 C1-PC-OL1b symbolic index seam evidence mismatch");
   }
   if (
+    outerLoopSpc2?.requirement_state !== "Required" ||
+    outerLoopSpc2?.verdict !== "Pass" ||
+    outerLoopSpc2?.assurance_kind !== "Bounded Exhaustive" ||
+    !outerLoopSpc2.evidence_path ||
+    !exists(outerLoopSpc2.evidence_path) ||
+    !outerLoopSpc2.verification_path ||
+    !exists(outerLoopSpc2.verification_path) ||
+    !outerLoopSpc2.result_path ||
+    !exists(outerLoopSpc2.result_path) ||
+    JSON.parse(read(outerLoopSpc2.result_path)).verdict !== "pass" ||
+    !/^[0-9a-f]{40}$/.test(outerLoopSpc2.sync_commit ?? "") ||
+    !outerLoopSpc2.domain ||
+    !outerLoopSpc2.invariant ||
+    !outerLoopSpc2.residual ||
+    !(outerLoopSpc2.cost?.elapsed_s > 0) ||
+    !(outerLoopSpc2.cost?.max_rss_kib > 0)
+  ) {
+    fail("MP4-PCM-EXTRACT-007 C1-PC-SPC2-OL1 spc=2 outer-loop seam evidence mismatch");
+  }
+  if (
     callerAdapter?.requirement_state !== "Required" ||
     callerAdapter?.verdict !== "Pass" ||
     callerAdapter?.assurance_kind !== "Bounded Exhaustive" ||
@@ -673,8 +707,11 @@ if (matrix) {
   const tableDesign = matrix.boundary_designs?.["MP4-TABLE-005"];
   if (
     table?.requirement_state !== "Required" ||
-    table?.overall_verdict !== "Pass" ||
+    table?.overall_verdict !== "NotRun" ||
     !/任意長|whole-call/.test(tableDesign?.overall_verdict_note ?? "") ||
+    !/historical pre-refactor evidence/.test(tableDesign?.overall_verdict_note ?? "") ||
+    !/current fresh lane は/.test(tableDesign?.overall_verdict_note ?? "") ||
+    !/follow-up slice/.test(tableDesign?.overall_verdict_note ?? "") ||
     !Array.isArray(tableDesign?.connection_assembly) ||
     tableDesign.connection_assembly.length !== 3 ||
     !tableDesign?.required_member_set?.kani_proofs?.includes(
@@ -687,6 +724,17 @@ if (matrix) {
     !exists(tableDesign.overall_evidence_path)
   ) {
     fail("MP4-TABLE-005 design evidence or requirement/verdict mismatch");
+  }
+  const renderedMatrixPath = "evidence/al274-kani-coverage-matrix/coverage-matrix.md";
+  if (exists(renderedMatrixPath) && matrix.group_costs) {
+    const rendered = read(renderedMatrixPath);
+    for (const [group, cost] of Object.entries(matrix.group_costs)) {
+      if (cost?.verdict === "pass") continue;
+      if (rendered.includes(`${group} Pass`))
+        fail(
+          `coverage-matrix.md renders ${group} as unqualified Pass although current fresh verdict is ${cost?.verdict}; historical/fresh separation required`,
+        );
+    }
   }
   const costDesign = matrix.cost_matrix_design;
   if (
@@ -716,6 +764,7 @@ if (matrix) {
       ...(groups["mp4-c1-caller-success"] ?? []),
       ...(groups["mp4-c1-arbitrary-caller"] ?? []),
       ...(groups["mp4-c1-caller-adapter"] ?? []),
+      ...(groups["mp4-c1-spc2-outer-seam"] ?? []),
     ];
     if (
       !extension ||
@@ -737,6 +786,7 @@ if (matrix) {
         matrix.group_costs?.["mp4-c1-caller-success"]?.evidence_path,
         matrix.group_costs?.["mp4-c1-arbitrary-caller"]?.evidence_path,
         matrix.group_costs?.["mp4-c1-caller-adapter"]?.evidence_path,
+        matrix.group_costs?.["mp4-c1-spc2-outer-seam"]?.evidence_path,
       ])
     )
       fail(

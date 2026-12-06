@@ -1,0 +1,19 @@
+== mp4-c1-caller-adapter ==
+mp4-c1-caller-adapter exit=0
+== mp4-c1-arbitrary-caller ==
+mp4-c1-arbitrary-caller exit=0
+== mp4-c1-caller-success ==
+mp4-c1-caller-success exit=0
+== mp4-c1-caller-loop ==
+mp4-c1-caller-loop exit=0
+== mp4-c1-size-exhaustion ==
+mp4-c1-size-exhaustion exit=0
+== mp4-c1-chunk-loop ==
+mp4-c1-chunk-loop exit=0
+== mp4-c1-production-seam ==
+mp4-c1-production-seam exit=0
+== mp4-pcm-connection ==
+mp4-pcm-connection exit=0
+== mp4-table-chunk-map ==
+mp4-table-chunk-map exit=0
+KANI_REGRESSIONS_ALL_EXIT:0

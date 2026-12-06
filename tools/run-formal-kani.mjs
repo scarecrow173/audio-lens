@@ -286,6 +286,12 @@ const MP4_C1_CALLER_ADAPTER_HARNESSES = [
   "mp4_c1_caller_adapter_step_arbitrary_prefix_exact",
   "mp4_c1_caller_adapter_terminal_contract_bounded_exact",
 ];
+const MP4_C1_SPC2_OUTER_SEAM_HARNESSES = [
+  "mp4_c1_spc2_outer_seam_pos0_bounded_exact",
+  "mp4_c1_spc2_outer_seam_pos1_bounded_exact",
+  "mp4_c1_spc2_outer_seam_pos2_bounded_exact",
+  "mp4_c1_spc2_outer_seam_pos3_bounded_exact",
+];
 const MP4_PCM_EXTRACTION_HARNESSES = [
   "mp4_sample_byte_range_exact",
   "mp4_pcm_integer_sample_width8_exact",
@@ -368,6 +374,7 @@ const HARNESS_GROUPS = {
   "mp4-c1-caller-success": MP4_C1_CALLER_SUCCESS_HARNESSES,
   "mp4-c1-arbitrary-caller": MP4_C1_ARBITRARY_CALLER_HARNESSES,
   "mp4-c1-caller-adapter": MP4_C1_CALLER_ADAPTER_HARNESSES,
+  "mp4-c1-spc2-outer-seam": MP4_C1_SPC2_OUTER_SEAM_HARNESSES,
   "mp4-pcm-extraction": MP4_PCM_EXTRACTION_HARNESSES,
   "mp4-pcm-stream-copy": MP4_PCM_STREAM_COPY_HARNESSES,
   "mp4-pcm-decode": MP4_PCM_DECODE_HARNESSES,
@@ -432,6 +439,7 @@ const HARNESSES = [
   ...MP4_C1_CALLER_SUCCESS_HARNESSES,
   ...MP4_C1_ARBITRARY_CALLER_HARNESSES,
   ...MP4_C1_CALLER_ADAPTER_HARNESSES,
+  ...MP4_C1_SPC2_OUTER_SEAM_HARNESSES,
   ...MP4_PCM_EXTRACTION_HARNESSES,
   ...MP4_PCM_STREAM_COPY_HARNESSES,
   ...MP4_PCM_DECODE_HARNESSES,
