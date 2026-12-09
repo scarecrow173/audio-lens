@@ -1,0 +1,26 @@
+[test] $ cargo test --locked -p al-cli --test observability emitted_fields_stay_metadata_sized
+   Compiling al-cli v0.1.0 (G:\orca\workspaces\audio-lens\al392-obs-fixture-provenance\crates\al-cli)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.12s
+     Running tests\observability.rs (target\debug\deps\observability-7b393caa9b58ce23.exe)
+
+running 1 test
+test emitted_fields_stay_metadata_sized ... FAILED
+
+failures:
+
+---- emitted_fields_stay_metadata_sized stdout ----
+
+thread 'emitted_fields_stay_metadata_sized' (37944) panicked at crates\al-cli\tests\common\obs_case.rs:58:13:
+failed to create OBS case artifact directory G:/orca/workspaces/audio-lens/al392-obs-fixture-provenance/evidence/al392-obs-fixture-provenance/artifacts/artifact-write-blocker: 既に存在するファイルを作成することはできません。 (os error 183)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    emitted_fields_stay_metadata_sized
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 12 filtered out; finished in 0.02s
+
+error: test failed, to rerun pass `-p al-cli --test observability`
+mbx[cache]: 0 hits, 0 misses, 1 incremental; 0 B downloaded, 0 B uploaded, 0 B stored locally
+mbx[savings]: 8d 43m not spent compiling, over 15842 builds. what you did instead is between you and the terminal.
+[test] ERROR task failed

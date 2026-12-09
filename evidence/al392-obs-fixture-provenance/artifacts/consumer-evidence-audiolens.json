@@ -1,0 +1,471 @@
+{
+  "schemaVersion": 2,
+  "kind": "consumer-verify-evidence",
+  "contract": "consumer-verify-tuple/v2",
+  "run": {
+    "workflow": "consumer-verify-local-probe",
+    "runId": "local-al392-8b218fcb",
+    "runAttempt": "1",
+    "runUrl": "https://github.com/scarecrow173/audio-lens/actions/runs/local-al392-8b218fcb",
+    "event": "local",
+    "repository": "scarecrow173/audio-lens"
+  },
+  "candidate": {
+    "ruviformRev": "39d245889dc875c47ccc6efa29f1fe2522fdc0d9"
+  },
+  "consumer": {
+    "name": "audiolens",
+    "repo": "scarecrow173/audio-lens",
+    "requestedRef": "scarecrow173/al392-obs-fixture-provenance",
+    "resolvedSha": "8b218fcb393d68b3efe92b23eded3277b61cfa5a",
+    "expectedSha": "8b218fcb393d68b3efe92b23eded3277b61cfa5a",
+    "shaMatch": true
+  },
+  "accessMode": "local",
+  "tuple": {
+    "ruviformRev": "39d245889dc875c47ccc6efa29f1fe2522fdc0d9",
+    "consumerResolvedSha": "8b218fcb393d68b3efe92b23eded3277b61cfa5a",
+    "contract": "consumer-verify-tuple/v2"
+  },
+  "lanes": [
+    {
+      "name": "OBS logging oracle (al-cli --test observability)",
+      "command": "mise run test al-cli --test observability",
+      "feature": "consumer obs oracle",
+      "os": "windows-x86_64",
+      "outcome": "pass",
+      "reason": null,
+      "case_id": "audiolens-obs-logging-oracle",
+      "level": "OS-L1",
+      "environment_kind": "deterministic-backend",
+      "requirement": "Required",
+      "oracle": "observability",
+      "fixture_version": null,
+      "resolved_ruviform_sha": "39d245889dc875c47ccc6efa29f1fe2522fdc0d9",
+      "expected": null,
+      "observed": null,
+      "device": null,
+      "endpoint": null,
+      "plugin": null,
+      "abi": null,
+      "sdk": null,
+      "arch": null,
+      "os_ver": null,
+      "case_results": [
+        {
+          "case_id": "emitted-fields-stay-metadata-sized",
+          "oracle": "observability",
+          "fixture_version": null,
+          "expected": {
+            "duration_ms_field_present": true,
+            "failure_path_failed": true,
+            "oversized_field_count": 0,
+            "success_path_succeeded": true
+          },
+          "observed": {
+            "duration_ms_field_present": true,
+            "failure_path_failed": true,
+            "oversized_field_count": 0,
+            "success_path_succeeded": true
+          },
+          "emitter_result": "pass"
+        },
+        {
+          "case_id": "al-log-env-activates-logging-without-flags",
+          "oracle": "observability",
+          "fixture_version": "al-cli-observability-wav-s16le-mono-48khz-960f@sha256:9d8839460cf2e118e4154f4badec0dc44a5f3e4a4ed5a6bb77cdf31b711daeab",
+          "expected": {
+            "exit_success": true,
+            "file_count": 1
+          },
+          "observed": {
+            "exit_success": true,
+            "file_count": 1
+          },
+          "emitter_result": "pass"
+        },
+        {
+          "case_id": "file-text-format-switch",
+          "oracle": "observability",
+          "fixture_version": "al-cli-observability-wav-s16le-mono-48khz-960f@sha256:9d8839460cf2e118e4154f4badec0dc44a5f3e4a4ed5a6bb77cdf31b711daeab",
+          "expected": {
+            "exit_success": true,
+            "file_count": 1,
+            "file_has_stage_completed": true,
+            "first_line_not_json": true
+          },
+          "observed": {
+            "exit_success": true,
+            "file_count": 1,
+            "file_has_stage_completed": true,
+            "first_line_not_json": true
+          },
+          "emitter_result": "pass"
+        },
+        {
+          "case_id": "file-sink-emits-span-close-events",
+          "oracle": "observability",
+          "fixture_version": "al-cli-observability-wav-s16le-mono-48khz-960f@sha256:9d8839460cf2e118e4154f4badec0dc44a5f3e4a4ed5a6bb77cdf31b711daeab",
+          "expected": {
+            "exit_success": true,
+            "file_contains_time_busy": true,
+            "file_count": 1
+          },
+          "observed": {
+            "exit_success": true,
+            "file_contains_time_busy": true,
+            "file_count": 1
+          },
+          "emitter_result": "pass"
+        },
+        {
+          "case_id": "log-flag-enables-stderr-and-file-sinks",
+          "oracle": "observability",
+          "fixture_version": "al-cli-observability-wav-s16le-mono-48khz-960f@sha256:9d8839460cf2e118e4154f4badec0dc44a5f3e4a4ed5a6bb77cdf31b711daeab",
+          "expected": {
+            "exit_success": true,
+            "file_count": 1,
+            "file_has_duration_ms": true,
+            "file_has_stage_json": true,
+            "stderr_has_stage_completed": true,
+            "stderr_mentions_ingest": true
+          },
+          "observed": {
+            "exit_success": true,
+            "file_count": 1,
+            "file_has_duration_ms": true,
+            "file_has_stage_json": true,
+            "stderr_has_stage_completed": true,
+            "stderr_mentions_ingest": true
+          },
+          "emitter_result": "pass"
+        },
+        {
+          "case_id": "file-sink-init-failure-degrades-to-stderr",
+          "oracle": "observability",
+          "fixture_version": "al-cli-observability-wav-s16le-mono-48khz-960f@sha256:9d8839460cf2e118e4154f4badec0dc44a5f3e4a4ed5a6bb77cdf31b711daeab",
+          "expected": {
+            "degrade_warning_present": true,
+            "exit_success": true,
+            "stderr_has_stage_completed": true
+          },
+          "observed": {
+            "degrade_warning_present": true,
+            "exit_success": true,
+            "stderr_has_stage_completed": true
+          },
+          "emitter_result": "pass"
+        },
+        {
+          "case_id": "file-sink-retention-keeps-max-seven-files",
+          "oracle": "observability",
+          "fixture_version": "al-cli-observability-wav-s16le-mono-48khz-960f@sha256:9d8839460cf2e118e4154f4badec0dc44a5f3e4a4ed5a6bb77cdf31b711daeab",
+          "expected": {
+            "exit_success": true,
+            "file_count": 7,
+            "fresh_file_survives": true
+          },
+          "observed": {
+            "exit_success": true,
+            "file_count": 7,
+            "fresh_file_survives": true
+          },
+          "emitter_result": "pass"
+        },
+        {
+          "case_id": "stderr-json-format-switch",
+          "oracle": "observability",
+          "fixture_version": "al-cli-observability-wav-s16le-mono-48khz-960f@sha256:9d8839460cf2e118e4154f4badec0dc44a5f3e4a4ed5a6bb77cdf31b711daeab",
+          "expected": {
+            "exit_success": true,
+            "file_count": 1,
+            "has_json_lines": true,
+            "non_json_line_count": 0
+          },
+          "observed": {
+            "exit_success": true,
+            "file_count": 1,
+            "has_json_lines": true,
+            "non_json_line_count": 0
+          },
+          "emitter_result": "pass"
+        },
+        {
+          "case_id": "flag-overrides-env-and-empty-env-is-off",
+          "oracle": "observability",
+          "fixture_version": "al-cli-observability-wav-s16le-mono-48khz-960f@sha256:9d8839460cf2e118e4154f4badec0dc44a5f3e4a4ed5a6bb77cdf31b711daeab",
+          "expected": {
+            "empty_env_exit_success": true,
+            "empty_env_logs_created": false,
+            "flag_exit_success": true,
+            "flag_file_count": 1,
+            "flag_file_uses_text": true
+          },
+          "observed": {
+            "empty_env_exit_success": true,
+            "empty_env_logs_created": false,
+            "flag_exit_success": true,
+            "flag_file_count": 1,
+            "flag_file_uses_text": true
+          },
+          "emitter_result": "pass"
+        },
+        {
+          "case_id": "inspect-logs-to-stderr-only-and-keeps-stdout-json",
+          "oracle": "observability",
+          "fixture_version": "al-cli-observability-wav-s16le-mono-48khz-960f@sha256:9d8839460cf2e118e4154f4badec0dc44a5f3e4a4ed5a6bb77cdf31b711daeab",
+          "expected": {
+            "inspect_exit_success": true,
+            "inspect_logs_created": false,
+            "inspect_stdout_valid_json": true
+          },
+          "observed": {
+            "inspect_exit_success": true,
+            "inspect_logs_created": false,
+            "inspect_stdout_valid_json": true
+          },
+          "emitter_result": "pass"
+        },
+        {
+          "case_id": "logging-off-creates-no-log-files",
+          "oracle": "observability",
+          "fixture_version": "al-cli-observability-wav-s16le-mono-48khz-960f@sha256:9d8839460cf2e118e4154f4badec0dc44a5f3e4a4ed5a6bb77cdf31b711daeab",
+          "expected": {
+            "default_exit_success": true,
+            "default_has_job_dir_line": true,
+            "default_has_job_id_line": true,
+            "format_only_exit_success": true,
+            "logs_created_by_default_or_format_only": false
+          },
+          "observed": {
+            "default_exit_success": true,
+            "default_has_job_dir_line": true,
+            "default_has_job_id_line": true,
+            "format_only_exit_success": true,
+            "logs_created_by_default_or_format_only": false
+          },
+          "emitter_result": "pass"
+        },
+        {
+          "case_id": "stderr-sink-emits-span-close-events",
+          "oracle": "observability",
+          "fixture_version": "al-cli-observability-wav-s16le-mono-48khz-960f@sha256:9d8839460cf2e118e4154f4badec0dc44a5f3e4a4ed5a6bb77cdf31b711daeab",
+          "expected": {
+            "info_contains_time_busy": true,
+            "info_exit_success": true,
+            "warn_contains_time_busy": false,
+            "warn_exit_success": true
+          },
+          "observed": {
+            "info_contains_time_busy": true,
+            "info_exit_success": true,
+            "warn_contains_time_busy": false,
+            "warn_exit_success": true
+          },
+          "emitter_result": "pass"
+        },
+        {
+          "case_id": "malformed-log-options-fail-fast",
+          "oracle": "observability",
+          "fixture_version": "al-cli-observability-wav-s16le-mono-48khz-960f@sha256:9d8839460cf2e118e4154f4badec0dc44a5f3e4a4ed5a6bb77cdf31b711daeab",
+          "expected": {
+            "rejected_cases": 7,
+            "unknown_subcommand_detected": true,
+            "unknown_subcommand_exit_code": 2
+          },
+          "observed": {
+            "rejected_cases": 7,
+            "unknown_subcommand_detected": true,
+            "unknown_subcommand_exit_code": 2
+          },
+          "emitter_result": "pass"
+        }
+      ]
+    },
+    {
+      "name": "OBS non-interference oracle (al-cli --test obs_noninterference)",
+      "command": "mise run test al-cli --test obs_noninterference",
+      "feature": "consumer obs oracle",
+      "os": "windows-x86_64",
+      "outcome": "pass",
+      "reason": null,
+      "case_id": "audiolens-obs-noninterference-oracle",
+      "level": "OS-L1",
+      "environment_kind": "deterministic-backend",
+      "requirement": "Required",
+      "oracle": "obs_noninterference",
+      "fixture_version": null,
+      "resolved_ruviform_sha": "39d245889dc875c47ccc6efa29f1fe2522fdc0d9",
+      "expected": null,
+      "observed": null,
+      "device": null,
+      "endpoint": null,
+      "plugin": null,
+      "abi": null,
+      "sdk": null,
+      "arch": null,
+      "os_ver": null,
+      "case_results": [
+        {
+          "case_id": "canonical-projection-preserves-semantic-difference",
+          "oracle": "obs_noninterference",
+          "fixture_version": null,
+          "expected": {
+            "artifact_differs_from_raw": true,
+            "artifact_uses_canonical_token": true,
+            "duration_ms": "<DURATION_MS>",
+            "value": 1.5
+          },
+          "observed": {
+            "artifact_differs_from_raw": true,
+            "artifact_uses_canonical_token": true,
+            "duration_ms": "<DURATION_MS>",
+            "value": 1.5
+          },
+          "emitter_result": "pass"
+        },
+        {
+          "case_id": "logging-state-does-not-interfere-with-analysis-cli-or-export",
+          "oracle": "obs_noninterference",
+          "fixture_version": "al-cli-obs-noninterference-wav-s16le-mono-48khz-10s@sha256:dcad8817615ce1b56c67247e9dbc72fca36e8ba4f2afddaf17a1b5b3dab3eefb",
+          "expected": {
+            "equality": {
+              "fault": {
+                "export_projection": true,
+                "feature_values": true,
+                "inspect_canonical": true
+              },
+              "on": {
+                "export_projection": true,
+                "feature_values": true,
+                "inspect_canonical": true
+              }
+            },
+            "fixture_sha256": "dcad8817615ce1b56c67247e9dbc72fca36e8ba4f2afddaf17a1b5b3dab3eefb",
+            "reference_state": "off",
+            "state_contracts": {
+              "fault": {
+                "degrade_warning_present": true,
+                "fault_sentinel_file_remains": true,
+                "feature_value_count_at_least_20": true,
+                "inspect_exit_success": true,
+                "inspect_stdout_valid_json": true,
+                "job_id_present": true,
+                "log_path_exists": true,
+                "privacy_leak_count": 0,
+                "run_exit_success": true,
+                "stderr_stage_completed": true
+              },
+              "off": {
+                "feature_value_count_at_least_20": true,
+                "inspect_exit_success": true,
+                "inspect_stdout_valid_json": true,
+                "job_id_present": true,
+                "log_path_exists": false,
+                "privacy_leak_count": 0,
+                "run_exit_success": true
+              },
+              "on": {
+                "feature_value_count_at_least_20": true,
+                "file_log_count": 1,
+                "file_log_stage_json": true,
+                "inspect_exit_success": true,
+                "inspect_stdout_valid_json": true,
+                "job_id_present": true,
+                "log_path_exists": true,
+                "privacy_leak_count": 0,
+                "run_exit_success": true,
+                "stderr_stage_completed": true
+              }
+            }
+          },
+          "observed": {
+            "digests": {
+              "fault": {
+                "export_file_count": 33,
+                "export_projection_sha256": "17e46cb2cc93fcedef7ca400d6c88063e14d457670b3669bfbe6be3b106a96dc",
+                "feature_value_count": 103,
+                "feature_values_sha256": "867254d993cc741fcda775578a5aaed50be07e0d80c8178f313e0dea49920fae",
+                "inspect_canonical_sha256": "db66c71498621191b1312f3628440beb7766eb7cf3dd3483b54668f4d9f649ba"
+              },
+              "off": {
+                "export_file_count": 33,
+                "export_projection_sha256": "17e46cb2cc93fcedef7ca400d6c88063e14d457670b3669bfbe6be3b106a96dc",
+                "feature_value_count": 103,
+                "feature_values_sha256": "867254d993cc741fcda775578a5aaed50be07e0d80c8178f313e0dea49920fae",
+                "inspect_canonical_sha256": "db66c71498621191b1312f3628440beb7766eb7cf3dd3483b54668f4d9f649ba"
+              },
+              "on": {
+                "export_file_count": 33,
+                "export_projection_sha256": "17e46cb2cc93fcedef7ca400d6c88063e14d457670b3669bfbe6be3b106a96dc",
+                "feature_value_count": 103,
+                "feature_values_sha256": "867254d993cc741fcda775578a5aaed50be07e0d80c8178f313e0dea49920fae",
+                "inspect_canonical_sha256": "db66c71498621191b1312f3628440beb7766eb7cf3dd3483b54668f4d9f649ba"
+              }
+            },
+            "equality": {
+              "fault": {
+                "export_projection": true,
+                "feature_values": true,
+                "inspect_canonical": true
+              },
+              "on": {
+                "export_projection": true,
+                "feature_values": true,
+                "inspect_canonical": true
+              }
+            },
+            "fixture_sha256": "dcad8817615ce1b56c67247e9dbc72fca36e8ba4f2afddaf17a1b5b3dab3eefb",
+            "reference_state": "off",
+            "state_contracts": {
+              "fault": {
+                "degrade_warning_present": true,
+                "fault_sentinel_file_remains": true,
+                "feature_value_count_at_least_20": true,
+                "inspect_exit_success": true,
+                "inspect_stdout_valid_json": true,
+                "job_id_present": true,
+                "log_path_exists": true,
+                "privacy_leak_count": 0,
+                "run_exit_success": true,
+                "stderr_stage_completed": true
+              },
+              "off": {
+                "feature_value_count_at_least_20": true,
+                "inspect_exit_success": true,
+                "inspect_stdout_valid_json": true,
+                "job_id_present": true,
+                "log_path_exists": false,
+                "privacy_leak_count": 0,
+                "run_exit_success": true
+              },
+              "on": {
+                "feature_value_count_at_least_20": true,
+                "file_log_count": 1,
+                "file_log_stage_json": true,
+                "inspect_exit_success": true,
+                "inspect_stdout_valid_json": true,
+                "job_id_present": true,
+                "log_path_exists": true,
+                "privacy_leak_count": 0,
+                "run_exit_success": true,
+                "stderr_stage_completed": true
+              }
+            }
+          },
+          "emitter_result": "pass"
+        }
+      ]
+    }
+  ],
+  "status": "pass",
+  "statusReason": null,
+  "coverage": {
+    "pass": 2,
+    "fail": 0,
+    "notRun": 0,
+    "unsupported": 0,
+    "skipped": 0
+  },
+  "generatedAt": "2026-12-09T19:09:58.020Z"
+}

@@ -1,0 +1,5 @@
+[check] $ cargo check --locked --all-targets -p al-cli
+    Checking al-cli v0.1.0 (G:\orca\workspaces\audio-lens\al392-obs-fixture-provenance\crates\al-cli)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.91s
+mbx[cache]: 0 hits, 1 misses, 2 incremental; 0 B downloaded, 0 B uploaded, 0 B stored locally
+mbx[savings]: 8d 43m of compiling skipped across 15844 builds. rustc suspects nothing.
