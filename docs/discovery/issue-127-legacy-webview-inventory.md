@@ -133,6 +133,10 @@ Legacy 撤去 slice で除去対象 / **撤去済み** = Issue #189 で除去
     `evidence/al219/gui-real-scenario.jsonl` 7/7 pass）が揃った
     ため、Issue #189 で物理撤去を実施した。(b)(c) の対象 SHA
     再実走は #189 の post-merge gate（AC4-7）として残る。
+  - **2026-12-09 更新:** post-merge gate の判定証拠を
+    `evidence/al189/verification.md` に記録した。実 window lane は
+    現行 9 case catalog へ更新され、repo SHA
+    `0dd5d1b4b8e480d790c099fbb7c3345c8ee93d8d` で 9/9 pass。
 - `al-viz` 廃止（AL#106）とは別系統: `al-viz` は旧可視化 crate
   の廃止であり、本棚卸しの WebView host/feature/CI は GUI backend
   の世代交代に関する撤去対象。

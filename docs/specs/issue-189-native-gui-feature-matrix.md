@@ -4,7 +4,7 @@ type: "spec"
 status: "proposed"
 title: "Native `al-desktop` 機能 × 検証 lane 対応表（Issue #189 AC2）"
 created: "2026-11-24"
-updated: "2026-11-24"
+updated: "2026-12-09"
 owners: []
 relations:
   source:
@@ -95,9 +95,9 @@ fail-closed 契約）。
 | 型・モデル（driver-neutral ViewSpec 射影層） | Pass | Pass | Pass | Pass |
 | Job 選択 | Pass | Pass | Pass | Pass |
 | Run/Resume（Cancel 含む） | Pass | Pass（Resume）/ NotRun（Cancel） | Pass（Resume）/ NotRun（Cancel） | NotRun |
-| Dataset（workspace tabs 含む） | Pass | Pass | NotRun | NotRun |
+| Dataset（workspace tabs 含む） | Pass | Pass | Pass | NotRun |
 | Source | Pass | Pass | Pass | Pass |
-| Analysis | Pass | Pass | NotRun | NotRun |
+| Analysis | Pass | Pass | Pass（workspace tab）/ NotRun（tab 内個別操作） | NotRun |
 | Waveform | Pass | Pass | NotRun | Pass |
 | Spectrogram | Pass | Pass | NotRun | Pass |
 | Meter | Pass | Pass | NotRun | Pass |
@@ -194,11 +194,12 @@ component 単位の非空 paint は実窓検証（pin `863a7a9d`）が別途記�
 
 ### 実 OS input（`al-gui-real-scenario` catalog、`test-ui-gpui-real`）
 
-証拠は `evidence/al219/gui-real-scenario.jsonl`（interactive Windows
-session、sha `826dbf1` の時点の 7-case 実走、全 case `pass`、
-`environment_kind=real-window`）と `evidence/al219/README.md`。
-pointer は win32-SendInput、capture は win32-printwindow backend。
-現行 catalog（`crates/al-gui/src/bin/al-gui-real-scenario.rs` の `CASES`、
+証拠は `evidence/al219/gui-real-scenario.jsonl`（2026-12-09 の
+interactive Windows session、repo SHA `0dd5d1b4b8e480d790c099fbb7c3345c8ee93d8d`、
+現行 9-case catalog 全件 `pass`、`environment_kind=real-window`）と
+`evidence/al219/README.md`。pointer は win32-SendInput、capture は
+win32-printwindow backend。現行 catalog
+（`crates/al-gui/src/bin/al-gui-real-scenario.rs` の `CASES`、
 `tests/scenario_real.rs::case_catalog_ids_are_stable` で pin）は 9 case。
 
 - Job 選択・Run/Resume: `al.desktop.jobs`/`job-select-resume`（semantic。
@@ -208,19 +209,21 @@ pointer は win32-SendInput、capture は win32-printwindow backend。
   Begin→Preview→Commit）、`al.real-os.pointer`/`seek-pointer-click`、
   `al.real-os.keyboard`/`seek-key-end`、
   `al.real-os.input`/`os-input-preflight`。
-- Dataset・Analysis: `al.dataset.workspace`/`workspace-tabs` は catalog
-  拡張（pin `b6d0cc6a`）後の追加 case で、interactive 実走の記録がない
-  ため `NotRun`。blocked-probe の fail-closed 形状（9 件全件
+- Dataset・Analysis: `al.dataset.workspace`/`workspace-tabs` が
+  2026-12-09 の interactive 実走で `pass`。Analysis tab 自体は同
+  case で選択・typed cell oracle まで検証するが、tab 内の個別操作
+  case は catalog に無く `NotRun`。blocked-probe の fail-closed 形状（9 件全件
   `not_run` + `environment_blocked`）は
   `mise run test-ui-gpui-real-headless` で検証済み。
-- `al.real-os.window`/`close-veto-approve` も同じく interactive 実走が
-  未記録で `NotRun`（機能行とは独立の window 寿命 case）。
+- `al.real-os.window`/`close-veto-approve` も 2026-12-09 の interactive
+  実走で `pass`（機能行とは独立の window 寿命 case）。
 
 ### 実 pixel
 
 - 画面レベル: `al.real-os.visual`/`capture-frame-desktop` と
   `capture-frame-source` が実 OS window の frame readback を取得し、
-  `pixel_count > 0` を確認（同じく `evidence/al219` の 7-case 実走）。
+  `pixel_count > 0` を確認（同じく `evidence/al219` の 2026-12-09
+  9-case 実走）。
 - component 別 paint: `docs/evidence/gui-verification.md`「実窓検証
   （AL#179/#180/RF#463）」の記録（pin `863a7a9d`）で、Waveform
   envelope・Meter bars・TimeAxis tick 9 本・Spectrogram 65,536 cell の
@@ -242,19 +245,13 @@ pointer は win32-SendInput、capture は win32-printwindow backend。
   workspace Tabs の非採用経路は P2 の既知残課題で、実 OS window での
   pointer 巡回は未検証（受入欠落ではなく非スコープ）。`select_tab`
   seam・command intent 経路は Fake・GPUI simulated で検証済み。
-- `al-gui-real-scenario` の 9-case catalog うち新規 2 case
-  （`al.dataset.workspace`/`workspace-tabs`・`al.real-os.window`/
-  `close-veto-approve`）の interactive real-window 実走: 現行 SHA で
-  `NotRun`。`evidence/al219/gui-real-scenario.jsonl` は 7-case 時点
-  （sha `826dbf1`）の記録であり、2 case の追加後の実走証拠はない。
-- `docs/evidence/gui-verification.md` の「drawn plan に
-  Spectrogram・Label・Table の variant が無く drawn parity の対象外
-  （RF#442）」という記録は、現行コードに対して古い。
-  `scarecrow173/ruviform#442` は CLOSED であり、`DrawnPlan` に
-  `Spectrogram`・`Label`・`Table` variant が実装済みで、
-  `tests/gpui_parity.rs` の drawn 照合が各 variant を検証している。
-  本表は現行コード側の事実を採用し、この項目は `NotRun` ではなく解消
-  済みの制約として扱う。
+- 実 OS input lane は 2026-12-09 に現行 9-case catalog 全件 `pass`
+  （repo SHA `0dd5d1b4b8e480d790c099fbb7c3345c8ee93d8d`）へ更新済み。
+  ただし catalog に存在しない Analysis tab 内の個別操作、Cancel 操作、
+  Dataset/Analysis 画面の component 別 pixel 照合は引き続き `NotRun`。
+- drawn plan の Spectrogram・Label・Table variant は RF#442 完了で
+  実装済みであり、`tests/gpui_parity.rs` が drawn parity を検証する。
+  この項目は `NotRun` ではなく解消済みの制約として扱う。
 
 ## f64・NaN・Inf・gap・PTS・長尺・Job/CLI の保護（#127 所有の独立 Oracle）
 

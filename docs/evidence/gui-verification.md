@@ -4,7 +4,7 @@ type: "evidence"
 status: "approved"
 title: "検証記録: GUI — headless・parity・実 OS lane・consumer oracle"
 created: "2026-11-19"
-updated: "2026-11-19"
+updated: "2026-12-09"
 owners: []
 relations:
   source: []
@@ -58,8 +58,8 @@ relations:
 
 ## 実 OS E2E lane(AL#219)
 
-- `test-ui-gpui-real-headless` exit 0: 全 7 case `not_run`+`environment_blocked`、`environment_kind=deterministic-backend`。
-- `test-ui-gpui-real` exit 0: interactive Windows session で全 7 case `pass`、`environment_kind=real-window`(証拠 `evidence/al219/gui-real-scenario.jsonl`/`gui-real-headless.jsonl`)。pointer は win32-SendInput、capture は win32-printwindow backend。
+- `test-ui-gpui-real-headless` exit 0: 現行 9 case catalog で `not_run`+`environment_blocked`、`environment_kind=deterministic-backend`。
+- `test-ui-gpui-real` exit 0: 2026-12-09 の interactive Windows session で現行 9 case catalog すべて `pass`、`environment_kind=real-window`、repo SHA `0dd5d1b4b8e480d790c099fbb7c3345c8ee93d8d`(証拠 `evidence/al219/gui-real-scenario.jsonl`/`gui-real-headless.jsonl`)。pointer は win32-SendInput、capture は win32-printwindow backend。
 - `issue-219-gui-real-e2e-exp.jsonl`(7 行): in-process mount 採用・`#[path]` 取込み・verdict 写像 gate の decision と headless/live 両 lane の validation を時系列記録。
 
 ## consumer oracle(AL#127/RF#628)

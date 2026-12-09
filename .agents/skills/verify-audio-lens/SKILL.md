@@ -132,8 +132,11 @@ records every case `not_run` with `observed.environment_blocked` —
 the correct fail-closed result, not a lane failure; `--blocked-probe`
 reproduces that deterministically without opening a window.
 
-Not wired yet: real-window Pass proof (interactive session required —
-run `al-ctl drive --driver real-os` in one).
+Real-window Pass proof lives in `evidence/al219/gui-real-scenario.jsonl`.
+Only rows whose `environment_kind` is `real-window` count as GUI-L2 evidence.
+When validating a new SHA, rerun `al-ctl drive --driver real-os` or
+`mise run test-ui-gpui-real` in an interactive session; a blocked/headless
+row is `NotRun`, never a real-window `Pass`.
 
 ## Formal verification
 

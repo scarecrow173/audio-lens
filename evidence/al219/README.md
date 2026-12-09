@@ -9,33 +9,36 @@ lane 実行証拠。JSONL は `run` header 1 行 + case 毎 1 行の
 
 - `gui-real-scenario.jsonl` — `mise run test-ui-gpui-real` の
   実走出力(interactive Windows desktop session、
-  `environment_kind=real-window`)。全 7 case `pass`。
+  `environment_kind=real-window`)。現行 9 case catalog は全件 `pass`。
 - `gui-real-headless.jsonl` — `mise run
   test-ui-gpui-real-headless` の blocked-probe 出力。
-  全 7 case `not_run` + `observed.environment_blocked`、
+  現行 9 case catalog は全件 `not_run` + `observed.environment_blocked`、
   `environment_kind=deterministic-backend`(real-window 非主張)。
 
-## case catalog(7 件)
+## case catalog(9 件)
 
 | scenario | case | required capability |
 |---|---|---|
 | al.desktop.jobs | job-select-resume | SemanticAction |
 | al.source.seek | seek-commit | SemanticAction |
+| al.dataset.workspace | workspace-tabs | SemanticAction |
 | al.real-os.input | os-input-preflight | RealOsPointerOrKeyboard |
 | al.real-os.pointer | seek-pointer-click | RealOsPointerOrKeyboard |
 | al.real-os.keyboard | seek-key-end | RealOsPointerOrKeyboard |
 | al.real-os.visual | capture-frame-desktop | VisualCapture |
 | al.real-os.visual | capture-frame-source | VisualCapture |
+| al.real-os.window | close-veto-approve | なし(実 window 観測面) |
 
-## 実行環境(2026-11-18 計測)
+## 実行環境(2026-12-09 再実測)
 
 - OS: Windows(x86_64)、対話 desktop session あり
-- ruviform pin: `cbcc83437616fdd7418da37183c6be66b6cfe225`
-- lane: `mise run test-ui-gpui-real` → exit 0、全 case pass
+- repo SHA: `0dd5d1b4b8e480d790c099fbb7c3345c8ee93d8d`
+- ruviform pin: `3fcdc3ed2f6cc7a88cb4614ac769dac3044d4c3d`
+- lane: `mise run test-ui-gpui-real` → exit 0、現行 9 case catalog 全件 pass
   (pointer: win32-SendInput、capture: win32-printwindow
   backend、1280x800 / scale 1.0)
 - headless: `mise run test-ui-gpui-real-headless` → exit 0、
-  全 case not_run+environment_blocked
+  現行 9 case catalog 全件 not_run+environment_blocked
 
 ## 注意
 

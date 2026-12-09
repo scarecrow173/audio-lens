@@ -1,0 +1,42 @@
+# Issue #189 legacy WebView residual audit
+date=2026-12-09T12:47:53Z
+repo_sha=0dd5d1b4b8e480d790c099fbb7c3345c8ee93d8d
+
+## physical path existence
+ABSENT crates/al-gui/src/bin/al-gui.rs
+ABSENT crates/al-gui/src/assets.rs
+ABSENT crates/al-gui/assets
+ABSENT .github/actions/webview-verify
+
+## Cargo.lock legacy framework exact package names
+no legacy exact package entries
+
+note: `tao-core-video-sys` appears only as an optional transitive package of gpui `screen-capture`/`zed-scap`; it is not the removed tao/wry WebView host stack.
+
+## inverse dependency probes (current feature set)
+zed-scap: warning: nothing to print.
+zed-scap:
+zed-scap: To find dependencies that require specific target platforms, try to use option `--target all` first, and then narrow your search scope accordingly.
+tao-core-video-sys: warning: nothing to print.
+tao-core-video-sys:
+tao-core-video-sys: To find dependencies that require specific target platforms, try to use option `--target all` first, and then narrow your search scope accordingly.
+
+## legacy mise/CI lane references
+no active webview lane definitions or task entries. One explanatory comment in `.github/actions/gpui-verify/action.yml` mentions the removed lane as history; it does not invoke or define the lane.
+
+## remaining webview token classes outside docs/designs historical records
+.github/actions/gpui-verify/action.yml:82:    # verify/webview-verify lane と同一の sccache 構成。
+.github/actions/verify/action.yml:203:    # headless artifact lane: al-cli の依存木に GUI/WebView/GPU
+crates/al-cli/src/bin/al-ctl.rs:11://! GUI/GPU/WebView dependencies (`mise run check-cli-headless`). `drive`
+crates/al-gui/src/bin/al-desktop.rs:27:/// job drain tick 間隔(webview host と同程度)。
+crates/al-gui/src/desktop.rs:418:/// `Ready` は写さない — `HostEvent::Ready` の `url` は WebView
+crates/al-gui/src/lib.rs:12://! driver-neutral 層。旧 `webview` feature の wry/tao host
+mise.toml:137:description = "al-cli 等 headless crate の依存木に GUI/GPU/WebView framework crate が無いことを検証(node、3 OS 共通)"
+tools/check-ci-workflow.mjs:10:// 追加・job 集合 14 へ拡張)、Issue #189 で旧 WebView lane 撤去・
+tools/check-headless-deps.mjs:1:// Guard: headless crates must not depend on GUI/WebView/GPU/windowing
+tools/check-headless-deps.mjs:30:// Curated exact package names of GUI/WebView/GPU/windowing framework
+tools/check-headless-deps.mjs:47:  "ruviform-ui-webview",
+tools/check-headless-deps.mjs:53:  "webview2-com",
+tools/check-headless-deps.mjs:70:  "webview2-",
+ui/src/port.ts:5: * 依存する最小の形に写したインターフェース。実 WebView 経路では
+ui/src/port.ts:61:   * `limit` バイトを返す — 実 WebView 経路では `rvf://data` の
