@@ -743,4 +743,5 @@ fn canonical_projection_preserves_semantic_difference() {
     assert_eq!(a["duration_ms"], "<DURATION_MS>");
     assert_eq!(a["value"], 1.5);
     assert_ne!(a["artifact"], "ART-0000000000000000000000");
+    assert!(passed, "canonical projection oracle mismatch");
 }
