@@ -3,6 +3,8 @@
 //! behavior on malformed directives, and the metadata-only field
 //! invariant enforced through an in-process capture subscriber.
 
+mod common;
+
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
 use std::sync::{Arc, Mutex};
@@ -12,6 +14,7 @@ use al_job::job::{JobDefinition, input};
 use al_job::manifest::ArtifactRecord;
 use al_job::runner::StageRunner;
 use al_job::stage::{Stage, StageContext, StageError};
+use common::obs_case::emit_case_result;
 use tracing_subscriber::layer::{Context, Layer};
 use tracing_subscriber::prelude::*;
 
@@ -51,6 +54,28 @@ fn wav_bytes() -> Vec<u8> {
         out.extend_from_slice(&s.to_le_bytes());
     }
     out
+}
+
+fn wav_fixture_version() -> String {
+    format!(
+        "al-cli-observability-wav-s16le-mono-48khz-960f@sha256:{}",
+        al_media::sha256_hex(&wav_bytes())
+    )
+}
+
+fn emit_observability_case(
+    case_id: &str,
+    expected: serde_json::Value,
+    observed: serde_json::Value,
+) {
+    let passed = expected == observed;
+    emit_case_result(
+        case_id,
+        Some(&wav_fixture_version()),
+        expected,
+        observed,
+        passed,
+    );
 }
 
 fn run_ingest(jobs: &Path, wav: &Path, extra_args: &[&str]) -> Output {
@@ -111,6 +136,26 @@ fn log_flag_enables_stderr_and_file_sinks() {
         "file sink must carry JSON-lines stage events: {body}"
     );
 
+    emit_observability_case(
+        "log-flag-enables-stderr-and-file-sinks",
+        serde_json::json!({
+            "exit_success": true,
+            "stderr_has_stage_completed": true,
+            "stderr_mentions_ingest": true,
+            "file_count": 1,
+            "file_has_stage_json": true,
+            "file_has_duration_ms": true,
+        }),
+        serde_json::json!({
+            "exit_success": out.status.success(),
+            "stderr_has_stage_completed": stderr.contains("stage completed"),
+            "stderr_mentions_ingest": stderr.contains("ingest"),
+            "file_count": files.len(),
+            "file_has_stage_json": body.contains("\"stage\":\"ingest\""),
+            "file_has_duration_ms": body.contains("duration_ms"),
+        }),
+    );
+
     std::fs::remove_dir_all(&dir).ok();
 }
 
@@ -143,6 +188,18 @@ fn al_log_env_activates_logging_without_flags() {
         log_files(&jobs).len(),
         1,
         "AL_LOG=info must build the file sink"
+    );
+
+    emit_observability_case(
+        "al-log-env-activates-logging-without-flags",
+        serde_json::json!({
+            "exit_success": true,
+            "file_count": 1,
+        }),
+        serde_json::json!({
+            "exit_success": out.status.success(),
+            "file_count": log_files(&jobs).len(),
+        }),
     );
 
     std::fs::remove_dir_all(&dir).ok();
@@ -179,6 +236,22 @@ fn logging_off_creates_no_log_files() {
     assert!(
         !jobs.join("logs").exists(),
         "format directive without activation must stay OFF"
+    );
+
+    emit_observability_case(
+        "logging-off-creates-no-log-files",
+        serde_json::json!({
+            "default_has_job_id_line": true,
+            "default_has_job_dir_line": true,
+            "logs_created_by_default_or_format_only": false,
+            "format_only_exit_success": true,
+        }),
+        serde_json::json!({
+            "default_has_job_id_line": stdout.lines().any(|line| line.starts_with("job_id=")),
+            "default_has_job_dir_line": stdout.lines().any(|line| line.starts_with("job_dir=")),
+            "logs_created_by_default_or_format_only": jobs.join("logs").exists(),
+            "format_only_exit_success": out.status.success(),
+        }),
     );
 
     std::fs::remove_dir_all(&dir).ok();
@@ -224,6 +297,20 @@ fn inspect_logs_to_stderr_only_and_keeps_stdout_json() {
         "inspect is read-only: no file sink under <base_dir>/logs"
     );
 
+    emit_observability_case(
+        "inspect-logs-to-stderr-only-and-keeps-stdout-json",
+        serde_json::json!({
+            "inspect_exit_success": true,
+            "inspect_stdout_valid_json": true,
+            "inspect_logs_created": false,
+        }),
+        serde_json::json!({
+            "inspect_exit_success": out.status.success(),
+            "inspect_stdout_valid_json": serde_json::from_slice::<serde_json::Value>(&out.stdout).is_ok(),
+            "inspect_logs_created": jobs.join("logs").exists(),
+        }),
+    );
+
     std::fs::remove_dir_all(&dir).ok();
 }
 
@@ -264,6 +351,20 @@ fn file_sink_retention_keeps_max_seven_files() {
         "today's rotated file must survive pruning: {files:?}"
     );
 
+    emit_observability_case(
+        "file-sink-retention-keeps-max-seven-files",
+        serde_json::json!({
+            "exit_success": true,
+            "file_count": 7,
+            "fresh_file_survives": true,
+        }),
+        serde_json::json!({
+            "exit_success": out.status.success(),
+            "file_count": files.len(),
+            "fresh_file_survives": fresh,
+        }),
+    );
+
     std::fs::remove_dir_all(&dir).ok();
 }
 
@@ -296,6 +397,20 @@ fn file_sink_init_failure_degrades_to_stderr() {
     assert!(
         stderr.contains("stage completed"),
         "stderr sink must keep working after file sink degradation: {stderr}"
+    );
+
+    emit_observability_case(
+        "file-sink-init-failure-degrades-to-stderr",
+        serde_json::json!({
+            "exit_success": true,
+            "degrade_warning_present": true,
+            "stderr_has_stage_completed": true,
+        }),
+        serde_json::json!({
+            "exit_success": out.status.success(),
+            "degrade_warning_present": stderr.contains("warn: cannot initialize file log sink"),
+            "stderr_has_stage_completed": stderr.contains("stage completed"),
+        }),
     );
 
     std::fs::remove_dir_all(&dir).ok();
@@ -331,6 +446,20 @@ fn stderr_json_format_switch() {
     assert!(json_lines > 0, "stderr must carry JSON-lines events");
     assert_eq!(log_files(&jobs).len(), 1, "file sink must still write");
 
+    emit_observability_case(
+        "stderr-json-format-switch",
+        serde_json::json!({
+            "exit_success": true,
+            "has_json_lines": true,
+            "file_count": 1,
+        }),
+        serde_json::json!({
+            "exit_success": out.status.success(),
+            "has_json_lines": json_lines > 0,
+            "file_count": log_files(&jobs).len(),
+        }),
+    );
+
     std::fs::remove_dir_all(&dir).ok();
 }
 
@@ -360,6 +489,22 @@ fn file_text_format_switch() {
     assert!(
         body.contains("stage completed"),
         "text file sink must carry stage events: {body}"
+    );
+
+    emit_observability_case(
+        "file-text-format-switch",
+        serde_json::json!({
+            "exit_success": true,
+            "file_count": 1,
+            "first_line_not_json": true,
+            "file_has_stage_completed": true,
+        }),
+        serde_json::json!({
+            "exit_success": out.status.success(),
+            "file_count": files.len(),
+            "first_line_not_json": !first.trim_start().starts_with('{'),
+            "file_has_stage_completed": body.contains("stage completed"),
+        }),
     );
 
     std::fs::remove_dir_all(&dir).ok();
@@ -429,6 +574,22 @@ fn flag_overrides_env_and_empty_env_is_off() {
         "AL_LOG=\"\" must keep logging OFF"
     );
 
+    emit_observability_case(
+        "flag-overrides-env-and-empty-env-is-off",
+        serde_json::json!({
+            "flag_file_count": 1,
+            "flag_file_uses_text": true,
+            "empty_env_exit_success": true,
+            "empty_env_logs_created": false,
+        }),
+        serde_json::json!({
+            "flag_file_count": files.len(),
+            "flag_file_uses_text": !first.trim_start().starts_with('{'),
+            "empty_env_exit_success": out.status.success(),
+            "empty_env_logs_created": jobs_off.join("logs").exists(),
+        }),
+    );
+
     std::fs::remove_dir_all(&dir).ok();
 }
 
@@ -456,6 +617,8 @@ fn stderr_sink_emits_span_close_events() {
         "stderr sink must carry span close records: {stderr}"
     );
 
+    let info_contains_time_busy = stderr.contains("time.busy");
+
     // Close records inherit the span's level/target and pass the
     // same per-sink EnvFilter: the `stage`/`cli::run` spans are
     // INFO, so `--log warn` must suppress their close records.
@@ -470,6 +633,20 @@ fn stderr_sink_emits_span_close_events() {
     assert!(
         !stderr.contains("time.busy"),
         "filtered-out spans must not emit close records: {stderr}"
+    );
+
+    emit_observability_case(
+        "stderr-sink-emits-span-close-events",
+        serde_json::json!({
+            "info_contains_time_busy": true,
+            "warn_exit_success": true,
+            "warn_contains_time_busy": false,
+        }),
+        serde_json::json!({
+            "info_contains_time_busy": info_contains_time_busy,
+            "warn_exit_success": out.status.success(),
+            "warn_contains_time_busy": stderr.contains("time.busy"),
+        }),
     );
 
     std::fs::remove_dir_all(&dir).ok();
@@ -497,6 +674,20 @@ fn file_sink_emits_span_close_events() {
     assert!(
         body.contains("\"time.busy\""),
         "file sink must carry span close events: {body}"
+    );
+
+    emit_observability_case(
+        "file-sink-emits-span-close-events",
+        serde_json::json!({
+            "exit_success": true,
+            "file_count": 1,
+            "file_contains_time_busy": true,
+        }),
+        serde_json::json!({
+            "exit_success": out.status.success(),
+            "file_count": files.len(),
+            "file_contains_time_busy": body.contains("\"time.busy\""),
+        }),
     );
 
     std::fs::remove_dir_all(&dir).ok();
@@ -548,6 +739,7 @@ fn malformed_log_options_fail_fast() {
             "invalid log directive",
         ),
     ];
+    let mut rejected_cases = 0usize;
     for (extra, expected) in cases {
         let out = run_ingest(
             &jobs,
@@ -560,6 +752,7 @@ fn malformed_log_options_fail_fast() {
             stderr.contains(&format!("error: {expected}")),
             "case {extra:?} missing error line: {stderr}"
         );
+        rejected_cases += 1;
     }
 
     // Flags are only interpreted after the subcommand: `al --log x run`
@@ -570,6 +763,20 @@ fn malformed_log_options_fail_fast() {
         String::from_utf8_lossy(&out.stderr).contains("unknown subcommand"),
         "expected unknown subcommand: {:?}",
         String::from_utf8_lossy(&out.stderr)
+    );
+
+    emit_observability_case(
+        "malformed-log-options-fail-fast",
+        serde_json::json!({
+            "rejected_cases": 7,
+            "unknown_subcommand_exit_code": 2,
+            "unknown_subcommand_detected": true,
+        }),
+        serde_json::json!({
+            "rejected_cases": rejected_cases,
+            "unknown_subcommand_exit_code": out.status.code(),
+            "unknown_subcommand_detected": String::from_utf8_lossy(&out.stderr).contains("unknown subcommand"),
+        }),
     );
 
     std::fs::remove_dir_all(&dir).ok();
@@ -697,6 +904,18 @@ fn emitted_fields_stay_metadata_sized() {
             "field {name} renders to {size} bytes (> {MAX_FIELD_BYTES} B)"
         );
     }
+
+    emit_observability_case(
+        "emitted-fields-stay-metadata-sized",
+        serde_json::json!({
+            "duration_ms_field_present": true,
+            "oversized_field_count": 0,
+        }),
+        serde_json::json!({
+            "duration_ms_field_present": fields.0.iter().any(|(name, _)| name == "duration_ms"),
+            "oversized_field_count": fields.0.iter().filter(|(_, size)| *size > MAX_FIELD_BYTES).count(),
+        }),
+    );
 
     std::fs::remove_dir_all(&dir).ok();
 }
