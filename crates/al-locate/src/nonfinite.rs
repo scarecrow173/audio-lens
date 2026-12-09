@@ -1,13 +1,13 @@
 //! AudioLens product semantics for non-finite decoded PCM.
 //!
-//! Ruviform owns the policy vocabulary and the bounded scan mechanism.
+//! Ruviform owns the policy vocabulary and the scan mechanism.
 //! AudioLens keeps the analysis artifact unchanged (`Propagate`) and assigns
 //! product meaning at the consumer boundary: NaN is missing data, signed
 //! infinities are invalid observations, and finite samples (including ±0 and
 //! subnormals) are valid f64 analysis support.
 
 use ruviform_audio_core::{NonFiniteOutcome, NonFinitePolicy, NonFiniteSampleKind};
-use ruviform_dsp::scan_planar_f64;
+use ruviform_dsp::scan_planar_f64_detailed;
 
 /// Policy selected when decoded input is prepared for analysis.
 ///
@@ -111,54 +111,40 @@ impl NonFiniteChannelScan {
     }
 }
 
-fn classify(sample: f64) -> Option<NonFiniteSampleKind> {
-    if sample.is_nan() {
-        Some(NonFiniteSampleKind::Nan)
-    } else if sample == f64::INFINITY {
-        Some(NonFiniteSampleKind::PositiveInfinity)
-    } else if sample == f64::NEG_INFINITY {
-        Some(NonFiniteSampleKind::NegativeInfinity)
-    } else {
-        None
-    }
-}
-
-/// Scan one decoded channel. The Ruviform bounded scan is the authoritative
-/// detection mechanism; the offline analysis consumer additionally compresses
-/// all affected positions into artifact-friendly ranges.
+/// Scan one decoded channel. The Ruviform detailed scan owns IEEE
+/// classification, shape validation, and planar index ordering. AudioLens only
+/// maps those positions into the product artifact's kind-classified ranges.
 pub fn scan_channel(samples: &[f64], channel: u16) -> NonFiniteChannelScan {
     if samples.is_empty() {
         return NonFiniteChannelScan::empty(channel);
     }
-    let scan = scan_planar_f64(samples, 1).expect("one non-empty channel is a valid planar block");
-    let mut out = NonFiniteChannelScan::empty(channel);
-    out.scanned_samples = samples.len() as u64;
-    for (index, &sample) in samples.iter().enumerate() {
-        if let Some(kind) = classify(sample) {
-            match kind {
-                NonFiniteSampleKind::Nan => out.nan_missing_samples += 1,
-                NonFiniteSampleKind::PositiveInfinity => out.positive_infinity_samples += 1,
-                NonFiniteSampleKind::NegativeInfinity => out.negative_infinity_samples += 1,
-                _ => {}
-            }
-            let index = index as u64;
-            match out.events.last_mut() {
-                Some(last) if last.kind == kind && last.end == index => last.end += 1,
-                _ => out.events.push(NonFiniteEvent {
-                    start: index,
-                    end: index + 1,
-                    kind,
-                }),
-            }
-        } else {
-            out.valid_samples += 1;
+    let details = scan_planar_f64_detailed(samples, 1)
+        .expect("one non-empty channel is a valid planar block");
+    let affected = details.kind_counts.total();
+    let mut out = NonFiniteChannelScan {
+        channel,
+        scanned_samples: samples.len() as u64,
+        valid_samples: (samples.len() - affected) as u64,
+        nan_missing_samples: details.kind_counts.nan as u64,
+        positive_infinity_samples: details.kind_counts.positive_infinity as u64,
+        negative_infinity_samples: details.kind_counts.negative_infinity as u64,
+        events: Vec::new(),
+    };
+    for location in details.locations {
+        debug_assert_eq!(location.channel, 0);
+        let index = location.frame as u64;
+        match out.events.last_mut() {
+            Some(last) if last.kind == location.kind && last.end == index => last.end += 1,
+            _ => out.events.push(NonFiniteEvent {
+                start: index,
+                end: index + 1,
+                kind: location.kind,
+            }),
         }
     }
-    let affected =
-        out.nan_missing_samples + out.positive_infinity_samples + out.negative_infinity_samples;
-    debug_assert_eq!(scan.non_finite_samples as u64, affected);
+    debug_assert_eq!(details.scan.non_finite_samples, affected);
     debug_assert_eq!(
-        scan.first_sample.map(|first| first.frame as u64),
+        details.scan.first_sample.map(|first| first.frame as u64),
         out.events.first().map(|first| first.start)
     );
     out

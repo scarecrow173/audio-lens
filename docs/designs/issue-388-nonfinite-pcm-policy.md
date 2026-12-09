@@ -10,6 +10,7 @@ relations:
   source:
     - "https://github.com/scarecrow173/audio-lens/issues/388"
     - "https://github.com/scarecrow173/ruviform/issues/1171"
+    - "https://github.com/scarecrow173/ruviform/issues/1233"
   changes:
     added:
       - type: "file"
@@ -66,10 +67,12 @@ relations:
 
 ruviform#1171 は non-finite PCM の policy vocabulary（`Propagate` /
 `Reject` / `Replace`）、分類値、bounded scan、stateful DSP 前の policy 適用
-を ruviform に置く。substitute value は policy enum に入れず、境界ごとの
-prep-time config とする。AudioLens は file-based 解析ツールであり、
-リアルタイム出力の terminal seam は持たない。本 Issue では
-`50a7ee9ba2c13e1f3a2da92a9cb29f4b4dd9eaca` の ruviform seam を
+を ruviform に置く。ruviform#1233 は offline consumer 向けに全位置と
+kind ごとの件数を返す detailed scan を追加し、IEEE 分類と planar index
+走査の正本を upstream に置く。substitute value は policy enum に入れず、
+境界ごとの prep-time config とする。AudioLens は file-based 解析ツールで
+あり、リアルタイム出力の terminal seam は持たない。本 Issue では
+`39d245889dc875c47ccc6efa29f1fe2522fdc0d9` の ruviform seam を
 AudioLens の artifact・decode・analysis・normalize 境界へ接続する。
 
 ## Product policy mapping
@@ -77,7 +80,7 @@ AudioLens の artifact・decode・analysis・normalize 境界へ接続する。
 | 境界 | ruviform policy | AudioLens の製品意味 | 成果物 / Validity |
 | --- | --- | --- | --- |
 | ingest → `decoded_pcm` artifact | `Propagate`（bit を書き換えない） | ソース PCM の観測を保存する。f64 WAV では f64 bit 列と順序をそのまま保存する。f32 入力は f64 への数値変換であり、finite/subnormal/±0/±Inf は exact、NaN は NaN 分類を保持するが quiet bit/payload は変換 semantics に従う。 | artifact は解析前の正本。ingest は NaN を欠損へ置換しない。 |
-| `decode_input` → `DecodedInput` | `Propagate` | `ruviform_dsp::scan_planar_f64` で channel ごとに検査する。NaN は missing、±Inf は invalid observation、finite（±0/subnormal を含む）は valid f64 support。payload/quiet bit は解析意味にしない。 | `DecodedInput.nonfinite` に scanned/valid/missing/±Inf count と kind 付き half-open event range を保持する。PCM 値は書き換えない。 |
+| `decode_input` → `DecodedInput` | `Propagate` | `ruviform_dsp::scan_planar_f64_detailed` で channel ごとに検査する。NaN は missing、±Inf は invalid observation、finite（±0/subnormal を含む）は valid f64 support。payload/quiet bit は解析意味にしない。 | `DecodedInput.nonfinite` に scanned/valid/missing/±Inf count と kind 付き half-open event range を保持する。PCM 値は書き換えない。 |
 | cheap analysis の明示的 input-quality rows | `Propagate` + missing-aware aggregation | `input.valid_sample_count`、`input.nonfinite_missing_fraction`、`level.finite_sample_peak`、`level.finite_dc_offset`、`level.finite_rms_dbfs` は finite sample のみを support に使う。 | valid sample が 0 のとき `insufficient_support`。1 つでも finite があれば、欠損率は値と params で表し、partial を表す Validity variant は新設しない。 |
 | cheap analysis の既存 raw numeric algorithms | `Propagate` | NaN/±Inf は IEEE 演算に従って伝播する代表経路を残す。例: whole-signal DC は NaN へ、RMS dBFS は既存 floor へ落ちる。 | この挙動を欠損置換と混同しない。missing-aware な値は `level.finite_*` を使う。 |
 | cheap feature / tensor artifact | `Propagate` | `input_nonfinite_events` tensor は `[start, end, kind]`（end exclusive、kind 1=NaN, 2=+Inf, 3=-Inf）を保存する。 | feature params と tensor provenance に policy/outcome/count、ruviform resolved rev・precision `f64` を記録する。 |
