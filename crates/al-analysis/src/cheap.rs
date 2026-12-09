@@ -175,6 +175,88 @@ pub fn analyze_input(dec: &DecodedInput, cfg: &CheapConfig) -> CheapResult {
             continue;
         }
 
+        // --- Input non-finite boundary ---
+        // Ruviform policy is propagate: analysis never rewrites the PCM.
+        // These explicit input-quality rows/tensors give NaN the product
+        // meaning "missing" and count signed infinities as invalid support.
+        let nonfinite = &dec.nonfinite[ch];
+        let finite = finite_sample_stats(samples);
+        debug_assert_eq!(finite.valid_samples, nonfinite.valid_samples);
+        if !nonfinite.events.is_empty() {
+            let mut data = Vec::with_capacity(nonfinite.events.len() * 3);
+            for event in &nonfinite.events {
+                data.extend_from_slice(&[
+                    event.start as f64,
+                    event.end as f64,
+                    f64::from(event.kind_code()),
+                ]);
+            }
+            out.tensors.push(NamedTensor {
+                path: format!("features/cheap/{path}/input_nonfinite_events"),
+                shape: [nonfinite.events.len() as u64, 3],
+                data,
+            });
+        }
+        let input_validity = if finite.valid_samples == 0 {
+            Validity::InsufficientSupport
+        } else {
+            Validity::Valid
+        };
+        let mut count_rec = builder.scalar(
+            "input.valid_sample_count",
+            finite.valid_samples as f64,
+            "samples",
+            None,
+            Confidence::High,
+            input_validity,
+            None,
+            finite.valid_samples,
+        );
+        count_rec.params = nonfinite.params_json();
+        push(count_rec);
+        let mut missing_rec = builder.scalar(
+            "input.nonfinite_missing_fraction",
+            if nonfinite.scanned_samples == 0 {
+                f64::NAN
+            } else {
+                nonfinite.nan_missing_samples as f64 / nonfinite.scanned_samples as f64
+            },
+            "fraction",
+            None,
+            Confidence::High,
+            input_validity,
+            None,
+            nonfinite.valid_samples,
+        );
+        missing_rec.params = nonfinite.params_json();
+        push(missing_rec);
+        for (id, value, unit) in [
+            ("level.finite_sample_peak", finite.peak, "linear"),
+            ("level.finite_dc_offset", finite.dc, "linear"),
+            (
+                "level.finite_rms_dbfs",
+                if finite.valid_samples == 0 {
+                    f64::NAN
+                } else {
+                    db(finite.rms)
+                },
+                "dbfs",
+            ),
+        ] {
+            let mut r = builder.scalar(
+                id,
+                value,
+                unit,
+                None,
+                Confidence::High,
+                input_validity,
+                None,
+                finite.valid_samples,
+            );
+            r.params = nonfinite.params_json();
+            push(r);
+        }
+
         // --- Level family ---
         // Signal computation is delegated to `measure_level`; this
         // block only maps measurements onto records.
@@ -924,6 +1006,44 @@ struct Loudness {
     support: u64,
 }
 
+/// Finite-only sample statistics used by the explicit missing-data rows.
+struct FiniteSampleStats {
+    valid_samples: u64,
+    peak: f64,
+    dc: f64,
+    rms: f64,
+}
+
+fn finite_sample_stats(samples: &[f64]) -> FiniteSampleStats {
+    let mut valid_samples = 0u64;
+    let mut peak = 0.0f64;
+    let mut sum = 0.0f64;
+    let mut sum_sq = 0.0f64;
+    for &sample in samples {
+        if sample.is_finite() {
+            valid_samples += 1;
+            peak = peak.max(sample.abs());
+            sum += sample;
+            sum_sq += sample * sample;
+        }
+    }
+    let n = valid_samples as f64;
+    FiniteSampleStats {
+        valid_samples,
+        peak,
+        dc: if valid_samples == 0 {
+            f64::NAN
+        } else {
+            sum / n
+        },
+        rms: if valid_samples == 0 {
+            f64::NAN
+        } else {
+            (sum_sq / n).sqrt()
+        },
+    }
+}
+
 /// Level-family measurements for one channel — signal computation
 /// only, no `FeatureRecord` construction.
 struct LevelMeasure {
@@ -1631,13 +1751,7 @@ mod tests {
 
     fn dec(samples: Vec<Vec<f64>>, rate: u32) -> DecodedInput {
         let channels = samples.len() as u16;
-        DecodedInput {
-            input_id: "IN-1".into(),
-            sample_rate: rate,
-            channels,
-            channel_samples: samples,
-            artifact_ids: vec![ArtifactId::new()],
-        }
+        DecodedInput::new("IN-1", rate, channels, samples, vec![ArtifactId::new()])
     }
 
     fn rec<'a>(out: &'a CheapResult, id: &str) -> &'a FeatureRecord {

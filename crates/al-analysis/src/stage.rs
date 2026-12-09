@@ -250,8 +250,21 @@ impl Stage for CheapAnalysisStage {
                 }
                 Some(dec) => {
                     for tensor in &tensors {
-                        write_tensor(&mut writer, tensor, prov_dec(dec), chunk_bytes)
-                            .map_err(err)?;
+                        let mut provenance = prov_dec(dec);
+                        if tensor.path.ends_with("/input_nonfinite_events") {
+                            let channel = tensor
+                                .path
+                                .split('/')
+                                .find_map(|part| {
+                                    part.strip_prefix("ch")
+                                        .and_then(|v| v.parse::<usize>().ok())
+                                })
+                                .expect("non-finite tensor path carries a channel");
+                            provenance.params = crate::records::with_ruviform_stamp(
+                                dec.nonfinite[channel].params_json(),
+                            );
+                        }
+                        write_tensor(&mut writer, tensor, provenance, chunk_bytes).map_err(err)?;
                     }
                     writer
                         .write_json(

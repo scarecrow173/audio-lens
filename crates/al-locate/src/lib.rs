@@ -7,6 +7,7 @@ pub mod consensus;
 pub mod decode;
 pub mod methods;
 pub mod mixer;
+pub mod nonfinite;
 pub mod normalize;
 pub mod pool;
 pub mod prepared;
@@ -20,6 +21,7 @@ pub use consensus::{ConsensusConfig, evaluate};
 pub use decode::{DecodedInput, decode_input, deinterleave, format_scale};
 pub use methods::{BandNcc, FullNcc, GccPhat, LocateMethod, SpectralEnvelope, default_methods};
 pub use mixer::{MixerEstimate, fit_mix};
+pub use nonfinite::{NonFiniteChannelScan, NonFiniteEvent, scan_channel, scan_channels};
 pub use residual::{
     PreparedResidual, ResidualEnergy, ResidualSearch, assemble_residual_search, prepare_residual,
     subtract_fit,
