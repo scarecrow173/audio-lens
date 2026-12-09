@@ -1,0 +1,20 @@
+command	start_utc	end_utc	exit_code	observed
+mise run fmt	2026-12-09T12:28:25Z	2026-12-09T12:28:27Z	0
+mise run check al-gui	2026-12-09T12:28:27Z	2026-12-09T12:28:45Z	0
+mise run lint al-gui	2026-12-09T12:28:45Z	2026-12-09T12:28:55Z	0
+mise run test al-gui	2026-12-09T12:28:55Z	2026-12-09T12:29:24Z	0	100 passed / 0 failed
+mise run check-cli-headless	2026-12-09T12:29:24Z	2026-12-09T12:29:31Z	0	no GUI framework deps in 10 headless crates
+mise run check-ui-gpui	2026-12-09T12:29:31Z	2026-12-09T12:31:33Z	0
+mise run lint-ui-gpui	2026-12-09T12:31:34Z	2026-12-09T12:31:43Z	0
+mise run test-ui-gpui	2026-12-09T12:31:43Z	2026-12-09T12:33:09Z	0	118 passed / 0 failed
+mise run build-ui-gpui	2026-12-09T12:33:09Z	2026-12-09T12:34:00Z	0
+mise run check-ui	2026-12-09T12:34:00Z	2026-12-09T12:34:01Z	1	vendor 未同期のため失敗（sync-ui-deps/setup-ui 後に再実行して exit 0）
+mise run test-ui	2026-12-09T12:34:01Z	2026-12-09T12:34:01Z	1	vendor 未同期のため失敗（sync-ui-deps/setup-ui 後に再実行して exit 0）
+mise run test-ui-gpui-real-headless	2026-12-09T12:34:01Z	2026-12-09T12:34:03Z	0
+mise run check-ci-workflow	2026-12-09T12:34:03Z	2026-12-09T12:34:04Z	0
+mise run check-ruviform-lock	2026-12-09T12:34:04Z	2026-12-09T12:34:04Z	0
+mise run check-ruviform-rev	2026-12-09T12:34:04Z	2026-12-09T12:34:05Z	0
+mise run sync-ui-deps	2026-12-09T12:38:08Z	2026-12-09T12:38:17Z	0
+mise run setup-ui	2026-12-09T12:38:17Z	2026-12-09T12:39:10Z	0
+mise run check-ui	2026-12-09T12:39:10Z	2026-12-09T12:39:18Z	0
+mise run test-ui	2026-12-09T12:39:18Z	2026-12-09T12:39:23Z	0	113 passed / 0 failed (113 tests)

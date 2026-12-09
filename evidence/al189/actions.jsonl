@@ -1,0 +1,21 @@
+{"action":"fmt","command":"mise run fmt","exit_code":0,"observed":"exit 0","started_at":"2026-12-09T12:28:25Z","ended_at":"2026-12-09T12:28:27Z"}
+{"action":"check al-gui","command":"mise run check al-gui","exit_code":0,"observed":"exit 0","started_at":"2026-12-09T12:28:27Z","ended_at":"2026-12-09T12:28:45Z"}
+{"action":"lint al-gui","command":"mise run lint al-gui","exit_code":0,"observed":"exit 0","started_at":"2026-12-09T12:28:45Z","ended_at":"2026-12-09T12:28:55Z"}
+{"action":"test al-gui","command":"mise run test al-gui","exit_code":0,"observed":"100 passed / 0 failed","started_at":"2026-12-09T12:28:55Z","ended_at":"2026-12-09T12:29:24Z"}
+{"action":"check-cli-headless","command":"mise run check-cli-headless","exit_code":0,"observed":"no GUI framework deps in 10 headless crates","started_at":"2026-12-09T12:29:24Z","ended_at":"2026-12-09T12:29:31Z"}
+{"action":"check-ui-gpui","command":"mise run check-ui-gpui","exit_code":0,"observed":"exit 0","started_at":"2026-12-09T12:29:31Z","ended_at":"2026-12-09T12:31:33Z"}
+{"action":"lint-ui-gpui","command":"mise run lint-ui-gpui","exit_code":0,"observed":"exit 0","started_at":"2026-12-09T12:31:34Z","ended_at":"2026-12-09T12:31:43Z"}
+{"action":"test-ui-gpui","command":"mise run test-ui-gpui","exit_code":0,"observed":"118 passed / 0 failed","started_at":"2026-12-09T12:31:43Z","ended_at":"2026-12-09T12:33:09Z"}
+{"action":"build-ui-gpui","command":"mise run build-ui-gpui","exit_code":0,"observed":"exit 0","started_at":"2026-12-09T12:33:09Z","ended_at":"2026-12-09T12:34:00Z"}
+{"action":"check-ui","command":"mise run check-ui","exit_code":1,"observed":"vendor 未同期のため失敗（sync-ui-deps/setup-ui 後に再実行して exit 0）","started_at":"2026-12-09T12:34:00Z","ended_at":"2026-12-09T12:34:01Z"}
+{"action":"test-ui","command":"mise run test-ui","exit_code":1,"observed":"vendor 未同期のため失敗（sync-ui-deps/setup-ui 後に再実行して exit 0）","started_at":"2026-12-09T12:34:01Z","ended_at":"2026-12-09T12:34:01Z"}
+{"action":"test-ui-gpui-real-headless","command":"mise run test-ui-gpui-real-headless","exit_code":0,"observed":"exit 0","started_at":"2026-12-09T12:34:01Z","ended_at":"2026-12-09T12:34:03Z"}
+{"action":"check-ci-workflow","command":"mise run check-ci-workflow","exit_code":0,"observed":"exit 0","started_at":"2026-12-09T12:34:03Z","ended_at":"2026-12-09T12:34:04Z"}
+{"action":"check-ruviform-lock","command":"mise run check-ruviform-lock","exit_code":0,"observed":"exit 0","started_at":"2026-12-09T12:34:04Z","ended_at":"2026-12-09T12:34:04Z"}
+{"action":"check-ruviform-rev","command":"mise run check-ruviform-rev","exit_code":0,"observed":"exit 0","started_at":"2026-12-09T12:34:04Z","ended_at":"2026-12-09T12:34:05Z"}
+{"action":"sync-ui-deps","command":"mise run sync-ui-deps","exit_code":0,"observed":"exit 0","started_at":"2026-12-09T12:38:08Z","ended_at":"2026-12-09T12:38:17Z"}
+{"action":"setup-ui","command":"mise run setup-ui","exit_code":0,"observed":"exit 0","started_at":"2026-12-09T12:38:17Z","ended_at":"2026-12-09T12:39:10Z"}
+{"action":"check-ui","command":"mise run check-ui","exit_code":0,"observed":"exit 0","started_at":"2026-12-09T12:39:10Z","ended_at":"2026-12-09T12:39:18Z"}
+{"action":"test-ui","command":"mise run test-ui","exit_code":0,"observed":"113 passed / 0 failed (113 tests)","started_at":"2026-12-09T12:39:18Z","ended_at":"2026-12-09T12:39:23Z"}
+{"action":"real-window-e2e","command":"mise run test-ui-gpui-real","exit_code":0,"observed":"evidence/al219/gui-real-scenario.jsonl — 9 cases pass, environment_kind=real-window, repo SHA 0dd5d1b4b8e480d790c099fbb7c3345c8ee93d8d"}
+{"action":"removal-audit","command":"path/Cargo.lock/mise/CI residual audit","exit_code":0,"observed":"evidence/al189/removal-audit.txt — legacy bin/assets/action absent; exact legacy package entries absent; no active legacy lanes"}
