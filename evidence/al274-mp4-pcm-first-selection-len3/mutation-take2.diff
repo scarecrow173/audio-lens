@@ -1,0 +1,10 @@
+--- a/crates/al-media/src/mp4.rs
++++ b/crates/al-media/src/mp4.rs
+@@ -996,6 +996,7 @@
+ fn first_pcm_declaration(sound: &[SoundEntry]) -> Option<(usize, &SoundEntry, PcmLayout)> {
+     sound
+         .iter()
++        .take(2)
+         .enumerate()
+         .find_map(|(index, entry)| pcm_layout(entry).map(|layout| (index, entry, layout)))
+ }

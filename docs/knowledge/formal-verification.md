@@ -255,6 +255,12 @@ builtin 展開が支配し、`#[kani::unwind(5)]` が必要だった。post-reve
 約 9.9 秒・peak RSS 約 339 MiB で、先頭 entry skip mutation を `index == 0` の反例で検出した。
 small scan でも、対象 loop 以外の固定長比較を unwinding budget の設計へ含める。
 
+fixed 3-entry first PCM selection では、同じ full scalar declaration domainでも proof-local oracleの
+三分岐を増やすだけでなく、len2では通る先頭 2 entry制限 mutationを `(None,None,Some(_))` 領域で
+検出できる。post-revert canonical laneは 22.815 秒・peak RSS 316368 KiBで、scan制限 mutationは
+third-entry branchの `expect` failureを伴う `VERIFICATION:- FAILED` になった。len3 Passを
+len4以降や任意長Vecの証明へ一般化しない。
+
 C1/C2/C5 prefix-transition proof では、harness 内の input generation loop 自体が unwinding assertion を
 失敗させた。固定長 input は loop で埋めるより明示的な配列要素へ展開した方が、unwind budget と solver costを
 小さくできる。非空 prefix を保持する step proof と full scalar overflow complement を分けると、

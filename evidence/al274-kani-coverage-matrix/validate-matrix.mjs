@@ -109,18 +109,18 @@ if (matrix) {
   }
   for (const n of diff(names, runnerHarnesses)) fail(`matrix unknown harness: ${n}`);
   for (const n of diff(runnerHarnesses, names)) fail(`matrix missing canonical harness: ${n}`);
-  if (runnerHarnesses.length !== 125)
+  if (runnerHarnesses.length !== 126)
     fail(`runner canonical harness count mismatch: ${runnerHarnesses.length}`);
-  if (matrix.counts?.canonical_harnesses !== 125)
+  if (matrix.counts?.canonical_harnesses !== 126)
     fail(`matrix canonical count mismatch: ${matrix.counts?.canonical_harnesses}`);
 
   const classifications = rows.map((r) => r.canonical_classification);
   const countOf = (x) => classifications.filter((c) => c === x).length;
-  if (countOf("canonical local") !== 106)
+  if (countOf("canonical local") !== 107)
     fail(`canonical local count mismatch: ${countOf("canonical local")}`);
   if (countOf("legacy inventory") !== 19)
     fail(`legacy inventory count mismatch: ${countOf("legacy inventory")}`);
-  if (matrix.counts?.canonical_local !== 106) fail("matrix.counts.canonical_local mismatch");
+  if (matrix.counts?.canonical_local !== 107) fail("matrix.counts.canonical_local mismatch");
   if (matrix.counts?.legacy_inventory !== 19) fail("matrix.counts.legacy_inventory mismatch");
 
   const allowedClassification = new Set([
@@ -270,7 +270,7 @@ if (matrix) {
       if (!propertyIds.has(id)) fail(`proptest ${p.name}: unknown property id ${id}`);
   }
   const deterministic = matrix.deterministic_regressions ?? [];
-  if (deterministic.length !== 22)
+  if (deterministic.length !== 23)
     fail(`deterministic regression count mismatch: ${deterministic.length}`);
   for (const d of deterministic) {
     if (matrixProptest.includes(d.name))
@@ -758,24 +758,26 @@ if (matrix) {
     fail("coverage matrix lacks cost_matrix schema al274-cost-matrix/v1");
   } else {
     const extension = costMatrix.current_registry_extension;
-    const extensionNames = [
-      ...(groups["wav-fmt"] ?? []),
-      ...(groups["wav-writer-structure"] ?? []),
-      ...(groups["avi-pcm-integration"] ?? []),
-      ...(groups["avi-pcm-nan"] ?? []),
-      ...(groups["mp4-c1-production-seam"] ?? []),
-      ...(groups["mp4-c1-chunk-loop"] ?? []),
-      ...(groups["mp4-c1-size-exhaustion"] ?? []),
-      ...(groups["mp4-c1-caller-loop"] ?? []),
-      ...(groups["mp4-c1-caller-success"] ?? []),
-      ...(groups["mp4-c1-arbitrary-caller"] ?? []),
-      ...(groups["mp4-c1-caller-adapter"] ?? []),
-      ...(groups["mp4-c1-spc2-outer-seam"] ?? []),
-    ];
-    const historicalNames = canonicalLocalNames.filter((n) => !extensionNames.includes(n));
     const pack = costMatrix.assurance_pack;
     const measuredMembers = pack?.selected_members ?? [];
-    const measurementIsCurrent = sameSet(measuredMembers, canonicalLocalNames);
+    const measuredMemberSet = new Set(measuredMembers);
+    const measuredOutsideRegistry = measuredMembers.filter((n) => !canonicalLocalNames.includes(n));
+    if (measuredOutsideRegistry.length !== 0)
+      fail(
+        `controlled pack measurement contains members outside the current registry: ${measuredOutsideRegistry.join(",")}`,
+      );
+    const extensionNames = canonicalLocalNames.filter((n) => !measuredMemberSet.has(n));
+    const measurementIsCurrent =
+      extensionNames.length === 0 && measuredOutsideRegistry.length === 0;
+    const groupOfHarness = new Map();
+    for (const [group, members] of Object.entries(groups))
+      for (const harness of members) groupOfHarness.set(harness, group);
+    const extensionGroups = unique(
+      extensionNames.map((n) => groupOfHarness.get(n)).filter(Boolean),
+    );
+    const expectedSelectiveEvidence = unique(
+      extensionGroups.map((group) => matrix.group_costs?.[group]?.evidence_path).filter(Boolean),
+    );
     if (measurementIsCurrent) {
       if (extension)
         fail(
@@ -789,25 +791,12 @@ if (matrix) {
       extension.controlled_pack_elapsed_ms !== null ||
       !extension.reason ||
       !exists(extension.boundary_evidence ?? "") ||
-      !sameSet(extension.selective_group_evidence ?? [], [
-        matrix.group_costs?.["wav-fmt"]?.evidence_path,
-        matrix.group_costs?.["wav-writer-structure"]?.evidence_path,
-        matrix.group_costs?.["avi-pcm-integration"]?.evidence_path,
-        matrix.group_costs?.["avi-pcm-nan"]?.evidence_path,
-        matrix.group_costs?.["mp4-c1-production-seam"]?.evidence_path,
-        matrix.group_costs?.["mp4-c1-chunk-loop"]?.evidence_path,
-        matrix.group_costs?.["mp4-c1-size-exhaustion"]?.evidence_path,
-        matrix.group_costs?.["mp4-c1-caller-loop"]?.evidence_path,
-        matrix.group_costs?.["mp4-c1-caller-success"]?.evidence_path,
-        matrix.group_costs?.["mp4-c1-arbitrary-caller"]?.evidence_path,
-        matrix.group_costs?.["mp4-c1-caller-adapter"]?.evidence_path,
-        matrix.group_costs?.["mp4-c1-spc2-outer-seam"]?.evidence_path,
-      ])
+      !sameSet(extension.selective_group_evidence ?? [], expectedSelectiveEvidence)
     )
       fail(
         "unmeasured current registry extensions must be explicit and must not be interpolated into the controlled pack",
       );
-    const expectedMeasuredNames = measurementIsCurrent ? canonicalLocalNames : historicalNames;
+    const expectedMeasuredNames = canonicalLocalNames.filter((n) => measuredMemberSet.has(n));
     // 過去の controlled run は当時の集合で検査する。追加分を測定済みに補間しない。
     if (!pack) {
       fail("cost_matrix lacks assurance_pack aggregate");
@@ -856,7 +845,7 @@ if (matrix) {
           (r) =>
             r.canonical_classification === "canonical local" &&
             r.property_ids.includes(p.id) &&
-            (measurementIsCurrent || !extensionNames.includes(r.harness)),
+            measuredMemberSet.has(r.harness),
         )
         .map((r) => r.harness);
       if (!sameSet(aggregate.selected_members ?? [], expectedMembers))

@@ -84,6 +84,8 @@ const verdictPath = {
   "mp4-pcm-declaration": "evidence/al274-mp4-pcm-declaration-proof/kani-post-revert/verdict.json",
   "mp4-pcm-first-selection":
     "evidence/al274-mp4-pcm-first-selection-proof/kani-post-revert/verdict.json",
+  "mp4-pcm-first-selection-len3":
+    "evidence/al274-mp4-pcm-first-selection-len3/kani-post-revert/verdict.json",
   "mp4-pcm-connection":
     "evidence/al274-mp4-finite-shape-cost/regressions/mp4-pcm-connection/verdict.json",
   "mp4-c1-production-seam":
@@ -590,7 +592,7 @@ const groupMeta = {
     ],
     "pcm_tracks と最初の extraction selection が同じ production first_pcm_declaration を共有し、parser oracle が実 decode_mp4 の multi-description/track fallback/secondary observation/corruption classification を確認すること",
     [
-      "len3 以降の sample description scan",
+      "len4 以降の sample description scan",
       "任意長 Vec/dynamic entry count",
       "parser integration whole-call symbolic proof",
       "sample table/payload extraction/conversion",
@@ -600,6 +602,30 @@ const groupMeta = {
     ],
     "evidence/al274-mp4-pcm-first-selection-proof/",
     "first PCM scan が先頭 entry を skip する production mutation を selection proof が VERIFICATION:- FAILED で検出。byte-for-byte revert 後に再 Pass。",
+  ),
+  "mp4-pcm-first-selection-len3": meta(
+    ["MP4-PCM-EXTRACT-007"],
+    "crates/al-media/src/mp4.rs first_pcm_declaration",
+    "固定 3 件の sound entry。各 entry は full [u8;4] codec、full u16 channels/bits、full u32 sample_rate、presence bit付き lpcm flags/pcmC の fixed scalar declaration domain",
+    "entry 数は 3 に固定し、scan/fourcc 比較は unwind 6。len4 以降と任意長 Vec は含まない",
+    "input narrowing assume・stub なし。Option presence bit は exact reparameterization",
+    [
+      "fixed 3-entry first-match/skip-first/skip-first-two/no-match complement の 1 harness",
+      "3 entry × fixed scalar declaration domain。scan order と stop rule のみを検査",
+      "production first_pcm_declaration seam。sample table/payload extraction/parser byte walking を除外",
+    ],
+    "pcm_tracks と最初の extraction selection が同じ production first_pcm_declaration を共有し、len3 parser oracle が実 decode_mp4 の description-index 3 payload選択と first decoded track固定を確認すること",
+    [
+      "len4 以降の sample description scan",
+      "任意長 Vec/dynamic entry count",
+      "parser integration whole-call symbolic proof",
+      "sample table/payload extraction/conversion",
+      "compressed codec semantics",
+      "diagnostics/I/O/allocation",
+      "公開 API 全体 no-panic",
+    ],
+    "evidence/al274-mp4-pcm-first-selection-len3/",
+    "first PCM scan を先頭 2 entryへ制限する production mutation を len3 selection proof が VERIFICATION:- FAILED で検出。byte-for-byte revert 後に再 Pass。",
   ),
   "mp4-pcm-connection": meta(
     ["MP4-PCM-EXTRACT-007"],
@@ -620,7 +646,7 @@ const groupMeta = {
       "3+ frame/channel の全組合せ",
       "multi-chunk whole-table materialization",
       "parser integration whole-call symbolic proof",
-      "len3+ sample-description scan",
+      "len4+ sample-description scan",
       "compressed codec semantics",
       "diagnostics/I/O/allocation",
       "公開 API 全体 no-panic",
@@ -1758,7 +1784,7 @@ const unprovenOverride = {
     "C5 float stream の alphabet 外の位置別の変換・分類保証",
     "fixed proof外の channel/frame 数の Kani bounded exhaustive proof（3ch/float複数frameは parser oracle で補完）",
     "parser integration whole-call symbolic proof",
-    "len3 以降の sample-description scan",
+    "len4 以降の sample-description scan",
     "compressed codec semantics",
     "diagnostics",
     "I/O",
@@ -1990,6 +2016,7 @@ const deterministic = [
     "three_channel_integer_frames_preserve_generated_order_across_chunks",
     "float32_and_float64_streams_preserve_generated_frame_order",
     "first_pcm_selection_uses_later_description_and_fixes_first_decoded_track",
+    "third_pcm_description_is_selected_after_two_compressed_entries",
     "unsupported_first_pcm_description_is_not_replaced_inside_the_track",
     "mid_sample_failure_allows_selection_of_a_later_pcm_track",
     "empty_valid_pcm_stream_fixes_selection_before_later_pcm_tracks",
@@ -2518,8 +2545,9 @@ const matrix = {
           precondition: "抽出有効な soun track と declaration order",
           postcondition:
             "最初の PCM-decodable entryの1-based index/layoutをC1–C5へ渡し、最初のOkで選択を固定する",
-          evidence: "mp4_first_pcm_selection_len2_bounded_exact Pass + parser integration oracle",
-          residual: "len3+ scanとparser whole-call symbolic proofは未証明",
+          evidence:
+            "mp4_first_pcm_selection_len2/len3_bounded_exact Pass + parser integration oracle",
+          residual: "len4+ scanとparser whole-call symbolic proofは未証明",
         },
       ],
       overall_verdict_note:
@@ -2547,20 +2575,6 @@ if (priorMatrix?.cost_matrix) {
     const aggregate = matrix.cost_matrix.property_aggregates?.find((a) => a.unit_id === id);
     if (aggregate) aggregate.property_overall_verdict = verdictOverride[id];
   }
-  const extensionMembers = [
-    ...groups["wav-fmt"],
-    ...groups["wav-writer-structure"],
-    ...groups["avi-pcm-integration"],
-    ...groups["avi-pcm-nan"],
-    ...groups["mp4-c1-production-seam"],
-    ...groups["mp4-c1-chunk-loop"],
-    ...groups["mp4-c1-size-exhaustion"],
-    ...groups["mp4-c1-caller-loop"],
-    ...groups["mp4-c1-caller-success"],
-    ...groups["mp4-c1-arbitrary-caller"],
-    ...groups["mp4-c1-caller-adapter"],
-    ...groups["mp4-c1-spc2-outer-seam"],
-  ];
   const currentLocalHarnesses = rows
     .filter((r) => r.canonical_classification === "canonical local")
     .map((r) => r.harness);
@@ -2571,28 +2585,19 @@ if (priorMatrix?.cost_matrix) {
   if (measurementIsCurrent) {
     delete matrix.cost_matrix.current_registry_extension;
   } else {
+    const extensionMembers = currentLocalHarnesses.filter((h) => !measuredMembers.has(h));
+    const extensionGroups = [
+      ...new Set(extensionMembers.map((h) => groupOf.get(h)).filter(Boolean)),
+    ];
     matrix.cost_matrix.current_registry_extension = {
       selected_members: extensionMembers,
       current_member_count: currentLocalHarnesses.length,
       controlled_pack_verdict: "NotRun",
       controlled_pack_elapsed_ms: null,
       reason:
-        "既存 controlled pack は当時の85 member の実測。追加 member は別 selective lane の cost で、現行 controlled pack の wall time は未測定。合算して補間しない",
-      selective_group_evidence: [
-        verdictPath["wav-fmt"],
-        verdictPath["wav-writer-structure"],
-        verdictPath["avi-pcm-integration"],
-        verdictPath["avi-pcm-nan"],
-        verdictPath["mp4-c1-production-seam"],
-        verdictPath["mp4-c1-chunk-loop"],
-        verdictPath["mp4-c1-size-exhaustion"],
-        verdictPath["mp4-c1-caller-loop"],
-        verdictPath["mp4-c1-caller-success"],
-        verdictPath["mp4-c1-arbitrary-caller"],
-        verdictPath["mp4-c1-caller-adapter"],
-        verdictPath["mp4-c1-spc2-outer-seam"],
-      ],
-      boundary_evidence: "evidence/al274-wav-selective-closure/boundary-analysis.md",
+        "既存 controlled pack は measurement evidence に記録された当時の member 集合の実測。追加 member は別 selective lane の cost で、現行 controlled pack の wall time は未測定。合算して補間しない",
+      selective_group_evidence: extensionGroups.map((group) => verdictPath[group]).filter(Boolean),
+      boundary_evidence: "evidence/al274-mp4-pcm-first-selection-len3/boundary-analysis.md",
     };
   }
   const measurementPath = matrix.cost_matrix.measurement_evidence;
@@ -2686,7 +2691,7 @@ ${mp4TableDesign.overall_verdict_note}
 const mp4ExtractDesign = matrix.boundary_designs["MP4-PCM-EXTRACT-007"];
 md += `\n[MP4-PCM-EXTRACT-007 の接続条件と NaN 判定](../../${mp4ExtractDesign.evidence_path})。既存 float scalar proof 2 件の Pass を Property 全体へ転用しない。\n`;
 md += `\n[fixed small float C4/C5 の接続と入力領域](../../${mp4ExtractDesign.float_ordering.evidence_path})。全 wire bits の scalar proof と有限 alphabet の stream proof は別の保証である。\n`;
-md += `\n[fixed 2-entry first PCM selection の接続と入力領域](../../${mp4ExtractDesign.first_selection.evidence_path})。selection proof は scan order/stop rule のみを担い、parser whole-call symbolic proof や len3 以降へ転用しない。\n`;
+md += `\n[fixed 2-entry first PCM selection の接続と入力領域](../../${mp4ExtractDesign.first_selection.evidence_path})。selection proof は scan order/stop rule のみを担い、parser whole-call symbolic proof や len4 以降へ転用しない。\n`;
 md += `\n[C1/C2/C5 prefix-transition connection の接続と入力領域](../../${mp4ExtractDesign.connection_closure.evidence_path})。documented induction は machine-checked arbitrary-length theorem と同じ assurance kind ではない。\n`;
 const mp4Theorem = mp4ExtractDesign.arbitrary_length_theorem;
 md += `\n[任意長証明の境界](../../${mp4Theorem.evidence_path})と[C5 の補助モデル検証](../../${mp4Theorem.verification_path})。C1/C2 のモデルは各行の evidence を参照する。\n\n| 接続 | 検証対象 | 要求 | 判定 | 保証種別 |\n| --- | --- | --- | --- | --- |\n`;

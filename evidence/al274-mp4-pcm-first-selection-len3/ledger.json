@@ -1,0 +1,51 @@
+{
+  "schema": "al274-mp4-first-selection-len3-ledger/v1",
+  "base_head_sha": "892f0fd3bc503a370490390aebaf2e8a91912396",
+  "tested_state": "pre-commit working tree; tested source hashes in tested-source-sha256.txt",
+  "normal_verification_log": "normal-verification.log",
+  "canonical_kani": {
+    "group": "mp4-pcm-first-selection-len3",
+    "verdict_path": "kani-post-revert/verdict.json",
+    "raw_log": "kani-post-revert/kani-mp4_first_pcm_selection_len3_bounded_exact.txt",
+    "exit": 0,
+    "verdict": "pass",
+    "verification": "SUCCESSFUL",
+    "elapsed_ms": 22815,
+    "max_rss_kb": 316368,
+    "timeout_ms": 600000,
+    "timed_out": false
+  },
+  "mutation": {
+    "patch": "mutation-take2.diff",
+    "verdict_path": "kani-mutation-take2/verdict.json",
+    "raw_log": "kani-mutation-take2/kani-mp4_first_pcm_selection_len3_bounded_exact.txt",
+    "exit": 1,
+    "verdict": "fail",
+    "verification": "FAILED",
+    "elapsed_ms": 19701,
+    "max_rss_kb": 316648,
+    "detection_basis": "semantic .take(2) production scan-limit mutation; not runner/compile error"
+  },
+  "revert": {
+    "check": "revert-check.txt",
+    "cmp_exit": 0,
+    "sha256": "e65dd31fbbcd877668af876d7f2dab8d268cc3c607aeab393ddac49a92ec00d0"
+  },
+  "coverage_matrix": {
+    "build_log": "build-matrix.log",
+    "validate_log": "validate-matrix.log",
+    "canonical_harnesses": 126,
+    "canonical_local": 107,
+    "deterministic_regressions": 23,
+    "controlled_pack_extension": ["mp4_first_pcm_selection_len3_bounded_exact"],
+    "controlled_pack_verdict": "NotRun"
+  },
+  "residual_notrun": [
+    "MP4-PCM-EXTRACT-007 property overall",
+    "arbitrary-length production connection",
+    "caller-loop composition",
+    "allocation/Vec growth",
+    "len4+ sample-description scan",
+    "whole parser symbolic proof"
+  ]
+}

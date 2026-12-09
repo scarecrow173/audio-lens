@@ -3292,6 +3292,42 @@ mod proofs {
     }
 
     #[kani::proof]
+    #[kani::unwind(6)]
+    fn mp4_first_pcm_selection_len3_bounded_exact() {
+        let entries = [
+            symbolic_sound_entry(),
+            symbolic_sound_entry(),
+            symbolic_sound_entry(),
+        ];
+        let expected0 = expected_pcm_layout(&entries[0]);
+        let expected1 = expected_pcm_layout(&entries[1]);
+        let expected2 = expected_pcm_layout(&entries[2]);
+        let actual = first_pcm_declaration(&entries);
+
+        match (expected0, expected1, expected2) {
+            (Some(layout0), _, _) => {
+                let (index, entry, layout) = actual.expect("first PCM declaration wins");
+                assert_eq!(index, 0);
+                assert_same_sound_entry(entry, &entries[0]);
+                assert_eq!(layout, layout0);
+            }
+            (None, Some(layout1), _) => {
+                let (index, entry, layout) = actual.expect("second PCM declaration is selected");
+                assert_eq!(index, 1);
+                assert_same_sound_entry(entry, &entries[1]);
+                assert_eq!(layout, layout1);
+            }
+            (None, None, Some(layout2)) => {
+                let (index, entry, layout) = actual.expect("third PCM declaration is selected");
+                assert_eq!(index, 2);
+                assert_same_sound_entry(entry, &entries[2]);
+                assert_eq!(layout, layout2);
+            }
+            (None, None, None) => assert!(actual.is_none()),
+        }
+    }
+
+    #[kani::proof]
     fn mp4_sample_byte_range_exact() {
         let offset: u64 = kani::any();
         let size: u32 = kani::any();

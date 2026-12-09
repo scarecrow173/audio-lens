@@ -184,6 +184,43 @@ fn first_pcm_selection_uses_later_description_and_fixes_first_decoded_track() {
 }
 
 #[test]
+fn third_pcm_description_is_selected_after_two_compressed_entries() {
+    let primary_values = [6000, -6000];
+    let secondary_values = [7000, -7000];
+    let primary_pcm = s16le_bytes(&primary_values);
+    let secondary_pcm = s16le_bytes(&secondary_values);
+    let mut primary = soun_pcm_track(1, *b"mp4a", 1, 48000, &primary_pcm);
+    primary.table.stsc = vec![(1, 2, 3)];
+    let secondary = soun_pcm_track(2, *b"sowt", 1, 48000, &secondary_pcm);
+    let entries_by_track = vec![
+        vec![
+            sound_entry(*b"mp4a", 1, 16, 48000),
+            sound_entry(*b"ulaw", 1, 16, 48000),
+            sound_entry(*b"sowt", 1, 16, 48000),
+        ],
+        vec![sound_entry(*b"sowt", 1, 16, 48000)],
+    ];
+    let bytes = write_mp4_with_entries_and_tables(
+        &base_spec(vec![primary, secondary]),
+        Some(&entries_by_track),
+        None,
+    );
+
+    let media = decode_mp4(&bytes).unwrap();
+    assert_eq!(media.facts.tracks[0].codec.as_deref(), Some("mp4a"));
+    assert_eq!(media.pcm_tracks, vec![0, 1]);
+    assert_decoded_s16le(&media, 0, &primary_values, 1, 48000);
+    assert_integrity_oracle(
+        &media,
+        &[ExpectedObservation {
+            track_index: 1,
+            kind: "capability",
+            reason: "secondary soun track; first PCM-decodable track already selected",
+        }],
+    );
+}
+
+#[test]
 fn unsupported_first_pcm_description_is_not_replaced_inside_the_track() {
     let valid_values = [3000, -3000];
     let valid_pcm = s16le_bytes(&valid_values);
