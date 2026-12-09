@@ -1,18 +1,18 @@
 # AL#274 controlled assurance-pack cost measurement
 
-Run: `controlled-assurance-pack-2026-12-03T14-07-08-907Z`。正本は [cost-measurement.json](cost-measurement.json) と coverage matrix の `cost_matrix` である。
+Run: `controlled-assurance-pack-2026-12-09T19-34-42-250Z`。正本は [cost-measurement.json](cost-measurement.json) と coverage matrix の `cost_matrix` である。
 
 ## Lane summary
 
 | item | value |
 | --- | --- |
 | selection | `assurance-pack` |
-| members | 85/85 |
-| verdict breakdown | `{"Pass":85}` |
-| lane wall time | 2763.734 s |
-| observed attempt elapsed | 2761.267 s |
-| completed proof cost | 2761.267 s |
-| max observed proof RSS | 4031720 KiB |
+| members | 106/106 |
+| verdict breakdown | `{"Pass":106}` |
+| lane wall time | 3119.432 s |
+| observed attempt elapsed | 3117.062 s |
+| completed proof cost | 3117.062 s |
+| max observed proof RSS | 4215860 KiB |
 | lane process-tree peak RSS | unmeasured |
 | cache | unknown |
 
@@ -22,33 +22,33 @@ lane process-tree peak RSS は未計測である。proof ごとの `/usr/bin/tim
 
 | Property | selected members | recorded attempts | verdict breakdown | observed elapsed | max RSS | Property overall verdict |
 | --- | ---: | ---: | --- | ---: | ---: | --- |
-| WAV-SIG-001 | 1 | 1 | {"Pass":1} | 10.909 s | 454356 KiB | Pass |
-| WAV-RIFF-002 | 1 | 1 | {"Pass":1} | 8.104 s | 320728 KiB | Pass |
-| WAV-CHUNK-003 | 2 | 2 | {"Pass":2} | 14.813 s | 339100 KiB | Pass |
-| WAV-SCAN-004 | 2 | 2 | {"Pass":2} | 14.813 s | 339100 KiB | Pass |
-| WAV-FMT-005 | 0 | 0 | {} | unmeasured | unmeasured KiB | NotRun |
-| WAV-PCM-LAYOUT-006 | 1 | 1 | {"Pass":1} | 15.343 s | 333360 KiB | Pass |
-| WAV-PCM-CONV-007 | 11 | 11 | {"Pass":11} | 120.266 s | 638384 KiB | local proof Pass / Property overall NotRun |
-| WAV-RANGE-008 | 2 | 2 | {"Pass":2} | 20.544 s | 324316 KiB | Pass |
-| WAV-WRITER-009 | 0 | 0 | {} | unmeasured | unmeasured KiB | Property Tested Pass / selective formal NotRun |
-| WAV-ROUNDTRIP-010 | 0 | 0 | {} | unmeasured | unmeasured KiB | Property Tested Pass / formal Deferred |
+| WAV-SIG-001 | 1 | 1 | {"Pass":1} | 5.215 s | 173324 KiB | Pass |
+| WAV-RIFF-002 | 1 | 1 | {"Pass":1} | 8.705 s | 326896 KiB | Pass |
+| WAV-CHUNK-003 | 2 | 2 | {"Pass":2} | 16.924 s | 346052 KiB | Pass |
+| WAV-SCAN-004 | 2 | 2 | {"Pass":2} | 16.924 s | 346052 KiB | Pass |
+| WAV-FMT-005 | 2 | 2 | {"Pass":2} | 16.952 s | 338968 KiB | Pass |
+| WAV-PCM-LAYOUT-006 | 1 | 1 | {"Pass":1} | 13.491 s | 340848 KiB | Pass |
+| WAV-PCM-CONV-007 | 11 | 11 | {"Pass":11} | 121.240 s | 647248 KiB | NotRun |
+| WAV-RANGE-008 | 2 | 2 | {"Pass":2} | 21.001 s | 331964 KiB | Pass |
+| WAV-WRITER-009 | 2 | 2 | {"Pass":2} | 23.390 s | 461492 KiB | Pass |
+| WAV-ROUNDTRIP-010 | 0 | 0 | {} | unmeasured | unmeasured KiB | NotRun |
 | WAV-CORRUPT-011 | 0 | 0 | {} | unmeasured | unmeasured KiB | Property Tested Pass / formal Deferred |
-| MP4-SIG-001 | 1 | 1 | {"Pass":1} | 10.909 s | 454356 KiB | Pass |
-| MP4-BOX-002 | 2 | 2 | {"Pass":2} | 17.212 s | 332648 KiB | Pass |
-| MP4-SCAN-003 | 1 | 1 | {"Pass":1} | 21.788 s | 334940 KiB | Pass |
+| MP4-SIG-001 | 1 | 1 | {"Pass":1} | 5.215 s | 173324 KiB | Pass |
+| MP4-BOX-002 | 2 | 2 | {"Pass":2} | 20.210 s | 340072 KiB | Pass |
+| MP4-SCAN-003 | 1 | 1 | {"Pass":1} | 23.452 s | 342616 KiB | Pass |
 | MP4-STRUCT-004 | 0 | 0 | {} | unmeasured | unmeasured KiB | Property Tested Pass / formal Deferred |
-| MP4-TABLE-005 | 23 | 23 | {"Pass":23} | 319.031 s | 3608528 KiB | local proof Pass / Property overall NotRun |
-| MP4-PCM-DECL-006 | 2 | 2 | {"Pass":2} | 12.581 s | 334108 KiB | Pass |
-| MP4-PCM-EXTRACT-007 | 21 | 21 | {"Pass":21} | 1837.712 s | 4031720 KiB | local proof Pass / Property overall NotRun |
+| MP4-TABLE-005 | 24 | 24 | {"Pass":24} | 676.870 s | 3511828 KiB | Pass |
+| MP4-PCM-DECL-006 | 2 | 2 | {"Pass":2} | 19.989 s | 340512 KiB | Pass |
+| MP4-PCM-EXTRACT-007 | 34 | 34 | {"Pass":34} | 1881.222 s | 4215860 KiB | local proof Pass / Property overall NotRun |
 | MP4-PARTIAL-008 | 0 | 0 | {} | unmeasured | unmeasured KiB | Property Tested Pass / formal Deferred |
 | MP4-ROUNDTRIP-009 | 0 | 0 | {} | unmeasured | unmeasured KiB | Property Tested Pass / formal Deferred |
 | MP4-CORRUPT-010 | 0 | 0 | {} | unmeasured | unmeasured KiB | Property Tested Pass / formal Deferred |
-| AVI-CHUNK-001 | 2 | 2 | {"Pass":2} | 17.212 s | 332648 KiB | Pass |
-| AVI-STREAM-002 | 8 | 8 | {"Pass":8} | 121.099 s | 500396 KiB | local proof Pass / Property overall NotRun |
-| AVI-MOVI-003 | 4 | 4 | {"Pass":4} | 107.244 s | 500396 KiB | local proof Pass / Property overall NotRun |
-| AVI-TIME-004 | 6 | 6 | {"Pass":6} | 77.583 s | 328212 KiB | local proof Pass / Property overall NotRun |
-| AVI-PCM-005 | 2 | 2 | {"Pass":2} | 106.460 s | 823088 KiB | local proof Pass / Property overall NotRun |
-| AVI-VIDEO-006 | 1 | 1 | {"Pass":1} | 7.319 s | 324880 KiB | Property Tested Pass / selective formal partial |
+| AVI-CHUNK-001 | 2 | 2 | {"Pass":2} | 20.210 s | 340072 KiB | Pass |
+| AVI-STREAM-002 | 8 | 8 | {"Pass":8} | 69.165 s | 500024 KiB | local proof Pass / Property overall NotRun |
+| AVI-MOVI-003 | 4 | 4 | {"Pass":4} | 39.020 s | 500024 KiB | local proof Pass / Property overall NotRun |
+| AVI-TIME-004 | 6 | 6 | {"Pass":6} | 61.003 s | 336408 KiB | local proof Pass / Property overall NotRun |
+| AVI-PCM-005 | 6 | 6 | {"Pass":6} | 140.116 s | 1056936 KiB | local proof Pass / Property overall NotRun |
+| AVI-VIDEO-006 | 1 | 1 | {"Pass":1} | 6.017 s | 333316 KiB | Property Tested Pass / selective formal partial |
 | AVI-PARTIAL-007 | 0 | 0 | {} | unmeasured | unmeasured KiB | Property Tested Pass / formal Deferred |
 | AVI-ROUNDTRIP-008 | 0 | 0 | {} | unmeasured | unmeasured KiB | Property Tested Pass / formal Deferred |
 | AVI-CORRUPT-009 | 0 | 0 | {} | unmeasured | unmeasured KiB | Property Tested Pass / formal Deferred |
@@ -59,7 +59,7 @@ Property overall verdict は coverage matrix の値を写しただけであり�
 
 | scenario | impacted Property | members | expected observed elapsed | max RSS | 根拠 |
 | --- | --- | ---: | ---: | ---: | --- |
-| `rerun-mp4-extract-sample-bytes-v1` | MP4-PCM-EXTRACT-007 | 2 | 791.939 s | 4031720 KiB | controlled lane の同 member 実測。lane wall は未実施なので null |
+| `rerun-mp4-extract-sample-bytes-v1` | MP4-PCM-EXTRACT-007 | 2 | 310.748 s | 4003580 KiB | controlled lane の同 member 実測。lane wall は未実施なので null |
 
 ## Comparison classification
 

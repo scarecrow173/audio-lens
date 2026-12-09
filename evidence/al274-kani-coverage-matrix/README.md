@@ -6,7 +6,7 @@ WAV-PCM-CONV-007 と WAV-ROUNDTRIP-010 は処理境界適用後の現行判定�
 
 2026-12-04 の[assurance 境界判断](../al274-assurance-boundary-decision/decision.md)では、MP4-PCM-EXTRACT-007 の任意長合成に machine-checked theorem と production 対応を求め、Required/NotRun とした。
 
-baseline `origin/main`: `7ff19f2003d8bb968f2fa59d460680b02cc30cb1`。
+baseline `origin/main`: `3d117bafbb2d69ddb78baa8f98c59bffa4664ed0`。
 
 現行は 125 canonical / 106 local / 19 legacy / spike excluded 12 / 正規 proptest 14 / deterministic regression 22 / Property 30。直近の変更は `mp4-c1-spc2-outer-seam` の C1-PC-SPC2-OL1 spc=2 outer-loop seam composition。WAV/MP4/AVI の公開 Float32 接続は固定例 3 件で検証する。現行の base と件数は [coverage matrix](coverage-matrix.json) を参照。
 
@@ -91,9 +91,9 @@ WAV-FMT-005 と WAV-WRITER-009 は `wav-fmt` / `wav-writer-structure` の各 2 p
 境界、mutation、復元、再実行は [WAV slice](../al274-wav-selective-closure/verification.md) を参照する。
 AVI-PCM-005 の `avi-pcm-integration` は局所 proof 3 件を追加した。
 接続の保証範囲と選択再実行の結果は [AVI slice](../al274-avi-pcm-conversion-proof/verification.md) を参照する。
-`cost_matrix.current_registry_extension` は過去の 85 member controlled pack と現在の追加 21 member を記録する。
-追加分の selective cost は実測済みで、現行 106 member controlled pack の wall time は NotRun/null である。
-validator は過去の測定集合と現在の 106 proof の証跡を個別に検査する。
+`cost_matrix.assurance_pack` は現行 106 member controlled pack の実測を保持する。
+`current_registry_extension` は測定対象外の追加 member が残る場合だけ NotRun/null を示す optional field であり、完全測定では残さない。
+validator は controlled measurement の member集合を現行 registry と照合し、過去の部分集合を現行 pack の cost へ補間しないことを検査する。
 
 - runner registry は `tools/run-formal-kani.mjs` の `HARNESSES` が正本であり、本 matrix は read-only で照合する。
 - `AL_KANI_HARNESS_GROUP` / `AL_KANI_HARNESSES` は選択再実行の入口である。group と subset は排他、unknown harness は fail-closed `not_run`。
@@ -116,4 +116,4 @@ mise exec -- node evidence/al274-kani-coverage-matrix/validate-matrix.mjs
 validate-matrix: PASS canonical=125 local=106 legacy=19 spike_excluded=12 proptest=14 deterministic=22 properties=30
 ```
 
-script は runner registry、group membership、matrix Property ID、canonical 125 harness の網羅、spike exclusion、正規 proptest inventory、evidence path existence、unknown harness、matrix 漏れ、重複を fail-closed に検査する。`tools/run-formal-kani.mjs` と formal test file は read-only で解析する。
+script は runner registry、group membership、matrix Property ID、canonical 125 harness の網羅、spike exclusion、正規 proptest inventory、evidence path existence、unknown harness、matrix 漏れ、重複、canonical local proof の Pass mutation evidence、controlled cost measurement の member 集合を fail-closed に検査する。`tools/run-formal-kani.mjs` と formal test file は read-only で解析する。

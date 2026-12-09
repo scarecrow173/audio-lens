@@ -61,7 +61,7 @@ PR #337/#338 の closeout evaluation 後に main へ入った MP4-TABLE-005 Prop
 
 ## なぜ今か
 
-closeout evaluation 時点では canonical local proof は 71 件で、MP4-TABLE-005 を含む 7 Property が `local proof Pass / Property overall NotRun`、cost matrix は別々の group run の集計に留まっていた。現行 main では canonical local proof は 85 件、MP4-TABLE-005 は bounded connection assembly に限定して Property overall Pass、controlled assurance-pack lane は 85/85 Pass になっている。旧 evaluation のままでは close 判定に使う verdict が古いため、同じ判定規則で再評価する必要がある。
+closeout evaluation 時点では canonical local proof は 71 件で、MP4-TABLE-005 を含む 7 Property が `local proof Pass / Property overall NotRun`、cost matrix は別々の group run の集計に留まっていた。現行 main では canonical local proof は 106 件、MP4-TABLE-005 は bounded connection assembly に限定して Property overall Pass、controlled assurance-pack lane は 106/106 Pass になっている。旧 evaluation のままでは close 判定に使う verdict が古いため、同じ判定規則で再評価する必要がある。
 
 ## ユーザーと価値
 

@@ -1,7 +1,7 @@
 {
   "schema": "al274-kani-coverage-matrix/v1",
-  "generated_at": "2026-12-06",
-  "baseline_origin_main": "993e055da3051d3ff5d403e3fc63cceb84647271",
+  "generated_at": "2026-12-10",
+  "baseline_origin_main": "3d117bafbb2d69ddb78baa8f98c59bffa4664ed0",
   "issue": "https://github.com/scarecrow173/audio-lens/issues/274",
   "purpose": "canonical Kani registry、legacy inventory、spike exclusion、proptest laneを Property 起点の assurance/cost matrix へ正規化・同期する。runner semantics変更ではない",
   "vocabulary": {
@@ -8467,7 +8467,7 @@
     "comparability": ["comparable", "partial", "not-comparable"],
     "property_measurements": {
       "status": "measured",
-      "run_id": "controlled-assurance-pack-2026-12-03T14-07-08-907Z",
+      "run_id": "controlled-assurance-pack-2026-12-09T19-34-42-250Z",
       "evidence_path": "evidence/al274-cost-matrix-completion/cost-measurement.json",
       "aggregate_count": 30,
       "missing": [
@@ -8479,12 +8479,12 @@
     },
     "assurance_pack_measurements": {
       "status": "measured",
-      "run_id": "controlled-assurance-pack-2026-12-03T14-07-08-907Z",
+      "run_id": "controlled-assurance-pack-2026-12-09T19-34-42-250Z",
       "evidence_path": "evidence/al274-cost-matrix-completion/cost-measurement.json",
-      "selected_member_count": 85,
-      "recorded_attempt_count": 85,
+      "selected_member_count": 106,
+      "recorded_attempt_count": 106,
       "verdict_breakdown": {
-        "Pass": 85
+        "Pass": 106
       },
       "missing": [
         "lane process tree peak RSS は未計測。proof ごとの max RSS だけを記録する",
@@ -8499,22 +8499,22 @@
   "approval_required_note": "既存 Requiredを弱める再分類は適用していない。dynamic/parser integrationをKani local proofの保証範囲から外す記述は、POLICIES §6.2-6.4と既存boundary ruleにある手法適合の明確化であり、Property自体の Required stateは維持する。今後 Bounded Exhaustive Requiredを Property Tested/Deferredへ下げる提案が必要になった場合は、適用せず別途承認対象として記録する",
   "cost_matrix": {
     "schema": "al274-cost-matrix/v1",
-    "generated_at": "2026-12-03T14:53:14.403Z",
+    "generated_at": "2026-12-09T20:28:07.189Z",
     "measurement_evidence": "evidence/al274-cost-matrix-completion/cost-measurement.json",
     "run": {
-      "run_id": "controlled-assurance-pack-2026-12-03T14-07-08-907Z",
+      "run_id": "controlled-assurance-pack-2026-12-09T19-34-42-250Z",
       "repo": "scarecrow173/audio-lens",
-      "sha": "80e762724322f3d41969290650ba6df9de57830f",
-      "branch": "feature/274-cost-matrix-completion",
-      "git_dirty_at_measurement_start": true,
-      "baseline_origin_main": "80e762724322f3d41969290650ba6df9de57830f",
+      "sha": "3d117bafbb2d69ddb78baa8f98c59bffa4664ed0",
+      "branch": "scarecrow173/al274-media-formal",
+      "git_dirty_at_measurement_start": false,
+      "baseline_origin_main": "d2c9478ac46d0e3b20c27856bdd0780a91a7ce51",
       "dependency_lock": {
         "path": "Cargo.lock",
-        "sha256": "4aba6c2d5fe62bb2bd9838b8bbf8637c763b89b6b94d3801543c9ea0c7db0356"
+        "sha256": "61c41ee08d6cf58a40ae6ead44df6599627500a54d0869e5ea1b05b84072f6fc"
       },
       "runner_revision": {
         "path": "tools/run-formal-kani.mjs",
-        "sha256": "8fccfb531c9a115e3e40345e456d3e62de1a82940dac0c20aa1cee91af13c05a"
+        "sha256": "f99d28e52a60d0a8e50fdce76f06c74ab204c10d2655134a92a388eb9e0549b1"
       },
       "measurement_tool_revision": {
         "path": "tools/measure-formal-cost.mjs",
@@ -8565,13 +8565,13 @@
         "wsl_mirror_target_present_before_run": true,
         "wsl_mirror_target_top_level_entries_before_run": 2
       },
-      "lane_started_at": "2026-12-03T14:07:10.662Z",
-      "lane_ended_at": "2026-12-03T14:53:14.396Z",
-      "lane_wall_time_ms": 2763734,
+      "lane_started_at": "2026-12-09T19:34:44.139Z",
+      "lane_ended_at": "2026-12-09T20:26:43.572Z",
+      "lane_wall_time_ms": 3119432,
       "lane_exit_code": 0,
       "lane_timed_out": false,
       "runner_verdict": "pass",
-      "runner_reason": "all 85 kani harness(es) verified",
+      "runner_reason": "all 106 kani harness(es) verified",
       "evidence_path": "evidence/al274-cost-matrix-completion/cost-measurement.json",
       "stdout_path": "evidence/al274-cost-matrix-completion/lane-stdout.txt",
       "stderr_path": "evidence/al274-cost-matrix-completion/lane-stderr.txt",
@@ -8580,13 +8580,15 @@
     "assurance_pack": {
       "unit_type": "assurance pack",
       "unit_id": "required-local-kani-assurance-pack",
-      "run_id": "controlled-assurance-pack-2026-12-03T14-07-08-907Z",
+      "run_id": "controlled-assurance-pack-2026-12-09T19-34-42-250Z",
       "selection": "assurance-pack",
       "selected_groups": [
         "wav-riff",
         "wav-chunk-scan",
         "wav-range",
         "wav-pcm-layout",
+        "wav-fmt",
+        "wav-writer-structure",
         "wav-pcm-conversion",
         "wav-pcm-float-conversion",
         "wav-writer-integer-encode",
@@ -8599,6 +8601,14 @@
         "mp4-pcm-declaration",
         "mp4-pcm-first-selection",
         "mp4-pcm-connection",
+        "mp4-c1-production-seam",
+        "mp4-c1-chunk-loop",
+        "mp4-c1-size-exhaustion",
+        "mp4-c1-caller-loop",
+        "mp4-c1-caller-success",
+        "mp4-c1-arbitrary-caller",
+        "mp4-c1-caller-adapter",
+        "mp4-c1-spc2-outer-seam",
         "mp4-pcm-extraction",
         "mp4-pcm-stream-copy",
         "mp4-pcm-decode",
@@ -8616,7 +8626,9 @@
         "avi-strf-audio-declaration",
         "format-signature",
         "avi-strf-capture",
-        "avi-wb-concatenation"
+        "avi-wb-concatenation",
+        "avi-pcm-integration",
+        "avi-pcm-nan"
       ],
       "selected_members": [
         "wav_riff_size_file_len_exact",
@@ -8625,6 +8637,10 @@
         "wav_range_plan_valid_ranges_exact",
         "wav_range_plan_invalid_ranges_error",
         "wav_pcm_layout_validation_exact",
+        "wav_fmt_chunk_role_exact",
+        "wav_fmt_required_chunks_exact",
+        "wav_writer_parameters_header_exact",
+        "wav_writer_finish_sizes_exact",
         "wav_pcm_integer_sample_width8_exact",
         "wav_pcm_integer_sample_width16_exact",
         "wav_pcm_integer_sample_width24_exact",
@@ -8669,6 +8685,19 @@
         "mp4_extract_sample_bytes_prefix_step_bounded_exact",
         "mp4_decode_pcm_integer_prefix_step_width16_bounded_exact",
         "mp4_decode_pcm_float_prefix_step_width32_bounded_exact",
+        "mp4_c1_append_chunk_model_refinement_bounded_exact",
+        "mp4_c1_two_chunk_append_composition_bounded_exact",
+        "mp4_c1_second_chunk_missing_size_first_error_bounded_exact",
+        "mp4_c1_build_chunk_map_first_error_stop_bounded_exact",
+        "mp4_c1_build_chunk_map_trailing_overlong_bounded_exact",
+        "mp4_c1_build_chunk_map_accepted_ordered_concat_bounded_exact",
+        "mp4_c1_append_unit_step_arbitrary_prefix_exact",
+        "mp4_c1_caller_adapter_step_arbitrary_prefix_exact",
+        "mp4_c1_caller_adapter_terminal_contract_bounded_exact",
+        "mp4_c1_spc2_outer_seam_pos0_bounded_exact",
+        "mp4_c1_spc2_outer_seam_pos1_bounded_exact",
+        "mp4_c1_spc2_outer_seam_pos2_bounded_exact",
+        "mp4_c1_spc2_outer_seam_pos3_bounded_exact",
         "mp4_sample_byte_range_exact",
         "mp4_pcm_integer_sample_width8_exact",
         "mp4_pcm_integer_sample_width16_exact",
@@ -8703,24 +8732,28 @@
         "avi_strl_entry_classification_exact",
         "avi_strf_capture_ordering_bounded_exact",
         "avi_strf_materialize_bounded_exact",
-        "avi_audio_wb_concatenation_bounded_exact"
+        "avi_audio_wb_concatenation_bounded_exact",
+        "avi_audio_integer_conversion_bounded_exact",
+        "avi_audio_float_conversion_bounded_exact",
+        "avi_audio_decode_precedence_bounded_exact",
+        "avi_audio_float32_nan_stereo_bounded_classification"
       ],
-      "selected_member_count": 85,
-      "distinct_member_count": 85,
+      "selected_member_count": 106,
+      "distinct_member_count": 106,
       "duplicate_member_ids": [],
       "duplicate_accounting": "member_id（harness名）で dedupe し、同じ proof を pack 内で一度だけ数える",
-      "recorded_attempt_count": 85,
+      "recorded_attempt_count": 106,
       "missing_attempts": [],
       "extra_attempts": [],
       "verdict_breakdown": {
-        "Pass": 85
+        "Pass": 106
       },
-      "observed_attempt_elapsed_ms": 2761267,
-      "completed_proof_cost_ms": 2761267,
-      "runner_reported_total_elapsed_ms": 2761267,
-      "lane_wall_time_ms": 2763734,
-      "max_observed_rss_kb": 4031720,
-      "rss_measured_members": 85,
+      "observed_attempt_elapsed_ms": 3117062,
+      "completed_proof_cost_ms": 3117062,
+      "runner_reported_total_elapsed_ms": 3117062,
+      "lane_wall_time_ms": 3119432,
+      "max_observed_rss_kb": 4215860,
+      "rss_measured_members": 106,
       "rss_missing_members": 0,
       "lane_process_tree_peak_rss_kb": null,
       "lane_process_tree_peak_rss_reason": "unmeasured: /usr/bin/time -v は proof ごとの測定で、lane process tree 全体の peak ではない",
@@ -8730,7 +8763,7 @@
       {
         "unit_type": "Property",
         "unit_id": "WAV-SIG-001",
-        "run_id": "controlled-assurance-pack-2026-12-03T14-07-08-907Z",
+        "run_id": "controlled-assurance-pack-2026-12-09T19-34-42-250Z",
         "property_overall_verdict": "Pass",
         "requirement_state": "Required",
         "selected_members": ["format_signature_detection_bounded_exact"],
@@ -8741,9 +8774,9 @@
         "verdict_breakdown": {
           "Pass": 1
         },
-        "observed_attempt_elapsed_ms": 10909,
-        "completed_proof_cost_ms": 10909,
-        "max_observed_rss_kb": 454356,
+        "observed_attempt_elapsed_ms": 5215,
+        "completed_proof_cost_ms": 5215,
+        "max_observed_rss_kb": 173324,
         "rss_measured_members": 1,
         "rss_missing_members": 0,
         "unmeasured_required_assurance": "接続条件・proptest・未証明領域の cost はこの Kani member aggregate に含めない",
@@ -8752,7 +8785,7 @@
       {
         "unit_type": "Property",
         "unit_id": "WAV-RIFF-002",
-        "run_id": "controlled-assurance-pack-2026-12-03T14-07-08-907Z",
+        "run_id": "controlled-assurance-pack-2026-12-09T19-34-42-250Z",
         "property_overall_verdict": "Pass",
         "requirement_state": "Required",
         "selected_members": ["wav_riff_size_file_len_exact"],
@@ -8763,9 +8796,9 @@
         "verdict_breakdown": {
           "Pass": 1
         },
-        "observed_attempt_elapsed_ms": 8104,
-        "completed_proof_cost_ms": 8104,
-        "max_observed_rss_kb": 320728,
+        "observed_attempt_elapsed_ms": 8705,
+        "completed_proof_cost_ms": 8705,
+        "max_observed_rss_kb": 326896,
         "rss_measured_members": 1,
         "rss_missing_members": 0,
         "unmeasured_required_assurance": "接続条件・proptest・未証明領域の cost はこの Kani member aggregate に含めない",
@@ -8774,7 +8807,7 @@
       {
         "unit_type": "Property",
         "unit_id": "WAV-CHUNK-003",
-        "run_id": "controlled-assurance-pack-2026-12-03T14-07-08-907Z",
+        "run_id": "controlled-assurance-pack-2026-12-09T19-34-42-250Z",
         "property_overall_verdict": "Pass",
         "requirement_state": "Required",
         "selected_members": [
@@ -8788,9 +8821,9 @@
         "verdict_breakdown": {
           "Pass": 2
         },
-        "observed_attempt_elapsed_ms": 14813,
-        "completed_proof_cost_ms": 14813,
-        "max_observed_rss_kb": 339100,
+        "observed_attempt_elapsed_ms": 16924,
+        "completed_proof_cost_ms": 16924,
+        "max_observed_rss_kb": 346052,
         "rss_measured_members": 2,
         "rss_missing_members": 0,
         "unmeasured_required_assurance": "接続条件・proptest・未証明領域の cost はこの Kani member aggregate に含めない",
@@ -8799,7 +8832,7 @@
       {
         "unit_type": "Property",
         "unit_id": "WAV-SCAN-004",
-        "run_id": "controlled-assurance-pack-2026-12-03T14-07-08-907Z",
+        "run_id": "controlled-assurance-pack-2026-12-09T19-34-42-250Z",
         "property_overall_verdict": "Pass",
         "requirement_state": "Required",
         "selected_members": [
@@ -8813,9 +8846,9 @@
         "verdict_breakdown": {
           "Pass": 2
         },
-        "observed_attempt_elapsed_ms": 14813,
-        "completed_proof_cost_ms": 14813,
-        "max_observed_rss_kb": 339100,
+        "observed_attempt_elapsed_ms": 16924,
+        "completed_proof_cost_ms": 16924,
+        "max_observed_rss_kb": 346052,
         "rss_measured_members": 2,
         "rss_missing_members": 0,
         "unmeasured_required_assurance": "接続条件・proptest・未証明領域の cost はこの Kani member aggregate に含めない",
@@ -8824,27 +8857,29 @@
       {
         "unit_type": "Property",
         "unit_id": "WAV-FMT-005",
-        "run_id": "controlled-assurance-pack-2026-12-03T14-07-08-907Z",
-        "property_overall_verdict": "NotRun",
+        "run_id": "controlled-assurance-pack-2026-12-09T19-34-42-250Z",
+        "property_overall_verdict": "Pass",
         "requirement_state": "Required",
-        "selected_members": [],
-        "selected_member_count": 0,
+        "selected_members": ["wav_fmt_chunk_role_exact", "wav_fmt_required_chunks_exact"],
+        "selected_member_count": 2,
         "duplicate_accounting": "Property 内では member_id を dedupe する。複数 Property に跨る proof は各 Property の view に現れるが、pack aggregate では一度だけ数える",
-        "recorded_attempt_count": 0,
+        "recorded_attempt_count": 2,
         "missing_members": [],
-        "verdict_breakdown": {},
-        "observed_attempt_elapsed_ms": null,
-        "completed_proof_cost_ms": null,
-        "max_observed_rss_kb": null,
-        "rss_measured_members": 0,
+        "verdict_breakdown": {
+          "Pass": 2
+        },
+        "observed_attempt_elapsed_ms": 16952,
+        "completed_proof_cost_ms": 16952,
+        "max_observed_rss_kb": 338968,
+        "rss_measured_members": 2,
         "rss_missing_members": 0,
-        "unmeasured_required_assurance": "この controlled Kani lane に対応する canonical local proof はない。proptest/Deferred/未証明接続条件の cost はこの集計に含めない",
+        "unmeasured_required_assurance": "接続条件・proptest・未証明領域の cost はこの Kani member aggregate に含めない",
         "evidence_path": "evidence/al274-cost-matrix-completion/cost-measurement.json"
       },
       {
         "unit_type": "Property",
         "unit_id": "WAV-PCM-LAYOUT-006",
-        "run_id": "controlled-assurance-pack-2026-12-03T14-07-08-907Z",
+        "run_id": "controlled-assurance-pack-2026-12-09T19-34-42-250Z",
         "property_overall_verdict": "Pass",
         "requirement_state": "Required",
         "selected_members": ["wav_pcm_layout_validation_exact"],
@@ -8855,9 +8890,9 @@
         "verdict_breakdown": {
           "Pass": 1
         },
-        "observed_attempt_elapsed_ms": 15343,
-        "completed_proof_cost_ms": 15343,
-        "max_observed_rss_kb": 333360,
+        "observed_attempt_elapsed_ms": 13491,
+        "completed_proof_cost_ms": 13491,
+        "max_observed_rss_kb": 340848,
         "rss_measured_members": 1,
         "rss_missing_members": 0,
         "unmeasured_required_assurance": "接続条件・proptest・未証明領域の cost はこの Kani member aggregate に含めない",
@@ -8866,7 +8901,7 @@
       {
         "unit_type": "Property",
         "unit_id": "WAV-PCM-CONV-007",
-        "run_id": "controlled-assurance-pack-2026-12-03T14-07-08-907Z",
+        "run_id": "controlled-assurance-pack-2026-12-09T19-34-42-250Z",
         "property_overall_verdict": "NotRun",
         "requirement_state": "Required",
         "selected_members": [
@@ -8889,9 +8924,9 @@
         "verdict_breakdown": {
           "Pass": 11
         },
-        "observed_attempt_elapsed_ms": 120266,
-        "completed_proof_cost_ms": 120266,
-        "max_observed_rss_kb": 638384,
+        "observed_attempt_elapsed_ms": 121240,
+        "completed_proof_cost_ms": 121240,
+        "max_observed_rss_kb": 647248,
         "rss_measured_members": 11,
         "rss_missing_members": 0,
         "unmeasured_required_assurance": "接続条件・proptest・未証明領域の cost はこの Kani member aggregate に含めない",
@@ -8900,7 +8935,7 @@
       {
         "unit_type": "Property",
         "unit_id": "WAV-RANGE-008",
-        "run_id": "controlled-assurance-pack-2026-12-03T14-07-08-907Z",
+        "run_id": "controlled-assurance-pack-2026-12-09T19-34-42-250Z",
         "property_overall_verdict": "Pass",
         "requirement_state": "Required",
         "selected_members": [
@@ -8914,9 +8949,9 @@
         "verdict_breakdown": {
           "Pass": 2
         },
-        "observed_attempt_elapsed_ms": 20544,
-        "completed_proof_cost_ms": 20544,
-        "max_observed_rss_kb": 324316,
+        "observed_attempt_elapsed_ms": 21001,
+        "completed_proof_cost_ms": 21001,
+        "max_observed_rss_kb": 331964,
         "rss_measured_members": 2,
         "rss_missing_members": 0,
         "unmeasured_required_assurance": "接続条件・proptest・未証明領域の cost はこの Kani member aggregate に含めない",
@@ -8925,27 +8960,29 @@
       {
         "unit_type": "Property",
         "unit_id": "WAV-WRITER-009",
-        "run_id": "controlled-assurance-pack-2026-12-03T14-07-08-907Z",
-        "property_overall_verdict": "Property Tested Pass / selective formal NotRun",
+        "run_id": "controlled-assurance-pack-2026-12-09T19-34-42-250Z",
+        "property_overall_verdict": "Pass",
         "requirement_state": "Required",
-        "selected_members": [],
-        "selected_member_count": 0,
+        "selected_members": ["wav_writer_parameters_header_exact", "wav_writer_finish_sizes_exact"],
+        "selected_member_count": 2,
         "duplicate_accounting": "Property 内では member_id を dedupe する。複数 Property に跨る proof は各 Property の view に現れるが、pack aggregate では一度だけ数える",
-        "recorded_attempt_count": 0,
+        "recorded_attempt_count": 2,
         "missing_members": [],
-        "verdict_breakdown": {},
-        "observed_attempt_elapsed_ms": null,
-        "completed_proof_cost_ms": null,
-        "max_observed_rss_kb": null,
-        "rss_measured_members": 0,
+        "verdict_breakdown": {
+          "Pass": 2
+        },
+        "observed_attempt_elapsed_ms": 23390,
+        "completed_proof_cost_ms": 23390,
+        "max_observed_rss_kb": 461492,
+        "rss_measured_members": 2,
         "rss_missing_members": 0,
-        "unmeasured_required_assurance": "この controlled Kani lane に対応する canonical local proof はない。proptest/Deferred/未証明接続条件の cost はこの集計に含めない",
+        "unmeasured_required_assurance": "接続条件・proptest・未証明領域の cost はこの Kani member aggregate に含めない",
         "evidence_path": "evidence/al274-cost-matrix-completion/cost-measurement.json"
       },
       {
         "unit_type": "Property",
         "unit_id": "WAV-ROUNDTRIP-010",
-        "run_id": "controlled-assurance-pack-2026-12-03T14-07-08-907Z",
+        "run_id": "controlled-assurance-pack-2026-12-09T19-34-42-250Z",
         "property_overall_verdict": "NotRun",
         "requirement_state": "Required",
         "selected_members": [],
@@ -8965,7 +9002,7 @@
       {
         "unit_type": "Property",
         "unit_id": "WAV-CORRUPT-011",
-        "run_id": "controlled-assurance-pack-2026-12-03T14-07-08-907Z",
+        "run_id": "controlled-assurance-pack-2026-12-09T19-34-42-250Z",
         "property_overall_verdict": "Property Tested Pass / formal Deferred",
         "requirement_state": "Required",
         "selected_members": [],
@@ -8985,7 +9022,7 @@
       {
         "unit_type": "Property",
         "unit_id": "MP4-SIG-001",
-        "run_id": "controlled-assurance-pack-2026-12-03T14-07-08-907Z",
+        "run_id": "controlled-assurance-pack-2026-12-09T19-34-42-250Z",
         "property_overall_verdict": "Pass",
         "requirement_state": "Required",
         "selected_members": ["format_signature_detection_bounded_exact"],
@@ -8996,9 +9033,9 @@
         "verdict_breakdown": {
           "Pass": 1
         },
-        "observed_attempt_elapsed_ms": 10909,
-        "completed_proof_cost_ms": 10909,
-        "max_observed_rss_kb": 454356,
+        "observed_attempt_elapsed_ms": 5215,
+        "completed_proof_cost_ms": 5215,
+        "max_observed_rss_kb": 173324,
         "rss_measured_members": 1,
         "rss_missing_members": 0,
         "unmeasured_required_assurance": "接続条件・proptest・未証明領域の cost はこの Kani member aggregate に含めない",
@@ -9007,7 +9044,7 @@
       {
         "unit_type": "Property",
         "unit_id": "MP4-BOX-002",
-        "run_id": "controlled-assurance-pack-2026-12-03T14-07-08-907Z",
+        "run_id": "controlled-assurance-pack-2026-12-09T19-34-42-250Z",
         "property_overall_verdict": "Pass",
         "requirement_state": "Required",
         "selected_members": ["mp4_box_header_step_exact", "avi_chunk_step_exact"],
@@ -9018,9 +9055,9 @@
         "verdict_breakdown": {
           "Pass": 2
         },
-        "observed_attempt_elapsed_ms": 17212,
-        "completed_proof_cost_ms": 17212,
-        "max_observed_rss_kb": 332648,
+        "observed_attempt_elapsed_ms": 20210,
+        "completed_proof_cost_ms": 20210,
+        "max_observed_rss_kb": 340072,
         "rss_measured_members": 2,
         "rss_missing_members": 0,
         "unmeasured_required_assurance": "接続条件・proptest・未証明領域の cost はこの Kani member aggregate に含めない",
@@ -9029,7 +9066,7 @@
       {
         "unit_type": "Property",
         "unit_id": "MP4-SCAN-003",
-        "run_id": "controlled-assurance-pack-2026-12-03T14-07-08-907Z",
+        "run_id": "controlled-assurance-pack-2026-12-09T19-34-42-250Z",
         "property_overall_verdict": "Pass",
         "requirement_state": "Required",
         "selected_members": ["mp4_box_scan_progress_bounded_exact"],
@@ -9040,9 +9077,9 @@
         "verdict_breakdown": {
           "Pass": 1
         },
-        "observed_attempt_elapsed_ms": 21788,
-        "completed_proof_cost_ms": 21788,
-        "max_observed_rss_kb": 334940,
+        "observed_attempt_elapsed_ms": 23452,
+        "completed_proof_cost_ms": 23452,
+        "max_observed_rss_kb": 342616,
         "rss_measured_members": 1,
         "rss_missing_members": 0,
         "unmeasured_required_assurance": "接続条件・proptest・未証明領域の cost はこの Kani member aggregate に含めない",
@@ -9051,7 +9088,7 @@
       {
         "unit_type": "Property",
         "unit_id": "MP4-STRUCT-004",
-        "run_id": "controlled-assurance-pack-2026-12-03T14-07-08-907Z",
+        "run_id": "controlled-assurance-pack-2026-12-09T19-34-42-250Z",
         "property_overall_verdict": "Property Tested Pass / formal Deferred",
         "requirement_state": "Required",
         "selected_members": [],
@@ -9071,7 +9108,7 @@
       {
         "unit_type": "Property",
         "unit_id": "MP4-TABLE-005",
-        "run_id": "controlled-assurance-pack-2026-12-03T14-07-08-907Z",
+        "run_id": "controlled-assurance-pack-2026-12-09T19-34-42-250Z",
         "property_overall_verdict": "Pass",
         "requirement_state": "Required",
         "selected_members": [
@@ -9107,9 +9144,9 @@
         "verdict_breakdown": {
           "Pass": 24
         },
-        "observed_attempt_elapsed_ms": 331062,
-        "completed_proof_cost_ms": 331062,
-        "max_observed_rss_kb": 3608528,
+        "observed_attempt_elapsed_ms": 676870,
+        "completed_proof_cost_ms": 676870,
+        "max_observed_rss_kb": 3511828,
         "rss_measured_members": 24,
         "rss_missing_members": 0,
         "unmeasured_required_assurance": "接続条件・proptest・未証明領域の cost はこの Kani member aggregate に含めない",
@@ -9118,7 +9155,7 @@
       {
         "unit_type": "Property",
         "unit_id": "MP4-PCM-DECL-006",
-        "run_id": "controlled-assurance-pack-2026-12-03T14-07-08-907Z",
+        "run_id": "controlled-assurance-pack-2026-12-09T19-34-42-250Z",
         "property_overall_verdict": "Pass",
         "requirement_state": "Required",
         "selected_members": [
@@ -9132,9 +9169,9 @@
         "verdict_breakdown": {
           "Pass": 2
         },
-        "observed_attempt_elapsed_ms": 12581,
-        "completed_proof_cost_ms": 12581,
-        "max_observed_rss_kb": 334108,
+        "observed_attempt_elapsed_ms": 19989,
+        "completed_proof_cost_ms": 19989,
+        "max_observed_rss_kb": 340512,
         "rss_measured_members": 2,
         "rss_missing_members": 0,
         "unmeasured_required_assurance": "接続条件・proptest・未証明領域の cost はこの Kani member aggregate に含めない",
@@ -9143,7 +9180,7 @@
       {
         "unit_type": "Property",
         "unit_id": "MP4-PCM-EXTRACT-007",
-        "run_id": "controlled-assurance-pack-2026-12-03T14-07-08-907Z",
+        "run_id": "controlled-assurance-pack-2026-12-09T19-34-42-250Z",
         "property_overall_verdict": "local proof Pass / Property overall NotRun",
         "requirement_state": "Required",
         "selected_members": [
@@ -9152,6 +9189,19 @@
           "mp4_extract_sample_bytes_prefix_step_bounded_exact",
           "mp4_decode_pcm_integer_prefix_step_width16_bounded_exact",
           "mp4_decode_pcm_float_prefix_step_width32_bounded_exact",
+          "mp4_c1_append_chunk_model_refinement_bounded_exact",
+          "mp4_c1_two_chunk_append_composition_bounded_exact",
+          "mp4_c1_second_chunk_missing_size_first_error_bounded_exact",
+          "mp4_c1_build_chunk_map_first_error_stop_bounded_exact",
+          "mp4_c1_build_chunk_map_trailing_overlong_bounded_exact",
+          "mp4_c1_build_chunk_map_accepted_ordered_concat_bounded_exact",
+          "mp4_c1_append_unit_step_arbitrary_prefix_exact",
+          "mp4_c1_caller_adapter_step_arbitrary_prefix_exact",
+          "mp4_c1_caller_adapter_terminal_contract_bounded_exact",
+          "mp4_c1_spc2_outer_seam_pos0_bounded_exact",
+          "mp4_c1_spc2_outer_seam_pos1_bounded_exact",
+          "mp4_c1_spc2_outer_seam_pos2_bounded_exact",
+          "mp4_c1_spc2_outer_seam_pos3_bounded_exact",
           "mp4_sample_byte_range_exact",
           "mp4_pcm_integer_sample_width8_exact",
           "mp4_pcm_integer_sample_width16_exact",
@@ -9169,17 +9219,17 @@
           "mp4_pcm_float32_sample_exact",
           "mp4_pcm_float64_sample_exact"
         ],
-        "selected_member_count": 21,
+        "selected_member_count": 34,
         "duplicate_accounting": "Property 内では member_id を dedupe する。複数 Property に跨る proof は各 Property の view に現れるが、pack aggregate では一度だけ数える",
-        "recorded_attempt_count": 21,
+        "recorded_attempt_count": 34,
         "missing_members": [],
         "verdict_breakdown": {
-          "Pass": 21
+          "Pass": 34
         },
-        "observed_attempt_elapsed_ms": 1837712,
-        "completed_proof_cost_ms": 1837712,
-        "max_observed_rss_kb": 4031720,
-        "rss_measured_members": 21,
+        "observed_attempt_elapsed_ms": 1881222,
+        "completed_proof_cost_ms": 1881222,
+        "max_observed_rss_kb": 4215860,
+        "rss_measured_members": 34,
         "rss_missing_members": 0,
         "unmeasured_required_assurance": "接続条件・proptest・未証明領域の cost はこの Kani member aggregate に含めない",
         "evidence_path": "evidence/al274-cost-matrix-completion/cost-measurement.json"
@@ -9187,7 +9237,7 @@
       {
         "unit_type": "Property",
         "unit_id": "MP4-PARTIAL-008",
-        "run_id": "controlled-assurance-pack-2026-12-03T14-07-08-907Z",
+        "run_id": "controlled-assurance-pack-2026-12-09T19-34-42-250Z",
         "property_overall_verdict": "Property Tested Pass / formal Deferred",
         "requirement_state": "Required",
         "selected_members": [],
@@ -9207,7 +9257,7 @@
       {
         "unit_type": "Property",
         "unit_id": "MP4-ROUNDTRIP-009",
-        "run_id": "controlled-assurance-pack-2026-12-03T14-07-08-907Z",
+        "run_id": "controlled-assurance-pack-2026-12-09T19-34-42-250Z",
         "property_overall_verdict": "Property Tested Pass / formal Deferred",
         "requirement_state": "Required",
         "selected_members": [],
@@ -9227,7 +9277,7 @@
       {
         "unit_type": "Property",
         "unit_id": "MP4-CORRUPT-010",
-        "run_id": "controlled-assurance-pack-2026-12-03T14-07-08-907Z",
+        "run_id": "controlled-assurance-pack-2026-12-09T19-34-42-250Z",
         "property_overall_verdict": "Property Tested Pass / formal Deferred",
         "requirement_state": "Required",
         "selected_members": [],
@@ -9247,7 +9297,7 @@
       {
         "unit_type": "Property",
         "unit_id": "AVI-CHUNK-001",
-        "run_id": "controlled-assurance-pack-2026-12-03T14-07-08-907Z",
+        "run_id": "controlled-assurance-pack-2026-12-09T19-34-42-250Z",
         "property_overall_verdict": "Pass",
         "requirement_state": "Required",
         "selected_members": ["mp4_box_header_step_exact", "avi_chunk_step_exact"],
@@ -9258,9 +9308,9 @@
         "verdict_breakdown": {
           "Pass": 2
         },
-        "observed_attempt_elapsed_ms": 17212,
-        "completed_proof_cost_ms": 17212,
-        "max_observed_rss_kb": 332648,
+        "observed_attempt_elapsed_ms": 20210,
+        "completed_proof_cost_ms": 20210,
+        "max_observed_rss_kb": 340072,
         "rss_measured_members": 2,
         "rss_missing_members": 0,
         "unmeasured_required_assurance": "接続条件・proptest・未証明領域の cost はこの Kani member aggregate に含めない",
@@ -9269,7 +9319,7 @@
       {
         "unit_type": "Property",
         "unit_id": "AVI-STREAM-002",
-        "run_id": "controlled-assurance-pack-2026-12-03T14-07-08-907Z",
+        "run_id": "controlled-assurance-pack-2026-12-09T19-34-42-250Z",
         "property_overall_verdict": "local proof Pass / Property overall NotRun",
         "requirement_state": "Required",
         "selected_members": [
@@ -9289,9 +9339,9 @@
         "verdict_breakdown": {
           "Pass": 8
         },
-        "observed_attempt_elapsed_ms": 121099,
-        "completed_proof_cost_ms": 121099,
-        "max_observed_rss_kb": 500396,
+        "observed_attempt_elapsed_ms": 69165,
+        "completed_proof_cost_ms": 69165,
+        "max_observed_rss_kb": 500024,
         "rss_measured_members": 8,
         "rss_missing_members": 0,
         "unmeasured_required_assurance": "接続条件・proptest・未証明領域の cost はこの Kani member aggregate に含めない",
@@ -9300,7 +9350,7 @@
       {
         "unit_type": "Property",
         "unit_id": "AVI-MOVI-003",
-        "run_id": "controlled-assurance-pack-2026-12-03T14-07-08-907Z",
+        "run_id": "controlled-assurance-pack-2026-12-09T19-34-42-250Z",
         "property_overall_verdict": "local proof Pass / Property overall NotRun",
         "requirement_state": "Required",
         "selected_members": [
@@ -9316,9 +9366,9 @@
         "verdict_breakdown": {
           "Pass": 4
         },
-        "observed_attempt_elapsed_ms": 107244,
-        "completed_proof_cost_ms": 107244,
-        "max_observed_rss_kb": 500396,
+        "observed_attempt_elapsed_ms": 39020,
+        "completed_proof_cost_ms": 39020,
+        "max_observed_rss_kb": 500024,
         "rss_measured_members": 4,
         "rss_missing_members": 0,
         "unmeasured_required_assurance": "接続条件・proptest・未証明領域の cost はこの Kani member aggregate に含めない",
@@ -9327,7 +9377,7 @@
       {
         "unit_type": "Property",
         "unit_id": "AVI-TIME-004",
-        "run_id": "controlled-assurance-pack-2026-12-03T14-07-08-907Z",
+        "run_id": "controlled-assurance-pack-2026-12-09T19-34-42-250Z",
         "property_overall_verdict": "local proof Pass / Property overall NotRun",
         "requirement_state": "Required",
         "selected_members": [
@@ -9345,9 +9395,9 @@
         "verdict_breakdown": {
           "Pass": 6
         },
-        "observed_attempt_elapsed_ms": 77583,
-        "completed_proof_cost_ms": 77583,
-        "max_observed_rss_kb": 328212,
+        "observed_attempt_elapsed_ms": 61003,
+        "completed_proof_cost_ms": 61003,
+        "max_observed_rss_kb": 336408,
         "rss_measured_members": 6,
         "rss_missing_members": 0,
         "unmeasured_required_assurance": "接続条件・proptest・未証明領域の cost はこの Kani member aggregate に含めない",
@@ -9356,24 +9406,28 @@
       {
         "unit_type": "Property",
         "unit_id": "AVI-PCM-005",
-        "run_id": "controlled-assurance-pack-2026-12-03T14-07-08-907Z",
+        "run_id": "controlled-assurance-pack-2026-12-09T19-34-42-250Z",
         "property_overall_verdict": "local proof Pass / Property overall NotRun",
         "requirement_state": "Required",
         "selected_members": [
           "avi_audio_strf_declaration_bounded_exact",
-          "avi_audio_wb_concatenation_bounded_exact"
+          "avi_audio_wb_concatenation_bounded_exact",
+          "avi_audio_integer_conversion_bounded_exact",
+          "avi_audio_float_conversion_bounded_exact",
+          "avi_audio_decode_precedence_bounded_exact",
+          "avi_audio_float32_nan_stereo_bounded_classification"
         ],
-        "selected_member_count": 2,
+        "selected_member_count": 6,
         "duplicate_accounting": "Property 内では member_id を dedupe する。複数 Property に跨る proof は各 Property の view に現れるが、pack aggregate では一度だけ数える",
-        "recorded_attempt_count": 2,
+        "recorded_attempt_count": 6,
         "missing_members": [],
         "verdict_breakdown": {
-          "Pass": 2
+          "Pass": 6
         },
-        "observed_attempt_elapsed_ms": 106460,
-        "completed_proof_cost_ms": 106460,
-        "max_observed_rss_kb": 823088,
-        "rss_measured_members": 2,
+        "observed_attempt_elapsed_ms": 140116,
+        "completed_proof_cost_ms": 140116,
+        "max_observed_rss_kb": 1056936,
+        "rss_measured_members": 6,
         "rss_missing_members": 0,
         "unmeasured_required_assurance": "接続条件・proptest・未証明領域の cost はこの Kani member aggregate に含めない",
         "evidence_path": "evidence/al274-cost-matrix-completion/cost-measurement.json"
@@ -9381,7 +9435,7 @@
       {
         "unit_type": "Property",
         "unit_id": "AVI-VIDEO-006",
-        "run_id": "controlled-assurance-pack-2026-12-03T14-07-08-907Z",
+        "run_id": "controlled-assurance-pack-2026-12-09T19-34-42-250Z",
         "property_overall_verdict": "Property Tested Pass / selective formal partial",
         "requirement_state": "Required",
         "selected_members": ["avi_video_strf_declaration_bounded_exact"],
@@ -9392,9 +9446,9 @@
         "verdict_breakdown": {
           "Pass": 1
         },
-        "observed_attempt_elapsed_ms": 7319,
-        "completed_proof_cost_ms": 7319,
-        "max_observed_rss_kb": 324880,
+        "observed_attempt_elapsed_ms": 6017,
+        "completed_proof_cost_ms": 6017,
+        "max_observed_rss_kb": 333316,
         "rss_measured_members": 1,
         "rss_missing_members": 0,
         "unmeasured_required_assurance": "接続条件・proptest・未証明領域の cost はこの Kani member aggregate に含めない",
@@ -9403,7 +9457,7 @@
       {
         "unit_type": "Property",
         "unit_id": "AVI-PARTIAL-007",
-        "run_id": "controlled-assurance-pack-2026-12-03T14-07-08-907Z",
+        "run_id": "controlled-assurance-pack-2026-12-09T19-34-42-250Z",
         "property_overall_verdict": "Property Tested Pass / formal Deferred",
         "requirement_state": "Required",
         "selected_members": [],
@@ -9423,7 +9477,7 @@
       {
         "unit_type": "Property",
         "unit_id": "AVI-ROUNDTRIP-008",
-        "run_id": "controlled-assurance-pack-2026-12-03T14-07-08-907Z",
+        "run_id": "controlled-assurance-pack-2026-12-09T19-34-42-250Z",
         "property_overall_verdict": "Property Tested Pass / formal Deferred",
         "requirement_state": "Required",
         "selected_members": [],
@@ -9443,7 +9497,7 @@
       {
         "unit_type": "Property",
         "unit_id": "AVI-CORRUPT-009",
-        "run_id": "controlled-assurance-pack-2026-12-03T14-07-08-907Z",
+        "run_id": "controlled-assurance-pack-2026-12-09T19-34-42-250Z",
         "property_overall_verdict": "Property Tested Pass / formal Deferred",
         "requirement_state": "Required",
         "selected_members": [],
@@ -9477,11 +9531,11 @@
         "selected_member_count": 2,
         "selected_groups": ["mp4-pcm-stream-copy"],
         "duplicate_accounting": "scenario 内では member_id を dedupe する。現行の 2 member は重複しない",
-        "expected_cost_basis": "controlled run controlled-assurance-pack-2026-12-03T14-07-08-907Z の measured attempt elapsed。timeout/abort があれば完了 cost にしない",
+        "expected_cost_basis": "controlled run controlled-assurance-pack-2026-12-09T19-34-42-250Z の measured attempt elapsed。timeout/abort があれば完了 cost にしない",
         "expected_cost": {
-          "observed_attempt_elapsed_ms": 791939,
-          "completed_proof_cost_ms": 791939,
-          "max_observed_rss_kb": 4031720,
+          "observed_attempt_elapsed_ms": 310748,
+          "completed_proof_cost_ms": 310748,
+          "max_observed_rss_kb": 4003580,
           "lane_wall_time_ms": null,
           "lane_wall_time_reason": "unmeasured: この scenario はまだ選択再実行していない。controlled pack lane の wall time を按分しない"
         },
@@ -9492,25 +9546,25 @@
     "comparisons": [
       {
         "comparison_id": "controlled-pack-vs-separate-group-sums",
-        "older_or_baseline": "34 separate group measurements recorded in coverage-matrix.group_costs",
-        "newer_or_candidate": "controlled assurance-pack lane controlled-assurance-pack-2026-12-03T14-07-08-907Z",
+        "older_or_baseline": "46 separate group measurements recorded in coverage-matrix.group_costs",
+        "newer_or_candidate": "controlled assurance-pack lane controlled-assurance-pack-2026-12-09T19-34-42-250Z",
         "metrics": ["proof observed elapsed", "max observed RSS", "verdict breakdown"],
         "guarantee_difference": "同等の canonical local proof population。ただし実行単位と cache 条件が違う",
         "environment_difference": "別日・別 cache・group ごとの process 境界と、単一 controlled lane の差。測定環境は evidence に記録",
         "classification": "partial",
         "reason": "同じ proof populationと attempt cost を照合できるが、cache/build reuse と lane boundary が違うため lane wall time の厳密な新旧比較や速度比には使えない",
         "observed_values": {
-          "separate_group_elapsed_sum_ms": 1963027,
-          "separate_group_max_observed_rss_kb": 3610864,
-          "controlled_pack_observed_attempt_elapsed_ms": 2761267,
-          "controlled_pack_lane_wall_time_ms": 2763734,
-          "controlled_pack_max_observed_rss_kb": 4031720
+          "separate_group_elapsed_sum_ms": 2449249,
+          "separate_group_max_observed_rss_kb": 4217712,
+          "controlled_pack_observed_attempt_elapsed_ms": 3117062,
+          "controlled_pack_lane_wall_time_ms": 3119432,
+          "controlled_pack_max_observed_rss_kb": 4215860
         }
       },
       {
         "comparison_id": "new-local-vs-legacy-whole-call",
         "older_or_baseline": "legacy whole-call inventory (18 timeout/NotRun, detect_format_signature_rules only Pass)",
-        "newer_or_candidate": "controlled canonical local assurance pack controlled-assurance-pack-2026-12-03T14-07-08-907Z",
+        "newer_or_candidate": "controlled canonical local assurance pack controlled-assurance-pack-2026-12-09T19-34-42-250Z",
         "metrics": ["completion time", "peak RSS", "guarantee scope"],
         "guarantee_difference": "別。legacy は公開 API whole-call/round-trip、new は narrow local seam。公開 API 全体 no-panic へ転用しない",
         "environment_difference": "legacy cap/timeout・進行中 RSS sample と、controlled lane の proof ごとの /usr/bin/time -v max RSS は同じ条件ではない",
@@ -9518,20 +9572,20 @@
         "reason": "旧 proof の大半は完了していないため完了時間と完了時 peak RSS が存在しない。timeout/abort を完了時間に転記せず、速度比・メモリ削減率を保証同等の根拠にしない",
         "observed_values": {
           "legacy_completed_cost": null,
-          "controlled_pack_completed_cost_ms": 2761267
+          "controlled_pack_completed_cost_ms": 3117062
         }
       },
       {
         "comparison_id": "controlled-members-vs-prior-group-members",
         "older_or_baseline": "same harness attempts in prior per-group evidence",
-        "newer_or_candidate": "same harness attempts in controlled lane controlled-assurance-pack-2026-12-03T14-07-08-907Z",
+        "newer_or_candidate": "same harness attempts in controlled lane controlled-assurance-pack-2026-12-09T19-34-42-250Z",
         "metrics": ["per-proof elapsed", "per-proof max RSS"],
         "guarantee_difference": "同等の proof harness と oracle。production code はこの slice で変更していない",
         "environment_difference": "runner SHA/cache/build reuse/source checkout が完全には同じではない",
         "classification": "partial",
         "reason": "member ごとの観測値は参照できるが、cache と checkout の差を除いた厳密な性能比較ではない。差分を速度改善・悪化の証拠にしない",
         "observed_values": {
-          "member_count": 85
+          "member_count": 106
         }
       }
     ],
@@ -9540,50 +9594,6 @@
       "cache の dependency/build/solver reuse は unknown。mirror target の有無だけを記録する",
       "proptest/接続条件/Deferred/legacy whole-call は controlled Kani lane の集計対象外",
       "rerun scenario の lane wall time は未実施のため null"
-    ],
-    "current_registry_extension": {
-      "selected_members": [
-        "wav_fmt_chunk_role_exact",
-        "wav_fmt_required_chunks_exact",
-        "wav_writer_parameters_header_exact",
-        "wav_writer_finish_sizes_exact",
-        "avi_audio_integer_conversion_bounded_exact",
-        "avi_audio_float_conversion_bounded_exact",
-        "avi_audio_decode_precedence_bounded_exact",
-        "avi_audio_float32_nan_stereo_bounded_classification",
-        "mp4_c1_append_chunk_model_refinement_bounded_exact",
-        "mp4_c1_two_chunk_append_composition_bounded_exact",
-        "mp4_c1_second_chunk_missing_size_first_error_bounded_exact",
-        "mp4_c1_build_chunk_map_first_error_stop_bounded_exact",
-        "mp4_c1_build_chunk_map_trailing_overlong_bounded_exact",
-        "mp4_c1_build_chunk_map_accepted_ordered_concat_bounded_exact",
-        "mp4_c1_append_unit_step_arbitrary_prefix_exact",
-        "mp4_c1_caller_adapter_step_arbitrary_prefix_exact",
-        "mp4_c1_caller_adapter_terminal_contract_bounded_exact",
-        "mp4_c1_spc2_outer_seam_pos0_bounded_exact",
-        "mp4_c1_spc2_outer_seam_pos1_bounded_exact",
-        "mp4_c1_spc2_outer_seam_pos2_bounded_exact",
-        "mp4_c1_spc2_outer_seam_pos3_bounded_exact"
-      ],
-      "current_member_count": 106,
-      "controlled_pack_verdict": "NotRun",
-      "controlled_pack_elapsed_ms": null,
-      "reason": "既存 controlled pack は当時の85 member の実測。追加 member は別 selective lane の cost で、現行 controlled pack の wall time は未測定。合算して補間しない",
-      "selective_group_evidence": [
-        "evidence/al274-wav-selective-closure/kani/post-revert/wav-fmt/verdict.json",
-        "evidence/al274-wav-selective-closure/kani/post-revert/wav-writer-structure/verdict.json",
-        "evidence/al274-avi-pcm-conversion-proof/kani/verdict.json",
-        "evidence/al274-nan-classification-integration/kani/post-revert/avi-pcm-nan/verdict.json",
-        "evidence/al274-mp4-finite-shape-cost/regressions/mp4-c1-production-seam/verdict.json",
-        "evidence/al274-mp4-finite-shape-cost/regressions/mp4-c1-chunk-loop/verdict.json",
-        "evidence/al274-mp4-finite-shape-cost/regressions/mp4-c1-size-exhaustion/verdict.json",
-        "evidence/al274-mp4-finite-shape-cost/regressions/mp4-c1-caller-loop/verdict.json",
-        "evidence/al274-mp4-finite-shape-cost/regressions/mp4-c1-caller-success/verdict.json",
-        "evidence/al274-mp4-finite-shape-cost/regressions/mp4-c1-arbitrary-caller/verdict.json",
-        "evidence/al274-mp4-finite-shape-cost/regressions/mp4-c1-caller-adapter/verdict.json",
-        "evidence/al274-mp4-finite-shape-cost/regressions/mp4-c1-spc2-outer-seam/verdict.json"
-      ],
-      "boundary_evidence": "evidence/al274-wav-selective-closure/boundary-analysis.md"
-    }
+    ]
   }
 }

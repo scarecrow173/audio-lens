@@ -74,7 +74,8 @@ Issue #274 AC9 の cost matrix completion。
 
 - Example: `mise run measure-formal-cost-smoke` は Kani を実行せず、assurance-pack member が coverage matrix の canonical local rows と一致することを確認して exit 0 になる。
 - Example: controlled measurement の `cost-measurement.json` は `run`、`attempts`、`aggregates.assurance_pack`、`aggregates.properties`、`rerun_scenarios`、`comparisons` を持つ。
-- Example: 85 member すべてが記録された場合、assurance pack の `missing_attempts` は空である。失敗や timeout がある場合は verdict breakdown と failure classification に残る。
+- Example: 選択した member すべてが記録された場合、assurance pack の `missing_attempts` は空である。失敗や timeout がある場合は verdict breakdown と failure classification に残る。
+- Example: `--reaggregate` は Kani を再実行せず、保存済み Run/Attempt から Aggregate/Comparison を再生成する。
 - Example: `rerun-mp4-extract-sample-bytes-v1` は `mp4-pcm-stream-copy` の 2 member を選び、controlled lane の measured elapsed を予想 cost の根拠にする。scenario lane wall time は `null` である。
 - Example: `new-local-vs-legacy-whole-call` comparison は `not-comparable` であり、旧 proof の timeout を完了時間にしない理由を持つ。
 
@@ -95,6 +96,7 @@ Issue #274 AC9 の cost matrix completion。
 - [ ] `node --check tools/run-formal-kani.mjs` が exit 0。
 - [ ] `node --check tools/measure-formal-cost.mjs` が exit 0。
 - [ ] `mise run measure-formal-cost` が 1 回実行され、結果が Pass/Fail/NotRun/欠測に分類されて evidence に残る。
+- [ ] `mise exec -- node tools/measure-formal-cost.mjs --reaggregate` が保存済み測定に対して exit 0。
 - [ ] `mise exec -- node evidence/al274-kani-coverage-matrix/validate-matrix.mjs` が exit 0。
 - [ ] `mise exec -- prek run --all-files` が exit 0。
 

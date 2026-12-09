@@ -176,6 +176,8 @@ if (matrix) {
         fail(`${row.harness}: canonical local proof must remain Required in this matrix`);
       if (row.assurance_kind !== "Bounded Exhaustive")
         fail(`${row.harness}: canonical local proof must be Bounded Exhaustive`);
+      if (row.mutation_evidence?.status !== "Pass" || !row.mutation_evidence?.evidence_path)
+        fail(`${row.harness}: canonical local proof lacks passing mutation-detection evidence`);
       if (row.verdict !== "Pass") {
         const finiteShapeHistoricalNotRun =
           row.rerun_group === "mp4-table-finite-shape" &&
@@ -731,6 +733,7 @@ if (matrix) {
   const renderedMatrixPath = "evidence/al274-kani-coverage-matrix/coverage-matrix.md";
   if (exists(renderedMatrixPath) && matrix.group_costs) {
     const rendered = read(renderedMatrixPath);
+    if (rendered.includes("undefined")) fail("coverage-matrix.md renders undefined metadata");
     for (const [group, cost] of Object.entries(matrix.group_costs)) {
       if (cost?.verdict === "pass") continue;
       if (rendered.includes(`${group} Pass`))
@@ -769,7 +772,16 @@ if (matrix) {
       ...(groups["mp4-c1-caller-adapter"] ?? []),
       ...(groups["mp4-c1-spc2-outer-seam"] ?? []),
     ];
-    if (
+    const historicalNames = canonicalLocalNames.filter((n) => !extensionNames.includes(n));
+    const pack = costMatrix.assurance_pack;
+    const measuredMembers = pack?.selected_members ?? [];
+    const measurementIsCurrent = sameSet(measuredMembers, canonicalLocalNames);
+    if (measurementIsCurrent) {
+      if (extension)
+        fail(
+          "current controlled pack measurement must not retain a registry-extension placeholder",
+        );
+    } else if (
       !extension ||
       !sameSet(extension.selected_members ?? [], extensionNames) ||
       extension.current_member_count !== canonicalLocalNames.length ||
@@ -793,25 +805,24 @@ if (matrix) {
       ])
     )
       fail(
-        "current registry extension must preserve explicit unmeasured controlled pack and selective evidence",
+        "unmeasured current registry extensions must be explicit and must not be interpolated into the controlled pack",
       );
+    const expectedMeasuredNames = measurementIsCurrent ? canonicalLocalNames : historicalNames;
     // 過去の controlled run は当時の集合で検査する。追加分を測定済みに補間しない。
-    const historicalNames = canonicalLocalNames.filter((n) => !extensionNames.includes(n));
-    const pack = costMatrix.assurance_pack;
     if (!pack) {
       fail("cost_matrix lacks assurance_pack aggregate");
     } else {
       if (pack.selection !== "assurance-pack") fail("assurance pack selection mismatch");
-      if (!sameSet(pack.selected_members ?? [], historicalNames)) {
+      if (!sameSet(pack.selected_members ?? [], expectedMeasuredNames)) {
         fail(
-          `assurance pack aggregate member mismatch: aggregate-only=${diff(pack.selected_members ?? [], canonicalLocalNames)} matrix-only=${diff(canonicalLocalNames, pack.selected_members ?? [])}`,
+          `assurance pack aggregate member mismatch: aggregate-only=${diff(pack.selected_members ?? [], expectedMeasuredNames)} matrix-only=${diff(expectedMeasuredNames, pack.selected_members ?? [])}`,
         );
       }
       if ((pack.selected_members ?? []).length !== unique(pack.selected_members ?? []).length)
         fail("assurance pack aggregate contains duplicate selected members");
-      if (pack.selected_member_count !== historicalNames.length)
+      if (pack.selected_member_count !== expectedMeasuredNames.length)
         fail(`assurance pack selected count mismatch: ${pack.selected_member_count}`);
-      if (pack.distinct_member_count !== historicalNames.length)
+      if (pack.distinct_member_count !== expectedMeasuredNames.length)
         fail(`assurance pack distinct count mismatch: ${pack.distinct_member_count}`);
       if (!Array.isArray(pack.missing_attempts) || !Array.isArray(pack.extra_attempts))
         fail("assurance pack missing/extra attempts are not arrays");
@@ -825,7 +836,7 @@ if (matrix) {
         (sum, n) => sum + (typeof n === "number" ? n : 0),
         0,
       );
-      if (breakdownTotal !== historicalNames.length)
+      if (breakdownTotal !== expectedMeasuredNames.length)
         fail(`assurance pack verdict breakdown total mismatch: ${breakdownTotal}`);
       if (!pack.evidence_path || !exists(pack.evidence_path))
         fail(`assurance pack evidence missing: ${pack.evidence_path}`);
@@ -845,7 +856,7 @@ if (matrix) {
           (r) =>
             r.canonical_classification === "canonical local" &&
             r.property_ids.includes(p.id) &&
-            !extensionNames.includes(r.harness),
+            (measurementIsCurrent || !extensionNames.includes(r.harness)),
         )
         .map((r) => r.harness);
       if (!sameSet(aggregate.selected_members ?? [], expectedMembers))

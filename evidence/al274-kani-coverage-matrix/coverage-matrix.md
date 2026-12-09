@@ -1,6 +1,6 @@
 # AL#274 Kani coverage/assurance-cost matrix
 
-baseline `origin/main`: `993e055da3051d3ff5d403e3fc63cceb84647271`。本表は `coverage-matrix.json` の人間向け写しであり、schema/語彙の正本は同 JSONと `README.md` にある。
+baseline `origin/main`: `3d117bafbb2d69ddb78baa8f98c59bffa4664ed0`。本表は `coverage-matrix.json` の人間向け写しであり、schema/語彙の正本は同 JSONと `README.md` にある。
 
 ## 件数
 
@@ -277,6 +277,6 @@ C1 table/caller-loop と C2 の独立モデルの帰納義務、C5 の整数算�
 <!-- al274-cost-matrix-completion:start -->
 ## Controlled assurance-pack cost measurement
 
-最新の controlled lane は `controlled-assurance-pack-2026-12-03T14-07-08-907Z` (undefined)。wall time 2763.734 s、selected member 85、recorded attempt 85、missing 0。詳細は `evidence/al274-cost-matrix-completion/cost-measurement.json` と `evidence/al274-cost-matrix-completion/cost-measurement.md`。
+最新の controlled lane は `controlled-assurance-pack-2026-12-09T19-34-42-250Z` (2026-12-09T19:34:44.139Z)。wall time 3119.432 s、selected member 106、recorded attempt 106、missing 0。詳細は `evidence/al274-cost-matrix-completion/cost-measurement.json` と `evidence/al274-cost-matrix-completion/cost-measurement.md`。
 
 <!-- al274-cost-matrix-completion:end -->

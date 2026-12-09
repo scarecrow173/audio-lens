@@ -1,4 +1,4 @@
-# exit=0 signal= timedOut=false error= elapsed_ms=6236 max_rss_kb=334108
+# exit=0 signal= timedOut=false error= elapsed_ms=8300 max_rss_kb=340512
 Kani Rust Verifier 0.68.0 (cargo plugin)
 CBMC 6.11.0
 warning: unused variable: `metric`
@@ -86,14 +86,44 @@ warning: use of an unstable feature
   = note: requested on the command line with `--force-warn unstable-features`
 
 warning: trailing semicolon in macro used in expression position
-    --> crates/al-media/src/mp4.rs:2654:29
+    --> crates/al-media/src/avi.rs:2012:18
      |
-2654 | ...=> asser...ne()),
+2012 | ...=> asser...ne()),
      |       ^^^^^...^^^^^
      |
      = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
      = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
      = note: `#[warn(semicolon_in_expressions_from_non_local_macros)]` (part of `#[warn(future_incompatible)]`) on by default
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/avi.rs:2013:18
+     |
+2013 | ...=> asser...ne()),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/mp4.rs:3281:29
+     |
+3281 | ...=> asser...ne()),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/wav.rs:1770:21
+     |
+1770 | ...=> asser...7258),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
      = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 warning: unused variable: `i`
@@ -111,17 +141,17 @@ help: if this is intentional, prefix it with an underscore
     |              +
 
 warning: constant `CHUNK_MAP_MAX_SAMPLES` is never used
-    --> crates/al-media/src/mp4.rs:2027:11
+    --> crates/al-media/src/mp4.rs:2047:11
      |
-2027 | ...st CHUNK...MPLES: u...
+2047 | ...st CHUNK...MPLES: u...
      |       ^^^^^...^^^^^
      |
      = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
 
 warning: constant `CHUNK_MAP_MAX_SAMPLES_PER_CHUNK_PROOF` is never used
-    --> crates/al-media/src/mp4.rs:2028:11
+    --> crates/al-media/src/mp4.rs:2048:11
      |
-2028 | ...st CHUNK...PROOF: u...
+2048 | ...st CHUNK...PROOF: u...
      |       ^^^^^...^^^^^
 
 warning: use of an unstable feature
@@ -217,9 +247,9 @@ warning: use of an unstable feature
   = note: requested on the command line with `--force-warn unstable-features`
 
 warning: trailing semicolon in macro used in expression position
-    --> crates/al-media/src/mp4.rs:2654:29
+    --> crates/al-media/src/avi.rs:2012:18
      |
-2654 | ...=> asser...ne()),
+2012 | ...=> asser...ne()),
      |       ^^^^^...^^^^^
      |
      = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
@@ -227,18 +257,48 @@ warning: trailing semicolon in macro used in expression position
      = note: `#[warn(semicolon_in_expressions_from_non_local_macros)]` (part of `#[warn(future_incompatible)]`) on by default
      = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
 
-warning: constant `CHUNK_MAP_MAX_SAMPLES` is never used
-    --> crates/al-media/src/mp4.rs:2027:11
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/avi.rs:2013:18
      |
-2027 | ...st CHUNK...MPLES: u...
+2013 | ...=> asser...ne()),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/mp4.rs:3281:29
+     |
+3281 | ...=> asser...ne()),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/wav.rs:1770:21
+     |
+1770 | ...=> asser...7258),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: constant `CHUNK_MAP_MAX_SAMPLES` is never used
+    --> crates/al-media/src/mp4.rs:2047:11
+     |
+2047 | ...st CHUNK...MPLES: u...
      |       ^^^^^...^^^^^
      |
      = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
 
 warning: constant `CHUNK_MAP_MAX_SAMPLES_PER_CHUNK_PROOF` is never used
-    --> crates/al-media/src/mp4.rs:2028:11
+    --> crates/al-media/src/mp4.rs:2048:11
      |
-2028 | ...st CHUNK...PROOF: u...
+2048 | ...st CHUNK...PROOF: u...
      |       ^^^^^...^^^^^
 
 warning: use of an unstable feature
@@ -342,9 +402,9 @@ warning: use of an unstable feature
   = note: requested on the command line with `--force-warn unstable-features`
 
 warning: trailing semicolon in macro used in expression position
-    --> crates/al-media/src/mp4.rs:2654:29
+    --> crates/al-media/src/avi.rs:2012:18
      |
-2654 | ...=> asser...ne()),
+2012 | ...=> asser...ne()),
      |       ^^^^^...^^^^^
      |
      = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
@@ -352,18 +412,48 @@ warning: trailing semicolon in macro used in expression position
      = note: `#[warn(semicolon_in_expressions_from_non_local_macros)]` (part of `#[warn(future_incompatible)]`) on by default
      = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
 
-warning: constant `CHUNK_MAP_MAX_SAMPLES` is never used
-    --> crates/al-media/src/mp4.rs:2027:11
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/avi.rs:2013:18
      |
-2027 | ...st CHUNK...MPLES: u...
+2013 | ...=> asser...ne()),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/mp4.rs:3281:29
+     |
+3281 | ...=> asser...ne()),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/wav.rs:1770:21
+     |
+1770 | ...=> asser...7258),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: constant `CHUNK_MAP_MAX_SAMPLES` is never used
+    --> crates/al-media/src/mp4.rs:2047:11
+     |
+2047 | ...st CHUNK...MPLES: u...
      |       ^^^^^...^^^^^
      |
      = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
 
 warning: constant `CHUNK_MAP_MAX_SAMPLES_PER_CHUNK_PROOF` is never used
-    --> crates/al-media/src/mp4.rs:2028:11
+    --> crates/al-media/src/mp4.rs:2048:11
      |
-2028 | ...st CHUNK...PROOF: u...
+2048 | ...st CHUNK...PROOF: u...
      |       ^^^^^...^^^^^
 
 warning: use of an unstable feature
@@ -481,9 +571,9 @@ warning: use of an unstable feature
   = note: requested on the command line with `--force-warn unstable-features`
 
 warning: trailing semicolon in macro used in expression position
-    --> crates/al-media/src/mp4.rs:2654:29
+    --> crates/al-media/src/avi.rs:2012:18
      |
-2654 | ...=> asser...ne()),
+2012 | ...=> asser...ne()),
      |       ^^^^^...^^^^^
      |
      = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
@@ -491,18 +581,48 @@ warning: trailing semicolon in macro used in expression position
      = note: `#[warn(semicolon_in_expressions_from_non_local_macros)]` (part of `#[warn(future_incompatible)]`) on by default
      = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
 
-warning: constant `CHUNK_MAP_MAX_SAMPLES` is never used
-    --> crates/al-media/src/mp4.rs:2027:11
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/avi.rs:2013:18
      |
-2027 | ...st CHUNK...MPLES: u...
+2013 | ...=> asser...ne()),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/mp4.rs:3281:29
+     |
+3281 | ...=> asser...ne()),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/wav.rs:1770:21
+     |
+1770 | ...=> asser...7258),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: constant `CHUNK_MAP_MAX_SAMPLES` is never used
+    --> crates/al-media/src/mp4.rs:2047:11
+     |
+2047 | ...st CHUNK...MPLES: u...
      |       ^^^^^...^^^^^
      |
      = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
 
 warning: constant `CHUNK_MAP_MAX_SAMPLES_PER_CHUNK_PROOF` is never used
-    --> crates/al-media/src/mp4.rs:2028:11
+    --> crates/al-media/src/mp4.rs:2048:11
      |
-2028 | ...st CHUNK...PROOF: u...
+2048 | ...st CHUNK...PROOF: u...
      |       ^^^^^...^^^^^
 
 warning: use of an unstable feature
@@ -620,9 +740,9 @@ warning: use of an unstable feature
   = note: requested on the command line with `--force-warn unstable-features`
 
 warning: trailing semicolon in macro used in expression position
-    --> crates/al-media/src/mp4.rs:2654:29
+    --> crates/al-media/src/avi.rs:2012:18
      |
-2654 | ...=> asser...ne()),
+2012 | ...=> asser...ne()),
      |       ^^^^^...^^^^^
      |
      = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
@@ -630,18 +750,48 @@ warning: trailing semicolon in macro used in expression position
      = note: `#[warn(semicolon_in_expressions_from_non_local_macros)]` (part of `#[warn(future_incompatible)]`) on by default
      = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
 
-warning: constant `CHUNK_MAP_MAX_SAMPLES` is never used
-    --> crates/al-media/src/mp4.rs:2027:11
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/avi.rs:2013:18
      |
-2027 | ...st CHUNK...MPLES: u...
+2013 | ...=> asser...ne()),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/mp4.rs:3281:29
+     |
+3281 | ...=> asser...ne()),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/wav.rs:1770:21
+     |
+1770 | ...=> asser...7258),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: constant `CHUNK_MAP_MAX_SAMPLES` is never used
+    --> crates/al-media/src/mp4.rs:2047:11
+     |
+2047 | ...st CHUNK...MPLES: u...
      |       ^^^^^...^^^^^
      |
      = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
 
 warning: constant `CHUNK_MAP_MAX_SAMPLES_PER_CHUNK_PROOF` is never used
-    --> crates/al-media/src/mp4.rs:2028:11
+    --> crates/al-media/src/mp4.rs:2048:11
      |
-2028 | ...st CHUNK...PROOF: u...
+2048 | ...st CHUNK...PROOF: u...
      |       ^^^^^...^^^^^
 
 warning: use of an unstable feature
@@ -745,9 +895,9 @@ warning: use of an unstable feature
   = note: requested on the command line with `--force-warn unstable-features`
 
 warning: trailing semicolon in macro used in expression position
-    --> crates/al-media/src/mp4.rs:2654:29
+    --> crates/al-media/src/avi.rs:2012:18
      |
-2654 | ...=> asser...ne()),
+2012 | ...=> asser...ne()),
      |       ^^^^^...^^^^^
      |
      = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
@@ -755,18 +905,48 @@ warning: trailing semicolon in macro used in expression position
      = note: `#[warn(semicolon_in_expressions_from_non_local_macros)]` (part of `#[warn(future_incompatible)]`) on by default
      = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
 
-warning: constant `CHUNK_MAP_MAX_SAMPLES` is never used
-    --> crates/al-media/src/mp4.rs:2027:11
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/avi.rs:2013:18
      |
-2027 | ...st CHUNK...MPLES: u...
+2013 | ...=> asser...ne()),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/mp4.rs:3281:29
+     |
+3281 | ...=> asser...ne()),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/wav.rs:1770:21
+     |
+1770 | ...=> asser...7258),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: constant `CHUNK_MAP_MAX_SAMPLES` is never used
+    --> crates/al-media/src/mp4.rs:2047:11
+     |
+2047 | ...st CHUNK...MPLES: u...
      |       ^^^^^...^^^^^
      |
      = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
 
 warning: constant `CHUNK_MAP_MAX_SAMPLES_PER_CHUNK_PROOF` is never used
-    --> crates/al-media/src/mp4.rs:2028:11
+    --> crates/al-media/src/mp4.rs:2048:11
      |
-2028 | ...st CHUNK...PROOF: u...
+2048 | ...st CHUNK...PROOF: u...
      |       ^^^^^...^^^^^
 
 warning: use of an unstable feature
@@ -870,9 +1050,9 @@ warning: use of an unstable feature
   = note: requested on the command line with `--force-warn unstable-features`
 
 warning: trailing semicolon in macro used in expression position
-    --> crates/al-media/src/mp4.rs:2654:29
+    --> crates/al-media/src/avi.rs:2012:18
      |
-2654 | ...=> asser...ne()),
+2012 | ...=> asser...ne()),
      |       ^^^^^...^^^^^
      |
      = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
@@ -880,18 +1060,48 @@ warning: trailing semicolon in macro used in expression position
      = note: `#[warn(semicolon_in_expressions_from_non_local_macros)]` (part of `#[warn(future_incompatible)]`) on by default
      = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
 
-warning: constant `CHUNK_MAP_MAX_SAMPLES` is never used
-    --> crates/al-media/src/mp4.rs:2027:11
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/avi.rs:2013:18
      |
-2027 | ...st CHUNK...MPLES: u...
+2013 | ...=> asser...ne()),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/mp4.rs:3281:29
+     |
+3281 | ...=> asser...ne()),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/wav.rs:1770:21
+     |
+1770 | ...=> asser...7258),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: constant `CHUNK_MAP_MAX_SAMPLES` is never used
+    --> crates/al-media/src/mp4.rs:2047:11
+     |
+2047 | ...st CHUNK...MPLES: u...
      |       ^^^^^...^^^^^
      |
      = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
 
 warning: constant `CHUNK_MAP_MAX_SAMPLES_PER_CHUNK_PROOF` is never used
-    --> crates/al-media/src/mp4.rs:2028:11
+    --> crates/al-media/src/mp4.rs:2048:11
      |
-2028 | ...st CHUNK...PROOF: u...
+2048 | ...st CHUNK...PROOF: u...
      |       ^^^^^...^^^^^
 
 warning: use of an unstable feature
@@ -995,9 +1205,9 @@ warning: use of an unstable feature
   = note: requested on the command line with `--force-warn unstable-features`
 
 warning: trailing semicolon in macro used in expression position
-    --> crates/al-media/src/mp4.rs:2654:29
+    --> crates/al-media/src/avi.rs:2012:18
      |
-2654 | ...=> asser...ne()),
+2012 | ...=> asser...ne()),
      |       ^^^^^...^^^^^
      |
      = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
@@ -1005,18 +1215,48 @@ warning: trailing semicolon in macro used in expression position
      = note: `#[warn(semicolon_in_expressions_from_non_local_macros)]` (part of `#[warn(future_incompatible)]`) on by default
      = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
 
-warning: constant `CHUNK_MAP_MAX_SAMPLES` is never used
-    --> crates/al-media/src/mp4.rs:2027:11
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/avi.rs:2013:18
      |
-2027 | ...st CHUNK...MPLES: u...
+2013 | ...=> asser...ne()),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/mp4.rs:3281:29
+     |
+3281 | ...=> asser...ne()),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/wav.rs:1770:21
+     |
+1770 | ...=> asser...7258),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: constant `CHUNK_MAP_MAX_SAMPLES` is never used
+    --> crates/al-media/src/mp4.rs:2047:11
+     |
+2047 | ...st CHUNK...MPLES: u...
      |       ^^^^^...^^^^^
      |
      = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
 
 warning: constant `CHUNK_MAP_MAX_SAMPLES_PER_CHUNK_PROOF` is never used
-    --> crates/al-media/src/mp4.rs:2028:11
+    --> crates/al-media/src/mp4.rs:2048:11
      |
-2028 | ...st CHUNK...PROOF: u...
+2048 | ...st CHUNK...PROOF: u...
      |       ^^^^^...^^^^^
 
 warning: use of an unstable feature
@@ -1120,9 +1360,9 @@ warning: use of an unstable feature
   = note: requested on the command line with `--force-warn unstable-features`
 
 warning: trailing semicolon in macro used in expression position
-    --> crates/al-media/src/mp4.rs:2654:29
+    --> crates/al-media/src/avi.rs:2012:18
      |
-2654 | ...=> asser...ne()),
+2012 | ...=> asser...ne()),
      |       ^^^^^...^^^^^
      |
      = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
@@ -1130,18 +1370,402 @@ warning: trailing semicolon in macro used in expression position
      = note: `#[warn(semicolon_in_expressions_from_non_local_macros)]` (part of `#[warn(future_incompatible)]`) on by default
      = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
 
-warning: constant `CHUNK_MAP_MAX_SAMPLES` is never used
-    --> crates/al-media/src/mp4.rs:2027:11
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/avi.rs:2013:18
      |
-2027 | ...st CHUNK...MPLES: u...
+2013 | ...=> asser...ne()),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/mp4.rs:3281:29
+     |
+3281 | ...=> asser...ne()),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/wav.rs:1770:21
+     |
+1770 | ...=> asser...7258),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: constant `CHUNK_MAP_MAX_SAMPLES` is never used
+    --> crates/al-media/src/mp4.rs:2047:11
+     |
+2047 | ...st CHUNK...MPLES: u...
      |       ^^^^^...^^^^^
      |
      = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
 
 warning: constant `CHUNK_MAP_MAX_SAMPLES_PER_CHUNK_PROOF` is never used
-    --> crates/al-media/src/mp4.rs:2028:11
+    --> crates/al-media/src/mp4.rs:2048:11
      |
-2028 | ...st CHUNK...PROOF: u...
+2048 | ...st CHUNK...PROOF: u...
+     |       ^^^^^...^^^^^
+
+warning: use of an unstable feature
+ --> <crate attribute>:1:12
+  |
+1 | ...re(register_tool)]
+  |       ^^^^^^^^^^^^^
+  |
+  = note: requested on the command line with `--force-warn unstable-features`
+
+warning: unused variable: `index`
+  --> crates/al-media/tests/pcm_nan_classification.rs:72:10
+   |
+72 |       for (index, (&sample, &(wire, widened))) in audio.samples.iter().zip(expected).enu...
+   |            ^^^^^
+...
+75 | /             assert!(
+76 | |                 nan64(actual),
+77 | |                 "sample {index}: {wire:08x} widened to {actual:016x}"
+78 | |             );
+   | |_____________- you might have meant to use string interpolation in this string literal
+79 |           } else {
+80 |               asser...ing");
+   |               -----...----- you might have meant to use string interpolation in this string literal
+   |
+   = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+help: if this is intentional, prefix it with an underscore
+   |
+72 |     for (_index, (&sample, &(wire, widened))) in audio.samples.iter().zip(expected).enumerate() {
+   |          +
+
+warning: unused variable: `index`
+   --> crates/al-media/tests/pcm_nan_classification.rs:152:10
+    |
+152 |       for (index, (...
+    |            ^^^^^
+...
+157 | /             assert!(
+158 | |                 n...
+159 | |                 "...
+160 | |             );
+    | |_____________- you might have meant to use string interpolation in this string literal
+161 |           } else {
+162 | /             asser...
+163 | |                 a...
+164 | |                 "...
+165 | |             );
+    | |_____________- you might have meant to use string interpolation in this string literal
+    |
+help: if this is intentional, prefix it with an underscore
+    |
+152 |     for (_index, (&bytes, &(narrowed, input, _))) in
+    |          +
+
+warning: use of an unstable feature
+ --> <crate attribute>:1:12
+  |
+1 | ...re(register_tool)]
+  |       ^^^^^^^^^^^^^
+  |
+  = note: requested on the command line with `--force-warn unstable-features`
+
+warning: unused variable: `metric`
+  --> crates/al-testkit/src/expect.rs:62:25
+   |
+62 |   pub fn expect_close_u64(metric: &...
+   |                           ^^^^^^
+63 |       let diff = expected.abs_diff(...
+64 | /     assert!(
+65 | |         diff <= tol,
+66 | |         "{metric}: expected {expe...
+67 | |     );
+   | |_____- you might have meant to use string interpolation in this string literal
+   |
+   = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+help: if this is intentional, prefix it with an underscore
+   |
+62 | pub fn expect_close_u64(_metric: &str, expected: u64, actual: u64, tol: u64) {
+   |                         +
+
+warning: unused variable: `metric`
+  --> crates/al-testkit/src/expect.rs:72:23
+   |
+72 |   pub fn expect_between(metric: &...
+   |                         ^^^^^^
+73 | /     assert!(
+74 | |         actual >= lo && actual ...
+75 | |         "{metric}: expected [{l...
+76 | |     );
+   | |_____- you might have meant to use string interpolation in this string literal
+   |
+help: if this is intentional, prefix it with an underscore
+   |
+72 | pub fn expect_between(_metric: &str, lo: f64, hi: f64, actual: f64) {
+   |                       +
+
+warning: unused variable: `metric`
+  --> crates/al-testkit/src/expect.rs:81:20
+   |
+81 | pub fn expect_true(metric: &str, ok: bool, detail: impl ...
+   |                    ^^^^^^
+82 |     asser...il}");
+   |     -----...----- you might have meant to use string interpolation in this string literal
+   |
+help: if this is intentional, prefix it with an underscore
+   |
+81 | pub fn expect_true(_metric: &str, ok: bool, detail: impl std::fmt::Display) {
+   |                    +
+
+warning: unused variable: `detail`
+  --> crates/al-testkit/src/expect.rs:81:44
+   |
+81 | pub fn expect_true(metric: &str, ok: bool, detail: impl ...
+   |                                            ^^^^^^
+82 |     asser...il}");
+   |     -----...----- you might have meant to use string interpolation in this string literal
+   |
+help: if this is intentional, prefix it with an underscore
+   |
+81 | pub fn expect_true(metric: &str, ok: bool, _detail: impl std::fmt::Display) {
+   |                                            +
+
+warning: use of an unstable feature
+ --> <crate attribute>:1:12
+  |
+1 | ...re(register_tool)]
+  |       ^^^^^^^^^^^^^
+  |
+  = note: requested on the command line with `--force-warn unstable-features`
+
+warning: use of an unstable feature
+ --> <crate attribute>:1:12
+  |
+1 | ...re(register_tool)]
+  |       ^^^^^^^^^^^^^
+  |
+  = note: requested on the command line with `--force-warn unstable-features`
+
+warning: use of an unstable feature
+ --> <crate attribute>:1:12
+  |
+1 | ...re(register_tool)]
+  |       ^^^^^^^^^^^^^
+  |
+  = note: requested on the command line with `--force-warn unstable-features`
+
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/avi.rs:2012:18
+     |
+2012 | ...=> asser...ne()),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: `#[warn(semicolon_in_expressions_from_non_local_macros)]` (part of `#[warn(future_incompatible)]`) on by default
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/avi.rs:2013:18
+     |
+2013 | ...=> asser...ne()),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/mp4.rs:3281:29
+     |
+3281 | ...=> asser...ne()),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/wav.rs:1770:21
+     |
+1770 | ...=> asser...7258),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: constant `CHUNK_MAP_MAX_SAMPLES` is never used
+    --> crates/al-media/src/mp4.rs:2047:11
+     |
+2047 | ...st CHUNK...MPLES: u...
+     |       ^^^^^...^^^^^
+     |
+     = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: constant `CHUNK_MAP_MAX_SAMPLES_PER_CHUNK_PROOF` is never used
+    --> crates/al-media/src/mp4.rs:2048:11
+     |
+2048 | ...st CHUNK...PROOF: u...
+     |       ^^^^^...^^^^^
+
+warning: use of an unstable feature
+ --> <crate attribute>:1:12
+  |
+1 | ...re(register_tool)]
+  |       ^^^^^^^^^^^^^
+  |
+  = note: requested on the command line with `--force-warn unstable-features`
+
+warning: use of an unstable feature
+ --> <crate attribute>:1:12
+  |
+1 | ...re(register_tool)]
+  |       ^^^^^^^^^^^^^
+  |
+  = note: requested on the command line with `--force-warn unstable-features`
+
+warning: unused variable: `metric`
+  --> crates/al-testkit/src/expect.rs:62:25
+   |
+62 |   pub fn expect_close_u64(metric: &...
+   |                           ^^^^^^
+63 |       let diff = expected.abs_diff(...
+64 | /     assert!(
+65 | |         diff <= tol,
+66 | |         "{metric}: expected {expe...
+67 | |     );
+   | |_____- you might have meant to use string interpolation in this string literal
+   |
+   = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+help: if this is intentional, prefix it with an underscore
+   |
+62 | pub fn expect_close_u64(_metric: &str, expected: u64, actual: u64, tol: u64) {
+   |                         +
+
+warning: unused variable: `metric`
+  --> crates/al-testkit/src/expect.rs:72:23
+   |
+72 |   pub fn expect_between(metric: &...
+   |                         ^^^^^^
+73 | /     assert!(
+74 | |         actual >= lo && actual ...
+75 | |         "{metric}: expected [{l...
+76 | |     );
+   | |_____- you might have meant to use string interpolation in this string literal
+   |
+help: if this is intentional, prefix it with an underscore
+   |
+72 | pub fn expect_between(_metric: &str, lo: f64, hi: f64, actual: f64) {
+   |                       +
+
+warning: unused variable: `metric`
+  --> crates/al-testkit/src/expect.rs:81:20
+   |
+81 | pub fn expect_true(metric: &str, ok: bool, detail: impl ...
+   |                    ^^^^^^
+82 |     asser...il}");
+   |     -----...----- you might have meant to use string interpolation in this string literal
+   |
+help: if this is intentional, prefix it with an underscore
+   |
+81 | pub fn expect_true(_metric: &str, ok: bool, detail: impl std::fmt::Display) {
+   |                    +
+
+warning: unused variable: `detail`
+  --> crates/al-testkit/src/expect.rs:81:44
+   |
+81 | pub fn expect_true(metric: &str, ok: bool, detail: impl ...
+   |                                            ^^^^^^
+82 |     asser...il}");
+   |     -----...----- you might have meant to use string interpolation in this string literal
+   |
+help: if this is intentional, prefix it with an underscore
+   |
+81 | pub fn expect_true(metric: &str, ok: bool, _detail: impl std::fmt::Display) {
+   |                                            +
+
+warning: use of an unstable feature
+ --> <crate attribute>:1:12
+  |
+1 | ...re(register_tool)]
+  |       ^^^^^^^^^^^^^
+  |
+  = note: requested on the command line with `--force-warn unstable-features`
+
+warning: use of an unstable feature
+ --> <crate attribute>:1:12
+  |
+1 | ...re(register_tool)]
+  |       ^^^^^^^^^^^^^
+  |
+  = note: requested on the command line with `--force-warn unstable-features`
+
+warning: use of an unstable feature
+ --> <crate attribute>:1:12
+  |
+1 | ...re(register_tool)]
+  |       ^^^^^^^^^^^^^
+  |
+  = note: requested on the command line with `--force-warn unstable-features`
+
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/avi.rs:2012:18
+     |
+2012 | ...=> asser...ne()),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: `#[warn(semicolon_in_expressions_from_non_local_macros)]` (part of `#[warn(future_incompatible)]`) on by default
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/avi.rs:2013:18
+     |
+2013 | ...=> asser...ne()),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/mp4.rs:3281:29
+     |
+3281 | ...=> asser...ne()),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/wav.rs:1770:21
+     |
+1770 | ...=> asser...7258),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: constant `CHUNK_MAP_MAX_SAMPLES` is never used
+    --> crates/al-media/src/mp4.rs:2047:11
+     |
+2047 | ...st CHUNK...MPLES: u...
+     |       ^^^^^...^^^^^
+     |
+     = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: constant `CHUNK_MAP_MAX_SAMPLES_PER_CHUNK_PROOF` is never used
+    --> crates/al-media/src/mp4.rs:2048:11
+     |
+2048 | ...st CHUNK...PROOF: u...
      |       ^^^^^...^^^^^
 
 warning: use of an unstable feature
@@ -1225,28 +1849,28 @@ aborting path on assume(false) at file /home/runner/.rustup/toolchains/nightly-2
 aborting path on assume(false) at file /home/runner/.rustup/toolchains/nightly-2026-08-21-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/option.rs line 743 column 15 function std::option::Option::<mp4::PcmLayout>::as_ref thread 0
 aborting path on assume(false) at file /home/runner/.rustup/toolchains/nightly-2026-08-21-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/option.rs line 1541 column 15 function std::option::Option::<&mp4::PcmLayout>::and_then::<usize, for<'a> fn(&'a mp4::PcmLayout) -> std::option::Option<usize> {mp4::proofs::expected_capability_width}> thread 0
 aborting path on assume(false) at file /home/runner/.rustup/toolchains/nightly-2026-08-21-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/option.rs line 2439 column 15 function <std::option::Option<usize> as std::cmp::PartialEq>::eq thread 0
-Runtime Symex: 0.317672s
+Runtime Symex: 0.349346s
 size of program expression: 9672 steps
 slicing removed 6517 assignments
 Generated 1314 VCC(s), 53 remaining after simplification
-Runtime Postprocess Equation: 0.00539957s
+Runtime Postprocess Equation: 0.00825834s
 Passing problem to propositional reduction
 converting SSA
-Runtime Convert SSA: 0.0239431s
+Runtime Convert SSA: 0.0330464s
 Running propositional reduction
 Post-processing
-Runtime Post-process: 0.00179283s
+Runtime Post-process: 0.00184617s
 Solving with CaDiCaL 3.0.0
 17599 variables, 38992 clauses
 SAT checker: instance is SATISFIABLE
-Runtime Solver: 0.00357189s
-Runtime decision procedure: 0.0281215s
+Runtime Solver: 0.00363587s
+Runtime decision procedure: 0.0374679s
 Running propositional reduction
 Solving with CaDiCaL 3.0.0
 17600 variables, 38993 clauses
 SAT checker: instance is UNSATISFIABLE
-Runtime Solver: 0.0540026s
-Runtime decision procedure: 0.0542709s
+Runtime Solver: 0.0577054s
+Runtime decision procedure: 0.0579543s
 
 RESULTS:
 Check 1: std::option::Option::<&mp4::PcmLayout>::and_then::<usize, for<'a> fn(&'a mp4::PcmLayout) -> std::option::Option<usize> {mp4::proofs::expected_capability_width}>.unreachable.1
@@ -1287,17 +1911,17 @@ Check 7: <std::option::Option<usize> as std::cmp::PartialEq>::eq.unreachable.1
 Check 8: mp4::proofs::mp4_pcm_capability_width_exact.assertion.1
 	 - Status: SUCCESS
 	 - Description: "assertion failed: pcm_sample_width_value(float, bits) == width"
-	 - Location: crates/al-media/src/mp4.rs:2609:9 in function mp4::proofs::mp4_pcm_capability_width_exact
+	 - Location: crates/al-media/src/mp4.rs:3236:9 in function mp4::proofs::mp4_pcm_capability_width_exact
 
 Check 9: mp4::proofs::mp4_pcm_capability_width_exact.assertion.2
 	 - Status: SUCCESS
 	 - Description: "assertion failed: pcm_supported_width(&layout) == expected_supported"
-	 - Location: crates/al-media/src/mp4.rs:2623:9 in function mp4::proofs::mp4_pcm_capability_width_exact
+	 - Location: crates/al-media/src/mp4.rs:3250:9 in function mp4::proofs::mp4_pcm_capability_width_exact
 
 Check 10: mp4::proofs::mp4_pcm_capability_width_exact.assertion.3
 	 - Status: SUCCESS
 	 - Description: "assertion failed: actual == expected"
-	 - Location: crates/al-media/src/mp4.rs:2630:9 in function mp4::proofs::mp4_pcm_capability_width_exact
+	 - Location: crates/al-media/src/mp4.rs:3257:9 in function mp4::proofs::mp4_pcm_capability_width_exact
 
 Check 11: mp4::proofs::expected_pcm_layout.unreachable.1
 	 - Status: SUCCESS
@@ -1332,182 +1956,182 @@ Check 16: std::option::Option::<&mp4::PcmLayout>::and_then::<usize, for<'a> fn(&
 Check 17: mp4::pcm_layout::{closure#0}.pointer_dereference.1
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer NULL"
-	 - Location: crates/al-media/src/mp4.rs:886:23 in function mp4::pcm_layout::{closure#0}
+	 - Location: crates/al-media/src/mp4.rs:906:23 in function mp4::pcm_layout::{closure#0}
 
 Check 18: mp4::pcm_layout::{closure#0}.pointer_dereference.2
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer invalid"
-	 - Location: crates/al-media/src/mp4.rs:886:23 in function mp4::pcm_layout::{closure#0}
+	 - Location: crates/al-media/src/mp4.rs:906:23 in function mp4::pcm_layout::{closure#0}
 
 Check 19: mp4::pcm_layout::{closure#0}.pointer_dereference.3
 	 - Status: SUCCESS
 	 - Description: "dereference failure: deallocated dynamic object"
-	 - Location: crates/al-media/src/mp4.rs:886:23 in function mp4::pcm_layout::{closure#0}
+	 - Location: crates/al-media/src/mp4.rs:906:23 in function mp4::pcm_layout::{closure#0}
 
 Check 20: mp4::pcm_layout::{closure#0}.pointer_dereference.4
 	 - Status: SUCCESS
 	 - Description: "dereference failure: dead object"
-	 - Location: crates/al-media/src/mp4.rs:886:23 in function mp4::pcm_layout::{closure#0}
+	 - Location: crates/al-media/src/mp4.rs:906:23 in function mp4::pcm_layout::{closure#0}
 
 Check 21: mp4::pcm_layout::{closure#0}.pointer_dereference.5
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer outside object bounds"
-	 - Location: crates/al-media/src/mp4.rs:886:23 in function mp4::pcm_layout::{closure#0}
+	 - Location: crates/al-media/src/mp4.rs:906:23 in function mp4::pcm_layout::{closure#0}
 
 Check 22: mp4::pcm_layout::{closure#0}.pointer_dereference.6
 	 - Status: SUCCESS
 	 - Description: "dereference failure: invalid integer address"
-	 - Location: crates/al-media/src/mp4.rs:886:23 in function mp4::pcm_layout::{closure#0}
+	 - Location: crates/al-media/src/mp4.rs:906:23 in function mp4::pcm_layout::{closure#0}
 
 Check 23: mp4::pcm_layout::{closure#0}.pointer_dereference.7
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer NULL"
-	 - Location: crates/al-media/src/mp4.rs:886:23 in function mp4::pcm_layout::{closure#0}
+	 - Location: crates/al-media/src/mp4.rs:906:23 in function mp4::pcm_layout::{closure#0}
 
 Check 24: mp4::pcm_layout::{closure#0}.pointer_dereference.8
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer invalid"
-	 - Location: crates/al-media/src/mp4.rs:886:23 in function mp4::pcm_layout::{closure#0}
+	 - Location: crates/al-media/src/mp4.rs:906:23 in function mp4::pcm_layout::{closure#0}
 
 Check 25: mp4::pcm_layout::{closure#0}.pointer_dereference.9
 	 - Status: SUCCESS
 	 - Description: "dereference failure: deallocated dynamic object"
-	 - Location: crates/al-media/src/mp4.rs:886:23 in function mp4::pcm_layout::{closure#0}
+	 - Location: crates/al-media/src/mp4.rs:906:23 in function mp4::pcm_layout::{closure#0}
 
 Check 26: mp4::pcm_layout::{closure#0}.pointer_dereference.10
 	 - Status: SUCCESS
 	 - Description: "dereference failure: dead object"
-	 - Location: crates/al-media/src/mp4.rs:886:23 in function mp4::pcm_layout::{closure#0}
+	 - Location: crates/al-media/src/mp4.rs:906:23 in function mp4::pcm_layout::{closure#0}
 
 Check 27: mp4::pcm_layout::{closure#0}.pointer_dereference.11
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer outside object bounds"
-	 - Location: crates/al-media/src/mp4.rs:886:23 in function mp4::pcm_layout::{closure#0}
+	 - Location: crates/al-media/src/mp4.rs:906:23 in function mp4::pcm_layout::{closure#0}
 
 Check 28: mp4::pcm_layout::{closure#0}.pointer_dereference.12
 	 - Status: SUCCESS
 	 - Description: "dereference failure: invalid integer address"
-	 - Location: crates/al-media/src/mp4.rs:886:23 in function mp4::pcm_layout::{closure#0}
+	 - Location: crates/al-media/src/mp4.rs:906:23 in function mp4::pcm_layout::{closure#0}
 
 Check 29: mp4::pcm_layout::{closure#0}.pointer_dereference.13
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer NULL"
-	 - Location: crates/al-media/src/mp4.rs:887:26 in function mp4::pcm_layout::{closure#0}
+	 - Location: crates/al-media/src/mp4.rs:907:26 in function mp4::pcm_layout::{closure#0}
 
 Check 30: mp4::pcm_layout::{closure#0}.pointer_dereference.14
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer invalid"
-	 - Location: crates/al-media/src/mp4.rs:887:26 in function mp4::pcm_layout::{closure#0}
+	 - Location: crates/al-media/src/mp4.rs:907:26 in function mp4::pcm_layout::{closure#0}
 
 Check 31: mp4::pcm_layout::{closure#0}.pointer_dereference.15
 	 - Status: SUCCESS
 	 - Description: "dereference failure: deallocated dynamic object"
-	 - Location: crates/al-media/src/mp4.rs:887:26 in function mp4::pcm_layout::{closure#0}
+	 - Location: crates/al-media/src/mp4.rs:907:26 in function mp4::pcm_layout::{closure#0}
 
 Check 32: mp4::pcm_layout::{closure#0}.pointer_dereference.16
 	 - Status: SUCCESS
 	 - Description: "dereference failure: dead object"
-	 - Location: crates/al-media/src/mp4.rs:887:26 in function mp4::pcm_layout::{closure#0}
+	 - Location: crates/al-media/src/mp4.rs:907:26 in function mp4::pcm_layout::{closure#0}
 
 Check 33: mp4::pcm_layout::{closure#0}.pointer_dereference.17
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer outside object bounds"
-	 - Location: crates/al-media/src/mp4.rs:887:26 in function mp4::pcm_layout::{closure#0}
+	 - Location: crates/al-media/src/mp4.rs:907:26 in function mp4::pcm_layout::{closure#0}
 
 Check 34: mp4::pcm_layout::{closure#0}.pointer_dereference.18
 	 - Status: SUCCESS
 	 - Description: "dereference failure: invalid integer address"
-	 - Location: crates/al-media/src/mp4.rs:887:26 in function mp4::pcm_layout::{closure#0}
+	 - Location: crates/al-media/src/mp4.rs:907:26 in function mp4::pcm_layout::{closure#0}
 
 Check 35: mp4::proofs::expected_pcm_layout::{closure#0}.pointer_dereference.1
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer NULL"
-	 - Location: crates/al-media/src/mp4.rs:2525:27 in function mp4::proofs::expected_pcm_layout::{closure#0}
+	 - Location: crates/al-media/src/mp4.rs:3152:27 in function mp4::proofs::expected_pcm_layout::{closure#0}
 
 Check 36: mp4::proofs::expected_pcm_layout::{closure#0}.pointer_dereference.2
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer invalid"
-	 - Location: crates/al-media/src/mp4.rs:2525:27 in function mp4::proofs::expected_pcm_layout::{closure#0}
+	 - Location: crates/al-media/src/mp4.rs:3152:27 in function mp4::proofs::expected_pcm_layout::{closure#0}
 
 Check 37: mp4::proofs::expected_pcm_layout::{closure#0}.pointer_dereference.3
 	 - Status: SUCCESS
 	 - Description: "dereference failure: deallocated dynamic object"
-	 - Location: crates/al-media/src/mp4.rs:2525:27 in function mp4::proofs::expected_pcm_layout::{closure#0}
+	 - Location: crates/al-media/src/mp4.rs:3152:27 in function mp4::proofs::expected_pcm_layout::{closure#0}
 
 Check 38: mp4::proofs::expected_pcm_layout::{closure#0}.pointer_dereference.4
 	 - Status: SUCCESS
 	 - Description: "dereference failure: dead object"
-	 - Location: crates/al-media/src/mp4.rs:2525:27 in function mp4::proofs::expected_pcm_layout::{closure#0}
+	 - Location: crates/al-media/src/mp4.rs:3152:27 in function mp4::proofs::expected_pcm_layout::{closure#0}
 
 Check 39: mp4::proofs::expected_pcm_layout::{closure#0}.pointer_dereference.5
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer outside object bounds"
-	 - Location: crates/al-media/src/mp4.rs:2525:27 in function mp4::proofs::expected_pcm_layout::{closure#0}
+	 - Location: crates/al-media/src/mp4.rs:3152:27 in function mp4::proofs::expected_pcm_layout::{closure#0}
 
 Check 40: mp4::proofs::expected_pcm_layout::{closure#0}.pointer_dereference.6
 	 - Status: SUCCESS
 	 - Description: "dereference failure: invalid integer address"
-	 - Location: crates/al-media/src/mp4.rs:2525:27 in function mp4::proofs::expected_pcm_layout::{closure#0}
+	 - Location: crates/al-media/src/mp4.rs:3152:27 in function mp4::proofs::expected_pcm_layout::{closure#0}
 
 Check 41: mp4::proofs::expected_pcm_layout::{closure#0}.pointer_dereference.7
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer NULL"
-	 - Location: crates/al-media/src/mp4.rs:2525:27 in function mp4::proofs::expected_pcm_layout::{closure#0}
+	 - Location: crates/al-media/src/mp4.rs:3152:27 in function mp4::proofs::expected_pcm_layout::{closure#0}
 
 Check 42: mp4::proofs::expected_pcm_layout::{closure#0}.pointer_dereference.8
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer invalid"
-	 - Location: crates/al-media/src/mp4.rs:2525:27 in function mp4::proofs::expected_pcm_layout::{closure#0}
+	 - Location: crates/al-media/src/mp4.rs:3152:27 in function mp4::proofs::expected_pcm_layout::{closure#0}
 
 Check 43: mp4::proofs::expected_pcm_layout::{closure#0}.pointer_dereference.9
 	 - Status: SUCCESS
 	 - Description: "dereference failure: deallocated dynamic object"
-	 - Location: crates/al-media/src/mp4.rs:2525:27 in function mp4::proofs::expected_pcm_layout::{closure#0}
+	 - Location: crates/al-media/src/mp4.rs:3152:27 in function mp4::proofs::expected_pcm_layout::{closure#0}
 
 Check 44: mp4::proofs::expected_pcm_layout::{closure#0}.pointer_dereference.10
 	 - Status: SUCCESS
 	 - Description: "dereference failure: dead object"
-	 - Location: crates/al-media/src/mp4.rs:2525:27 in function mp4::proofs::expected_pcm_layout::{closure#0}
+	 - Location: crates/al-media/src/mp4.rs:3152:27 in function mp4::proofs::expected_pcm_layout::{closure#0}
 
 Check 45: mp4::proofs::expected_pcm_layout::{closure#0}.pointer_dereference.11
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer outside object bounds"
-	 - Location: crates/al-media/src/mp4.rs:2525:27 in function mp4::proofs::expected_pcm_layout::{closure#0}
+	 - Location: crates/al-media/src/mp4.rs:3152:27 in function mp4::proofs::expected_pcm_layout::{closure#0}
 
 Check 46: mp4::proofs::expected_pcm_layout::{closure#0}.pointer_dereference.12
 	 - Status: SUCCESS
 	 - Description: "dereference failure: invalid integer address"
-	 - Location: crates/al-media/src/mp4.rs:2525:27 in function mp4::proofs::expected_pcm_layout::{closure#0}
+	 - Location: crates/al-media/src/mp4.rs:3152:27 in function mp4::proofs::expected_pcm_layout::{closure#0}
 
 Check 47: mp4::proofs::expected_pcm_layout::{closure#0}.pointer_dereference.13
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer NULL"
-	 - Location: crates/al-media/src/mp4.rs:2526:30 in function mp4::proofs::expected_pcm_layout::{closure#0}
+	 - Location: crates/al-media/src/mp4.rs:3153:30 in function mp4::proofs::expected_pcm_layout::{closure#0}
 
 Check 48: mp4::proofs::expected_pcm_layout::{closure#0}.pointer_dereference.14
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer invalid"
-	 - Location: crates/al-media/src/mp4.rs:2526:30 in function mp4::proofs::expected_pcm_layout::{closure#0}
+	 - Location: crates/al-media/src/mp4.rs:3153:30 in function mp4::proofs::expected_pcm_layout::{closure#0}
 
 Check 49: mp4::proofs::expected_pcm_layout::{closure#0}.pointer_dereference.15
 	 - Status: SUCCESS
 	 - Description: "dereference failure: deallocated dynamic object"
-	 - Location: crates/al-media/src/mp4.rs:2526:30 in function mp4::proofs::expected_pcm_layout::{closure#0}
+	 - Location: crates/al-media/src/mp4.rs:3153:30 in function mp4::proofs::expected_pcm_layout::{closure#0}
 
 Check 50: mp4::proofs::expected_pcm_layout::{closure#0}.pointer_dereference.16
 	 - Status: SUCCESS
 	 - Description: "dereference failure: dead object"
-	 - Location: crates/al-media/src/mp4.rs:2526:30 in function mp4::proofs::expected_pcm_layout::{closure#0}
+	 - Location: crates/al-media/src/mp4.rs:3153:30 in function mp4::proofs::expected_pcm_layout::{closure#0}
 
 Check 51: mp4::proofs::expected_pcm_layout::{closure#0}.pointer_dereference.17
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer outside object bounds"
-	 - Location: crates/al-media/src/mp4.rs:2526:30 in function mp4::proofs::expected_pcm_layout::{closure#0}
+	 - Location: crates/al-media/src/mp4.rs:3153:30 in function mp4::proofs::expected_pcm_layout::{closure#0}
 
 Check 52: mp4::proofs::expected_pcm_layout::{closure#0}.pointer_dereference.18
 	 - Status: SUCCESS
 	 - Description: "dereference failure: invalid integer address"
-	 - Location: crates/al-media/src/mp4.rs:2526:30 in function mp4::proofs::expected_pcm_layout::{closure#0}
+	 - Location: crates/al-media/src/mp4.rs:3153:30 in function mp4::proofs::expected_pcm_layout::{closure#0}
 
 Check 53: std::option::Option::<mp4::PcmLayout>::as_ref.pointer_dereference.1
 	 - Status: SUCCESS
@@ -1547,1497 +2171,1497 @@ Check 59: std::option::Option::<mp4::PcmLayout>::as_ref.pointer_dereference.7
 Check 60: mp4::pcm_layout.pointer_dereference.1
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer NULL"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 61: mp4::pcm_layout.pointer_dereference.2
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer invalid"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 62: mp4::pcm_layout.pointer_dereference.3
 	 - Status: SUCCESS
 	 - Description: "dereference failure: deallocated dynamic object"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 63: mp4::pcm_layout.pointer_dereference.4
 	 - Status: SUCCESS
 	 - Description: "dereference failure: dead object"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 64: mp4::pcm_layout.pointer_dereference.5
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer outside object bounds"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 65: mp4::pcm_layout.pointer_dereference.6
 	 - Status: SUCCESS
 	 - Description: "dereference failure: invalid integer address"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 66: mp4::pcm_layout.array_bounds.1
 	 - Status: SUCCESS
 	 - Description: "index out of bounds: the length is less than or equal to the given index"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 67: mp4::pcm_layout.pointer_dereference.7
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer NULL"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 68: mp4::pcm_layout.pointer_dereference.8
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer invalid"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 69: mp4::pcm_layout.pointer_dereference.9
 	 - Status: SUCCESS
 	 - Description: "dereference failure: deallocated dynamic object"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 70: mp4::pcm_layout.pointer_dereference.10
 	 - Status: SUCCESS
 	 - Description: "dereference failure: dead object"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 71: mp4::pcm_layout.pointer_dereference.11
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer outside object bounds"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 72: mp4::pcm_layout.pointer_dereference.12
 	 - Status: SUCCESS
 	 - Description: "dereference failure: invalid integer address"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 73: mp4::pcm_layout.array_bounds.2
 	 - Status: SUCCESS
 	 - Description: "index out of bounds: the length is less than or equal to the given index"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 74: mp4::pcm_layout.pointer_dereference.13
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer NULL"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 75: mp4::pcm_layout.pointer_dereference.14
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer invalid"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 76: mp4::pcm_layout.pointer_dereference.15
 	 - Status: SUCCESS
 	 - Description: "dereference failure: deallocated dynamic object"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 77: mp4::pcm_layout.pointer_dereference.16
 	 - Status: SUCCESS
 	 - Description: "dereference failure: dead object"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 78: mp4::pcm_layout.pointer_dereference.17
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer outside object bounds"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 79: mp4::pcm_layout.pointer_dereference.18
 	 - Status: SUCCESS
 	 - Description: "dereference failure: invalid integer address"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 80: mp4::pcm_layout.array_bounds.3
 	 - Status: SUCCESS
 	 - Description: "index out of bounds: the length is less than or equal to the given index"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 81: mp4::pcm_layout.pointer_dereference.19
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer NULL"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 82: mp4::pcm_layout.pointer_dereference.20
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer invalid"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 83: mp4::pcm_layout.pointer_dereference.21
 	 - Status: SUCCESS
 	 - Description: "dereference failure: deallocated dynamic object"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 84: mp4::pcm_layout.pointer_dereference.22
 	 - Status: SUCCESS
 	 - Description: "dereference failure: dead object"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 85: mp4::pcm_layout.pointer_dereference.23
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer outside object bounds"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 86: mp4::pcm_layout.pointer_dereference.24
 	 - Status: SUCCESS
 	 - Description: "dereference failure: invalid integer address"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 87: mp4::pcm_layout.array_bounds.4
 	 - Status: SUCCESS
 	 - Description: "index out of bounds: the length is less than or equal to the given index"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 88: mp4::pcm_layout.pointer_dereference.25
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer NULL"
-	 - Location: crates/al-media/src/mp4.rs:912:21 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:932:21 in function mp4::pcm_layout
 
 Check 89: mp4::pcm_layout.pointer_dereference.26
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer invalid"
-	 - Location: crates/al-media/src/mp4.rs:912:21 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:932:21 in function mp4::pcm_layout
 
 Check 90: mp4::pcm_layout.pointer_dereference.27
 	 - Status: SUCCESS
 	 - Description: "dereference failure: deallocated dynamic object"
-	 - Location: crates/al-media/src/mp4.rs:912:21 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:932:21 in function mp4::pcm_layout
 
 Check 91: mp4::pcm_layout.pointer_dereference.28
 	 - Status: SUCCESS
 	 - Description: "dereference failure: dead object"
-	 - Location: crates/al-media/src/mp4.rs:912:21 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:932:21 in function mp4::pcm_layout
 
 Check 92: mp4::pcm_layout.pointer_dereference.29
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer outside object bounds"
-	 - Location: crates/al-media/src/mp4.rs:912:21 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:932:21 in function mp4::pcm_layout
 
 Check 93: mp4::pcm_layout.pointer_dereference.30
 	 - Status: SUCCESS
 	 - Description: "dereference failure: invalid integer address"
-	 - Location: crates/al-media/src/mp4.rs:912:21 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:932:21 in function mp4::pcm_layout
 
 Check 94: mp4::pcm_layout.pointer_dereference.31
 	 - Status: SUCCESS
 	 - Description: "dereference failure: dead object"
-	 - Location: crates/al-media/src/mp4.rs:918:24 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:938:24 in function mp4::pcm_layout
 
 Check 95: mp4::pcm_layout.pointer_dereference.32
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer NULL"
-	 - Location: crates/al-media/src/mp4.rs:924:17 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:944:17 in function mp4::pcm_layout
 
 Check 96: mp4::pcm_layout.pointer_dereference.33
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer invalid"
-	 - Location: crates/al-media/src/mp4.rs:924:17 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:944:17 in function mp4::pcm_layout
 
 Check 97: mp4::pcm_layout.pointer_dereference.34
 	 - Status: SUCCESS
 	 - Description: "dereference failure: deallocated dynamic object"
-	 - Location: crates/al-media/src/mp4.rs:924:17 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:944:17 in function mp4::pcm_layout
 
 Check 98: mp4::pcm_layout.pointer_dereference.35
 	 - Status: SUCCESS
 	 - Description: "dereference failure: dead object"
-	 - Location: crates/al-media/src/mp4.rs:924:17 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:944:17 in function mp4::pcm_layout
 
 Check 99: mp4::pcm_layout.pointer_dereference.36
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer outside object bounds"
-	 - Location: crates/al-media/src/mp4.rs:924:17 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:944:17 in function mp4::pcm_layout
 
 Check 100: mp4::pcm_layout.pointer_dereference.37
 	 - Status: SUCCESS
 	 - Description: "dereference failure: invalid integer address"
-	 - Location: crates/al-media/src/mp4.rs:924:17 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:944:17 in function mp4::pcm_layout
 
 Check 101: mp4::pcm_layout.pointer_dereference.38
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer NULL"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 102: mp4::pcm_layout.pointer_dereference.39
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer invalid"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 103: mp4::pcm_layout.pointer_dereference.40
 	 - Status: SUCCESS
 	 - Description: "dereference failure: deallocated dynamic object"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 104: mp4::pcm_layout.pointer_dereference.41
 	 - Status: SUCCESS
 	 - Description: "dereference failure: dead object"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 105: mp4::pcm_layout.pointer_dereference.42
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer outside object bounds"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 106: mp4::pcm_layout.pointer_dereference.43
 	 - Status: SUCCESS
 	 - Description: "dereference failure: invalid integer address"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 107: mp4::pcm_layout.array_bounds.5
 	 - Status: SUCCESS
 	 - Description: "index out of bounds: the length is less than or equal to the given index"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 108: mp4::pcm_layout.pointer_dereference.44
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer NULL"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 109: mp4::pcm_layout.pointer_dereference.45
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer invalid"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 110: mp4::pcm_layout.pointer_dereference.46
 	 - Status: SUCCESS
 	 - Description: "dereference failure: deallocated dynamic object"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 111: mp4::pcm_layout.pointer_dereference.47
 	 - Status: SUCCESS
 	 - Description: "dereference failure: dead object"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 112: mp4::pcm_layout.pointer_dereference.48
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer outside object bounds"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 113: mp4::pcm_layout.pointer_dereference.49
 	 - Status: SUCCESS
 	 - Description: "dereference failure: invalid integer address"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 114: mp4::pcm_layout.array_bounds.6
 	 - Status: SUCCESS
 	 - Description: "index out of bounds: the length is less than or equal to the given index"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 115: mp4::pcm_layout.pointer_dereference.50
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer NULL"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 116: mp4::pcm_layout.pointer_dereference.51
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer invalid"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 117: mp4::pcm_layout.pointer_dereference.52
 	 - Status: SUCCESS
 	 - Description: "dereference failure: deallocated dynamic object"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 118: mp4::pcm_layout.pointer_dereference.53
 	 - Status: SUCCESS
 	 - Description: "dereference failure: dead object"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 119: mp4::pcm_layout.pointer_dereference.54
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer outside object bounds"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 120: mp4::pcm_layout.pointer_dereference.55
 	 - Status: SUCCESS
 	 - Description: "dereference failure: invalid integer address"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 121: mp4::pcm_layout.array_bounds.7
 	 - Status: SUCCESS
 	 - Description: "index out of bounds: the length is less than or equal to the given index"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 122: mp4::pcm_layout.pointer_dereference.56
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer NULL"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 123: mp4::pcm_layout.pointer_dereference.57
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer invalid"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 124: mp4::pcm_layout.pointer_dereference.58
 	 - Status: SUCCESS
 	 - Description: "dereference failure: deallocated dynamic object"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 125: mp4::pcm_layout.pointer_dereference.59
 	 - Status: SUCCESS
 	 - Description: "dereference failure: dead object"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 126: mp4::pcm_layout.pointer_dereference.60
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer outside object bounds"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 127: mp4::pcm_layout.pointer_dereference.61
 	 - Status: SUCCESS
 	 - Description: "dereference failure: invalid integer address"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 128: mp4::pcm_layout.array_bounds.8
 	 - Status: SUCCESS
 	 - Description: "index out of bounds: the length is less than or equal to the given index"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 129: mp4::pcm_layout.pointer_dereference.62
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer NULL"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 130: mp4::pcm_layout.pointer_dereference.63
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer invalid"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 131: mp4::pcm_layout.pointer_dereference.64
 	 - Status: SUCCESS
 	 - Description: "dereference failure: deallocated dynamic object"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 132: mp4::pcm_layout.pointer_dereference.65
 	 - Status: SUCCESS
 	 - Description: "dereference failure: dead object"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 133: mp4::pcm_layout.pointer_dereference.66
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer outside object bounds"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 134: mp4::pcm_layout.pointer_dereference.67
 	 - Status: SUCCESS
 	 - Description: "dereference failure: invalid integer address"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 135: mp4::pcm_layout.array_bounds.9
 	 - Status: SUCCESS
 	 - Description: "index out of bounds: the length is less than or equal to the given index"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 136: mp4::pcm_layout.pointer_dereference.68
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer NULL"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 137: mp4::pcm_layout.pointer_dereference.69
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer invalid"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 138: mp4::pcm_layout.pointer_dereference.70
 	 - Status: SUCCESS
 	 - Description: "dereference failure: deallocated dynamic object"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 139: mp4::pcm_layout.pointer_dereference.71
 	 - Status: SUCCESS
 	 - Description: "dereference failure: dead object"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 140: mp4::pcm_layout.pointer_dereference.72
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer outside object bounds"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 141: mp4::pcm_layout.pointer_dereference.73
 	 - Status: SUCCESS
 	 - Description: "dereference failure: invalid integer address"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 142: mp4::pcm_layout.array_bounds.10
 	 - Status: SUCCESS
 	 - Description: "index out of bounds: the length is less than or equal to the given index"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 143: mp4::pcm_layout.pointer_dereference.74
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer NULL"
-	 - Location: crates/al-media/src/mp4.rs:906:33 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:926:33 in function mp4::pcm_layout
 
 Check 144: mp4::pcm_layout.pointer_dereference.75
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer invalid"
-	 - Location: crates/al-media/src/mp4.rs:906:33 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:926:33 in function mp4::pcm_layout
 
 Check 145: mp4::pcm_layout.pointer_dereference.76
 	 - Status: SUCCESS
 	 - Description: "dereference failure: deallocated dynamic object"
-	 - Location: crates/al-media/src/mp4.rs:906:33 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:926:33 in function mp4::pcm_layout
 
 Check 146: mp4::pcm_layout.pointer_dereference.77
 	 - Status: SUCCESS
 	 - Description: "dereference failure: dead object"
-	 - Location: crates/al-media/src/mp4.rs:906:33 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:926:33 in function mp4::pcm_layout
 
 Check 147: mp4::pcm_layout.pointer_dereference.78
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer outside object bounds"
-	 - Location: crates/al-media/src/mp4.rs:906:33 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:926:33 in function mp4::pcm_layout
 
 Check 148: mp4::pcm_layout.pointer_dereference.79
 	 - Status: SUCCESS
 	 - Description: "dereference failure: invalid integer address"
-	 - Location: crates/al-media/src/mp4.rs:906:33 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:926:33 in function mp4::pcm_layout
 
 Check 149: mp4::pcm_layout.pointer_dereference.80
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer NULL"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 150: mp4::pcm_layout.pointer_dereference.81
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer invalid"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 151: mp4::pcm_layout.pointer_dereference.82
 	 - Status: SUCCESS
 	 - Description: "dereference failure: deallocated dynamic object"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 152: mp4::pcm_layout.pointer_dereference.83
 	 - Status: SUCCESS
 	 - Description: "dereference failure: dead object"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 153: mp4::pcm_layout.pointer_dereference.84
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer outside object bounds"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 154: mp4::pcm_layout.pointer_dereference.85
 	 - Status: SUCCESS
 	 - Description: "dereference failure: invalid integer address"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 155: mp4::pcm_layout.array_bounds.11
 	 - Status: SUCCESS
 	 - Description: "index out of bounds: the length is less than or equal to the given index"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 156: mp4::pcm_layout.pointer_dereference.86
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer NULL"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 157: mp4::pcm_layout.pointer_dereference.87
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer invalid"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 158: mp4::pcm_layout.pointer_dereference.88
 	 - Status: SUCCESS
 	 - Description: "dereference failure: deallocated dynamic object"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 159: mp4::pcm_layout.pointer_dereference.89
 	 - Status: SUCCESS
 	 - Description: "dereference failure: dead object"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 160: mp4::pcm_layout.pointer_dereference.90
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer outside object bounds"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 161: mp4::pcm_layout.pointer_dereference.91
 	 - Status: SUCCESS
 	 - Description: "dereference failure: invalid integer address"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 162: mp4::pcm_layout.array_bounds.12
 	 - Status: SUCCESS
 	 - Description: "index out of bounds: the length is less than or equal to the given index"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 163: mp4::pcm_layout.pointer_dereference.92
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer NULL"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 164: mp4::pcm_layout.pointer_dereference.93
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer invalid"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 165: mp4::pcm_layout.pointer_dereference.94
 	 - Status: SUCCESS
 	 - Description: "dereference failure: deallocated dynamic object"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 166: mp4::pcm_layout.pointer_dereference.95
 	 - Status: SUCCESS
 	 - Description: "dereference failure: dead object"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 167: mp4::pcm_layout.pointer_dereference.96
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer outside object bounds"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 168: mp4::pcm_layout.pointer_dereference.97
 	 - Status: SUCCESS
 	 - Description: "dereference failure: invalid integer address"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 169: mp4::pcm_layout.array_bounds.13
 	 - Status: SUCCESS
 	 - Description: "index out of bounds: the length is less than or equal to the given index"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 170: mp4::pcm_layout.pointer_dereference.98
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer NULL"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 171: mp4::pcm_layout.pointer_dereference.99
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer invalid"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 172: mp4::pcm_layout.pointer_dereference.100
 	 - Status: SUCCESS
 	 - Description: "dereference failure: deallocated dynamic object"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 173: mp4::pcm_layout.pointer_dereference.101
 	 - Status: SUCCESS
 	 - Description: "dereference failure: dead object"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 174: mp4::pcm_layout.pointer_dereference.102
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer outside object bounds"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 175: mp4::pcm_layout.pointer_dereference.103
 	 - Status: SUCCESS
 	 - Description: "dereference failure: invalid integer address"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 176: mp4::pcm_layout.array_bounds.14
 	 - Status: SUCCESS
 	 - Description: "index out of bounds: the length is less than or equal to the given index"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 177: mp4::pcm_layout.pointer_dereference.104
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer NULL"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 178: mp4::pcm_layout.pointer_dereference.105
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer invalid"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 179: mp4::pcm_layout.pointer_dereference.106
 	 - Status: SUCCESS
 	 - Description: "dereference failure: deallocated dynamic object"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 180: mp4::pcm_layout.pointer_dereference.107
 	 - Status: SUCCESS
 	 - Description: "dereference failure: dead object"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 181: mp4::pcm_layout.pointer_dereference.108
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer outside object bounds"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 182: mp4::pcm_layout.pointer_dereference.109
 	 - Status: SUCCESS
 	 - Description: "dereference failure: invalid integer address"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 183: mp4::pcm_layout.array_bounds.15
 	 - Status: SUCCESS
 	 - Description: "index out of bounds: the length is less than or equal to the given index"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 184: mp4::pcm_layout.pointer_dereference.110
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer NULL"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 185: mp4::pcm_layout.pointer_dereference.111
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer invalid"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 186: mp4::pcm_layout.pointer_dereference.112
 	 - Status: SUCCESS
 	 - Description: "dereference failure: deallocated dynamic object"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 187: mp4::pcm_layout.pointer_dereference.113
 	 - Status: SUCCESS
 	 - Description: "dereference failure: dead object"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 188: mp4::pcm_layout.pointer_dereference.114
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer outside object bounds"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 189: mp4::pcm_layout.pointer_dereference.115
 	 - Status: SUCCESS
 	 - Description: "dereference failure: invalid integer address"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 190: mp4::pcm_layout.array_bounds.16
 	 - Status: SUCCESS
 	 - Description: "index out of bounds: the length is less than or equal to the given index"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 191: mp4::pcm_layout.pointer_dereference.116
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer NULL"
-	 - Location: crates/al-media/src/mp4.rs:902:33 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:922:33 in function mp4::pcm_layout
 
 Check 192: mp4::pcm_layout.pointer_dereference.117
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer invalid"
-	 - Location: crates/al-media/src/mp4.rs:902:33 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:922:33 in function mp4::pcm_layout
 
 Check 193: mp4::pcm_layout.pointer_dereference.118
 	 - Status: SUCCESS
 	 - Description: "dereference failure: deallocated dynamic object"
-	 - Location: crates/al-media/src/mp4.rs:902:33 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:922:33 in function mp4::pcm_layout
 
 Check 194: mp4::pcm_layout.pointer_dereference.119
 	 - Status: SUCCESS
 	 - Description: "dereference failure: dead object"
-	 - Location: crates/al-media/src/mp4.rs:902:33 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:922:33 in function mp4::pcm_layout
 
 Check 195: mp4::pcm_layout.pointer_dereference.120
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer outside object bounds"
-	 - Location: crates/al-media/src/mp4.rs:902:33 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:922:33 in function mp4::pcm_layout
 
 Check 196: mp4::pcm_layout.pointer_dereference.121
 	 - Status: SUCCESS
 	 - Description: "dereference failure: invalid integer address"
-	 - Location: crates/al-media/src/mp4.rs:902:33 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:922:33 in function mp4::pcm_layout
 
 Check 197: mp4::pcm_layout.pointer_dereference.122
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer NULL"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 198: mp4::pcm_layout.pointer_dereference.123
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer invalid"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 199: mp4::pcm_layout.pointer_dereference.124
 	 - Status: SUCCESS
 	 - Description: "dereference failure: deallocated dynamic object"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 200: mp4::pcm_layout.pointer_dereference.125
 	 - Status: SUCCESS
 	 - Description: "dereference failure: dead object"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 201: mp4::pcm_layout.pointer_dereference.126
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer outside object bounds"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 202: mp4::pcm_layout.pointer_dereference.127
 	 - Status: SUCCESS
 	 - Description: "dereference failure: invalid integer address"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 203: mp4::pcm_layout.array_bounds.17
 	 - Status: SUCCESS
 	 - Description: "index out of bounds: the length is less than or equal to the given index"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 204: mp4::pcm_layout.pointer_dereference.128
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer NULL"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 205: mp4::pcm_layout.pointer_dereference.129
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer invalid"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 206: mp4::pcm_layout.pointer_dereference.130
 	 - Status: SUCCESS
 	 - Description: "dereference failure: deallocated dynamic object"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 207: mp4::pcm_layout.pointer_dereference.131
 	 - Status: SUCCESS
 	 - Description: "dereference failure: dead object"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 208: mp4::pcm_layout.pointer_dereference.132
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer outside object bounds"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 209: mp4::pcm_layout.pointer_dereference.133
 	 - Status: SUCCESS
 	 - Description: "dereference failure: invalid integer address"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 210: mp4::pcm_layout.array_bounds.18
 	 - Status: SUCCESS
 	 - Description: "index out of bounds: the length is less than or equal to the given index"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 211: mp4::pcm_layout.pointer_dereference.134
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer NULL"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 212: mp4::pcm_layout.pointer_dereference.135
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer invalid"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 213: mp4::pcm_layout.pointer_dereference.136
 	 - Status: SUCCESS
 	 - Description: "dereference failure: deallocated dynamic object"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 214: mp4::pcm_layout.pointer_dereference.137
 	 - Status: SUCCESS
 	 - Description: "dereference failure: dead object"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 215: mp4::pcm_layout.pointer_dereference.138
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer outside object bounds"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 216: mp4::pcm_layout.pointer_dereference.139
 	 - Status: SUCCESS
 	 - Description: "dereference failure: invalid integer address"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 217: mp4::pcm_layout.array_bounds.19
 	 - Status: SUCCESS
 	 - Description: "index out of bounds: the length is less than or equal to the given index"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 218: mp4::pcm_layout.pointer_dereference.140
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer NULL"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 219: mp4::pcm_layout.pointer_dereference.141
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer invalid"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 220: mp4::pcm_layout.pointer_dereference.142
 	 - Status: SUCCESS
 	 - Description: "dereference failure: deallocated dynamic object"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 221: mp4::pcm_layout.pointer_dereference.143
 	 - Status: SUCCESS
 	 - Description: "dereference failure: dead object"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 222: mp4::pcm_layout.pointer_dereference.144
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer outside object bounds"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 223: mp4::pcm_layout.pointer_dereference.145
 	 - Status: SUCCESS
 	 - Description: "dereference failure: invalid integer address"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 224: mp4::pcm_layout.array_bounds.20
 	 - Status: SUCCESS
 	 - Description: "index out of bounds: the length is less than or equal to the given index"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 225: mp4::pcm_layout.pointer_dereference.146
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer NULL"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 226: mp4::pcm_layout.pointer_dereference.147
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer invalid"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 227: mp4::pcm_layout.pointer_dereference.148
 	 - Status: SUCCESS
 	 - Description: "dereference failure: deallocated dynamic object"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 228: mp4::pcm_layout.pointer_dereference.149
 	 - Status: SUCCESS
 	 - Description: "dereference failure: dead object"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 229: mp4::pcm_layout.pointer_dereference.150
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer outside object bounds"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 230: mp4::pcm_layout.pointer_dereference.151
 	 - Status: SUCCESS
 	 - Description: "dereference failure: invalid integer address"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 231: mp4::pcm_layout.array_bounds.21
 	 - Status: SUCCESS
 	 - Description: "index out of bounds: the length is less than or equal to the given index"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 232: mp4::pcm_layout.pointer_dereference.152
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer NULL"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 233: mp4::pcm_layout.pointer_dereference.153
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer invalid"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 234: mp4::pcm_layout.pointer_dereference.154
 	 - Status: SUCCESS
 	 - Description: "dereference failure: deallocated dynamic object"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 235: mp4::pcm_layout.pointer_dereference.155
 	 - Status: SUCCESS
 	 - Description: "dereference failure: dead object"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 236: mp4::pcm_layout.pointer_dereference.156
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer outside object bounds"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 237: mp4::pcm_layout.pointer_dereference.157
 	 - Status: SUCCESS
 	 - Description: "dereference failure: invalid integer address"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 238: mp4::pcm_layout.array_bounds.22
 	 - Status: SUCCESS
 	 - Description: "index out of bounds: the length is less than or equal to the given index"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 239: mp4::pcm_layout.pointer_dereference.158
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer NULL"
-	 - Location: crates/al-media/src/mp4.rs:893:44 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:913:44 in function mp4::pcm_layout
 
 Check 240: mp4::pcm_layout.pointer_dereference.159
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer invalid"
-	 - Location: crates/al-media/src/mp4.rs:893:44 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:913:44 in function mp4::pcm_layout
 
 Check 241: mp4::pcm_layout.pointer_dereference.160
 	 - Status: SUCCESS
 	 - Description: "dereference failure: deallocated dynamic object"
-	 - Location: crates/al-media/src/mp4.rs:893:44 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:913:44 in function mp4::pcm_layout
 
 Check 242: mp4::pcm_layout.pointer_dereference.161
 	 - Status: SUCCESS
 	 - Description: "dereference failure: dead object"
-	 - Location: crates/al-media/src/mp4.rs:893:44 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:913:44 in function mp4::pcm_layout
 
 Check 243: mp4::pcm_layout.pointer_dereference.162
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer outside object bounds"
-	 - Location: crates/al-media/src/mp4.rs:893:44 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:913:44 in function mp4::pcm_layout
 
 Check 244: mp4::pcm_layout.pointer_dereference.163
 	 - Status: SUCCESS
 	 - Description: "dereference failure: invalid integer address"
-	 - Location: crates/al-media/src/mp4.rs:893:44 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:913:44 in function mp4::pcm_layout
 
 Check 245: mp4::pcm_layout.pointer_dereference.164
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer NULL"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 246: mp4::pcm_layout.pointer_dereference.165
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer invalid"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 247: mp4::pcm_layout.pointer_dereference.166
 	 - Status: SUCCESS
 	 - Description: "dereference failure: deallocated dynamic object"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 248: mp4::pcm_layout.pointer_dereference.167
 	 - Status: SUCCESS
 	 - Description: "dereference failure: dead object"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 249: mp4::pcm_layout.pointer_dereference.168
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer outside object bounds"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 250: mp4::pcm_layout.pointer_dereference.169
 	 - Status: SUCCESS
 	 - Description: "dereference failure: invalid integer address"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 251: mp4::pcm_layout.array_bounds.23
 	 - Status: SUCCESS
 	 - Description: "index out of bounds: the length is less than or equal to the given index"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 252: mp4::pcm_layout.pointer_dereference.170
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer NULL"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 253: mp4::pcm_layout.pointer_dereference.171
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer invalid"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 254: mp4::pcm_layout.pointer_dereference.172
 	 - Status: SUCCESS
 	 - Description: "dereference failure: deallocated dynamic object"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 255: mp4::pcm_layout.pointer_dereference.173
 	 - Status: SUCCESS
 	 - Description: "dereference failure: dead object"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 256: mp4::pcm_layout.pointer_dereference.174
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer outside object bounds"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 257: mp4::pcm_layout.pointer_dereference.175
 	 - Status: SUCCESS
 	 - Description: "dereference failure: invalid integer address"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 258: mp4::pcm_layout.array_bounds.24
 	 - Status: SUCCESS
 	 - Description: "index out of bounds: the length is less than or equal to the given index"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 259: mp4::pcm_layout.pointer_dereference.176
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer NULL"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 260: mp4::pcm_layout.pointer_dereference.177
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer invalid"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 261: mp4::pcm_layout.pointer_dereference.178
 	 - Status: SUCCESS
 	 - Description: "dereference failure: deallocated dynamic object"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 262: mp4::pcm_layout.pointer_dereference.179
 	 - Status: SUCCESS
 	 - Description: "dereference failure: dead object"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 263: mp4::pcm_layout.pointer_dereference.180
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer outside object bounds"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 264: mp4::pcm_layout.pointer_dereference.181
 	 - Status: SUCCESS
 	 - Description: "dereference failure: invalid integer address"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 265: mp4::pcm_layout.array_bounds.25
 	 - Status: SUCCESS
 	 - Description: "index out of bounds: the length is less than or equal to the given index"
-	 - Location: crates/al-media/src/mp4.rs:890:5 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:910:5 in function mp4::pcm_layout
 
 Check 266: mp4::pcm_layout.pointer_dereference.182
 	 - Status: SUCCESS
 	 - Description: "dereference failure: dead object"
-	 - Location: crates/al-media/src/mp4.rs:927:14 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:947:14 in function mp4::pcm_layout
 
 Check 267: mp4::pcm_layout.pointer_dereference.183
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer NULL"
-	 - Location: crates/al-media/src/mp4.rs:892:45 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:912:45 in function mp4::pcm_layout
 
 Check 268: mp4::pcm_layout.pointer_dereference.184
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer invalid"
-	 - Location: crates/al-media/src/mp4.rs:892:45 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:912:45 in function mp4::pcm_layout
 
 Check 269: mp4::pcm_layout.pointer_dereference.185
 	 - Status: SUCCESS
 	 - Description: "dereference failure: deallocated dynamic object"
-	 - Location: crates/al-media/src/mp4.rs:892:45 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:912:45 in function mp4::pcm_layout
 
 Check 270: mp4::pcm_layout.pointer_dereference.186
 	 - Status: SUCCESS
 	 - Description: "dereference failure: dead object"
-	 - Location: crates/al-media/src/mp4.rs:892:45 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:912:45 in function mp4::pcm_layout
 
 Check 271: mp4::pcm_layout.pointer_dereference.187
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer outside object bounds"
-	 - Location: crates/al-media/src/mp4.rs:892:45 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:912:45 in function mp4::pcm_layout
 
 Check 272: mp4::pcm_layout.pointer_dereference.188
 	 - Status: SUCCESS
 	 - Description: "dereference failure: invalid integer address"
-	 - Location: crates/al-media/src/mp4.rs:892:45 in function mp4::pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:912:45 in function mp4::pcm_layout
 
 Check 273: mp4::pcm_supported_width.pointer_dereference.1
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer NULL"
-	 - Location: crates/al-media/src/mp4.rs:944:8 in function mp4::pcm_supported_width
+	 - Location: crates/al-media/src/mp4.rs:964:8 in function mp4::pcm_supported_width
 
 Check 274: mp4::pcm_supported_width.pointer_dereference.2
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer invalid"
-	 - Location: crates/al-media/src/mp4.rs:944:8 in function mp4::pcm_supported_width
+	 - Location: crates/al-media/src/mp4.rs:964:8 in function mp4::pcm_supported_width
 
 Check 275: mp4::pcm_supported_width.pointer_dereference.3
 	 - Status: SUCCESS
 	 - Description: "dereference failure: deallocated dynamic object"
-	 - Location: crates/al-media/src/mp4.rs:944:8 in function mp4::pcm_supported_width
+	 - Location: crates/al-media/src/mp4.rs:964:8 in function mp4::pcm_supported_width
 
 Check 276: mp4::pcm_supported_width.pointer_dereference.4
 	 - Status: SUCCESS
 	 - Description: "dereference failure: dead object"
-	 - Location: crates/al-media/src/mp4.rs:944:8 in function mp4::pcm_supported_width
+	 - Location: crates/al-media/src/mp4.rs:964:8 in function mp4::pcm_supported_width
 
 Check 277: mp4::pcm_supported_width.pointer_dereference.5
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer outside object bounds"
-	 - Location: crates/al-media/src/mp4.rs:944:8 in function mp4::pcm_supported_width
+	 - Location: crates/al-media/src/mp4.rs:964:8 in function mp4::pcm_supported_width
 
 Check 278: mp4::pcm_supported_width.pointer_dereference.6
 	 - Status: SUCCESS
 	 - Description: "dereference failure: invalid integer address"
-	 - Location: crates/al-media/src/mp4.rs:944:8 in function mp4::pcm_supported_width
+	 - Location: crates/al-media/src/mp4.rs:964:8 in function mp4::pcm_supported_width
 
 Check 279: mp4::pcm_supported_width.pointer_dereference.7
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer NULL"
-	 - Location: crates/al-media/src/mp4.rs:944:32 in function mp4::pcm_supported_width
+	 - Location: crates/al-media/src/mp4.rs:964:32 in function mp4::pcm_supported_width
 
 Check 280: mp4::pcm_supported_width.pointer_dereference.8
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer invalid"
-	 - Location: crates/al-media/src/mp4.rs:944:32 in function mp4::pcm_supported_width
+	 - Location: crates/al-media/src/mp4.rs:964:32 in function mp4::pcm_supported_width
 
 Check 281: mp4::pcm_supported_width.pointer_dereference.9
 	 - Status: SUCCESS
 	 - Description: "dereference failure: deallocated dynamic object"
-	 - Location: crates/al-media/src/mp4.rs:944:32 in function mp4::pcm_supported_width
+	 - Location: crates/al-media/src/mp4.rs:964:32 in function mp4::pcm_supported_width
 
 Check 282: mp4::pcm_supported_width.pointer_dereference.10
 	 - Status: SUCCESS
 	 - Description: "dereference failure: dead object"
-	 - Location: crates/al-media/src/mp4.rs:944:32 in function mp4::pcm_supported_width
+	 - Location: crates/al-media/src/mp4.rs:964:32 in function mp4::pcm_supported_width
 
 Check 283: mp4::pcm_supported_width.pointer_dereference.11
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer outside object bounds"
-	 - Location: crates/al-media/src/mp4.rs:944:32 in function mp4::pcm_supported_width
+	 - Location: crates/al-media/src/mp4.rs:964:32 in function mp4::pcm_supported_width
 
 Check 284: mp4::pcm_supported_width.pointer_dereference.12
 	 - Status: SUCCESS
 	 - Description: "dereference failure: invalid integer address"
-	 - Location: crates/al-media/src/mp4.rs:944:32 in function mp4::pcm_supported_width
+	 - Location: crates/al-media/src/mp4.rs:964:32 in function mp4::pcm_supported_width
 
 Check 285: mp4::pcm_supported_width.pointer_dereference.13
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer NULL"
-	 - Location: crates/al-media/src/mp4.rs:947:28 in function mp4::pcm_supported_width
+	 - Location: crates/al-media/src/mp4.rs:967:28 in function mp4::pcm_supported_width
 
 Check 286: mp4::pcm_supported_width.pointer_dereference.14
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer invalid"
-	 - Location: crates/al-media/src/mp4.rs:947:28 in function mp4::pcm_supported_width
+	 - Location: crates/al-media/src/mp4.rs:967:28 in function mp4::pcm_supported_width
 
 Check 287: mp4::pcm_supported_width.pointer_dereference.15
 	 - Status: SUCCESS
 	 - Description: "dereference failure: deallocated dynamic object"
-	 - Location: crates/al-media/src/mp4.rs:947:28 in function mp4::pcm_supported_width
+	 - Location: crates/al-media/src/mp4.rs:967:28 in function mp4::pcm_supported_width
 
 Check 288: mp4::pcm_supported_width.pointer_dereference.16
 	 - Status: SUCCESS
 	 - Description: "dereference failure: dead object"
-	 - Location: crates/al-media/src/mp4.rs:947:28 in function mp4::pcm_supported_width
+	 - Location: crates/al-media/src/mp4.rs:967:28 in function mp4::pcm_supported_width
 
 Check 289: mp4::pcm_supported_width.pointer_dereference.17
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer outside object bounds"
-	 - Location: crates/al-media/src/mp4.rs:947:28 in function mp4::pcm_supported_width
+	 - Location: crates/al-media/src/mp4.rs:967:28 in function mp4::pcm_supported_width
 
 Check 290: mp4::pcm_supported_width.pointer_dereference.18
 	 - Status: SUCCESS
 	 - Description: "dereference failure: invalid integer address"
-	 - Location: crates/al-media/src/mp4.rs:947:28 in function mp4::pcm_supported_width
+	 - Location: crates/al-media/src/mp4.rs:967:28 in function mp4::pcm_supported_width
 
 Check 291: mp4::pcm_supported_width.pointer_dereference.19
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer NULL"
-	 - Location: crates/al-media/src/mp4.rs:947:42 in function mp4::pcm_supported_width
+	 - Location: crates/al-media/src/mp4.rs:967:42 in function mp4::pcm_supported_width
 
 Check 292: mp4::pcm_supported_width.pointer_dereference.20
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer invalid"
-	 - Location: crates/al-media/src/mp4.rs:947:42 in function mp4::pcm_supported_width
+	 - Location: crates/al-media/src/mp4.rs:967:42 in function mp4::pcm_supported_width
 
 Check 293: mp4::pcm_supported_width.pointer_dereference.21
 	 - Status: SUCCESS
 	 - Description: "dereference failure: deallocated dynamic object"
-	 - Location: crates/al-media/src/mp4.rs:947:42 in function mp4::pcm_supported_width
+	 - Location: crates/al-media/src/mp4.rs:967:42 in function mp4::pcm_supported_width
 
 Check 294: mp4::pcm_supported_width.pointer_dereference.22
 	 - Status: SUCCESS
 	 - Description: "dereference failure: dead object"
-	 - Location: crates/al-media/src/mp4.rs:947:42 in function mp4::pcm_supported_width
+	 - Location: crates/al-media/src/mp4.rs:967:42 in function mp4::pcm_supported_width
 
 Check 295: mp4::pcm_supported_width.pointer_dereference.23
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer outside object bounds"
-	 - Location: crates/al-media/src/mp4.rs:947:42 in function mp4::pcm_supported_width
+	 - Location: crates/al-media/src/mp4.rs:967:42 in function mp4::pcm_supported_width
 
 Check 296: mp4::pcm_supported_width.pointer_dereference.24
 	 - Status: SUCCESS
 	 - Description: "dereference failure: invalid integer address"
-	 - Location: crates/al-media/src/mp4.rs:947:42 in function mp4::pcm_supported_width
+	 - Location: crates/al-media/src/mp4.rs:967:42 in function mp4::pcm_supported_width
 
 Check 297: mp4::proofs::expected_pcm_layout.pointer_dereference.1
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer NULL"
-	 - Location: crates/al-media/src/mp4.rs:2530:38 in function mp4::proofs::expected_pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:3157:38 in function mp4::proofs::expected_pcm_layout
 
 Check 298: mp4::proofs::expected_pcm_layout.pointer_dereference.2
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer invalid"
-	 - Location: crates/al-media/src/mp4.rs:2530:38 in function mp4::proofs::expected_pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:3157:38 in function mp4::proofs::expected_pcm_layout
 
 Check 299: mp4::proofs::expected_pcm_layout.pointer_dereference.3
 	 - Status: SUCCESS
 	 - Description: "dereference failure: deallocated dynamic object"
-	 - Location: crates/al-media/src/mp4.rs:2530:38 in function mp4::proofs::expected_pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:3157:38 in function mp4::proofs::expected_pcm_layout
 
 Check 300: mp4::proofs::expected_pcm_layout.pointer_dereference.4
 	 - Status: SUCCESS
 	 - Description: "dereference failure: dead object"
-	 - Location: crates/al-media/src/mp4.rs:2530:38 in function mp4::proofs::expected_pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:3157:38 in function mp4::proofs::expected_pcm_layout
 
 Check 301: mp4::proofs::expected_pcm_layout.pointer_dereference.5
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer outside object bounds"
-	 - Location: crates/al-media/src/mp4.rs:2530:38 in function mp4::proofs::expected_pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:3157:38 in function mp4::proofs::expected_pcm_layout
 
 Check 302: mp4::proofs::expected_pcm_layout.pointer_dereference.6
 	 - Status: SUCCESS
 	 - Description: "dereference failure: invalid integer address"
-	 - Location: crates/al-media/src/mp4.rs:2530:38 in function mp4::proofs::expected_pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:3157:38 in function mp4::proofs::expected_pcm_layout
 
 Check 303: mp4::proofs::expected_pcm_layout.pointer_dereference.7
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer NULL"
-	 - Location: crates/al-media/src/mp4.rs:2532:37 in function mp4::proofs::expected_pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:3159:37 in function mp4::proofs::expected_pcm_layout
 
 Check 304: mp4::proofs::expected_pcm_layout.pointer_dereference.8
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer invalid"
-	 - Location: crates/al-media/src/mp4.rs:2532:37 in function mp4::proofs::expected_pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:3159:37 in function mp4::proofs::expected_pcm_layout
 
 Check 305: mp4::proofs::expected_pcm_layout.pointer_dereference.9
 	 - Status: SUCCESS
 	 - Description: "dereference failure: deallocated dynamic object"
-	 - Location: crates/al-media/src/mp4.rs:2532:37 in function mp4::proofs::expected_pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:3159:37 in function mp4::proofs::expected_pcm_layout
 
 Check 306: mp4::proofs::expected_pcm_layout.pointer_dereference.10
 	 - Status: SUCCESS
 	 - Description: "dereference failure: dead object"
-	 - Location: crates/al-media/src/mp4.rs:2532:37 in function mp4::proofs::expected_pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:3159:37 in function mp4::proofs::expected_pcm_layout
 
 Check 307: mp4::proofs::expected_pcm_layout.pointer_dereference.11
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer outside object bounds"
-	 - Location: crates/al-media/src/mp4.rs:2532:37 in function mp4::proofs::expected_pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:3159:37 in function mp4::proofs::expected_pcm_layout
 
 Check 308: mp4::proofs::expected_pcm_layout.pointer_dereference.12
 	 - Status: SUCCESS
 	 - Description: "dereference failure: invalid integer address"
-	 - Location: crates/al-media/src/mp4.rs:2532:37 in function mp4::proofs::expected_pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:3159:37 in function mp4::proofs::expected_pcm_layout
 
 Check 309: mp4::proofs::expected_pcm_layout.pointer_dereference.13
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer NULL"
-	 - Location: crates/al-media/src/mp4.rs:2544:33 in function mp4::proofs::expected_pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:3171:33 in function mp4::proofs::expected_pcm_layout
 
 Check 310: mp4::proofs::expected_pcm_layout.pointer_dereference.14
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer invalid"
-	 - Location: crates/al-media/src/mp4.rs:2544:33 in function mp4::proofs::expected_pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:3171:33 in function mp4::proofs::expected_pcm_layout
 
 Check 311: mp4::proofs::expected_pcm_layout.pointer_dereference.15
 	 - Status: SUCCESS
 	 - Description: "dereference failure: deallocated dynamic object"
-	 - Location: crates/al-media/src/mp4.rs:2544:33 in function mp4::proofs::expected_pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:3171:33 in function mp4::proofs::expected_pcm_layout
 
 Check 312: mp4::proofs::expected_pcm_layout.pointer_dereference.16
 	 - Status: SUCCESS
 	 - Description: "dereference failure: dead object"
-	 - Location: crates/al-media/src/mp4.rs:2544:33 in function mp4::proofs::expected_pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:3171:33 in function mp4::proofs::expected_pcm_layout
 
 Check 313: mp4::proofs::expected_pcm_layout.pointer_dereference.17
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer outside object bounds"
-	 - Location: crates/al-media/src/mp4.rs:2544:33 in function mp4::proofs::expected_pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:3171:33 in function mp4::proofs::expected_pcm_layout
 
 Check 314: mp4::proofs::expected_pcm_layout.pointer_dereference.18
 	 - Status: SUCCESS
 	 - Description: "dereference failure: invalid integer address"
-	 - Location: crates/al-media/src/mp4.rs:2544:33 in function mp4::proofs::expected_pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:3171:33 in function mp4::proofs::expected_pcm_layout
 
 Check 315: mp4::proofs::expected_pcm_layout.pointer_dereference.19
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer NULL"
-	 - Location: crates/al-media/src/mp4.rs:2547:33 in function mp4::proofs::expected_pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:3174:33 in function mp4::proofs::expected_pcm_layout
 
 Check 316: mp4::proofs::expected_pcm_layout.pointer_dereference.20
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer invalid"
-	 - Location: crates/al-media/src/mp4.rs:2547:33 in function mp4::proofs::expected_pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:3174:33 in function mp4::proofs::expected_pcm_layout
 
 Check 317: mp4::proofs::expected_pcm_layout.pointer_dereference.21
 	 - Status: SUCCESS
 	 - Description: "dereference failure: deallocated dynamic object"
-	 - Location: crates/al-media/src/mp4.rs:2547:33 in function mp4::proofs::expected_pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:3174:33 in function mp4::proofs::expected_pcm_layout
 
 Check 318: mp4::proofs::expected_pcm_layout.pointer_dereference.22
 	 - Status: SUCCESS
 	 - Description: "dereference failure: dead object"
-	 - Location: crates/al-media/src/mp4.rs:2547:33 in function mp4::proofs::expected_pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:3174:33 in function mp4::proofs::expected_pcm_layout
 
 Check 319: mp4::proofs::expected_pcm_layout.pointer_dereference.23
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer outside object bounds"
-	 - Location: crates/al-media/src/mp4.rs:2547:33 in function mp4::proofs::expected_pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:3174:33 in function mp4::proofs::expected_pcm_layout
 
 Check 320: mp4::proofs::expected_pcm_layout.pointer_dereference.24
 	 - Status: SUCCESS
 	 - Description: "dereference failure: invalid integer address"
-	 - Location: crates/al-media/src/mp4.rs:2547:33 in function mp4::proofs::expected_pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:3174:33 in function mp4::proofs::expected_pcm_layout
 
 Check 321: mp4::proofs::expected_pcm_layout.pointer_dereference.25
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer NULL"
-	 - Location: crates/al-media/src/mp4.rs:2550:25 in function mp4::proofs::expected_pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:3177:25 in function mp4::proofs::expected_pcm_layout
 
 Check 322: mp4::proofs::expected_pcm_layout.pointer_dereference.26
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer invalid"
-	 - Location: crates/al-media/src/mp4.rs:2550:25 in function mp4::proofs::expected_pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:3177:25 in function mp4::proofs::expected_pcm_layout
 
 Check 323: mp4::proofs::expected_pcm_layout.pointer_dereference.27
 	 - Status: SUCCESS
 	 - Description: "dereference failure: deallocated dynamic object"
-	 - Location: crates/al-media/src/mp4.rs:2550:25 in function mp4::proofs::expected_pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:3177:25 in function mp4::proofs::expected_pcm_layout
 
 Check 324: mp4::proofs::expected_pcm_layout.pointer_dereference.28
 	 - Status: SUCCESS
 	 - Description: "dereference failure: dead object"
-	 - Location: crates/al-media/src/mp4.rs:2550:25 in function mp4::proofs::expected_pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:3177:25 in function mp4::proofs::expected_pcm_layout
 
 Check 325: mp4::proofs::expected_pcm_layout.pointer_dereference.29
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer outside object bounds"
-	 - Location: crates/al-media/src/mp4.rs:2550:25 in function mp4::proofs::expected_pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:3177:25 in function mp4::proofs::expected_pcm_layout
 
 Check 326: mp4::proofs::expected_pcm_layout.pointer_dereference.30
 	 - Status: SUCCESS
 	 - Description: "dereference failure: invalid integer address"
-	 - Location: crates/al-media/src/mp4.rs:2550:25 in function mp4::proofs::expected_pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:3177:25 in function mp4::proofs::expected_pcm_layout
 
 Check 327: mp4::proofs::expected_pcm_layout.pointer_dereference.31
 	 - Status: SUCCESS
 	 - Description: "dereference failure: dead object"
-	 - Location: crates/al-media/src/mp4.rs:2552:24 in function mp4::proofs::expected_pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:3179:24 in function mp4::proofs::expected_pcm_layout
 
 Check 328: mp4::proofs::expected_pcm_layout.pointer_dereference.32
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer NULL"
-	 - Location: crates/al-media/src/mp4.rs:2554:66 in function mp4::proofs::expected_pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:3181:66 in function mp4::proofs::expected_pcm_layout
 
 Check 329: mp4::proofs::expected_pcm_layout.pointer_dereference.33
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer invalid"
-	 - Location: crates/al-media/src/mp4.rs:2554:66 in function mp4::proofs::expected_pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:3181:66 in function mp4::proofs::expected_pcm_layout
 
 Check 330: mp4::proofs::expected_pcm_layout.pointer_dereference.34
 	 - Status: SUCCESS
 	 - Description: "dereference failure: deallocated dynamic object"
-	 - Location: crates/al-media/src/mp4.rs:2554:66 in function mp4::proofs::expected_pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:3181:66 in function mp4::proofs::expected_pcm_layout
 
 Check 331: mp4::proofs::expected_pcm_layout.pointer_dereference.35
 	 - Status: SUCCESS
 	 - Description: "dereference failure: dead object"
-	 - Location: crates/al-media/src/mp4.rs:2554:66 in function mp4::proofs::expected_pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:3181:66 in function mp4::proofs::expected_pcm_layout
 
 Check 332: mp4::proofs::expected_pcm_layout.pointer_dereference.36
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer outside object bounds"
-	 - Location: crates/al-media/src/mp4.rs:2554:66 in function mp4::proofs::expected_pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:3181:66 in function mp4::proofs::expected_pcm_layout
 
 Check 333: mp4::proofs::expected_pcm_layout.pointer_dereference.37
 	 - Status: SUCCESS
 	 - Description: "dereference failure: invalid integer address"
-	 - Location: crates/al-media/src/mp4.rs:2554:66 in function mp4::proofs::expected_pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:3181:66 in function mp4::proofs::expected_pcm_layout
 
 Check 334: mp4::proofs::expected_pcm_layout.pointer_dereference.38
 	 - Status: SUCCESS
 	 - Description: "dereference failure: dead object"
-	 - Location: crates/al-media/src/mp4.rs:2556:13 in function mp4::proofs::expected_pcm_layout
+	 - Location: crates/al-media/src/mp4.rs:3183:13 in function mp4::proofs::expected_pcm_layout
 
 Check 335: mp4::proofs::expected_capability_width.pointer_dereference.1
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer NULL"
-	 - Location: crates/al-media/src/mp4.rs:2573:12 in function mp4::proofs::expected_capability_width
+	 - Location: crates/al-media/src/mp4.rs:3200:12 in function mp4::proofs::expected_capability_width
 
 Check 336: mp4::proofs::expected_capability_width.pointer_dereference.2
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer invalid"
-	 - Location: crates/al-media/src/mp4.rs:2573:12 in function mp4::proofs::expected_capability_width
+	 - Location: crates/al-media/src/mp4.rs:3200:12 in function mp4::proofs::expected_capability_width
 
 Check 337: mp4::proofs::expected_capability_width.pointer_dereference.3
 	 - Status: SUCCESS
 	 - Description: "dereference failure: deallocated dynamic object"
-	 - Location: crates/al-media/src/mp4.rs:2573:12 in function mp4::proofs::expected_capability_width
+	 - Location: crates/al-media/src/mp4.rs:3200:12 in function mp4::proofs::expected_capability_width
 
 Check 338: mp4::proofs::expected_capability_width.pointer_dereference.4
 	 - Status: SUCCESS
 	 - Description: "dereference failure: dead object"
-	 - Location: crates/al-media/src/mp4.rs:2573:12 in function mp4::proofs::expected_capability_width
+	 - Location: crates/al-media/src/mp4.rs:3200:12 in function mp4::proofs::expected_capability_width
 
 Check 339: mp4::proofs::expected_capability_width.pointer_dereference.5
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer outside object bounds"
-	 - Location: crates/al-media/src/mp4.rs:2573:12 in function mp4::proofs::expected_capability_width
+	 - Location: crates/al-media/src/mp4.rs:3200:12 in function mp4::proofs::expected_capability_width
 
 Check 340: mp4::proofs::expected_capability_width.pointer_dereference.6
 	 - Status: SUCCESS
 	 - Description: "dereference failure: invalid integer address"
-	 - Location: crates/al-media/src/mp4.rs:2573:12 in function mp4::proofs::expected_capability_width
+	 - Location: crates/al-media/src/mp4.rs:3200:12 in function mp4::proofs::expected_capability_width
 
 Check 341: mp4::proofs::expected_capability_width.pointer_dereference.7
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer NULL"
-	 - Location: crates/al-media/src/mp4.rs:2573:36 in function mp4::proofs::expected_capability_width
+	 - Location: crates/al-media/src/mp4.rs:3200:36 in function mp4::proofs::expected_capability_width
 
 Check 342: mp4::proofs::expected_capability_width.pointer_dereference.8
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer invalid"
-	 - Location: crates/al-media/src/mp4.rs:2573:36 in function mp4::proofs::expected_capability_width
+	 - Location: crates/al-media/src/mp4.rs:3200:36 in function mp4::proofs::expected_capability_width
 
 Check 343: mp4::proofs::expected_capability_width.pointer_dereference.9
 	 - Status: SUCCESS
 	 - Description: "dereference failure: deallocated dynamic object"
-	 - Location: crates/al-media/src/mp4.rs:2573:36 in function mp4::proofs::expected_capability_width
+	 - Location: crates/al-media/src/mp4.rs:3200:36 in function mp4::proofs::expected_capability_width
 
 Check 344: mp4::proofs::expected_capability_width.pointer_dereference.10
 	 - Status: SUCCESS
 	 - Description: "dereference failure: dead object"
-	 - Location: crates/al-media/src/mp4.rs:2573:36 in function mp4::proofs::expected_capability_width
+	 - Location: crates/al-media/src/mp4.rs:3200:36 in function mp4::proofs::expected_capability_width
 
 Check 345: mp4::proofs::expected_capability_width.pointer_dereference.11
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer outside object bounds"
-	 - Location: crates/al-media/src/mp4.rs:2573:36 in function mp4::proofs::expected_capability_width
+	 - Location: crates/al-media/src/mp4.rs:3200:36 in function mp4::proofs::expected_capability_width
 
 Check 346: mp4::proofs::expected_capability_width.pointer_dereference.12
 	 - Status: SUCCESS
 	 - Description: "dereference failure: invalid integer address"
-	 - Location: crates/al-media/src/mp4.rs:2573:36 in function mp4::proofs::expected_capability_width
+	 - Location: crates/al-media/src/mp4.rs:3200:36 in function mp4::proofs::expected_capability_width
 
 Check 347: mp4::proofs::expected_capability_width.pointer_dereference.13
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer NULL"
-	 - Location: crates/al-media/src/mp4.rs:2576:32 in function mp4::proofs::expected_capability_width
+	 - Location: crates/al-media/src/mp4.rs:3203:32 in function mp4::proofs::expected_capability_width
 
 Check 348: mp4::proofs::expected_capability_width.pointer_dereference.14
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer invalid"
-	 - Location: crates/al-media/src/mp4.rs:2576:32 in function mp4::proofs::expected_capability_width
+	 - Location: crates/al-media/src/mp4.rs:3203:32 in function mp4::proofs::expected_capability_width
 
 Check 349: mp4::proofs::expected_capability_width.pointer_dereference.15
 	 - Status: SUCCESS
 	 - Description: "dereference failure: deallocated dynamic object"
-	 - Location: crates/al-media/src/mp4.rs:2576:32 in function mp4::proofs::expected_capability_width
+	 - Location: crates/al-media/src/mp4.rs:3203:32 in function mp4::proofs::expected_capability_width
 
 Check 350: mp4::proofs::expected_capability_width.pointer_dereference.16
 	 - Status: SUCCESS
 	 - Description: "dereference failure: dead object"
-	 - Location: crates/al-media/src/mp4.rs:2576:32 in function mp4::proofs::expected_capability_width
+	 - Location: crates/al-media/src/mp4.rs:3203:32 in function mp4::proofs::expected_capability_width
 
 Check 351: mp4::proofs::expected_capability_width.pointer_dereference.17
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer outside object bounds"
-	 - Location: crates/al-media/src/mp4.rs:2576:32 in function mp4::proofs::expected_capability_width
+	 - Location: crates/al-media/src/mp4.rs:3203:32 in function mp4::proofs::expected_capability_width
 
 Check 352: mp4::proofs::expected_capability_width.pointer_dereference.18
 	 - Status: SUCCESS
 	 - Description: "dereference failure: invalid integer address"
-	 - Location: crates/al-media/src/mp4.rs:2576:32 in function mp4::proofs::expected_capability_width
+	 - Location: crates/al-media/src/mp4.rs:3203:32 in function mp4::proofs::expected_capability_width
 
 Check 353: mp4::proofs::expected_capability_width.pointer_dereference.19
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer NULL"
-	 - Location: crates/al-media/src/mp4.rs:2576:46 in function mp4::proofs::expected_capability_width
+	 - Location: crates/al-media/src/mp4.rs:3203:46 in function mp4::proofs::expected_capability_width
 
 Check 354: mp4::proofs::expected_capability_width.pointer_dereference.20
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer invalid"
-	 - Location: crates/al-media/src/mp4.rs:2576:46 in function mp4::proofs::expected_capability_width
+	 - Location: crates/al-media/src/mp4.rs:3203:46 in function mp4::proofs::expected_capability_width
 
 Check 355: mp4::proofs::expected_capability_width.pointer_dereference.21
 	 - Status: SUCCESS
 	 - Description: "dereference failure: deallocated dynamic object"
-	 - Location: crates/al-media/src/mp4.rs:2576:46 in function mp4::proofs::expected_capability_width
+	 - Location: crates/al-media/src/mp4.rs:3203:46 in function mp4::proofs::expected_capability_width
 
 Check 356: mp4::proofs::expected_capability_width.pointer_dereference.22
 	 - Status: SUCCESS
 	 - Description: "dereference failure: dead object"
-	 - Location: crates/al-media/src/mp4.rs:2576:46 in function mp4::proofs::expected_capability_width
+	 - Location: crates/al-media/src/mp4.rs:3203:46 in function mp4::proofs::expected_capability_width
 
 Check 357: mp4::proofs::expected_capability_width.pointer_dereference.23
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer outside object bounds"
-	 - Location: crates/al-media/src/mp4.rs:2576:46 in function mp4::proofs::expected_capability_width
+	 - Location: crates/al-media/src/mp4.rs:3203:46 in function mp4::proofs::expected_capability_width
 
 Check 358: mp4::proofs::expected_capability_width.pointer_dereference.24
 	 - Status: SUCCESS
 	 - Description: "dereference failure: invalid integer address"
-	 - Location: crates/al-media/src/mp4.rs:2576:46 in function mp4::proofs::expected_capability_width
+	 - Location: crates/al-media/src/mp4.rs:3203:46 in function mp4::proofs::expected_capability_width
 
 Check 359: <std::option::Option<mp4::PcmLayout> as std::ops::FromResidual<std::option::Option<std::convert::Infallible>>>::from_residual.pointer_dereference.1
 	 - Status: SUCCESS
@@ -3259,65 +3883,73 @@ SUMMARY:
  ** 0 of 401 failed
 
 VERIFICATION:- SUCCESSFUL
-Verification Time: 0.5385048s
+Verification Time: 0.60546637s
 
 Manual Harness Summary:
 Complete - 1 successfully verified harnesses, 0 failures, 1 total.
 
    Compiling al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.36s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.01s
 warning: the following packages contain code that will be rejected by a future version of Rust: al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
-note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 4`
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 3`
    Compiling al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.24s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.21s
 warning: the following packages contain code that will be rejected by a future version of Rust: al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
-note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 4`
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 3`
    Compiling al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.59s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.50s
 warning: the following packages contain code that will be rejected by a future version of Rust: al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
-note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 4`
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 3`
    Compiling al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.34s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.37s
 warning: the following packages contain code that will be rejected by a future version of Rust: al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
-note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 4`
-   Compiling al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.28s
-warning: the following packages contain code that will be rejected by a future version of Rust: al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
-note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 4`
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 3`
    Compiling al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
     Finished `test` profile [unoptimized + debuginfo] target(s) in 0.29s
 warning: the following packages contain code that will be rejected by a future version of Rust: al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
-note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 4`
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 3`
+   Compiling al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.29s
+warning: the following packages contain code that will be rejected by a future version of Rust: al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 3`
    Compiling al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
     Finished `test` profile [unoptimized + debuginfo] target(s) in 0.41s
 warning: the following packages contain code that will be rejected by a future version of Rust: al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
-note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 4`
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 3`
    Compiling al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.30s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.22s
 warning: the following packages contain code that will be rejected by a future version of Rust: al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
-note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 4`
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 3`
    Compiling al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.19s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.24s
 warning: the following packages contain code that will be rejected by a future version of Rust: al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
-note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 4`
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 3`
+   Compiling al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.27s
+warning: the following packages contain code that will be rejected by a future version of Rust: al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 3`
+   Compiling al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.18s
+warning: the following packages contain code that will be rejected by a future version of Rust: al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 3`
 	Command being timed: "cargo kani -p al-media --tests --harness mp4_pcm_capability_width_exact -Z stubbing"
-	User time (seconds): 4.96
-	System time (seconds): 1.01
-	Percent of CPU this job got: 96%
-	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:06.21
+	User time (seconds): 6.75
+	System time (seconds): 1.25
+	Percent of CPU this job got: 108%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:07.37
 	Average shared text size (kbytes): 0
 	Average unshared data size (kbytes): 0
 	Average stack size (kbytes): 0
 	Average total size (kbytes): 0
-	Maximum resident set size (kbytes): 334108
+	Maximum resident set size (kbytes): 340512
 	Average resident set size (kbytes): 0
 	Major (requiring I/O) page faults: 0
-	Minor (reclaiming a frame) page faults: 202683
-	Voluntary context switches: 2552
-	Involuntary context switches: 88
+	Minor (reclaiming a frame) page faults: 218482
+	Voluntary context switches: 2925
+	Involuntary context switches: 150
 	Swaps: 0
-	File system inputs: 288
-	File system outputs: 63632
+	File system inputs: 0
+	File system outputs: 70088
 	Socket messages sent: 0
 	Socket messages received: 0
 	Signals delivered: 0

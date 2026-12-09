@@ -93,9 +93,9 @@ Kani local proof の第一候補は次の性質である。
 
 ### 現行 assurance pack の成立状況
 
-現行 registry は 125 canonical harness、106 local proof、19 legacy inventory、spike excluded 12 件である。直近の変更は MP4-TABLE-005 finite-shape proof-cost decomposition と、それに伴う C1 production seam の direct mutable-state 表現への同期である。local proof の Pass は各境界の実行証跡で判断する。legacy の `detect_format_signature_rules` のみ small legacy Pass、残りは timeout/NotRun evidence である。30 Property の coverage matrix は正規 proptest 14 件と deterministic regression 22 件を分けて数える。既存 controlled pack の 85 member は実測済みで、現行 106 member pack は未測定である。
+現行 registry は 125 canonical harness、106 local proof、19 legacy inventory、spike excluded 12 件である。直近の変更は MP4-TABLE-005 finite-shape proof-cost decomposition と、それに伴う C1 production seam の direct mutable-state 表現への同期である。local proof の Pass は各境界の実行証跡で判断する。legacy の `detect_format_signature_rules` のみ small legacy Pass、残りは timeout/NotRun evidence である。30 Property の coverage matrix は正規 proptest 14 件と deterministic regression 22 件を分けて数える。現行 106 member controlled pack は `controlled-assurance-pack-2026-12-09T19-34-42-250Z` で実測済みである。106/106 Pass、lane wall time 3119.432 s、observed attempt elapsed 3117.062 s、max observed proof RSS 4215860 KiB。過去の 85 member 測定とは集合と cache/lane 条件が違い、wall time の速度比には使わない。
 
-2026-12-06 時点の照合正本は `evidence/al274-kani-coverage-matrix/coverage-matrix.json` / `coverage-matrix.md` / `cost-comparison.md` である。matrix は各 harness の Property ID、production subject、requirement state、verdict、assurance kind、input/state domain、bound、assume/stub、boundary split、接続条件、未証明 scope、mutation evidence、rerun group、evidence path、cost comparability を保持し、`validate-matrix.mjs` が runner registry・group・spike exclusion・proptest inventory・evidence path existence を fail-closed で照合する。
+2026-12-10 時点の照合正本は `evidence/al274-kani-coverage-matrix/coverage-matrix.json` / `coverage-matrix.md` / `cost-comparison.md` である。matrix は各 harness の Property ID、production subject、requirement state、verdict、assurance kind、input/state domain、bound、assume/stub、boundary split、接続条件、未証明 scope、mutation evidence、rerun group、evidence path、cost comparability を保持し、`validate-matrix.mjs` が runner registry・group・spike exclusion・proptest inventory・evidence path existence を fail-closed で照合する。
 
 | Property / 代表 proof | 証明範囲 | 現行 verdict | 明示された残り |
 | --- | --- | --- | --- |

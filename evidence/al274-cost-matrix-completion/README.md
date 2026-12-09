@@ -20,7 +20,7 @@ coverage matrix 側の正本は `evidence/al274-kani-coverage-matrix/coverage-ma
 
 ## 測定単位
 
-assurance pack は coverage matrix で `canonical_classification = "canonical local"` かつ `requirement_state = "Required"` の proof だけを含む。現行は 34 group / 85 proof である。runner の `assurance-pack` alias は個別 rerun group を置き換えず、legacy inventory を除く選択単位としてだけ使う。
+assurance pack は coverage matrix で `canonical_classification = "canonical local"` かつ `requirement_state = "Required"` の proof だけを含む。現行は 46 group / 106 proof である。runner の `assurance-pack` alias は個別 rerun group を置き換えず、legacy inventory を除く選択単位としてだけ使う。
 
 ## 欠測の扱い
 
