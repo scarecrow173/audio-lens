@@ -58,15 +58,15 @@ relations:
 
 ## Context
 
-coverage matrix は 85 件の canonical local proof を 34 の rerun group に分類し、group ごとの verdict、elapsed、max RSS を保持する。しかし各 group は別々の日付、cache 状態、lane boundary で実行された。closeout evaluation が要求したのは、legacy inventory を除く Required local proof を同一条件で選択した controlled assurance-pack lane の実測である。
+当初の coverage matrix は 85 件の canonical local proof を 34 の rerun group に分類し、現行は 106 件を 46 group に分類して、group ごとの verdict、elapsed、max RSS を保持する。しかし各 group は別々の日付、cache 状態、lane boundary で実行された。closeout evaluation が要求したのは、legacy inventory を除く Required local proof を同一条件で選択した controlled assurance-pack lane の実測である。
 
 この設計は proof の意味論を変えない。変更は runner の選択 alias、proof ごとの timestamp、cost measurement tool、matrix/evidence の集約だけである。production parser/decoder、入力領域、oracle、既存 verdict は変更しない。
 
 ## Measurement unit
 
-assurance pack の member は、coverage matrix で `canonical_classification = "canonical local"` かつ `requirement_state = "Required"` の harness である。現行 baseline では 85 件である。runner 側では `HARNESS_GROUPS` の宣言順に flatten し、harness 名で dedupe する。選択 alias は `assurance-pack` とする。
+assurance pack の member は、coverage matrix で `canonical_classification = "canonical local"` かつ `requirement_state = "Required"` の harness である。現行 baseline では 106 件である（当初の controlled measurement 設計時は 85 件だった）。runner 側では `HARNESS_GROUPS` の宣言順に flatten し、harness 名で dedupe する。選択 alias は `assurance-pack` とする。
 
-`assurance-pack` は rerun group ではない。matrix row の `rerun_group` には書かず、既存 group membership を変更しない。未指定の全件 lane は従来どおり legacy inventory を含む 104 件の運用確認である。全件 lane と assurance pack を同義にしない。
+`assurance-pack` は rerun group ではない。matrix row の `rerun_group` には書かず、既存 group membership を変更しない。未指定の全件 lane は従来どおり legacy inventory を含む 125 件の運用確認である。全件 lane と assurance pack を同義にしない。
 
 ## Data shape
 
@@ -89,6 +89,7 @@ cost measurement の正本は `evidence/al274-cost-matrix-completion/cost-measur
 4. runner は proof を逐次実行する。各 proof の raw output、verdict JSON、開始/終了時刻、elapsed、max RSS を残す。
 5. measurement tool は lane wall time と runner verdict を記録し、失敗、timeout、missing attempt を分類する。runner が途中で止まった場合でも、記録済み attempt と missing attempt を分けて集計する。
 6. measurement tool は `cost-measurement.json`、人間向け Markdown、coverage matrix の `cost_matrix`、`cost-comparison.md` の managed section を更新する。
+7. 集計 rule や比較 metadata だけを修正する場合は `--reaggregate` が保存済み Run/Attempt を使って Aggregate/Comparison を再生成する。Kani を再実行せず、proof cost を再測定した扱いにしない。
 
 WSL mirror は従来どおり source を再展開し、target directory を保持する。したがって cache は `unknown` とする。target directory の有無と top-level entry 数だけを観測値として記録し、warm/cold と断定しない。
 

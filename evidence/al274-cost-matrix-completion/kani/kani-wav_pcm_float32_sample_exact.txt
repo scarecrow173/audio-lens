@@ -1,4 +1,4 @@
-# exit=0 signal= timedOut=false error= elapsed_ms=15846 max_rss_kb=326636
+# exit=0 signal= timedOut=false error= elapsed_ms=7773 max_rss_kb=334904
 Kani Rust Verifier 0.68.0 (cargo plugin)
 CBMC 6.11.0
 warning: unused variable: `metric`
@@ -86,14 +86,44 @@ warning: use of an unstable feature
   = note: requested on the command line with `--force-warn unstable-features`
 
 warning: trailing semicolon in macro used in expression position
-    --> crates/al-media/src/mp4.rs:2654:29
+    --> crates/al-media/src/avi.rs:2012:18
      |
-2654 | ...=> asser...ne()),
+2012 | ...=> asser...ne()),
      |       ^^^^^...^^^^^
      |
      = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
      = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
      = note: `#[warn(semicolon_in_expressions_from_non_local_macros)]` (part of `#[warn(future_incompatible)]`) on by default
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/avi.rs:2013:18
+     |
+2013 | ...=> asser...ne()),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/mp4.rs:3281:29
+     |
+3281 | ...=> asser...ne()),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/wav.rs:1770:21
+     |
+1770 | ...=> asser...7258),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
      = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 warning: unused variable: `i`
@@ -111,17 +141,17 @@ help: if this is intentional, prefix it with an underscore
     |              +
 
 warning: constant `CHUNK_MAP_MAX_SAMPLES` is never used
-    --> crates/al-media/src/mp4.rs:2027:11
+    --> crates/al-media/src/mp4.rs:2047:11
      |
-2027 | ...st CHUNK...MPLES: u...
+2047 | ...st CHUNK...MPLES: u...
      |       ^^^^^...^^^^^
      |
      = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
 
 warning: constant `CHUNK_MAP_MAX_SAMPLES_PER_CHUNK_PROOF` is never used
-    --> crates/al-media/src/mp4.rs:2028:11
+    --> crates/al-media/src/mp4.rs:2048:11
      |
-2028 | ...st CHUNK...PROOF: u...
+2048 | ...st CHUNK...PROOF: u...
      |       ^^^^^...^^^^^
 
 warning: use of an unstable feature
@@ -224,9 +254,9 @@ warning: use of an unstable feature
   = note: requested on the command line with `--force-warn unstable-features`
 
 warning: trailing semicolon in macro used in expression position
-    --> crates/al-media/src/mp4.rs:2654:29
+    --> crates/al-media/src/avi.rs:2012:18
      |
-2654 | ...=> asser...ne()),
+2012 | ...=> asser...ne()),
      |       ^^^^^...^^^^^
      |
      = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
@@ -234,18 +264,48 @@ warning: trailing semicolon in macro used in expression position
      = note: `#[warn(semicolon_in_expressions_from_non_local_macros)]` (part of `#[warn(future_incompatible)]`) on by default
      = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
 
-warning: constant `CHUNK_MAP_MAX_SAMPLES` is never used
-    --> crates/al-media/src/mp4.rs:2027:11
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/avi.rs:2013:18
      |
-2027 | ...st CHUNK...MPLES: u...
+2013 | ...=> asser...ne()),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/mp4.rs:3281:29
+     |
+3281 | ...=> asser...ne()),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/wav.rs:1770:21
+     |
+1770 | ...=> asser...7258),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: constant `CHUNK_MAP_MAX_SAMPLES` is never used
+    --> crates/al-media/src/mp4.rs:2047:11
+     |
+2047 | ...st CHUNK...MPLES: u...
      |       ^^^^^...^^^^^
      |
      = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
 
 warning: constant `CHUNK_MAP_MAX_SAMPLES_PER_CHUNK_PROOF` is never used
-    --> crates/al-media/src/mp4.rs:2028:11
+    --> crates/al-media/src/mp4.rs:2048:11
      |
-2028 | ...st CHUNK...PROOF: u...
+2048 | ...st CHUNK...PROOF: u...
      |       ^^^^^...^^^^^
 
 warning: use of an unstable feature
@@ -349,9 +409,9 @@ warning: use of an unstable feature
   = note: requested on the command line with `--force-warn unstable-features`
 
 warning: trailing semicolon in macro used in expression position
-    --> crates/al-media/src/mp4.rs:2654:29
+    --> crates/al-media/src/avi.rs:2012:18
      |
-2654 | ...=> asser...ne()),
+2012 | ...=> asser...ne()),
      |       ^^^^^...^^^^^
      |
      = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
@@ -359,18 +419,48 @@ warning: trailing semicolon in macro used in expression position
      = note: `#[warn(semicolon_in_expressions_from_non_local_macros)]` (part of `#[warn(future_incompatible)]`) on by default
      = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
 
-warning: constant `CHUNK_MAP_MAX_SAMPLES` is never used
-    --> crates/al-media/src/mp4.rs:2027:11
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/avi.rs:2013:18
      |
-2027 | ...st CHUNK...MPLES: u...
+2013 | ...=> asser...ne()),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/mp4.rs:3281:29
+     |
+3281 | ...=> asser...ne()),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/wav.rs:1770:21
+     |
+1770 | ...=> asser...7258),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: constant `CHUNK_MAP_MAX_SAMPLES` is never used
+    --> crates/al-media/src/mp4.rs:2047:11
+     |
+2047 | ...st CHUNK...MPLES: u...
      |       ^^^^^...^^^^^
      |
      = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
 
 warning: constant `CHUNK_MAP_MAX_SAMPLES_PER_CHUNK_PROOF` is never used
-    --> crates/al-media/src/mp4.rs:2028:11
+    --> crates/al-media/src/mp4.rs:2048:11
      |
-2028 | ...st CHUNK...PROOF: u...
+2048 | ...st CHUNK...PROOF: u...
      |       ^^^^^...^^^^^
 
 warning: use of an unstable feature
@@ -488,9 +578,9 @@ warning: use of an unstable feature
   = note: requested on the command line with `--force-warn unstable-features`
 
 warning: trailing semicolon in macro used in expression position
-    --> crates/al-media/src/mp4.rs:2654:29
+    --> crates/al-media/src/avi.rs:2012:18
      |
-2654 | ...=> asser...ne()),
+2012 | ...=> asser...ne()),
      |       ^^^^^...^^^^^
      |
      = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
@@ -498,18 +588,48 @@ warning: trailing semicolon in macro used in expression position
      = note: `#[warn(semicolon_in_expressions_from_non_local_macros)]` (part of `#[warn(future_incompatible)]`) on by default
      = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
 
-warning: constant `CHUNK_MAP_MAX_SAMPLES` is never used
-    --> crates/al-media/src/mp4.rs:2027:11
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/avi.rs:2013:18
      |
-2027 | ...st CHUNK...MPLES: u...
+2013 | ...=> asser...ne()),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/mp4.rs:3281:29
+     |
+3281 | ...=> asser...ne()),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/wav.rs:1770:21
+     |
+1770 | ...=> asser...7258),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: constant `CHUNK_MAP_MAX_SAMPLES` is never used
+    --> crates/al-media/src/mp4.rs:2047:11
+     |
+2047 | ...st CHUNK...MPLES: u...
      |       ^^^^^...^^^^^
      |
      = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
 
 warning: constant `CHUNK_MAP_MAX_SAMPLES_PER_CHUNK_PROOF` is never used
-    --> crates/al-media/src/mp4.rs:2028:11
+    --> crates/al-media/src/mp4.rs:2048:11
      |
-2028 | ...st CHUNK...PROOF: u...
+2048 | ...st CHUNK...PROOF: u...
      |       ^^^^^...^^^^^
 
 warning: use of an unstable feature
@@ -627,9 +747,9 @@ warning: use of an unstable feature
   = note: requested on the command line with `--force-warn unstable-features`
 
 warning: trailing semicolon in macro used in expression position
-    --> crates/al-media/src/mp4.rs:2654:29
+    --> crates/al-media/src/avi.rs:2012:18
      |
-2654 | ...=> asser...ne()),
+2012 | ...=> asser...ne()),
      |       ^^^^^...^^^^^
      |
      = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
@@ -637,18 +757,48 @@ warning: trailing semicolon in macro used in expression position
      = note: `#[warn(semicolon_in_expressions_from_non_local_macros)]` (part of `#[warn(future_incompatible)]`) on by default
      = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
 
-warning: constant `CHUNK_MAP_MAX_SAMPLES` is never used
-    --> crates/al-media/src/mp4.rs:2027:11
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/avi.rs:2013:18
      |
-2027 | ...st CHUNK...MPLES: u...
+2013 | ...=> asser...ne()),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/mp4.rs:3281:29
+     |
+3281 | ...=> asser...ne()),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/wav.rs:1770:21
+     |
+1770 | ...=> asser...7258),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: constant `CHUNK_MAP_MAX_SAMPLES` is never used
+    --> crates/al-media/src/mp4.rs:2047:11
+     |
+2047 | ...st CHUNK...MPLES: u...
      |       ^^^^^...^^^^^
      |
      = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
 
 warning: constant `CHUNK_MAP_MAX_SAMPLES_PER_CHUNK_PROOF` is never used
-    --> crates/al-media/src/mp4.rs:2028:11
+    --> crates/al-media/src/mp4.rs:2048:11
      |
-2028 | ...st CHUNK...PROOF: u...
+2048 | ...st CHUNK...PROOF: u...
      |       ^^^^^...^^^^^
 
 warning: use of an unstable feature
@@ -752,9 +902,9 @@ warning: use of an unstable feature
   = note: requested on the command line with `--force-warn unstable-features`
 
 warning: trailing semicolon in macro used in expression position
-    --> crates/al-media/src/mp4.rs:2654:29
+    --> crates/al-media/src/avi.rs:2012:18
      |
-2654 | ...=> asser...ne()),
+2012 | ...=> asser...ne()),
      |       ^^^^^...^^^^^
      |
      = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
@@ -762,18 +912,48 @@ warning: trailing semicolon in macro used in expression position
      = note: `#[warn(semicolon_in_expressions_from_non_local_macros)]` (part of `#[warn(future_incompatible)]`) on by default
      = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
 
-warning: constant `CHUNK_MAP_MAX_SAMPLES` is never used
-    --> crates/al-media/src/mp4.rs:2027:11
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/avi.rs:2013:18
      |
-2027 | ...st CHUNK...MPLES: u...
+2013 | ...=> asser...ne()),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/mp4.rs:3281:29
+     |
+3281 | ...=> asser...ne()),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/wav.rs:1770:21
+     |
+1770 | ...=> asser...7258),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: constant `CHUNK_MAP_MAX_SAMPLES` is never used
+    --> crates/al-media/src/mp4.rs:2047:11
+     |
+2047 | ...st CHUNK...MPLES: u...
      |       ^^^^^...^^^^^
      |
      = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
 
 warning: constant `CHUNK_MAP_MAX_SAMPLES_PER_CHUNK_PROOF` is never used
-    --> crates/al-media/src/mp4.rs:2028:11
+    --> crates/al-media/src/mp4.rs:2048:11
      |
-2028 | ...st CHUNK...PROOF: u...
+2048 | ...st CHUNK...PROOF: u...
      |       ^^^^^...^^^^^
 
 warning: use of an unstable feature
@@ -877,9 +1057,9 @@ warning: use of an unstable feature
   = note: requested on the command line with `--force-warn unstable-features`
 
 warning: trailing semicolon in macro used in expression position
-    --> crates/al-media/src/mp4.rs:2654:29
+    --> crates/al-media/src/avi.rs:2012:18
      |
-2654 | ...=> asser...ne()),
+2012 | ...=> asser...ne()),
      |       ^^^^^...^^^^^
      |
      = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
@@ -887,18 +1067,48 @@ warning: trailing semicolon in macro used in expression position
      = note: `#[warn(semicolon_in_expressions_from_non_local_macros)]` (part of `#[warn(future_incompatible)]`) on by default
      = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
 
-warning: constant `CHUNK_MAP_MAX_SAMPLES` is never used
-    --> crates/al-media/src/mp4.rs:2027:11
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/avi.rs:2013:18
      |
-2027 | ...st CHUNK...MPLES: u...
+2013 | ...=> asser...ne()),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/mp4.rs:3281:29
+     |
+3281 | ...=> asser...ne()),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/wav.rs:1770:21
+     |
+1770 | ...=> asser...7258),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: constant `CHUNK_MAP_MAX_SAMPLES` is never used
+    --> crates/al-media/src/mp4.rs:2047:11
+     |
+2047 | ...st CHUNK...MPLES: u...
      |       ^^^^^...^^^^^
      |
      = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
 
 warning: constant `CHUNK_MAP_MAX_SAMPLES_PER_CHUNK_PROOF` is never used
-    --> crates/al-media/src/mp4.rs:2028:11
+    --> crates/al-media/src/mp4.rs:2048:11
      |
-2028 | ...st CHUNK...PROOF: u...
+2048 | ...st CHUNK...PROOF: u...
      |       ^^^^^...^^^^^
 
 warning: use of an unstable feature
@@ -1002,9 +1212,9 @@ warning: use of an unstable feature
   = note: requested on the command line with `--force-warn unstable-features`
 
 warning: trailing semicolon in macro used in expression position
-    --> crates/al-media/src/mp4.rs:2654:29
+    --> crates/al-media/src/avi.rs:2012:18
      |
-2654 | ...=> asser...ne()),
+2012 | ...=> asser...ne()),
      |       ^^^^^...^^^^^
      |
      = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
@@ -1012,18 +1222,48 @@ warning: trailing semicolon in macro used in expression position
      = note: `#[warn(semicolon_in_expressions_from_non_local_macros)]` (part of `#[warn(future_incompatible)]`) on by default
      = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
 
-warning: constant `CHUNK_MAP_MAX_SAMPLES` is never used
-    --> crates/al-media/src/mp4.rs:2027:11
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/avi.rs:2013:18
      |
-2027 | ...st CHUNK...MPLES: u...
+2013 | ...=> asser...ne()),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/mp4.rs:3281:29
+     |
+3281 | ...=> asser...ne()),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/wav.rs:1770:21
+     |
+1770 | ...=> asser...7258),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: constant `CHUNK_MAP_MAX_SAMPLES` is never used
+    --> crates/al-media/src/mp4.rs:2047:11
+     |
+2047 | ...st CHUNK...MPLES: u...
      |       ^^^^^...^^^^^
      |
      = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
 
 warning: constant `CHUNK_MAP_MAX_SAMPLES_PER_CHUNK_PROOF` is never used
-    --> crates/al-media/src/mp4.rs:2028:11
+    --> crates/al-media/src/mp4.rs:2048:11
      |
-2028 | ...st CHUNK...PROOF: u...
+2048 | ...st CHUNK...PROOF: u...
      |       ^^^^^...^^^^^
 
 warning: use of an unstable feature
@@ -1127,9 +1367,9 @@ warning: use of an unstable feature
   = note: requested on the command line with `--force-warn unstable-features`
 
 warning: trailing semicolon in macro used in expression position
-    --> crates/al-media/src/mp4.rs:2654:29
+    --> crates/al-media/src/avi.rs:2012:18
      |
-2654 | ...=> asser...ne()),
+2012 | ...=> asser...ne()),
      |       ^^^^^...^^^^^
      |
      = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
@@ -1137,18 +1377,402 @@ warning: trailing semicolon in macro used in expression position
      = note: `#[warn(semicolon_in_expressions_from_non_local_macros)]` (part of `#[warn(future_incompatible)]`) on by default
      = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
 
-warning: constant `CHUNK_MAP_MAX_SAMPLES` is never used
-    --> crates/al-media/src/mp4.rs:2027:11
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/avi.rs:2013:18
      |
-2027 | ...st CHUNK...MPLES: u...
+2013 | ...=> asser...ne()),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/mp4.rs:3281:29
+     |
+3281 | ...=> asser...ne()),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/wav.rs:1770:21
+     |
+1770 | ...=> asser...7258),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: constant `CHUNK_MAP_MAX_SAMPLES` is never used
+    --> crates/al-media/src/mp4.rs:2047:11
+     |
+2047 | ...st CHUNK...MPLES: u...
      |       ^^^^^...^^^^^
      |
      = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
 
 warning: constant `CHUNK_MAP_MAX_SAMPLES_PER_CHUNK_PROOF` is never used
-    --> crates/al-media/src/mp4.rs:2028:11
+    --> crates/al-media/src/mp4.rs:2048:11
      |
-2028 | ...st CHUNK...PROOF: u...
+2048 | ...st CHUNK...PROOF: u...
+     |       ^^^^^...^^^^^
+
+warning: use of an unstable feature
+ --> <crate attribute>:1:12
+  |
+1 | ...re(register_tool)]
+  |       ^^^^^^^^^^^^^
+  |
+  = note: requested on the command line with `--force-warn unstable-features`
+
+warning: unused variable: `index`
+  --> crates/al-media/tests/pcm_nan_classification.rs:72:10
+   |
+72 |       for (index, (&sample, &(wire, widened))) in audio.samples.iter().zip(expected).enu...
+   |            ^^^^^
+...
+75 | /             assert!(
+76 | |                 nan64(actual),
+77 | |                 "sample {index}: {wire:08x} widened to {actual:016x}"
+78 | |             );
+   | |_____________- you might have meant to use string interpolation in this string literal
+79 |           } else {
+80 |               asser...ing");
+   |               -----...----- you might have meant to use string interpolation in this string literal
+   |
+   = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+help: if this is intentional, prefix it with an underscore
+   |
+72 |     for (_index, (&sample, &(wire, widened))) in audio.samples.iter().zip(expected).enumerate() {
+   |          +
+
+warning: unused variable: `index`
+   --> crates/al-media/tests/pcm_nan_classification.rs:152:10
+    |
+152 |       for (index, (...
+    |            ^^^^^
+...
+157 | /             assert!(
+158 | |                 n...
+159 | |                 "...
+160 | |             );
+    | |_____________- you might have meant to use string interpolation in this string literal
+161 |           } else {
+162 | /             asser...
+163 | |                 a...
+164 | |                 "...
+165 | |             );
+    | |_____________- you might have meant to use string interpolation in this string literal
+    |
+help: if this is intentional, prefix it with an underscore
+    |
+152 |     for (_index, (&bytes, &(narrowed, input, _))) in
+    |          +
+
+warning: use of an unstable feature
+ --> <crate attribute>:1:12
+  |
+1 | ...re(register_tool)]
+  |       ^^^^^^^^^^^^^
+  |
+  = note: requested on the command line with `--force-warn unstable-features`
+
+warning: unused variable: `metric`
+  --> crates/al-testkit/src/expect.rs:62:25
+   |
+62 |   pub fn expect_close_u64(metric: &...
+   |                           ^^^^^^
+63 |       let diff = expected.abs_diff(...
+64 | /     assert!(
+65 | |         diff <= tol,
+66 | |         "{metric}: expected {expe...
+67 | |     );
+   | |_____- you might have meant to use string interpolation in this string literal
+   |
+   = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+help: if this is intentional, prefix it with an underscore
+   |
+62 | pub fn expect_close_u64(_metric: &str, expected: u64, actual: u64, tol: u64) {
+   |                         +
+
+warning: unused variable: `metric`
+  --> crates/al-testkit/src/expect.rs:72:23
+   |
+72 |   pub fn expect_between(metric: &...
+   |                         ^^^^^^
+73 | /     assert!(
+74 | |         actual >= lo && actual ...
+75 | |         "{metric}: expected [{l...
+76 | |     );
+   | |_____- you might have meant to use string interpolation in this string literal
+   |
+help: if this is intentional, prefix it with an underscore
+   |
+72 | pub fn expect_between(_metric: &str, lo: f64, hi: f64, actual: f64) {
+   |                       +
+
+warning: unused variable: `metric`
+  --> crates/al-testkit/src/expect.rs:81:20
+   |
+81 | pub fn expect_true(metric: &str, ok: bool, detail: impl ...
+   |                    ^^^^^^
+82 |     asser...il}");
+   |     -----...----- you might have meant to use string interpolation in this string literal
+   |
+help: if this is intentional, prefix it with an underscore
+   |
+81 | pub fn expect_true(_metric: &str, ok: bool, detail: impl std::fmt::Display) {
+   |                    +
+
+warning: unused variable: `detail`
+  --> crates/al-testkit/src/expect.rs:81:44
+   |
+81 | pub fn expect_true(metric: &str, ok: bool, detail: impl ...
+   |                                            ^^^^^^
+82 |     asser...il}");
+   |     -----...----- you might have meant to use string interpolation in this string literal
+   |
+help: if this is intentional, prefix it with an underscore
+   |
+81 | pub fn expect_true(metric: &str, ok: bool, _detail: impl std::fmt::Display) {
+   |                                            +
+
+warning: use of an unstable feature
+ --> <crate attribute>:1:12
+  |
+1 | ...re(register_tool)]
+  |       ^^^^^^^^^^^^^
+  |
+  = note: requested on the command line with `--force-warn unstable-features`
+
+warning: use of an unstable feature
+ --> <crate attribute>:1:12
+  |
+1 | ...re(register_tool)]
+  |       ^^^^^^^^^^^^^
+  |
+  = note: requested on the command line with `--force-warn unstable-features`
+
+warning: use of an unstable feature
+ --> <crate attribute>:1:12
+  |
+1 | ...re(register_tool)]
+  |       ^^^^^^^^^^^^^
+  |
+  = note: requested on the command line with `--force-warn unstable-features`
+
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/avi.rs:2012:18
+     |
+2012 | ...=> asser...ne()),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: `#[warn(semicolon_in_expressions_from_non_local_macros)]` (part of `#[warn(future_incompatible)]`) on by default
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/avi.rs:2013:18
+     |
+2013 | ...=> asser...ne()),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/mp4.rs:3281:29
+     |
+3281 | ...=> asser...ne()),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/wav.rs:1770:21
+     |
+1770 | ...=> asser...7258),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: constant `CHUNK_MAP_MAX_SAMPLES` is never used
+    --> crates/al-media/src/mp4.rs:2047:11
+     |
+2047 | ...st CHUNK...MPLES: u...
+     |       ^^^^^...^^^^^
+     |
+     = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: constant `CHUNK_MAP_MAX_SAMPLES_PER_CHUNK_PROOF` is never used
+    --> crates/al-media/src/mp4.rs:2048:11
+     |
+2048 | ...st CHUNK...PROOF: u...
+     |       ^^^^^...^^^^^
+
+warning: use of an unstable feature
+ --> <crate attribute>:1:12
+  |
+1 | ...re(register_tool)]
+  |       ^^^^^^^^^^^^^
+  |
+  = note: requested on the command line with `--force-warn unstable-features`
+
+warning: use of an unstable feature
+ --> <crate attribute>:1:12
+  |
+1 | ...re(register_tool)]
+  |       ^^^^^^^^^^^^^
+  |
+  = note: requested on the command line with `--force-warn unstable-features`
+
+warning: unused variable: `metric`
+  --> crates/al-testkit/src/expect.rs:62:25
+   |
+62 |   pub fn expect_close_u64(metric: &...
+   |                           ^^^^^^
+63 |       let diff = expected.abs_diff(...
+64 | /     assert!(
+65 | |         diff <= tol,
+66 | |         "{metric}: expected {expe...
+67 | |     );
+   | |_____- you might have meant to use string interpolation in this string literal
+   |
+   = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+help: if this is intentional, prefix it with an underscore
+   |
+62 | pub fn expect_close_u64(_metric: &str, expected: u64, actual: u64, tol: u64) {
+   |                         +
+
+warning: unused variable: `metric`
+  --> crates/al-testkit/src/expect.rs:72:23
+   |
+72 |   pub fn expect_between(metric: &...
+   |                         ^^^^^^
+73 | /     assert!(
+74 | |         actual >= lo && actual ...
+75 | |         "{metric}: expected [{l...
+76 | |     );
+   | |_____- you might have meant to use string interpolation in this string literal
+   |
+help: if this is intentional, prefix it with an underscore
+   |
+72 | pub fn expect_between(_metric: &str, lo: f64, hi: f64, actual: f64) {
+   |                       +
+
+warning: unused variable: `metric`
+  --> crates/al-testkit/src/expect.rs:81:20
+   |
+81 | pub fn expect_true(metric: &str, ok: bool, detail: impl ...
+   |                    ^^^^^^
+82 |     asser...il}");
+   |     -----...----- you might have meant to use string interpolation in this string literal
+   |
+help: if this is intentional, prefix it with an underscore
+   |
+81 | pub fn expect_true(_metric: &str, ok: bool, detail: impl std::fmt::Display) {
+   |                    +
+
+warning: unused variable: `detail`
+  --> crates/al-testkit/src/expect.rs:81:44
+   |
+81 | pub fn expect_true(metric: &str, ok: bool, detail: impl ...
+   |                                            ^^^^^^
+82 |     asser...il}");
+   |     -----...----- you might have meant to use string interpolation in this string literal
+   |
+help: if this is intentional, prefix it with an underscore
+   |
+81 | pub fn expect_true(metric: &str, ok: bool, _detail: impl std::fmt::Display) {
+   |                                            +
+
+warning: use of an unstable feature
+ --> <crate attribute>:1:12
+  |
+1 | ...re(register_tool)]
+  |       ^^^^^^^^^^^^^
+  |
+  = note: requested on the command line with `--force-warn unstable-features`
+
+warning: use of an unstable feature
+ --> <crate attribute>:1:12
+  |
+1 | ...re(register_tool)]
+  |       ^^^^^^^^^^^^^
+  |
+  = note: requested on the command line with `--force-warn unstable-features`
+
+warning: use of an unstable feature
+ --> <crate attribute>:1:12
+  |
+1 | ...re(register_tool)]
+  |       ^^^^^^^^^^^^^
+  |
+  = note: requested on the command line with `--force-warn unstable-features`
+
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/avi.rs:2012:18
+     |
+2012 | ...=> asser...ne()),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: `#[warn(semicolon_in_expressions_from_non_local_macros)]` (part of `#[warn(future_incompatible)]`) on by default
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/avi.rs:2013:18
+     |
+2013 | ...=> asser...ne()),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/mp4.rs:3281:29
+     |
+3281 | ...=> asser...ne()),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/wav.rs:1770:21
+     |
+1770 | ...=> asser...7258),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: constant `CHUNK_MAP_MAX_SAMPLES` is never used
+    --> crates/al-media/src/mp4.rs:2047:11
+     |
+2047 | ...st CHUNK...MPLES: u...
+     |       ^^^^^...^^^^^
+     |
+     = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: constant `CHUNK_MAP_MAX_SAMPLES_PER_CHUNK_PROOF` is never used
+    --> crates/al-media/src/mp4.rs:2048:11
+     |
+2048 | ...st CHUNK...PROOF: u...
      |       ^^^^^...^^^^^
 
 warning: use of an unstable feature
@@ -1177,224 +1801,224 @@ Removal of function pointers and virtual functions
 Generic Property Instrumentation
 Running with 16 object bits, 48 offset bits (user-specified)
 Starting Bounded Model Checking
-Unwinding loop _RNvNtNtCsagM2MKksdvB_8al_media3wav6proofs41expected_wav_pcm_f32_widened_non_nan_bits.0 iteration 1 file crates/al-media/src/wav.rs line 776 column 13 function wav::proofs::expected_wav_pcm_f32_widened_non_nan_bits thread 0
-Unwinding loop _RNvNtNtCsagM2MKksdvB_8al_media3wav6proofs41expected_wav_pcm_f32_widened_non_nan_bits.0 iteration 2 file crates/al-media/src/wav.rs line 776 column 13 function wav::proofs::expected_wav_pcm_f32_widened_non_nan_bits thread 0
-Unwinding loop _RNvNtNtCsagM2MKksdvB_8al_media3wav6proofs41expected_wav_pcm_f32_widened_non_nan_bits.0 iteration 3 file crates/al-media/src/wav.rs line 776 column 13 function wav::proofs::expected_wav_pcm_f32_widened_non_nan_bits thread 0
-Unwinding loop _RNvNtNtCsagM2MKksdvB_8al_media3wav6proofs41expected_wav_pcm_f32_widened_non_nan_bits.0 iteration 4 file crates/al-media/src/wav.rs line 776 column 13 function wav::proofs::expected_wav_pcm_f32_widened_non_nan_bits thread 0
-Unwinding loop _RNvNtNtCsagM2MKksdvB_8al_media3wav6proofs41expected_wav_pcm_f32_widened_non_nan_bits.0 iteration 5 file crates/al-media/src/wav.rs line 776 column 13 function wav::proofs::expected_wav_pcm_f32_widened_non_nan_bits thread 0
-Unwinding loop _RNvNtNtCsagM2MKksdvB_8al_media3wav6proofs41expected_wav_pcm_f32_widened_non_nan_bits.0 iteration 6 file crates/al-media/src/wav.rs line 776 column 13 function wav::proofs::expected_wav_pcm_f32_widened_non_nan_bits thread 0
-Unwinding loop _RNvNtNtCsagM2MKksdvB_8al_media3wav6proofs41expected_wav_pcm_f32_widened_non_nan_bits.0 iteration 7 file crates/al-media/src/wav.rs line 776 column 13 function wav::proofs::expected_wav_pcm_f32_widened_non_nan_bits thread 0
-Unwinding loop _RNvNtNtCsagM2MKksdvB_8al_media3wav6proofs41expected_wav_pcm_f32_widened_non_nan_bits.0 iteration 8 file crates/al-media/src/wav.rs line 776 column 13 function wav::proofs::expected_wav_pcm_f32_widened_non_nan_bits thread 0
-Unwinding loop _RNvNtNtCsagM2MKksdvB_8al_media3wav6proofs41expected_wav_pcm_f32_widened_non_nan_bits.0 iteration 9 file crates/al-media/src/wav.rs line 776 column 13 function wav::proofs::expected_wav_pcm_f32_widened_non_nan_bits thread 0
-Unwinding loop _RNvNtNtCsagM2MKksdvB_8al_media3wav6proofs41expected_wav_pcm_f32_widened_non_nan_bits.0 iteration 10 file crates/al-media/src/wav.rs line 776 column 13 function wav::proofs::expected_wav_pcm_f32_widened_non_nan_bits thread 0
-Unwinding loop _RNvNtNtCsagM2MKksdvB_8al_media3wav6proofs41expected_wav_pcm_f32_widened_non_nan_bits.0 iteration 11 file crates/al-media/src/wav.rs line 776 column 13 function wav::proofs::expected_wav_pcm_f32_widened_non_nan_bits thread 0
-Unwinding loop _RNvNtNtCsagM2MKksdvB_8al_media3wav6proofs41expected_wav_pcm_f32_widened_non_nan_bits.0 iteration 12 file crates/al-media/src/wav.rs line 776 column 13 function wav::proofs::expected_wav_pcm_f32_widened_non_nan_bits thread 0
-Unwinding loop _RNvNtNtCsagM2MKksdvB_8al_media3wav6proofs41expected_wav_pcm_f32_widened_non_nan_bits.0 iteration 13 file crates/al-media/src/wav.rs line 776 column 13 function wav::proofs::expected_wav_pcm_f32_widened_non_nan_bits thread 0
-Unwinding loop _RNvNtNtCsagM2MKksdvB_8al_media3wav6proofs41expected_wav_pcm_f32_widened_non_nan_bits.0 iteration 14 file crates/al-media/src/wav.rs line 776 column 13 function wav::proofs::expected_wav_pcm_f32_widened_non_nan_bits thread 0
-Unwinding loop _RNvNtNtCsagM2MKksdvB_8al_media3wav6proofs41expected_wav_pcm_f32_widened_non_nan_bits.0 iteration 15 file crates/al-media/src/wav.rs line 776 column 13 function wav::proofs::expected_wav_pcm_f32_widened_non_nan_bits thread 0
-Unwinding loop _RNvNtNtCsagM2MKksdvB_8al_media3wav6proofs41expected_wav_pcm_f32_widened_non_nan_bits.0 iteration 16 file crates/al-media/src/wav.rs line 776 column 13 function wav::proofs::expected_wav_pcm_f32_widened_non_nan_bits thread 0
-Unwinding loop _RNvNtNtCsagM2MKksdvB_8al_media3wav6proofs41expected_wav_pcm_f32_widened_non_nan_bits.0 iteration 17 file crates/al-media/src/wav.rs line 776 column 13 function wav::proofs::expected_wav_pcm_f32_widened_non_nan_bits thread 0
-Unwinding loop _RNvNtNtCsagM2MKksdvB_8al_media3wav6proofs41expected_wav_pcm_f32_widened_non_nan_bits.0 iteration 18 file crates/al-media/src/wav.rs line 776 column 13 function wav::proofs::expected_wav_pcm_f32_widened_non_nan_bits thread 0
-Unwinding loop _RNvNtNtCsagM2MKksdvB_8al_media3wav6proofs41expected_wav_pcm_f32_widened_non_nan_bits.0 iteration 19 file crates/al-media/src/wav.rs line 776 column 13 function wav::proofs::expected_wav_pcm_f32_widened_non_nan_bits thread 0
-Unwinding loop _RNvNtNtCsagM2MKksdvB_8al_media3wav6proofs41expected_wav_pcm_f32_widened_non_nan_bits.0 iteration 20 file crates/al-media/src/wav.rs line 776 column 13 function wav::proofs::expected_wav_pcm_f32_widened_non_nan_bits thread 0
-Unwinding loop _RNvNtNtCsagM2MKksdvB_8al_media3wav6proofs41expected_wav_pcm_f32_widened_non_nan_bits.0 iteration 21 file crates/al-media/src/wav.rs line 776 column 13 function wav::proofs::expected_wav_pcm_f32_widened_non_nan_bits thread 0
-Unwinding loop _RNvNtNtCsagM2MKksdvB_8al_media3wav6proofs41expected_wav_pcm_f32_widened_non_nan_bits.0 iteration 22 file crates/al-media/src/wav.rs line 776 column 13 function wav::proofs::expected_wav_pcm_f32_widened_non_nan_bits thread 0
-Runtime Symex: 0.168979s
+Unwinding loop _RNvNtNtCsagM2MKksdvB_8al_media3wav6proofs41expected_wav_pcm_f32_widened_non_nan_bits.0 iteration 1 file crates/al-media/src/wav.rs line 803 column 13 function wav::proofs::expected_wav_pcm_f32_widened_non_nan_bits thread 0
+Unwinding loop _RNvNtNtCsagM2MKksdvB_8al_media3wav6proofs41expected_wav_pcm_f32_widened_non_nan_bits.0 iteration 2 file crates/al-media/src/wav.rs line 803 column 13 function wav::proofs::expected_wav_pcm_f32_widened_non_nan_bits thread 0
+Unwinding loop _RNvNtNtCsagM2MKksdvB_8al_media3wav6proofs41expected_wav_pcm_f32_widened_non_nan_bits.0 iteration 3 file crates/al-media/src/wav.rs line 803 column 13 function wav::proofs::expected_wav_pcm_f32_widened_non_nan_bits thread 0
+Unwinding loop _RNvNtNtCsagM2MKksdvB_8al_media3wav6proofs41expected_wav_pcm_f32_widened_non_nan_bits.0 iteration 4 file crates/al-media/src/wav.rs line 803 column 13 function wav::proofs::expected_wav_pcm_f32_widened_non_nan_bits thread 0
+Unwinding loop _RNvNtNtCsagM2MKksdvB_8al_media3wav6proofs41expected_wav_pcm_f32_widened_non_nan_bits.0 iteration 5 file crates/al-media/src/wav.rs line 803 column 13 function wav::proofs::expected_wav_pcm_f32_widened_non_nan_bits thread 0
+Unwinding loop _RNvNtNtCsagM2MKksdvB_8al_media3wav6proofs41expected_wav_pcm_f32_widened_non_nan_bits.0 iteration 6 file crates/al-media/src/wav.rs line 803 column 13 function wav::proofs::expected_wav_pcm_f32_widened_non_nan_bits thread 0
+Unwinding loop _RNvNtNtCsagM2MKksdvB_8al_media3wav6proofs41expected_wav_pcm_f32_widened_non_nan_bits.0 iteration 7 file crates/al-media/src/wav.rs line 803 column 13 function wav::proofs::expected_wav_pcm_f32_widened_non_nan_bits thread 0
+Unwinding loop _RNvNtNtCsagM2MKksdvB_8al_media3wav6proofs41expected_wav_pcm_f32_widened_non_nan_bits.0 iteration 8 file crates/al-media/src/wav.rs line 803 column 13 function wav::proofs::expected_wav_pcm_f32_widened_non_nan_bits thread 0
+Unwinding loop _RNvNtNtCsagM2MKksdvB_8al_media3wav6proofs41expected_wav_pcm_f32_widened_non_nan_bits.0 iteration 9 file crates/al-media/src/wav.rs line 803 column 13 function wav::proofs::expected_wav_pcm_f32_widened_non_nan_bits thread 0
+Unwinding loop _RNvNtNtCsagM2MKksdvB_8al_media3wav6proofs41expected_wav_pcm_f32_widened_non_nan_bits.0 iteration 10 file crates/al-media/src/wav.rs line 803 column 13 function wav::proofs::expected_wav_pcm_f32_widened_non_nan_bits thread 0
+Unwinding loop _RNvNtNtCsagM2MKksdvB_8al_media3wav6proofs41expected_wav_pcm_f32_widened_non_nan_bits.0 iteration 11 file crates/al-media/src/wav.rs line 803 column 13 function wav::proofs::expected_wav_pcm_f32_widened_non_nan_bits thread 0
+Unwinding loop _RNvNtNtCsagM2MKksdvB_8al_media3wav6proofs41expected_wav_pcm_f32_widened_non_nan_bits.0 iteration 12 file crates/al-media/src/wav.rs line 803 column 13 function wav::proofs::expected_wav_pcm_f32_widened_non_nan_bits thread 0
+Unwinding loop _RNvNtNtCsagM2MKksdvB_8al_media3wav6proofs41expected_wav_pcm_f32_widened_non_nan_bits.0 iteration 13 file crates/al-media/src/wav.rs line 803 column 13 function wav::proofs::expected_wav_pcm_f32_widened_non_nan_bits thread 0
+Unwinding loop _RNvNtNtCsagM2MKksdvB_8al_media3wav6proofs41expected_wav_pcm_f32_widened_non_nan_bits.0 iteration 14 file crates/al-media/src/wav.rs line 803 column 13 function wav::proofs::expected_wav_pcm_f32_widened_non_nan_bits thread 0
+Unwinding loop _RNvNtNtCsagM2MKksdvB_8al_media3wav6proofs41expected_wav_pcm_f32_widened_non_nan_bits.0 iteration 15 file crates/al-media/src/wav.rs line 803 column 13 function wav::proofs::expected_wav_pcm_f32_widened_non_nan_bits thread 0
+Unwinding loop _RNvNtNtCsagM2MKksdvB_8al_media3wav6proofs41expected_wav_pcm_f32_widened_non_nan_bits.0 iteration 16 file crates/al-media/src/wav.rs line 803 column 13 function wav::proofs::expected_wav_pcm_f32_widened_non_nan_bits thread 0
+Unwinding loop _RNvNtNtCsagM2MKksdvB_8al_media3wav6proofs41expected_wav_pcm_f32_widened_non_nan_bits.0 iteration 17 file crates/al-media/src/wav.rs line 803 column 13 function wav::proofs::expected_wav_pcm_f32_widened_non_nan_bits thread 0
+Unwinding loop _RNvNtNtCsagM2MKksdvB_8al_media3wav6proofs41expected_wav_pcm_f32_widened_non_nan_bits.0 iteration 18 file crates/al-media/src/wav.rs line 803 column 13 function wav::proofs::expected_wav_pcm_f32_widened_non_nan_bits thread 0
+Unwinding loop _RNvNtNtCsagM2MKksdvB_8al_media3wav6proofs41expected_wav_pcm_f32_widened_non_nan_bits.0 iteration 19 file crates/al-media/src/wav.rs line 803 column 13 function wav::proofs::expected_wav_pcm_f32_widened_non_nan_bits thread 0
+Unwinding loop _RNvNtNtCsagM2MKksdvB_8al_media3wav6proofs41expected_wav_pcm_f32_widened_non_nan_bits.0 iteration 20 file crates/al-media/src/wav.rs line 803 column 13 function wav::proofs::expected_wav_pcm_f32_widened_non_nan_bits thread 0
+Unwinding loop _RNvNtNtCsagM2MKksdvB_8al_media3wav6proofs41expected_wav_pcm_f32_widened_non_nan_bits.0 iteration 21 file crates/al-media/src/wav.rs line 803 column 13 function wav::proofs::expected_wav_pcm_f32_widened_non_nan_bits thread 0
+Unwinding loop _RNvNtNtCsagM2MKksdvB_8al_media3wav6proofs41expected_wav_pcm_f32_widened_non_nan_bits.0 iteration 22 file crates/al-media/src/wav.rs line 803 column 13 function wav::proofs::expected_wav_pcm_f32_widened_non_nan_bits thread 0
+Runtime Symex: 0.104279s
 size of program expression: 4341 steps
 slicing removed 3012 assignments
 Generated 680 VCC(s), 63 remaining after simplification
-Runtime Postprocess Equation: 0.00201967s
+Runtime Postprocess Equation: 0.00134502s
 Passing problem to propositional reduction
 converting SSA
-Runtime Convert SSA: 0.0123667s
+Runtime Convert SSA: 0.00953297s
 Running propositional reduction
 Post-processing
-Runtime Post-process: 1.0714e-05s
+Runtime Post-process: 8.25e-06s
 Solving with CaDiCaL 3.0.0
 8163 variables, 12327 clauses
 SAT checker: instance is SATISFIABLE
-Runtime Solver: 0.000600787s
-Runtime decision procedure: 0.0134623s
+Runtime Solver: 0.000379409s
+Runtime decision procedure: 0.0103007s
 Running propositional reduction
 Solving with CaDiCaL 3.0.0
 8164 variables, 12328 clauses
 SAT checker: instance is SATISFIABLE
-Runtime Solver: 0.000572183s
-Runtime decision procedure: 0.000828003s
+Runtime Solver: 0.000599775s
+Runtime decision procedure: 0.0008591s
 Running propositional reduction
 Solving with CaDiCaL 3.0.0
 8165 variables, 12329 clauses
 SAT checker: instance is SATISFIABLE
-Runtime Solver: 0.00232613s
-Runtime decision procedure: 0.00255607s
+Runtime Solver: 0.00256804s
+Runtime decision procedure: 0.00281838s
 Running propositional reduction
 Solving with CaDiCaL 3.0.0
 8166 variables, 12330 clauses
 SAT checker: instance is SATISFIABLE
-Runtime Solver: 0.00162518s
-Runtime decision procedure: 0.00186179s
+Runtime Solver: 0.00204976s
+Runtime decision procedure: 0.00233897s
 Running propositional reduction
 Solving with CaDiCaL 3.0.0
 8167 variables, 12331 clauses
 SAT checker: instance is UNSATISFIABLE
-Runtime Solver: 0.0438276s
-Runtime decision procedure: 0.0440147s
+Runtime Solver: 0.0307653s
+Runtime decision procedure: 0.030909s
 
 RESULTS:
-Check 1: std::panic::Location::<'_>::caller.unsupported_construct.1
+Check 1: wav::proofs::wav_pcm_float32_sample_exact.assertion.1
+	 - Status: SUCCESS
+	 - Description: "attempt to shift right with overflow"
+	 - Location: crates/al-media/src/wav.rs:869:29 in function wav::proofs::wav_pcm_float32_sample_exact
+
+Check 2: wav::proofs::wav_pcm_float32_sample_exact.assertion.2
+	 - Status: SUCCESS
+	 - Description: "assertion failed: wav_pcm_f64_bits_are_nan(actual.to_bits())"
+	 - Location: crates/al-media/src/wav.rs:871:13 in function wav::proofs::wav_pcm_float32_sample_exact
+
+Check 3: wav::proofs::wav_pcm_float32_sample_exact.assertion.3
+	 - Status: SUCCESS
+	 - Description: "assertion failed: actual.to_bits() == expected_wav_pcm_f32_widened_non_nan_bits(bytes)"
+	 - Location: crates/al-media/src/wav.rs:873:13 in function wav::proofs::wav_pcm_float32_sample_exact
+
+Check 4: wav::proofs::expected_wav_pcm_f32_widened_non_nan_bits.assertion.1
+	 - Status: SUCCESS
+	 - Description: "attempt to shift right with overflow"
+	 - Location: crates/al-media/src/wav.rs:792:30 in function wav::proofs::expected_wav_pcm_f32_widened_non_nan_bits
+
+Check 5: wav::proofs::expected_wav_pcm_f32_widened_non_nan_bits.assertion.2
+	 - Status: SUCCESS
+	 - Description: "attempt to shift left with overflow"
+	 - Location: crates/al-media/src/wav.rs:792:20 in function wav::proofs::expected_wav_pcm_f32_widened_non_nan_bits
+
+Check 6: wav::proofs::expected_wav_pcm_f32_widened_non_nan_bits.assertion.3
+	 - Status: SUCCESS
+	 - Description: "attempt to shift right with overflow"
+	 - Location: crates/al-media/src/wav.rs:793:24 in function wav::proofs::expected_wav_pcm_f32_widened_non_nan_bits
+
+Check 7: wav::proofs::expected_wav_pcm_f32_widened_non_nan_bits.assertion.4
+	 - Status: SUCCESS
+	 - Description: "attempt to shift left with overflow"
+	 - Location: crates/al-media/src/wav.rs:796:27 in function wav::proofs::expected_wav_pcm_f32_widened_non_nan_bits
+
+Check 8: wav::proofs::expected_wav_pcm_f32_widened_non_nan_bits.unreachable.1
+	 - Status: SUCCESS
+	 - Description: "unreachable code"
+	 - Location: crates/al-media/src/wav.rs:803:24 in function wav::proofs::expected_wav_pcm_f32_widened_non_nan_bits
+
+Check 9: wav::proofs::expected_wav_pcm_f32_widened_non_nan_bits.assertion.5
+	 - Status: SUCCESS
+	 - Description: "attempt to shift left with overflow"
+	 - Location: crates/al-media/src/wav.rs:804:31 in function wav::proofs::expected_wav_pcm_f32_widened_non_nan_bits
+
+Check 10: wav::proofs::expected_wav_pcm_f32_widened_non_nan_bits.assertion.6
+	 - Status: SUCCESS
+	 - Description: "attempt to shift left with overflow"
+	 - Location: crates/al-media/src/wav.rs:808:40 in function wav::proofs::expected_wav_pcm_f32_widened_non_nan_bits
+
+Check 11: wav::proofs::expected_wav_pcm_f32_widened_non_nan_bits.assertion.7
+	 - Status: SUCCESS
+	 - Description: "attempt to subtract with overflow"
+	 - Location: crates/al-media/src/wav.rs:808:29 in function wav::proofs::expected_wav_pcm_f32_widened_non_nan_bits
+
+Check 12: wav::proofs::expected_wav_pcm_f32_widened_non_nan_bits.assertion.8
+	 - Status: SUCCESS
+	 - Description: "attempt to add with overflow"
+	 - Location: crates/al-media/src/wav.rs:809:36 in function wav::proofs::expected_wav_pcm_f32_widened_non_nan_bits
+
+Check 13: wav::proofs::expected_wav_pcm_f32_widened_non_nan_bits.assertion.9
+	 - Status: SUCCESS
+	 - Description: "attempt to shift left with overflow"
+	 - Location: crates/al-media/src/wav.rs:811:19 in function wav::proofs::expected_wav_pcm_f32_widened_non_nan_bits
+
+Check 14: wav::proofs::expected_wav_pcm_f32_widened_non_nan_bits.assertion.10
+	 - Status: SUCCESS
+	 - Description: "attempt to subtract with overflow"
+	 - Location: crates/al-media/src/wav.rs:812:44 in function wav::proofs::expected_wav_pcm_f32_widened_non_nan_bits
+
+Check 15: wav::proofs::expected_wav_pcm_f32_widened_non_nan_bits.assertion.11
+	 - Status: SUCCESS
+	 - Description: "attempt to shift left with overflow"
+	 - Location: crates/al-media/src/wav.rs:812:19 in function wav::proofs::expected_wav_pcm_f32_widened_non_nan_bits
+
+Check 16: wav::proofs::expected_wav_pcm_f32_widened_non_nan_bits.assertion.12
+	 - Status: SUCCESS
+	 - Description: "attempt to add with overflow"
+	 - Location: crates/al-media/src/wav.rs:814:27 in function wav::proofs::expected_wav_pcm_f32_widened_non_nan_bits
+
+Check 17: wav::proofs::expected_wav_pcm_f32_widened_non_nan_bits.assertion.13
+	 - Status: SUCCESS
+	 - Description: "attempt to shift left with overflow"
+	 - Location: crates/al-media/src/wav.rs:814:16 in function wav::proofs::expected_wav_pcm_f32_widened_non_nan_bits
+
+Check 18: wav::proofs::expected_wav_pcm_f32_widened_non_nan_bits.assertion.14
+	 - Status: SUCCESS
+	 - Description: "attempt to shift left with overflow"
+	 - Location: crates/al-media/src/wav.rs:814:52 in function wav::proofs::expected_wav_pcm_f32_widened_non_nan_bits
+
+Check 19: std::panic::Location::<'_>::caller.unsupported_construct.1
 	 - Status: SUCCESS
 	 - Description: "caller_location is not currently supported by Kani. Please post your example at https://github.com/model-checking/kani/issues/374"
 	 - Location: ../../../../runner/.rustup/toolchains/nightly-2026-08-21-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/panic/location.rs:181:9 in function std::panic::Location::<'_>::caller
 
-Check 2: wav::proofs::expected_wav_pcm_f32_wire_bits.assertion.1
-	 - Status: SUCCESS
-	 - Description: "index out of bounds: the length is less than or equal to the given index"
-	 - Location: crates/al-media/src/wav.rs:746:19 in function wav::proofs::expected_wav_pcm_f32_wire_bits
-
-Check 3: wav::proofs::expected_wav_pcm_f32_wire_bits.assertion.2
-	 - Status: SUCCESS
-	 - Description: "index out of bounds: the length is less than or equal to the given index"
-	 - Location: crates/al-media/src/wav.rs:747:26 in function wav::proofs::expected_wav_pcm_f32_wire_bits
-
-Check 4: wav::proofs::expected_wav_pcm_f32_wire_bits.assertion.3
-	 - Status: SUCCESS
-	 - Description: "attempt to shift left with overflow"
-	 - Location: crates/al-media/src/wav.rs:747:15 in function wav::proofs::expected_wav_pcm_f32_wire_bits
-
-Check 5: wav::proofs::expected_wav_pcm_f32_wire_bits.assertion.4
-	 - Status: SUCCESS
-	 - Description: "index out of bounds: the length is less than or equal to the given index"
-	 - Location: crates/al-media/src/wav.rs:748:26 in function wav::proofs::expected_wav_pcm_f32_wire_bits
-
-Check 6: wav::proofs::expected_wav_pcm_f32_wire_bits.assertion.5
-	 - Status: SUCCESS
-	 - Description: "attempt to shift left with overflow"
-	 - Location: crates/al-media/src/wav.rs:748:15 in function wav::proofs::expected_wav_pcm_f32_wire_bits
-
-Check 7: wav::proofs::expected_wav_pcm_f32_wire_bits.assertion.6
-	 - Status: SUCCESS
-	 - Description: "index out of bounds: the length is less than or equal to the given index"
-	 - Location: crates/al-media/src/wav.rs:749:26 in function wav::proofs::expected_wav_pcm_f32_wire_bits
-
-Check 8: wav::proofs::expected_wav_pcm_f32_wire_bits.assertion.7
-	 - Status: SUCCESS
-	 - Description: "attempt to shift left with overflow"
-	 - Location: crates/al-media/src/wav.rs:749:15 in function wav::proofs::expected_wav_pcm_f32_wire_bits
-
-Check 9: wav::proofs::expected_wav_pcm_f32_widened_non_nan_bits.assertion.1
-	 - Status: SUCCESS
-	 - Description: "attempt to shift right with overflow"
-	 - Location: crates/al-media/src/wav.rs:765:30 in function wav::proofs::expected_wav_pcm_f32_widened_non_nan_bits
-
-Check 10: wav::proofs::expected_wav_pcm_f32_widened_non_nan_bits.assertion.2
-	 - Status: SUCCESS
-	 - Description: "attempt to shift left with overflow"
-	 - Location: crates/al-media/src/wav.rs:765:20 in function wav::proofs::expected_wav_pcm_f32_widened_non_nan_bits
-
-Check 11: wav::proofs::expected_wav_pcm_f32_widened_non_nan_bits.assertion.3
-	 - Status: SUCCESS
-	 - Description: "attempt to shift right with overflow"
-	 - Location: crates/al-media/src/wav.rs:766:24 in function wav::proofs::expected_wav_pcm_f32_widened_non_nan_bits
-
-Check 12: wav::proofs::expected_wav_pcm_f32_widened_non_nan_bits.assertion.4
-	 - Status: SUCCESS
-	 - Description: "attempt to shift left with overflow"
-	 - Location: crates/al-media/src/wav.rs:769:27 in function wav::proofs::expected_wav_pcm_f32_widened_non_nan_bits
-
-Check 13: wav::proofs::expected_wav_pcm_f32_widened_non_nan_bits.unreachable.1
-	 - Status: SUCCESS
-	 - Description: "unreachable code"
-	 - Location: crates/al-media/src/wav.rs:776:24 in function wav::proofs::expected_wav_pcm_f32_widened_non_nan_bits
-
-Check 14: wav::proofs::expected_wav_pcm_f32_widened_non_nan_bits.assertion.5
-	 - Status: SUCCESS
-	 - Description: "attempt to shift left with overflow"
-	 - Location: crates/al-media/src/wav.rs:777:31 in function wav::proofs::expected_wav_pcm_f32_widened_non_nan_bits
-
-Check 15: wav::proofs::expected_wav_pcm_f32_widened_non_nan_bits.assertion.6
-	 - Status: SUCCESS
-	 - Description: "attempt to shift left with overflow"
-	 - Location: crates/al-media/src/wav.rs:781:40 in function wav::proofs::expected_wav_pcm_f32_widened_non_nan_bits
-
-Check 16: wav::proofs::expected_wav_pcm_f32_widened_non_nan_bits.assertion.7
-	 - Status: SUCCESS
-	 - Description: "attempt to subtract with overflow"
-	 - Location: crates/al-media/src/wav.rs:781:29 in function wav::proofs::expected_wav_pcm_f32_widened_non_nan_bits
-
-Check 17: wav::proofs::expected_wav_pcm_f32_widened_non_nan_bits.assertion.8
-	 - Status: SUCCESS
-	 - Description: "attempt to add with overflow"
-	 - Location: crates/al-media/src/wav.rs:782:36 in function wav::proofs::expected_wav_pcm_f32_widened_non_nan_bits
-
-Check 18: wav::proofs::expected_wav_pcm_f32_widened_non_nan_bits.assertion.9
-	 - Status: SUCCESS
-	 - Description: "attempt to shift left with overflow"
-	 - Location: crates/al-media/src/wav.rs:784:19 in function wav::proofs::expected_wav_pcm_f32_widened_non_nan_bits
-
-Check 19: wav::proofs::expected_wav_pcm_f32_widened_non_nan_bits.assertion.10
-	 - Status: SUCCESS
-	 - Description: "attempt to subtract with overflow"
-	 - Location: crates/al-media/src/wav.rs:785:44 in function wav::proofs::expected_wav_pcm_f32_widened_non_nan_bits
-
-Check 20: wav::proofs::expected_wav_pcm_f32_widened_non_nan_bits.assertion.11
-	 - Status: SUCCESS
-	 - Description: "attempt to shift left with overflow"
-	 - Location: crates/al-media/src/wav.rs:785:19 in function wav::proofs::expected_wav_pcm_f32_widened_non_nan_bits
-
-Check 21: wav::proofs::expected_wav_pcm_f32_widened_non_nan_bits.assertion.12
-	 - Status: SUCCESS
-	 - Description: "attempt to add with overflow"
-	 - Location: crates/al-media/src/wav.rs:787:27 in function wav::proofs::expected_wav_pcm_f32_widened_non_nan_bits
-
-Check 22: wav::proofs::expected_wav_pcm_f32_widened_non_nan_bits.assertion.13
-	 - Status: SUCCESS
-	 - Description: "attempt to shift left with overflow"
-	 - Location: crates/al-media/src/wav.rs:787:16 in function wav::proofs::expected_wav_pcm_f32_widened_non_nan_bits
-
-Check 23: wav::proofs::expected_wav_pcm_f32_widened_non_nan_bits.assertion.14
-	 - Status: SUCCESS
-	 - Description: "attempt to shift left with overflow"
-	 - Location: crates/al-media/src/wav.rs:787:52 in function wav::proofs::expected_wav_pcm_f32_widened_non_nan_bits
-
-Check 24: std::fmt::Arguments::<'_>::from_str.assertion.1
-	 - Status: UNREACHABLE
-	 - Description: "attempt to shift left with overflow"
-	 - Location: ../../../../runner/.rustup/toolchains/nightly-2026-08-21-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/fmt/mod.rs:820:38 in function std::fmt::Arguments::<'_>::from_str
-
-Check 25: wav::proofs::wav_pcm_float32_sample_exact.assertion.1
-	 - Status: SUCCESS
-	 - Description: "attempt to shift right with overflow"
-	 - Location: crates/al-media/src/wav.rs:842:29 in function wav::proofs::wav_pcm_float32_sample_exact
-
-Check 26: wav::proofs::wav_pcm_float32_sample_exact.assertion.2
-	 - Status: SUCCESS
-	 - Description: "assertion failed: wav_pcm_f64_bits_are_nan(actual.to_bits())"
-	 - Location: crates/al-media/src/wav.rs:844:13 in function wav::proofs::wav_pcm_float32_sample_exact
-
-Check 27: wav::proofs::wav_pcm_float32_sample_exact.assertion.3
-	 - Status: SUCCESS
-	 - Description: "assertion failed: actual.to_bits() == expected_wav_pcm_f32_widened_non_nan_bits(bytes)"
-	 - Location: crates/al-media/src/wav.rs:846:13 in function wav::proofs::wav_pcm_float32_sample_exact
-
-Check 28: core::panicking::panic_nounwind_fmt::runtime.unsupported_construct.1
+Check 20: core::panicking::panic_nounwind_fmt::runtime.unsupported_construct.1
 	 - Status: SUCCESS
 	 - Description: "call to foreign "Rust" function `_RNvCskSgPeDzUGbv_7___rustc17rust_begin_unwind` is not currently supported by Kani. Please post your example at https://github.com/model-checking/kani/issues/new/choose"
 	 - Location: ../../../../runner/.rustup/toolchains/nightly-2026-08-21-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/panicking.rs:110:17 in function core::panicking::panic_nounwind_fmt::runtime
 
+Check 21: wav::proofs::expected_wav_pcm_f32_wire_bits.assertion.1
+	 - Status: SUCCESS
+	 - Description: "index out of bounds: the length is less than or equal to the given index"
+	 - Location: crates/al-media/src/wav.rs:773:19 in function wav::proofs::expected_wav_pcm_f32_wire_bits
+
+Check 22: wav::proofs::expected_wav_pcm_f32_wire_bits.assertion.2
+	 - Status: SUCCESS
+	 - Description: "index out of bounds: the length is less than or equal to the given index"
+	 - Location: crates/al-media/src/wav.rs:774:26 in function wav::proofs::expected_wav_pcm_f32_wire_bits
+
+Check 23: wav::proofs::expected_wav_pcm_f32_wire_bits.assertion.3
+	 - Status: SUCCESS
+	 - Description: "attempt to shift left with overflow"
+	 - Location: crates/al-media/src/wav.rs:774:15 in function wav::proofs::expected_wav_pcm_f32_wire_bits
+
+Check 24: wav::proofs::expected_wav_pcm_f32_wire_bits.assertion.4
+	 - Status: SUCCESS
+	 - Description: "index out of bounds: the length is less than or equal to the given index"
+	 - Location: crates/al-media/src/wav.rs:775:26 in function wav::proofs::expected_wav_pcm_f32_wire_bits
+
+Check 25: wav::proofs::expected_wav_pcm_f32_wire_bits.assertion.5
+	 - Status: SUCCESS
+	 - Description: "attempt to shift left with overflow"
+	 - Location: crates/al-media/src/wav.rs:775:15 in function wav::proofs::expected_wav_pcm_f32_wire_bits
+
+Check 26: wav::proofs::expected_wav_pcm_f32_wire_bits.assertion.6
+	 - Status: SUCCESS
+	 - Description: "index out of bounds: the length is less than or equal to the given index"
+	 - Location: crates/al-media/src/wav.rs:776:26 in function wav::proofs::expected_wav_pcm_f32_wire_bits
+
+Check 27: wav::proofs::expected_wav_pcm_f32_wire_bits.assertion.7
+	 - Status: SUCCESS
+	 - Description: "attempt to shift left with overflow"
+	 - Location: crates/al-media/src/wav.rs:776:15 in function wav::proofs::expected_wav_pcm_f32_wire_bits
+
+Check 28: std::fmt::Arguments::<'_>::from_str.assertion.1
+	 - Status: UNREACHABLE
+	 - Description: "attempt to shift left with overflow"
+	 - Location: ../../../../runner/.rustup/toolchains/nightly-2026-08-21-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/fmt/mod.rs:820:38 in function std::fmt::Arguments::<'_>::from_str
+
 Check 29: wav::proofs::wav_pcm_f64_bits_are_nan.assertion.1
 	 - Status: SUCCESS
 	 - Description: "attempt to shift right with overflow"
-	 - Location: crates/al-media/src/wav.rs:791:24 in function wav::proofs::wav_pcm_f64_bits_are_nan
+	 - Location: crates/al-media/src/wav.rs:818:24 in function wav::proofs::wav_pcm_f64_bits_are_nan
 
 Check 30: wav::proofs::wav_pcm_f64_bits_are_nan.assertion.2
 	 - Status: SUCCESS
 	 - Description: "attempt to shift left with overflow"
-	 - Location: crates/al-media/src/wav.rs:792:35 in function wav::proofs::wav_pcm_f64_bits_are_nan
+	 - Location: crates/al-media/src/wav.rs:819:35 in function wav::proofs::wav_pcm_f64_bits_are_nan
 
 Check 31: wav::proofs::wav_pcm_f64_bits_are_nan.assertion.3
 	 - Status: SUCCESS
 	 - Description: "attempt to subtract with overflow"
-	 - Location: crates/al-media/src/wav.rs:792:34 in function wav::proofs::wav_pcm_f64_bits_are_nan
+	 - Location: crates/al-media/src/wav.rs:819:34 in function wav::proofs::wav_pcm_f64_bits_are_nan
 
 Check 32: core::num::<impl u32>::unchecked_add.arithmetic_overflow.1
 	 - Status: SUCCESS
@@ -1404,22 +2028,22 @@ Check 32: core::num::<impl u32>::unchecked_add.arithmetic_overflow.1
 Check 33: wav::proofs::expected_wav_pcm_f32_wire_bits.array_bounds.1
 	 - Status: SUCCESS
 	 - Description: "index out of bounds: the length is less than or equal to the given index"
-	 - Location: crates/al-media/src/wav.rs:746:19 in function wav::proofs::expected_wav_pcm_f32_wire_bits
+	 - Location: crates/al-media/src/wav.rs:773:19 in function wav::proofs::expected_wav_pcm_f32_wire_bits
 
 Check 34: wav::proofs::expected_wav_pcm_f32_wire_bits.array_bounds.2
 	 - Status: SUCCESS
 	 - Description: "index out of bounds: the length is less than or equal to the given index"
-	 - Location: crates/al-media/src/wav.rs:747:26 in function wav::proofs::expected_wav_pcm_f32_wire_bits
+	 - Location: crates/al-media/src/wav.rs:774:26 in function wav::proofs::expected_wav_pcm_f32_wire_bits
 
 Check 35: wav::proofs::expected_wav_pcm_f32_wire_bits.array_bounds.3
 	 - Status: SUCCESS
 	 - Description: "index out of bounds: the length is less than or equal to the given index"
-	 - Location: crates/al-media/src/wav.rs:748:26 in function wav::proofs::expected_wav_pcm_f32_wire_bits
+	 - Location: crates/al-media/src/wav.rs:775:26 in function wav::proofs::expected_wav_pcm_f32_wire_bits
 
 Check 36: wav::proofs::expected_wav_pcm_f32_wire_bits.array_bounds.4
 	 - Status: SUCCESS
 	 - Description: "index out of bounds: the length is less than or equal to the given index"
-	 - Location: crates/al-media/src/wav.rs:749:26 in function wav::proofs::expected_wav_pcm_f32_wire_bits
+	 - Location: crates/al-media/src/wav.rs:776:26 in function wav::proofs::expected_wav_pcm_f32_wire_bits
 
 Check 37: std::cmp::impls::<impl std::cmp::PartialOrd for u32>::lt.pointer_dereference.1
 	 - Status: SUCCESS
@@ -1546,65 +2170,73 @@ SUMMARY:
  ** 0 of 60 failed (1 unreachable)
 
 VERIFICATION:- SUCCESSFUL
-Verification Time: 0.88202715s
+Verification Time: 0.57119s
 
 Manual Harness Summary:
 Complete - 1 successfully verified harnesses, 0 failures, 1 total.
 
    Compiling al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 8.34s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.56s
 warning: the following packages contain code that will be rejected by a future version of Rust: al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
-note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 4`
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 3`
    Compiling al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.30s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.22s
 warning: the following packages contain code that will be rejected by a future version of Rust: al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
-note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 4`
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 3`
    Compiling al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.58s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.56s
 warning: the following packages contain code that will be rejected by a future version of Rust: al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
-note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 4`
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 3`
    Compiling al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.28s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.33s
 warning: the following packages contain code that will be rejected by a future version of Rust: al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
-note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 4`
-   Compiling al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.32s
-warning: the following packages contain code that will be rejected by a future version of Rust: al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
-note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 4`
-   Compiling al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.39s
-warning: the following packages contain code that will be rejected by a future version of Rust: al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
-note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 4`
-   Compiling al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.92s
-warning: the following packages contain code that will be rejected by a future version of Rust: al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
-note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 4`
-   Compiling al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.68s
-warning: the following packages contain code that will be rejected by a future version of Rust: al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
-note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 4`
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 3`
    Compiling al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
     Finished `test` profile [unoptimized + debuginfo] target(s) in 0.31s
 warning: the following packages contain code that will be rejected by a future version of Rust: al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
-note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 4`
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 3`
+   Compiling al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.31s
+warning: the following packages contain code that will be rejected by a future version of Rust: al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 3`
+   Compiling al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.41s
+warning: the following packages contain code that will be rejected by a future version of Rust: al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 3`
+   Compiling al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.19s
+warning: the following packages contain code that will be rejected by a future version of Rust: al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 3`
+   Compiling al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.20s
+warning: the following packages contain code that will be rejected by a future version of Rust: al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 3`
+   Compiling al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.31s
+warning: the following packages contain code that will be rejected by a future version of Rust: al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 3`
+   Compiling al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.19s
+warning: the following packages contain code that will be rejected by a future version of Rust: al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 3`
 	Command being timed: "cargo kani -p al-media --tests --harness wav_pcm_float32_sample_exact -Z stubbing"
-	User time (seconds): 12.36
-	System time (seconds): 2.19
-	Percent of CPU this job got: 99%
-	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:14.58
+	User time (seconds): 6.20
+	System time (seconds): 1.42
+	Percent of CPU this job got: 78%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:09.69
 	Average shared text size (kbytes): 0
 	Average unshared data size (kbytes): 0
 	Average stack size (kbytes): 0
 	Average total size (kbytes): 0
-	Maximum resident set size (kbytes): 326636
+	Maximum resident set size (kbytes): 334904
 	Average resident set size (kbytes): 0
-	Major (requiring I/O) page faults: 2
-	Minor (reclaiming a frame) page faults: 191454
-	Voluntary context switches: 4180
-	Involuntary context switches: 127
+	Major (requiring I/O) page faults: 1
+	Minor (reclaiming a frame) page faults: 225650
+	Voluntary context switches: 4655
+	Involuntary context switches: 139
 	Swaps: 0
-	File system inputs: 664
-	File system outputs: 62904
+	File system inputs: 48
+	File system outputs: 69136
 	Socket messages sent: 0
 	Socket messages received: 0
 	Signals delivered: 0

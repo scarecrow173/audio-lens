@@ -1,6 +1,6 @@
 # AL#274 assurance-cost matrix
 
-この表は観測済み proof/group の費用を記録する。[完全 cost matrix の設計](cost-matrix-design.md)は Property/assurance pack、legacy inventory、mutation、cache/lane、再実行シナリオと比較条件を定義する。Property/pack は未計測で、欠測を補間しない。旧 whole-call timeout は proof 完了時間に含めない。
+この表は観測済み proof/group の費用を記録する。[完全 cost matrix の設計](cost-matrix-design.md)は Property/assurance pack、legacy inventory、mutation、cache/lane、再実行シナリオと比較条件を定義する。Property/pack aggregate の未計測項目は null/unmeasured のまま残し、欠測を補間しない。旧 whole-call timeout は proof 完了時間に含めない。
 
 ## Group別 canonical/post-revert cost
 
@@ -103,7 +103,7 @@ MP4 float C4/C5 ordering は `mp4-pcm-decode` の選択再実行に 2 件を追�
 <!-- al274-cost-matrix-completion:start -->
 ## Controlled assurance-pack comparison judgments
 
-controlled lane `controlled-assurance-pack-2026-12-03T14-07-08-907Z` の wall time 2763.734 s、attempt elapsed sum 2761.267 s、observed max RSS 4031720 KiB。lane process-tree peak RSSは未計測。
+controlled lane `controlled-assurance-pack-2026-12-09T19-34-42-250Z` の wall time 3119.432 s、attempt elapsed sum 3117.062 s、observed max RSS 4215860 KiB。lane process-tree peak RSSは未計測。
 
 | comparison | classification | reason |
 | --- | --- | --- |
@@ -115,6 +115,6 @@ controlled lane `controlled-assurance-pack-2026-12-03T14-07-08-907Z` の wall ti
 
 | scenario | impacted Property | members | expected measured attempt elapsed | completed proof cost | max RSS |
 | --- | --- | --- | ---: | ---: | ---: |
-| rerun-mp4-extract-sample-bytes-v1 | MP4-PCM-EXTRACT-007 | `mp4_extract_sample_bytes_copy_order_bounded_exact`<br>`mp4_extract_sample_bytes_first_error_bounded_exact` | 791.939 s | 791.939 s | 4031720 KiB |
+| rerun-mp4-extract-sample-bytes-v1 | MP4-PCM-EXTRACT-007 | `mp4_extract_sample_bytes_copy_order_bounded_exact`<br>`mp4_extract_sample_bytes_first_error_bounded_exact` | 310.748 s | 310.748 s | 4003580 KiB |
 
 <!-- al274-cost-matrix-completion:end -->

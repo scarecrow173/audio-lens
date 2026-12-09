@@ -1,4 +1,4 @@
-# exit=0 signal= timedOut=false error= elapsed_ms=6615 max_rss_kb=331352
+# exit=0 signal= timedOut=false error= elapsed_ms=7650 max_rss_kb=338348
 Kani Rust Verifier 0.68.0 (cargo plugin)
 CBMC 6.11.0
 warning: unused variable: `metric`
@@ -86,14 +86,44 @@ warning: use of an unstable feature
   = note: requested on the command line with `--force-warn unstable-features`
 
 warning: trailing semicolon in macro used in expression position
-    --> crates/al-media/src/mp4.rs:2654:29
+    --> crates/al-media/src/avi.rs:2012:18
      |
-2654 | ...=> asser...ne()),
+2012 | ...=> asser...ne()),
      |       ^^^^^...^^^^^
      |
      = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
      = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
      = note: `#[warn(semicolon_in_expressions_from_non_local_macros)]` (part of `#[warn(future_incompatible)]`) on by default
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/avi.rs:2013:18
+     |
+2013 | ...=> asser...ne()),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/mp4.rs:3281:29
+     |
+3281 | ...=> asser...ne()),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/wav.rs:1770:21
+     |
+1770 | ...=> asser...7258),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
      = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 warning: unused variable: `i`
@@ -111,17 +141,17 @@ help: if this is intentional, prefix it with an underscore
     |              +
 
 warning: constant `CHUNK_MAP_MAX_SAMPLES` is never used
-    --> crates/al-media/src/mp4.rs:2027:11
+    --> crates/al-media/src/mp4.rs:2047:11
      |
-2027 | ...st CHUNK...MPLES: u...
+2047 | ...st CHUNK...MPLES: u...
      |       ^^^^^...^^^^^
      |
      = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
 
 warning: constant `CHUNK_MAP_MAX_SAMPLES_PER_CHUNK_PROOF` is never used
-    --> crates/al-media/src/mp4.rs:2028:11
+    --> crates/al-media/src/mp4.rs:2048:11
      |
-2028 | ...st CHUNK...PROOF: u...
+2048 | ...st CHUNK...PROOF: u...
      |       ^^^^^...^^^^^
 
 warning: use of an unstable feature
@@ -217,9 +247,9 @@ warning: use of an unstable feature
   = note: requested on the command line with `--force-warn unstable-features`
 
 warning: trailing semicolon in macro used in expression position
-    --> crates/al-media/src/mp4.rs:2654:29
+    --> crates/al-media/src/avi.rs:2012:18
      |
-2654 | ...=> asser...ne()),
+2012 | ...=> asser...ne()),
      |       ^^^^^...^^^^^
      |
      = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
@@ -227,18 +257,48 @@ warning: trailing semicolon in macro used in expression position
      = note: `#[warn(semicolon_in_expressions_from_non_local_macros)]` (part of `#[warn(future_incompatible)]`) on by default
      = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
 
-warning: constant `CHUNK_MAP_MAX_SAMPLES` is never used
-    --> crates/al-media/src/mp4.rs:2027:11
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/avi.rs:2013:18
      |
-2027 | ...st CHUNK...MPLES: u...
+2013 | ...=> asser...ne()),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/mp4.rs:3281:29
+     |
+3281 | ...=> asser...ne()),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/wav.rs:1770:21
+     |
+1770 | ...=> asser...7258),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: constant `CHUNK_MAP_MAX_SAMPLES` is never used
+    --> crates/al-media/src/mp4.rs:2047:11
+     |
+2047 | ...st CHUNK...MPLES: u...
      |       ^^^^^...^^^^^
      |
      = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
 
 warning: constant `CHUNK_MAP_MAX_SAMPLES_PER_CHUNK_PROOF` is never used
-    --> crates/al-media/src/mp4.rs:2028:11
+    --> crates/al-media/src/mp4.rs:2048:11
      |
-2028 | ...st CHUNK...PROOF: u...
+2048 | ...st CHUNK...PROOF: u...
      |       ^^^^^...^^^^^
 
 warning: use of an unstable feature
@@ -342,9 +402,9 @@ warning: use of an unstable feature
   = note: requested on the command line with `--force-warn unstable-features`
 
 warning: trailing semicolon in macro used in expression position
-    --> crates/al-media/src/mp4.rs:2654:29
+    --> crates/al-media/src/avi.rs:2012:18
      |
-2654 | ...=> asser...ne()),
+2012 | ...=> asser...ne()),
      |       ^^^^^...^^^^^
      |
      = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
@@ -352,18 +412,48 @@ warning: trailing semicolon in macro used in expression position
      = note: `#[warn(semicolon_in_expressions_from_non_local_macros)]` (part of `#[warn(future_incompatible)]`) on by default
      = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
 
-warning: constant `CHUNK_MAP_MAX_SAMPLES` is never used
-    --> crates/al-media/src/mp4.rs:2027:11
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/avi.rs:2013:18
      |
-2027 | ...st CHUNK...MPLES: u...
+2013 | ...=> asser...ne()),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/mp4.rs:3281:29
+     |
+3281 | ...=> asser...ne()),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/wav.rs:1770:21
+     |
+1770 | ...=> asser...7258),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: constant `CHUNK_MAP_MAX_SAMPLES` is never used
+    --> crates/al-media/src/mp4.rs:2047:11
+     |
+2047 | ...st CHUNK...MPLES: u...
      |       ^^^^^...^^^^^
      |
      = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
 
 warning: constant `CHUNK_MAP_MAX_SAMPLES_PER_CHUNK_PROOF` is never used
-    --> crates/al-media/src/mp4.rs:2028:11
+    --> crates/al-media/src/mp4.rs:2048:11
      |
-2028 | ...st CHUNK...PROOF: u...
+2048 | ...st CHUNK...PROOF: u...
      |       ^^^^^...^^^^^
 
 warning: use of an unstable feature
@@ -481,9 +571,9 @@ warning: use of an unstable feature
   = note: requested on the command line with `--force-warn unstable-features`
 
 warning: trailing semicolon in macro used in expression position
-    --> crates/al-media/src/mp4.rs:2654:29
+    --> crates/al-media/src/avi.rs:2012:18
      |
-2654 | ...=> asser...ne()),
+2012 | ...=> asser...ne()),
      |       ^^^^^...^^^^^
      |
      = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
@@ -491,18 +581,48 @@ warning: trailing semicolon in macro used in expression position
      = note: `#[warn(semicolon_in_expressions_from_non_local_macros)]` (part of `#[warn(future_incompatible)]`) on by default
      = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
 
-warning: constant `CHUNK_MAP_MAX_SAMPLES` is never used
-    --> crates/al-media/src/mp4.rs:2027:11
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/avi.rs:2013:18
      |
-2027 | ...st CHUNK...MPLES: u...
+2013 | ...=> asser...ne()),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/mp4.rs:3281:29
+     |
+3281 | ...=> asser...ne()),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/wav.rs:1770:21
+     |
+1770 | ...=> asser...7258),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: constant `CHUNK_MAP_MAX_SAMPLES` is never used
+    --> crates/al-media/src/mp4.rs:2047:11
+     |
+2047 | ...st CHUNK...MPLES: u...
      |       ^^^^^...^^^^^
      |
      = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
 
 warning: constant `CHUNK_MAP_MAX_SAMPLES_PER_CHUNK_PROOF` is never used
-    --> crates/al-media/src/mp4.rs:2028:11
+    --> crates/al-media/src/mp4.rs:2048:11
      |
-2028 | ...st CHUNK...PROOF: u...
+2048 | ...st CHUNK...PROOF: u...
      |       ^^^^^...^^^^^
 
 warning: use of an unstable feature
@@ -620,9 +740,9 @@ warning: use of an unstable feature
   = note: requested on the command line with `--force-warn unstable-features`
 
 warning: trailing semicolon in macro used in expression position
-    --> crates/al-media/src/mp4.rs:2654:29
+    --> crates/al-media/src/avi.rs:2012:18
      |
-2654 | ...=> asser...ne()),
+2012 | ...=> asser...ne()),
      |       ^^^^^...^^^^^
      |
      = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
@@ -630,18 +750,48 @@ warning: trailing semicolon in macro used in expression position
      = note: `#[warn(semicolon_in_expressions_from_non_local_macros)]` (part of `#[warn(future_incompatible)]`) on by default
      = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
 
-warning: constant `CHUNK_MAP_MAX_SAMPLES` is never used
-    --> crates/al-media/src/mp4.rs:2027:11
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/avi.rs:2013:18
      |
-2027 | ...st CHUNK...MPLES: u...
+2013 | ...=> asser...ne()),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/mp4.rs:3281:29
+     |
+3281 | ...=> asser...ne()),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/wav.rs:1770:21
+     |
+1770 | ...=> asser...7258),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: constant `CHUNK_MAP_MAX_SAMPLES` is never used
+    --> crates/al-media/src/mp4.rs:2047:11
+     |
+2047 | ...st CHUNK...MPLES: u...
      |       ^^^^^...^^^^^
      |
      = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
 
 warning: constant `CHUNK_MAP_MAX_SAMPLES_PER_CHUNK_PROOF` is never used
-    --> crates/al-media/src/mp4.rs:2028:11
+    --> crates/al-media/src/mp4.rs:2048:11
      |
-2028 | ...st CHUNK...PROOF: u...
+2048 | ...st CHUNK...PROOF: u...
      |       ^^^^^...^^^^^
 
 warning: use of an unstable feature
@@ -745,9 +895,9 @@ warning: use of an unstable feature
   = note: requested on the command line with `--force-warn unstable-features`
 
 warning: trailing semicolon in macro used in expression position
-    --> crates/al-media/src/mp4.rs:2654:29
+    --> crates/al-media/src/avi.rs:2012:18
      |
-2654 | ...=> asser...ne()),
+2012 | ...=> asser...ne()),
      |       ^^^^^...^^^^^
      |
      = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
@@ -755,18 +905,48 @@ warning: trailing semicolon in macro used in expression position
      = note: `#[warn(semicolon_in_expressions_from_non_local_macros)]` (part of `#[warn(future_incompatible)]`) on by default
      = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
 
-warning: constant `CHUNK_MAP_MAX_SAMPLES` is never used
-    --> crates/al-media/src/mp4.rs:2027:11
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/avi.rs:2013:18
      |
-2027 | ...st CHUNK...MPLES: u...
+2013 | ...=> asser...ne()),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/mp4.rs:3281:29
+     |
+3281 | ...=> asser...ne()),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/wav.rs:1770:21
+     |
+1770 | ...=> asser...7258),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: constant `CHUNK_MAP_MAX_SAMPLES` is never used
+    --> crates/al-media/src/mp4.rs:2047:11
+     |
+2047 | ...st CHUNK...MPLES: u...
      |       ^^^^^...^^^^^
      |
      = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
 
 warning: constant `CHUNK_MAP_MAX_SAMPLES_PER_CHUNK_PROOF` is never used
-    --> crates/al-media/src/mp4.rs:2028:11
+    --> crates/al-media/src/mp4.rs:2048:11
      |
-2028 | ...st CHUNK...PROOF: u...
+2048 | ...st CHUNK...PROOF: u...
      |       ^^^^^...^^^^^
 
 warning: use of an unstable feature
@@ -870,9 +1050,9 @@ warning: use of an unstable feature
   = note: requested on the command line with `--force-warn unstable-features`
 
 warning: trailing semicolon in macro used in expression position
-    --> crates/al-media/src/mp4.rs:2654:29
+    --> crates/al-media/src/avi.rs:2012:18
      |
-2654 | ...=> asser...ne()),
+2012 | ...=> asser...ne()),
      |       ^^^^^...^^^^^
      |
      = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
@@ -880,18 +1060,48 @@ warning: trailing semicolon in macro used in expression position
      = note: `#[warn(semicolon_in_expressions_from_non_local_macros)]` (part of `#[warn(future_incompatible)]`) on by default
      = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
 
-warning: constant `CHUNK_MAP_MAX_SAMPLES` is never used
-    --> crates/al-media/src/mp4.rs:2027:11
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/avi.rs:2013:18
      |
-2027 | ...st CHUNK...MPLES: u...
+2013 | ...=> asser...ne()),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/mp4.rs:3281:29
+     |
+3281 | ...=> asser...ne()),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/wav.rs:1770:21
+     |
+1770 | ...=> asser...7258),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: constant `CHUNK_MAP_MAX_SAMPLES` is never used
+    --> crates/al-media/src/mp4.rs:2047:11
+     |
+2047 | ...st CHUNK...MPLES: u...
      |       ^^^^^...^^^^^
      |
      = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
 
 warning: constant `CHUNK_MAP_MAX_SAMPLES_PER_CHUNK_PROOF` is never used
-    --> crates/al-media/src/mp4.rs:2028:11
+    --> crates/al-media/src/mp4.rs:2048:11
      |
-2028 | ...st CHUNK...PROOF: u...
+2048 | ...st CHUNK...PROOF: u...
      |       ^^^^^...^^^^^
 
 warning: use of an unstable feature
@@ -995,9 +1205,9 @@ warning: use of an unstable feature
   = note: requested on the command line with `--force-warn unstable-features`
 
 warning: trailing semicolon in macro used in expression position
-    --> crates/al-media/src/mp4.rs:2654:29
+    --> crates/al-media/src/avi.rs:2012:18
      |
-2654 | ...=> asser...ne()),
+2012 | ...=> asser...ne()),
      |       ^^^^^...^^^^^
      |
      = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
@@ -1005,18 +1215,48 @@ warning: trailing semicolon in macro used in expression position
      = note: `#[warn(semicolon_in_expressions_from_non_local_macros)]` (part of `#[warn(future_incompatible)]`) on by default
      = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
 
-warning: constant `CHUNK_MAP_MAX_SAMPLES` is never used
-    --> crates/al-media/src/mp4.rs:2027:11
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/avi.rs:2013:18
      |
-2027 | ...st CHUNK...MPLES: u...
+2013 | ...=> asser...ne()),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/mp4.rs:3281:29
+     |
+3281 | ...=> asser...ne()),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/wav.rs:1770:21
+     |
+1770 | ...=> asser...7258),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: constant `CHUNK_MAP_MAX_SAMPLES` is never used
+    --> crates/al-media/src/mp4.rs:2047:11
+     |
+2047 | ...st CHUNK...MPLES: u...
      |       ^^^^^...^^^^^
      |
      = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
 
 warning: constant `CHUNK_MAP_MAX_SAMPLES_PER_CHUNK_PROOF` is never used
-    --> crates/al-media/src/mp4.rs:2028:11
+    --> crates/al-media/src/mp4.rs:2048:11
      |
-2028 | ...st CHUNK...PROOF: u...
+2048 | ...st CHUNK...PROOF: u...
      |       ^^^^^...^^^^^
 
 warning: use of an unstable feature
@@ -1120,9 +1360,9 @@ warning: use of an unstable feature
   = note: requested on the command line with `--force-warn unstable-features`
 
 warning: trailing semicolon in macro used in expression position
-    --> crates/al-media/src/mp4.rs:2654:29
+    --> crates/al-media/src/avi.rs:2012:18
      |
-2654 | ...=> asser...ne()),
+2012 | ...=> asser...ne()),
      |       ^^^^^...^^^^^
      |
      = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
@@ -1130,18 +1370,402 @@ warning: trailing semicolon in macro used in expression position
      = note: `#[warn(semicolon_in_expressions_from_non_local_macros)]` (part of `#[warn(future_incompatible)]`) on by default
      = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
 
-warning: constant `CHUNK_MAP_MAX_SAMPLES` is never used
-    --> crates/al-media/src/mp4.rs:2027:11
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/avi.rs:2013:18
      |
-2027 | ...st CHUNK...MPLES: u...
+2013 | ...=> asser...ne()),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/mp4.rs:3281:29
+     |
+3281 | ...=> asser...ne()),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/wav.rs:1770:21
+     |
+1770 | ...=> asser...7258),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: constant `CHUNK_MAP_MAX_SAMPLES` is never used
+    --> crates/al-media/src/mp4.rs:2047:11
+     |
+2047 | ...st CHUNK...MPLES: u...
      |       ^^^^^...^^^^^
      |
      = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
 
 warning: constant `CHUNK_MAP_MAX_SAMPLES_PER_CHUNK_PROOF` is never used
-    --> crates/al-media/src/mp4.rs:2028:11
+    --> crates/al-media/src/mp4.rs:2048:11
      |
-2028 | ...st CHUNK...PROOF: u...
+2048 | ...st CHUNK...PROOF: u...
+     |       ^^^^^...^^^^^
+
+warning: use of an unstable feature
+ --> <crate attribute>:1:12
+  |
+1 | ...re(register_tool)]
+  |       ^^^^^^^^^^^^^
+  |
+  = note: requested on the command line with `--force-warn unstable-features`
+
+warning: unused variable: `index`
+  --> crates/al-media/tests/pcm_nan_classification.rs:72:10
+   |
+72 |       for (index, (&sample, &(wire, widened))) in audio.samples.iter().zip(expected).enu...
+   |            ^^^^^
+...
+75 | /             assert!(
+76 | |                 nan64(actual),
+77 | |                 "sample {index}: {wire:08x} widened to {actual:016x}"
+78 | |             );
+   | |_____________- you might have meant to use string interpolation in this string literal
+79 |           } else {
+80 |               asser...ing");
+   |               -----...----- you might have meant to use string interpolation in this string literal
+   |
+   = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+help: if this is intentional, prefix it with an underscore
+   |
+72 |     for (_index, (&sample, &(wire, widened))) in audio.samples.iter().zip(expected).enumerate() {
+   |          +
+
+warning: unused variable: `index`
+   --> crates/al-media/tests/pcm_nan_classification.rs:152:10
+    |
+152 |       for (index, (...
+    |            ^^^^^
+...
+157 | /             assert!(
+158 | |                 n...
+159 | |                 "...
+160 | |             );
+    | |_____________- you might have meant to use string interpolation in this string literal
+161 |           } else {
+162 | /             asser...
+163 | |                 a...
+164 | |                 "...
+165 | |             );
+    | |_____________- you might have meant to use string interpolation in this string literal
+    |
+help: if this is intentional, prefix it with an underscore
+    |
+152 |     for (_index, (&bytes, &(narrowed, input, _))) in
+    |          +
+
+warning: use of an unstable feature
+ --> <crate attribute>:1:12
+  |
+1 | ...re(register_tool)]
+  |       ^^^^^^^^^^^^^
+  |
+  = note: requested on the command line with `--force-warn unstable-features`
+
+warning: unused variable: `metric`
+  --> crates/al-testkit/src/expect.rs:62:25
+   |
+62 |   pub fn expect_close_u64(metric: &...
+   |                           ^^^^^^
+63 |       let diff = expected.abs_diff(...
+64 | /     assert!(
+65 | |         diff <= tol,
+66 | |         "{metric}: expected {expe...
+67 | |     );
+   | |_____- you might have meant to use string interpolation in this string literal
+   |
+   = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+help: if this is intentional, prefix it with an underscore
+   |
+62 | pub fn expect_close_u64(_metric: &str, expected: u64, actual: u64, tol: u64) {
+   |                         +
+
+warning: unused variable: `metric`
+  --> crates/al-testkit/src/expect.rs:72:23
+   |
+72 |   pub fn expect_between(metric: &...
+   |                         ^^^^^^
+73 | /     assert!(
+74 | |         actual >= lo && actual ...
+75 | |         "{metric}: expected [{l...
+76 | |     );
+   | |_____- you might have meant to use string interpolation in this string literal
+   |
+help: if this is intentional, prefix it with an underscore
+   |
+72 | pub fn expect_between(_metric: &str, lo: f64, hi: f64, actual: f64) {
+   |                       +
+
+warning: unused variable: `metric`
+  --> crates/al-testkit/src/expect.rs:81:20
+   |
+81 | pub fn expect_true(metric: &str, ok: bool, detail: impl ...
+   |                    ^^^^^^
+82 |     asser...il}");
+   |     -----...----- you might have meant to use string interpolation in this string literal
+   |
+help: if this is intentional, prefix it with an underscore
+   |
+81 | pub fn expect_true(_metric: &str, ok: bool, detail: impl std::fmt::Display) {
+   |                    +
+
+warning: unused variable: `detail`
+  --> crates/al-testkit/src/expect.rs:81:44
+   |
+81 | pub fn expect_true(metric: &str, ok: bool, detail: impl ...
+   |                                            ^^^^^^
+82 |     asser...il}");
+   |     -----...----- you might have meant to use string interpolation in this string literal
+   |
+help: if this is intentional, prefix it with an underscore
+   |
+81 | pub fn expect_true(metric: &str, ok: bool, _detail: impl std::fmt::Display) {
+   |                                            +
+
+warning: use of an unstable feature
+ --> <crate attribute>:1:12
+  |
+1 | ...re(register_tool)]
+  |       ^^^^^^^^^^^^^
+  |
+  = note: requested on the command line with `--force-warn unstable-features`
+
+warning: use of an unstable feature
+ --> <crate attribute>:1:12
+  |
+1 | ...re(register_tool)]
+  |       ^^^^^^^^^^^^^
+  |
+  = note: requested on the command line with `--force-warn unstable-features`
+
+warning: use of an unstable feature
+ --> <crate attribute>:1:12
+  |
+1 | ...re(register_tool)]
+  |       ^^^^^^^^^^^^^
+  |
+  = note: requested on the command line with `--force-warn unstable-features`
+
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/avi.rs:2012:18
+     |
+2012 | ...=> asser...ne()),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: `#[warn(semicolon_in_expressions_from_non_local_macros)]` (part of `#[warn(future_incompatible)]`) on by default
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/avi.rs:2013:18
+     |
+2013 | ...=> asser...ne()),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/mp4.rs:3281:29
+     |
+3281 | ...=> asser...ne()),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/wav.rs:1770:21
+     |
+1770 | ...=> asser...7258),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: constant `CHUNK_MAP_MAX_SAMPLES` is never used
+    --> crates/al-media/src/mp4.rs:2047:11
+     |
+2047 | ...st CHUNK...MPLES: u...
+     |       ^^^^^...^^^^^
+     |
+     = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: constant `CHUNK_MAP_MAX_SAMPLES_PER_CHUNK_PROOF` is never used
+    --> crates/al-media/src/mp4.rs:2048:11
+     |
+2048 | ...st CHUNK...PROOF: u...
+     |       ^^^^^...^^^^^
+
+warning: use of an unstable feature
+ --> <crate attribute>:1:12
+  |
+1 | ...re(register_tool)]
+  |       ^^^^^^^^^^^^^
+  |
+  = note: requested on the command line with `--force-warn unstable-features`
+
+warning: use of an unstable feature
+ --> <crate attribute>:1:12
+  |
+1 | ...re(register_tool)]
+  |       ^^^^^^^^^^^^^
+  |
+  = note: requested on the command line with `--force-warn unstable-features`
+
+warning: unused variable: `metric`
+  --> crates/al-testkit/src/expect.rs:62:25
+   |
+62 |   pub fn expect_close_u64(metric: &...
+   |                           ^^^^^^
+63 |       let diff = expected.abs_diff(...
+64 | /     assert!(
+65 | |         diff <= tol,
+66 | |         "{metric}: expected {expe...
+67 | |     );
+   | |_____- you might have meant to use string interpolation in this string literal
+   |
+   = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+help: if this is intentional, prefix it with an underscore
+   |
+62 | pub fn expect_close_u64(_metric: &str, expected: u64, actual: u64, tol: u64) {
+   |                         +
+
+warning: unused variable: `metric`
+  --> crates/al-testkit/src/expect.rs:72:23
+   |
+72 |   pub fn expect_between(metric: &...
+   |                         ^^^^^^
+73 | /     assert!(
+74 | |         actual >= lo && actual ...
+75 | |         "{metric}: expected [{l...
+76 | |     );
+   | |_____- you might have meant to use string interpolation in this string literal
+   |
+help: if this is intentional, prefix it with an underscore
+   |
+72 | pub fn expect_between(_metric: &str, lo: f64, hi: f64, actual: f64) {
+   |                       +
+
+warning: unused variable: `metric`
+  --> crates/al-testkit/src/expect.rs:81:20
+   |
+81 | pub fn expect_true(metric: &str, ok: bool, detail: impl ...
+   |                    ^^^^^^
+82 |     asser...il}");
+   |     -----...----- you might have meant to use string interpolation in this string literal
+   |
+help: if this is intentional, prefix it with an underscore
+   |
+81 | pub fn expect_true(_metric: &str, ok: bool, detail: impl std::fmt::Display) {
+   |                    +
+
+warning: unused variable: `detail`
+  --> crates/al-testkit/src/expect.rs:81:44
+   |
+81 | pub fn expect_true(metric: &str, ok: bool, detail: impl ...
+   |                                            ^^^^^^
+82 |     asser...il}");
+   |     -----...----- you might have meant to use string interpolation in this string literal
+   |
+help: if this is intentional, prefix it with an underscore
+   |
+81 | pub fn expect_true(metric: &str, ok: bool, _detail: impl std::fmt::Display) {
+   |                                            +
+
+warning: use of an unstable feature
+ --> <crate attribute>:1:12
+  |
+1 | ...re(register_tool)]
+  |       ^^^^^^^^^^^^^
+  |
+  = note: requested on the command line with `--force-warn unstable-features`
+
+warning: use of an unstable feature
+ --> <crate attribute>:1:12
+  |
+1 | ...re(register_tool)]
+  |       ^^^^^^^^^^^^^
+  |
+  = note: requested on the command line with `--force-warn unstable-features`
+
+warning: use of an unstable feature
+ --> <crate attribute>:1:12
+  |
+1 | ...re(register_tool)]
+  |       ^^^^^^^^^^^^^
+  |
+  = note: requested on the command line with `--force-warn unstable-features`
+
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/avi.rs:2012:18
+     |
+2012 | ...=> asser...ne()),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: `#[warn(semicolon_in_expressions_from_non_local_macros)]` (part of `#[warn(future_incompatible)]`) on by default
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/avi.rs:2013:18
+     |
+2013 | ...=> asser...ne()),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/mp4.rs:3281:29
+     |
+3281 | ...=> asser...ne()),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/wav.rs:1770:21
+     |
+1770 | ...=> asser...7258),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: constant `CHUNK_MAP_MAX_SAMPLES` is never used
+    --> crates/al-media/src/mp4.rs:2047:11
+     |
+2047 | ...st CHUNK...MPLES: u...
+     |       ^^^^^...^^^^^
+     |
+     = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: constant `CHUNK_MAP_MAX_SAMPLES_PER_CHUNK_PROOF` is never used
+    --> crates/al-media/src/mp4.rs:2048:11
+     |
+2048 | ...st CHUNK...PROOF: u...
      |       ^^^^^...^^^^^
 
 warning: use of an unstable feature
@@ -1170,406 +1794,406 @@ Removal of function pointers and virtual functions
 Generic Property Instrumentation
 Running with 16 object bits, 48 offset bits (user-specified)
 Starting Bounded Model Checking
-aborting path on assume(false) at file crates/al-media/src/avi.rs line 488 column 11 function avi::avi_chunk_step thread 0
-aborting path on assume(false) at file /home/runner/.rustup/toolchains/nightly-2026-08-21-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/option.rs line 1541 column 15 function std::option::Option::<u64>::and_then::<u64, {closure@crates/al-media/src/avi.rs:1906:42: 1906:49}> thread 0
-aborting path on assume(false) at file /home/runner/.rustup/toolchains/nightly-2026-08-21-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/option.rs line 1541 column 15 function std::option::Option::<u64>::and_then::<u64, {closure@crates/al-media/src/avi.rs:1911:56: 1911:61}> thread 0
-aborting path on assume(false) at file /home/runner/.rustup/toolchains/nightly-2026-08-21-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/option.rs line 660 column 15 function std::option::Option::<u64>::is_some_and::<{closure@crates/al-media/src/avi.rs:1913:46: 1913:51}> thread 0
-aborting path on assume(false) at file /home/runner/.rustup/toolchains/nightly-2026-08-21-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/option.rs line 660 column 15 function std::option::Option::<u64>::is_some_and::<{closure@crates/al-media/src/avi.rs:1914:42: 1914:48}> thread 0
+aborting path on assume(false) at file crates/al-media/src/avi.rs line 504 column 11 function avi::avi_chunk_step thread 0
+aborting path on assume(false) at file /home/runner/.rustup/toolchains/nightly-2026-08-21-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/option.rs line 1541 column 15 function std::option::Option::<u64>::and_then::<u64, {closure@crates/al-media/src/avi.rs:2163:42: 2163:49}> thread 0
+aborting path on assume(false) at file /home/runner/.rustup/toolchains/nightly-2026-08-21-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/option.rs line 1541 column 15 function std::option::Option::<u64>::and_then::<u64, {closure@crates/al-media/src/avi.rs:2168:56: 2168:61}> thread 0
+aborting path on assume(false) at file /home/runner/.rustup/toolchains/nightly-2026-08-21-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/option.rs line 660 column 15 function std::option::Option::<u64>::is_some_and::<{closure@crates/al-media/src/avi.rs:2170:46: 2170:51}> thread 0
+aborting path on assume(false) at file /home/runner/.rustup/toolchains/nightly-2026-08-21-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/option.rs line 660 column 15 function std::option::Option::<u64>::is_some_and::<{closure@crates/al-media/src/avi.rs:2171:42: 2171:48}> thread 0
 aborting path on assume(false) at file /home/runner/.rustup/toolchains/nightly-2026-08-21-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/option.rs line 633 column 5 function std::option::Option::<u64>::is_some thread 0
-aborting path on assume(false) at file /home/runner/.rustup/toolchains/nightly-2026-08-21-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/option.rs line 660 column 15 function std::option::Option::<u64>::is_some_and::<{closure@crates/al-media/src/avi.rs:1941:71: 1941:76}> thread 0
+aborting path on assume(false) at file /home/runner/.rustup/toolchains/nightly-2026-08-21-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/option.rs line 660 column 15 function std::option::Option::<u64>::is_some_and::<{closure@crates/al-media/src/avi.rs:2198:71: 2198:76}> thread 0
 aborting path on assume(false) at file crates/al-media/src/lib.rs line 0 column 0 function avi::proofs::avi_chunk_step_exact thread 0
-Runtime Symex: 0.0710777s
+Runtime Symex: 0.0678817s
 size of program expression: 3954 steps
 slicing removed 2426 assignments
 Generated 151 VCC(s), 73 remaining after simplification
-Runtime Postprocess Equation: 0.00120922s
+Runtime Postprocess Equation: 0.00142588s
 Passing problem to propositional reduction
 converting SSA
-Runtime Convert SSA: 0.0125964s
+Runtime Convert SSA: 0.0109717s
 Running propositional reduction
 Post-processing
-Runtime Post-process: 7.933e-06s
+Runtime Post-process: 1.045e-05s
 Solving with CaDiCaL 3.0.0
 11134 variables, 28556 clauses
 SAT checker: instance is SATISFIABLE
-Runtime Solver: 0.049263s
-Runtime decision procedure: 0.0626363s
+Runtime Solver: 0.0446302s
+Runtime decision procedure: 0.0561771s
 Running propositional reduction
 Solving with CaDiCaL 3.0.0
 11135 variables, 28557 clauses
 SAT checker: instance is SATISFIABLE
-Runtime Solver: 0.016397s
-Runtime decision procedure: 0.0167972s
+Runtime Solver: 0.0149844s
+Runtime decision procedure: 0.0153785s
 Running propositional reduction
 Solving with CaDiCaL 3.0.0
 11136 variables, 28558 clauses
 SAT checker: instance is SATISFIABLE
-Runtime Solver: 0.0235361s
-Runtime decision procedure: 0.0239632s
+Runtime Solver: 0.0210341s
+Runtime decision procedure: 0.0214231s
 Running propositional reduction
 Solving with CaDiCaL 3.0.0
 11137 variables, 28559 clauses
 SAT checker: instance is SATISFIABLE
-Runtime Solver: 0.0420587s
-Runtime decision procedure: 0.0426338s
+Runtime Solver: 0.0389393s
+Runtime decision procedure: 0.0393586s
 Running propositional reduction
 Solving with CaDiCaL 3.0.0
 11138 variables, 28560 clauses
 SAT checker: instance is SATISFIABLE
-Runtime Solver: 0.0884708s
-Runtime decision procedure: 0.0888304s
+Runtime Solver: 0.0944443s
+Runtime decision procedure: 0.0947861s
 Running propositional reduction
 Solving with CaDiCaL 3.0.0
 11139 variables, 28561 clauses
 SAT checker: instance is UNSATISFIABLE
-Runtime Solver: 0.747998s
-Runtime decision procedure: 0.748195s
+Runtime Solver: 0.781193s
+Runtime decision procedure: 0.781364s
 
 RESULTS:
-Check 1: avi::avi_chunk_step.assertion.1
+Check 1: std::option::Option::<u64>::is_some_and::<{closure@crates/al-media/src/avi.rs:2198:71: 2198:76}>.unreachable.1
+	 - Status: SUCCESS
+	 - Description: "unreachable code"
+	 - Location: ../../../../runner/.rustup/toolchains/nightly-2026-08-21-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/option.rs:660:15 in function std::option::Option::<u64>::is_some_and::<{closure@crates/al-media/src/avi.rs:2198:71: 2198:76}>
+
+Check 2: std::option::Option::<u64>::and_then::<u64, {closure@crates/al-media/src/avi.rs:2168:56: 2168:61}>.unreachable.1
+	 - Status: SUCCESS
+	 - Description: "unreachable code"
+	 - Location: ../../../../runner/.rustup/toolchains/nightly-2026-08-21-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/option.rs:1541:15 in function std::option::Option::<u64>::and_then::<u64, {closure@crates/al-media/src/avi.rs:2168:56: 2168:61}>
+
+Check 3: avi::avi_chunk_position.assertion.1
+	 - Status: SUCCESS
+	 - Description: "attempt to subtract with overflow"
+	 - Location: crates/al-media/src/avi.rs:497:31 in function avi::avi_chunk_position
+
+Check 4: avi::avi_chunk_step.assertion.1
 	 - Status: SUCCESS
 	 - Description: "attempt to add with overflow"
-	 - Location: crates/al-media/src/avi.rs:494:22 in function avi::avi_chunk_step
+	 - Location: crates/al-media/src/avi.rs:510:22 in function avi::avi_chunk_step
 
-Check 2: avi::avi_chunk_step.unreachable.1
+Check 5: avi::avi_chunk_step.unreachable.1
 	 - Status: SUCCESS
 	 - Description: "unreachable code"
-	 - Location: crates/al-media/src/avi.rs:488:11 in function avi::avi_chunk_step
+	 - Location: crates/al-media/src/avi.rs:504:11 in function avi::avi_chunk_step
 
-Check 3: std::option::Option::<u64>::is_some_and::<{closure@crates/al-media/src/avi.rs:1913:46: 1913:51}>.unreachable.1
-	 - Status: SUCCESS
-	 - Description: "unreachable code"
-	 - Location: ../../../../runner/.rustup/toolchains/nightly-2026-08-21-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/option.rs:660:15 in function std::option::Option::<u64>::is_some_and::<{closure@crates/al-media/src/avi.rs:1913:46: 1913:51}>
-
-Check 4: core::num::<impl u64>::checked_add.arithmetic_overflow.1
-	 - Status: SUCCESS
-	 - Description: "attempt to compute `unchecked_add` which would overflow"
-	 - Location: ../../../../runner/.rustup/toolchains/nightly-2026-08-21-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/num/uint_macros.rs:942:31 in function core::num::<impl u64>::checked_add
-
-Check 5: std::option::Option::<u64>::and_then::<u64, {closure@crates/al-media/src/avi.rs:1911:56: 1911:61}>.unreachable.1
-	 - Status: SUCCESS
-	 - Description: "unreachable code"
-	 - Location: ../../../../runner/.rustup/toolchains/nightly-2026-08-21-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/option.rs:1541:15 in function std::option::Option::<u64>::and_then::<u64, {closure@crates/al-media/src/avi.rs:1911:56: 1911:61}>
-
-Check 6: std::option::Option::<u64>::is_some_and::<{closure@crates/al-media/src/avi.rs:1941:71: 1941:76}>.unreachable.1
-	 - Status: SUCCESS
-	 - Description: "unreachable code"
-	 - Location: ../../../../runner/.rustup/toolchains/nightly-2026-08-21-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/option.rs:660:15 in function std::option::Option::<u64>::is_some_and::<{closure@crates/al-media/src/avi.rs:1941:71: 1941:76}>
-
-Check 7: std::option::Option::<u64>::is_some.unreachable.1
-	 - Status: SUCCESS
-	 - Description: "unreachable code"
-	 - Location: ../../../../runner/.rustup/toolchains/nightly-2026-08-21-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/option.rs:633:5 in function std::option::Option::<u64>::is_some
-
-Check 8: std::option::Option::<u64>::and_then::<u64, {closure@crates/al-media/src/avi.rs:1906:42: 1906:49}>.unreachable.1
-	 - Status: SUCCESS
-	 - Description: "unreachable code"
-	 - Location: ../../../../runner/.rustup/toolchains/nightly-2026-08-21-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/option.rs:1541:15 in function std::option::Option::<u64>::and_then::<u64, {closure@crates/al-media/src/avi.rs:1906:42: 1906:49}>
-
-Check 9: avi::proofs::avi_chunk_step_exact.assertion.1
+Check 6: avi::proofs::avi_chunk_step_exact.assertion.1
 	 - Status: SUCCESS
 	 - Description: "attempt to subtract with overflow"
-	 - Location: crates/al-media/src/avi.rs:1902:55 in function avi::proofs::avi_chunk_step_exact
+	 - Location: crates/al-media/src/avi.rs:2159:55 in function avi::proofs::avi_chunk_step_exact
 
-Check 10: avi::proofs::avi_chunk_step_exact.assertion.2
+Check 7: avi::proofs::avi_chunk_step_exact.assertion.2
 	 - Status: SUCCESS
 	 - Description: "assertion failed: matches!(step, AviChunkStep::End) == end_expected_position"
-	 - Location: crates/al-media/src/avi.rs:1917:9 in function avi::proofs::avi_chunk_step_exact
+	 - Location: crates/al-media/src/avi.rs:2174:9 in function avi::proofs::avi_chunk_step_exact
 
-Check 11: avi::proofs::avi_chunk_step_exact.assertion.3
+Check 8: avi::proofs::avi_chunk_step_exact.assertion.3
 	 - Status: SUCCESS
 	 - Description: "assertion failed: matches!(step, AviChunkStep::TrailingBytes) == trailing_expected"
-	 - Location: crates/al-media/src/avi.rs:1918:9 in function avi::proofs::avi_chunk_step_exact
+	 - Location: crates/al-media/src/avi.rs:2175:9 in function avi::proofs::avi_chunk_step_exact
 
-Check 12: avi::proofs::avi_chunk_step_exact.assertion.4
+Check 9: avi::proofs::avi_chunk_step_exact.assertion.4
 	 - Status: SUCCESS
 	 - Description: "assertion failed: matches!(step, AviChunkStep::Advance(_)) == valid_expected"
-	 - Location: crates/al-media/src/avi.rs:1922:9 in function avi::proofs::avi_chunk_step_exact
+	 - Location: crates/al-media/src/avi.rs:2179:9 in function avi::proofs::avi_chunk_step_exact
 
-Check 13: avi::proofs::avi_chunk_step_exact.assertion.5
+Check 10: avi::proofs::avi_chunk_step_exact.assertion.5
 	 - Status: SUCCESS
 	 - Description: "assertion failed: matches!(step, AviChunkStep::Invalid(_)) == invalid_expected"
-	 - Location: crates/al-media/src/avi.rs:1923:9 in function avi::proofs::avi_chunk_step_exact
+	 - Location: crates/al-media/src/avi.rs:2180:9 in function avi::proofs::avi_chunk_step_exact
 
-Check 14: avi::proofs::avi_chunk_step_exact.assertion.6
+Check 11: avi::proofs::avi_chunk_step_exact.assertion.6
 	 - Status: SUCCESS
 	 - Description: "assertion failed: offset != region_len"
-	 - Location: crates/al-media/src/avi.rs:1961:17 in function avi::proofs::avi_chunk_step_exact
+	 - Location: crates/al-media/src/avi.rs:2218:17 in function avi::proofs::avi_chunk_step_exact
 
-Check 15: avi::proofs::avi_chunk_step_exact.assertion.7
+Check 12: avi::proofs::avi_chunk_step_exact.assertion.7
 	 - Status: SUCCESS
 	 - Description: "attempt to subtract with overflow"
-	 - Location: crates/al-media/src/avi.rs:1962:48 in function avi::proofs::avi_chunk_step_exact
+	 - Location: crates/al-media/src/avi.rs:2219:48 in function avi::proofs::avi_chunk_step_exact
 
-Check 16: avi::proofs::avi_chunk_step_exact.assertion.8
+Check 13: avi::proofs::avi_chunk_step_exact.assertion.8
 	 - Status: SUCCESS
 	 - Description: "assertion failed: offset > region_len || region_len - offset < 8"
-	 - Location: crates/al-media/src/avi.rs:1962:17 in function avi::proofs::avi_chunk_step_exact
+	 - Location: crates/al-media/src/avi.rs:2219:17 in function avi::proofs::avi_chunk_step_exact
 
-Check 17: avi::proofs::avi_chunk_step_exact.assertion.9
+Check 14: avi::proofs::avi_chunk_step_exact.assertion.9
 	 - Status: SUCCESS
 	 - Description: "assertion failed: offset == region_len"
-	 - Location: crates/al-media/src/avi.rs:1958:17 in function avi::proofs::avi_chunk_step_exact
+	 - Location: crates/al-media/src/avi.rs:2215:17 in function avi::proofs::avi_chunk_step_exact
 
-Check 18: avi::proofs::avi_chunk_step_exact.assertion.10
+Check 15: avi::proofs::avi_chunk_step_exact.assertion.10
 	 - Status: SUCCESS
 	 - Description: "assertion failed: header_available"
-	 - Location: crates/al-media/src/avi.rs:1938:17 in function avi::proofs::avi_chunk_step_exact
+	 - Location: crates/al-media/src/avi.rs:2195:17 in function avi::proofs::avi_chunk_step_exact
 
-Check 19: avi::proofs::avi_chunk_step_exact.unreachable.1
+Check 16: avi::proofs::avi_chunk_step_exact.unreachable.1
 	 - Status: SUCCESS
 	 - Description: "unreachable code"
 	 - Location: crates/al-media/src/lib.rs:0:0 in function avi::proofs::avi_chunk_step_exact
 
-Check 20: avi::proofs::avi_chunk_step_exact.assertion.11
+Check 17: avi::proofs::avi_chunk_step_exact.assertion.11
 	 - Status: SUCCESS
 	 - Description: "assertion failed: error == AviChunkBoundaryError::SizeOverflow == size_overflow"
-	 - Location: crates/al-media/src/avi.rs:1950:17 in function avi::proofs::avi_chunk_step_exact
+	 - Location: crates/al-media/src/avi.rs:2207:17 in function avi::proofs::avi_chunk_step_exact
 
-Check 21: avi::proofs::avi_chunk_step_exact.assertion.12
+Check 18: avi::proofs::avi_chunk_step_exact.assertion.12
 	 - Status: SUCCESS
 	 - Description: "assertion failed: error == AviChunkBoundaryError::ExtendsPastEnd == extends_past_end"
-	 - Location: crates/al-media/src/avi.rs:1951:17 in function avi::proofs::avi_chunk_step_exact
+	 - Location: crates/al-media/src/avi.rs:2208:17 in function avi::proofs::avi_chunk_step_exact
 
-Check 22: avi::proofs::avi_chunk_step_exact.assertion.13
+Check 19: avi::proofs::avi_chunk_step_exact.assertion.13
 	 - Status: SUCCESS
 	 - Description: "assertion failed: error == AviChunkBoundaryError::MissingPad == missing_pad"
-	 - Location: crates/al-media/src/avi.rs:1955:17 in function avi::proofs::avi_chunk_step_exact
+	 - Location: crates/al-media/src/avi.rs:2212:17 in function avi::proofs::avi_chunk_step_exact
 
-Check 23: avi::proofs::avi_chunk_step_exact.assertion.14
+Check 20: avi::proofs::avi_chunk_step_exact.assertion.14
 	 - Status: SUCCESS
 	 - Description: "assertion failed: header_available"
-	 - Location: crates/al-media/src/avi.rs:1927:17 in function avi::proofs::avi_chunk_step_exact
+	 - Location: crates/al-media/src/avi.rs:2184:17 in function avi::proofs::avi_chunk_step_exact
 
-Check 24: avi::proofs::avi_chunk_step_exact.assertion.15
+Check 21: avi::proofs::avi_chunk_step_exact.assertion.15
 	 - Status: SUCCESS
 	 - Description: "attempt to add with overflow"
-	 - Location: crates/al-media/src/avi.rs:1928:45 in function avi::proofs::avi_chunk_step_exact
+	 - Location: crates/al-media/src/avi.rs:2185:45 in function avi::proofs::avi_chunk_step_exact
 
-Check 25: avi::proofs::avi_chunk_step_exact.assertion.16
+Check 22: avi::proofs::avi_chunk_step_exact.assertion.16
 	 - Status: SUCCESS
 	 - Description: "assertion failed: plan.body_start == offset + 8"
-	 - Location: crates/al-media/src/avi.rs:1928:17 in function avi::proofs::avi_chunk_step_exact
+	 - Location: crates/al-media/src/avi.rs:2185:17 in function avi::proofs::avi_chunk_step_exact
 
-Check 26: avi::proofs::avi_chunk_step_exact.assertion.17
+Check 23: avi::proofs::avi_chunk_step_exact.assertion.17
 	 - Status: SUCCESS
 	 - Description: "attempt to add with overflow"
-	 - Location: crates/al-media/src/avi.rs:1929:43 in function avi::proofs::avi_chunk_step_exact
+	 - Location: crates/al-media/src/avi.rs:2186:43 in function avi::proofs::avi_chunk_step_exact
 
-Check 27: avi::proofs::avi_chunk_step_exact.assertion.18
+Check 24: avi::proofs::avi_chunk_step_exact.assertion.18
 	 - Status: SUCCESS
 	 - Description: "assertion failed: plan.body_end == plan.body_start + u64::from(size)"
-	 - Location: crates/al-media/src/avi.rs:1929:17 in function avi::proofs::avi_chunk_step_exact
+	 - Location: crates/al-media/src/avi.rs:2186:17 in function avi::proofs::avi_chunk_step_exact
 
-Check 28: avi::proofs::avi_chunk_step_exact.assertion.19
+Check 25: avi::proofs::avi_chunk_step_exact.assertion.19
 	 - Status: SUCCESS
 	 - Description: "attempt to add with overflow"
-	 - Location: crates/al-media/src/avi.rs:1930:46 in function avi::proofs::avi_chunk_step_exact
+	 - Location: crates/al-media/src/avi.rs:2187:46 in function avi::proofs::avi_chunk_step_exact
 
-Check 29: avi::proofs::avi_chunk_step_exact.assertion.20
+Check 26: avi::proofs::avi_chunk_step_exact.assertion.20
 	 - Status: SUCCESS
 	 - Description: "assertion failed: plan.next_offset == plan.body_end + pad"
-	 - Location: crates/al-media/src/avi.rs:1930:17 in function avi::proofs::avi_chunk_step_exact
+	 - Location: crates/al-media/src/avi.rs:2187:17 in function avi::proofs::avi_chunk_step_exact
 
-Check 30: avi::proofs::avi_chunk_step_exact.assertion.21
+Check 27: avi::proofs::avi_chunk_step_exact.assertion.21
 	 - Status: SUCCESS
 	 - Description: "assertion failed: plan.body_end <= region_len"
-	 - Location: crates/al-media/src/avi.rs:1931:17 in function avi::proofs::avi_chunk_step_exact
+	 - Location: crates/al-media/src/avi.rs:2188:17 in function avi::proofs::avi_chunk_step_exact
 
-Check 31: avi::proofs::avi_chunk_step_exact.assertion.22
+Check 28: avi::proofs::avi_chunk_step_exact.assertion.22
 	 - Status: SUCCESS
 	 - Description: "assertion failed: plan.next_offset <= region_len"
-	 - Location: crates/al-media/src/avi.rs:1932:17 in function avi::proofs::avi_chunk_step_exact
+	 - Location: crates/al-media/src/avi.rs:2189:17 in function avi::proofs::avi_chunk_step_exact
 
-Check 32: avi::proofs::avi_chunk_step_exact.assertion.23
+Check 29: avi::proofs::avi_chunk_step_exact.assertion.23
 	 - Status: SUCCESS
 	 - Description: "assertion failed: plan.next_offset > offset"
-	 - Location: crates/al-media/src/avi.rs:1933:17 in function avi::proofs::avi_chunk_step_exact
+	 - Location: crates/al-media/src/avi.rs:2190:17 in function avi::proofs::avi_chunk_step_exact
 
-Check 33: avi::proofs::avi_chunk_step_exact.assertion.24
+Check 30: avi::proofs::avi_chunk_step_exact.assertion.24
 	 - Status: SUCCESS
 	 - Description: "attempt to subtract with overflow"
-	 - Location: crates/al-media/src/avi.rs:1934:25 in function avi::proofs::avi_chunk_step_exact
+	 - Location: crates/al-media/src/avi.rs:2191:25 in function avi::proofs::avi_chunk_step_exact
 
-Check 34: avi::proofs::avi_chunk_step_exact.assertion.25
+Check 31: avi::proofs::avi_chunk_step_exact.assertion.25
 	 - Status: SUCCESS
 	 - Description: "assertion failed: plan.next_offset - offset >= 8"
-	 - Location: crates/al-media/src/avi.rs:1934:17 in function avi::proofs::avi_chunk_step_exact
+	 - Location: crates/al-media/src/avi.rs:2191:17 in function avi::proofs::avi_chunk_step_exact
 
-Check 35: avi::proofs::avi_chunk_step_exact.assertion.26
+Check 32: avi::proofs::avi_chunk_step_exact.assertion.26
 	 - Status: SUCCESS
 	 - Description: "attempt to subtract with overflow"
-	 - Location: crates/al-media/src/avi.rs:1935:25 in function avi::proofs::avi_chunk_step_exact
+	 - Location: crates/al-media/src/avi.rs:2192:25 in function avi::proofs::avi_chunk_step_exact
 
-Check 36: avi::proofs::avi_chunk_step_exact.assertion.27
+Check 33: avi::proofs::avi_chunk_step_exact.assertion.27
 	 - Status: SUCCESS
 	 - Description: "attempt to subtract with overflow"
-	 - Location: crates/al-media/src/avi.rs:1935:57 in function avi::proofs::avi_chunk_step_exact
+	 - Location: crates/al-media/src/avi.rs:2192:57 in function avi::proofs::avi_chunk_step_exact
 
-Check 37: avi::proofs::avi_chunk_step_exact.assertion.28
+Check 34: avi::proofs::avi_chunk_step_exact.assertion.28
 	 - Status: SUCCESS
 	 - Description: "assertion failed: region_len - plan.next_offset < region_len - offset"
-	 - Location: crates/al-media/src/avi.rs:1935:17 in function avi::proofs::avi_chunk_step_exact
+	 - Location: crates/al-media/src/avi.rs:2192:17 in function avi::proofs::avi_chunk_step_exact
 
-Check 38: avi::avi_chunk_position.assertion.1
-	 - Status: SUCCESS
-	 - Description: "attempt to subtract with overflow"
-	 - Location: crates/al-media/src/avi.rs:481:31 in function avi::avi_chunk_position
-
-Check 39: std::option::Option::<u64>::is_some_and::<{closure@crates/al-media/src/avi.rs:1914:42: 1914:48}>.unreachable.1
+Check 35: std::option::Option::<u64>::is_some.unreachable.1
 	 - Status: SUCCESS
 	 - Description: "unreachable code"
-	 - Location: ../../../../runner/.rustup/toolchains/nightly-2026-08-21-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/option.rs:660:15 in function std::option::Option::<u64>::is_some_and::<{closure@crates/al-media/src/avi.rs:1914:42: 1914:48}>
+	 - Location: ../../../../runner/.rustup/toolchains/nightly-2026-08-21-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/option.rs:633:5 in function std::option::Option::<u64>::is_some
+
+Check 36: std::option::Option::<u64>::is_some_and::<{closure@crates/al-media/src/avi.rs:2171:42: 2171:48}>.unreachable.1
+	 - Status: SUCCESS
+	 - Description: "unreachable code"
+	 - Location: ../../../../runner/.rustup/toolchains/nightly-2026-08-21-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/option.rs:660:15 in function std::option::Option::<u64>::is_some_and::<{closure@crates/al-media/src/avi.rs:2171:42: 2171:48}>
+
+Check 37: core::num::<impl u64>::checked_add.arithmetic_overflow.1
+	 - Status: SUCCESS
+	 - Description: "attempt to compute `unchecked_add` which would overflow"
+	 - Location: ../../../../runner/.rustup/toolchains/nightly-2026-08-21-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/num/uint_macros.rs:942:31 in function core::num::<impl u64>::checked_add
+
+Check 38: std::option::Option::<u64>::and_then::<u64, {closure@crates/al-media/src/avi.rs:2163:42: 2163:49}>.unreachable.1
+	 - Status: SUCCESS
+	 - Description: "unreachable code"
+	 - Location: ../../../../runner/.rustup/toolchains/nightly-2026-08-21-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/option.rs:1541:15 in function std::option::Option::<u64>::and_then::<u64, {closure@crates/al-media/src/avi.rs:2163:42: 2163:49}>
+
+Check 39: std::option::Option::<u64>::is_some_and::<{closure@crates/al-media/src/avi.rs:2170:46: 2170:51}>.unreachable.1
+	 - Status: SUCCESS
+	 - Description: "unreachable code"
+	 - Location: ../../../../runner/.rustup/toolchains/nightly-2026-08-21-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/option.rs:660:15 in function std::option::Option::<u64>::is_some_and::<{closure@crates/al-media/src/avi.rs:2170:46: 2170:51}>
 
 Check 40: avi::proofs::avi_chunk_step_exact::{closure#0}.pointer_dereference.1
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer NULL"
-	 - Location: crates/al-media/src/avi.rs:1906:78 in function avi::proofs::avi_chunk_step_exact::{closure#0}
+	 - Location: crates/al-media/src/avi.rs:2163:78 in function avi::proofs::avi_chunk_step_exact::{closure#0}
 
 Check 41: avi::proofs::avi_chunk_step_exact::{closure#0}.pointer_dereference.2
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer invalid"
-	 - Location: crates/al-media/src/avi.rs:1906:78 in function avi::proofs::avi_chunk_step_exact::{closure#0}
+	 - Location: crates/al-media/src/avi.rs:2163:78 in function avi::proofs::avi_chunk_step_exact::{closure#0}
 
 Check 42: avi::proofs::avi_chunk_step_exact::{closure#0}.pointer_dereference.3
 	 - Status: SUCCESS
 	 - Description: "dereference failure: deallocated dynamic object"
-	 - Location: crates/al-media/src/avi.rs:1906:78 in function avi::proofs::avi_chunk_step_exact::{closure#0}
+	 - Location: crates/al-media/src/avi.rs:2163:78 in function avi::proofs::avi_chunk_step_exact::{closure#0}
 
 Check 43: avi::proofs::avi_chunk_step_exact::{closure#0}.pointer_dereference.4
 	 - Status: SUCCESS
 	 - Description: "dereference failure: dead object"
-	 - Location: crates/al-media/src/avi.rs:1906:78 in function avi::proofs::avi_chunk_step_exact::{closure#0}
+	 - Location: crates/al-media/src/avi.rs:2163:78 in function avi::proofs::avi_chunk_step_exact::{closure#0}
 
 Check 44: avi::proofs::avi_chunk_step_exact::{closure#0}.pointer_dereference.5
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer outside object bounds"
-	 - Location: crates/al-media/src/avi.rs:1906:78 in function avi::proofs::avi_chunk_step_exact::{closure#0}
+	 - Location: crates/al-media/src/avi.rs:2163:78 in function avi::proofs::avi_chunk_step_exact::{closure#0}
 
 Check 45: avi::proofs::avi_chunk_step_exact::{closure#0}.pointer_dereference.6
 	 - Status: SUCCESS
 	 - Description: "dereference failure: invalid integer address"
-	 - Location: crates/al-media/src/avi.rs:1906:78 in function avi::proofs::avi_chunk_step_exact::{closure#0}
+	 - Location: crates/al-media/src/avi.rs:2163:78 in function avi::proofs::avi_chunk_step_exact::{closure#0}
 
 Check 46: avi::proofs::avi_chunk_step_exact::{closure#2}.pointer_dereference.1
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer NULL"
-	 - Location: crates/al-media/src/avi.rs:1913:59 in function avi::proofs::avi_chunk_step_exact::{closure#2}
+	 - Location: crates/al-media/src/avi.rs:2170:59 in function avi::proofs::avi_chunk_step_exact::{closure#2}
 
 Check 47: avi::proofs::avi_chunk_step_exact::{closure#2}.pointer_dereference.2
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer invalid"
-	 - Location: crates/al-media/src/avi.rs:1913:59 in function avi::proofs::avi_chunk_step_exact::{closure#2}
+	 - Location: crates/al-media/src/avi.rs:2170:59 in function avi::proofs::avi_chunk_step_exact::{closure#2}
 
 Check 48: avi::proofs::avi_chunk_step_exact::{closure#2}.pointer_dereference.3
 	 - Status: SUCCESS
 	 - Description: "dereference failure: deallocated dynamic object"
-	 - Location: crates/al-media/src/avi.rs:1913:59 in function avi::proofs::avi_chunk_step_exact::{closure#2}
+	 - Location: crates/al-media/src/avi.rs:2170:59 in function avi::proofs::avi_chunk_step_exact::{closure#2}
 
 Check 49: avi::proofs::avi_chunk_step_exact::{closure#2}.pointer_dereference.4
 	 - Status: SUCCESS
 	 - Description: "dereference failure: dead object"
-	 - Location: crates/al-media/src/avi.rs:1913:59 in function avi::proofs::avi_chunk_step_exact::{closure#2}
+	 - Location: crates/al-media/src/avi.rs:2170:59 in function avi::proofs::avi_chunk_step_exact::{closure#2}
 
 Check 50: avi::proofs::avi_chunk_step_exact::{closure#2}.pointer_dereference.5
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer outside object bounds"
-	 - Location: crates/al-media/src/avi.rs:1913:59 in function avi::proofs::avi_chunk_step_exact::{closure#2}
+	 - Location: crates/al-media/src/avi.rs:2170:59 in function avi::proofs::avi_chunk_step_exact::{closure#2}
 
 Check 51: avi::proofs::avi_chunk_step_exact::{closure#2}.pointer_dereference.6
 	 - Status: SUCCESS
 	 - Description: "dereference failure: invalid integer address"
-	 - Location: crates/al-media/src/avi.rs:1913:59 in function avi::proofs::avi_chunk_step_exact::{closure#2}
+	 - Location: crates/al-media/src/avi.rs:2170:59 in function avi::proofs::avi_chunk_step_exact::{closure#2}
 
 Check 52: avi::proofs::avi_chunk_step_exact::{closure#3}.pointer_dereference.1
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer NULL"
-	 - Location: crates/al-media/src/avi.rs:1914:57 in function avi::proofs::avi_chunk_step_exact::{closure#3}
+	 - Location: crates/al-media/src/avi.rs:2171:57 in function avi::proofs::avi_chunk_step_exact::{closure#3}
 
 Check 53: avi::proofs::avi_chunk_step_exact::{closure#3}.pointer_dereference.2
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer invalid"
-	 - Location: crates/al-media/src/avi.rs:1914:57 in function avi::proofs::avi_chunk_step_exact::{closure#3}
+	 - Location: crates/al-media/src/avi.rs:2171:57 in function avi::proofs::avi_chunk_step_exact::{closure#3}
 
 Check 54: avi::proofs::avi_chunk_step_exact::{closure#3}.pointer_dereference.3
 	 - Status: SUCCESS
 	 - Description: "dereference failure: deallocated dynamic object"
-	 - Location: crates/al-media/src/avi.rs:1914:57 in function avi::proofs::avi_chunk_step_exact::{closure#3}
+	 - Location: crates/al-media/src/avi.rs:2171:57 in function avi::proofs::avi_chunk_step_exact::{closure#3}
 
 Check 55: avi::proofs::avi_chunk_step_exact::{closure#3}.pointer_dereference.4
 	 - Status: SUCCESS
 	 - Description: "dereference failure: dead object"
-	 - Location: crates/al-media/src/avi.rs:1914:57 in function avi::proofs::avi_chunk_step_exact::{closure#3}
+	 - Location: crates/al-media/src/avi.rs:2171:57 in function avi::proofs::avi_chunk_step_exact::{closure#3}
 
 Check 56: avi::proofs::avi_chunk_step_exact::{closure#3}.pointer_dereference.5
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer outside object bounds"
-	 - Location: crates/al-media/src/avi.rs:1914:57 in function avi::proofs::avi_chunk_step_exact::{closure#3}
+	 - Location: crates/al-media/src/avi.rs:2171:57 in function avi::proofs::avi_chunk_step_exact::{closure#3}
 
 Check 57: avi::proofs::avi_chunk_step_exact::{closure#3}.pointer_dereference.6
 	 - Status: SUCCESS
 	 - Description: "dereference failure: invalid integer address"
-	 - Location: crates/al-media/src/avi.rs:1914:57 in function avi::proofs::avi_chunk_step_exact::{closure#3}
+	 - Location: crates/al-media/src/avi.rs:2171:57 in function avi::proofs::avi_chunk_step_exact::{closure#3}
 
 Check 58: avi::proofs::avi_chunk_step_exact::{closure#4}.pointer_dereference.1
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer NULL"
-	 - Location: crates/al-media/src/avi.rs:1941:83 in function avi::proofs::avi_chunk_step_exact::{closure#4}
+	 - Location: crates/al-media/src/avi.rs:2198:83 in function avi::proofs::avi_chunk_step_exact::{closure#4}
 
 Check 59: avi::proofs::avi_chunk_step_exact::{closure#4}.pointer_dereference.2
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer invalid"
-	 - Location: crates/al-media/src/avi.rs:1941:83 in function avi::proofs::avi_chunk_step_exact::{closure#4}
+	 - Location: crates/al-media/src/avi.rs:2198:83 in function avi::proofs::avi_chunk_step_exact::{closure#4}
 
 Check 60: avi::proofs::avi_chunk_step_exact::{closure#4}.pointer_dereference.3
 	 - Status: SUCCESS
 	 - Description: "dereference failure: deallocated dynamic object"
-	 - Location: crates/al-media/src/avi.rs:1941:83 in function avi::proofs::avi_chunk_step_exact::{closure#4}
+	 - Location: crates/al-media/src/avi.rs:2198:83 in function avi::proofs::avi_chunk_step_exact::{closure#4}
 
 Check 61: avi::proofs::avi_chunk_step_exact::{closure#4}.pointer_dereference.4
 	 - Status: SUCCESS
 	 - Description: "dereference failure: dead object"
-	 - Location: crates/al-media/src/avi.rs:1941:83 in function avi::proofs::avi_chunk_step_exact::{closure#4}
+	 - Location: crates/al-media/src/avi.rs:2198:83 in function avi::proofs::avi_chunk_step_exact::{closure#4}
 
 Check 62: avi::proofs::avi_chunk_step_exact::{closure#4}.pointer_dereference.5
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer outside object bounds"
-	 - Location: crates/al-media/src/avi.rs:1941:83 in function avi::proofs::avi_chunk_step_exact::{closure#4}
+	 - Location: crates/al-media/src/avi.rs:2198:83 in function avi::proofs::avi_chunk_step_exact::{closure#4}
 
 Check 63: avi::proofs::avi_chunk_step_exact::{closure#4}.pointer_dereference.6
 	 - Status: SUCCESS
 	 - Description: "dereference failure: invalid integer address"
-	 - Location: crates/al-media/src/avi.rs:1941:83 in function avi::proofs::avi_chunk_step_exact::{closure#4}
+	 - Location: crates/al-media/src/avi.rs:2198:83 in function avi::proofs::avi_chunk_step_exact::{closure#4}
 
 Check 64: avi::proofs::avi_chunk_step_exact::{closure#1}.pointer_dereference.1
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer NULL"
-	 - Location: crates/al-media/src/avi.rs:1911:78 in function avi::proofs::avi_chunk_step_exact::{closure#1}
+	 - Location: crates/al-media/src/avi.rs:2168:78 in function avi::proofs::avi_chunk_step_exact::{closure#1}
 
 Check 65: avi::proofs::avi_chunk_step_exact::{closure#1}.pointer_dereference.2
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer invalid"
-	 - Location: crates/al-media/src/avi.rs:1911:78 in function avi::proofs::avi_chunk_step_exact::{closure#1}
+	 - Location: crates/al-media/src/avi.rs:2168:78 in function avi::proofs::avi_chunk_step_exact::{closure#1}
 
 Check 66: avi::proofs::avi_chunk_step_exact::{closure#1}.pointer_dereference.3
 	 - Status: SUCCESS
 	 - Description: "dereference failure: deallocated dynamic object"
-	 - Location: crates/al-media/src/avi.rs:1911:78 in function avi::proofs::avi_chunk_step_exact::{closure#1}
+	 - Location: crates/al-media/src/avi.rs:2168:78 in function avi::proofs::avi_chunk_step_exact::{closure#1}
 
 Check 67: avi::proofs::avi_chunk_step_exact::{closure#1}.pointer_dereference.4
 	 - Status: SUCCESS
 	 - Description: "dereference failure: dead object"
-	 - Location: crates/al-media/src/avi.rs:1911:78 in function avi::proofs::avi_chunk_step_exact::{closure#1}
+	 - Location: crates/al-media/src/avi.rs:2168:78 in function avi::proofs::avi_chunk_step_exact::{closure#1}
 
 Check 68: avi::proofs::avi_chunk_step_exact::{closure#1}.pointer_dereference.5
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer outside object bounds"
-	 - Location: crates/al-media/src/avi.rs:1911:78 in function avi::proofs::avi_chunk_step_exact::{closure#1}
+	 - Location: crates/al-media/src/avi.rs:2168:78 in function avi::proofs::avi_chunk_step_exact::{closure#1}
 
 Check 69: avi::proofs::avi_chunk_step_exact::{closure#1}.pointer_dereference.6
 	 - Status: SUCCESS
 	 - Description: "dereference failure: invalid integer address"
-	 - Location: crates/al-media/src/avi.rs:1911:78 in function avi::proofs::avi_chunk_step_exact::{closure#1}
+	 - Location: crates/al-media/src/avi.rs:2168:78 in function avi::proofs::avi_chunk_step_exact::{closure#1}
 
 Check 70: std::option::Option::<u64>::is_some.pointer_dereference.1
 	 - Status: SUCCESS
@@ -1604,157 +2228,165 @@ Check 75: std::option::Option::<u64>::is_some.pointer_dereference.6
 Check 76: avi::proofs::avi_chunk_step_exact.pointer_dereference.1
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer NULL"
-	 - Location: crates/al-media/src/avi.rs:1944:38 in function avi::proofs::avi_chunk_step_exact
+	 - Location: crates/al-media/src/avi.rs:2201:38 in function avi::proofs::avi_chunk_step_exact
 
 Check 77: avi::proofs::avi_chunk_step_exact.pointer_dereference.2
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer invalid"
-	 - Location: crates/al-media/src/avi.rs:1944:38 in function avi::proofs::avi_chunk_step_exact
+	 - Location: crates/al-media/src/avi.rs:2201:38 in function avi::proofs::avi_chunk_step_exact
 
 Check 78: avi::proofs::avi_chunk_step_exact.pointer_dereference.3
 	 - Status: SUCCESS
 	 - Description: "dereference failure: deallocated dynamic object"
-	 - Location: crates/al-media/src/avi.rs:1944:38 in function avi::proofs::avi_chunk_step_exact
+	 - Location: crates/al-media/src/avi.rs:2201:38 in function avi::proofs::avi_chunk_step_exact
 
 Check 79: avi::proofs::avi_chunk_step_exact.pointer_dereference.4
 	 - Status: SUCCESS
 	 - Description: "dereference failure: dead object"
-	 - Location: crates/al-media/src/avi.rs:1944:38 in function avi::proofs::avi_chunk_step_exact
+	 - Location: crates/al-media/src/avi.rs:2201:38 in function avi::proofs::avi_chunk_step_exact
 
 Check 80: avi::proofs::avi_chunk_step_exact.pointer_dereference.5
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer outside object bounds"
-	 - Location: crates/al-media/src/avi.rs:1944:38 in function avi::proofs::avi_chunk_step_exact
+	 - Location: crates/al-media/src/avi.rs:2201:38 in function avi::proofs::avi_chunk_step_exact
 
 Check 81: avi::proofs::avi_chunk_step_exact.pointer_dereference.6
 	 - Status: SUCCESS
 	 - Description: "dereference failure: invalid integer address"
-	 - Location: crates/al-media/src/avi.rs:1944:38 in function avi::proofs::avi_chunk_step_exact
+	 - Location: crates/al-media/src/avi.rs:2201:38 in function avi::proofs::avi_chunk_step_exact
 
 Check 82: <avi::AviChunkBoundaryError as std::cmp::PartialEq>::eq.pointer_dereference.1
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer NULL"
-	 - Location: crates/al-media/src/avi.rs:448:30 in function <avi::AviChunkBoundaryError as std::cmp::PartialEq>::eq
+	 - Location: crates/al-media/src/avi.rs:464:30 in function <avi::AviChunkBoundaryError as std::cmp::PartialEq>::eq
 
 Check 83: <avi::AviChunkBoundaryError as std::cmp::PartialEq>::eq.pointer_dereference.2
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer invalid"
-	 - Location: crates/al-media/src/avi.rs:448:30 in function <avi::AviChunkBoundaryError as std::cmp::PartialEq>::eq
+	 - Location: crates/al-media/src/avi.rs:464:30 in function <avi::AviChunkBoundaryError as std::cmp::PartialEq>::eq
 
 Check 84: <avi::AviChunkBoundaryError as std::cmp::PartialEq>::eq.pointer_dereference.3
 	 - Status: SUCCESS
 	 - Description: "dereference failure: deallocated dynamic object"
-	 - Location: crates/al-media/src/avi.rs:448:30 in function <avi::AviChunkBoundaryError as std::cmp::PartialEq>::eq
+	 - Location: crates/al-media/src/avi.rs:464:30 in function <avi::AviChunkBoundaryError as std::cmp::PartialEq>::eq
 
 Check 85: <avi::AviChunkBoundaryError as std::cmp::PartialEq>::eq.pointer_dereference.4
 	 - Status: SUCCESS
 	 - Description: "dereference failure: dead object"
-	 - Location: crates/al-media/src/avi.rs:448:30 in function <avi::AviChunkBoundaryError as std::cmp::PartialEq>::eq
+	 - Location: crates/al-media/src/avi.rs:464:30 in function <avi::AviChunkBoundaryError as std::cmp::PartialEq>::eq
 
 Check 86: <avi::AviChunkBoundaryError as std::cmp::PartialEq>::eq.pointer_dereference.5
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer outside object bounds"
-	 - Location: crates/al-media/src/avi.rs:448:30 in function <avi::AviChunkBoundaryError as std::cmp::PartialEq>::eq
+	 - Location: crates/al-media/src/avi.rs:464:30 in function <avi::AviChunkBoundaryError as std::cmp::PartialEq>::eq
 
 Check 87: <avi::AviChunkBoundaryError as std::cmp::PartialEq>::eq.pointer_dereference.6
 	 - Status: SUCCESS
 	 - Description: "dereference failure: invalid integer address"
-	 - Location: crates/al-media/src/avi.rs:448:30 in function <avi::AviChunkBoundaryError as std::cmp::PartialEq>::eq
+	 - Location: crates/al-media/src/avi.rs:464:30 in function <avi::AviChunkBoundaryError as std::cmp::PartialEq>::eq
 
 Check 88: <avi::AviChunkBoundaryError as std::cmp::PartialEq>::eq.pointer_dereference.7
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer NULL"
-	 - Location: crates/al-media/src/avi.rs:448:30 in function <avi::AviChunkBoundaryError as std::cmp::PartialEq>::eq
+	 - Location: crates/al-media/src/avi.rs:464:30 in function <avi::AviChunkBoundaryError as std::cmp::PartialEq>::eq
 
 Check 89: <avi::AviChunkBoundaryError as std::cmp::PartialEq>::eq.pointer_dereference.8
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer invalid"
-	 - Location: crates/al-media/src/avi.rs:448:30 in function <avi::AviChunkBoundaryError as std::cmp::PartialEq>::eq
+	 - Location: crates/al-media/src/avi.rs:464:30 in function <avi::AviChunkBoundaryError as std::cmp::PartialEq>::eq
 
 Check 90: <avi::AviChunkBoundaryError as std::cmp::PartialEq>::eq.pointer_dereference.9
 	 - Status: SUCCESS
 	 - Description: "dereference failure: deallocated dynamic object"
-	 - Location: crates/al-media/src/avi.rs:448:30 in function <avi::AviChunkBoundaryError as std::cmp::PartialEq>::eq
+	 - Location: crates/al-media/src/avi.rs:464:30 in function <avi::AviChunkBoundaryError as std::cmp::PartialEq>::eq
 
 Check 91: <avi::AviChunkBoundaryError as std::cmp::PartialEq>::eq.pointer_dereference.10
 	 - Status: SUCCESS
 	 - Description: "dereference failure: dead object"
-	 - Location: crates/al-media/src/avi.rs:448:30 in function <avi::AviChunkBoundaryError as std::cmp::PartialEq>::eq
+	 - Location: crates/al-media/src/avi.rs:464:30 in function <avi::AviChunkBoundaryError as std::cmp::PartialEq>::eq
 
 Check 92: <avi::AviChunkBoundaryError as std::cmp::PartialEq>::eq.pointer_dereference.11
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer outside object bounds"
-	 - Location: crates/al-media/src/avi.rs:448:30 in function <avi::AviChunkBoundaryError as std::cmp::PartialEq>::eq
+	 - Location: crates/al-media/src/avi.rs:464:30 in function <avi::AviChunkBoundaryError as std::cmp::PartialEq>::eq
 
 Check 93: <avi::AviChunkBoundaryError as std::cmp::PartialEq>::eq.pointer_dereference.12
 	 - Status: SUCCESS
 	 - Description: "dereference failure: invalid integer address"
-	 - Location: crates/al-media/src/avi.rs:448:30 in function <avi::AviChunkBoundaryError as std::cmp::PartialEq>::eq
+	 - Location: crates/al-media/src/avi.rs:464:30 in function <avi::AviChunkBoundaryError as std::cmp::PartialEq>::eq
 
 
 SUMMARY:
  ** 0 of 93 failed
 
 VERIFICATION:- SUCCESSFUL
-Verification Time: 1.4535501s
+Verification Time: 1.4614022s
 
 Manual Harness Summary:
 Complete - 1 successfully verified harnesses, 0 failures, 1 total.
 
    Compiling al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.12s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.30s
 warning: the following packages contain code that will be rejected by a future version of Rust: al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
-note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 4`
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 3`
    Compiling al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.21s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.18s
 warning: the following packages contain code that will be rejected by a future version of Rust: al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
-note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 4`
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 3`
    Compiling al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.58s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.46s
 warning: the following packages contain code that will be rejected by a future version of Rust: al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
-note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 4`
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 3`
    Compiling al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.28s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.27s
 warning: the following packages contain code that will be rejected by a future version of Rust: al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
-note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 4`
-   Compiling al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.25s
-warning: the following packages contain code that will be rejected by a future version of Rust: al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
-note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 4`
-   Compiling al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.26s
-warning: the following packages contain code that will be rejected by a future version of Rust: al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
-note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 4`
-   Compiling al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.36s
-warning: the following packages contain code that will be rejected by a future version of Rust: al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
-note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 4`
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 3`
    Compiling al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
     Finished `test` profile [unoptimized + debuginfo] target(s) in 0.23s
 warning: the following packages contain code that will be rejected by a future version of Rust: al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
-note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 4`
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 3`
+   Compiling al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.22s
+warning: the following packages contain code that will be rejected by a future version of Rust: al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 3`
+   Compiling al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.39s
+warning: the following packages contain code that will be rejected by a future version of Rust: al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 3`
+   Compiling al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.19s
+warning: the following packages contain code that will be rejected by a future version of Rust: al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 3`
+   Compiling al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.18s
+warning: the following packages contain code that will be rejected by a future version of Rust: al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 3`
+   Compiling al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.23s
+warning: the following packages contain code that will be rejected by a future version of Rust: al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 3`
    Compiling al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
     Finished `test` profile [unoptimized + debuginfo] target(s) in 0.16s
 warning: the following packages contain code that will be rejected by a future version of Rust: al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
-note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 4`
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 3`
 	Command being timed: "cargo kani -p al-media --tests --harness avi_chunk_step_exact -Z stubbing"
-	User time (seconds): 5.65
-	System time (seconds): 0.89
-	Percent of CPU this job got: 101%
-	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:06.46
+	User time (seconds): 6.38
+	System time (seconds): 1.18
+	Percent of CPU this job got: 78%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:09.62
 	Average shared text size (kbytes): 0
 	Average unshared data size (kbytes): 0
 	Average stack size (kbytes): 0
 	Average total size (kbytes): 0
-	Maximum resident set size (kbytes): 331352
+	Maximum resident set size (kbytes): 338348
 	Average resident set size (kbytes): 0
 	Major (requiring I/O) page faults: 0
-	Minor (reclaiming a frame) page faults: 203274
-	Voluntary context switches: 4212
-	Involuntary context switches: 106
+	Minor (reclaiming a frame) page faults: 238514
+	Voluntary context switches: 4637
+	Involuntary context switches: 127
 	Swaps: 0
-	File system inputs: 624
-	File system outputs: 63256
+	File system inputs: 0
+	File system outputs: 69496
 	Socket messages sent: 0
 	Socket messages received: 0
 	Signals delivered: 0

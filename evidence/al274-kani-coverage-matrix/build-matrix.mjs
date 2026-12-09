@@ -10,7 +10,7 @@ const mp4TheoremEvidence = "evidence/al274-mp4-arbitrary-length-theorem";
 const mp4CopyModelEvidence = "evidence/al274-mp4-c1-c2-arbitrary-theorem";
 const mp4TableMapModelEvidence = "evidence/al274-mp4-c1-table-map-arbitrary";
 const mp4CallerLoopModelEvidence = "evidence/al274-mp4-c1-caller-loop-induction";
-const baseline = "993e055da3051d3ff5d403e3fc63cceb84647271";
+const baseline = "3d117bafbb2d69ddb78baa8f98c59bffa4664ed0";
 const runnerPath = "tools/run-formal-kani.mjs";
 const runner = fs.readFileSync(path.join(repo, runnerPath), "utf8");
 const priorMatrixPath = path.join(repo, outDir, "coverage-matrix.json");
@@ -2007,7 +2007,7 @@ const deterministic = [
 
 const matrix = {
   schema: "al274-kani-coverage-matrix/v1",
-  generated_at: "2026-12-06",
+  generated_at: "2026-12-10",
   baseline_origin_main: baseline,
   issue: "https://github.com/scarecrow173/audio-lens/issues/274",
   purpose:
@@ -2561,30 +2561,40 @@ if (priorMatrix?.cost_matrix) {
     ...groups["mp4-c1-caller-adapter"],
     ...groups["mp4-c1-spc2-outer-seam"],
   ];
-  matrix.cost_matrix.current_registry_extension = {
-    selected_members: extensionMembers,
-    current_member_count: rows.filter((r) => r.canonical_classification === "canonical local")
-      .length,
-    controlled_pack_verdict: "NotRun",
-    controlled_pack_elapsed_ms: null,
-    reason:
-      "既存 controlled pack は当時の85 member の実測。追加 member は別 selective lane の cost で、現行 controlled pack の wall time は未測定。合算して補間しない",
-    selective_group_evidence: [
-      verdictPath["wav-fmt"],
-      verdictPath["wav-writer-structure"],
-      verdictPath["avi-pcm-integration"],
-      verdictPath["avi-pcm-nan"],
-      verdictPath["mp4-c1-production-seam"],
-      verdictPath["mp4-c1-chunk-loop"],
-      verdictPath["mp4-c1-size-exhaustion"],
-      verdictPath["mp4-c1-caller-loop"],
-      verdictPath["mp4-c1-caller-success"],
-      verdictPath["mp4-c1-arbitrary-caller"],
-      verdictPath["mp4-c1-caller-adapter"],
-      verdictPath["mp4-c1-spc2-outer-seam"],
-    ],
-    boundary_evidence: "evidence/al274-wav-selective-closure/boundary-analysis.md",
-  };
+  const currentLocalHarnesses = rows
+    .filter((r) => r.canonical_classification === "canonical local")
+    .map((r) => r.harness);
+  const measuredMembers = new Set(matrix.cost_matrix.assurance_pack?.selected_members ?? []);
+  const measurementIsCurrent =
+    measuredMembers.size === currentLocalHarnesses.length &&
+    currentLocalHarnesses.every((h) => measuredMembers.has(h));
+  if (measurementIsCurrent) {
+    delete matrix.cost_matrix.current_registry_extension;
+  } else {
+    matrix.cost_matrix.current_registry_extension = {
+      selected_members: extensionMembers,
+      current_member_count: currentLocalHarnesses.length,
+      controlled_pack_verdict: "NotRun",
+      controlled_pack_elapsed_ms: null,
+      reason:
+        "既存 controlled pack は当時の85 member の実測。追加 member は別 selective lane の cost で、現行 controlled pack の wall time は未測定。合算して補間しない",
+      selective_group_evidence: [
+        verdictPath["wav-fmt"],
+        verdictPath["wav-writer-structure"],
+        verdictPath["avi-pcm-integration"],
+        verdictPath["avi-pcm-nan"],
+        verdictPath["mp4-c1-production-seam"],
+        verdictPath["mp4-c1-chunk-loop"],
+        verdictPath["mp4-c1-size-exhaustion"],
+        verdictPath["mp4-c1-caller-loop"],
+        verdictPath["mp4-c1-caller-success"],
+        verdictPath["mp4-c1-arbitrary-caller"],
+        verdictPath["mp4-c1-caller-adapter"],
+        verdictPath["mp4-c1-spc2-outer-seam"],
+      ],
+      boundary_evidence: "evidence/al274-wav-selective-closure/boundary-analysis.md",
+    };
+  }
   const measurementPath = matrix.cost_matrix.measurement_evidence;
   if (measurementPath && fs.existsSync(path.join(repo, measurementPath))) {
     const measurement = JSON.parse(fs.readFileSync(path.join(repo, measurementPath), "utf8"));
@@ -2707,7 +2717,7 @@ if (matrix.cost_matrix?.assurance_pack) {
 <!-- al274-cost-matrix-completion:start -->
 ## Controlled assurance-pack cost measurement
 
-最新の controlled lane は \`${pack.run_id}\` (${pack.lane_started_at})。wall time ${(pack.lane_wall_time_ms / 1000).toFixed(3)} s、selected member ${pack.selected_member_count}、recorded attempt ${pack.recorded_attempt_count}、missing ${pack.missing_attempts.length}。詳細は \`${pack.evidence_path}\` と \`evidence/al274-cost-matrix-completion/cost-measurement.md\`。
+最新の controlled lane は \`${pack.run_id}\` (${matrix.cost_matrix.run?.lane_started_at ?? "unknown"})。wall time ${(pack.lane_wall_time_ms / 1000).toFixed(3)} s、selected member ${pack.selected_member_count}、recorded attempt ${pack.recorded_attempt_count}、missing ${pack.missing_attempts.length}。詳細は \`${pack.evidence_path}\` と \`evidence/al274-cost-matrix-completion/cost-measurement.md\`。
 
 <!-- al274-cost-matrix-completion:end -->
 `;
@@ -2722,7 +2732,7 @@ for (const [g, c] of Object.entries(groupCost)) {
 }
 fs.writeFileSync(path.join(outDir, "coverage-matrix.md"), md);
 
-let cost = `# AL#274 assurance-cost matrix\n\nこの表は観測済み proof/group の費用を記録する。[完全 cost matrix の設計](cost-matrix-design.md)は Property/assurance pack、legacy inventory、mutation、cache/lane、再実行シナリオと比較条件を定義する。Property/pack は未計測で、欠測を補間しない。旧 whole-call timeout は proof 完了時間に含めない。\n\n## Group別 canonical/post-revert cost\n\n| group | lane | verdict | proofs | total elapsed | max RSS | 再実行costの解釈 | comparability |\n| --- | --- | --- | ---: | ---: | ---: | --- | --- |\n`;
+let cost = `# AL#274 assurance-cost matrix\n\nこの表は観測済み proof/group の費用を記録する。[完全 cost matrix の設計](cost-matrix-design.md)は Property/assurance pack、legacy inventory、mutation、cache/lane、再実行シナリオと比較条件を定義する。Property/pack aggregate の未計測項目は null/unmeasured のまま残し、欠測を補間しない。旧 whole-call timeout は proof 完了時間に含めない。\n\n## Group別 canonical/post-revert cost\n\n| group | lane | verdict | proofs | total elapsed | max RSS | 再実行costの解釈 | comparability |\n| --- | --- | --- | ---: | ---: | ---: | --- | --- |\n`;
 for (const [g, c] of Object.entries(groupCost)) {
   cost += `| \`${g}\` | ${c.lane} | ${c.verdict} | ${c.verified_proofs}/${c.selected_proofs} | ${(c.total_elapsed_ms / 1000).toFixed(3)} s | ${c.max_observed_rss_kb} KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |\n`;
 }

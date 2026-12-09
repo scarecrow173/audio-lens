@@ -78,7 +78,7 @@ MP4-TABLE-005 の Pass は有限形状 proof、prefix-step、parser oracle、mut
 
 ## cost matrix の解釈
 
-controlled assurance-pack lane は同一環境の measured lane として扱う。85/85 Pass、lane wall time、completed harness time、max RSS の数値は新検証の実行コスト evidence とする。一方、controlled lane と別々の group run、member level aggregate の差は別実行・cache・group 構成をまたぐため `partial`、legacy whole-call timeout は完了しない実行であるため `not-comparable` とする。未計測の process-tree peak RSS、cache reuse、rerun lane wall、proptest/Deferred/legacy cost は 0 や既存値で補わない。
+controlled assurance-pack lane は同一環境の measured lane として扱う。106/106 Pass、lane wall time、completed harness time、max RSS の数値は新検証の実行コスト evidence とする。一方、controlled lane と別々の group run、member level aggregate の差は別実行・cache・group 構成をまたぐため `partial`、legacy whole-call timeout は完了しない実行であるため `not-comparable` とする。未計測の process-tree peak RSS、cache reuse、rerun lane wall、proptest/Deferred/legacy cost は 0 や既存値で補わない。
 
 AC9 は「旧新検証の比較」を要求するが、旧 whole-call proof の多くは timeout で完了しなかった。reassessment では、完了時間や完了時ピークメモリが存在しないものを推定しないことを比較の結果として記録し、controlled assurance-pack measurement と comparison classification をもって AC9 を充足と解釈する。厳密に数値比だけを要求する解釈なら representative legacy measurement が必要になるが、その解釈は現行 cost evidence の設計意図とずれるため推奨しない。
 

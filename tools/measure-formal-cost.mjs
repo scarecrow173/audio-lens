@@ -22,8 +22,10 @@ function usage() {
     "usage:",
     "  node tools/measure-formal-cost.mjs --print-plan",
     "  node tools/measure-formal-cost.mjs --execute [--out <dir>] [--run-id <id>]",
+    "  node tools/measure-formal-cost.mjs --reaggregate [--out <dir>]",
     "",
     "--print-plan validates the assurance-pack measurement unit without running Kani.",
+    "--reaggregate rebuilds Aggregate/Comparison from recorded attempts without running Kani.",
   ].join("\n");
 }
 
@@ -31,6 +33,7 @@ function parseArgs(argv) {
   const args = {
     execute: false,
     printPlan: false,
+    reaggregate: false,
     out: DEFAULT_OUT,
     runId: null,
   };
@@ -38,6 +41,7 @@ function parseArgs(argv) {
     const a = argv[i];
     if (a === "--execute") args.execute = true;
     else if (a === "--print-plan") args.printPlan = true;
+    else if (a === "--reaggregate") args.reaggregate = true;
     else if (a === "--out") args.out = argv[++i];
     else if (a === "--run-id") args.runId = argv[++i];
     else if (a === "--help" || a === "-h") {
@@ -47,9 +51,9 @@ function parseArgs(argv) {
       throw new Error(`unknown argument: ${a}\n${usage()}`);
     }
   }
-  if (!args.execute && !args.printPlan) args.printPlan = true;
-  if (args.execute && args.printPlan)
-    throw new Error("--execute and --print-plan are mutually exclusive");
+  if (!args.execute && !args.printPlan && !args.reaggregate) args.printPlan = true;
+  if ([args.execute, args.printPlan, args.reaggregate].filter(Boolean).length !== 1)
+    throw new Error("--execute, --print-plan, and --reaggregate are mutually exclusive");
   return args;
 }
 
@@ -453,10 +457,11 @@ function aggregateCostMatrix({ plan, run, attempts, lane }) {
   const separateMaxRss = maxNumeric(
     Object.values(plan.matrix.group_costs ?? {}).map((g) => g.max_observed_rss_kb),
   );
+  const separateGroupCount = Object.keys(plan.matrix.group_costs ?? {}).length;
   const comparisons = [
     {
       comparison_id: "controlled-pack-vs-separate-group-sums",
-      older_or_baseline: "34 separate group measurements recorded in coverage-matrix.group_costs",
+      older_or_baseline: `${separateGroupCount} separate group measurements recorded in coverage-matrix.group_costs`,
       newer_or_candidate: `controlled assurance-pack lane ${run.run_id}`,
       metrics: ["proof observed elapsed", "max observed RSS", "verdict breakdown"],
       guarantee_difference:
@@ -752,6 +757,58 @@ function executeMeasurement(args, plan) {
   if (run.runner_verdict === "missing" || result.error) process.exitCode = 1;
 }
 
+function reaggregateEvidence(args, plan) {
+  if (plan.errors.length > 0)
+    throw new Error(`invalid measurement plan: ${plan.errors.join("; ")}`);
+  const outDir = path.resolve(REPO, args.out);
+  const evidencePath = path.join(outDir, "cost-measurement.json");
+  if (!fs.existsSync(evidencePath))
+    throw new Error(`measurement evidence missing: ${evidencePath}`);
+  const evidence = JSON.parse(fs.readFileSync(evidencePath, "utf8"));
+  if (evidence.schema !== "al274-cost-matrix-completion/v1")
+    throw new Error(`measurement evidence schema mismatch: ${evidence.schema}`);
+  const verdictPath = path.join(outDir, "kani", "verdict.json");
+  const runnerVerdict = fs.existsSync(verdictPath)
+    ? JSON.parse(fs.readFileSync(verdictPath, "utf8"))
+    : null;
+  const lane = {
+    wall_time_ms: evidence.run?.lane_wall_time_ms,
+    runner_cost_summary: runnerVerdict?.cost_summary ?? null,
+  };
+  const costMatrix = aggregateCostMatrix({
+    plan,
+    run: evidence.run,
+    attempts: evidence.attempts ?? [],
+    lane,
+  });
+  evidence.aggregates = {
+    assurance_pack: costMatrix.assurance_pack,
+    properties: costMatrix.property_aggregates,
+  };
+  evidence.rerun_scenarios = costMatrix.rerun_scenarios;
+  evidence.comparisons = costMatrix.comparisons;
+  evidence.missing_measurements = costMatrix.missing_measurements;
+  evidence.plan = {
+    selected_groups: plan.selected_groups,
+    selected_members: plan.selected_members,
+    legacy_inventory_excluded: plan.legacy_inventory_excluded,
+  };
+  evidence.reaggregation = {
+    at: new Date().toISOString(),
+    measurement_tool_revision: {
+      path: MEASURE_PATH,
+      sha256: sha256File(MEASURE_PATH),
+    },
+    note: "Kani was not rerun; Run and Attempt records are preserved while Aggregate/Comparison views were rebuilt",
+  };
+  writeJson(evidencePath, evidence);
+  writeMarkdownEvidence(outDir, costMatrix);
+  updateCoverageMatrix(costMatrix);
+  console.log(
+    `measure-formal-cost: reaggregated run=${evidence.run?.run_id} attempts=${(evidence.attempts ?? []).length}/${plan.selected_member_count}`,
+  );
+}
+
 function main() {
   const args = parseArgs(process.argv.slice(2));
   const plan = buildPlan();
@@ -759,6 +816,10 @@ function main() {
     const output = { ...plan, matrix: undefined, localRows: undefined };
     console.log(JSON.stringify(output, null, 2));
     if (plan.errors.length > 0) process.exitCode = 1;
+    return;
+  }
+  if (args.reaggregate) {
+    reaggregateEvidence(args, plan);
     return;
   }
   executeMeasurement(args, plan);

@@ -1,4 +1,4 @@
-# exit=0 signal= timedOut=false error= elapsed_ms=45343 max_rss_kb=340140
+# exit=0 signal= timedOut=false error= elapsed_ms=10068 max_rss_kb=347796
 Kani Rust Verifier 0.68.0 (cargo plugin)
 CBMC 6.11.0
 warning: unused variable: `metric`
@@ -86,14 +86,44 @@ warning: use of an unstable feature
   = note: requested on the command line with `--force-warn unstable-features`
 
 warning: trailing semicolon in macro used in expression position
-    --> crates/al-media/src/mp4.rs:2654:29
+    --> crates/al-media/src/avi.rs:2012:18
      |
-2654 | ...=> asser...ne()),
+2012 | ...=> asser...ne()),
      |       ^^^^^...^^^^^
      |
      = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
      = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
      = note: `#[warn(semicolon_in_expressions_from_non_local_macros)]` (part of `#[warn(future_incompatible)]`) on by default
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/avi.rs:2013:18
+     |
+2013 | ...=> asser...ne()),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/mp4.rs:3281:29
+     |
+3281 | ...=> asser...ne()),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/wav.rs:1770:21
+     |
+1770 | ...=> asser...7258),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
      = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 warning: unused variable: `i`
@@ -111,17 +141,17 @@ help: if this is intentional, prefix it with an underscore
     |              +
 
 warning: constant `CHUNK_MAP_MAX_SAMPLES` is never used
-    --> crates/al-media/src/mp4.rs:2027:11
+    --> crates/al-media/src/mp4.rs:2047:11
      |
-2027 | ...st CHUNK...MPLES: u...
+2047 | ...st CHUNK...MPLES: u...
      |       ^^^^^...^^^^^
      |
      = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
 
 warning: constant `CHUNK_MAP_MAX_SAMPLES_PER_CHUNK_PROOF` is never used
-    --> crates/al-media/src/mp4.rs:2028:11
+    --> crates/al-media/src/mp4.rs:2048:11
      |
-2028 | ...st CHUNK...PROOF: u...
+2048 | ...st CHUNK...PROOF: u...
      |       ^^^^^...^^^^^
 
 warning: use of an unstable feature
@@ -217,9 +247,9 @@ warning: use of an unstable feature
   = note: requested on the command line with `--force-warn unstable-features`
 
 warning: trailing semicolon in macro used in expression position
-    --> crates/al-media/src/mp4.rs:2654:29
+    --> crates/al-media/src/avi.rs:2012:18
      |
-2654 | ...=> asser...ne()),
+2012 | ...=> asser...ne()),
      |       ^^^^^...^^^^^
      |
      = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
@@ -227,18 +257,48 @@ warning: trailing semicolon in macro used in expression position
      = note: `#[warn(semicolon_in_expressions_from_non_local_macros)]` (part of `#[warn(future_incompatible)]`) on by default
      = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
 
-warning: constant `CHUNK_MAP_MAX_SAMPLES` is never used
-    --> crates/al-media/src/mp4.rs:2027:11
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/avi.rs:2013:18
      |
-2027 | ...st CHUNK...MPLES: u...
+2013 | ...=> asser...ne()),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/mp4.rs:3281:29
+     |
+3281 | ...=> asser...ne()),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/wav.rs:1770:21
+     |
+1770 | ...=> asser...7258),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: constant `CHUNK_MAP_MAX_SAMPLES` is never used
+    --> crates/al-media/src/mp4.rs:2047:11
+     |
+2047 | ...st CHUNK...MPLES: u...
      |       ^^^^^...^^^^^
      |
      = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
 
 warning: constant `CHUNK_MAP_MAX_SAMPLES_PER_CHUNK_PROOF` is never used
-    --> crates/al-media/src/mp4.rs:2028:11
+    --> crates/al-media/src/mp4.rs:2048:11
      |
-2028 | ...st CHUNK...PROOF: u...
+2048 | ...st CHUNK...PROOF: u...
      |       ^^^^^...^^^^^
 
 warning: use of an unstable feature
@@ -342,9 +402,9 @@ warning: use of an unstable feature
   = note: requested on the command line with `--force-warn unstable-features`
 
 warning: trailing semicolon in macro used in expression position
-    --> crates/al-media/src/mp4.rs:2654:29
+    --> crates/al-media/src/avi.rs:2012:18
      |
-2654 | ...=> asser...ne()),
+2012 | ...=> asser...ne()),
      |       ^^^^^...^^^^^
      |
      = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
@@ -352,18 +412,48 @@ warning: trailing semicolon in macro used in expression position
      = note: `#[warn(semicolon_in_expressions_from_non_local_macros)]` (part of `#[warn(future_incompatible)]`) on by default
      = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
 
-warning: constant `CHUNK_MAP_MAX_SAMPLES` is never used
-    --> crates/al-media/src/mp4.rs:2027:11
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/avi.rs:2013:18
      |
-2027 | ...st CHUNK...MPLES: u...
+2013 | ...=> asser...ne()),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/mp4.rs:3281:29
+     |
+3281 | ...=> asser...ne()),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/wav.rs:1770:21
+     |
+1770 | ...=> asser...7258),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: constant `CHUNK_MAP_MAX_SAMPLES` is never used
+    --> crates/al-media/src/mp4.rs:2047:11
+     |
+2047 | ...st CHUNK...MPLES: u...
      |       ^^^^^...^^^^^
      |
      = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
 
 warning: constant `CHUNK_MAP_MAX_SAMPLES_PER_CHUNK_PROOF` is never used
-    --> crates/al-media/src/mp4.rs:2028:11
+    --> crates/al-media/src/mp4.rs:2048:11
      |
-2028 | ...st CHUNK...PROOF: u...
+2048 | ...st CHUNK...PROOF: u...
      |       ^^^^^...^^^^^
 
 warning: use of an unstable feature
@@ -481,9 +571,9 @@ warning: use of an unstable feature
   = note: requested on the command line with `--force-warn unstable-features`
 
 warning: trailing semicolon in macro used in expression position
-    --> crates/al-media/src/mp4.rs:2654:29
+    --> crates/al-media/src/avi.rs:2012:18
      |
-2654 | ...=> asser...ne()),
+2012 | ...=> asser...ne()),
      |       ^^^^^...^^^^^
      |
      = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
@@ -491,18 +581,48 @@ warning: trailing semicolon in macro used in expression position
      = note: `#[warn(semicolon_in_expressions_from_non_local_macros)]` (part of `#[warn(future_incompatible)]`) on by default
      = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
 
-warning: constant `CHUNK_MAP_MAX_SAMPLES` is never used
-    --> crates/al-media/src/mp4.rs:2027:11
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/avi.rs:2013:18
      |
-2027 | ...st CHUNK...MPLES: u...
+2013 | ...=> asser...ne()),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/mp4.rs:3281:29
+     |
+3281 | ...=> asser...ne()),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/wav.rs:1770:21
+     |
+1770 | ...=> asser...7258),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: constant `CHUNK_MAP_MAX_SAMPLES` is never used
+    --> crates/al-media/src/mp4.rs:2047:11
+     |
+2047 | ...st CHUNK...MPLES: u...
      |       ^^^^^...^^^^^
      |
      = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
 
 warning: constant `CHUNK_MAP_MAX_SAMPLES_PER_CHUNK_PROOF` is never used
-    --> crates/al-media/src/mp4.rs:2028:11
+    --> crates/al-media/src/mp4.rs:2048:11
      |
-2028 | ...st CHUNK...PROOF: u...
+2048 | ...st CHUNK...PROOF: u...
      |       ^^^^^...^^^^^
 
 warning: use of an unstable feature
@@ -620,9 +740,9 @@ warning: use of an unstable feature
   = note: requested on the command line with `--force-warn unstable-features`
 
 warning: trailing semicolon in macro used in expression position
-    --> crates/al-media/src/mp4.rs:2654:29
+    --> crates/al-media/src/avi.rs:2012:18
      |
-2654 | ...=> asser...ne()),
+2012 | ...=> asser...ne()),
      |       ^^^^^...^^^^^
      |
      = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
@@ -630,18 +750,48 @@ warning: trailing semicolon in macro used in expression position
      = note: `#[warn(semicolon_in_expressions_from_non_local_macros)]` (part of `#[warn(future_incompatible)]`) on by default
      = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
 
-warning: constant `CHUNK_MAP_MAX_SAMPLES` is never used
-    --> crates/al-media/src/mp4.rs:2027:11
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/avi.rs:2013:18
      |
-2027 | ...st CHUNK...MPLES: u...
+2013 | ...=> asser...ne()),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/mp4.rs:3281:29
+     |
+3281 | ...=> asser...ne()),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/wav.rs:1770:21
+     |
+1770 | ...=> asser...7258),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: constant `CHUNK_MAP_MAX_SAMPLES` is never used
+    --> crates/al-media/src/mp4.rs:2047:11
+     |
+2047 | ...st CHUNK...MPLES: u...
      |       ^^^^^...^^^^^
      |
      = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
 
 warning: constant `CHUNK_MAP_MAX_SAMPLES_PER_CHUNK_PROOF` is never used
-    --> crates/al-media/src/mp4.rs:2028:11
+    --> crates/al-media/src/mp4.rs:2048:11
      |
-2028 | ...st CHUNK...PROOF: u...
+2048 | ...st CHUNK...PROOF: u...
      |       ^^^^^...^^^^^
 
 warning: use of an unstable feature
@@ -745,9 +895,9 @@ warning: use of an unstable feature
   = note: requested on the command line with `--force-warn unstable-features`
 
 warning: trailing semicolon in macro used in expression position
-    --> crates/al-media/src/mp4.rs:2654:29
+    --> crates/al-media/src/avi.rs:2012:18
      |
-2654 | ...=> asser...ne()),
+2012 | ...=> asser...ne()),
      |       ^^^^^...^^^^^
      |
      = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
@@ -755,18 +905,48 @@ warning: trailing semicolon in macro used in expression position
      = note: `#[warn(semicolon_in_expressions_from_non_local_macros)]` (part of `#[warn(future_incompatible)]`) on by default
      = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
 
-warning: constant `CHUNK_MAP_MAX_SAMPLES` is never used
-    --> crates/al-media/src/mp4.rs:2027:11
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/avi.rs:2013:18
      |
-2027 | ...st CHUNK...MPLES: u...
+2013 | ...=> asser...ne()),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/mp4.rs:3281:29
+     |
+3281 | ...=> asser...ne()),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/wav.rs:1770:21
+     |
+1770 | ...=> asser...7258),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: constant `CHUNK_MAP_MAX_SAMPLES` is never used
+    --> crates/al-media/src/mp4.rs:2047:11
+     |
+2047 | ...st CHUNK...MPLES: u...
      |       ^^^^^...^^^^^
      |
      = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
 
 warning: constant `CHUNK_MAP_MAX_SAMPLES_PER_CHUNK_PROOF` is never used
-    --> crates/al-media/src/mp4.rs:2028:11
+    --> crates/al-media/src/mp4.rs:2048:11
      |
-2028 | ...st CHUNK...PROOF: u...
+2048 | ...st CHUNK...PROOF: u...
      |       ^^^^^...^^^^^
 
 warning: use of an unstable feature
@@ -870,9 +1050,9 @@ warning: use of an unstable feature
   = note: requested on the command line with `--force-warn unstable-features`
 
 warning: trailing semicolon in macro used in expression position
-    --> crates/al-media/src/mp4.rs:2654:29
+    --> crates/al-media/src/avi.rs:2012:18
      |
-2654 | ...=> asser...ne()),
+2012 | ...=> asser...ne()),
      |       ^^^^^...^^^^^
      |
      = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
@@ -880,18 +1060,48 @@ warning: trailing semicolon in macro used in expression position
      = note: `#[warn(semicolon_in_expressions_from_non_local_macros)]` (part of `#[warn(future_incompatible)]`) on by default
      = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
 
-warning: constant `CHUNK_MAP_MAX_SAMPLES` is never used
-    --> crates/al-media/src/mp4.rs:2027:11
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/avi.rs:2013:18
      |
-2027 | ...st CHUNK...MPLES: u...
+2013 | ...=> asser...ne()),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/mp4.rs:3281:29
+     |
+3281 | ...=> asser...ne()),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/wav.rs:1770:21
+     |
+1770 | ...=> asser...7258),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: constant `CHUNK_MAP_MAX_SAMPLES` is never used
+    --> crates/al-media/src/mp4.rs:2047:11
+     |
+2047 | ...st CHUNK...MPLES: u...
      |       ^^^^^...^^^^^
      |
      = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
 
 warning: constant `CHUNK_MAP_MAX_SAMPLES_PER_CHUNK_PROOF` is never used
-    --> crates/al-media/src/mp4.rs:2028:11
+    --> crates/al-media/src/mp4.rs:2048:11
      |
-2028 | ...st CHUNK...PROOF: u...
+2048 | ...st CHUNK...PROOF: u...
      |       ^^^^^...^^^^^
 
 warning: use of an unstable feature
@@ -995,9 +1205,9 @@ warning: use of an unstable feature
   = note: requested on the command line with `--force-warn unstable-features`
 
 warning: trailing semicolon in macro used in expression position
-    --> crates/al-media/src/mp4.rs:2654:29
+    --> crates/al-media/src/avi.rs:2012:18
      |
-2654 | ...=> asser...ne()),
+2012 | ...=> asser...ne()),
      |       ^^^^^...^^^^^
      |
      = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
@@ -1005,18 +1215,48 @@ warning: trailing semicolon in macro used in expression position
      = note: `#[warn(semicolon_in_expressions_from_non_local_macros)]` (part of `#[warn(future_incompatible)]`) on by default
      = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
 
-warning: constant `CHUNK_MAP_MAX_SAMPLES` is never used
-    --> crates/al-media/src/mp4.rs:2027:11
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/avi.rs:2013:18
      |
-2027 | ...st CHUNK...MPLES: u...
+2013 | ...=> asser...ne()),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/mp4.rs:3281:29
+     |
+3281 | ...=> asser...ne()),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/wav.rs:1770:21
+     |
+1770 | ...=> asser...7258),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: constant `CHUNK_MAP_MAX_SAMPLES` is never used
+    --> crates/al-media/src/mp4.rs:2047:11
+     |
+2047 | ...st CHUNK...MPLES: u...
      |       ^^^^^...^^^^^
      |
      = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
 
 warning: constant `CHUNK_MAP_MAX_SAMPLES_PER_CHUNK_PROOF` is never used
-    --> crates/al-media/src/mp4.rs:2028:11
+    --> crates/al-media/src/mp4.rs:2048:11
      |
-2028 | ...st CHUNK...PROOF: u...
+2048 | ...st CHUNK...PROOF: u...
      |       ^^^^^...^^^^^
 
 warning: use of an unstable feature
@@ -1120,9 +1360,9 @@ warning: use of an unstable feature
   = note: requested on the command line with `--force-warn unstable-features`
 
 warning: trailing semicolon in macro used in expression position
-    --> crates/al-media/src/mp4.rs:2654:29
+    --> crates/al-media/src/avi.rs:2012:18
      |
-2654 | ...=> asser...ne()),
+2012 | ...=> asser...ne()),
      |       ^^^^^...^^^^^
      |
      = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
@@ -1130,18 +1370,402 @@ warning: trailing semicolon in macro used in expression position
      = note: `#[warn(semicolon_in_expressions_from_non_local_macros)]` (part of `#[warn(future_incompatible)]`) on by default
      = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
 
-warning: constant `CHUNK_MAP_MAX_SAMPLES` is never used
-    --> crates/al-media/src/mp4.rs:2027:11
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/avi.rs:2013:18
      |
-2027 | ...st CHUNK...MPLES: u...
+2013 | ...=> asser...ne()),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/mp4.rs:3281:29
+     |
+3281 | ...=> asser...ne()),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/wav.rs:1770:21
+     |
+1770 | ...=> asser...7258),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: constant `CHUNK_MAP_MAX_SAMPLES` is never used
+    --> crates/al-media/src/mp4.rs:2047:11
+     |
+2047 | ...st CHUNK...MPLES: u...
      |       ^^^^^...^^^^^
      |
      = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
 
 warning: constant `CHUNK_MAP_MAX_SAMPLES_PER_CHUNK_PROOF` is never used
-    --> crates/al-media/src/mp4.rs:2028:11
+    --> crates/al-media/src/mp4.rs:2048:11
      |
-2028 | ...st CHUNK...PROOF: u...
+2048 | ...st CHUNK...PROOF: u...
+     |       ^^^^^...^^^^^
+
+warning: use of an unstable feature
+ --> <crate attribute>:1:12
+  |
+1 | ...re(register_tool)]
+  |       ^^^^^^^^^^^^^
+  |
+  = note: requested on the command line with `--force-warn unstable-features`
+
+warning: unused variable: `index`
+  --> crates/al-media/tests/pcm_nan_classification.rs:72:10
+   |
+72 |       for (index, (&sample, &(wire, widened))) in audio.samples.iter().zip(expected).enu...
+   |            ^^^^^
+...
+75 | /             assert!(
+76 | |                 nan64(actual),
+77 | |                 "sample {index}: {wire:08x} widened to {actual:016x}"
+78 | |             );
+   | |_____________- you might have meant to use string interpolation in this string literal
+79 |           } else {
+80 |               asser...ing");
+   |               -----...----- you might have meant to use string interpolation in this string literal
+   |
+   = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+help: if this is intentional, prefix it with an underscore
+   |
+72 |     for (_index, (&sample, &(wire, widened))) in audio.samples.iter().zip(expected).enumerate() {
+   |          +
+
+warning: unused variable: `index`
+   --> crates/al-media/tests/pcm_nan_classification.rs:152:10
+    |
+152 |       for (index, (...
+    |            ^^^^^
+...
+157 | /             assert!(
+158 | |                 n...
+159 | |                 "...
+160 | |             );
+    | |_____________- you might have meant to use string interpolation in this string literal
+161 |           } else {
+162 | /             asser...
+163 | |                 a...
+164 | |                 "...
+165 | |             );
+    | |_____________- you might have meant to use string interpolation in this string literal
+    |
+help: if this is intentional, prefix it with an underscore
+    |
+152 |     for (_index, (&bytes, &(narrowed, input, _))) in
+    |          +
+
+warning: use of an unstable feature
+ --> <crate attribute>:1:12
+  |
+1 | ...re(register_tool)]
+  |       ^^^^^^^^^^^^^
+  |
+  = note: requested on the command line with `--force-warn unstable-features`
+
+warning: unused variable: `metric`
+  --> crates/al-testkit/src/expect.rs:62:25
+   |
+62 |   pub fn expect_close_u64(metric: &...
+   |                           ^^^^^^
+63 |       let diff = expected.abs_diff(...
+64 | /     assert!(
+65 | |         diff <= tol,
+66 | |         "{metric}: expected {expe...
+67 | |     );
+   | |_____- you might have meant to use string interpolation in this string literal
+   |
+   = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+help: if this is intentional, prefix it with an underscore
+   |
+62 | pub fn expect_close_u64(_metric: &str, expected: u64, actual: u64, tol: u64) {
+   |                         +
+
+warning: unused variable: `metric`
+  --> crates/al-testkit/src/expect.rs:72:23
+   |
+72 |   pub fn expect_between(metric: &...
+   |                         ^^^^^^
+73 | /     assert!(
+74 | |         actual >= lo && actual ...
+75 | |         "{metric}: expected [{l...
+76 | |     );
+   | |_____- you might have meant to use string interpolation in this string literal
+   |
+help: if this is intentional, prefix it with an underscore
+   |
+72 | pub fn expect_between(_metric: &str, lo: f64, hi: f64, actual: f64) {
+   |                       +
+
+warning: unused variable: `metric`
+  --> crates/al-testkit/src/expect.rs:81:20
+   |
+81 | pub fn expect_true(metric: &str, ok: bool, detail: impl ...
+   |                    ^^^^^^
+82 |     asser...il}");
+   |     -----...----- you might have meant to use string interpolation in this string literal
+   |
+help: if this is intentional, prefix it with an underscore
+   |
+81 | pub fn expect_true(_metric: &str, ok: bool, detail: impl std::fmt::Display) {
+   |                    +
+
+warning: unused variable: `detail`
+  --> crates/al-testkit/src/expect.rs:81:44
+   |
+81 | pub fn expect_true(metric: &str, ok: bool, detail: impl ...
+   |                                            ^^^^^^
+82 |     asser...il}");
+   |     -----...----- you might have meant to use string interpolation in this string literal
+   |
+help: if this is intentional, prefix it with an underscore
+   |
+81 | pub fn expect_true(metric: &str, ok: bool, _detail: impl std::fmt::Display) {
+   |                                            +
+
+warning: use of an unstable feature
+ --> <crate attribute>:1:12
+  |
+1 | ...re(register_tool)]
+  |       ^^^^^^^^^^^^^
+  |
+  = note: requested on the command line with `--force-warn unstable-features`
+
+warning: use of an unstable feature
+ --> <crate attribute>:1:12
+  |
+1 | ...re(register_tool)]
+  |       ^^^^^^^^^^^^^
+  |
+  = note: requested on the command line with `--force-warn unstable-features`
+
+warning: use of an unstable feature
+ --> <crate attribute>:1:12
+  |
+1 | ...re(register_tool)]
+  |       ^^^^^^^^^^^^^
+  |
+  = note: requested on the command line with `--force-warn unstable-features`
+
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/avi.rs:2012:18
+     |
+2012 | ...=> asser...ne()),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: `#[warn(semicolon_in_expressions_from_non_local_macros)]` (part of `#[warn(future_incompatible)]`) on by default
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/avi.rs:2013:18
+     |
+2013 | ...=> asser...ne()),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/mp4.rs:3281:29
+     |
+3281 | ...=> asser...ne()),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/wav.rs:1770:21
+     |
+1770 | ...=> asser...7258),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: constant `CHUNK_MAP_MAX_SAMPLES` is never used
+    --> crates/al-media/src/mp4.rs:2047:11
+     |
+2047 | ...st CHUNK...MPLES: u...
+     |       ^^^^^...^^^^^
+     |
+     = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: constant `CHUNK_MAP_MAX_SAMPLES_PER_CHUNK_PROOF` is never used
+    --> crates/al-media/src/mp4.rs:2048:11
+     |
+2048 | ...st CHUNK...PROOF: u...
+     |       ^^^^^...^^^^^
+
+warning: use of an unstable feature
+ --> <crate attribute>:1:12
+  |
+1 | ...re(register_tool)]
+  |       ^^^^^^^^^^^^^
+  |
+  = note: requested on the command line with `--force-warn unstable-features`
+
+warning: use of an unstable feature
+ --> <crate attribute>:1:12
+  |
+1 | ...re(register_tool)]
+  |       ^^^^^^^^^^^^^
+  |
+  = note: requested on the command line with `--force-warn unstable-features`
+
+warning: unused variable: `metric`
+  --> crates/al-testkit/src/expect.rs:62:25
+   |
+62 |   pub fn expect_close_u64(metric: &...
+   |                           ^^^^^^
+63 |       let diff = expected.abs_diff(...
+64 | /     assert!(
+65 | |         diff <= tol,
+66 | |         "{metric}: expected {expe...
+67 | |     );
+   | |_____- you might have meant to use string interpolation in this string literal
+   |
+   = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+help: if this is intentional, prefix it with an underscore
+   |
+62 | pub fn expect_close_u64(_metric: &str, expected: u64, actual: u64, tol: u64) {
+   |                         +
+
+warning: unused variable: `metric`
+  --> crates/al-testkit/src/expect.rs:72:23
+   |
+72 |   pub fn expect_between(metric: &...
+   |                         ^^^^^^
+73 | /     assert!(
+74 | |         actual >= lo && actual ...
+75 | |         "{metric}: expected [{l...
+76 | |     );
+   | |_____- you might have meant to use string interpolation in this string literal
+   |
+help: if this is intentional, prefix it with an underscore
+   |
+72 | pub fn expect_between(_metric: &str, lo: f64, hi: f64, actual: f64) {
+   |                       +
+
+warning: unused variable: `metric`
+  --> crates/al-testkit/src/expect.rs:81:20
+   |
+81 | pub fn expect_true(metric: &str, ok: bool, detail: impl ...
+   |                    ^^^^^^
+82 |     asser...il}");
+   |     -----...----- you might have meant to use string interpolation in this string literal
+   |
+help: if this is intentional, prefix it with an underscore
+   |
+81 | pub fn expect_true(_metric: &str, ok: bool, detail: impl std::fmt::Display) {
+   |                    +
+
+warning: unused variable: `detail`
+  --> crates/al-testkit/src/expect.rs:81:44
+   |
+81 | pub fn expect_true(metric: &str, ok: bool, detail: impl ...
+   |                                            ^^^^^^
+82 |     asser...il}");
+   |     -----...----- you might have meant to use string interpolation in this string literal
+   |
+help: if this is intentional, prefix it with an underscore
+   |
+81 | pub fn expect_true(metric: &str, ok: bool, _detail: impl std::fmt::Display) {
+   |                                            +
+
+warning: use of an unstable feature
+ --> <crate attribute>:1:12
+  |
+1 | ...re(register_tool)]
+  |       ^^^^^^^^^^^^^
+  |
+  = note: requested on the command line with `--force-warn unstable-features`
+
+warning: use of an unstable feature
+ --> <crate attribute>:1:12
+  |
+1 | ...re(register_tool)]
+  |       ^^^^^^^^^^^^^
+  |
+  = note: requested on the command line with `--force-warn unstable-features`
+
+warning: use of an unstable feature
+ --> <crate attribute>:1:12
+  |
+1 | ...re(register_tool)]
+  |       ^^^^^^^^^^^^^
+  |
+  = note: requested on the command line with `--force-warn unstable-features`
+
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/avi.rs:2012:18
+     |
+2012 | ...=> asser...ne()),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: `#[warn(semicolon_in_expressions_from_non_local_macros)]` (part of `#[warn(future_incompatible)]`) on by default
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/avi.rs:2013:18
+     |
+2013 | ...=> asser...ne()),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/mp4.rs:3281:29
+     |
+3281 | ...=> asser...ne()),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/wav.rs:1770:21
+     |
+1770 | ...=> asser...7258),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: constant `CHUNK_MAP_MAX_SAMPLES` is never used
+    --> crates/al-media/src/mp4.rs:2047:11
+     |
+2047 | ...st CHUNK...MPLES: u...
+     |       ^^^^^...^^^^^
+     |
+     = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: constant `CHUNK_MAP_MAX_SAMPLES_PER_CHUNK_PROOF` is never used
+    --> crates/al-media/src/mp4.rs:2048:11
+     |
+2048 | ...st CHUNK...PROOF: u...
      |       ^^^^^...^^^^^
 
 warning: use of an unstable feature
@@ -1201,7 +1825,7 @@ Unwinding loop memcmp.0 iteration 1 file <builtin-library-memcmp> line 25 functi
 Unwinding loop memcmp.0 iteration 2 file <builtin-library-memcmp> line 25 function memcmp thread 0
 Unwinding loop memcmp.0 iteration 3 file <builtin-library-memcmp> line 25 function memcmp thread 0
 Unwinding loop memcmp.0 iteration 4 file <builtin-library-memcmp> line 25 function memcmp thread 0
-aborting path on assume(false) at file crates/al-media/src/avi.rs line 2131 column 26 function avi::proofs::expected_movi_scan_entry thread 0
+aborting path on assume(false) at file crates/al-media/src/avi.rs line 2388 column 26 function avi::proofs::expected_movi_scan_entry thread 0
 Unwinding loop memcmp.0 iteration 1 file <builtin-library-memcmp> line 25 function memcmp thread 0
 Unwinding loop memcmp.0 iteration 2 file <builtin-library-memcmp> line 25 function memcmp thread 0
 Unwinding loop memcmp.0 iteration 3 file <builtin-library-memcmp> line 25 function memcmp thread 0
@@ -1210,7 +1834,7 @@ Unwinding loop memcmp.0 iteration 1 file <builtin-library-memcmp> line 25 functi
 Unwinding loop memcmp.0 iteration 2 file <builtin-library-memcmp> line 25 function memcmp thread 0
 Unwinding loop memcmp.0 iteration 3 file <builtin-library-memcmp> line 25 function memcmp thread 0
 Unwinding loop memcmp.0 iteration 4 file <builtin-library-memcmp> line 25 function memcmp thread 0
-aborting path on assume(false) at file crates/al-media/src/avi.rs line 2131 column 26 function avi::proofs::expected_movi_scan_entry thread 0
+aborting path on assume(false) at file crates/al-media/src/avi.rs line 2388 column 26 function avi::proofs::expected_movi_scan_entry thread 0
 Unwinding loop memcmp.0 iteration 1 file <builtin-library-memcmp> line 25 function memcmp thread 0
 Unwinding loop memcmp.0 iteration 2 file <builtin-library-memcmp> line 25 function memcmp thread 0
 Unwinding loop memcmp.0 iteration 3 file <builtin-library-memcmp> line 25 function memcmp thread 0
@@ -1219,32 +1843,20 @@ Unwinding loop memcmp.0 iteration 1 file <builtin-library-memcmp> line 25 functi
 Unwinding loop memcmp.0 iteration 2 file <builtin-library-memcmp> line 25 function memcmp thread 0
 Unwinding loop memcmp.0 iteration 3 file <builtin-library-memcmp> line 25 function memcmp thread 0
 Unwinding loop memcmp.0 iteration 4 file <builtin-library-memcmp> line 25 function memcmp thread 0
-aborting path on assume(false) at file crates/al-media/src/avi.rs line 2131 column 26 function avi::proofs::expected_movi_scan_entry thread 0
+aborting path on assume(false) at file crates/al-media/src/avi.rs line 2388 column 26 function avi::proofs::expected_movi_scan_entry thread 0
 Unwinding loop memcmp.0 iteration 1 file <builtin-library-memcmp> line 25 function memcmp thread 0
 Unwinding loop memcmp.0 iteration 2 file <builtin-library-memcmp> line 25 function memcmp thread 0
 Unwinding loop memcmp.0 iteration 3 file <builtin-library-memcmp> line 25 function memcmp thread 0
 Unwinding loop memcmp.0 iteration 4 file <builtin-library-memcmp> line 25 function memcmp thread 0
-aborting path on assume(false) at file crates/al-media/src/avi.rs line 2178 column 5 function avi::proofs::decision_matches_expected_entry thread 0
+aborting path on assume(false) at file crates/al-media/src/avi.rs line 2435 column 5 function avi::proofs::decision_matches_expected_entry thread 0
 Unwinding loop memcmp.0 iteration 1 file <builtin-library-memcmp> line 25 function memcmp thread 0
 Unwinding loop memcmp.0 iteration 2 file <builtin-library-memcmp> line 25 function memcmp thread 0
-aborting path on assume(false) at file crates/al-media/src/avi.rs line 2178 column 5 function avi::proofs::decision_matches_expected_entry thread 0
+aborting path on assume(false) at file crates/al-media/src/avi.rs line 2435 column 5 function avi::proofs::decision_matches_expected_entry thread 0
 Unwinding loop memcmp.0 iteration 1 file <builtin-library-memcmp> line 25 function memcmp thread 0
 Unwinding loop memcmp.0 iteration 2 file <builtin-library-memcmp> line 25 function memcmp thread 0
-aborting path on assume(false) at file crates/al-media/src/avi.rs line 2178 column 5 function avi::proofs::decision_matches_expected_entry thread 0
+aborting path on assume(false) at file crates/al-media/src/avi.rs line 2435 column 5 function avi::proofs::decision_matches_expected_entry thread 0
 Unwinding loop memcmp.0 iteration 1 file <builtin-library-memcmp> line 25 function memcmp thread 0
 Unwinding loop memcmp.0 iteration 2 file <builtin-library-memcmp> line 25 function memcmp thread 0
-Unwinding loop memcmp.0 iteration 1 file <builtin-library-memcmp> line 25 function memcmp thread 0
-Unwinding loop memcmp.0 iteration 2 file <builtin-library-memcmp> line 25 function memcmp thread 0
-Unwinding loop memcmp.0 iteration 3 file <builtin-library-memcmp> line 25 function memcmp thread 0
-Unwinding loop memcmp.0 iteration 4 file <builtin-library-memcmp> line 25 function memcmp thread 0
-Unwinding loop memcmp.0 iteration 1 file <builtin-library-memcmp> line 25 function memcmp thread 0
-Unwinding loop memcmp.0 iteration 2 file <builtin-library-memcmp> line 25 function memcmp thread 0
-Unwinding loop memcmp.0 iteration 3 file <builtin-library-memcmp> line 25 function memcmp thread 0
-Unwinding loop memcmp.0 iteration 4 file <builtin-library-memcmp> line 25 function memcmp thread 0
-aborting path on assume(false) at file crates/al-media/src/lib.rs line 0 column 0 function avi::avi_movi_entry_decision thread 0
-aborting path on assume(false) at file crates/al-media/src/avi.rs line 295 column 11 function avi::avi_movi_scan_step thread 0
-aborting path on assume(false) at file crates/al-media/src/avi.rs line 2096 column 15 function avi::proofs::apply_production_scan_entry thread 0
-aborting path on assume(false) at file /home/runner/.rustup/toolchains/nightly-2026-08-21-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/option.rs line 633 column 5 function std::option::Option::<avi::MoviScanReject>::is_some thread 0
 Unwinding loop memcmp.0 iteration 1 file <builtin-library-memcmp> line 25 function memcmp thread 0
 Unwinding loop memcmp.0 iteration 2 file <builtin-library-memcmp> line 25 function memcmp thread 0
 Unwinding loop memcmp.0 iteration 3 file <builtin-library-memcmp> line 25 function memcmp thread 0
@@ -1255,8 +1867,7 @@ Unwinding loop memcmp.0 iteration 3 file <builtin-library-memcmp> line 25 functi
 Unwinding loop memcmp.0 iteration 4 file <builtin-library-memcmp> line 25 function memcmp thread 0
 aborting path on assume(false) at file crates/al-media/src/lib.rs line 0 column 0 function avi::avi_movi_entry_decision thread 0
 aborting path on assume(false) at file crates/al-media/src/avi.rs line 295 column 11 function avi::avi_movi_scan_step thread 0
-aborting path on assume(false) at file crates/al-media/src/avi.rs line 2096 column 15 function avi::proofs::apply_production_scan_entry thread 0
-aborting path on assume(false) at file crates/al-media/src/avi.rs line 2085 column 18 function avi::proofs::store_scan_packet thread 0
+aborting path on assume(false) at file crates/al-media/src/avi.rs line 2353 column 15 function avi::proofs::apply_production_scan_entry thread 0
 aborting path on assume(false) at file /home/runner/.rustup/toolchains/nightly-2026-08-21-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/option.rs line 633 column 5 function std::option::Option::<avi::MoviScanReject>::is_some thread 0
 Unwinding loop memcmp.0 iteration 1 file <builtin-library-memcmp> line 25 function memcmp thread 0
 Unwinding loop memcmp.0 iteration 2 file <builtin-library-memcmp> line 25 function memcmp thread 0
@@ -1268,15 +1879,28 @@ Unwinding loop memcmp.0 iteration 3 file <builtin-library-memcmp> line 25 functi
 Unwinding loop memcmp.0 iteration 4 file <builtin-library-memcmp> line 25 function memcmp thread 0
 aborting path on assume(false) at file crates/al-media/src/lib.rs line 0 column 0 function avi::avi_movi_entry_decision thread 0
 aborting path on assume(false) at file crates/al-media/src/avi.rs line 295 column 11 function avi::avi_movi_scan_step thread 0
-aborting path on assume(false) at file crates/al-media/src/avi.rs line 2096 column 15 function avi::proofs::apply_production_scan_entry thread 0
-aborting path on assume(false) at file crates/al-media/src/avi.rs line 2085 column 18 function avi::proofs::store_scan_packet thread 0
-aborting path on assume(false) at file crates/al-media/src/avi.rs line 2155 column 15 function avi::proofs::apply_expected_scan_entry thread 0
+aborting path on assume(false) at file crates/al-media/src/avi.rs line 2353 column 15 function avi::proofs::apply_production_scan_entry thread 0
+aborting path on assume(false) at file crates/al-media/src/avi.rs line 2342 column 18 function avi::proofs::store_scan_packet thread 0
 aborting path on assume(false) at file /home/runner/.rustup/toolchains/nightly-2026-08-21-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/option.rs line 633 column 5 function std::option::Option::<avi::MoviScanReject>::is_some thread 0
-aborting path on assume(false) at file crates/al-media/src/avi.rs line 2155 column 15 function avi::proofs::apply_expected_scan_entry thread 0
-aborting path on assume(false) at file crates/al-media/src/avi.rs line 2085 column 18 function avi::proofs::store_scan_packet thread 0
+Unwinding loop memcmp.0 iteration 1 file <builtin-library-memcmp> line 25 function memcmp thread 0
+Unwinding loop memcmp.0 iteration 2 file <builtin-library-memcmp> line 25 function memcmp thread 0
+Unwinding loop memcmp.0 iteration 3 file <builtin-library-memcmp> line 25 function memcmp thread 0
+Unwinding loop memcmp.0 iteration 4 file <builtin-library-memcmp> line 25 function memcmp thread 0
+Unwinding loop memcmp.0 iteration 1 file <builtin-library-memcmp> line 25 function memcmp thread 0
+Unwinding loop memcmp.0 iteration 2 file <builtin-library-memcmp> line 25 function memcmp thread 0
+Unwinding loop memcmp.0 iteration 3 file <builtin-library-memcmp> line 25 function memcmp thread 0
+Unwinding loop memcmp.0 iteration 4 file <builtin-library-memcmp> line 25 function memcmp thread 0
+aborting path on assume(false) at file crates/al-media/src/lib.rs line 0 column 0 function avi::avi_movi_entry_decision thread 0
+aborting path on assume(false) at file crates/al-media/src/avi.rs line 295 column 11 function avi::avi_movi_scan_step thread 0
+aborting path on assume(false) at file crates/al-media/src/avi.rs line 2353 column 15 function avi::proofs::apply_production_scan_entry thread 0
+aborting path on assume(false) at file crates/al-media/src/avi.rs line 2342 column 18 function avi::proofs::store_scan_packet thread 0
+aborting path on assume(false) at file crates/al-media/src/avi.rs line 2412 column 15 function avi::proofs::apply_expected_scan_entry thread 0
 aborting path on assume(false) at file /home/runner/.rustup/toolchains/nightly-2026-08-21-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/option.rs line 633 column 5 function std::option::Option::<avi::MoviScanReject>::is_some thread 0
-aborting path on assume(false) at file crates/al-media/src/avi.rs line 2155 column 15 function avi::proofs::apply_expected_scan_entry thread 0
-aborting path on assume(false) at file crates/al-media/src/avi.rs line 2085 column 18 function avi::proofs::store_scan_packet thread 0
+aborting path on assume(false) at file crates/al-media/src/avi.rs line 2412 column 15 function avi::proofs::apply_expected_scan_entry thread 0
+aborting path on assume(false) at file crates/al-media/src/avi.rs line 2342 column 18 function avi::proofs::store_scan_packet thread 0
+aborting path on assume(false) at file /home/runner/.rustup/toolchains/nightly-2026-08-21-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/option.rs line 633 column 5 function std::option::Option::<avi::MoviScanReject>::is_some thread 0
+aborting path on assume(false) at file crates/al-media/src/avi.rs line 2412 column 15 function avi::proofs::apply_expected_scan_entry thread 0
+aborting path on assume(false) at file crates/al-media/src/avi.rs line 2342 column 18 function avi::proofs::store_scan_packet thread 0
 Unwinding loop memcmp.0 iteration 1 file <builtin-library-memcmp> line 25 function memcmp thread 0
 Unwinding loop memcmp.0 iteration 2 file <builtin-library-memcmp> line 25 function memcmp thread 0
 Unwinding loop _RNvXs2_NtNtCs8xvirJzNMvV_4core5slice3cmpNtNtCsagM2MKksdvB_8al_media3avi13MoviPacketTagINtB5_14SlicePartialEqBC_E17equal_same_lengthBG_.0 iteration 1 file /home/runner/.rustup/toolchains/nightly-2026-08-21-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/slice/cmp.rs line 131 column 9 function <avi::MoviPacketTag as core::slice::cmp::SlicePartialEq<avi::MoviPacketTag>>::equal_same_length thread 0
@@ -1287,46 +1911,46 @@ Unwinding loop memcmp.0 iteration 1 file <builtin-library-memcmp> line 25 functi
 Unwinding loop memcmp.0 iteration 2 file <builtin-library-memcmp> line 25 function memcmp thread 0
 Unwinding loop _RNvXs2_NtNtCs8xvirJzNMvV_4core5slice3cmpNtNtCsagM2MKksdvB_8al_media3avi13MoviPacketTagINtB5_14SlicePartialEqBC_E17equal_same_lengthBG_.0 iteration 3 file /home/runner/.rustup/toolchains/nightly-2026-08-21-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/slice/cmp.rs line 131 column 9 function <avi::MoviPacketTag as core::slice::cmp::SlicePartialEq<avi::MoviPacketTag>>::equal_same_length thread 0
 aborting path on assume(false) at file /home/runner/.rustup/toolchains/nightly-2026-08-21-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/option.rs line 2439 column 15 function <std::option::Option<avi::MoviScanReject> as std::cmp::PartialEq>::eq thread 0
-Runtime Symex: 2.70318s
+Runtime Symex: 0.492756s
 size of program expression: 17833 steps
 slicing removed 11217 assignments
 Generated 2260 VCC(s), 225 remaining after simplification
-Runtime Postprocess Equation: 0.0829894s
+Runtime Postprocess Equation: 0.0109821s
 Passing problem to propositional reduction
 converting SSA
-Runtime Convert SSA: 0.426229s
+Runtime Convert SSA: 0.0552993s
 Running propositional reduction
 Post-processing
-Runtime Post-process: 4.5954e-05s
+Runtime Post-process: 7.7e-06s
 Solving with CaDiCaL 3.0.0
 56441 variables, 112443 clauses
 SAT checker: instance is SATISFIABLE
-Runtime Solver: 0.033517s
-Runtime decision procedure: 0.474539s
+Runtime Solver: 0.00426727s
+Runtime decision procedure: 0.0609557s
 Running propositional reduction
 Solving with CaDiCaL 3.0.0
 56442 variables, 112444 clauses
 SAT checker: instance is SATISFIABLE
-Runtime Solver: 0.0165411s
-Runtime decision procedure: 0.017867s
+Runtime Solver: 0.00197477s
+Runtime decision procedure: 0.00256914s
 Running propositional reduction
 Solving with CaDiCaL 3.0.0
 56443 variables, 112445 clauses
 SAT checker: instance is SATISFIABLE
-Runtime Solver: 0.317149s
-Runtime decision procedure: 0.318353s
+Runtime Solver: 0.043482s
+Runtime decision procedure: 0.0439662s
 Running propositional reduction
 Solving with CaDiCaL 3.0.0
 56444 variables, 112446 clauses
 SAT checker: instance is SATISFIABLE
-Runtime Solver: 0.497657s
-Runtime decision procedure: 0.501391s
+Runtime Solver: 0.104298s
+Runtime decision procedure: 0.104991s
 Running propositional reduction
 Solving with CaDiCaL 3.0.0
 56445 variables, 112447 clauses
 SAT checker: instance is UNSATISFIABLE
-Runtime Solver: 2.80465s
-Runtime decision procedure: 2.80639s
+Runtime Solver: 0.460462s
+Runtime decision procedure: 0.46126s
 
 RESULTS:
 Check 1: memcmp.precondition.1
@@ -1339,385 +1963,385 @@ Check 2: memcmp.precondition.2
 	 - Description: "memcpy region 2 readable"
 	 - Location: <builtin-library-memcmp>:21 in function memcmp
 
-Check 3: avi::proofs::expected_scan_collection.assertion.1
-	 - Status: SUCCESS
-	 - Description: "index out of bounds: the length is less than or equal to the given index"
-	 - Location: crates/al-media/src/avi.rs:2166:49 in function avi::proofs::expected_scan_collection
-
-Check 4: avi::proofs::expected_scan_collection.assertion.2
-	 - Status: SUCCESS
-	 - Description: "index out of bounds: the length is less than or equal to the given index"
-	 - Location: crates/al-media/src/avi.rs:2170:49 in function avi::proofs::expected_scan_collection
-
-Check 5: avi::proofs::expected_scan_collection.assertion.3
-	 - Status: SUCCESS
-	 - Description: "index out of bounds: the length is less than or equal to the given index"
-	 - Location: crates/al-media/src/avi.rs:2174:49 in function avi::proofs::expected_scan_collection
-
-Check 6: avi::proofs::expected_movi_scan_entry.unreachable.1
-	 - Status: SUCCESS
-	 - Description: "unreachable code"
-	 - Location: crates/al-media/src/avi.rs:2131:26 in function avi::proofs::expected_movi_scan_entry
-
-Check 7: avi::proofs::expected_movi_scan_entry.assertion.1
-	 - Status: SUCCESS
-	 - Description: "index out of bounds: the length is less than or equal to the given index"
-	 - Location: crates/al-media/src/avi.rs:2139:12 in function avi::proofs::expected_movi_scan_entry
-
-Check 8: avi::proofs::expected_movi_scan_entry.assertion.2
-	 - Status: SUCCESS
-	 - Description: "index out of bounds: the length is less than or equal to the given index"
-	 - Location: crates/al-media/src/avi.rs:2139:38 in function avi::proofs::expected_movi_scan_entry
-
-Check 9: avi::proofs::expected_movi_scan_entry.assertion.3
-	 - Status: SUCCESS
-	 - Description: "index out of bounds: the length is less than or equal to the given index"
-	 - Location: crates/al-media/src/avi.rs:2141:29 in function avi::proofs::expected_movi_scan_entry
-
-Check 10: avi::proofs::expected_movi_scan_entry.assertion.4
-	 - Status: SUCCESS
-	 - Description: "attempt to multiply with overflow"
-	 - Location: crates/al-media/src/avi.rs:2141:17 in function avi::proofs::expected_movi_scan_entry
-
-Check 11: avi::proofs::expected_movi_scan_entry.assertion.5
-	 - Status: SUCCESS
-	 - Description: "index out of bounds: the length is less than or equal to the given index"
-	 - Location: crates/al-media/src/avi.rs:2141:74 in function avi::proofs::expected_movi_scan_entry
-
-Check 12: avi::proofs::expected_movi_scan_entry.assertion.6
-	 - Status: SUCCESS
-	 - Description: "attempt to add with overflow"
-	 - Location: crates/al-media/src/avi.rs:2141:17 in function avi::proofs::expected_movi_scan_entry
-
-Check 13: avi::proofs::expected_movi_scan_entry.assertion.7
-	 - Status: SUCCESS
-	 - Description: "index out of bounds: the length is less than or equal to the given index"
-	 - Location: crates/al-media/src/avi.rs:2144:24 in function avi::proofs::expected_movi_scan_entry
-
-Check 14: avi::proofs::expected_movi_scan_entry.assertion.8
-	 - Status: SUCCESS
-	 - Description: "index out of bounds: the length is less than or equal to the given index"
-	 - Location: crates/al-media/src/avi.rs:2144:31 in function avi::proofs::expected_movi_scan_entry
-
-Check 15: avi::proofs::avi_movi_scan_collection_bounded_exact.assertion.1
-	 - Status: SUCCESS
-	 - Description: "index out of bounds: the length is less than or equal to the given index"
-	 - Location: crates/al-media/src/avi.rs:2207:37 in function avi::proofs::avi_movi_scan_collection_bounded_exact
-
-Check 16: avi::proofs::avi_movi_scan_collection_bounded_exact.assertion.2
-	 - Status: SUCCESS
-	 - Description: "index out of bounds: the length is less than or equal to the given index"
-	 - Location: crates/al-media/src/avi.rs:2207:51 in function avi::proofs::avi_movi_scan_collection_bounded_exact
-
-Check 17: avi::proofs::avi_movi_scan_collection_bounded_exact.assertion.3
-	 - Status: SUCCESS
-	 - Description: "index out of bounds: the length is less than or equal to the given index"
-	 - Location: crates/al-media/src/avi.rs:2208:37 in function avi::proofs::avi_movi_scan_collection_bounded_exact
-
-Check 18: avi::proofs::avi_movi_scan_collection_bounded_exact.assertion.4
-	 - Status: SUCCESS
-	 - Description: "index out of bounds: the length is less than or equal to the given index"
-	 - Location: crates/al-media/src/avi.rs:2208:51 in function avi::proofs::avi_movi_scan_collection_bounded_exact
-
-Check 19: avi::proofs::avi_movi_scan_collection_bounded_exact.assertion.5
-	 - Status: SUCCESS
-	 - Description: "index out of bounds: the length is less than or equal to the given index"
-	 - Location: crates/al-media/src/avi.rs:2209:37 in function avi::proofs::avi_movi_scan_collection_bounded_exact
-
-Check 20: avi::proofs::avi_movi_scan_collection_bounded_exact.assertion.6
-	 - Status: SUCCESS
-	 - Description: "index out of bounds: the length is less than or equal to the given index"
-	 - Location: crates/al-media/src/avi.rs:2209:51 in function avi::proofs::avi_movi_scan_collection_bounded_exact
-
-Check 21: avi::proofs::avi_movi_scan_collection_bounded_exact.assertion.7
-	 - Status: SUCCESS
-	 - Description: "index out of bounds: the length is less than or equal to the given index"
-	 - Location: crates/al-media/src/avi.rs:2212:38 in function avi::proofs::avi_movi_scan_collection_bounded_exact
-
-Check 22: avi::proofs::avi_movi_scan_collection_bounded_exact.assertion.8
-	 - Status: SUCCESS
-	 - Description: "index out of bounds: the length is less than or equal to the given index"
-	 - Location: crates/al-media/src/avi.rs:2212:52 in function avi::proofs::avi_movi_scan_collection_bounded_exact
-
-Check 23: avi::proofs::avi_movi_scan_collection_bounded_exact.assertion.9
-	 - Status: SUCCESS
-	 - Description: "index out of bounds: the length is less than or equal to the given index"
-	 - Location: crates/al-media/src/avi.rs:2213:38 in function avi::proofs::avi_movi_scan_collection_bounded_exact
-
-Check 24: avi::proofs::avi_movi_scan_collection_bounded_exact.assertion.10
-	 - Status: SUCCESS
-	 - Description: "index out of bounds: the length is less than or equal to the given index"
-	 - Location: crates/al-media/src/avi.rs:2213:52 in function avi::proofs::avi_movi_scan_collection_bounded_exact
-
-Check 25: avi::proofs::avi_movi_scan_collection_bounded_exact.assertion.11
-	 - Status: SUCCESS
-	 - Description: "index out of bounds: the length is less than or equal to the given index"
-	 - Location: crates/al-media/src/avi.rs:2214:38 in function avi::proofs::avi_movi_scan_collection_bounded_exact
-
-Check 26: avi::proofs::avi_movi_scan_collection_bounded_exact.assertion.12
-	 - Status: SUCCESS
-	 - Description: "index out of bounds: the length is less than or equal to the given index"
-	 - Location: crates/al-media/src/avi.rs:2214:52 in function avi::proofs::avi_movi_scan_collection_bounded_exact
-
-Check 27: avi::proofs::avi_movi_scan_collection_bounded_exact.assertion.13
-	 - Status: SUCCESS
-	 - Description: "index out of bounds: the length is less than or equal to the given index"
-	 - Location: crates/al-media/src/avi.rs:2217:13 in function avi::proofs::avi_movi_scan_collection_bounded_exact
-
-Check 28: avi::proofs::avi_movi_scan_collection_bounded_exact.assertion.14
-	 - Status: SUCCESS
-	 - Description: "index out of bounds: the length is less than or equal to the given index"
-	 - Location: crates/al-media/src/avi.rs:2218:13 in function avi::proofs::avi_movi_scan_collection_bounded_exact
-
-Check 29: avi::proofs::avi_movi_scan_collection_bounded_exact.assertion.15
-	 - Status: SUCCESS
-	 - Description: "assertion failed: decision_matches_expected_entry(production_decisions[0], expected_entries[0])"
-	 - Location: crates/al-media/src/avi.rs:2216:9 in function avi::proofs::avi_movi_scan_collection_bounded_exact
-
-Check 30: avi::proofs::avi_movi_scan_collection_bounded_exact.assertion.16
-	 - Status: SUCCESS
-	 - Description: "index out of bounds: the length is less than or equal to the given index"
-	 - Location: crates/al-media/src/avi.rs:2221:13 in function avi::proofs::avi_movi_scan_collection_bounded_exact
-
-Check 31: avi::proofs::avi_movi_scan_collection_bounded_exact.assertion.17
-	 - Status: SUCCESS
-	 - Description: "index out of bounds: the length is less than or equal to the given index"
-	 - Location: crates/al-media/src/avi.rs:2222:13 in function avi::proofs::avi_movi_scan_collection_bounded_exact
-
-Check 32: avi::proofs::avi_movi_scan_collection_bounded_exact.assertion.18
-	 - Status: SUCCESS
-	 - Description: "assertion failed: decision_matches_expected_entry(production_decisions[1], expected_entries[1])"
-	 - Location: crates/al-media/src/avi.rs:2220:9 in function avi::proofs::avi_movi_scan_collection_bounded_exact
-
-Check 33: avi::proofs::avi_movi_scan_collection_bounded_exact.assertion.19
-	 - Status: SUCCESS
-	 - Description: "index out of bounds: the length is less than or equal to the given index"
-	 - Location: crates/al-media/src/avi.rs:2225:13 in function avi::proofs::avi_movi_scan_collection_bounded_exact
-
-Check 34: avi::proofs::avi_movi_scan_collection_bounded_exact.assertion.20
-	 - Status: SUCCESS
-	 - Description: "index out of bounds: the length is less than or equal to the given index"
-	 - Location: crates/al-media/src/avi.rs:2226:13 in function avi::proofs::avi_movi_scan_collection_bounded_exact
-
-Check 35: avi::proofs::avi_movi_scan_collection_bounded_exact.assertion.21
-	 - Status: SUCCESS
-	 - Description: "assertion failed: decision_matches_expected_entry(production_decisions[2], expected_entries[2])"
-	 - Location: crates/al-media/src/avi.rs:2224:9 in function avi::proofs::avi_movi_scan_collection_bounded_exact
-
-Check 36: avi::proofs::avi_movi_scan_collection_bounded_exact.assertion.22
-	 - Status: SUCCESS
-	 - Description: "assertion failed: actual.scanned_entries == expected.scanned_entries"
-	 - Location: crates/al-media/src/avi.rs:2231:9 in function avi::proofs::avi_movi_scan_collection_bounded_exact
-
-Check 37: avi::proofs::avi_movi_scan_collection_bounded_exact.assertion.23
-	 - Status: SUCCESS
-	 - Description: "assertion failed: actual.packet_count == expected.packet_count"
-	 - Location: crates/al-media/src/avi.rs:2232:9 in function avi::proofs::avi_movi_scan_collection_bounded_exact
-
-Check 38: avi::proofs::avi_movi_scan_collection_bounded_exact.assertion.24
-	 - Status: SUCCESS
-	 - Description: "assertion failed: actual.packet_tags == expected.packet_tags"
-	 - Location: crates/al-media/src/avi.rs:2233:9 in function avi::proofs::avi_movi_scan_collection_bounded_exact
-
-Check 39: avi::proofs::avi_movi_scan_collection_bounded_exact.assertion.25
-	 - Status: SUCCESS
-	 - Description: "assertion failed: actual.stop == expected.stop"
-	 - Location: crates/al-media/src/avi.rs:2234:9 in function avi::proofs::avi_movi_scan_collection_bounded_exact
-
-Check 40: avi::avi_movi_entry_decision.unreachable.1
-	 - Status: SUCCESS
-	 - Description: "unreachable code"
-	 - Location: crates/al-media/src/lib.rs:0:0 in function avi::avi_movi_entry_decision
-
-Check 41: avi::proofs::apply_production_scan_entry.assertion.1
-	 - Status: SUCCESS
-	 - Description: "attempt to add with overflow"
-	 - Location: crates/al-media/src/avi.rs:2094:9 in function avi::proofs::apply_production_scan_entry
-
-Check 42: avi::proofs::apply_production_scan_entry.unreachable.1
-	 - Status: SUCCESS
-	 - Description: "unreachable code"
-	 - Location: crates/al-media/src/avi.rs:2096:15 in function avi::proofs::apply_production_scan_entry
-
-Check 43: avi::proofs::apply_expected_scan_entry.assertion.1
-	 - Status: SUCCESS
-	 - Description: "attempt to add with overflow"
-	 - Location: crates/al-media/src/avi.rs:2154:9 in function avi::proofs::apply_expected_scan_entry
-
-Check 44: avi::proofs::apply_expected_scan_entry.unreachable.1
-	 - Status: SUCCESS
-	 - Description: "unreachable code"
-	 - Location: crates/al-media/src/avi.rs:2155:15 in function avi::proofs::apply_expected_scan_entry
-
-Check 45: avi::proofs::decision_matches_expected_entry.unreachable.1
-	 - Status: SUCCESS
-	 - Description: "unreachable code"
-	 - Location: crates/al-media/src/avi.rs:2178:5 in function avi::proofs::decision_matches_expected_entry
-
-Check 46: avi::proofs::store_scan_packet.assertion.1
+Check 3: avi::proofs::store_scan_packet.assertion.1
 	 - Status: SUCCESS
 	 - Description: "internal error: entered unreachable code: three scan entries cannot produce more than three packets"
-	 - Location: crates/al-media/src/avi.rs:2085:18 in function avi::proofs::store_scan_packet
+	 - Location: crates/al-media/src/avi.rs:2342:18 in function avi::proofs::store_scan_packet
 
-Check 47: avi::proofs::store_scan_packet.assertion.2
+Check 4: avi::proofs::store_scan_packet.assertion.2
 	 - Status: SUCCESS
 	 - Description: "index out of bounds: the length is less than or equal to the given index"
-	 - Location: crates/al-media/src/avi.rs:2084:18 in function avi::proofs::store_scan_packet
+	 - Location: crates/al-media/src/avi.rs:2341:18 in function avi::proofs::store_scan_packet
 
-Check 48: avi::proofs::store_scan_packet.assertion.3
+Check 5: avi::proofs::store_scan_packet.assertion.3
 	 - Status: SUCCESS
 	 - Description: "index out of bounds: the length is less than or equal to the given index"
-	 - Location: crates/al-media/src/avi.rs:2083:18 in function avi::proofs::store_scan_packet
+	 - Location: crates/al-media/src/avi.rs:2340:18 in function avi::proofs::store_scan_packet
 
-Check 49: avi::proofs::store_scan_packet.assertion.4
+Check 6: avi::proofs::store_scan_packet.assertion.4
 	 - Status: SUCCESS
 	 - Description: "index out of bounds: the length is less than or equal to the given index"
-	 - Location: crates/al-media/src/avi.rs:2082:18 in function avi::proofs::store_scan_packet
+	 - Location: crates/al-media/src/avi.rs:2339:18 in function avi::proofs::store_scan_packet
 
-Check 50: avi::proofs::store_scan_packet.assertion.5
+Check 7: avi::proofs::store_scan_packet.assertion.5
 	 - Status: SUCCESS
 	 - Description: "attempt to add with overflow"
-	 - Location: crates/al-media/src/avi.rs:2087:9 in function avi::proofs::store_scan_packet
+	 - Location: crates/al-media/src/avi.rs:2344:9 in function avi::proofs::store_scan_packet
 
-Check 51: avi::avi_movi_scan_step.unreachable.1
-	 - Status: SUCCESS
-	 - Description: "unreachable code"
-	 - Location: crates/al-media/src/avi.rs:295:11 in function avi::avi_movi_scan_step
-
-Check 52: <avi::MoviPacketTag as core::slice::cmp::SlicePartialEq<avi::MoviPacketTag>>::equal_same_length.safety_check.1
-	 - Status: SUCCESS
-	 - Description: "misaligned pointer to reference cast: address must be a multiple of its type's alignment"
-	 - Location: ../../../../runner/.rustup/toolchains/nightly-2026-08-21-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/slice/cmp.rs:133:25 in function <avi::MoviPacketTag as core::slice::cmp::SlicePartialEq<avi::MoviPacketTag>>::equal_same_length
-
-Check 53: <avi::MoviPacketTag as core::slice::cmp::SlicePartialEq<avi::MoviPacketTag>>::equal_same_length.safety_check.2
-	 - Status: SUCCESS
-	 - Description: "dereference failure: pointer invalid"
-	 - Location: ../../../../runner/.rustup/toolchains/nightly-2026-08-21-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/slice/cmp.rs:133:25 in function <avi::MoviPacketTag as core::slice::cmp::SlicePartialEq<avi::MoviPacketTag>>::equal_same_length
-
-Check 54: <avi::MoviPacketTag as core::slice::cmp::SlicePartialEq<avi::MoviPacketTag>>::equal_same_length.safety_check.3
-	 - Status: SUCCESS
-	 - Description: "misaligned pointer to reference cast: address must be a multiple of its type's alignment"
-	 - Location: ../../../../runner/.rustup/toolchains/nightly-2026-08-21-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/slice/cmp.rs:133:42 in function <avi::MoviPacketTag as core::slice::cmp::SlicePartialEq<avi::MoviPacketTag>>::equal_same_length
-
-Check 55: <avi::MoviPacketTag as core::slice::cmp::SlicePartialEq<avi::MoviPacketTag>>::equal_same_length.safety_check.4
-	 - Status: SUCCESS
-	 - Description: "dereference failure: pointer invalid"
-	 - Location: ../../../../runner/.rustup/toolchains/nightly-2026-08-21-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/slice/cmp.rs:133:42 in function <avi::MoviPacketTag as core::slice::cmp::SlicePartialEq<avi::MoviPacketTag>>::equal_same_length
-
-Check 56: <avi::MoviPacketTag as core::slice::cmp::SlicePartialEq<avi::MoviPacketTag>>::equal_same_length.assertion.1
-	 - Status: SUCCESS
-	 - Description: "attempt to add with overflow"
-	 - Location: ../../../../runner/.rustup/toolchains/nightly-2026-08-21-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/slice/cmp.rs:136:13 in function <avi::MoviPacketTag as core::slice::cmp::SlicePartialEq<avi::MoviPacketTag>>::equal_same_length
-
-Check 57: avi::avi_movi_packet_tag.assertion.1
-	 - Status: SUCCESS
-	 - Description: "index out of bounds: the length is less than or equal to the given index"
-	 - Location: crates/al-media/src/avi.rs:249:9 in function avi::avi_movi_packet_tag
-
-Check 58: avi::avi_movi_packet_tag.assertion.2
-	 - Status: SUCCESS
-	 - Description: "index out of bounds: the length is less than or equal to the given index"
-	 - Location: crates/al-media/src/avi.rs:249:36 in function avi::avi_movi_packet_tag
-
-Check 59: avi::avi_movi_packet_tag.assertion.3
-	 - Status: SUCCESS
-	 - Description: "index out of bounds: the length is less than or equal to the given index"
-	 - Location: crates/al-media/src/avi.rs:252:33 in function avi::avi_movi_packet_tag
-
-Check 60: avi::avi_movi_packet_tag.assertion.4
-	 - Status: SUCCESS
-	 - Description: "attempt to subtract with overflow"
-	 - Location: crates/al-media/src/avi.rs:252:33 in function avi::avi_movi_packet_tag
-
-Check 61: avi::avi_movi_packet_tag.assertion.5
-	 - Status: SUCCESS
-	 - Description: "attempt to multiply with overflow"
-	 - Location: crates/al-media/src/avi.rs:252:21 in function avi::avi_movi_packet_tag
-
-Check 62: avi::avi_movi_packet_tag.assertion.6
-	 - Status: SUCCESS
-	 - Description: "index out of bounds: the length is less than or equal to the given index"
-	 - Location: crates/al-media/src/avi.rs:252:66 in function avi::avi_movi_packet_tag
-
-Check 63: avi::avi_movi_packet_tag.assertion.7
-	 - Status: SUCCESS
-	 - Description: "attempt to subtract with overflow"
-	 - Location: crates/al-media/src/avi.rs:252:66 in function avi::avi_movi_packet_tag
-
-Check 64: avi::avi_movi_packet_tag.assertion.8
-	 - Status: SUCCESS
-	 - Description: "attempt to add with overflow"
-	 - Location: crates/al-media/src/avi.rs:252:21 in function avi::avi_movi_packet_tag
-
-Check 65: avi::avi_movi_packet_tag.assertion.9
-	 - Status: SUCCESS
-	 - Description: "index out of bounds: the length is less than or equal to the given index"
-	 - Location: crates/al-media/src/avi.rs:255:16 in function avi::avi_movi_packet_tag
-
-Check 66: avi::avi_movi_packet_tag.assertion.10
-	 - Status: SUCCESS
-	 - Description: "index out of bounds: the length is less than or equal to the given index"
-	 - Location: crates/al-media/src/avi.rs:255:23 in function avi::avi_movi_packet_tag
-
-Check 67: kani::mem::cbmc::same_allocation.unsupported_construct.1
-	 - Status: SUCCESS
-	 - Description: "Kani does not support reasoning about pointer to unallocated memory"
-	 - Location: library/kani/src/lib.rs:57:1 in function kani::mem::cbmc::same_allocation
-
-Check 68: avi::proofs::production_scan_collection_model.assertion.1
-	 - Status: SUCCESS
-	 - Description: "index out of bounds: the length is less than or equal to the given index"
-	 - Location: crates/al-media/src/avi.rs:2107:51 in function avi::proofs::production_scan_collection_model
-
-Check 69: avi::proofs::production_scan_collection_model.assertion.2
-	 - Status: SUCCESS
-	 - Description: "index out of bounds: the length is less than or equal to the given index"
-	 - Location: crates/al-media/src/avi.rs:2111:51 in function avi::proofs::production_scan_collection_model
-
-Check 70: avi::proofs::production_scan_collection_model.assertion.3
-	 - Status: SUCCESS
-	 - Description: "index out of bounds: the length is less than or equal to the given index"
-	 - Location: crates/al-media/src/avi.rs:2115:51 in function avi::proofs::production_scan_collection_model
-
-Check 71: kani::rustc_intrinsics::offset::<avi::MoviPacketTag, *const avi::MoviPacketTag, usize>.safety_check.1
-	 - Status: SUCCESS
-	 - Description: "Offset in bytes overflows isize"
-	 - Location: library/kani/src/lib.rs:57:1 in function kani::rustc_intrinsics::offset::<avi::MoviPacketTag, *const avi::MoviPacketTag, usize>
-
-Check 72: kani::rustc_intrinsics::offset::<avi::MoviPacketTag, *const avi::MoviPacketTag, usize>.safety_check.2
-	 - Status: SUCCESS
-	 - Description: "Offset result address must equal original pointer address plus offset"
-	 - Location: library/kani/src/lib.rs:57:1 in function kani::rustc_intrinsics::offset::<avi::MoviPacketTag, *const avi::MoviPacketTag, usize>
-
-Check 73: kani::rustc_intrinsics::offset::<avi::MoviPacketTag, *const avi::MoviPacketTag, usize>.safety_check.3
-	 - Status: SUCCESS
-	 - Description: "Offset result and original pointer must point to the same allocation"
-	 - Location: library/kani/src/lib.rs:57:1 in function kani::rustc_intrinsics::offset::<avi::MoviPacketTag, *const avi::MoviPacketTag, usize>
-
-Check 74: <usize as kani::rustc_intrinsics::ToISize>::to_isize.unreachable.1
-	 - Status: SUCCESS
-	 - Description: "unreachable code"
-	 - Location: library/kani_core/src/models.rs:203:17 in function <usize as kani::rustc_intrinsics::ToISize>::to_isize
-
-Check 75: <usize as kani::rustc_intrinsics::ToISize>::to_isize.safety_check.1
-	 - Status: SUCCESS
-	 - Description: "Offset value overflows isize"
-	 - Location: library/kani/src/lib.rs:57:1 in function <usize as kani::rustc_intrinsics::ToISize>::to_isize
-
-Check 76: <usize as kani::rustc_intrinsics::ToISize>::to_isize.assertion.1
-	 - Status: SUCCESS
-	 - Description: "internal error: entered unreachable code"
-	 - Location: library/kani/src/lib.rs:57:1 in function <usize as kani::rustc_intrinsics::ToISize>::to_isize
-
-Check 77: <std::option::Option<avi::MoviScanReject> as std::cmp::PartialEq>::eq.unreachable.1
+Check 8: <std::option::Option<avi::MoviScanReject> as std::cmp::PartialEq>::eq.unreachable.1
 	 - Status: SUCCESS
 	 - Description: "unreachable code"
 	 - Location: ../../../../runner/.rustup/toolchains/nightly-2026-08-21-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/option.rs:2439:15 in function <std::option::Option<avi::MoviScanReject> as std::cmp::PartialEq>::eq
 
-Check 78: std::option::Option::<avi::MoviScanReject>::is_some.unreachable.1
+Check 9: kani::rustc_intrinsics::offset::<avi::MoviPacketTag, *const avi::MoviPacketTag, usize>.safety_check.1
+	 - Status: SUCCESS
+	 - Description: "Offset in bytes overflows isize"
+	 - Location: library/kani/src/lib.rs:57:1 in function kani::rustc_intrinsics::offset::<avi::MoviPacketTag, *const avi::MoviPacketTag, usize>
+
+Check 10: kani::rustc_intrinsics::offset::<avi::MoviPacketTag, *const avi::MoviPacketTag, usize>.safety_check.2
+	 - Status: SUCCESS
+	 - Description: "Offset result address must equal original pointer address plus offset"
+	 - Location: library/kani/src/lib.rs:57:1 in function kani::rustc_intrinsics::offset::<avi::MoviPacketTag, *const avi::MoviPacketTag, usize>
+
+Check 11: kani::rustc_intrinsics::offset::<avi::MoviPacketTag, *const avi::MoviPacketTag, usize>.safety_check.3
+	 - Status: SUCCESS
+	 - Description: "Offset result and original pointer must point to the same allocation"
+	 - Location: library/kani/src/lib.rs:57:1 in function kani::rustc_intrinsics::offset::<avi::MoviPacketTag, *const avi::MoviPacketTag, usize>
+
+Check 12: avi::proofs::production_scan_collection_model.assertion.1
+	 - Status: SUCCESS
+	 - Description: "index out of bounds: the length is less than or equal to the given index"
+	 - Location: crates/al-media/src/avi.rs:2364:51 in function avi::proofs::production_scan_collection_model
+
+Check 13: avi::proofs::production_scan_collection_model.assertion.2
+	 - Status: SUCCESS
+	 - Description: "index out of bounds: the length is less than or equal to the given index"
+	 - Location: crates/al-media/src/avi.rs:2368:51 in function avi::proofs::production_scan_collection_model
+
+Check 14: avi::proofs::production_scan_collection_model.assertion.3
+	 - Status: SUCCESS
+	 - Description: "index out of bounds: the length is less than or equal to the given index"
+	 - Location: crates/al-media/src/avi.rs:2372:51 in function avi::proofs::production_scan_collection_model
+
+Check 15: <avi::MoviPacketTag as core::slice::cmp::SlicePartialEq<avi::MoviPacketTag>>::equal_same_length.safety_check.1
+	 - Status: SUCCESS
+	 - Description: "misaligned pointer to reference cast: address must be a multiple of its type's alignment"
+	 - Location: ../../../../runner/.rustup/toolchains/nightly-2026-08-21-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/slice/cmp.rs:133:25 in function <avi::MoviPacketTag as core::slice::cmp::SlicePartialEq<avi::MoviPacketTag>>::equal_same_length
+
+Check 16: <avi::MoviPacketTag as core::slice::cmp::SlicePartialEq<avi::MoviPacketTag>>::equal_same_length.safety_check.2
+	 - Status: SUCCESS
+	 - Description: "dereference failure: pointer invalid"
+	 - Location: ../../../../runner/.rustup/toolchains/nightly-2026-08-21-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/slice/cmp.rs:133:25 in function <avi::MoviPacketTag as core::slice::cmp::SlicePartialEq<avi::MoviPacketTag>>::equal_same_length
+
+Check 17: <avi::MoviPacketTag as core::slice::cmp::SlicePartialEq<avi::MoviPacketTag>>::equal_same_length.safety_check.3
+	 - Status: SUCCESS
+	 - Description: "misaligned pointer to reference cast: address must be a multiple of its type's alignment"
+	 - Location: ../../../../runner/.rustup/toolchains/nightly-2026-08-21-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/slice/cmp.rs:133:42 in function <avi::MoviPacketTag as core::slice::cmp::SlicePartialEq<avi::MoviPacketTag>>::equal_same_length
+
+Check 18: <avi::MoviPacketTag as core::slice::cmp::SlicePartialEq<avi::MoviPacketTag>>::equal_same_length.safety_check.4
+	 - Status: SUCCESS
+	 - Description: "dereference failure: pointer invalid"
+	 - Location: ../../../../runner/.rustup/toolchains/nightly-2026-08-21-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/slice/cmp.rs:133:42 in function <avi::MoviPacketTag as core::slice::cmp::SlicePartialEq<avi::MoviPacketTag>>::equal_same_length
+
+Check 19: <avi::MoviPacketTag as core::slice::cmp::SlicePartialEq<avi::MoviPacketTag>>::equal_same_length.assertion.1
+	 - Status: SUCCESS
+	 - Description: "attempt to add with overflow"
+	 - Location: ../../../../runner/.rustup/toolchains/nightly-2026-08-21-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/slice/cmp.rs:136:13 in function <avi::MoviPacketTag as core::slice::cmp::SlicePartialEq<avi::MoviPacketTag>>::equal_same_length
+
+Check 20: avi::proofs::decision_matches_expected_entry.unreachable.1
+	 - Status: SUCCESS
+	 - Description: "unreachable code"
+	 - Location: crates/al-media/src/avi.rs:2435:5 in function avi::proofs::decision_matches_expected_entry
+
+Check 21: std::option::Option::<avi::MoviScanReject>::is_some.unreachable.1
 	 - Status: SUCCESS
 	 - Description: "unreachable code"
 	 - Location: ../../../../runner/.rustup/toolchains/nightly-2026-08-21-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/option.rs:633:5 in function std::option::Option::<avi::MoviScanReject>::is_some
+
+Check 22: avi::proofs::expected_movi_scan_entry.unreachable.1
+	 - Status: SUCCESS
+	 - Description: "unreachable code"
+	 - Location: crates/al-media/src/avi.rs:2388:26 in function avi::proofs::expected_movi_scan_entry
+
+Check 23: avi::proofs::expected_movi_scan_entry.assertion.1
+	 - Status: SUCCESS
+	 - Description: "index out of bounds: the length is less than or equal to the given index"
+	 - Location: crates/al-media/src/avi.rs:2396:12 in function avi::proofs::expected_movi_scan_entry
+
+Check 24: avi::proofs::expected_movi_scan_entry.assertion.2
+	 - Status: SUCCESS
+	 - Description: "index out of bounds: the length is less than or equal to the given index"
+	 - Location: crates/al-media/src/avi.rs:2396:38 in function avi::proofs::expected_movi_scan_entry
+
+Check 25: avi::proofs::expected_movi_scan_entry.assertion.3
+	 - Status: SUCCESS
+	 - Description: "index out of bounds: the length is less than or equal to the given index"
+	 - Location: crates/al-media/src/avi.rs:2398:29 in function avi::proofs::expected_movi_scan_entry
+
+Check 26: avi::proofs::expected_movi_scan_entry.assertion.4
+	 - Status: SUCCESS
+	 - Description: "attempt to multiply with overflow"
+	 - Location: crates/al-media/src/avi.rs:2398:17 in function avi::proofs::expected_movi_scan_entry
+
+Check 27: avi::proofs::expected_movi_scan_entry.assertion.5
+	 - Status: SUCCESS
+	 - Description: "index out of bounds: the length is less than or equal to the given index"
+	 - Location: crates/al-media/src/avi.rs:2398:74 in function avi::proofs::expected_movi_scan_entry
+
+Check 28: avi::proofs::expected_movi_scan_entry.assertion.6
+	 - Status: SUCCESS
+	 - Description: "attempt to add with overflow"
+	 - Location: crates/al-media/src/avi.rs:2398:17 in function avi::proofs::expected_movi_scan_entry
+
+Check 29: avi::proofs::expected_movi_scan_entry.assertion.7
+	 - Status: SUCCESS
+	 - Description: "index out of bounds: the length is less than or equal to the given index"
+	 - Location: crates/al-media/src/avi.rs:2401:24 in function avi::proofs::expected_movi_scan_entry
+
+Check 30: avi::proofs::expected_movi_scan_entry.assertion.8
+	 - Status: SUCCESS
+	 - Description: "index out of bounds: the length is less than or equal to the given index"
+	 - Location: crates/al-media/src/avi.rs:2401:31 in function avi::proofs::expected_movi_scan_entry
+
+Check 31: avi::avi_movi_scan_step.unreachable.1
+	 - Status: SUCCESS
+	 - Description: "unreachable code"
+	 - Location: crates/al-media/src/avi.rs:295:11 in function avi::avi_movi_scan_step
+
+Check 32: avi::proofs::apply_production_scan_entry.assertion.1
+	 - Status: SUCCESS
+	 - Description: "attempt to add with overflow"
+	 - Location: crates/al-media/src/avi.rs:2351:9 in function avi::proofs::apply_production_scan_entry
+
+Check 33: avi::proofs::apply_production_scan_entry.unreachable.1
+	 - Status: SUCCESS
+	 - Description: "unreachable code"
+	 - Location: crates/al-media/src/avi.rs:2353:15 in function avi::proofs::apply_production_scan_entry
+
+Check 34: avi::avi_movi_packet_tag.assertion.1
+	 - Status: SUCCESS
+	 - Description: "index out of bounds: the length is less than or equal to the given index"
+	 - Location: crates/al-media/src/avi.rs:249:9 in function avi::avi_movi_packet_tag
+
+Check 35: avi::avi_movi_packet_tag.assertion.2
+	 - Status: SUCCESS
+	 - Description: "index out of bounds: the length is less than or equal to the given index"
+	 - Location: crates/al-media/src/avi.rs:249:36 in function avi::avi_movi_packet_tag
+
+Check 36: avi::avi_movi_packet_tag.assertion.3
+	 - Status: SUCCESS
+	 - Description: "index out of bounds: the length is less than or equal to the given index"
+	 - Location: crates/al-media/src/avi.rs:252:33 in function avi::avi_movi_packet_tag
+
+Check 37: avi::avi_movi_packet_tag.assertion.4
+	 - Status: SUCCESS
+	 - Description: "attempt to subtract with overflow"
+	 - Location: crates/al-media/src/avi.rs:252:33 in function avi::avi_movi_packet_tag
+
+Check 38: avi::avi_movi_packet_tag.assertion.5
+	 - Status: SUCCESS
+	 - Description: "attempt to multiply with overflow"
+	 - Location: crates/al-media/src/avi.rs:252:21 in function avi::avi_movi_packet_tag
+
+Check 39: avi::avi_movi_packet_tag.assertion.6
+	 - Status: SUCCESS
+	 - Description: "index out of bounds: the length is less than or equal to the given index"
+	 - Location: crates/al-media/src/avi.rs:252:66 in function avi::avi_movi_packet_tag
+
+Check 40: avi::avi_movi_packet_tag.assertion.7
+	 - Status: SUCCESS
+	 - Description: "attempt to subtract with overflow"
+	 - Location: crates/al-media/src/avi.rs:252:66 in function avi::avi_movi_packet_tag
+
+Check 41: avi::avi_movi_packet_tag.assertion.8
+	 - Status: SUCCESS
+	 - Description: "attempt to add with overflow"
+	 - Location: crates/al-media/src/avi.rs:252:21 in function avi::avi_movi_packet_tag
+
+Check 42: avi::avi_movi_packet_tag.assertion.9
+	 - Status: SUCCESS
+	 - Description: "index out of bounds: the length is less than or equal to the given index"
+	 - Location: crates/al-media/src/avi.rs:255:16 in function avi::avi_movi_packet_tag
+
+Check 43: avi::avi_movi_packet_tag.assertion.10
+	 - Status: SUCCESS
+	 - Description: "index out of bounds: the length is less than or equal to the given index"
+	 - Location: crates/al-media/src/avi.rs:255:23 in function avi::avi_movi_packet_tag
+
+Check 44: kani::mem::cbmc::same_allocation.unsupported_construct.1
+	 - Status: SUCCESS
+	 - Description: "Kani does not support reasoning about pointer to unallocated memory"
+	 - Location: library/kani/src/lib.rs:57:1 in function kani::mem::cbmc::same_allocation
+
+Check 45: <usize as kani::rustc_intrinsics::ToISize>::to_isize.unreachable.1
+	 - Status: SUCCESS
+	 - Description: "unreachable code"
+	 - Location: library/kani_core/src/models.rs:203:17 in function <usize as kani::rustc_intrinsics::ToISize>::to_isize
+
+Check 46: <usize as kani::rustc_intrinsics::ToISize>::to_isize.safety_check.1
+	 - Status: SUCCESS
+	 - Description: "Offset value overflows isize"
+	 - Location: library/kani/src/lib.rs:57:1 in function <usize as kani::rustc_intrinsics::ToISize>::to_isize
+
+Check 47: <usize as kani::rustc_intrinsics::ToISize>::to_isize.assertion.1
+	 - Status: SUCCESS
+	 - Description: "internal error: entered unreachable code"
+	 - Location: library/kani/src/lib.rs:57:1 in function <usize as kani::rustc_intrinsics::ToISize>::to_isize
+
+Check 48: avi::avi_movi_entry_decision.unreachable.1
+	 - Status: SUCCESS
+	 - Description: "unreachable code"
+	 - Location: crates/al-media/src/lib.rs:0:0 in function avi::avi_movi_entry_decision
+
+Check 49: avi::proofs::avi_movi_scan_collection_bounded_exact.assertion.1
+	 - Status: SUCCESS
+	 - Description: "index out of bounds: the length is less than or equal to the given index"
+	 - Location: crates/al-media/src/avi.rs:2464:37 in function avi::proofs::avi_movi_scan_collection_bounded_exact
+
+Check 50: avi::proofs::avi_movi_scan_collection_bounded_exact.assertion.2
+	 - Status: SUCCESS
+	 - Description: "index out of bounds: the length is less than or equal to the given index"
+	 - Location: crates/al-media/src/avi.rs:2464:51 in function avi::proofs::avi_movi_scan_collection_bounded_exact
+
+Check 51: avi::proofs::avi_movi_scan_collection_bounded_exact.assertion.3
+	 - Status: SUCCESS
+	 - Description: "index out of bounds: the length is less than or equal to the given index"
+	 - Location: crates/al-media/src/avi.rs:2465:37 in function avi::proofs::avi_movi_scan_collection_bounded_exact
+
+Check 52: avi::proofs::avi_movi_scan_collection_bounded_exact.assertion.4
+	 - Status: SUCCESS
+	 - Description: "index out of bounds: the length is less than or equal to the given index"
+	 - Location: crates/al-media/src/avi.rs:2465:51 in function avi::proofs::avi_movi_scan_collection_bounded_exact
+
+Check 53: avi::proofs::avi_movi_scan_collection_bounded_exact.assertion.5
+	 - Status: SUCCESS
+	 - Description: "index out of bounds: the length is less than or equal to the given index"
+	 - Location: crates/al-media/src/avi.rs:2466:37 in function avi::proofs::avi_movi_scan_collection_bounded_exact
+
+Check 54: avi::proofs::avi_movi_scan_collection_bounded_exact.assertion.6
+	 - Status: SUCCESS
+	 - Description: "index out of bounds: the length is less than or equal to the given index"
+	 - Location: crates/al-media/src/avi.rs:2466:51 in function avi::proofs::avi_movi_scan_collection_bounded_exact
+
+Check 55: avi::proofs::avi_movi_scan_collection_bounded_exact.assertion.7
+	 - Status: SUCCESS
+	 - Description: "index out of bounds: the length is less than or equal to the given index"
+	 - Location: crates/al-media/src/avi.rs:2469:38 in function avi::proofs::avi_movi_scan_collection_bounded_exact
+
+Check 56: avi::proofs::avi_movi_scan_collection_bounded_exact.assertion.8
+	 - Status: SUCCESS
+	 - Description: "index out of bounds: the length is less than or equal to the given index"
+	 - Location: crates/al-media/src/avi.rs:2469:52 in function avi::proofs::avi_movi_scan_collection_bounded_exact
+
+Check 57: avi::proofs::avi_movi_scan_collection_bounded_exact.assertion.9
+	 - Status: SUCCESS
+	 - Description: "index out of bounds: the length is less than or equal to the given index"
+	 - Location: crates/al-media/src/avi.rs:2470:38 in function avi::proofs::avi_movi_scan_collection_bounded_exact
+
+Check 58: avi::proofs::avi_movi_scan_collection_bounded_exact.assertion.10
+	 - Status: SUCCESS
+	 - Description: "index out of bounds: the length is less than or equal to the given index"
+	 - Location: crates/al-media/src/avi.rs:2470:52 in function avi::proofs::avi_movi_scan_collection_bounded_exact
+
+Check 59: avi::proofs::avi_movi_scan_collection_bounded_exact.assertion.11
+	 - Status: SUCCESS
+	 - Description: "index out of bounds: the length is less than or equal to the given index"
+	 - Location: crates/al-media/src/avi.rs:2471:38 in function avi::proofs::avi_movi_scan_collection_bounded_exact
+
+Check 60: avi::proofs::avi_movi_scan_collection_bounded_exact.assertion.12
+	 - Status: SUCCESS
+	 - Description: "index out of bounds: the length is less than or equal to the given index"
+	 - Location: crates/al-media/src/avi.rs:2471:52 in function avi::proofs::avi_movi_scan_collection_bounded_exact
+
+Check 61: avi::proofs::avi_movi_scan_collection_bounded_exact.assertion.13
+	 - Status: SUCCESS
+	 - Description: "index out of bounds: the length is less than or equal to the given index"
+	 - Location: crates/al-media/src/avi.rs:2474:13 in function avi::proofs::avi_movi_scan_collection_bounded_exact
+
+Check 62: avi::proofs::avi_movi_scan_collection_bounded_exact.assertion.14
+	 - Status: SUCCESS
+	 - Description: "index out of bounds: the length is less than or equal to the given index"
+	 - Location: crates/al-media/src/avi.rs:2475:13 in function avi::proofs::avi_movi_scan_collection_bounded_exact
+
+Check 63: avi::proofs::avi_movi_scan_collection_bounded_exact.assertion.15
+	 - Status: SUCCESS
+	 - Description: "assertion failed: decision_matches_expected_entry(production_decisions[0], expected_entries[0])"
+	 - Location: crates/al-media/src/avi.rs:2473:9 in function avi::proofs::avi_movi_scan_collection_bounded_exact
+
+Check 64: avi::proofs::avi_movi_scan_collection_bounded_exact.assertion.16
+	 - Status: SUCCESS
+	 - Description: "index out of bounds: the length is less than or equal to the given index"
+	 - Location: crates/al-media/src/avi.rs:2478:13 in function avi::proofs::avi_movi_scan_collection_bounded_exact
+
+Check 65: avi::proofs::avi_movi_scan_collection_bounded_exact.assertion.17
+	 - Status: SUCCESS
+	 - Description: "index out of bounds: the length is less than or equal to the given index"
+	 - Location: crates/al-media/src/avi.rs:2479:13 in function avi::proofs::avi_movi_scan_collection_bounded_exact
+
+Check 66: avi::proofs::avi_movi_scan_collection_bounded_exact.assertion.18
+	 - Status: SUCCESS
+	 - Description: "assertion failed: decision_matches_expected_entry(production_decisions[1], expected_entries[1])"
+	 - Location: crates/al-media/src/avi.rs:2477:9 in function avi::proofs::avi_movi_scan_collection_bounded_exact
+
+Check 67: avi::proofs::avi_movi_scan_collection_bounded_exact.assertion.19
+	 - Status: SUCCESS
+	 - Description: "index out of bounds: the length is less than or equal to the given index"
+	 - Location: crates/al-media/src/avi.rs:2482:13 in function avi::proofs::avi_movi_scan_collection_bounded_exact
+
+Check 68: avi::proofs::avi_movi_scan_collection_bounded_exact.assertion.20
+	 - Status: SUCCESS
+	 - Description: "index out of bounds: the length is less than or equal to the given index"
+	 - Location: crates/al-media/src/avi.rs:2483:13 in function avi::proofs::avi_movi_scan_collection_bounded_exact
+
+Check 69: avi::proofs::avi_movi_scan_collection_bounded_exact.assertion.21
+	 - Status: SUCCESS
+	 - Description: "assertion failed: decision_matches_expected_entry(production_decisions[2], expected_entries[2])"
+	 - Location: crates/al-media/src/avi.rs:2481:9 in function avi::proofs::avi_movi_scan_collection_bounded_exact
+
+Check 70: avi::proofs::avi_movi_scan_collection_bounded_exact.assertion.22
+	 - Status: SUCCESS
+	 - Description: "assertion failed: actual.scanned_entries == expected.scanned_entries"
+	 - Location: crates/al-media/src/avi.rs:2488:9 in function avi::proofs::avi_movi_scan_collection_bounded_exact
+
+Check 71: avi::proofs::avi_movi_scan_collection_bounded_exact.assertion.23
+	 - Status: SUCCESS
+	 - Description: "assertion failed: actual.packet_count == expected.packet_count"
+	 - Location: crates/al-media/src/avi.rs:2489:9 in function avi::proofs::avi_movi_scan_collection_bounded_exact
+
+Check 72: avi::proofs::avi_movi_scan_collection_bounded_exact.assertion.24
+	 - Status: SUCCESS
+	 - Description: "assertion failed: actual.packet_tags == expected.packet_tags"
+	 - Location: crates/al-media/src/avi.rs:2490:9 in function avi::proofs::avi_movi_scan_collection_bounded_exact
+
+Check 73: avi::proofs::avi_movi_scan_collection_bounded_exact.assertion.25
+	 - Status: SUCCESS
+	 - Description: "assertion failed: actual.stop == expected.stop"
+	 - Location: crates/al-media/src/avi.rs:2491:9 in function avi::proofs::avi_movi_scan_collection_bounded_exact
+
+Check 74: avi::proofs::expected_scan_collection.assertion.1
+	 - Status: SUCCESS
+	 - Description: "index out of bounds: the length is less than or equal to the given index"
+	 - Location: crates/al-media/src/avi.rs:2423:49 in function avi::proofs::expected_scan_collection
+
+Check 75: avi::proofs::expected_scan_collection.assertion.2
+	 - Status: SUCCESS
+	 - Description: "index out of bounds: the length is less than or equal to the given index"
+	 - Location: crates/al-media/src/avi.rs:2427:49 in function avi::proofs::expected_scan_collection
+
+Check 76: avi::proofs::expected_scan_collection.assertion.3
+	 - Status: SUCCESS
+	 - Description: "index out of bounds: the length is less than or equal to the given index"
+	 - Location: crates/al-media/src/avi.rs:2431:49 in function avi::proofs::expected_scan_collection
+
+Check 77: avi::proofs::apply_expected_scan_entry.assertion.1
+	 - Status: SUCCESS
+	 - Description: "attempt to add with overflow"
+	 - Location: crates/al-media/src/avi.rs:2411:9 in function avi::proofs::apply_expected_scan_entry
+
+Check 78: avi::proofs::apply_expected_scan_entry.unreachable.1
+	 - Status: SUCCESS
+	 - Description: "unreachable code"
+	 - Location: crates/al-media/src/avi.rs:2412:15 in function avi::proofs::apply_expected_scan_entry
 
 Check 79: std::option::Option::<avi::MoviScanReject>::is_some.pointer_dereference.1
 	 - Status: SUCCESS
@@ -1832,137 +2456,137 @@ Check 100: avi::avi_movi_packet_tag.array_bounds.4
 Check 101: avi::proofs::store_scan_packet.pointer_dereference.1
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer NULL"
-	 - Location: crates/al-media/src/avi.rs:2081:9 in function avi::proofs::store_scan_packet
+	 - Location: crates/al-media/src/avi.rs:2338:9 in function avi::proofs::store_scan_packet
 
 Check 102: avi::proofs::store_scan_packet.pointer_dereference.2
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer invalid"
-	 - Location: crates/al-media/src/avi.rs:2081:9 in function avi::proofs::store_scan_packet
+	 - Location: crates/al-media/src/avi.rs:2338:9 in function avi::proofs::store_scan_packet
 
 Check 103: avi::proofs::store_scan_packet.pointer_dereference.3
 	 - Status: SUCCESS
 	 - Description: "dereference failure: deallocated dynamic object"
-	 - Location: crates/al-media/src/avi.rs:2081:9 in function avi::proofs::store_scan_packet
+	 - Location: crates/al-media/src/avi.rs:2338:9 in function avi::proofs::store_scan_packet
 
 Check 104: avi::proofs::store_scan_packet.pointer_dereference.4
 	 - Status: SUCCESS
 	 - Description: "dereference failure: dead object"
-	 - Location: crates/al-media/src/avi.rs:2081:9 in function avi::proofs::store_scan_packet
+	 - Location: crates/al-media/src/avi.rs:2338:9 in function avi::proofs::store_scan_packet
 
 Check 105: avi::proofs::store_scan_packet.pointer_dereference.5
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer outside object bounds"
-	 - Location: crates/al-media/src/avi.rs:2081:9 in function avi::proofs::store_scan_packet
+	 - Location: crates/al-media/src/avi.rs:2338:9 in function avi::proofs::store_scan_packet
 
 Check 106: avi::proofs::store_scan_packet.pointer_dereference.6
 	 - Status: SUCCESS
 	 - Description: "dereference failure: invalid integer address"
-	 - Location: crates/al-media/src/avi.rs:2081:9 in function avi::proofs::store_scan_packet
+	 - Location: crates/al-media/src/avi.rs:2338:9 in function avi::proofs::store_scan_packet
 
 Check 107: avi::proofs::store_scan_packet.pointer_dereference.7
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer NULL"
-	 - Location: crates/al-media/src/avi.rs:2084:18 in function avi::proofs::store_scan_packet
+	 - Location: crates/al-media/src/avi.rs:2341:18 in function avi::proofs::store_scan_packet
 
 Check 108: avi::proofs::store_scan_packet.pointer_dereference.8
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer invalid"
-	 - Location: crates/al-media/src/avi.rs:2084:18 in function avi::proofs::store_scan_packet
+	 - Location: crates/al-media/src/avi.rs:2341:18 in function avi::proofs::store_scan_packet
 
 Check 109: avi::proofs::store_scan_packet.pointer_dereference.9
 	 - Status: SUCCESS
 	 - Description: "dereference failure: deallocated dynamic object"
-	 - Location: crates/al-media/src/avi.rs:2084:18 in function avi::proofs::store_scan_packet
+	 - Location: crates/al-media/src/avi.rs:2341:18 in function avi::proofs::store_scan_packet
 
 Check 110: avi::proofs::store_scan_packet.pointer_dereference.10
 	 - Status: SUCCESS
 	 - Description: "dereference failure: dead object"
-	 - Location: crates/al-media/src/avi.rs:2084:18 in function avi::proofs::store_scan_packet
+	 - Location: crates/al-media/src/avi.rs:2341:18 in function avi::proofs::store_scan_packet
 
 Check 111: avi::proofs::store_scan_packet.pointer_dereference.11
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer outside object bounds"
-	 - Location: crates/al-media/src/avi.rs:2084:18 in function avi::proofs::store_scan_packet
+	 - Location: crates/al-media/src/avi.rs:2341:18 in function avi::proofs::store_scan_packet
 
 Check 112: avi::proofs::store_scan_packet.pointer_dereference.12
 	 - Status: SUCCESS
 	 - Description: "dereference failure: invalid integer address"
-	 - Location: crates/al-media/src/avi.rs:2084:18 in function avi::proofs::store_scan_packet
+	 - Location: crates/al-media/src/avi.rs:2341:18 in function avi::proofs::store_scan_packet
 
 Check 113: avi::proofs::store_scan_packet.array_bounds.1
 	 - Status: SUCCESS
 	 - Description: "index out of bounds: the length is less than or equal to the given index"
-	 - Location: crates/al-media/src/avi.rs:2084:18 in function avi::proofs::store_scan_packet
+	 - Location: crates/al-media/src/avi.rs:2341:18 in function avi::proofs::store_scan_packet
 
 Check 114: avi::proofs::store_scan_packet.pointer_dereference.13
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer NULL"
-	 - Location: crates/al-media/src/avi.rs:2083:18 in function avi::proofs::store_scan_packet
+	 - Location: crates/al-media/src/avi.rs:2340:18 in function avi::proofs::store_scan_packet
 
 Check 115: avi::proofs::store_scan_packet.pointer_dereference.14
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer invalid"
-	 - Location: crates/al-media/src/avi.rs:2083:18 in function avi::proofs::store_scan_packet
+	 - Location: crates/al-media/src/avi.rs:2340:18 in function avi::proofs::store_scan_packet
 
 Check 116: avi::proofs::store_scan_packet.pointer_dereference.15
 	 - Status: SUCCESS
 	 - Description: "dereference failure: deallocated dynamic object"
-	 - Location: crates/al-media/src/avi.rs:2083:18 in function avi::proofs::store_scan_packet
+	 - Location: crates/al-media/src/avi.rs:2340:18 in function avi::proofs::store_scan_packet
 
 Check 117: avi::proofs::store_scan_packet.pointer_dereference.16
 	 - Status: SUCCESS
 	 - Description: "dereference failure: dead object"
-	 - Location: crates/al-media/src/avi.rs:2083:18 in function avi::proofs::store_scan_packet
+	 - Location: crates/al-media/src/avi.rs:2340:18 in function avi::proofs::store_scan_packet
 
 Check 118: avi::proofs::store_scan_packet.pointer_dereference.17
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer outside object bounds"
-	 - Location: crates/al-media/src/avi.rs:2083:18 in function avi::proofs::store_scan_packet
+	 - Location: crates/al-media/src/avi.rs:2340:18 in function avi::proofs::store_scan_packet
 
 Check 119: avi::proofs::store_scan_packet.pointer_dereference.18
 	 - Status: SUCCESS
 	 - Description: "dereference failure: invalid integer address"
-	 - Location: crates/al-media/src/avi.rs:2083:18 in function avi::proofs::store_scan_packet
+	 - Location: crates/al-media/src/avi.rs:2340:18 in function avi::proofs::store_scan_packet
 
 Check 120: avi::proofs::store_scan_packet.array_bounds.2
 	 - Status: SUCCESS
 	 - Description: "index out of bounds: the length is less than or equal to the given index"
-	 - Location: crates/al-media/src/avi.rs:2083:18 in function avi::proofs::store_scan_packet
+	 - Location: crates/al-media/src/avi.rs:2340:18 in function avi::proofs::store_scan_packet
 
 Check 121: avi::proofs::store_scan_packet.pointer_dereference.19
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer NULL"
-	 - Location: crates/al-media/src/avi.rs:2082:18 in function avi::proofs::store_scan_packet
+	 - Location: crates/al-media/src/avi.rs:2339:18 in function avi::proofs::store_scan_packet
 
 Check 122: avi::proofs::store_scan_packet.pointer_dereference.20
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer invalid"
-	 - Location: crates/al-media/src/avi.rs:2082:18 in function avi::proofs::store_scan_packet
+	 - Location: crates/al-media/src/avi.rs:2339:18 in function avi::proofs::store_scan_packet
 
 Check 123: avi::proofs::store_scan_packet.pointer_dereference.21
 	 - Status: SUCCESS
 	 - Description: "dereference failure: deallocated dynamic object"
-	 - Location: crates/al-media/src/avi.rs:2082:18 in function avi::proofs::store_scan_packet
+	 - Location: crates/al-media/src/avi.rs:2339:18 in function avi::proofs::store_scan_packet
 
 Check 124: avi::proofs::store_scan_packet.pointer_dereference.22
 	 - Status: SUCCESS
 	 - Description: "dereference failure: dead object"
-	 - Location: crates/al-media/src/avi.rs:2082:18 in function avi::proofs::store_scan_packet
+	 - Location: crates/al-media/src/avi.rs:2339:18 in function avi::proofs::store_scan_packet
 
 Check 125: avi::proofs::store_scan_packet.pointer_dereference.23
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer outside object bounds"
-	 - Location: crates/al-media/src/avi.rs:2082:18 in function avi::proofs::store_scan_packet
+	 - Location: crates/al-media/src/avi.rs:2339:18 in function avi::proofs::store_scan_packet
 
 Check 126: avi::proofs::store_scan_packet.pointer_dereference.24
 	 - Status: SUCCESS
 	 - Description: "dereference failure: invalid integer address"
-	 - Location: crates/al-media/src/avi.rs:2082:18 in function avi::proofs::store_scan_packet
+	 - Location: crates/al-media/src/avi.rs:2339:18 in function avi::proofs::store_scan_packet
 
 Check 127: avi::proofs::store_scan_packet.array_bounds.3
 	 - Status: SUCCESS
 	 - Description: "index out of bounds: the length is less than or equal to the given index"
-	 - Location: crates/al-media/src/avi.rs:2082:18 in function avi::proofs::store_scan_packet
+	 - Location: crates/al-media/src/avi.rs:2339:18 in function avi::proofs::store_scan_packet
 
 Check 128: pointer_dereference.1
 	 - Status: SUCCESS
@@ -1991,67 +2615,67 @@ Check 133: pointer_dereference.6
 Check 134: avi::proofs::store_scan_packet.pointer_dereference.25
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer NULL"
-	 - Location: crates/al-media/src/avi.rs:2087:9 in function avi::proofs::store_scan_packet
+	 - Location: crates/al-media/src/avi.rs:2344:9 in function avi::proofs::store_scan_packet
 
 Check 135: avi::proofs::store_scan_packet.pointer_dereference.26
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer invalid"
-	 - Location: crates/al-media/src/avi.rs:2087:9 in function avi::proofs::store_scan_packet
+	 - Location: crates/al-media/src/avi.rs:2344:9 in function avi::proofs::store_scan_packet
 
 Check 136: avi::proofs::store_scan_packet.pointer_dereference.27
 	 - Status: SUCCESS
 	 - Description: "dereference failure: deallocated dynamic object"
-	 - Location: crates/al-media/src/avi.rs:2087:9 in function avi::proofs::store_scan_packet
+	 - Location: crates/al-media/src/avi.rs:2344:9 in function avi::proofs::store_scan_packet
 
 Check 137: avi::proofs::store_scan_packet.pointer_dereference.28
 	 - Status: SUCCESS
 	 - Description: "dereference failure: dead object"
-	 - Location: crates/al-media/src/avi.rs:2087:9 in function avi::proofs::store_scan_packet
+	 - Location: crates/al-media/src/avi.rs:2344:9 in function avi::proofs::store_scan_packet
 
 Check 138: avi::proofs::store_scan_packet.pointer_dereference.29
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer outside object bounds"
-	 - Location: crates/al-media/src/avi.rs:2087:9 in function avi::proofs::store_scan_packet
+	 - Location: crates/al-media/src/avi.rs:2344:9 in function avi::proofs::store_scan_packet
 
 Check 139: avi::proofs::store_scan_packet.pointer_dereference.30
 	 - Status: SUCCESS
 	 - Description: "dereference failure: invalid integer address"
-	 - Location: crates/al-media/src/avi.rs:2087:9 in function avi::proofs::store_scan_packet
+	 - Location: crates/al-media/src/avi.rs:2344:9 in function avi::proofs::store_scan_packet
 
 Check 140: avi::proofs::expected_movi_scan_entry.array_bounds.1
 	 - Status: SUCCESS
 	 - Description: "index out of bounds: the length is less than or equal to the given index"
-	 - Location: crates/al-media/src/avi.rs:2141:29 in function avi::proofs::expected_movi_scan_entry
+	 - Location: crates/al-media/src/avi.rs:2398:29 in function avi::proofs::expected_movi_scan_entry
 
 Check 141: avi::proofs::expected_movi_scan_entry.array_bounds.2
 	 - Status: SUCCESS
 	 - Description: "index out of bounds: the length is less than or equal to the given index"
-	 - Location: crates/al-media/src/avi.rs:2141:74 in function avi::proofs::expected_movi_scan_entry
+	 - Location: crates/al-media/src/avi.rs:2398:74 in function avi::proofs::expected_movi_scan_entry
 
 Check 142: avi::proofs::expected_movi_scan_entry.array_bounds.3
 	 - Status: SUCCESS
 	 - Description: "index out of bounds: the length is less than or equal to the given index"
-	 - Location: crates/al-media/src/avi.rs:2144:24 in function avi::proofs::expected_movi_scan_entry
+	 - Location: crates/al-media/src/avi.rs:2401:24 in function avi::proofs::expected_movi_scan_entry
 
 Check 143: avi::proofs::expected_movi_scan_entry.array_bounds.4
 	 - Status: SUCCESS
 	 - Description: "index out of bounds: the length is less than or equal to the given index"
-	 - Location: crates/al-media/src/avi.rs:2144:31 in function avi::proofs::expected_movi_scan_entry
+	 - Location: crates/al-media/src/avi.rs:2401:31 in function avi::proofs::expected_movi_scan_entry
 
 Check 144: avi::proofs::expected_scan_collection.array_bounds.1
 	 - Status: SUCCESS
 	 - Description: "index out of bounds: the length is less than or equal to the given index"
-	 - Location: crates/al-media/src/avi.rs:2166:49 in function avi::proofs::expected_scan_collection
+	 - Location: crates/al-media/src/avi.rs:2423:49 in function avi::proofs::expected_scan_collection
 
 Check 145: avi::proofs::expected_scan_collection.array_bounds.2
 	 - Status: SUCCESS
 	 - Description: "index out of bounds: the length is less than or equal to the given index"
-	 - Location: crates/al-media/src/avi.rs:2170:49 in function avi::proofs::expected_scan_collection
+	 - Location: crates/al-media/src/avi.rs:2427:49 in function avi::proofs::expected_scan_collection
 
 Check 146: avi::proofs::expected_scan_collection.array_bounds.3
 	 - Status: SUCCESS
 	 - Description: "index out of bounds: the length is less than or equal to the given index"
-	 - Location: crates/al-media/src/avi.rs:2174:49 in function avi::proofs::expected_scan_collection
+	 - Location: crates/al-media/src/avi.rs:2431:49 in function avi::proofs::expected_scan_collection
 
 Check 147: pointer_dereference.7
 	 - Status: SUCCESS
@@ -2080,62 +2704,62 @@ Check 152: pointer_dereference.12
 Check 153: avi::proofs::apply_expected_scan_entry.pointer_dereference.1
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer NULL"
-	 - Location: crates/al-media/src/avi.rs:2154:9 in function avi::proofs::apply_expected_scan_entry
+	 - Location: crates/al-media/src/avi.rs:2411:9 in function avi::proofs::apply_expected_scan_entry
 
 Check 154: avi::proofs::apply_expected_scan_entry.pointer_dereference.2
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer invalid"
-	 - Location: crates/al-media/src/avi.rs:2154:9 in function avi::proofs::apply_expected_scan_entry
+	 - Location: crates/al-media/src/avi.rs:2411:9 in function avi::proofs::apply_expected_scan_entry
 
 Check 155: avi::proofs::apply_expected_scan_entry.pointer_dereference.3
 	 - Status: SUCCESS
 	 - Description: "dereference failure: deallocated dynamic object"
-	 - Location: crates/al-media/src/avi.rs:2154:9 in function avi::proofs::apply_expected_scan_entry
+	 - Location: crates/al-media/src/avi.rs:2411:9 in function avi::proofs::apply_expected_scan_entry
 
 Check 156: avi::proofs::apply_expected_scan_entry.pointer_dereference.4
 	 - Status: SUCCESS
 	 - Description: "dereference failure: dead object"
-	 - Location: crates/al-media/src/avi.rs:2154:9 in function avi::proofs::apply_expected_scan_entry
+	 - Location: crates/al-media/src/avi.rs:2411:9 in function avi::proofs::apply_expected_scan_entry
 
 Check 157: avi::proofs::apply_expected_scan_entry.pointer_dereference.5
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer outside object bounds"
-	 - Location: crates/al-media/src/avi.rs:2154:9 in function avi::proofs::apply_expected_scan_entry
+	 - Location: crates/al-media/src/avi.rs:2411:9 in function avi::proofs::apply_expected_scan_entry
 
 Check 158: avi::proofs::apply_expected_scan_entry.pointer_dereference.6
 	 - Status: SUCCESS
 	 - Description: "dereference failure: invalid integer address"
-	 - Location: crates/al-media/src/avi.rs:2154:9 in function avi::proofs::apply_expected_scan_entry
+	 - Location: crates/al-media/src/avi.rs:2411:9 in function avi::proofs::apply_expected_scan_entry
 
 Check 159: avi::proofs::apply_expected_scan_entry.pointer_dereference.7
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer NULL"
-	 - Location: crates/al-media/src/avi.rs:2158:52 in function avi::proofs::apply_expected_scan_entry
+	 - Location: crates/al-media/src/avi.rs:2415:52 in function avi::proofs::apply_expected_scan_entry
 
 Check 160: avi::proofs::apply_expected_scan_entry.pointer_dereference.8
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer invalid"
-	 - Location: crates/al-media/src/avi.rs:2158:52 in function avi::proofs::apply_expected_scan_entry
+	 - Location: crates/al-media/src/avi.rs:2415:52 in function avi::proofs::apply_expected_scan_entry
 
 Check 161: avi::proofs::apply_expected_scan_entry.pointer_dereference.9
 	 - Status: SUCCESS
 	 - Description: "dereference failure: deallocated dynamic object"
-	 - Location: crates/al-media/src/avi.rs:2158:52 in function avi::proofs::apply_expected_scan_entry
+	 - Location: crates/al-media/src/avi.rs:2415:52 in function avi::proofs::apply_expected_scan_entry
 
 Check 162: avi::proofs::apply_expected_scan_entry.pointer_dereference.10
 	 - Status: SUCCESS
 	 - Description: "dereference failure: dead object"
-	 - Location: crates/al-media/src/avi.rs:2158:52 in function avi::proofs::apply_expected_scan_entry
+	 - Location: crates/al-media/src/avi.rs:2415:52 in function avi::proofs::apply_expected_scan_entry
 
 Check 163: avi::proofs::apply_expected_scan_entry.pointer_dereference.11
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer outside object bounds"
-	 - Location: crates/al-media/src/avi.rs:2158:52 in function avi::proofs::apply_expected_scan_entry
+	 - Location: crates/al-media/src/avi.rs:2415:52 in function avi::proofs::apply_expected_scan_entry
 
 Check 164: avi::proofs::apply_expected_scan_entry.pointer_dereference.12
 	 - Status: SUCCESS
 	 - Description: "dereference failure: invalid integer address"
-	 - Location: crates/al-media/src/avi.rs:2158:52 in function avi::proofs::apply_expected_scan_entry
+	 - Location: crates/al-media/src/avi.rs:2415:52 in function avi::proofs::apply_expected_scan_entry
 
 Check 165: pointer_dereference.13
 	 - Status: SUCCESS
@@ -2164,172 +2788,172 @@ Check 170: pointer_dereference.18
 Check 171: avi::proofs::apply_production_scan_entry.pointer_dereference.1
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer NULL"
-	 - Location: crates/al-media/src/avi.rs:2094:9 in function avi::proofs::apply_production_scan_entry
+	 - Location: crates/al-media/src/avi.rs:2351:9 in function avi::proofs::apply_production_scan_entry
 
 Check 172: avi::proofs::apply_production_scan_entry.pointer_dereference.2
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer invalid"
-	 - Location: crates/al-media/src/avi.rs:2094:9 in function avi::proofs::apply_production_scan_entry
+	 - Location: crates/al-media/src/avi.rs:2351:9 in function avi::proofs::apply_production_scan_entry
 
 Check 173: avi::proofs::apply_production_scan_entry.pointer_dereference.3
 	 - Status: SUCCESS
 	 - Description: "dereference failure: deallocated dynamic object"
-	 - Location: crates/al-media/src/avi.rs:2094:9 in function avi::proofs::apply_production_scan_entry
+	 - Location: crates/al-media/src/avi.rs:2351:9 in function avi::proofs::apply_production_scan_entry
 
 Check 174: avi::proofs::apply_production_scan_entry.pointer_dereference.4
 	 - Status: SUCCESS
 	 - Description: "dereference failure: dead object"
-	 - Location: crates/al-media/src/avi.rs:2094:9 in function avi::proofs::apply_production_scan_entry
+	 - Location: crates/al-media/src/avi.rs:2351:9 in function avi::proofs::apply_production_scan_entry
 
 Check 175: avi::proofs::apply_production_scan_entry.pointer_dereference.5
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer outside object bounds"
-	 - Location: crates/al-media/src/avi.rs:2094:9 in function avi::proofs::apply_production_scan_entry
+	 - Location: crates/al-media/src/avi.rs:2351:9 in function avi::proofs::apply_production_scan_entry
 
 Check 176: avi::proofs::apply_production_scan_entry.pointer_dereference.6
 	 - Status: SUCCESS
 	 - Description: "dereference failure: invalid integer address"
-	 - Location: crates/al-media/src/avi.rs:2094:9 in function avi::proofs::apply_production_scan_entry
+	 - Location: crates/al-media/src/avi.rs:2351:9 in function avi::proofs::apply_production_scan_entry
 
 Check 177: avi::proofs::apply_production_scan_entry.pointer_dereference.7
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer NULL"
-	 - Location: crates/al-media/src/avi.rs:2099:43 in function avi::proofs::apply_production_scan_entry
+	 - Location: crates/al-media/src/avi.rs:2356:43 in function avi::proofs::apply_production_scan_entry
 
 Check 178: avi::proofs::apply_production_scan_entry.pointer_dereference.8
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer invalid"
-	 - Location: crates/al-media/src/avi.rs:2099:43 in function avi::proofs::apply_production_scan_entry
+	 - Location: crates/al-media/src/avi.rs:2356:43 in function avi::proofs::apply_production_scan_entry
 
 Check 179: avi::proofs::apply_production_scan_entry.pointer_dereference.9
 	 - Status: SUCCESS
 	 - Description: "dereference failure: deallocated dynamic object"
-	 - Location: crates/al-media/src/avi.rs:2099:43 in function avi::proofs::apply_production_scan_entry
+	 - Location: crates/al-media/src/avi.rs:2356:43 in function avi::proofs::apply_production_scan_entry
 
 Check 180: avi::proofs::apply_production_scan_entry.pointer_dereference.10
 	 - Status: SUCCESS
 	 - Description: "dereference failure: dead object"
-	 - Location: crates/al-media/src/avi.rs:2099:43 in function avi::proofs::apply_production_scan_entry
+	 - Location: crates/al-media/src/avi.rs:2356:43 in function avi::proofs::apply_production_scan_entry
 
 Check 181: avi::proofs::apply_production_scan_entry.pointer_dereference.11
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer outside object bounds"
-	 - Location: crates/al-media/src/avi.rs:2099:43 in function avi::proofs::apply_production_scan_entry
+	 - Location: crates/al-media/src/avi.rs:2356:43 in function avi::proofs::apply_production_scan_entry
 
 Check 182: avi::proofs::apply_production_scan_entry.pointer_dereference.12
 	 - Status: SUCCESS
 	 - Description: "dereference failure: invalid integer address"
-	 - Location: crates/al-media/src/avi.rs:2099:43 in function avi::proofs::apply_production_scan_entry
+	 - Location: crates/al-media/src/avi.rs:2356:43 in function avi::proofs::apply_production_scan_entry
 
 Check 183: avi::proofs::empty_scan_collection_outcome.pointer_dereference.1
 	 - Status: SUCCESS
 	 - Description: "dereference failure: dead object"
-	 - Location: crates/al-media/src/avi.rs:2076:19 in function avi::proofs::empty_scan_collection_outcome
+	 - Location: crates/al-media/src/avi.rs:2333:19 in function avi::proofs::empty_scan_collection_outcome
 
 Check 184: avi::proofs::production_scan_collection_model.array_bounds.1
 	 - Status: SUCCESS
 	 - Description: "index out of bounds: the length is less than or equal to the given index"
-	 - Location: crates/al-media/src/avi.rs:2107:51 in function avi::proofs::production_scan_collection_model
+	 - Location: crates/al-media/src/avi.rs:2364:51 in function avi::proofs::production_scan_collection_model
 
 Check 185: avi::proofs::production_scan_collection_model.array_bounds.2
 	 - Status: SUCCESS
 	 - Description: "index out of bounds: the length is less than or equal to the given index"
-	 - Location: crates/al-media/src/avi.rs:2111:51 in function avi::proofs::production_scan_collection_model
+	 - Location: crates/al-media/src/avi.rs:2368:51 in function avi::proofs::production_scan_collection_model
 
 Check 186: avi::proofs::production_scan_collection_model.array_bounds.3
 	 - Status: SUCCESS
 	 - Description: "index out of bounds: the length is less than or equal to the given index"
-	 - Location: crates/al-media/src/avi.rs:2115:51 in function avi::proofs::production_scan_collection_model
+	 - Location: crates/al-media/src/avi.rs:2372:51 in function avi::proofs::production_scan_collection_model
 
 Check 187: avi::proofs::avi_movi_scan_collection_bounded_exact.array_bounds.1
 	 - Status: SUCCESS
 	 - Description: "index out of bounds: the length is less than or equal to the given index"
-	 - Location: crates/al-media/src/avi.rs:2207:37 in function avi::proofs::avi_movi_scan_collection_bounded_exact
+	 - Location: crates/al-media/src/avi.rs:2464:37 in function avi::proofs::avi_movi_scan_collection_bounded_exact
 
 Check 188: avi::proofs::avi_movi_scan_collection_bounded_exact.array_bounds.2
 	 - Status: SUCCESS
 	 - Description: "index out of bounds: the length is less than or equal to the given index"
-	 - Location: crates/al-media/src/avi.rs:2207:51 in function avi::proofs::avi_movi_scan_collection_bounded_exact
+	 - Location: crates/al-media/src/avi.rs:2464:51 in function avi::proofs::avi_movi_scan_collection_bounded_exact
 
 Check 189: avi::proofs::avi_movi_scan_collection_bounded_exact.array_bounds.3
 	 - Status: SUCCESS
 	 - Description: "index out of bounds: the length is less than or equal to the given index"
-	 - Location: crates/al-media/src/avi.rs:2208:37 in function avi::proofs::avi_movi_scan_collection_bounded_exact
+	 - Location: crates/al-media/src/avi.rs:2465:37 in function avi::proofs::avi_movi_scan_collection_bounded_exact
 
 Check 190: avi::proofs::avi_movi_scan_collection_bounded_exact.array_bounds.4
 	 - Status: SUCCESS
 	 - Description: "index out of bounds: the length is less than or equal to the given index"
-	 - Location: crates/al-media/src/avi.rs:2208:51 in function avi::proofs::avi_movi_scan_collection_bounded_exact
+	 - Location: crates/al-media/src/avi.rs:2465:51 in function avi::proofs::avi_movi_scan_collection_bounded_exact
 
 Check 191: avi::proofs::avi_movi_scan_collection_bounded_exact.array_bounds.5
 	 - Status: SUCCESS
 	 - Description: "index out of bounds: the length is less than or equal to the given index"
-	 - Location: crates/al-media/src/avi.rs:2209:37 in function avi::proofs::avi_movi_scan_collection_bounded_exact
+	 - Location: crates/al-media/src/avi.rs:2466:37 in function avi::proofs::avi_movi_scan_collection_bounded_exact
 
 Check 192: avi::proofs::avi_movi_scan_collection_bounded_exact.array_bounds.6
 	 - Status: SUCCESS
 	 - Description: "index out of bounds: the length is less than or equal to the given index"
-	 - Location: crates/al-media/src/avi.rs:2209:51 in function avi::proofs::avi_movi_scan_collection_bounded_exact
+	 - Location: crates/al-media/src/avi.rs:2466:51 in function avi::proofs::avi_movi_scan_collection_bounded_exact
 
 Check 193: avi::proofs::avi_movi_scan_collection_bounded_exact.array_bounds.7
 	 - Status: SUCCESS
 	 - Description: "index out of bounds: the length is less than or equal to the given index"
-	 - Location: crates/al-media/src/avi.rs:2212:38 in function avi::proofs::avi_movi_scan_collection_bounded_exact
+	 - Location: crates/al-media/src/avi.rs:2469:38 in function avi::proofs::avi_movi_scan_collection_bounded_exact
 
 Check 194: avi::proofs::avi_movi_scan_collection_bounded_exact.array_bounds.8
 	 - Status: SUCCESS
 	 - Description: "index out of bounds: the length is less than or equal to the given index"
-	 - Location: crates/al-media/src/avi.rs:2212:52 in function avi::proofs::avi_movi_scan_collection_bounded_exact
+	 - Location: crates/al-media/src/avi.rs:2469:52 in function avi::proofs::avi_movi_scan_collection_bounded_exact
 
 Check 195: avi::proofs::avi_movi_scan_collection_bounded_exact.array_bounds.9
 	 - Status: SUCCESS
 	 - Description: "index out of bounds: the length is less than or equal to the given index"
-	 - Location: crates/al-media/src/avi.rs:2213:38 in function avi::proofs::avi_movi_scan_collection_bounded_exact
+	 - Location: crates/al-media/src/avi.rs:2470:38 in function avi::proofs::avi_movi_scan_collection_bounded_exact
 
 Check 196: avi::proofs::avi_movi_scan_collection_bounded_exact.array_bounds.10
 	 - Status: SUCCESS
 	 - Description: "index out of bounds: the length is less than or equal to the given index"
-	 - Location: crates/al-media/src/avi.rs:2213:52 in function avi::proofs::avi_movi_scan_collection_bounded_exact
+	 - Location: crates/al-media/src/avi.rs:2470:52 in function avi::proofs::avi_movi_scan_collection_bounded_exact
 
 Check 197: avi::proofs::avi_movi_scan_collection_bounded_exact.array_bounds.11
 	 - Status: SUCCESS
 	 - Description: "index out of bounds: the length is less than or equal to the given index"
-	 - Location: crates/al-media/src/avi.rs:2214:38 in function avi::proofs::avi_movi_scan_collection_bounded_exact
+	 - Location: crates/al-media/src/avi.rs:2471:38 in function avi::proofs::avi_movi_scan_collection_bounded_exact
 
 Check 198: avi::proofs::avi_movi_scan_collection_bounded_exact.array_bounds.12
 	 - Status: SUCCESS
 	 - Description: "index out of bounds: the length is less than or equal to the given index"
-	 - Location: crates/al-media/src/avi.rs:2214:52 in function avi::proofs::avi_movi_scan_collection_bounded_exact
+	 - Location: crates/al-media/src/avi.rs:2471:52 in function avi::proofs::avi_movi_scan_collection_bounded_exact
 
 Check 199: avi::proofs::avi_movi_scan_collection_bounded_exact.array_bounds.13
 	 - Status: SUCCESS
 	 - Description: "index out of bounds: the length is less than or equal to the given index"
-	 - Location: crates/al-media/src/avi.rs:2217:13 in function avi::proofs::avi_movi_scan_collection_bounded_exact
+	 - Location: crates/al-media/src/avi.rs:2474:13 in function avi::proofs::avi_movi_scan_collection_bounded_exact
 
 Check 200: avi::proofs::avi_movi_scan_collection_bounded_exact.array_bounds.14
 	 - Status: SUCCESS
 	 - Description: "index out of bounds: the length is less than or equal to the given index"
-	 - Location: crates/al-media/src/avi.rs:2218:13 in function avi::proofs::avi_movi_scan_collection_bounded_exact
+	 - Location: crates/al-media/src/avi.rs:2475:13 in function avi::proofs::avi_movi_scan_collection_bounded_exact
 
 Check 201: avi::proofs::avi_movi_scan_collection_bounded_exact.array_bounds.15
 	 - Status: SUCCESS
 	 - Description: "index out of bounds: the length is less than or equal to the given index"
-	 - Location: crates/al-media/src/avi.rs:2221:13 in function avi::proofs::avi_movi_scan_collection_bounded_exact
+	 - Location: crates/al-media/src/avi.rs:2478:13 in function avi::proofs::avi_movi_scan_collection_bounded_exact
 
 Check 202: avi::proofs::avi_movi_scan_collection_bounded_exact.array_bounds.16
 	 - Status: SUCCESS
 	 - Description: "index out of bounds: the length is less than or equal to the given index"
-	 - Location: crates/al-media/src/avi.rs:2222:13 in function avi::proofs::avi_movi_scan_collection_bounded_exact
+	 - Location: crates/al-media/src/avi.rs:2479:13 in function avi::proofs::avi_movi_scan_collection_bounded_exact
 
 Check 203: avi::proofs::avi_movi_scan_collection_bounded_exact.array_bounds.17
 	 - Status: SUCCESS
 	 - Description: "index out of bounds: the length is less than or equal to the given index"
-	 - Location: crates/al-media/src/avi.rs:2225:13 in function avi::proofs::avi_movi_scan_collection_bounded_exact
+	 - Location: crates/al-media/src/avi.rs:2482:13 in function avi::proofs::avi_movi_scan_collection_bounded_exact
 
 Check 204: avi::proofs::avi_movi_scan_collection_bounded_exact.array_bounds.18
 	 - Status: SUCCESS
 	 - Description: "index out of bounds: the length is less than or equal to the given index"
-	 - Location: crates/al-media/src/avi.rs:2226:13 in function avi::proofs::avi_movi_scan_collection_bounded_exact
+	 - Location: crates/al-media/src/avi.rs:2483:13 in function avi::proofs::avi_movi_scan_collection_bounded_exact
 
 Check 205: std::cmp::impls::<impl std::cmp::PartialEq for &[u8; 4]>::eq.pointer_dereference.1
 	 - Status: SUCCESS
@@ -2666,65 +3290,73 @@ SUMMARY:
  ** 0 of 270 failed
 
 VERIFICATION:- SUCCESSFUL
-Verification Time: 19.824936s
+Verification Time: 3.90516s
 
 Manual Harness Summary:
 Complete - 1 successfully verified harnesses, 0 failures, 1 total.
 
    Compiling al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 11.11s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.09s
 warning: the following packages contain code that will be rejected by a future version of Rust: al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
-note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 4`
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 3`
    Compiling al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.87s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.18s
 warning: the following packages contain code that will be rejected by a future version of Rust: al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
-note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 4`
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 3`
    Compiling al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.57s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.45s
 warning: the following packages contain code that will be rejected by a future version of Rust: al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
-note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 4`
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 3`
    Compiling al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.28s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.27s
 warning: the following packages contain code that will be rejected by a future version of Rust: al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
-note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 4`
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 3`
    Compiling al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.23s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.22s
 warning: the following packages contain code that will be rejected by a future version of Rust: al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
-note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 4`
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 3`
    Compiling al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.14s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.22s
 warning: the following packages contain code that will be rejected by a future version of Rust: al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
-note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 4`
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 3`
    Compiling al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.70s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.38s
 warning: the following packages contain code that will be rejected by a future version of Rust: al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
-note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 4`
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 3`
    Compiling al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.10s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.18s
 warning: the following packages contain code that will be rejected by a future version of Rust: al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
-note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 4`
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 3`
    Compiling al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.73s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.19s
 warning: the following packages contain code that will be rejected by a future version of Rust: al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
-note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 4`
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 3`
+   Compiling al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.24s
+warning: the following packages contain code that will be rejected by a future version of Rust: al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 3`
+   Compiling al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.17s
+warning: the following packages contain code that will be rejected by a future version of Rust: al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 3`
 	Command being timed: "cargo kani -p al-media --tests --harness avi_movi_scan_collection_bounded_exact -Z stubbing"
-	User time (seconds): 39.84
-	System time (seconds): 8.21
-	Percent of CPU this job got: 108%
-	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:44.12
+	User time (seconds): 8.95
+	System time (seconds): 1.41
+	Percent of CPU this job got: 113%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:09.12
 	Average shared text size (kbytes): 0
 	Average unshared data size (kbytes): 0
 	Average stack size (kbytes): 0
 	Average total size (kbytes): 0
-	Maximum resident set size (kbytes): 340140
+	Maximum resident set size (kbytes): 347796
 	Average resident set size (kbytes): 0
 	Major (requiring I/O) page faults: 0
-	Minor (reclaiming a frame) page faults: 237395
-	Voluntary context switches: 12700
-	Involuntary context switches: 160
+	Minor (reclaiming a frame) page faults: 280708
+	Voluntary context switches: 13444
+	Involuntary context switches: 120
 	Swaps: 0
-	File system inputs: 288
-	File system outputs: 64880
+	File system inputs: 0
+	File system outputs: 71096
 	Socket messages sent: 0
 	Socket messages received: 0
 	Signals delivered: 0

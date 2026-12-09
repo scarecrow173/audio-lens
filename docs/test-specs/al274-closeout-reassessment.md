@@ -62,9 +62,9 @@ relations:
 
 | id | 入力 | 期待結果 | 検証方法 |
 | --- | --- | --- | --- |
-| TE1 | 現行 `coverage-matrix.json` | canonical=104、local=85、legacy=19、spike_excluded=12、proptest=13、deterministic=15、Property=30 が evidence の入力値と一致する | `evidence/al274-kani-coverage-matrix/validate-matrix.mjs` と evidence 記載値の照合 |
+| TE1 | 現行 `coverage-matrix.json` | canonical=125、local=106、legacy=19、spike_excluded=12、proptest=14、deterministic=22、Property=30 が evidence の入力値と一致する | `evidence/al274-kani-coverage-matrix/validate-matrix.mjs` と evidence 記載値の照合 |
 | TE2 | MP4-TABLE-005 row | overall verdict は Pass で、residual は bounded assembly の外側を Deferred/未証明として扱う | matrix row と evidence の照合 |
-| TE3 | cost measurement | controlled assurance-pack lane は 85/85 Pass。比較は partial/not-comparable/unmeasured に分類される | `cost-measurement.json` / `.md` と evidence の照合 |
+| TE3 | cost measurement | controlled assurance-pack lane は 106/106 Pass。比較は partial/not-comparable/unmeasured に分類される | `cost-measurement.json` / `.md` と evidence の照合 |
 | TE4 | close judgment | close 不可で、blocking row が WAV/MP4/AVI の残り Required assurance と AC14 の文書同期に限定される | evidence の verdict matrix と judgment の照合 |
 | TE5 | docs chain | spec/design/test-spec/evidence の相互リンクが解決できる | Markdown リンクとファイル存在確認 |
 

@@ -91,7 +91,7 @@ diagnostics、I/O、allocation、公開 API 全体 no-panic は Deferred/未証�
 WAV-PCM-CONV-007 overall と MP4/AVI の判断へ転用しない。
 再実行、bound、mutation、cost、Sync Commit は
 [WAV slice 証跡](../../evidence/al274-wav-selective-closure/verification.md)を参照する。
-既存 controlled pack は 85 member の過去の実測で、現行 106 member pack は未測定である。
+現行 106 member controlled pack は `controlled-assurance-pack-2026-12-09T19-34-42-250Z` で実測済みである。106/106 Pass、lane wall time 3119.432 s、observed attempt elapsed 3117.062 s、max observed proof RSS 4215860 KiB。過去の 85 member 測定とは集合と cache/lane 条件が違い、wall time の速度比には使わない。
 
 ## PCM の処理境界と assurance 判定
 
