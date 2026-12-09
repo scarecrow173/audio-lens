@@ -76,12 +76,11 @@ fn run_output(args: &[String]) -> Output {
     al_command().args(args).output().unwrap()
 }
 
-fn job_id_of(output: &Output) -> String {
+fn job_id_of(output: &Output) -> Option<String> {
     String::from_utf8_lossy(&output.stdout)
         .lines()
         .find_map(|line| line.strip_prefix("job_id="))
-        .expect("job_id line")
-        .to_owned()
+        .map(str::to_owned)
 }
 
 fn log_files(jobs: &Path) -> Vec<PathBuf> {
@@ -230,9 +229,9 @@ fn canonical_json_slice(bytes: &[u8]) -> Vec<u8> {
     out
 }
 
-fn canonical_json_file(path: &Path, package_root: &Path) -> Vec<u8> {
-    let bytes = std::fs::read(path).unwrap();
-    let mut value: Value = serde_json::from_slice(&bytes).expect("artifact JSON");
+fn canonical_json_file(path: &Path, package_root: &Path) -> Option<Vec<u8>> {
+    let bytes = std::fs::read(path).ok()?;
+    let mut value: Value = serde_json::from_slice(&bytes).ok()?;
     let rel = path
         .strip_prefix(package_root)
         .unwrap()
@@ -245,7 +244,7 @@ fn canonical_json_file(path: &Path, package_root: &Path) -> Vec<u8> {
         for key in keys {
             if key.ends_with(".json") {
                 let target = package_root.join(&key);
-                let digest = al_media::sha256_hex(&canonical_json_file(&target, package_root));
+                let digest = al_media::sha256_hex(&canonical_json_file(&target, package_root)?);
                 if let Some(slot) = map.get_mut(&key) {
                     *slot = Value::String(digest);
                 }
@@ -256,7 +255,7 @@ fn canonical_json_file(path: &Path, package_root: &Path) -> Vec<u8> {
     let canonical = canonicalize_value(&value, None, &mut ids);
     let mut out = Vec::new();
     write_canonical(&canonical, &mut out);
-    out
+    Some(out)
 }
 
 fn collect_files(root: &Path, dir: &Path, files: &mut Vec<PathBuf>) {
@@ -272,6 +271,9 @@ fn collect_files(root: &Path, dir: &Path, files: &mut Vec<PathBuf>) {
 
 fn export_projection(job_dir: &Path) -> BTreeMap<String, Vec<u8>> {
     let root = job_dir.join("export/analysis");
+    if !root.is_dir() {
+        return BTreeMap::new();
+    }
     let mut files = Vec::new();
     collect_files(&root, &root, &mut files);
     files.sort();
@@ -280,7 +282,7 @@ fn export_projection(job_dir: &Path) -> BTreeMap<String, Vec<u8>> {
         let path = root.join(&rel);
         let key = rel.to_string_lossy().replace('\\', "/");
         let bytes = if rel.extension().and_then(|ext| ext.to_str()) == Some("json") {
-            canonical_json_file(&path, &root)
+            canonical_json_file(&path, &root).unwrap_or_else(|| std::fs::read(&path).unwrap())
         } else {
             std::fs::read(&path).unwrap()
         };
@@ -339,7 +341,12 @@ fn cheap_feature_f64_values(job_dir: &Path) -> Vec<(String, u64)> {
     let path = job_dir.join(format!(
         "export/analysis/analysis/features/cheap/{INPUT_ID}.json"
     ));
-    let value: Value = serde_json::from_slice(&std::fs::read(path).unwrap()).unwrap();
+    let Ok(bytes) = std::fs::read(path) else {
+        return Vec::new();
+    };
+    let Ok(value) = serde_json::from_slice::<Value>(&bytes) else {
+        return Vec::new();
+    };
     let mut out = Vec::new();
     collect_f64_values(&value, "", &mut out);
     out.sort();
@@ -378,15 +385,6 @@ fn count_privacy_leaks(text: &str, first_samples: &[i16]) -> usize {
         .count()
 }
 
-fn assert_no_privacy_leak(label: &str, text: &str, first_samples: &[i16]) {
-    for pattern in privacy_payload_patterns(first_samples) {
-        assert!(
-            !text.contains(&pattern),
-            "{label}: privacy payload pattern leaked: {pattern:?}"
-        );
-    }
-}
-
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum LoggingState {
     Off,
@@ -400,6 +398,11 @@ struct StateEvidence {
     export: BTreeMap<String, Vec<u8>>,
     feature_values: Vec<(String, u64)>,
     wall_ms: u128,
+    run_exit_success: bool,
+    job_id_present: bool,
+    inspect_exit_success: bool,
+    inspect_stdout_valid_json: bool,
+    feature_value_count_at_least_20: bool,
     log_path_exists: bool,
     stderr_stage_completed: bool,
     file_log_count: usize,
@@ -408,6 +411,11 @@ struct StateEvidence {
     fault_sentinel_file_remains: bool,
     privacy_leak_count: usize,
 }
+
+// StateEvidence carries oracle-visible preconditions so the per-case row can be
+// emitted before assertions. Process-spawn or test-fixture setup failures can still
+// panic before a complete observed object exists; those are harness/environment
+// failures, not oracle mismatches.
 
 fn run_state(state: LoggingState, wav: &[u8], first_samples: &[i16]) -> StateEvidence {
     let tag = match state {
@@ -441,12 +449,8 @@ fn run_state(state: LoggingState, wav: &[u8], first_samples: &[i16]) -> StateEvi
     let started = Instant::now();
     let run = run_output(&args);
     let wall_ms = started.elapsed().as_millis();
-    assert!(
-        run.status.success(),
-        "{tag}: run failed: {}",
-        String::from_utf8_lossy(&run.stderr)
-    );
-    let job_id = job_id_of(&run);
+    let job_id = job_id_of(&run).unwrap_or_default();
+    let job_id_present = !job_id.is_empty();
     let job_dir = jobs.join(&job_id);
     let run_stderr = String::from_utf8_lossy(&run.stderr).into_owned();
 
@@ -458,45 +462,23 @@ fn run_state(state: LoggingState, wav: &[u8], first_samples: &[i16]) -> StateEvi
     let mut fault_sentinel_file_remains = false;
     let mut privacy_leak_count = 0;
     match state {
-        LoggingState::Off => {
-            assert!(
-                !log_path_exists,
-                "default OFF must not create <base_dir>/logs"
-            );
-        }
+        LoggingState::Off => {}
         LoggingState::On => {
-            assert!(
-                stderr_stage_completed,
-                "ON stderr must carry stage events: {run_stderr}"
-            );
             let files = log_files(&jobs);
             file_log_count = files.len();
-            assert_eq!(file_log_count, 1, "ON must create one rotated log file");
-            let body = std::fs::read_to_string(&files[0]).unwrap();
+            let body = files
+                .first()
+                .and_then(|path| std::fs::read_to_string(path).ok())
+                .unwrap_or_default();
             file_log_stage_json = body.contains("\"stage\":\"ingest\"");
-            assert!(
-                file_log_stage_json,
-                "ON file sink must carry stage JSON events"
-            );
             privacy_leak_count += count_privacy_leaks(&body, first_samples);
-            assert_no_privacy_leak("on file log", &body, first_samples);
         }
         LoggingState::FileSinkFault => {
             degrade_warning_present = run_stderr.contains("warn: cannot initialize file log sink");
-            assert!(
-                degrade_warning_present,
-                "fault state must degrade explicitly: {run_stderr}"
-            );
-            assert!(
-                stderr_stage_completed,
-                "fault state must keep the stderr sink active: {run_stderr}"
-            );
             fault_sentinel_file_remains = jobs.join("logs").is_file();
-            assert!(fault_sentinel_file_remains, "fault sentinel file remains");
         }
     }
     privacy_leak_count += count_privacy_leaks(&run_stderr, first_samples);
-    assert_no_privacy_leak("run stderr", &run_stderr, first_samples);
 
     let mut inspect_args = vec![
         "inspect".to_owned(),
@@ -509,25 +491,18 @@ fn run_state(state: LoggingState, wav: &[u8], first_samples: &[i16]) -> StateEvi
         inspect_args.extend(["--log".to_owned(), "info".to_owned()]);
     }
     let inspect = run_output(&inspect_args);
-    assert!(
-        inspect.status.success(),
-        "{tag}: inspect failed: {}",
-        String::from_utf8_lossy(&inspect.stderr)
-    );
-    serde_json::from_slice::<Value>(&inspect.stdout)
-        .expect("inspect stdout must remain valid JSON");
+    let inspect_stdout_valid_json = serde_json::from_slice::<Value>(&inspect.stdout).is_ok();
     let inspect_stderr = String::from_utf8_lossy(&inspect.stderr);
     privacy_leak_count += count_privacy_leaks(&inspect_stderr, first_samples);
-    assert_no_privacy_leak("inspect stderr", &inspect_stderr, first_samples);
 
-    let inspect_canonical = canonical_json_slice(&inspect.stdout);
+    let inspect_canonical = if inspect_stdout_valid_json {
+        canonical_json_slice(&inspect.stdout)
+    } else {
+        Vec::new()
+    };
     let export = export_projection(&job_dir);
     let feature_values = cheap_feature_f64_values(&job_dir);
-    assert!(
-        feature_values.len() >= 20,
-        "{tag}: expected a non-trivial f64 feature set, got {}",
-        feature_values.len()
-    );
+    let feature_value_count_at_least_20 = feature_values.len() >= 20;
 
     StateEvidence {
         _temp: temp,
@@ -535,6 +510,11 @@ fn run_state(state: LoggingState, wav: &[u8], first_samples: &[i16]) -> StateEvi
         export,
         feature_values,
         wall_ms,
+        run_exit_success: run.status.success(),
+        job_id_present,
+        inspect_exit_success: inspect.status.success(),
+        inspect_stdout_valid_json,
+        feature_value_count_at_least_20,
         log_path_exists,
         stderr_stage_completed,
         file_log_count,
@@ -549,7 +529,6 @@ fn run_state(state: LoggingState, wav: &[u8], first_samples: &[i16]) -> StateEvi
 fn logging_state_does_not_interfere_with_analysis_cli_or_export() {
     let (wav, samples) = fixture();
     let fixture_sha256 = al_media::sha256_hex(&wav);
-    assert_eq!(fixture_sha256, FIXTURE_SHA256);
 
     let off = run_state(LoggingState::Off, &wav, &samples);
     let on = run_state(LoggingState::On, &wav, &samples);
@@ -563,10 +542,20 @@ fn logging_state_does_not_interfere_with_analysis_cli_or_export() {
     let export_fault_equal = off.export == fault.export;
     let state_contracts_expected = serde_json::json!({
         "off": {
+            "run_exit_success": true,
+            "job_id_present": true,
+            "inspect_exit_success": true,
+            "inspect_stdout_valid_json": true,
+            "feature_value_count_at_least_20": true,
             "log_path_exists": false,
             "privacy_leak_count": 0,
         },
         "on": {
+            "run_exit_success": true,
+            "job_id_present": true,
+            "inspect_exit_success": true,
+            "inspect_stdout_valid_json": true,
+            "feature_value_count_at_least_20": true,
             "log_path_exists": true,
             "stderr_stage_completed": true,
             "file_log_count": 1,
@@ -574,6 +563,11 @@ fn logging_state_does_not_interfere_with_analysis_cli_or_export() {
             "privacy_leak_count": 0,
         },
         "fault": {
+            "run_exit_success": true,
+            "job_id_present": true,
+            "inspect_exit_success": true,
+            "inspect_stdout_valid_json": true,
+            "feature_value_count_at_least_20": true,
             "log_path_exists": true,
             "stderr_stage_completed": true,
             "degrade_warning_present": true,
@@ -583,10 +577,20 @@ fn logging_state_does_not_interfere_with_analysis_cli_or_export() {
     });
     let state_contracts_observed = serde_json::json!({
         "off": {
+            "run_exit_success": off.run_exit_success,
+            "job_id_present": off.job_id_present,
+            "inspect_exit_success": off.inspect_exit_success,
+            "inspect_stdout_valid_json": off.inspect_stdout_valid_json,
+            "feature_value_count_at_least_20": off.feature_value_count_at_least_20,
             "log_path_exists": off.log_path_exists,
             "privacy_leak_count": off.privacy_leak_count,
         },
         "on": {
+            "run_exit_success": on.run_exit_success,
+            "job_id_present": on.job_id_present,
+            "inspect_exit_success": on.inspect_exit_success,
+            "inspect_stdout_valid_json": on.inspect_stdout_valid_json,
+            "feature_value_count_at_least_20": on.feature_value_count_at_least_20,
             "log_path_exists": on.log_path_exists,
             "stderr_stage_completed": on.stderr_stage_completed,
             "file_log_count": on.file_log_count,
@@ -594,6 +598,11 @@ fn logging_state_does_not_interfere_with_analysis_cli_or_export() {
             "privacy_leak_count": on.privacy_leak_count,
         },
         "fault": {
+            "run_exit_success": fault.run_exit_success,
+            "job_id_present": fault.job_id_present,
+            "inspect_exit_success": fault.inspect_exit_success,
+            "inspect_stdout_valid_json": fault.inspect_stdout_valid_json,
+            "feature_value_count_at_least_20": fault.feature_value_count_at_least_20,
             "log_path_exists": fault.log_path_exists,
             "stderr_stage_completed": fault.stderr_stage_completed,
             "degrade_warning_present": fault.degrade_warning_present,
@@ -690,6 +699,7 @@ fn logging_state_does_not_interfere_with_analysis_cli_or_export() {
     );
     assert_projection_eq("OFF vs ON", &off.export, &on.export);
     assert_projection_eq("OFF vs file-sink fault", &off.export, &fault.export);
+    assert!(passed, "observability non-interference oracle mismatch");
 
     eprintln!(
         "obs_noninterference wall_ms: off={} on={} fault={} (observation only)",
@@ -715,7 +725,7 @@ fn canonical_projection_preserves_semantic_difference() {
         && artifact_uses_canonical_token;
     emit_case_result(
         "canonical-projection-preserves-semantic-difference",
-        Some(&fixture_version()),
+        None,
         serde_json::json!({
             "duration_ms": "<DURATION_MS>",
             "value": 1.5,
@@ -733,4 +743,5 @@ fn canonical_projection_preserves_semantic_difference() {
     assert_eq!(a["duration_ms"], "<DURATION_MS>");
     assert_eq!(a["value"], 1.5);
     assert_ne!(a["artifact"], "ART-0000000000000000000000");
+    assert!(passed, "canonical projection oracle mismatch");
 }

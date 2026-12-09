@@ -1,0 +1,10 @@
+[test] $ cargo test --locked -p al-cli --test obs_noninterference
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.42s
+     Running tests\obs_noninterference.rs (target\debug\deps\obs_noninterference-1f44c9c2e75ffa26.exe)
+
+running 2 tests
+test canonical_projection_preserves_semantic_difference ... ok
+mbx[progress]: 15s elapsed; 0 hits, 0 misses, 0 bypassed, 0 not looked up; ~0s compiler work saved
+test logging_state_does_not_interfere_with_analysis_cli_or_export ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 27.45s

@@ -1,0 +1,28 @@
+[test] $ cargo test --locked -p al-cli --test observability emitted_fields_stay_metadata_sized
+   Compiling al-cli v0.1.0 (G:\orca\workspaces\audio-lens\al392-obs-fixture-provenance\crates\al-cli)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.25s
+     Running tests\observability.rs (target\debug\deps\observability-7b393caa9b58ce23.exe)
+
+running 1 test
+test emitted_fields_stay_metadata_sized ... FAILED
+
+failures:
+
+---- emitted_fields_stay_metadata_sized stdout ----
+
+thread 'emitted_fields_stay_metadata_sized' (6512) panicked at crates\al-cli\tests\observability.rs:80:5:
+assertion `left == right` failed: emitted-fields-stay-metadata-sized oracle mismatch
+  left: Object {"duration_ms_field_present": Bool(true), "failure_path_failed": Bool(true), "oversized_field_count": Number(1), "success_path_succeeded": Bool(true)}
+ right: Object {"duration_ms_field_present": Bool(true), "failure_path_failed": Bool(true), "oversized_field_count": Number(0), "success_path_succeeded": Bool(true)}
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    emitted_fields_stay_metadata_sized
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 12 filtered out; finished in 0.02s
+
+error: test failed, to rerun pass `-p al-cli --test observability`
+mbx[cache]: 0 hits, 1 misses, 1 incremental; 0 B downloaded, 0 B uploaded, 0 B stored locally
+mbx[savings]: 8d 1h of compilation avoided across 15858 builds. imagine the fan noise. now stop.
+[test] ERROR task failed

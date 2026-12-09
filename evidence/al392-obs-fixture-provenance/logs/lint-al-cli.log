@@ -1,0 +1,14 @@
+[lint] $ if [ "$#" -lt 1 ]; then
+   Compiling al-core v0.1.0 (G:\orca\workspaces\audio-lens\al392-obs-fixture-provenance\crates\al-core)
+    Checking al-testkit v0.1.0 (G:\orca\workspaces\audio-lens\al392-obs-fixture-provenance\crates\al-testkit)
+    Checking al-observability v0.1.0 (G:\orca\workspaces\audio-lens\al392-obs-fixture-provenance\crates\al-observability)
+    Checking al-job v0.1.0 (G:\orca\workspaces\audio-lens\al392-obs-fixture-provenance\crates\al-job)
+    Checking al-media v0.1.0 (G:\orca\workspaces\audio-lens\al392-obs-fixture-provenance\crates\al-media)
+    Checking al-dataset v0.1.0 (G:\orca\workspaces\audio-lens\al392-obs-fixture-provenance\crates\al-dataset)
+    Checking al-locate v0.1.0 (G:\orca\workspaces\audio-lens\al392-obs-fixture-provenance\crates\al-locate)
+    Checking al-analysis v0.1.0 (G:\orca\workspaces\audio-lens\al392-obs-fixture-provenance\crates\al-analysis)
+    Checking al-service v0.1.0 (G:\orca\workspaces\audio-lens\al392-obs-fixture-provenance\crates\al-service)
+    Checking al-cli v0.1.0 (G:\orca\workspaces\audio-lens\al392-obs-fixture-provenance\crates\al-cli)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.14s
+mbx[cache]: 20 hits, 1 misses, 1 incremental; 0 B downloaded, 0 B uploaded, 0 B stored locally
+mbx[savings]: 45.4 TiB logical of old files removed to date. the broom sends its regards.
