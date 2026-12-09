@@ -3,8 +3,8 @@
 | tuple element | value |
 |---|---|
 | requested ref | scarecrow173/al392-obs-fixture-provenance |
-| expected sha | 8b218fcb393d68b3efe92b23eded3277b61cfa5a |
-| resolved sha | 8b218fcb393d68b3efe92b23eded3277b61cfa5a |
+| expected sha | 07f0b54ef8f8afcd8d83d3c41e1d98e39fbf5cb6 |
+| resolved sha | 07f0b54ef8f8afcd8d83d3c41e1d98e39fbf5cb6 |
 | sha match | match |
 | status | pass |
 

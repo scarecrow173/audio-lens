@@ -1,21 +1,20 @@
 [test] $ cargo test --locked -p al-cli --test observability
-    Blocking waiting for file lock on package cache
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.30s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.48s
      Running tests\observability.rs (target\debug\deps\observability-7b393caa9b58ce23.exe)
 
 running 13 tests
 test emitted_fields_stay_metadata_sized ... ok
 test al_log_env_activates_logging_without_flags ... ok
-test file_text_format_switch ... ok
-test log_flag_enables_stderr_and_file_sinks ... ok
-test file_sink_retention_keeps_max_seven_files ... ok
 test file_sink_emits_span_close_events ... ok
+test log_flag_enables_stderr_and_file_sinks ... ok
+test file_text_format_switch ... ok
 test stderr_json_format_switch ... ok
-test flag_overrides_env_and_empty_env_is_off ... ok
-test inspect_logs_to_stderr_only_and_keeps_stdout_json ... ok
-test stderr_sink_emits_span_close_events ... ok
-test logging_off_creates_no_log_files ... ok
 test file_sink_init_failure_degrades_to_stderr ... ok
+test inspect_logs_to_stderr_only_and_keeps_stdout_json ... ok
+test file_sink_retention_keeps_max_seven_files ... ok
+test flag_overrides_env_and_empty_env_is_off ... ok
+test logging_off_creates_no_log_files ... ok
+test stderr_sink_emits_span_close_events ... ok
 test malformed_log_options_fail_fast ... ok
 
-test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.69s
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.29s

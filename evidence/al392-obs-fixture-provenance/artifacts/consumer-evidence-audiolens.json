@@ -4,9 +4,9 @@
   "contract": "consumer-verify-tuple/v2",
   "run": {
     "workflow": "consumer-verify-local-probe",
-    "runId": "local-al392-8b218fcb",
+    "runId": "local-al392-07f0b54",
     "runAttempt": "1",
-    "runUrl": "https://github.com/scarecrow173/audio-lens/actions/runs/local-al392-8b218fcb",
+    "runUrl": "https://github.com/scarecrow173/audio-lens/actions/runs/local-al392-07f0b54",
     "event": "local",
     "repository": "scarecrow173/audio-lens"
   },
@@ -17,14 +17,14 @@
     "name": "audiolens",
     "repo": "scarecrow173/audio-lens",
     "requestedRef": "scarecrow173/al392-obs-fixture-provenance",
-    "resolvedSha": "8b218fcb393d68b3efe92b23eded3277b61cfa5a",
-    "expectedSha": "8b218fcb393d68b3efe92b23eded3277b61cfa5a",
+    "resolvedSha": "07f0b54ef8f8afcd8d83d3c41e1d98e39fbf5cb6",
+    "expectedSha": "07f0b54ef8f8afcd8d83d3c41e1d98e39fbf5cb6",
     "shaMatch": true
   },
   "accessMode": "local",
   "tuple": {
     "ruviformRev": "39d245889dc875c47ccc6efa29f1fe2522fdc0d9",
-    "consumerResolvedSha": "8b218fcb393d68b3efe92b23eded3277b61cfa5a",
+    "consumerResolvedSha": "07f0b54ef8f8afcd8d83d3c41e1d98e39fbf5cb6",
     "contract": "consumer-verify-tuple/v2"
   },
   "lanes": [
@@ -85,6 +85,22 @@
           "emitter_result": "pass"
         },
         {
+          "case_id": "file-sink-emits-span-close-events",
+          "oracle": "observability",
+          "fixture_version": "al-cli-observability-wav-s16le-mono-48khz-960f@sha256:9d8839460cf2e118e4154f4badec0dc44a5f3e4a4ed5a6bb77cdf31b711daeab",
+          "expected": {
+            "exit_success": true,
+            "file_contains_time_busy": true,
+            "file_count": 1
+          },
+          "observed": {
+            "exit_success": true,
+            "file_contains_time_busy": true,
+            "file_count": 1
+          },
+          "emitter_result": "pass"
+        },
+        {
           "case_id": "file-text-format-switch",
           "oracle": "observability",
           "fixture_version": "al-cli-observability-wav-s16le-mono-48khz-960f@sha256:9d8839460cf2e118e4154f4badec0dc44a5f3e4a4ed5a6bb77cdf31b711daeab",
@@ -99,22 +115,6 @@
             "file_count": 1,
             "file_has_stage_completed": true,
             "first_line_not_json": true
-          },
-          "emitter_result": "pass"
-        },
-        {
-          "case_id": "file-sink-emits-span-close-events",
-          "oracle": "observability",
-          "fixture_version": "al-cli-observability-wav-s16le-mono-48khz-960f@sha256:9d8839460cf2e118e4154f4badec0dc44a5f3e4a4ed5a6bb77cdf31b711daeab",
-          "expected": {
-            "exit_success": true,
-            "file_contains_time_busy": true,
-            "file_count": 1
-          },
-          "observed": {
-            "exit_success": true,
-            "file_contains_time_busy": true,
-            "file_count": 1
           },
           "emitter_result": "pass"
         },
@@ -157,22 +157,6 @@
           "emitter_result": "pass"
         },
         {
-          "case_id": "file-sink-retention-keeps-max-seven-files",
-          "oracle": "observability",
-          "fixture_version": "al-cli-observability-wav-s16le-mono-48khz-960f@sha256:9d8839460cf2e118e4154f4badec0dc44a5f3e4a4ed5a6bb77cdf31b711daeab",
-          "expected": {
-            "exit_success": true,
-            "file_count": 7,
-            "fresh_file_survives": true
-          },
-          "observed": {
-            "exit_success": true,
-            "file_count": 7,
-            "fresh_file_survives": true
-          },
-          "emitter_result": "pass"
-        },
-        {
           "case_id": "stderr-json-format-switch",
           "oracle": "observability",
           "fixture_version": "al-cli-observability-wav-s16le-mono-48khz-960f@sha256:9d8839460cf2e118e4154f4badec0dc44a5f3e4a4ed5a6bb77cdf31b711daeab",
@@ -187,6 +171,38 @@
             "file_count": 1,
             "has_json_lines": true,
             "non_json_line_count": 0
+          },
+          "emitter_result": "pass"
+        },
+        {
+          "case_id": "inspect-logs-to-stderr-only-and-keeps-stdout-json",
+          "oracle": "observability",
+          "fixture_version": "al-cli-observability-wav-s16le-mono-48khz-960f@sha256:9d8839460cf2e118e4154f4badec0dc44a5f3e4a4ed5a6bb77cdf31b711daeab",
+          "expected": {
+            "inspect_exit_success": true,
+            "inspect_logs_created": false,
+            "inspect_stdout_valid_json": true
+          },
+          "observed": {
+            "inspect_exit_success": true,
+            "inspect_logs_created": false,
+            "inspect_stdout_valid_json": true
+          },
+          "emitter_result": "pass"
+        },
+        {
+          "case_id": "file-sink-retention-keeps-max-seven-files",
+          "oracle": "observability",
+          "fixture_version": "al-cli-observability-wav-s16le-mono-48khz-960f@sha256:9d8839460cf2e118e4154f4badec0dc44a5f3e4a4ed5a6bb77cdf31b711daeab",
+          "expected": {
+            "exit_success": true,
+            "file_count": 7,
+            "fresh_file_survives": true
+          },
+          "observed": {
+            "exit_success": true,
+            "file_count": 7,
+            "fresh_file_survives": true
           },
           "emitter_result": "pass"
         },
@@ -207,22 +223,6 @@
             "flag_exit_success": true,
             "flag_file_count": 1,
             "flag_file_uses_text": true
-          },
-          "emitter_result": "pass"
-        },
-        {
-          "case_id": "inspect-logs-to-stderr-only-and-keeps-stdout-json",
-          "oracle": "observability",
-          "fixture_version": "al-cli-observability-wav-s16le-mono-48khz-960f@sha256:9d8839460cf2e118e4154f4badec0dc44a5f3e4a4ed5a6bb77cdf31b711daeab",
-          "expected": {
-            "inspect_exit_success": true,
-            "inspect_logs_created": false,
-            "inspect_stdout_valid_json": true
-          },
-          "observed": {
-            "inspect_exit_success": true,
-            "inspect_logs_created": false,
-            "inspect_stdout_valid_json": true
           },
           "emitter_result": "pass"
         },
@@ -467,5 +467,5 @@
     "unsupported": 0,
     "skipped": 0
   },
-  "generatedAt": "2026-12-09T19:09:58.020Z"
+  "generatedAt": "2026-12-09T19:30:47.103Z"
 }

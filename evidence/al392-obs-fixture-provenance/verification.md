@@ -9,7 +9,7 @@
 | 項目 | 値 |
 | --- | --- |
 | AudioLens branch | `scarecrow173/al392-obs-fixture-provenance` |
-| AudioLens code/test target SHA | `8b218fcb393d68b3efe92b23eded3277b61cfa5a` |
+| AudioLens code/test target SHA | `07f0b54ef8f8afcd8d83d3c41e1d98e39fbf5cb6` |
 | ruviform resolved SHA | `39d245889dc875c47ccc6efa29f1fe2522fdc0d9` |
 | tuple contract | `consumer-verify-tuple/v2` |
 | OS | Windows `x86_64-pc-windows-msvc` |
