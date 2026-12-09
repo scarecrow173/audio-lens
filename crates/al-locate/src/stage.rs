@@ -1556,13 +1556,13 @@ mod tests {
     }
 
     fn input(samples: Vec<f64>, rate: u32) -> DecodedInput {
-        DecodedInput {
-            input_id: "x".into(),
-            sample_rate: rate,
-            channels: 1,
-            channel_samples: vec![samples],
-            artifact_ids: vec![al_core::ArtifactId::new()],
-        }
+        DecodedInput::new(
+            "x",
+            rate,
+            1,
+            vec![samples],
+            vec![al_core::ArtifactId::new()],
+        )
     }
 
     /// 遠方の埋め込み一致で、階層探索が直接探索と同一位置・同一

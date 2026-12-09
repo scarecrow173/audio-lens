@@ -40,13 +40,13 @@ fn main() {
     );
 
     // --- analyze_input 全体(実パイプラインと同じ処理) ---
-    let dec = DecodedInput {
-        input_id: "synthetic".into(),
-        sample_rate: RATE,
-        channels: 2,
-        channel_samples: vec![noise(3, n), noise(5, n)],
-        artifact_ids: Vec::new(),
-    };
+    let dec = DecodedInput::new(
+        "synthetic",
+        RATE,
+        2,
+        vec![noise(3, n), noise(5, n)],
+        Vec::new(),
+    );
     let res = timed("analyze_input(total, 2ch)", || analyze_input(&dec, &cfg));
     println!(
         "  records={} tensors={}",

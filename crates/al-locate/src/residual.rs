@@ -87,13 +87,13 @@ pub(crate) fn persist_residual(
         params: serde_json::to_value(params).map_err(bad)?,
     };
     Ok(PreparedInput {
-        decoded: crate::decode::DecodedInput {
-            input_id: capture.decoded.input_id.clone(),
-            sample_rate: capture.params.sample_rate,
-            channels: capture.params.channels,
-            channel_samples: prepared.channels.clone(),
-            artifact_ids: vec![artifact_id],
-        },
+        decoded: crate::decode::DecodedInput::new(
+            capture.decoded.input_id.clone(),
+            capture.params.sample_rate,
+            capture.params.channels,
+            prepared.channels.clone(),
+            vec![artifact_id],
+        ),
         record,
         params: capture.params.clone(),
     })

@@ -16,6 +16,7 @@ tracing.workspace = true
 memmap2 = "0.9.11"
 # Ruviform DSP/数値カーネル呼出の段階導入(AL#101 で消費。
 # docs/designs/ruviform-dependency-ci.md §1)
+ruviform-audio-core.workspace = true
 ruviform-dsp.workspace = true
 ruviform-math.workspace = true
 # 汎用 f64 数値カーネル(旧 al-math 相当、AL#101 で移行済)

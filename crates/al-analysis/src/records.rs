@@ -102,6 +102,7 @@ pub fn ruviform_stamp() -> serde_json::Value {
         "precision": "f64",
         "crates": [
             "ruviform-audio-analysis",
+            "ruviform-audio-core",
             "ruviform-dsp",
             "ruviform-numeric",
         ],

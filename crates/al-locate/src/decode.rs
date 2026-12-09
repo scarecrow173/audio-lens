@@ -19,6 +19,7 @@ use al_job::job::JobInput;
 use al_job::stage::StageContext;
 use al_media::metadata::SampleFormat;
 
+use crate::nonfinite::{NonFiniteChannelScan, scan_channels};
 use crate::normalize::{NormalizedParams, PreparedInput, bad};
 use crate::result::{LocateResult, PcmReference, SampleRange};
 
@@ -127,13 +128,13 @@ pub(crate) fn read_normalized_record(
         return Err(bad("normalized_pcm has non-finite samples"));
     }
     Ok(PreparedInput {
-        decoded: DecodedInput {
-            input_id: params.input_id.clone(),
-            sample_rate: params.sample_rate,
-            channels: params.channels,
+        decoded: DecodedInput::new(
+            params.input_id.clone(),
+            params.sample_rate,
+            params.channels,
             channel_samples,
-            artifact_ids: vec![record.artifact_id.clone()],
-        },
+            vec![record.artifact_id.clone()],
+        ),
         record: record.clone(),
         params,
     })
@@ -226,13 +227,13 @@ fn read_residual_record(
         return Err(bad("residual WAV inconsistent with PCM layout"));
     }
     Ok(PreparedInput {
-        decoded: DecodedInput {
-            input_id: params.pcm.input_id.clone(),
-            sample_rate: audio.sample_rate,
-            channels: audio.channels,
-            channel_samples: deinterleave(&audio.samples, audio.channels),
-            artifact_ids: vec![record.artifact_id.clone()],
-        },
+        decoded: DecodedInput::new(
+            params.pcm.input_id.clone(),
+            audio.sample_rate,
+            audio.channels,
+            deinterleave(&audio.samples, audio.channels),
+            vec![record.artifact_id.clone()],
+        ),
         record: record.clone(),
         params: params.pcm,
     })
@@ -389,6 +390,29 @@ pub struct DecodedInput {
     pub channel_samples: Vec<Vec<f64>>,
     /// Artifact ids this input's PCM and metadata came from.
     pub artifact_ids: Vec<ArtifactId>,
+    /// Per-channel missing/invalid accounting for non-finite samples.
+    pub nonfinite: Vec<NonFiniteChannelScan>,
+}
+
+impl DecodedInput {
+    /// Build one decoded input and scan its non-finite PCM boundary once.
+    pub fn new(
+        input_id: impl Into<String>,
+        sample_rate: u32,
+        channels: u16,
+        channel_samples: Vec<Vec<f64>>,
+        artifact_ids: Vec<ArtifactId>,
+    ) -> Self {
+        let nonfinite = scan_channels(&channel_samples);
+        Self {
+            input_id: input_id.into(),
+            sample_rate,
+            channels,
+            channel_samples,
+            artifact_ids,
+            nonfinite,
+        }
+    }
 }
 
 /// Scale factor mapping one `SampleFormat` into `[-1, 1]` float.
@@ -471,13 +495,13 @@ pub fn decode_input(
     if let Some(m) = metadata {
         artifact_ids.push(m.artifact_id.clone());
     }
-    Ok(Some(DecodedInput {
-        input_id: input.input_id.to_string(),
+    Ok(Some(DecodedInput::new(
+        input.input_id.to_string(),
         sample_rate,
         channels,
         channel_samples,
         artifact_ids,
-    }))
+    )))
 }
 
 #[cfg(test)]

@@ -3,6 +3,7 @@
 use std::{fs, io, path::PathBuf};
 
 use al_job::{manifest::ArtifactRecord, stage::StageContext};
+use ruviform_dsp::scan_planar_f64;
 use ruviform_numeric::resample::{ResampleParams, ResamplePlan};
 use serde::{Deserialize, Serialize};
 
@@ -119,6 +120,21 @@ impl PreparedInput {
     }
 }
 
+/// The resampler is a stateful DSP boundary. AudioLens selects the
+/// Ruviform `Reject` policy here: non-finite decoded samples are reported
+/// by the bounded scan before any stateful processing or normalized
+/// artifact is produced. Cheap analysis remains `Propagate`.
+fn reject_nonfinite_before_resample(channel_samples: &[Vec<f64>]) -> io::Result<()> {
+    for (channel, samples) in channel_samples.iter().enumerate() {
+        if !samples.is_empty() && scan_planar_f64(samples, 1).map_err(bad)?.non_finite_samples > 0 {
+            return Err(bad(format!(
+                "decoded PCM channel {channel} rejected by non-finite policy"
+            )));
+        }
+    }
+    Ok(())
+}
+
 /// params と元成果物 ID をキーに、同じ変換のみ再利用する。
 pub fn prepare_input(
     input: &DecodedInput,
@@ -159,6 +175,7 @@ pub fn prepare_input(
     {
         return crate::decode::read_normalized_record(record, ctx);
     }
+    reject_nonfinite_before_resample(&input.channel_samples)?;
     let channels: Vec<Vec<f64>> = input
         .channel_samples
         .iter()
@@ -205,14 +222,27 @@ pub fn prepare_input(
     };
     records.push(record.clone());
     Ok(PreparedInput {
-        decoded: DecodedInput {
-            input_id: input.input_id.clone(),
-            sample_rate: rate,
-            channels: input.channels,
-            channel_samples: channels,
-            artifact_ids: vec![artifact_id],
-        },
+        decoded: DecodedInput::new(
+            input.input_id.clone(),
+            rate,
+            input.channels,
+            channels,
+            vec![artifact_id],
+        ),
         record,
         params,
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::reject_nonfinite_before_resample;
+
+    #[test]
+    fn resample_boundary_rejects_nonfinite_before_stateful_processing() {
+        let err = reject_nonfinite_before_resample(&[vec![0.0, f64::NAN, 1.0]])
+            .expect_err("NaN must be rejected");
+        assert!(err.to_string().contains("non-finite policy"));
+        assert!(reject_nonfinite_before_resample(&[vec![0.0, -0.0, f64::from_bits(1)]]).is_ok());
+    }
 }
