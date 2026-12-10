@@ -597,6 +597,33 @@ suite と `#[cfg(kani)]` bounded proof harness を同居させる。
   parser whole-call symbolic proof、compressed codec semantics、diagnostics、I/O、
   allocation、公開 API 全体 no-panic は未証明で、Property 全体は NotRun。
   [境界・mutation・実測](../../evidence/al274-mp4-pcm-first-selection-bounded-len16/verification.md)。
+- **MP4-PCM-EXTRACT-007 C6 bounded-length-18/19/20 tail-window first PCM selection**:
+  production `first_pcm_declaration` を 3 proof で検査する。len18 proof は固定 18 entry
+  配列（positions 0..=15 は concrete な非 PCM filler、positions 16..=17 は full scalar
+  declaration domain）の prefix 長 17..=18（`17 + u8 % 2` の exact reparameterization）、
+  len19 proof は固定 19 entry 配列（positions 0..=17 は concrete な非 PCM filler、
+  position 18 は full scalar declaration domain）の prefix 長 19（singleton domain）、
+  len20 proof は固定 20 entry 配列（positions 0..=18 は concrete な非 PCM filler、
+  position 19 は full scalar declaration domain）の prefix 長 20（singleton domain）を
+  対象とする。first-match、no-match complement を位置条件として独立 oracle と照合し、
+  bounded-length-16 tail-window proof では検出できない先頭 16 entry への scan 制限
+  mutation を 3 proof の symbolic tail positions で検出する。scan 出力は first PCM
+  position までの entry のみの関数であり、prefix 長 0..=16 と first-match positions
+  0..=15 の witness は既存 proof が所有するため、proof 群の union は固定 20 entry
+  配列の任意 prefix（長さ 0..=20）の全振る舞いを覆う（Input Domain 分割、
+  POLICIES §6.2）。len16-tail proof の実測 peak RSS が 4 GiB 予算の約 94% に達し、
+  len 17..=20 を 1 proof（長さ 4 case × symbolic position 4、scan 高々 20 iteration）に
+  すると peak RSS 約 4.9 MKiB と推定されるため、len domain を len18（len case 2 ×
+  symbolic position 2）と len19/len20 の singleton len × symbolic position 1 へ再分割
+  した。初回の len19..=20 統合 1 proof（len case 2 × symbolic position 2）は検証自体は
+  SUCCESSFUL だったが peak RSS 4436856 KiB で 4 GiB 予算を超過したため、本分割へ
+  修正した（memory/solver cost が scan iteration 数 × symbolic len case 数に支配される
+  実測に基づく。evidence の cost 記録を参照）。`kani::assume`、stub、proof-only
+  production 置換は使わない。本 slice は新規 parser oracle を追加せず、既存 len2/len3
+  parser oracle の固定長接続を維持する。長さ 21 以降、任意長 Vec、動的 Vec 表現、
+  parser whole-call symbolic proof、compressed codec semantics、diagnostics、I/O、
+  allocation、公開 API 全体 no-panic は未証明で、Property 全体は NotRun。
+  [境界・mutation・実測](../../evidence/al274-mp4-pcm-first-selection-bounded-len20/verification.md)。
 - **MP4-PCM-EXTRACT-007 の完了条件**: sample table/chunk-map、抽出・コピー、
   decode validation、整数・浮動小数点変換、frame/channel 順序、
   parser による先頭 PCM 選択の各接続で、前段の事後条件が後段の事前条件を
@@ -1207,6 +1234,15 @@ RawVec/Layout/capacity 計算である。これらは検証対象の安全性・
   first PCM selection の 1 proof、
   `"mp4-pcm-first-selection-bounded-len16"` は同 C6 bounded-length-16 tail-window
   （len 13..=16、positions 12..=15 symbolic、len8/len12-tail との union で prefix 長 0..=16）
+  first PCM selection の 1 proof、
+  `"mp4-pcm-first-selection-bounded-len18"` は同 C6 bounded-length-18 tail-window
+  （len 17..=18、positions 16..=17 symbolic、union で prefix 長 0..=18）
+  first PCM selection の 1 proof、
+  `"mp4-pcm-first-selection-bounded-len19"` は同 C6 bounded-length-19 tail-window
+  （len 19、position 18 symbolic、union で prefix 長 0..=19）
+  first PCM selection の 1 proof、
+  `"mp4-pcm-first-selection-bounded-len20"` は同 C6 bounded-length-20 tail-window
+  （len 20、position 19 symbolic、union で prefix 長 0..=20）
   first PCM selection の 1 proof、
   `"mp4-pcm-connection"` は MP4-PCM-EXTRACT-007 C1/C2/C5 prefix-transition connection
   の 4 proof、`"mp4-c1-production-seam"` は C1 append finite-prefix production refinement の 1 proof、

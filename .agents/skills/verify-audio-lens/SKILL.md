@@ -268,6 +268,18 @@ mise run test-formal-kani   # Kani bounded proofs, environment-gated
   12..=15 symbolic, union with bounded-length-8/bounded-length-12 covering prefixes
   0..=16) first PCM selection proof
   (`mp4_first_pcm_selection_bounded_len16_tail_exact`);
+  `AL_KANI_HARNESS_GROUP="mp4-pcm-first-selection-bounded-len18"` selects the Required
+  MP4-PCM-EXTRACT-007 C6 bounded-length-18 tail-window (lengths 17..=18, positions
+  16..=17 symbolic, union covering prefixes 0..=18) first PCM selection proof
+  (`mp4_first_pcm_selection_bounded_len18_tail_exact`);
+  `AL_KANI_HARNESS_GROUP="mp4-pcm-first-selection-bounded-len19"` selects the Required
+  MP4-PCM-EXTRACT-007 C6 bounded-length-19 tail-window (length 19, position 18
+  symbolic, union covering prefixes 0..=19) first PCM selection proof
+  (`mp4_first_pcm_selection_bounded_len19_tail_exact`);
+  `AL_KANI_HARNESS_GROUP="mp4-pcm-first-selection-bounded-len20"` selects the Required
+  MP4-PCM-EXTRACT-007 C6 bounded-length-20 tail-window (length 20, position 19
+  symbolic, union covering prefixes 0..=20) first PCM selection proof
+  (`mp4_first_pcm_selection_bounded_len20_tail_exact`);
   `AL_KANI_HARNESS_GROUP="mp4-pcm-connection"` selects the four Required
   MP4-PCM-EXTRACT-007 C1/C2/C5 prefix-transition connection proofs
   (`mp4_chunk_map_prefix_step_bounded_exact`,

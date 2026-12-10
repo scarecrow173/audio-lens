@@ -310,6 +310,25 @@ unwind は実 iteration 上限に近い 19（len12-tail の +3 余裕則を踏�
 positions 12..=15 が唯一の PCM declaration の領域で `expected[j].is_none()` が破れる。
 長さ 17 以降と任意長 Vec・動的 Vec 表現上の scan は引き続き未証明である。
 
+bounded-length-18/19/20 tail-window first PCM selection（len18: prefix 長 17..=18・positions 16..=17
+symbolic、len19: prefix 長 19・position 18 symbolic、len20: prefix 長 20・position 19 symbolic）では、
+len16-tail と同じ cost-decomposition 手法を frontier へ適用したが、budget 駆動の再分割が 1 段多く
+必要だった。len16-tail の peak RSS 3944700 KiB（4 GiB 予算の約 94%）を踏まえ、len17..=20 を
+len18（len case 2 × symbolic position 2）と len19..=20 統合 1 proof（len case 2 × symbolic position 2、
+`19 + u8 % 2`、unwind 23）の 2 proof 構成で試行した。len18 は 199.658 秒・peak RSS 3598288 KiB で
+Pass したが、統合 len20 proof は検証自体は SUCCESSFUL（187.679 秒）であったものの peak RSS
+4436856 KiB で 4 GiB 予算を超過した。budget 超過を Pass にしない契約に従い、len19..=20 を
+singleton len × symbolic position 1 の 2 proof へ再分割したところ、len19 は 61.067 秒・peak RSS
+681088 KiB、len20 は 62.969 秒・peak RSS 713788 KiB と桁違いに縮小した。この実測は cost モデルを
+精緻化する: scan proof の memory/solver cost は scan iteration 数だけでなく、symbolic entry instance
+数（symbolic len case 数 × symbolic position 数）に強く支配され、iteration 増分（18→20）より
+symbolic entry の削減（4→1 instance/position あたり）が RSS を大きく下げる。検出 mutation は
+既存 proof が検出できない先頭 16 entry 制限（`.take(16)`）で、len 17..=20 prefix の positions
+16..=19 が唯一の PCM declaration の領域で `expected[j].is_none()` が破れる。len 20 で
+first-match position 18 の入力は scan が position 18 で止まるため len19 proof の witness と
+同じ出力を与える点も coverage union の根拠として記録した。長さ 21 以降と任意長 Vec・動的 Vec
+表現上の scan は引き続き未証明である。
+
 C1/C2/C5 prefix-transition proof では、harness 内の input generation loop 自体が unwinding assertion を
 失敗させた。固定長 input は loop で埋めるより明示的な配列要素へ展開した方が、unwind budget と solver costを
 小さくできる。非空 prefix を保持する step proof と full scalar overflow complement を分けると、

@@ -1,0 +1,55 @@
+{
+  "lane": "test-formal-kani",
+  "verdict": "fail",
+  "reason": "3 harness(es) failed verification (0 verified): mp4_first_pcm_selection_bounded_len18_tail_exact, mp4_first_pcm_selection_bounded_len19_tail_exact, mp4_first_pcm_selection_bounded_len20_tail_exact",
+  "env": "Ubuntu",
+  "details": [
+    {
+      "harness": "mp4_first_pcm_selection_bounded_len18_tail_exact",
+      "ok": false,
+      "bad": true,
+      "timedOut": false,
+      "status": 1,
+      "started_at": "2026-12-10T23:16:35.366Z",
+      "ended_at": "2026-12-10T23:19:22.577Z",
+      "elapsed_ms": 167211,
+      "max_rss_kb": 2495596,
+      "peak_memory_measurement": "/usr/bin/time -v",
+      "tail": "\tSwaps: 0\n\tFile system inputs: 416\n\tFile system outputs: 156936\n\tSocket messages sent: 0\n\tSocket messages received: 0\n\tSignals delivered: 0\n\tPage size (bytes): 4096\n\tExit status: 1"
+    },
+    {
+      "harness": "mp4_first_pcm_selection_bounded_len19_tail_exact",
+      "ok": false,
+      "bad": true,
+      "timedOut": false,
+      "status": 1,
+      "started_at": "2026-12-10T23:19:22.582Z",
+      "ended_at": "2026-12-10T23:20:38.923Z",
+      "elapsed_ms": 76341,
+      "max_rss_kb": 471248,
+      "peak_memory_measurement": "/usr/bin/time -v",
+      "tail": "\tSwaps: 0\n\tFile system inputs: 8\n\tFile system outputs: 91600\n\tSocket messages sent: 0\n\tSocket messages received: 0\n\tSignals delivered: 0\n\tPage size (bytes): 4096\n\tExit status: 1"
+    },
+    {
+      "harness": "mp4_first_pcm_selection_bounded_len20_tail_exact",
+      "ok": false,
+      "bad": true,
+      "timedOut": false,
+      "status": 1,
+      "started_at": "2026-12-10T23:20:38.927Z",
+      "ended_at": "2026-12-10T23:21:50.830Z",
+      "elapsed_ms": 71903,
+      "max_rss_kb": 471920,
+      "peak_memory_measurement": "/usr/bin/time -v",
+      "tail": "\tSwaps: 0\n\tFile system inputs: 8\n\tFile system outputs: 91280\n\tSocket messages sent: 0\n\tSocket messages received: 0\n\tSignals delivered: 0\n\tPage size (bytes): 4096\n\tExit status: 1"
+    }
+  ],
+  "cost_summary": {
+    "selected_proofs": 3,
+    "verified_proofs": 0,
+    "total_elapsed_ms": 315455,
+    "max_observed_rss_kb": 2495596,
+    "rss_measured_proofs": 3,
+    "peak_memory_measurement": "/usr/bin/time -v"
+  }
+}
