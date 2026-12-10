@@ -3425,6 +3425,61 @@ mod proofs {
         }
     }
 
+    /// MP4-PCM-EXTRACT-007 C6 bounded-length-8 first PCM selection: for every
+    /// prefix length 0..=8 of the fixed symbolic declaration domain, the
+    /// production scan returns the first PCM declaration in declaration
+    /// order — index, entry, and layout — or `None` on the exact no-match
+    /// complement. Extends the bounded-length-6 proof (prefix 0..=6) across
+    /// the len7/len8 frontier; lengths >= 9 and arbitrary-length Vec remain
+    /// unproven.
+    #[kani::proof]
+    #[kani::unwind(18)]
+    fn mp4_first_pcm_selection_bounded_len8_exact() {
+        let entries = [
+            symbolic_sound_entry(),
+            symbolic_sound_entry(),
+            symbolic_sound_entry(),
+            symbolic_sound_entry(),
+            symbolic_sound_entry(),
+            symbolic_sound_entry(),
+            symbolic_sound_entry(),
+            symbolic_sound_entry(),
+        ];
+        // Exact reparameterization of the declared bound: every prefix
+        // length in 0..=8 is reachable; no input narrowing assume.
+        let len = usize::from(kani::any::<u8>() % 9);
+        let expected = [
+            expected_pcm_layout(&entries[0]),
+            expected_pcm_layout(&entries[1]),
+            expected_pcm_layout(&entries[2]),
+            expected_pcm_layout(&entries[3]),
+            expected_pcm_layout(&entries[4]),
+            expected_pcm_layout(&entries[5]),
+            expected_pcm_layout(&entries[6]),
+            expected_pcm_layout(&entries[7]),
+        ];
+        let actual = first_pcm_declaration(&entries[..len]);
+
+        match actual {
+            Some((index, entry, layout)) => {
+                assert!(index < len);
+                assert_eq!(
+                    layout,
+                    expected[index].expect("selected index is a PCM declaration")
+                );
+                assert_same_sound_entry(entry, &entries[index]);
+                for prior in 0..index {
+                    assert!(expected[prior].is_none());
+                }
+            }
+            None => {
+                for j in 0..len {
+                    assert!(expected[j].is_none());
+                }
+            }
+        }
+    }
+
     #[kani::proof]
     fn mp4_sample_byte_range_exact() {
         let offset: u64 = kani::any();
