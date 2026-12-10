@@ -6,8 +6,8 @@ baseline `origin/main`: `3d117bafbb2d69ddb78baa8f98c59bffa4664ed0`。本表は `
 
 | 集合 | 件数 |
 | --- | ---: |
-| canonical harness | 127 |
-| canonical local proof | 108 |
+| canonical harness | 128 |
+| canonical local proof | 109 |
 | legacy inventory | 19 |
 | spike excluded | 12 |
 | 正規 proptest | 14 |
@@ -197,6 +197,7 @@ C1 table/caller-loop と C2 の独立モデルの帰納義務、C5 の整数算�
 | `mp4_first_pcm_selection_len2_bounded_exact` | canonical local | MP4-PCM-EXTRACT-007 | Required | Pass | Bounded Exhaustive | entry 数は 2 に固定し、scan/fourcc 比較は unwind 5。len3 以降と任意長 Vec は含まない | mp4-pcm-first-selection | `evidence/al274-mp4-pcm-first-selection-proof/kani-post-revert/verdict.json` | 9.916 s / 347564 KiB |
 | `mp4_first_pcm_selection_len3_bounded_exact` | canonical local | MP4-PCM-EXTRACT-007 | Required | Pass | Bounded Exhaustive | entry 数は 3 に固定し、scan/fourcc 比較は unwind 6。len4 以降と任意長 Vec は含まない | mp4-pcm-first-selection-len3 | `evidence/al274-mp4-pcm-first-selection-len3/kani-post-revert/verdict.json` | 22.815 s / 316368 KiB |
 | `mp4_first_pcm_selection_bounded_len_exact` | canonical local | MP4-PCM-EXTRACT-007 | Required | Pass | Bounded Exhaustive | prefix 長は 0..=4 の symbolic length で scan 高々 4 iteration。長さ 5 以上と任意長 Vec は含まない。unwind 10 は scan/oracle loop/fourcc 比較を覆う structural bound | mp4-pcm-first-selection-bounded-len | `evidence/al274-mp4-pcm-first-selection-bounded-len/kani-post-revert/verdict.json` | 183.377 s / 1259756 KiB |
+| `mp4_first_pcm_selection_bounded_len6_exact` | canonical local | MP4-PCM-EXTRACT-007 | Required | Pass | Bounded Exhaustive | prefix 長は 0..=6 の symbolic length で scan 高々 6 iteration。長さ 7 以上と任意長 Vec/動的 Vec 表現は含まない。unwind 14 は scan/oracle loop/fourcc 比較を覆う structural bound | mp4-pcm-first-selection-bounded-len6 | `evidence/al274-mp4-pcm-first-selection-bounded-len6/kani-post-revert/verdict.json` | 59.076 s / 1968808 KiB |
 | `mp4_chunk_map_prefix_step_bounded_exact` | canonical local | MP4-PCM-EXTRACT-007<br>MP4-TABLE-005 | Required | Pass | Bounded Exhaustive | C1 は 1 chunk/2 sample transition、C2 は 1 entry/最大2 byte copy、C5 は 1 sample transition。任意長・4+ entries・大容量 stream の Kani bounded exhaustive proof ではない | mp4-pcm-connection | `evidence/al274-mp4-finite-shape-cost/regressions/mp4-pcm-connection/verdict.json` | 13.601 s / 455288 KiB |
 | `mp4_extract_sample_bytes_prefix_step_bounded_exact` | canonical local | MP4-PCM-EXTRACT-007 | Required | Pass | Bounded Exhaustive | C1 は 1 chunk/2 sample transition、C2 は 1 entry/最大2 byte copy、C5 は 1 sample transition。任意長・4+ entries・大容量 stream の Kani bounded exhaustive proof ではない | mp4-pcm-connection | `evidence/al274-mp4-finite-shape-cost/regressions/mp4-pcm-connection/verdict.json` | 51.810 s / 1011508 KiB |
 | `mp4_decode_pcm_integer_prefix_step_width16_bounded_exact` | canonical local | MP4-PCM-EXTRACT-007 | Required | Pass | Bounded Exhaustive | C1 は 1 chunk/2 sample transition、C2 は 1 entry/最大2 byte copy、C5 は 1 sample transition。任意長・4+ entries・大容量 stream の Kani bounded exhaustive proof ではない | mp4-pcm-connection | `evidence/al274-mp4-finite-shape-cost/regressions/mp4-pcm-connection/verdict.json` | 114.487 s / 3081532 KiB |
