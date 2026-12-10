@@ -16,7 +16,7 @@ PR #409 merge 済み）の中で、現行 main の AL consumer 回帰状態を�
 | branch | `scarecrow173/al127-regression-audit2`（clean tree で開始） |
 | ruviform pin（Cargo.lock resolved） | `41b54eccc860dd2b91ed1620d6b8272464b9391b`（25 packages 単一 SHA） |
 | `ui/vendor/ruviform/REV` | `41b54eccc860dd2b91ed1620d6b8272464b9391b`（`mise run sync-ui-deps` で再生成・一致確認） |
-| upstream main 実測 | 開始時 = `41b54ecc`（pin と一致・drift なし）、終了時 = `a06f0c0c026c3be08275b460540e0a5898f0426d`（post-target drift。`41b54ecc..a06f0c0c` = 10 commits で `ruviform-plugin-*` wire/host/export crate と rf#1242 docs/evidence のみ。pin 更新は別 slice の rev-watch が担当） |
+| upstream main 実測 | 開始時 = `41b54ecc`（pin と一致・drift なし）、終了時 = `a06f0c0c026c3be08275b460540e0a5898f0426d`（post-target drift。`41b54ecc..a06f0c0c` = 12 commits（non-merge 11 + merge 1、全件 rf#1242 docked-attach / wire v15 関連）/ 23 files。`ruviform-plugin-*` crate と docs/evidence が対象で、rf#1242 名義以外の path として rf630 既存 `docs/designs/issue-630-editor-verbs.md`・`evidence/rf630/editor-verbs-impl/verification.md` も含む（commit `8dad2bce` の wire-v8 記述 supersede 注記で rf#1242 是正の一部）。pin 更新は別 slice の rev-watch が担当） |
 | 前回 full audit からの upstream 差分 | `202b560c..41b54ecc` = 18 commits / 50 files。crate source は `crates/ruviform-audio-plugin-bridge/src/node.rs` の `mod tests` 内 test 追加（+46）と `tests/frame_indexed_pcm.rs`（+181）のみで test-only・additive。`b2526842..41b54ecc` は全 45 files が `docs/`+`evidence/`（rf#281 acceptance ledger / rf#1226 spec）。AL 直接依存 crate（media-core/audio-core/video-core/media-io/math/dsp/audio-analysis/exec/numeric/io-*/observability/ui*/viz/audio-test）に production 差分なし。`ruviform-audio-plugin-bridge` は AL lock 内では `ruviform-audio-test`（dev-dependency）経由の transitive のみで direct use 0 件 |
 
 ## 環境
@@ -97,7 +97,7 @@ ruviform `consumer-verify` workflow と同じ env 契約で OBS 2 lane を再実
 - Kani / `test-formal-kani`: 本 lane では NotRun（環境ゲート。`test-formal` proptest 22 pass は実施済み）
 - `bench-frozen` 性能回帰 gate: NotRun（手動 opt-in lane。今回は非対象）
 - rf#1171 oracle の AL 側消費移行: 後続 slice（#127 tracker 既知）
-- upstream drift `41b54ecc..a06f0c0c`（rf#1242 plugin-* crate + docs/evidence）: post-target drift として記録のみ。採用判断は次回 rev-watch slice
+- upstream drift `41b54ecc..a06f0c0c`（12 commits = non-merge 11 + merge 1 `a06f0c0c` / 23 files、全件 rf#1242 docked-attach・wire v15 関連）: crates 15 files（src 変更は `ruviform-plugin-{core,export,host}` の 7 file、残り 8 file は `plugin-{host,clap,vst3,test-clap,test-vst3}` の test）、docs 5 files（rf#1242 新規 `docs/adr/issue-1242-native-dock-architecture.md`・`docs/designs/rf1242-{docked-attach-boundary,native-dock-poc}.md`、index `docs/adr/README.md`、rf630 既存 `docs/designs/issue-630-editor-verbs.md`）、evidence 3 files（`evidence/rf1242/` 更新 1・新規 1、rf630 既存 `evidence/rf630/editor-verbs-impl/verification.md`）。rf630 ラベルの 2 file は rf#1242 名義の path ではないが、同 range の commit `8dad2bce` が wire-v8 時点の capability 記述へ v15 契約の supersede 注記を加えたもので rf#1242 是正の一部。post-target drift として記録のみ。採用判断は次回 rev-watch slice
 
 ## 判定
 
