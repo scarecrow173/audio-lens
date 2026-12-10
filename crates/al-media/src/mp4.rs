@@ -3564,6 +3564,86 @@ mod proofs {
         }
     }
 
+    /// MP4-PCM-EXTRACT-007 C6 bounded-length-16 tail-window first PCM
+    /// selection: for every prefix length 13..=16 of the fixed 16-entry
+    /// declaration domain where positions 0..=11 are concrete non-PCM
+    /// fillers and positions 12..=15 are fully symbolic, the production
+    /// scan returns the first PCM declaration in declaration order —
+    /// index, entry, and layout — or `None` on the exact no-match
+    /// complement. The scan result is a function of the entries up to and
+    /// including the first PCM position, so prefix lengths 0..=12 and
+    /// first-match positions 0..=11 are witnessed by the bounded-length-8
+    /// and bounded-length-12 tail-window proofs; this proof owns lengths
+    /// 13..=16, first-match positions 12..=15, and scan iterations
+    /// 13..=16 frontier. Lengths >= 17 and arbitrary-length Vec remain
+    /// unproven.
+    #[kani::proof]
+    #[kani::unwind(19)]
+    fn mp4_first_pcm_selection_bounded_len16_tail_exact() {
+        let entries = [
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            symbolic_sound_entry(),
+            symbolic_sound_entry(),
+            symbolic_sound_entry(),
+            symbolic_sound_entry(),
+        ];
+        // Exact reparameterization of the deep-scan length domain: every
+        // prefix length in 13..=16 is reachable; no input narrowing assume.
+        // Lengths 0..=12 scan at most positions 0..=11 and are witnessed by
+        // the bounded-length-8 and bounded-length-12 tail-window proofs, so
+        // this proof owns lengths 13..=16.
+        let len = 13 + usize::from(kani::any::<u8>() % 4);
+        let expected = [
+            expected_pcm_layout(&entries[0]),
+            expected_pcm_layout(&entries[1]),
+            expected_pcm_layout(&entries[2]),
+            expected_pcm_layout(&entries[3]),
+            expected_pcm_layout(&entries[4]),
+            expected_pcm_layout(&entries[5]),
+            expected_pcm_layout(&entries[6]),
+            expected_pcm_layout(&entries[7]),
+            expected_pcm_layout(&entries[8]),
+            expected_pcm_layout(&entries[9]),
+            expected_pcm_layout(&entries[10]),
+            expected_pcm_layout(&entries[11]),
+            expected_pcm_layout(&entries[12]),
+            expected_pcm_layout(&entries[13]),
+            expected_pcm_layout(&entries[14]),
+            expected_pcm_layout(&entries[15]),
+        ];
+        let actual = first_pcm_declaration(&entries[..len]);
+
+        match actual {
+            Some((index, entry, layout)) => {
+                assert!(index < len);
+                assert_eq!(
+                    layout,
+                    expected[index].expect("selected index is a PCM declaration")
+                );
+                assert_same_sound_entry(entry, &entries[index]);
+                for prior in 0..index {
+                    assert!(expected[prior].is_none());
+                }
+            }
+            None => {
+                for j in 0..len {
+                    assert!(expected[j].is_none());
+                }
+            }
+        }
+    }
+
     #[kani::proof]
     fn mp4_sample_byte_range_exact() {
         let offset: u64 = kani::any();
