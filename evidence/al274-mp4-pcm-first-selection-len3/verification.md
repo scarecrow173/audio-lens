@@ -15,7 +15,7 @@ Windows x64 / MINGW64、rustc 1.99.1、mise 2026.11.2、Node.js v26.12.1 で実�
 | `mise run lint al-media` | 0 | Pass |
 | `mise run test al-media` | 0 | Pass。lib 151 件、`tests/mp4.rs` 47 件を含む対象 suite |
 | `mise run test-formal` | 0 | Pass。`formal_containers` 8 件、`formal_wav` 11 件、`pcm_nan_classification` 3 件 |
-| `mise exec -- node --check tools/run-formal-kani.mjs` | 0 | Pass |
+| `mise exec -- node --check tools/run-formal-kani.mjs` | 0 | Pass。final head `f62090b01e1fb19726b7a41fcc29d11e0102a0bc` で再実行した raw log は [nodecheck-runner.log](nodecheck-runner.log) |
 | `mise exec -- node evidence/al274-kani-coverage-matrix/build-matrix.mjs` | 0 | Pass。canonical 126 / local 107 / legacy 19 / spike 12 / proptest 14 を生成 |
 | `mise exec -- node evidence/al274-kani-coverage-matrix/validate-matrix.mjs` | 0 | Pass。canonical=126 local=107 legacy=19 spike_excluded=12 proptest=14 deterministic=23 properties=30 |
 | `mise run measure-formal-cost-smoke` | 0 | Pass。`errors: []` |

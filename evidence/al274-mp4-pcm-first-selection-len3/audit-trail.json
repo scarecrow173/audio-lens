@@ -47,6 +47,11 @@
     "mise exec -- prek run --all-files": {
       "exit": 0,
       "artifact": "prek.log"
+    },
+    "mise exec -- node --check tools/run-formal-kani.mjs": {
+      "exit": 0,
+      "artifact": "nodecheck-runner.log",
+      "executed_head_sha": "f62090b01e1fb19726b7a41fcc29d11e0102a0bc"
     }
   },
   "artifacts": {
@@ -84,6 +89,12 @@
       "path": "evidence/al274-mp4-pcm-first-selection-len3/tested-source-sha256.txt",
       "sha256": "ba75beff0ac34231e0993f6bf8a8e76ad57a285e350cfd05d08b3e60956a3a9e",
       "bytes": 521,
+      "hash_input": "committed Git blob bytes"
+    },
+    "nodecheck-runner.log": {
+      "path": "evidence/al274-mp4-pcm-first-selection-len3/nodecheck-runner.log",
+      "sha256": "d1563a72df62cd5b13bf66d8e98a4da5bfe909173aaa209bc1931fbdba0cd270",
+      "bytes": 131,
       "hash_input": "committed Git blob bytes"
     }
   }
