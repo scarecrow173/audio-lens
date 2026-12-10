@@ -1,0 +1,88 @@
+{
+  "schema": "al274-mp4-first-selection-bounded-len16-ledger/v1",
+  "base_head_sha": "f9a4cb1f2e4f8d135d3f6c798ff6f43608ba03e2",
+  "tested_state": "implementation/proof head ba33420289f50f5b3ac0c68bc08e5e159044e96d; evidence commits add only logs, audit metadata, and references. The audit manifest records canonical committed blob bytes for the evidence artifacts. A commit cannot contain its own commit id; the exact final PR head is recorded in the PR body after push, while this manifest pins artifact bytes and the implementation/proof head.",
+  "normal_verification_log": "normal-verification.log",
+  "canonical_kani": {
+    "group": "mp4-pcm-first-selection-bounded-len16",
+    "verdict_path": "kani-post-revert/verdict.json",
+    "raw_log": "kani-post-revert/kani-mp4_first_pcm_selection_bounded_len16_tail_exact.txt",
+    "exit": 0,
+    "verdict": "pass",
+    "verification": "SUCCESSFUL",
+    "elapsed_ms": 246519,
+    "max_rss_kb": 3944700,
+    "timeout_ms": 600000,
+    "timed_out": false
+  },
+  "pre_mutation_canonical_kani": {
+    "verdict_path": "kani-canonical/verdict.json",
+    "raw_log": "kani-canonical/kani-mp4_first_pcm_selection_bounded_len16_tail_exact.txt",
+    "exit": 0,
+    "verdict": "pass",
+    "verification": "SUCCESSFUL",
+    "elapsed_ms": 237143,
+    "max_rss_kb": 3955064,
+    "note": "pre-mutation confirming run; canonical evidence is the post-revert lane"
+  },
+  "mutation": {
+    "patch": "mutation-take12.diff",
+    "verdict_path": "kani-mutation-take12/verdict.json",
+    "raw_log": "kani-mutation-take12/kani-mp4_first_pcm_selection_bounded_len16_tail_exact.txt",
+    "exit": 1,
+    "verdict": "fail",
+    "verification": "FAILED",
+    "elapsed_ms": 196651,
+    "max_rss_kb": 1906724,
+    "detection_basis": "semantic .take(12) production scan-limit mutation detected by the length 13..=16 prefix no-match exact-complement assertion expected[j].is_none() at positions 12..=15; a region the bounded-length-8 proof (positions 0..=7) and bounded-length-12 tail-window proof (positions 8..=11) cannot reach. not runner/compile/unwind error"
+  },
+  "revert": {
+    "check": "revert-check.txt",
+    "cmp_exit": 0,
+    "sha256": "3dbeb2e75738254f29a29fe4fc5e6999a7bd854a741c20301af1d2b23bf9f3fa"
+  },
+  "coverage_matrix": {
+    "build_log": "build-matrix.log",
+    "validate_log": "validate-matrix.log",
+    "canonical_harnesses": 131,
+    "canonical_local": 112,
+    "deterministic_regressions": 23,
+    "controlled_pack_extension": [
+      "mp4_first_pcm_selection_len3_bounded_exact",
+      "mp4_first_pcm_selection_bounded_len_exact",
+      "mp4_first_pcm_selection_bounded_len6_exact",
+      "mp4_first_pcm_selection_bounded_len8_exact",
+      "mp4_first_pcm_selection_bounded_len12_tail_exact",
+      "mp4_first_pcm_selection_bounded_len16_tail_exact"
+    ],
+    "controlled_pack_verdict": "NotRun"
+  },
+  "residual_notrun": [
+    "MP4-PCM-EXTRACT-007 property overall",
+    "sample-description scan length 17 and beyond",
+    "arbitrary-length Vec / dynamic entry count",
+    "dynamic Vec<SoundEntry> representation scan",
+    "arbitrary-length production connection",
+    "caller-loop composition",
+    "allocation/Vec growth",
+    "whole parser symbolic proof"
+  ],
+  "implementation_head_sha": "ba33420289f50f5b3ac0c68bc08e5e159044e96d",
+  "runtime_artifacts": {
+    "normal_verification_log": "normal-verification.log",
+    "matrix_build_log": "build-matrix.log",
+    "matrix_validate_log": "validate-matrix.log",
+    "cost_smoke_log": "cost-smoke.log",
+    "prek_log": "prek.log",
+    "audit_trail": "audit-trail.json",
+    "nodecheck_log": "nodecheck-runner.log"
+  },
+  "audit_trail_schema": "al274-mp4-first-selection-bounded-len16-audit/v1",
+  "audit_hash_encoding": "SHA-256 lowercase hex of committed Git blob bytes; no escaped-prefix or backslash decoration",
+  "evidence_completion_parent_head_sha": "ba33420289f50f5b3ac0c68bc08e5e159044e96d",
+  "nodecheck": {
+    "command": "mise exec -- node --check tools/run-formal-kani.mjs",
+    "exit": 0,
+    "artifact": "nodecheck-runner.log"
+  }
+}
