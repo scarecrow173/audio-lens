@@ -3644,6 +3644,275 @@ mod proofs {
         }
     }
 
+    /// MP4-PCM-EXTRACT-007 C6 bounded-length-18 tail-window first PCM
+    /// selection: for every prefix length 17..=18 of the fixed 18-entry
+    /// declaration domain where positions 0..=15 are concrete non-PCM
+    /// fillers and positions 16..=17 are fully symbolic, the production
+    /// scan returns the first PCM declaration in declaration order —
+    /// index, entry, and layout — or `None` on the exact no-match
+    /// complement. The scan result is a function of the entries up to and
+    /// including the first PCM position, so prefix lengths 0..=16 and
+    /// first-match positions 0..=15 are witnessed by the bounded-length-8,
+    /// bounded-length-12 tail-window, and bounded-length-16 tail-window
+    /// proofs; this proof owns lengths 17..=18, first-match positions
+    /// 16..=17, and scan iterations 17..=18 frontier. Lengths >= 19 and
+    /// arbitrary-length Vec remain unproven.
+    #[kani::proof]
+    #[kani::unwind(21)]
+    fn mp4_first_pcm_selection_bounded_len18_tail_exact() {
+        let entries = [
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            symbolic_sound_entry(),
+            symbolic_sound_entry(),
+        ];
+        // Exact reparameterization of the deep-scan length domain: every
+        // prefix length in 17..=18 is reachable; no input narrowing assume.
+        // Lengths 0..=16 scan at most positions 0..=15 and are witnessed by
+        // the bounded-length-8, bounded-length-12 tail-window, and
+        // bounded-length-16 tail-window proofs, so this proof owns lengths
+        // 17..=18.
+        let len = 17 + usize::from(kani::any::<u8>() % 2);
+        let expected = [
+            expected_pcm_layout(&entries[0]),
+            expected_pcm_layout(&entries[1]),
+            expected_pcm_layout(&entries[2]),
+            expected_pcm_layout(&entries[3]),
+            expected_pcm_layout(&entries[4]),
+            expected_pcm_layout(&entries[5]),
+            expected_pcm_layout(&entries[6]),
+            expected_pcm_layout(&entries[7]),
+            expected_pcm_layout(&entries[8]),
+            expected_pcm_layout(&entries[9]),
+            expected_pcm_layout(&entries[10]),
+            expected_pcm_layout(&entries[11]),
+            expected_pcm_layout(&entries[12]),
+            expected_pcm_layout(&entries[13]),
+            expected_pcm_layout(&entries[14]),
+            expected_pcm_layout(&entries[15]),
+            expected_pcm_layout(&entries[16]),
+            expected_pcm_layout(&entries[17]),
+        ];
+        let actual = first_pcm_declaration(&entries[..len]);
+
+        match actual {
+            Some((index, entry, layout)) => {
+                assert!(index < len);
+                assert_eq!(
+                    layout,
+                    expected[index].expect("selected index is a PCM declaration")
+                );
+                assert_same_sound_entry(entry, &entries[index]);
+                for prior in 0..index {
+                    assert!(expected[prior].is_none());
+                }
+            }
+            None => {
+                for j in 0..len {
+                    assert!(expected[j].is_none());
+                }
+            }
+        }
+    }
+
+    /// MP4-PCM-EXTRACT-007 C6 bounded-length-19 tail-window first PCM
+    /// selection: for the fixed prefix length 19 of the fixed 19-entry
+    /// declaration domain where positions 0..=17 are concrete non-PCM
+    /// fillers and position 18 is fully symbolic, the production scan
+    /// returns the first PCM declaration in declaration order — index,
+    /// entry, and layout — or `None` on the exact no-match complement.
+    /// The scan result is a function of the entries up to and including
+    /// the first PCM position, so prefix lengths 0..=18 and first-match
+    /// positions 0..=17 are witnessed by the bounded-length-8,
+    /// bounded-length-12 tail-window, bounded-length-16 tail-window, and
+    /// bounded-length-18 tail-window proofs; this proof owns length 19,
+    /// first-match position 18, and scan iterations 19 frontier. A
+    /// length-20 input whose first PCM position is 18 produces the same
+    /// scan output as the length-19 witness because the scan stops at
+    /// position 18 before reaching position 19; length 20 with first-match
+    /// position 19 and length >= 21 remain owned by the
+    /// bounded-length-20 tail-window proof and unproven respectively.
+    /// Lengths >= 21 and arbitrary-length Vec remain unproven.
+    #[kani::proof]
+    #[kani::unwind(22)]
+    fn mp4_first_pcm_selection_bounded_len19_tail_exact() {
+        let entries = [
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            symbolic_sound_entry(),
+        ];
+        // Exact singleton length domain: this proof owns prefix length 19
+        // only; no input narrowing assume. Lengths 0..=18 scan at most
+        // positions 0..=17 and are witnessed by the bounded-length-8,
+        // bounded-length-12 tail-window, bounded-length-16 tail-window,
+        // and bounded-length-18 tail-window proofs, so this proof owns
+        // length 19.
+        let len = 19;
+        let expected = [
+            expected_pcm_layout(&entries[0]),
+            expected_pcm_layout(&entries[1]),
+            expected_pcm_layout(&entries[2]),
+            expected_pcm_layout(&entries[3]),
+            expected_pcm_layout(&entries[4]),
+            expected_pcm_layout(&entries[5]),
+            expected_pcm_layout(&entries[6]),
+            expected_pcm_layout(&entries[7]),
+            expected_pcm_layout(&entries[8]),
+            expected_pcm_layout(&entries[9]),
+            expected_pcm_layout(&entries[10]),
+            expected_pcm_layout(&entries[11]),
+            expected_pcm_layout(&entries[12]),
+            expected_pcm_layout(&entries[13]),
+            expected_pcm_layout(&entries[14]),
+            expected_pcm_layout(&entries[15]),
+            expected_pcm_layout(&entries[16]),
+            expected_pcm_layout(&entries[17]),
+            expected_pcm_layout(&entries[18]),
+        ];
+        let actual = first_pcm_declaration(&entries[..len]);
+
+        match actual {
+            Some((index, entry, layout)) => {
+                assert!(index < len);
+                assert_eq!(
+                    layout,
+                    expected[index].expect("selected index is a PCM declaration")
+                );
+                assert_same_sound_entry(entry, &entries[index]);
+                for prior in 0..index {
+                    assert!(expected[prior].is_none());
+                }
+            }
+            None => {
+                for j in 0..len {
+                    assert!(expected[j].is_none());
+                }
+            }
+        }
+    }
+
+    /// MP4-PCM-EXTRACT-007 C6 bounded-length-20 tail-window first PCM
+    /// selection: for the fixed prefix length 20 of the fixed 20-entry
+    /// declaration domain where positions 0..=18 are concrete non-PCM
+    /// fillers and position 19 is fully symbolic, the production scan
+    /// returns the first PCM declaration in declaration order — index,
+    /// entry, and layout — or `None` on the exact no-match complement.
+    /// The scan result is a function of the entries up to and including
+    /// the first PCM position, so prefix lengths 0..=19 and first-match
+    /// positions 0..=18 are witnessed by the bounded-length-8,
+    /// bounded-length-12 tail-window, bounded-length-16 tail-window,
+    /// bounded-length-18 tail-window, and bounded-length-19 tail-window
+    /// proofs; a length-20 input whose first PCM position is 18 produces
+    /// the same scan output as the length-19 witness because the scan
+    /// stops at position 18 before reaching position 19. This proof owns
+    /// length 20, first-match position 19, and scan iterations 20
+    /// frontier. Lengths >= 21 and arbitrary-length Vec remain unproven.
+    #[kani::proof]
+    #[kani::unwind(23)]
+    fn mp4_first_pcm_selection_bounded_len20_tail_exact() {
+        let entries = [
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            symbolic_sound_entry(),
+        ];
+        // Exact singleton length domain: this proof owns prefix length 20
+        // only; no input narrowing assume. Lengths 0..=19 scan at most
+        // positions 0..=18 and are witnessed by the bounded-length-8,
+        // bounded-length-12 tail-window, bounded-length-16 tail-window,
+        // bounded-length-18 tail-window, and bounded-length-19
+        // tail-window proofs, so this proof owns length 20.
+        let len = 20;
+        let expected = [
+            expected_pcm_layout(&entries[0]),
+            expected_pcm_layout(&entries[1]),
+            expected_pcm_layout(&entries[2]),
+            expected_pcm_layout(&entries[3]),
+            expected_pcm_layout(&entries[4]),
+            expected_pcm_layout(&entries[5]),
+            expected_pcm_layout(&entries[6]),
+            expected_pcm_layout(&entries[7]),
+            expected_pcm_layout(&entries[8]),
+            expected_pcm_layout(&entries[9]),
+            expected_pcm_layout(&entries[10]),
+            expected_pcm_layout(&entries[11]),
+            expected_pcm_layout(&entries[12]),
+            expected_pcm_layout(&entries[13]),
+            expected_pcm_layout(&entries[14]),
+            expected_pcm_layout(&entries[15]),
+            expected_pcm_layout(&entries[16]),
+            expected_pcm_layout(&entries[17]),
+            expected_pcm_layout(&entries[18]),
+            expected_pcm_layout(&entries[19]),
+        ];
+        let actual = first_pcm_declaration(&entries[..len]);
+
+        match actual {
+            Some((index, entry, layout)) => {
+                assert!(index < len);
+                assert_eq!(
+                    layout,
+                    expected[index].expect("selected index is a PCM declaration")
+                );
+                assert_same_sound_entry(entry, &entries[index]);
+                for prior in 0..index {
+                    assert!(expected[prior].is_none());
+                }
+            }
+            None => {
+                for j in 0..len {
+                    assert!(expected[j].is_none());
+                }
+            }
+        }
+    }
+
     #[kani::proof]
     fn mp4_sample_byte_range_exact() {
         let offset: u64 = kani::any();

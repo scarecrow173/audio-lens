@@ -1,0 +1,3 @@
+=== build-matrix ===
+wrote matrix: harnesses=134, local=115, legacy=19, spike=12, proptest=14
+build exit=0
