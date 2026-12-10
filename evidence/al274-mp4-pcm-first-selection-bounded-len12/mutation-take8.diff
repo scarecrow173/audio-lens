@@ -1,0 +1,10 @@
+--- evidence/al274-mp4-pcm-first-selection-bounded-len12/mp4.rs.before-mutation	2026-12-11 06:06:33.138024700 +0900
++++ crates/al-media/src/mp4.rs	2026-12-11 06:15:17.348657600 +0900
+@@ -996,6 +996,7 @@
+ fn first_pcm_declaration(sound: &[SoundEntry]) -> Option<(usize, &SoundEntry, PcmLayout)> {
+     sound
+         .iter()
++        .take(8)
+         .enumerate()
+         .find_map(|(index, entry)| pcm_layout(entry).map(|layout| (index, entry, layout)))
+ }

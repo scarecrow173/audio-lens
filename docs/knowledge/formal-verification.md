@@ -282,6 +282,23 @@ reparameterization（`u8 % 9`、unwind 18）を bound 8 へ拡張した。post-r
 先頭 7 entry 制限 mutation（`.take(7)`）を長さ 8 prefix の `expected[j].is_none()` で検出した。
 長さ 9 以降と任意長 Vec・動的 Vec 表現上の scan は引き続き未証明である。
 
+bounded-length-12 tail-window first PCM selection（len 9..=12、positions 8..=11 symbolic、len8 との
+union で prefix 長 0..=12）では、fixed-array の機械的拡張を避けて Input Domain を first-match position と
+prefix 長で分割した。重要な実測補正として、scan proof の memory/solver cost は symbolic entry 数ではなく
+scan iteration 数 × symbolic len case 数の loop state merging（と dead unroll）に支配される。
+len 0..=12（13 case）・unwind 26 の初期設計は peak RSS 約 4.3 GiB で 4 GiB 予算を超過したが、
+len を 9..=12（4 case、`9 + u8 % 4`）へ絞り len ≤ 8 を len8 proof の分担領域とし、unwind を
+実 iteration 上限に近い 15 へ絞る再分割で、post-revert canonical lane 208.814 秒・peak RSS 2839156 KiB
+（len8 の 2.9 GiB 以下）へ収まった。coverage は oracle・契約を弱めず入力域の再分割だけで維持した。
+検出 mutation は len8 では検出できない先頭 8 entry 制限（`.take(8)`）で、len 9..=12 prefix の
+positions 8..=11 が唯一の PCM declaration の領域で `expected[j].is_none()` が破れる。
+また同一 proof・同一 byte（VCC 数同一）でも solver time は machine contention で大きく変動し、
+pre-mutation lane は 412.422 秒、post-revert lane は 208.814 秒だった。初期の len 0..=12 設計では
+contention 下で 600 秒 timeout、無競合に近い再測で 194.635 秒 Pass と 3 倍の差が出た。
+solver は memory bandwidth 敏感なので、canonical evidence 採取時の環境負荷と timeout 判定の関係に注意し、
+RSS と verdict を budget 判定の主根拠にする。長さ 13 以降と任意長 Vec・動的 Vec 表現上の scan は
+引き続き未証明である。
+
 C1/C2/C5 prefix-transition proof では、harness 内の input generation loop 自体が unwinding assertion を
 失敗させた。固定長 input は loop で埋めるより明示的な配列要素へ展開した方が、unwind budget と solver costを
 小さくできる。非空 prefix を保持する step proof と full scalar overflow complement を分けると、

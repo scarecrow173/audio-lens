@@ -259,6 +259,10 @@ mise run test-formal-kani   # Kani bounded proofs, environment-gated
   `AL_KANI_HARNESS_GROUP="mp4-pcm-first-selection-bounded-len8"` selects the Required
   MP4-PCM-EXTRACT-007 C6 bounded-length-8 (prefix length 0..=8) first PCM selection
   proof (`mp4_first_pcm_selection_bounded_len8_exact`);
+  `AL_KANI_HARNESS_GROUP="mp4-pcm-first-selection-bounded-len12"` selects the Required
+  MP4-PCM-EXTRACT-007 C6 bounded-length-12 tail-window (lengths 9..=12, positions
+  8..=11 symbolic, union with bounded-length-8 covering prefixes 0..=12) first PCM
+  selection proof (`mp4_first_pcm_selection_bounded_len12_tail_exact`);
   `AL_KANI_HARNESS_GROUP="mp4-pcm-connection"` selects the four Required
   MP4-PCM-EXTRACT-007 C1/C2/C5 prefix-transition connection proofs
   (`mp4_chunk_map_prefix_step_bounded_exact`,

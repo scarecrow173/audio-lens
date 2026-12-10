@@ -3480,6 +3480,90 @@ mod proofs {
         }
     }
 
+    /// Concrete filler entry for the length-12 tail window proof: a
+    /// declaration whose fourcc matches none of the PCM layouts, so both
+    /// `pcm_layout` and the independent oracle classify it as non-PCM.
+    fn non_pcm_sound_entry() -> SoundEntry {
+        SoundEntry {
+            format: *b"zzzz",
+            channels: 0,
+            bits: 0,
+            sample_rate: 0,
+            lpcm_flags: None,
+            pcmc: None,
+        }
+    }
+
+    /// MP4-PCM-EXTRACT-007 C6 bounded-length-12 tail-window first PCM
+    /// selection: for every prefix length 9..=12 of the fixed 12-entry
+    /// declaration domain where positions 0..=7 are concrete non-PCM
+    /// fillers and positions 8..=11 are fully symbolic, the production
+    /// scan returns the first PCM declaration in declaration order —
+    /// index, entry, and layout — or `None` on the exact no-match
+    /// complement. The scan result is a function of the entries up to and
+    /// including the first PCM position, so prefix lengths 0..=8 and
+    /// first-match positions 0..=7 are witnessed by the bounded-length-8
+    /// proof; this proof owns lengths 9..=12, first-match positions
+    /// 8..=11, and scan iterations 9..=12 frontier. Lengths >= 13 and
+    /// arbitrary-length Vec remain unproven.
+    #[kani::proof]
+    #[kani::unwind(15)]
+    fn mp4_first_pcm_selection_bounded_len12_tail_exact() {
+        let entries = [
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            symbolic_sound_entry(),
+            symbolic_sound_entry(),
+            symbolic_sound_entry(),
+            symbolic_sound_entry(),
+        ];
+        // Exact reparameterization of the deep-scan length domain: every
+        // prefix length in 9..=12 is reachable; no input narrowing assume.
+        // Lengths 0..=8 scan at most positions 0..=7 and are witnessed by
+        // the bounded-length-8 proof, so this proof owns lengths 9..=12.
+        let len = 9 + usize::from(kani::any::<u8>() % 4);
+        let expected = [
+            expected_pcm_layout(&entries[0]),
+            expected_pcm_layout(&entries[1]),
+            expected_pcm_layout(&entries[2]),
+            expected_pcm_layout(&entries[3]),
+            expected_pcm_layout(&entries[4]),
+            expected_pcm_layout(&entries[5]),
+            expected_pcm_layout(&entries[6]),
+            expected_pcm_layout(&entries[7]),
+            expected_pcm_layout(&entries[8]),
+            expected_pcm_layout(&entries[9]),
+            expected_pcm_layout(&entries[10]),
+            expected_pcm_layout(&entries[11]),
+        ];
+        let actual = first_pcm_declaration(&entries[..len]);
+
+        match actual {
+            Some((index, entry, layout)) => {
+                assert!(index < len);
+                assert_eq!(
+                    layout,
+                    expected[index].expect("selected index is a PCM declaration")
+                );
+                assert_same_sound_entry(entry, &entries[index]);
+                for prior in 0..index {
+                    assert!(expected[prior].is_none());
+                }
+            }
+            None => {
+                for j in 0..len {
+                    assert!(expected[j].is_none());
+                }
+            }
+        }
+    }
+
     #[kani::proof]
     fn mp4_sample_byte_range_exact() {
         let offset: u64 = kani::any();
