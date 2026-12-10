@@ -580,6 +580,23 @@ suite と `#[cfg(kani)]` bounded proof harness を同居させる。
   compressed codec semantics、diagnostics、I/O、allocation、公開 API 全体 no-panic は未証明で、
   Property 全体は NotRun。
   [境界・mutation・実測](../../evidence/al274-mp4-pcm-first-selection-bounded-len12/verification.md)。
+- **MP4-PCM-EXTRACT-007 C6 bounded-length-16 tail-window first PCM selection**:
+  production `first_pcm_declaration` を固定 16 entry 配列（positions 0..=11 は concrete な非
+  PCM filler、positions 12..=15 は full scalar declaration domain）の prefix 長 13..=16
+  （`13 + u8 % 4` の exact reparameterization）で検査する。first-match、
+  no-match complement を位置条件として独立 oracle と照合し、bounded-length-8 /
+  bounded-length-12 tail-window proof では検出できない先頭 12 entry への scan 制限 mutation を
+  len 13..=16 prefix の positions 12..=15 で検出する。scan 出力は first PCM position までの
+  entry のみの関数であり、prefix 長 0..=12 と first-match positions 0..=11 の witness は
+  既存 proof が所有するため、3 proof の union は固定 16 entry 配列の任意 prefix
+  （長さ 0..=16）の全振る舞いを覆う（Input Domain 分割、POLICIES §6.2）。len を 13..=16 へ
+  絞る分割は memory/solver cost が scan iteration 数 × symbolic len case 数に支配される
+  という実測に基づく（evidence の cost 記録を参照）。`kani::assume`、stub、proof-only
+  production 置換は使わない。本 slice は新規 parser oracle を追加せず、既存 len2/len3
+  parser oracle の固定長接続を維持する。長さ 17 以降、任意長 Vec、動的 Vec 表現、
+  parser whole-call symbolic proof、compressed codec semantics、diagnostics、I/O、
+  allocation、公開 API 全体 no-panic は未証明で、Property 全体は NotRun。
+  [境界・mutation・実測](../../evidence/al274-mp4-pcm-first-selection-bounded-len16/verification.md)。
 - **MP4-PCM-EXTRACT-007 の完了条件**: sample table/chunk-map、抽出・コピー、
   decode validation、整数・浮動小数点変換、frame/channel 順序、
   parser による先頭 PCM 選択の各接続で、前段の事後条件が後段の事前条件を
@@ -1187,6 +1204,9 @@ RawVec/Layout/capacity 計算である。これらは検証対象の安全性・
   （prefix 長 0..=8）first PCM selection の 1 proof、
   `"mp4-pcm-first-selection-bounded-len12"` は同 C6 bounded-length-12 tail-window
   （len 9..=12、positions 8..=11 symbolic、len8 との union で prefix 長 0..=12）
+  first PCM selection の 1 proof、
+  `"mp4-pcm-first-selection-bounded-len16"` は同 C6 bounded-length-16 tail-window
+  （len 13..=16、positions 12..=15 symbolic、len8/len12-tail との union で prefix 長 0..=16）
   first PCM selection の 1 proof、
   `"mp4-pcm-connection"` は MP4-PCM-EXTRACT-007 C1/C2/C5 prefix-transition connection
   の 4 proof、`"mp4-c1-production-seam"` は C1 append finite-prefix production refinement の 1 proof、

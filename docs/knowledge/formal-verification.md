@@ -299,6 +299,17 @@ solver は memory bandwidth 敏感なので、canonical evidence 採取時の環
 RSS と verdict を budget 判定の主根拠にする。長さ 13 以降と任意長 Vec・動的 Vec 表現上の scan は
 引き続き未証明である。
 
+bounded-length-16 tail-window first PCM selection（len 13..=16、positions 12..=15 symbolic、
+len8/len12-tail との union で prefix 長 0..=16）では、len12-tail と同じ cost-decomposition 手法を
+次の frontier へ適用した。positions 0..=11 を concrete 非 PCM filler、positions 12..=15 を symbolic
+entry とし、len を `13 + u8 % 4` の exact reparameterization（4 case）で固定する。cost モデル
+（scan iteration 数 × symbolic len case 数）では本 proof は高々 16 iteration × 4 case で、
+len8 proof（8 iteration × 9 case）と同程度の見込みであり 4 GiB 予算内に収める設計とした。
+unwind は実 iteration 上限に近い 19（len12-tail の +3 余裕則を踏襲）とする。
+検出 mutation は既存 proof が検出できない先頭 12 entry 制限（`.take(12)`）で、len 13..=16 prefix の
+positions 12..=15 が唯一の PCM declaration の領域で `expected[j].is_none()` が破れる。
+長さ 17 以降と任意長 Vec・動的 Vec 表現上の scan は引き続き未証明である。
+
 C1/C2/C5 prefix-transition proof では、harness 内の input generation loop 自体が unwinding assertion を
 失敗させた。固定長 input は loop で埋めるより明示的な配列要素へ展開した方が、unwind budget と solver costを
 小さくできる。非空 prefix を保持する step proof と full scalar overflow complement を分けると、
