@@ -78,3 +78,30 @@ matrix build/validate は Pass し、新規 harness は現行 registry の 109 c
 - 統合 CI: NotRun。merge 後の main SHA に対する CI 証拠は Coordinator が確認する。
 - GUI/hardware/audio-device gate: NotApplicable。
 - Ruviform 還元: NotApplicable。新規の上流契約は確定しなかった。
+
+## Post-merge freshness rebase 再検証
+
+`origin/main` (`37c2b22c`、PR #404 の ruviform pin `b2526842` と PR #406 を含む) を merge した head `d6a5d0132bf4a0a228c159dc69dcaedbc2816bfb` で全 lane を再実行した。merge は conflict なしで、Cargo.lock は main 側 pin `b252684211675b7bcc1f5cfd0a0611f7858d9165` に解決された。merge が branch へ持ち込んだ差分は Cargo.lock と `evidence/al127/202b560c-consumer-audit.md` のみで、implementation/proof boundary・tested source は merge 前と同一である。上記の pre-merge 証跡 (ruviform `202b560c` 時点) はそのまま保持し、本節を merge 後 head の再検証記録とする。
+
+Windows x64 / MINGW64、rustc 1.99.1、mise 2026.11.2、Node.js v26.12.1 で実行した。raw log は [normal-verification-post-merge.log](normal-verification-post-merge.log)。
+
+| コマンド | exit | 結果 |
+| --- | ---: | --- |
+| `mise run sync-ui-deps` | 0 | Pass。ruviform ui/* @ b2526842 → `ui/vendor/ruviform` |
+| `mise run check-ruviform-rev` | 0 | Pass。resolved `b2526842…`、25 lockfile sources、REV match |
+| `mise run check-ruviform-lock` | 0 | Pass。25 packages が単一 SHA `b2526842…` に解決 |
+| `mise run fmt` | 0 | Pass |
+| `mise run check al-media` | 0 | Pass |
+| `mise run lint al-media` | 0 | Pass |
+| `mise run test al-media` | 0 | Pass。lib 151 件、`tests/mp4.rs` 47 件を含む対象 suite |
+| `mise run test-formal` | 0 | Pass。`formal_containers` 8 件、`formal_wav` 11 件、`pcm_nan_classification` 3 件 |
+
+Kani lane は Ubuntu / WSL2、Kani Rust Verifier 0.68.0、CBMC 6.11.0 で実行した。post-merge head の canonical lane:
+
+```bash
+AL_KANI_HARNESS_GROUP=mp4-pcm-first-selection-bounded-len6 AL_KANI_TIMEOUT_MS=600000 AL_KANI_LOG_DIR=evidence/al274-mp4-pcm-first-selection-bounded-len6/kani-post-merge mise run test-formal-kani
+```
+
+exit 0、lane verdict `pass`。`mp4_first_pcm_selection_bounded_len6_exact` は `VERIFICATION:- SUCCESSFUL` で、elapsed 128.671 s、peak RSS 1965460 KiB (1 proof 600 秒・4 GiB の設計予算内、timeout ではない)。raw log は [kani-post-merge/](kani-post-merge/)、verdict は [kani-post-merge/verdict.json](kani-post-merge/verdict.json)。unwinding assertions 無効化・`kani::assume`・proof-only production 置換は pre-merge と同様に存在しない。
+
+`d6a5d013` 以降の commit は本 evidence 追記のみであり、tested source・implementation/proof boundary は変わらない。
