@@ -56,43 +56,43 @@
   "artifacts": {
     "normal-verification.log": {
       "path": "evidence/al274-mp4-pcm-first-selection-bounded-len12/normal-verification.log",
-      "sha256": "e616d9e24afa836095910d4dc02e60faa9215e8d",
+      "sha256": "9d935370e6f903774a1b43271077b6348de060d5091d58a16bdab17ca4c0f63e",
       "bytes": 24173,
       "hash_input": "committed Git blob bytes"
     },
     "build-matrix.log": {
       "path": "evidence/al274-mp4-pcm-first-selection-bounded-len12/build-matrix.log",
-      "sha256": "5f9c7527921ebb20c12cf741985d6a04dcb90496",
+      "sha256": "84d4c2fb05224742e8ea5c43cfe000137e36a2410024b5e77b594dd6a206631e",
       "bytes": 107,
       "hash_input": "committed Git blob bytes"
     },
     "validate-matrix.log": {
       "path": "evidence/al274-mp4-pcm-first-selection-bounded-len12/validate-matrix.log",
-      "sha256": "c0e322e9d0f8393b3f8c474096236c848c5d7104",
+      "sha256": "673f416b66a1e39d8a3d4485499cd470164b7ff10134b89df06170aecad77b3b",
       "bytes": 157,
       "hash_input": "committed Git blob bytes"
     },
     "cost-smoke.log": {
       "path": "evidence/al274-mp4-pcm-first-selection-bounded-len12/cost-smoke.log",
-      "sha256": "37766129f40528dfca125d504d5dbeff843e03e7",
+      "sha256": "484b35a04aeeb49cdc5cea701eaffddf3e649c1000aa84e9b8c3e35dcd91fa57",
       "bytes": 23518,
       "hash_input": "committed Git blob bytes"
     },
     "prek.log": {
       "path": "evidence/al274-mp4-pcm-first-selection-bounded-len12/prek.log",
-      "sha256": "cd23699aa8c9059ccc9e010ee62272af8e4228c0",
+      "sha256": "a45d09cf7bc686c313c9c462b38eae0dc7fb3844d28d0fd80cc71ccb11ed9a0e",
       "bytes": 960,
       "hash_input": "committed Git blob bytes"
     },
     "tested-source-sha256.txt": {
       "path": "evidence/al274-mp4-pcm-first-selection-bounded-len12/tested-source-sha256.txt",
-      "sha256": "2aa7e8523b419cd3ed7fed322b31c090aa3392db",
+      "sha256": "8d127063d93a0cbbb5a33472d27626198208a29ac32a1d6a9f6b14ad4945caba",
       "bytes": 806,
       "hash_input": "committed Git blob bytes"
     },
     "nodecheck-runner.log": {
       "path": "evidence/al274-mp4-pcm-first-selection-bounded-len12/nodecheck-runner.log",
-      "sha256": "a6431bc5ec2689638ce790aac49d1d6c2d25cf6a",
+      "sha256": "27e1b904199172e9f07d0fdef3cc037addf492199714a43d817313dd464ed8fb",
       "bytes": 64,
       "hash_input": "committed Git blob bytes"
     }

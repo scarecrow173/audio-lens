@@ -1,7 +1,7 @@
 {
   "schema": "al274-mp4-first-selection-bounded-len12-ledger/v1",
   "base_head_sha": "7453e9c083ff4c1688f1b53eaac483642426a66e",
-  "tested_state": "implementation/proof head 920e0065107d0ee8e297aee7d2fe17b01ec58032; evidence commits add only logs, audit metadata, and references. exact final PR head is recorded in the PR body because a commit cannot contain its own commit id",
+  "tested_state": "implementation/proof head 920e0065107d0ee8e297aee7d2fe17b01ec58032; evidence commits add only logs, audit metadata, and references. The audit-manifest digest correction changed evidence metadata only: the normal verification lanes (fmt/check/lint/test al-media, test-formal) were re-run and passed at the corrected head, and the Kani lane verdicts recorded here are rebound to that head unchanged because no implementation or proof byte changed. exact final PR head is recorded in the PR body because a commit cannot contain its own commit id",
   "normal_verification_log": "normal-verification.log",
   "canonical_kani": {
     "group": "mp4-pcm-first-selection-bounded-len12",
