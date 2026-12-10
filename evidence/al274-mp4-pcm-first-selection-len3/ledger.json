@@ -1,7 +1,7 @@
 {
   "schema": "al274-mp4-first-selection-len3-ledger/v1",
   "base_head_sha": "892f0fd3bc503a370490390aebaf2e8a91912396",
-  "tested_state": "implementation/proof head 21468108c9c10ce7893edafb6a153bad6c99785d; subsequent commit adds only evidence logs and references",
+  "tested_state": "implementation/proof head 21468108c9c10ce7893edafb6a153bad6c99785d; evidence commits add only logs, audit metadata, and references. exact final PR head is recorded in the PR body because a commit cannot contain its own commit id",
   "normal_verification_log": "normal-verification.log",
   "canonical_kani": {
     "group": "mp4-pcm-first-selection-len3",
@@ -56,5 +56,8 @@
     "cost_smoke_log": "cost-smoke.log",
     "prek_log": "prek.log",
     "audit_trail": "audit-trail.json"
-  }
+  },
+  "audit_trail_schema": "al274-mp4-first-selection-len3-audit/v2",
+  "audit_hash_encoding": "SHA-256 lowercase hex of committed Git blob bytes; no escaped-prefix or backslash decoration",
+  "evidence_completion_parent_head_sha": "5127cdc7bcb71fab213902506317cc89e516226f"
 }

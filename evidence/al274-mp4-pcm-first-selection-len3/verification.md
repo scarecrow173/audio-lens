@@ -1,6 +1,6 @@
 # 検証結果: MP4 PCM first selection len3
 
-基点は `892f0fd3bc503a370490390aebaf2e8a91912396`（PR #396 merge 済みの作業開始時 `origin/main`）。検証済み implementation/proof head は `21468108c9c10ce7893edafb6a153bad6c99785d` であり、後続 commit は missing evidence log と参照補完だけを追加する。implementation/proof boundary は変更していない。tested source inputs の SHA-256 は [tested-source-sha256.txt](tested-source-sha256.txt)、artifact manifest は [audit-trail.json](audit-trail.json) に記録した。
+基点は `892f0fd3bc503a370490390aebaf2e8a91912396`（PR #396 merge 済みの作業開始時 `origin/main`）。検証済み implementation/proof head は `21468108c9c10ce7893edafb6a153bad6c99785d` であり、後続 commit は missing evidence log、audit schema、参照補完だけを追加する。implementation/proof boundary は変更していない。tested source inputs の SHA-256 は [tested-source-sha256.txt](tested-source-sha256.txt)、artifact manifest は [audit-trail.json](audit-trail.json) に記録した。audit manifest は committed Git blob bytesの lowercase hex SHA-256 を使い、commit が自分自身の commit idを内容へ含められないため exact final PR head は PR 本文へ記録する。
 
 [境界分析](boundary-analysis.md) を実装前に確定した。対象は MP4-PCM-EXTRACT-007 C6 の fixed 3-entry first PCM selection と、実 `decode_mp4` parser integration oracle である。MP4-PCM-EXTRACT-007 全体や Issue #274 全体の Pass 化ではない。
 
