@@ -276,6 +276,12 @@ reparameterization（`u8 % 7`、unwind 14）を bound 6 へ拡張した。post-r
 fixed-array の proven pattern を小さい bound で拡張する方が cost 予算内に収まる。動的 Vec 表現上の
 scan や任意長 Vec は別 slice の対象として残す。
 
+bounded-length-8 first PCM selection（prefix 長 0..=8）では、同じ fixed-array + symbolic length
+reparameterization（`u8 % 9`、unwind 18）を bound 8 へ拡張した。post-revert canonical lane は
+410.693 秒・peak RSS 3028448 KiB で、bounded-length-6 proof の prefix 0..=6 では検出できない
+先頭 7 entry 制限 mutation（`.take(7)`）を長さ 8 prefix の `expected[j].is_none()` で検出した。
+長さ 9 以降と任意長 Vec・動的 Vec 表現上の scan は引き続き未証明である。
+
 C1/C2/C5 prefix-transition proof では、harness 内の input generation loop 自体が unwinding assertion を
 失敗させた。固定長 input は loop で埋めるより明示的な配列要素へ展開した方が、unwind budget と solver costを
 小さくできる。非空 prefix を保持する step proof と full scalar overflow complement を分けると、

@@ -90,6 +90,8 @@ const verdictPath = {
     "evidence/al274-mp4-pcm-first-selection-bounded-len/kani-post-revert/verdict.json",
   "mp4-pcm-first-selection-bounded-len6":
     "evidence/al274-mp4-pcm-first-selection-bounded-len6/kani-post-revert/verdict.json",
+  "mp4-pcm-first-selection-bounded-len8":
+    "evidence/al274-mp4-pcm-first-selection-bounded-len8/kani-post-revert/verdict.json",
   "mp4-pcm-connection":
     "evidence/al274-mp4-finite-shape-cost/regressions/mp4-pcm-connection/verdict.json",
   "mp4-c1-production-seam":
@@ -678,6 +680,30 @@ const groupMeta = {
     ],
     "evidence/al274-mp4-pcm-first-selection-bounded-len6/",
     "first PCM scan を先頭 5 entryへ制限する production mutation を bounded-length-6 selection proof が VERIFICATION:- FAILED で検出（bounded-len proof の prefix 0..=4 では検出不能な len6 領域）。byte-for-byte revert 後に再 Pass。",
+  ),
+  "mp4-pcm-first-selection-bounded-len8": meta(
+    ["MP4-PCM-EXTRACT-007"],
+    "crates/al-media/src/mp4.rs first_pcm_declaration",
+    "固定 8 entry の sound entry 配列の任意 prefix。各 entry は full [u8;4] codec、full u16 channels/bits、full u32 sample_rate、presence bit付き lpcm flags/pcmC の fixed scalar declaration domain。prefix 長は u8 剰余の exact reparameterization で 0..=8",
+    "prefix 長は 0..=8 の symbolic length で scan 高々 8 iteration。長さ 9 以上と任意長 Vec/動的 Vec 表現は含まない。unwind 18 は scan/oracle loop/fourcc 比較を覆う structural bound",
+    "input narrowing assume・stub なし。長さは剰余による exact reparameterization。Option presence bit も exact reparameterization",
+    [
+      "bounded-length-8 first-match/stop-rule/no-match complement の 1 harness",
+      "長さ 0..=8 × 8 entry fixed scalar declaration domain。first-match 条件は独立 oracle の位置照合で記述",
+      "production first_pcm_declaration seam。sample table/payload extraction/parser byte walking を除外",
+    ],
+    "pcm_tracks と最初の extraction selection が同じ production first_pcm_declaration を共有すること。既存 len2/len3/bounded-len parser oracle が実 decode_mp4 の固定長接続を所有し、本 proof はその接続条件を弱めない",
+    [
+      "長さ 9 以降の sample description scan",
+      "任意長 Vec/dynamic entry count/動的 Vec<SoundEntry> 表現上の scan",
+      "parser integration whole-call symbolic proof",
+      "sample table/payload extraction/conversion",
+      "compressed codec semantics",
+      "diagnostics/I/O/allocation",
+      "公開 API 全体 no-panic",
+    ],
+    "evidence/al274-mp4-pcm-first-selection-bounded-len8/",
+    "first PCM scan を先頭 7 entryへ制限する production mutation を bounded-length-8 selection proof が VERIFICATION:- FAILED で検出（bounded-len6 proof の prefix 0..=6 では検出不能な len8 領域）。byte-for-byte revert 後に再 Pass。",
   ),
   "mp4-pcm-connection": meta(
     ["MP4-PCM-EXTRACT-007"],
@@ -1836,7 +1862,7 @@ const unprovenOverride = {
     "C5 float stream の alphabet 外の位置別の変換・分類保証",
     "fixed proof外の channel/frame 数の Kani bounded exhaustive proof（3ch/float複数frameは parser oracle で補完）",
     "parser integration whole-call symbolic proof",
-    "len4 以降の sample-description scan",
+    "len9 以降の sample-description scan",
     "compressed codec semantics",
     "diagnostics",
     "I/O",
@@ -2598,8 +2624,8 @@ const matrix = {
           postcondition:
             "最初の PCM-decodable entryの1-based index/layoutをC1–C5へ渡し、最初のOkで選択を固定する",
           evidence:
-            "mp4_first_pcm_selection_len2/len3_bounded_exact Pass + mp4_first_pcm_selection_bounded_len_exact Pass（prefix 長 0..=4）+ parser integration oracle",
-          residual: "長さ 5 以降の scanとparser whole-call symbolic proofは未証明",
+            "mp4_first_pcm_selection_len2/len3_bounded_exact Pass + mp4_first_pcm_selection_bounded_len_exact Pass（prefix 長 0..=4）+ mp4_first_pcm_selection_bounded_len6_exact Pass（prefix 長 0..=6）+ mp4_first_pcm_selection_bounded_len8_exact Pass（prefix 長 0..=8）+ parser integration oracle",
+          residual: "長さ 9 以降の scanとparser whole-call symbolic proofは未証明",
         },
       ],
       overall_verdict_note:
