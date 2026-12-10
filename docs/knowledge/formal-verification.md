@@ -261,6 +261,12 @@ fixed 3-entry first PCM selection では、同じ full scalar declaration domain
 third-entry branchの `expect` failureを伴う `VERIFICATION:- FAILED` になった。len3 Passを
 len4以降や任意長Vecの証明へ一般化しない。
 
+bounded-length first PCM selection（prefix 長 0..=4）では、長さごとの proof を足す代わりに
+symbolic length の exact reparameterization（`u8 % 5`）で全 prefix を 1 harness にまとめた。
+post-revert canonical lane は 183.377 秒・peak RSS 1259756 KiB で、先頭 3 entry 制限 mutation
+（`.take(3)`）を長さ 4 prefix の exact-complement assertion（`expected[j].is_none()`）で検出した。
+bounded prefix の Pass を長さ 5 以降や任意長 Vec の証明へ一般化しない。
+
 C1/C2/C5 prefix-transition proof では、harness 内の input generation loop 自体が unwinding assertion を
 失敗させた。固定長 input は loop で埋めるより明示的な配列要素へ展開した方が、unwind budget と solver costを
 小さくできる。非空 prefix を保持する step proof と full scalar overflow complement を分けると、

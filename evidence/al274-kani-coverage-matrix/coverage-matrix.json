@@ -21,8 +21,8 @@
     ]
   },
   "counts": {
-    "canonical_harnesses": 126,
-    "canonical_local": 107,
+    "canonical_harnesses": 127,
+    "canonical_local": 108,
     "legacy_inventory": 19,
     "deferred_classification": 0,
     "retired_candidate_classification": 0,
@@ -36,7 +36,7 @@
     "selection": "AL_KANI_HARNESS_GROUPまたはAL_KANI_HARNESSES。unknownはfail-closed not_run。groupとsubsetは排他",
     "assurance_pack_shape": "Required local proofをgroupで選択再実行し、legacy inventoryはRequired assurance計算から外す。全件laneはlegacy timeoutを含む運用確認であって assurance pack Passの同義語ではない",
     "daily_aggregation": "Daily Full CIへ集約する設計契約を文書化するだけで、CI/workflowやrunner semanticsはこの sliceで変更しない",
-    "full_lane_note": "未指定全件実行は126件を逐次実行する現行runner semantics。本matrixはそのregistry coverageを照合するが、legacy timeoutを完了コストにしない"
+    "full_lane_note": "未指定全件実行は127件を逐次実行する現行runner semantics。本matrixはそのregistry coverageを照合するが、legacy timeoutを完了コストにしない"
   },
   "properties": [
     {
@@ -531,6 +531,7 @@
       "implemented_proofs": [
         "mp4_first_pcm_selection_len2_bounded_exact",
         "mp4_first_pcm_selection_len3_bounded_exact",
+        "mp4_first_pcm_selection_bounded_len_exact",
         "mp4_chunk_map_prefix_step_bounded_exact",
         "mp4_extract_sample_bytes_prefix_step_bounded_exact",
         "mp4_decode_pcm_integer_prefix_step_width16_bounded_exact",
@@ -4022,6 +4023,57 @@
         "note": "同じ WSL/Kani/CBMC/ runner 条件の group内では比較できる。旧 whole-call timeoutや異なる cache 条件との速度比は計算しない"
       },
       "evidence_note": "evidence/al274-mp4-pcm-first-selection-len3/ の boundary-analysis/verification/ledger に照合"
+    },
+    {
+      "harness": "mp4_first_pcm_selection_bounded_len_exact",
+      "property_ids": ["MP4-PCM-EXTRACT-007"],
+      "production_subject": "crates/al-media/src/mp4.rs first_pcm_declaration",
+      "canonical_classification": "canonical local",
+      "requirement_state": "Required",
+      "verdict": "Pass",
+      "assurance_kind": "Bounded Exhaustive",
+      "assurance_target": "implementation",
+      "input_state_domain": "固定 4 entry の sound entry 配列の任意 prefix。各 entry は full [u8;4] codec、full u16 channels/bits、full u32 sample_rate、presence bit付き lpcm flags/pcmC の fixed scalar declaration domain。prefix 長は u8 剰余の exact reparameterization で 0..=4",
+      "bound": "prefix 長は 0..=4 の symbolic length で scan 高々 4 iteration。長さ 5 以上と任意長 Vec は含まない。unwind 10 は scan/oracle loop/fourcc 比較を覆う structural bound",
+      "assume_stub": "input narrowing assume・stub なし。長さは剰余による exact reparameterization。Option presence bit も exact reparameterization",
+      "boundary_split": {
+        "Harness": "bounded-length first-match/stop-rule/no-match complement の 1 harness",
+        "Input Domain": "長さ 0..=4 × 4 entry fixed scalar declaration domain。first-match 条件は独立 oracle の位置照合で記述",
+        "Boundary": "production first_pcm_declaration seam。sample table/payload extraction/parser byte walking を除外"
+      },
+      "connection_conditions": "pcm_tracks と最初の extraction selection が同じ production first_pcm_declaration を共有すること。既存 len2/len3 parser oracle が実 decode_mp4 の固定長接続を所有し、本 proof はその接続条件を弱めない",
+      "unproven_scope": [
+        "長さ 5 以降の sample description scan",
+        "任意長 Vec/dynamic entry count",
+        "parser integration whole-call symbolic proof",
+        "sample table/payload extraction/conversion",
+        "compressed codec semantics",
+        "diagnostics/I/O/allocation",
+        "公開 API 全体 no-panic"
+      ],
+      "mutation_evidence": {
+        "status": "Pass",
+        "summary": "first PCM scan を先頭 3 entryへ制限する production mutation を bounded-length selection proof が VERIFICATION:- FAILED で検出。byte-for-byte revert 後に再 Pass。",
+        "evidence_path": "evidence/al274-mp4-pcm-first-selection-bounded-len/"
+      },
+      "rerun_group": "mp4-pcm-first-selection-bounded-len",
+      "evidence_path": "evidence/al274-mp4-pcm-first-selection-bounded-len/kani-post-revert/verdict.json",
+      "cost": {
+        "comparability": "comparable-within-group",
+        "proof_elapsed_ms": 183377,
+        "proof_max_rss_kb": 1259756,
+        "raw_result": "VERIFICATION:- SUCCESSFUL",
+        "timed_out": false,
+        "rerun_cost": {
+          "group": "mp4-pcm-first-selection-bounded-len",
+          "selected_proofs": 1,
+          "verified_proofs": 1,
+          "total_elapsed_ms": 183377,
+          "max_observed_rss_kb": 1259756
+        },
+        "note": "同じ WSL/Kani/CBMC/ runner 条件の group内では比較できる。旧 whole-call timeoutや異なる cache 条件との速度比は計算しない"
+      },
+      "evidence_note": "evidence/al274-mp4-pcm-first-selection-bounded-len/ の boundary-analysis/verification/ledger に照合"
     },
     {
       "harness": "mp4_chunk_map_prefix_step_bounded_exact",
@@ -7954,6 +8006,16 @@
       "evidence_path": "evidence/al274-mp4-pcm-first-selection-len3/kani-post-revert/verdict.json",
       "lane": "post-revert"
     },
+    "mp4-pcm-first-selection-bounded-len": {
+      "verdict": "pass",
+      "selected_proofs": 1,
+      "verified_proofs": 1,
+      "total_elapsed_ms": 183377,
+      "max_observed_rss_kb": 1259756,
+      "rss_measured_proofs": 1,
+      "evidence_path": "evidence/al274-mp4-pcm-first-selection-bounded-len/kani-post-revert/verdict.json",
+      "lane": "post-revert"
+    },
     "mp4-pcm-connection": {
       "verdict": "pass",
       "selected_proofs": 4,
@@ -8524,8 +8586,8 @@
           "id": "C6 declaration/parser → first PCM selection",
           "precondition": "抽出有効な soun track と declaration order",
           "postcondition": "最初の PCM-decodable entryの1-based index/layoutをC1–C5へ渡し、最初のOkで選択を固定する",
-          "evidence": "mp4_first_pcm_selection_len2/len3_bounded_exact Pass + parser integration oracle",
-          "residual": "len4+ scanとparser whole-call symbolic proofは未証明"
+          "evidence": "mp4_first_pcm_selection_len2/len3_bounded_exact Pass + mp4_first_pcm_selection_bounded_len_exact Pass（prefix 長 0..=4）+ parser integration oracle",
+          "residual": "長さ 5 以降の scanとparser whole-call symbolic proofは未証明"
         }
       ],
       "overall_verdict_note": "C1 table/caller-loop と C2 の独立モデルの帰納義務、C5 の整数算術モデルは Pass。C1/C2/C5 の production 対応は Required/NotRun。Property overall は NotRun"
@@ -9665,15 +9727,19 @@
       "rerun scenario の lane wall time は未実施のため null"
     ],
     "current_registry_extension": {
-      "selected_members": ["mp4_first_pcm_selection_len3_bounded_exact"],
-      "current_member_count": 107,
+      "selected_members": [
+        "mp4_first_pcm_selection_len3_bounded_exact",
+        "mp4_first_pcm_selection_bounded_len_exact"
+      ],
+      "current_member_count": 108,
       "controlled_pack_verdict": "NotRun",
       "controlled_pack_elapsed_ms": null,
       "reason": "既存 controlled pack は measurement evidence に記録された当時の member 集合の実測。追加 member は別 selective lane の cost で、現行 controlled pack の wall time は未測定。合算して補間しない",
       "selective_group_evidence": [
-        "evidence/al274-mp4-pcm-first-selection-len3/kani-post-revert/verdict.json"
+        "evidence/al274-mp4-pcm-first-selection-len3/kani-post-revert/verdict.json",
+        "evidence/al274-mp4-pcm-first-selection-bounded-len/kani-post-revert/verdict.json"
       ],
-      "boundary_evidence": "evidence/al274-mp4-pcm-first-selection-len3/boundary-analysis.md"
+      "boundary_evidence": "evidence/al274-mp4-pcm-first-selection-bounded-len/boundary-analysis.md"
     }
   }
 }
