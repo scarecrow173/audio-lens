@@ -265,6 +265,9 @@ const MP4_PCM_DECLARATION_HARNESSES = [
 const MP4_PCM_FIRST_SELECTION_HARNESSES = ["mp4_first_pcm_selection_len2_bounded_exact"];
 const MP4_PCM_FIRST_SELECTION_LEN3_HARNESSES = ["mp4_first_pcm_selection_len3_bounded_exact"];
 const MP4_PCM_FIRST_SELECTION_BOUNDED_LEN_HARNESSES = ["mp4_first_pcm_selection_bounded_len_exact"];
+const MP4_PCM_FIRST_SELECTION_BOUNDED_LEN6_HARNESSES = [
+  "mp4_first_pcm_selection_bounded_len6_exact",
+];
 const MP4_PCM_CONNECTION_HARNESSES = [
   "mp4_chunk_map_prefix_step_bounded_exact",
   "mp4_extract_sample_bytes_prefix_step_bounded_exact",
@@ -370,6 +373,7 @@ const HARNESS_GROUPS = {
   "mp4-pcm-first-selection": MP4_PCM_FIRST_SELECTION_HARNESSES,
   "mp4-pcm-first-selection-len3": MP4_PCM_FIRST_SELECTION_LEN3_HARNESSES,
   "mp4-pcm-first-selection-bounded-len": MP4_PCM_FIRST_SELECTION_BOUNDED_LEN_HARNESSES,
+  "mp4-pcm-first-selection-bounded-len6": MP4_PCM_FIRST_SELECTION_BOUNDED_LEN6_HARNESSES,
   "mp4-pcm-connection": MP4_PCM_CONNECTION_HARNESSES,
   "mp4-c1-production-seam": MP4_C1_PRODUCTION_SEAM_HARNESSES,
   "mp4-c1-chunk-loop": MP4_C1_CHUNK_LOOP_HARNESSES,
@@ -437,6 +441,7 @@ const HARNESSES = [
   ...MP4_PCM_FIRST_SELECTION_HARNESSES,
   ...MP4_PCM_FIRST_SELECTION_LEN3_HARNESSES,
   ...MP4_PCM_FIRST_SELECTION_BOUNDED_LEN_HARNESSES,
+  ...MP4_PCM_FIRST_SELECTION_BOUNDED_LEN6_HARNESSES,
   ...MP4_PCM_CONNECTION_HARNESSES,
   ...MP4_C1_PRODUCTION_SEAM_HARNESSES,
   ...MP4_C1_CHUNK_LOOP_HARNESSES,

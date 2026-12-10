@@ -267,6 +267,15 @@ post-revert canonical lane は 183.377 秒・peak RSS 1259756 KiB で、先頭 3
 （`.take(3)`）を長さ 4 prefix の exact-complement assertion（`expected[j].is_none()`）で検出した。
 bounded prefix の Pass を長さ 5 以降や任意長 Vec の証明へ一般化しない。
 
+bounded-length-6 first PCM selection（prefix 長 0..=6）では、同じ fixed-array + symbolic length
+reparameterization（`u8 % 7`、unwind 14）を bound 6 へ拡張した。post-revert canonical lane は
+59.076 秒・peak RSS 1968808 KiB で、bounded-length proof の prefix 0..=4 では検出できない
+先頭 5 entry 制限 mutation（`.take(5)`）を長さ 6 prefix の `expected[j].is_none()` で検出した。
+動的 `Vec<SoundEntry>` 構築（`(0..len).map(..).collect()`）・unwind 20・bound 8 の組合せは
+初回試行で cbmc peak RSS が 4 GiB 予算を大きく超過（20 GiB 超）したため採用せず、
+fixed-array の proven pattern を小さい bound で拡張する方が cost 予算内に収まる。動的 Vec 表現上の
+scan や任意長 Vec は別 slice の対象として残す。
+
 C1/C2/C5 prefix-transition proof では、harness 内の input generation loop 自体が unwinding assertion を
 失敗させた。固定長 input は loop で埋めるより明示的な配列要素へ展開した方が、unwind budget と solver costを
 小さくできる。非空 prefix を保持する step proof と full scalar overflow complement を分けると、

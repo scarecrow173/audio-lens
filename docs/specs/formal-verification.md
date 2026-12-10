@@ -543,6 +543,16 @@ suite と `#[cfg(kani)]` bounded proof harness を同居させる。
   parser whole-call symbolic proof、compressed codec semantics、diagnostics、I/O、allocation、
   公開 API 全体 no-panic は未証明で、Property 全体は NotRun。
   [境界・mutation・実測](../../evidence/al274-mp4-pcm-first-selection-bounded-len/verification.md)。
+- **MP4-PCM-EXTRACT-007 C6 bounded-length-6 first PCM selection**:
+  production `first_pcm_declaration` を固定 6 entry の full scalar declaration domain の任意 prefix
+  （長さ 0..=6、symbolic length の exact reparameterization）で検査する。first-match、
+  skip-first、no-match complement を位置条件として独立 oracle と照合し、bounded-length proof の
+  prefix 0..=4 では検出できない先頭 5 entry への scan 制限 mutation を長さ 6 prefix で検出する。
+  `kani::assume`、stub、proof-only production 置換は使わない。本 slice は新規 parser oracle を
+  追加せず、既存 len2/len3 parser oracle の固定長接続を維持する。長さ 7 以降、任意長 Vec、
+  parser whole-call symbolic proof、compressed codec semantics、diagnostics、I/O、allocation、
+  公開 API 全体 no-panic は未証明で、Property 全体は NotRun。
+  [境界・mutation・実測](../../evidence/al274-mp4-pcm-first-selection-bounded-len6/verification.md)。
 - **MP4-PCM-EXTRACT-007 の完了条件**: sample table/chunk-map、抽出・コピー、
   decode validation、整数・浮動小数点変換、frame/channel 順序、
   parser による先頭 PCM 選択の各接続で、前段の事後条件が後段の事前条件を
@@ -1144,6 +1154,8 @@ RawVec/Layout/capacity 計算である。これらは検証対象の安全性・
   first PCM selection の 1 proof、`"mp4-pcm-first-selection-len3"` は同 C6 fixed 3-entry
   first PCM selection の 1 proof、`"mp4-pcm-first-selection-bounded-len"` は同 C6
   bounded-length（prefix 長 0..=4）first PCM selection の 1 proof、
+  `"mp4-pcm-first-selection-bounded-len6"` は同 C6 bounded-length-6
+  （prefix 長 0..=6）first PCM selection の 1 proof、
   `"mp4-pcm-connection"` は MP4-PCM-EXTRACT-007 C1/C2/C5 prefix-transition connection
   の 4 proof、`"mp4-c1-production-seam"` は C1 append finite-prefix production refinement の 1 proof、
   `"mp4-c1-chunk-loop"` は C1 two-chunk append composition refinement の 1 proof、

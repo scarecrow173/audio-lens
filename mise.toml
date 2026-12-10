@@ -260,7 +260,7 @@ run = "cargo test --locked -p al-media --test formal_wav --test formal_container
 # C1 two-chunk append composition 1 件 + C1 second-chunk missing-size first-error 1 件 +
 # C1 caller-loop finite witness 2 件 + C1 accepted caller success 1 件 +
 # C1 arbitrary-prefix unit-step 1 件 + C1 caller adapter 2 件 +
-# C1 spc=2 outer-loop seam 4 件 + legacy containers 10 件の計 127 件。
+# C1 spc=2 outer-loop seam 4 件 + legacy containers 10 件の計 128 件。
 # runner は全 harness に `-Z stubbing`
 # を渡して stub attribute 機構を有効化するが、stub attribute を
 # 持たない harness の検証意味論は変わらない。
@@ -292,6 +292,7 @@ run = "cargo test --locked -p al-media --test formal_wav --test formal_container
 # `"mp4-pcm-first-selection"` は MP4-PCM-EXTRACT-007 C6 fixed 2-entry first PCM selection の 1 proof、
 # `"mp4-pcm-first-selection-len3"` は MP4-PCM-EXTRACT-007 C6 fixed 3-entry first PCM selection の 1 proof、
 # `"mp4-pcm-first-selection-bounded-len"` は MP4-PCM-EXTRACT-007 C6 bounded-length (prefix 長 0..=4) first PCM selection の 1 proof、
+# `"mp4-pcm-first-selection-bounded-len6"` は MP4-PCM-EXTRACT-007 C6 bounded-length-6 (prefix 長 0..=6) first PCM selection の 1 proof、
 # `"mp4-pcm-connection"` は MP4-PCM-EXTRACT-007 C1/C2/C5 prefix-transition connection の 4 proof、
 # `"mp4-c1-production-seam"` は C1 append finite-prefix production refinement の 1 proof、
 # `"mp4-c1-chunk-loop"` は C1 two-chunk append composition refinement の 1 proof、
@@ -336,7 +337,7 @@ run = "cargo test --locked -p al-media --test formal_wav --test formal_container
 # 上記 group は Required local proof の選択再実行単位として使う。
 # 19 件の legacy inventory は Required assurance 計算に含めず、
 # spike_ harness は canonical registry/coverage に混ぜない。
-# 未指定の全件 lane は現行 runner semantics 上 127 件を逐次実行する
+# 未指定の全件 lane は現行 runner semantics 上 128 件を逐次実行する
 # 運用確認であり、legacy timeout を含むため assurance pack Pass の
 # 同義語ではない。Daily Full CI への集約は design contract として
 # 維持するが、この task/workflow/runner semantics は変更しない。
@@ -348,7 +349,7 @@ run = "cargo test --locked -p al-media --test formal_wav --test formal_container
 # (環境不在は lane 失敗ではない — POLICIES §3)。実走して
 # verification 結果が出れば pass/fail で exit 0/1 の fail-closed。
 [tasks.test-formal-kani]
-description = "al-media WAV+MP4/AVI Kani bounded proofs via env-detect (127 registry harnesses or assurance-pack alias, Issue #256/#274)"
+description = "al-media WAV+MP4/AVI Kani bounded proofs via env-detect (128 registry harnesses or assurance-pack alias, Issue #256/#274)"
 run = "node tools/run-formal-kani.mjs"
 
 # Issue #274 AC9: controlled assurance-pack cost measurement。
