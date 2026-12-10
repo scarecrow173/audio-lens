@@ -1,0 +1,3 @@
+=== validate-matrix ===
+validate-matrix: PASS canonical=130 local=111 legacy=19 spike_excluded=12 proptest=14 deterministic=23 properties=30
+validate exit=0
