@@ -1,0 +1,3 @@
+executed_head_sha=f62090b01e1fb19726b7a41fcc29d11e0102a0bc
+command=mise exec -- node --check tools/run-formal-kani.mjs
+exit_code=0

@@ -290,6 +290,7 @@ run = "cargo test --locked -p al-media --test formal_wav --test formal_container
 # `"mp4-table-finite-shape"` は spc 3/4・sizes len 3/4・multi-chunk end-to-end finite-shape subboundary の 6 proof、
 # `"mp4-pcm-declaration"` は MP4-PCM-DECL-006 declaration/capability の 2 proof、
 # `"mp4-pcm-first-selection"` は MP4-PCM-EXTRACT-007 C6 fixed 2-entry first PCM selection の 1 proof、
+# `"mp4-pcm-first-selection-len3"` は MP4-PCM-EXTRACT-007 C6 fixed 3-entry first PCM selection の 1 proof、
 # `"mp4-pcm-connection"` は MP4-PCM-EXTRACT-007 C1/C2/C5 prefix-transition connection の 4 proof、
 # `"mp4-c1-production-seam"` は C1 append finite-prefix production refinement の 1 proof、
 # `"mp4-c1-chunk-loop"` は C1 two-chunk append composition refinement の 1 proof、

@@ -1,0 +1,71 @@
+{
+  "schema": "al274-mp4-first-selection-len3-ledger/v1",
+  "base_head_sha": "892f0fd3bc503a370490390aebaf2e8a91912396",
+  "tested_state": "implementation/proof head 21468108c9c10ce7893edafb6a153bad6c99785d; evidence commits add only logs, audit metadata, and references. exact final PR head is recorded in the PR body because a commit cannot contain its own commit id",
+  "normal_verification_log": "normal-verification.log",
+  "canonical_kani": {
+    "group": "mp4-pcm-first-selection-len3",
+    "verdict_path": "kani-post-revert/verdict.json",
+    "raw_log": "kani-post-revert/kani-mp4_first_pcm_selection_len3_bounded_exact.txt",
+    "exit": 0,
+    "verdict": "pass",
+    "verification": "SUCCESSFUL",
+    "elapsed_ms": 22815,
+    "max_rss_kb": 316368,
+    "timeout_ms": 600000,
+    "timed_out": false
+  },
+  "mutation": {
+    "patch": "mutation-take2.diff",
+    "verdict_path": "kani-mutation-take2/verdict.json",
+    "raw_log": "kani-mutation-take2/kani-mp4_first_pcm_selection_len3_bounded_exact.txt",
+    "exit": 1,
+    "verdict": "fail",
+    "verification": "FAILED",
+    "elapsed_ms": 19701,
+    "max_rss_kb": 316648,
+    "detection_basis": "semantic .take(2) production scan-limit mutation; not runner/compile error"
+  },
+  "revert": {
+    "check": "revert-check.txt",
+    "cmp_exit": 0,
+    "sha256": "e65dd31fbbcd877668af876d7f2dab8d268cc3c607aeab393ddac49a92ec00d0"
+  },
+  "coverage_matrix": {
+    "build_log": "build-matrix.log",
+    "validate_log": "validate-matrix.log",
+    "canonical_harnesses": 126,
+    "canonical_local": 107,
+    "deterministic_regressions": 23,
+    "controlled_pack_extension": ["mp4_first_pcm_selection_len3_bounded_exact"],
+    "controlled_pack_verdict": "NotRun"
+  },
+  "residual_notrun": [
+    "MP4-PCM-EXTRACT-007 property overall",
+    "arbitrary-length production connection",
+    "caller-loop composition",
+    "allocation/Vec growth",
+    "len4+ sample-description scan",
+    "whole parser symbolic proof"
+  ],
+  "implementation_head_sha": "21468108c9c10ce7893edafb6a153bad6c99785d",
+  "runtime_artifacts": {
+    "normal_verification_log": "normal-verification.log",
+    "matrix_build_log": "build-matrix.log",
+    "matrix_validate_log": "validate-matrix.log",
+    "cost_smoke_log": "cost-smoke.log",
+    "prek_log": "prek.log",
+    "audit_trail": "audit-trail.json",
+    "nodecheck_log": "nodecheck-runner.log"
+  },
+  "audit_trail_schema": "al274-mp4-first-selection-len3-audit/v2",
+  "audit_hash_encoding": "SHA-256 lowercase hex of committed Git blob bytes; no escaped-prefix or backslash decoration",
+  "evidence_completion_parent_head_sha": "5127cdc7bcb71fab213902506317cc89e516226f",
+  "nodecheck": {
+    "command": "mise exec -- node --check tools/run-formal-kani.mjs",
+    "exit": 0,
+    "executed_head_sha": "f62090b01e1fb19726b7a41fcc29d11e0102a0bc",
+    "artifact": "nodecheck-runner.log",
+    "artifact_sha256": "d1563a72df62cd5b13bf66d8e98a4da5bfe909173aaa209bc1931fbdba0cd270"
+  }
+}

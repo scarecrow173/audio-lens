@@ -520,10 +520,19 @@ suite と `#[cfg(kani)]` bounded proof harness を同居させる。
   および unsupported capability が declaration selection を後退させないことを独立 oracle と照合する。
   `kani::assume`、stub、proof-only production 置換は使わない。parser oracle は実 `decode_mp4` の
   multi-description selection、unsupported/mid-sample 後の後続 track、空 PCM の最初の `Ok` での固定、
-  secondary observation、missing/incomplete table の分類を検査する。len3 以降、任意長 Vec、
+  secondary observation、missing/incomplete table の分類を検査する。len4 以降、任意長 Vec、
   parser whole-call symbolic proof、compressed codec semantics、diagnostics、I/O、allocation、
   公開 API 全体 no-panic は未証明で、Property 全体は NotRun。
   [境界・mutation・実測](../../evidence/al274-mp4-pcm-first-selection-proof/verification.md)。
+- **MP4-PCM-EXTRACT-007 C6 fixed 3-entry first PCM selection**:
+  production `first_pcm_declaration` を fixed 3 entry の full scalar declaration domain で検査する。
+  first-match、skip-first、skip-first-two、no-match complementを独立 oracle と照合し、
+  len2 proofだけでは検出できない先頭 2 entry への scan 制限 mutationを検出する。
+  `kani::assume`、stub、proof-only production 置換は使わない。parser oracleは実 `decode_mp4` の
+  description-index 3 payload選択と最初の decoded track固定を検査する。len4 以降、任意長 Vec、
+  parser whole-call symbolic proof、compressed codec semantics、diagnostics、I/O、allocation、
+  公開 API 全体 no-panic は未証明で、Property 全体は NotRun。
+  [境界・mutation・実測](../../evidence/al274-mp4-pcm-first-selection-len3/verification.md)。
 - **MP4-PCM-EXTRACT-007 の完了条件**: sample table/chunk-map、抽出・コピー、
   decode validation、整数・浮動小数点変換、frame/channel 順序、
   parser による先頭 PCM 選択の各接続で、前段の事後条件が後段の事前条件を
