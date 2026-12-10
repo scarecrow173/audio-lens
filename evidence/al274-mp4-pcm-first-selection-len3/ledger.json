@@ -1,7 +1,7 @@
 {
   "schema": "al274-mp4-first-selection-len3-ledger/v1",
   "base_head_sha": "892f0fd3bc503a370490390aebaf2e8a91912396",
-  "tested_state": "pre-commit working tree; tested source hashes in tested-source-sha256.txt",
+  "tested_state": "implementation/proof head 21468108c9c10ce7893edafb6a153bad6c99785d; subsequent commit adds only evidence logs and references",
   "normal_verification_log": "normal-verification.log",
   "canonical_kani": {
     "group": "mp4-pcm-first-selection-len3",
@@ -47,5 +47,14 @@
     "allocation/Vec growth",
     "len4+ sample-description scan",
     "whole parser symbolic proof"
-  ]
+  ],
+  "implementation_head_sha": "21468108c9c10ce7893edafb6a153bad6c99785d",
+  "runtime_artifacts": {
+    "normal_verification_log": "normal-verification.log",
+    "matrix_build_log": "build-matrix.log",
+    "matrix_validate_log": "validate-matrix.log",
+    "cost_smoke_log": "cost-smoke.log",
+    "prek_log": "prek.log",
+    "audit_trail": "audit-trail.json"
+  }
 }

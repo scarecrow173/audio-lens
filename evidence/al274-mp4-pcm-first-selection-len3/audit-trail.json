@@ -1,0 +1,70 @@
+{
+  "schema": "al274-mp4-first-selection-len3-audit/v1",
+  "implementation_head_sha": "21468108c9c10ce7893edafb6a153bad6c99785d",
+  "base_head_sha": "892f0fd3bc503a370490390aebaf2e8a91912396",
+  "evidence_scope": "The implementation, Kani harness, parser oracle, mutation evidence, and proof boundary are unchanged from implementation_head_sha. This artifact set adds the previously missing normal verification and matrix/cost/prek logs plus references.",
+  "command_results": {
+    "mise run fmt": {
+      "exit": 0,
+      "artifact": "normal-verification.log"
+    },
+    "mise run check al-media": {
+      "exit": 0,
+      "artifact": "normal-verification.log"
+    },
+    "mise run lint al-media": {
+      "exit": 0,
+      "artifact": "normal-verification.log"
+    },
+    "mise run test al-media": {
+      "exit": 0,
+      "artifact": "normal-verification.log"
+    },
+    "mise run test-formal": {
+      "exit": 0,
+      "artifact": "normal-verification.log"
+    },
+    "matrix build": {
+      "exit": 0,
+      "artifact": "build-matrix.log"
+    },
+    "matrix validator": {
+      "exit": 0,
+      "artifact": "validate-matrix.log"
+    },
+    "mise run measure-formal-cost-smoke": {
+      "exit": 0,
+      "artifact": "cost-smoke.log"
+    },
+    "mise exec -- prek run --all-files": {
+      "exit": 0,
+      "artifact": "prek.log"
+    }
+  },
+  "artifacts": {
+    "normal-verification.log": {
+      "path": "normal-verification.log",
+      "sha256": "\\1d840394a32cb4c2d37d35f1788a0d05d02717f18694f0734daa7868d919fe62"
+    },
+    "build-matrix.log": {
+      "path": "build-matrix.log",
+      "sha256": "\\59325a87fae97003685ff6c1c380117df045b2ee02d7cc03068c177928d00eb4"
+    },
+    "validate-matrix.log": {
+      "path": "validate-matrix.log",
+      "sha256": "\\9dac4f5c5fbc7acda55f3b122d8c82f199ba5d844ade5a821fde5f0dbcb9befc"
+    },
+    "cost-smoke.log": {
+      "path": "cost-smoke.log",
+      "sha256": "\\15acdf8754c5ed113dd5c88065787fc1dd35bcab8b3dbfa228d92b1e39ce5a48"
+    },
+    "prek.log": {
+      "path": "prek.log",
+      "sha256": "\\a45d09cf7bc686c313c9c462b38eae0dc7fb3844d28d0fd80cc71ccb11ed9a0e"
+    },
+    "tested-source-sha256.txt": {
+      "path": "tested-source-sha256.txt",
+      "sha256": "\\24fc6ca14ce844576d3a3153b20a95fd7c5b8528cf0fa83002eb664912ef979e"
+    }
+  }
+}

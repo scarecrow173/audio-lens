@@ -1,12 +1,12 @@
 # 検証結果: MP4 PCM first selection len3
 
-基点は `892f0fd3bc503a370490390aebaf2e8a91912396`（PR #396 merge 済みの作業開始時 `origin/main`）。検証対象はこの slice の working tree であり、commit 後の SHA は PR 本文と merge 後 CI が確認する。tested source inputs の SHA-256 は [tested-source-sha256.txt](tested-source-sha256.txt) に記録した。
+基点は `892f0fd3bc503a370490390aebaf2e8a91912396`（PR #396 merge 済みの作業開始時 `origin/main`）。検証済み implementation/proof head は `21468108c9c10ce7893edafb6a153bad6c99785d` であり、後続 commit は missing evidence log と参照補完だけを追加する。implementation/proof boundary は変更していない。tested source inputs の SHA-256 は [tested-source-sha256.txt](tested-source-sha256.txt)、artifact manifest は [audit-trail.json](audit-trail.json) に記録した。
 
 [境界分析](boundary-analysis.md) を実装前に確定した。対象は MP4-PCM-EXTRACT-007 C6 の fixed 3-entry first PCM selection と、実 `decode_mp4` parser integration oracle である。MP4-PCM-EXTRACT-007 全体や Issue #274 全体の Pass 化ではない。
 
 ## Runtime Verification
 
-Windows x64 / MINGW64、rustc 1.99.1、mise 2026.11.2、Node.js v26.12.1 で実行した。raw log は [normal-verification.log](normal-verification.log)。
+Windows x64 / MINGW64、rustc 1.99.1、mise 2026.11.2、Node.js v26.12.1 で実行した。raw log は [normal-verification.log](normal-verification.log)。matrix/cost/prek の raw log は [build-matrix.log](build-matrix.log)、[validate-matrix.log](validate-matrix.log)、[cost-smoke.log](cost-smoke.log)、[prek.log](prek.log)。
 
 | コマンド | exit | 結果 |
 | --- | ---: | --- |
