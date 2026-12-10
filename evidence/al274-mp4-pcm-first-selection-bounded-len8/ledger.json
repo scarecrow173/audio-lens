@@ -1,0 +1,86 @@
+{
+  "schema": "al274-mp4-first-selection-bounded-len8-ledger/v1",
+  "base_head_sha": "09dd6a9cbd0a433ff2ba4c1f093ed70c99859747",
+  "tested_state": "implementation/proof head ba0524e7c3d2fc152273a5ff487b122e904d0069; evidence commits add only logs, audit metadata, and references. exact final PR head is recorded in the PR body because a commit cannot contain its own commit id",
+  "normal_verification_log": "normal-verification.log",
+  "canonical_kani": {
+    "group": "mp4-pcm-first-selection-bounded-len8",
+    "verdict_path": "kani-post-revert/verdict.json",
+    "raw_log": "kani-post-revert/kani-mp4_first_pcm_selection_bounded_len8_exact.txt",
+    "exit": 0,
+    "verdict": "pass",
+    "verification": "SUCCESSFUL",
+    "elapsed_ms": 410693,
+    "max_rss_kb": 3028448,
+    "timeout_ms": 600000,
+    "timed_out": false
+  },
+  "pre_mutation_canonical_kani": {
+    "verdict_path": "kani-canonical/verdict.json",
+    "raw_log": "kani-canonical/kani-mp4_first_pcm_selection_bounded_len8_exact.txt",
+    "exit": 0,
+    "verdict": "pass",
+    "verification": "SUCCESSFUL",
+    "elapsed_ms": 518584,
+    "max_rss_kb": 3028316,
+    "note": "pre-mutation confirming run; canonical evidence is the post-revert lane"
+  },
+  "mutation": {
+    "patch": "mutation-take7.diff",
+    "verdict_path": "kani-mutation-take7/verdict.json",
+    "raw_log": "kani-mutation-take7/kani-mp4_first_pcm_selection_bounded_len8_exact.txt",
+    "exit": 1,
+    "verdict": "fail",
+    "verification": "FAILED",
+    "elapsed_ms": 51925,
+    "max_rss_kb": 1854564,
+    "detection_basis": "semantic .take(7) production scan-limit mutation detected by the length-8 prefix no-match exact-complement assertion expected[j].is_none() at entries[7]; a region the bounded-length-6 proof (prefix 0..=6) cannot reach. not runner/compile/unwind error"
+  },
+  "revert": {
+    "check": "revert-check.txt",
+    "cmp_exit": 0,
+    "sha256": "f828e3067e230adf95ede2225fefc8a66a5417670834ae43ec8873d9b9b3b585"
+  },
+  "coverage_matrix": {
+    "build_log": "build-matrix.log",
+    "validate_log": "validate-matrix.log",
+    "canonical_harnesses": 129,
+    "canonical_local": 110,
+    "deterministic_regressions": 23,
+    "controlled_pack_extension": [
+      "mp4_first_pcm_selection_len3_bounded_exact",
+      "mp4_first_pcm_selection_bounded_len_exact",
+      "mp4_first_pcm_selection_bounded_len6_exact",
+      "mp4_first_pcm_selection_bounded_len8_exact"
+    ],
+    "controlled_pack_verdict": "NotRun"
+  },
+  "residual_notrun": [
+    "MP4-PCM-EXTRACT-007 property overall",
+    "sample-description scan length 9 and beyond",
+    "arbitrary-length Vec / dynamic entry count",
+    "dynamic Vec<SoundEntry> representation scan",
+    "arbitrary-length production connection",
+    "caller-loop composition",
+    "allocation/Vec growth",
+    "whole parser symbolic proof"
+  ],
+  "implementation_head_sha": "ba0524e7c3d2fc152273a5ff487b122e904d0069",
+  "runtime_artifacts": {
+    "normal_verification_log": "normal-verification.log",
+    "matrix_build_log": "build-matrix.log",
+    "matrix_validate_log": "validate-matrix.log",
+    "cost_smoke_log": "cost-smoke.log",
+    "prek_log": "prek.log",
+    "audit_trail": "audit-trail.json",
+    "nodecheck_log": "nodecheck-runner.log"
+  },
+  "audit_trail_schema": "al274-mp4-first-selection-bounded-len8-audit/v1",
+  "audit_hash_encoding": "SHA-256 lowercase hex of committed Git blob bytes; no escaped-prefix or backslash decoration",
+  "evidence_completion_parent_head_sha": "ba0524e7c3d2fc152273a5ff487b122e904d0069",
+  "nodecheck": {
+    "command": "mise exec -- node --check tools/run-formal-kani.mjs",
+    "exit": 0,
+    "artifact": "nodecheck-runner.log"
+  }
+}

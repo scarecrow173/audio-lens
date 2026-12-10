@@ -1,0 +1,100 @@
+{
+  "schema": "al274-mp4-first-selection-bounded-len8-audit/v1",
+  "implementation_head_sha": "ba0524e7c3d2fc152273a5ff487b122e904d0069",
+  "evidence_completion_parent_head_sha": "ba0524e7c3d2fc152273a5ff487b122e904d0069",
+  "base_head_sha": "09dd6a9cbd0a433ff2ba4c1f093ed70c99859747",
+  "hash_encoding": {
+    "algorithm": "SHA-256",
+    "digest_format": "lowercase hex without prefix, escape marker, whitespace, or path separator",
+    "digest_pattern": "^[0-9a-f]{64}$",
+    "input_bytes": "committed Git blob bytes",
+    "path_format": "repo-relative UTF-8 path with forward slashes"
+  },
+  "evidence_scope": "The implementation, Kani harness, mutation evidence, and proof boundary are unchanged from implementation_head_sha. This audit schema records canonical committed blob bytes for the evidence artifacts. A commit cannot contain its own commit id; the exact final PR head is recorded in the PR body after push, while this manifest pins artifact bytes and the implementation/proof head.",
+  "command_results": {
+    "mise run fmt": {
+      "exit": 0,
+      "artifact": "normal-verification.log"
+    },
+    "mise run check al-media": {
+      "exit": 0,
+      "artifact": "normal-verification.log"
+    },
+    "mise run lint al-media": {
+      "exit": 0,
+      "artifact": "normal-verification.log"
+    },
+    "mise run test al-media": {
+      "exit": 0,
+      "artifact": "normal-verification.log"
+    },
+    "mise run test-formal": {
+      "exit": 0,
+      "artifact": "normal-verification.log"
+    },
+    "matrix build": {
+      "exit": 0,
+      "artifact": "build-matrix.log"
+    },
+    "matrix validator": {
+      "exit": 0,
+      "artifact": "validate-matrix.log"
+    },
+    "mise run measure-formal-cost-smoke": {
+      "exit": 0,
+      "artifact": "cost-smoke.log"
+    },
+    "mise exec -- prek run --all-files": {
+      "exit": 0,
+      "artifact": "prek.log"
+    },
+    "mise exec -- node --check tools/run-formal-kani.mjs": {
+      "exit": 0,
+      "artifact": "nodecheck-runner.log"
+    }
+  },
+  "artifacts": {
+    "normal-verification.log": {
+      "path": "evidence/al274-mp4-pcm-first-selection-bounded-len8/normal-verification.log",
+      "sha256": "7fe28a052f27b0cea300decc3b93f00aad56c930aa3cd240d1b47dc50f8bfd24",
+      "bytes": 23714,
+      "hash_input": "committed Git blob bytes"
+    },
+    "build-matrix.log": {
+      "path": "evidence/al274-mp4-pcm-first-selection-bounded-len8/build-matrix.log",
+      "sha256": "5cc6307cf6b0edd6f4c0e3e83f2756f75325c751646f58659b47f74ddbeffedc",
+      "bytes": 73,
+      "hash_input": "committed Git blob bytes"
+    },
+    "validate-matrix.log": {
+      "path": "evidence/al274-mp4-pcm-first-selection-bounded-len8/validate-matrix.log",
+      "sha256": "47506a13685a76f19bd4069b9e5da06da7e683da83f0f7a076a897f82137c2ba",
+      "bytes": 117,
+      "hash_input": "committed Git blob bytes"
+    },
+    "cost-smoke.log": {
+      "path": "evidence/al274-mp4-pcm-first-selection-bounded-len8/cost-smoke.log",
+      "sha256": "78c3cb5019c18910a5d21ed9f12e8a9ae409e33168e32137d6e32e6f55760e26",
+      "bytes": 23173,
+      "hash_input": "committed Git blob bytes"
+    },
+    "prek.log": {
+      "path": "evidence/al274-mp4-pcm-first-selection-bounded-len8/prek.log",
+      "sha256": "a45d09cf7bc686c313c9c462b38eae0dc7fb3844d28d0fd80cc71ccb11ed9a0e",
+      "bytes": 960,
+      "hash_input": "committed Git blob bytes"
+    },
+    "tested-source-sha256.txt": {
+      "path": "evidence/al274-mp4-pcm-first-selection-bounded-len8/tested-source-sha256.txt",
+      "sha256": "9d5b1623b094f0ecad460130742664c7f3357e7c21672a5ed404b47e8974d877",
+      "bytes": 806,
+      "hash_input": "committed Git blob bytes"
+    },
+    "nodecheck-runner.log": {
+      "path": "evidence/al274-mp4-pcm-first-selection-bounded-len8/nodecheck-runner.log",
+      "sha256": "2fa850cab94c30e3af3c9f9ab3927531cbfcec8e43384f503886023d3cc6d705",
+      "bytes": 16,
+      "hash_input": "committed Git blob bytes"
+    }
+  }
+}
