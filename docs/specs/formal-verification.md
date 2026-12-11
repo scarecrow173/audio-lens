@@ -271,6 +271,8 @@ suite と `#[cfg(kani)]` bounded proof harness を同居させる。
 | `decode_wav_pcm_{u8,s16,s24,s32,f32,f64}_sample` | WAV-PCM-CONV-007 | 幅別 fixed symbolic byte storage の全 bit pattern。f32 NaN は分類のみ | writer encode・frame interleaving・Vec decode・parser integration・Property 全体 |
 | `decode_samples`(PCM stream 合成) | WAV-PCM-CONV-007 | 固定 stereo 2 frame(4 samples)×6 layout の alphabet byte domain。samples[i] の wire 位置対応・sample_format/codec・mid-frame 拒否 | 任意 channel/frame 数・任意長 stream・alphabet 外 byte domain・fmt symbolic・chunk scan/parser integration・Property 全体 |
 | `encode_pcm_{s16,s24,s32}` / `encode_pcm_{f32,f64}` | WAV-PCM-CONV-007 | native-scale `f64` 全 bit pattern、assume なし | writer parameter/header/backpatch(WAV-WRITER-009)・round-trip 合成 |
+| `WavWriter::write_samples` → `WavEncoding::encode_sample`/`encode_pcm_*`(writer stream 合成) | WAV-PCM-CONV-007 | 固定 stereo 2 frame(4 samples)×5 encoding の symbolic `f64` 全 bit domain。2 回の `write_samples` 呼出・44B header・per-position wire bytes・`data_len`/`riff_size` backpatch を独立 oracle と照合 | 任意 channel/frame 数・任意長 stream・error 経路・非 `Cursor` backend・Vec growth・round-trip 合成・parser integration・Property 全体 |
+| `WavWriter` 出力 → `decode_wav`(round-trip 合成) | WAV-ROUNDTRIP-010 | 固定 stereo symbolic `f64`(s16/s24/s32/f32 は 2 frame・f64 は 1 frame、600 秒 budget 収束のため bound 縮小)。`DecodedAudio` metadata と encode→decode 合成後の per-sample `f64` bit を parser plumbing 越しに独立 oracle と照合。NaN 入力は分類のみ | 任意 channel/frame 数・任意長 stream・f64 stereo 2 frame domain・error 経路・reader 側任意 byte 列・Vec growth・公開無変換転送・parser whole-call・Property 全体 |
 | 署名 predicate(§4.4 と共有) | WAV-SIG-001 | full `usize` length × symbolic 12B prefix | signature は decode capability を意味しない |
 
 共通の bound・assumptions:
@@ -346,7 +348,7 @@ Kani harness を同居させる。demux 契約は「最初に復号できる `so
 | `avi_movi_packet_tag`/`avi_movi_entry_decision`/`avi_movi_scan_step` | AVI-MOVI-003 | full `[u8;4]` id・`Option<[u8;4]>` list-type view・固定 3 entry model | 4件以上・実 Vec accumulation・無制限 iteration・body boundary 合成 |
 | stream kind/existence predicate・`parse_strh`・strf extraction/capture helper | AVI-STREAM-002 | 固定 3 entry table・full usize body length・固定 prefix 48B(strh)/40B(video strf)/16B(audio strf) | 任意長 nested walker・複数 strl・完全な declaration correspondence |
 | `decode_first_avi_audio`/first-audio `wb` 連結 | AVI-PCM-005 | 固定 3 stream・3 packet・body len {0,1,2} | 任意長 copy・一般の dynamic Vec・parser 全体 |
-| `avi_stream_start_tick`/`avi_tick_advance_*`/`avi_stream_clock_*` | AVI-TIME-004 | full u32 start/scale 入力対・full u32 scale/sample_size/payload length・caller 事前条件を満たす remainder | 複数 packet 累積 invariant・任意長 packet 列・stream separation |
+| `avi_stream_start_tick`/`avi_tick_advance_*`/`avi_stream_clock_*` | AVI-TIME-004 | full u32 start/scale 入力対・full u32 scale/sample_size/payload length・caller 事前条件を満たす remainder。加えて同一 stream clock の 2 packet unsampled composition(full u32 dwScale/2 packet 分 payload length/full i64 tick/full u128 remainder)と、sampled step 成功時の `post.remainder < sample_size` 事後条件 | sampled 2-packet 合成・3 packet 以上の任意長 accumulation/termination invariant・packet_ticks/stream_timings Vec commit・stream separation・PCM/parser integration |
 | `decode_waveformatex`/`parse_fmt`(wav.rs 共有) | AVI-PCM-005 | WAVEFORMATEX 16B prefix + 固定 stereo 形状 | float 全域・任意 frame/channel/format/error 組合せ |
 
 sampled proof(`avi_tick_advance_sampled_exact`・
@@ -459,8 +461,8 @@ matrix(2026-12-10 生成、baseline `3d117baf`)の集計:
 
 | 系列 | 件数 | 意味 |
 | --- | --- | --- |
-| canonical harness | 185 | runner registry の現行全登録数 |
-| canonical local proof | 166 | Required assurance の計算対象。個別 verdict は matrix/evidence |
+| canonical harness | 197 | runner registry の現行全登録数 |
+| canonical local proof | 178 | Required assurance の計算対象。個別 verdict は matrix/evidence |
 | legacy inventory | 19 | 旧来 whole-call proof。Required assurance 計算から外す(§5.2) |
 | spike excluded | 12 | 実験用。canonical と別集計、registry 非混入 |
 | 正規 proptest | 14 | Property Tested の主保証 |
@@ -567,8 +569,9 @@ fmt stub の条件付き保証・局所 proof と公開 API no-panic の区別�
   Pass、lane wall time 3119.432 s、max observed proof RSS
   4215860 KiB)。その後
   len3..len64 tail-window・C6 track-inclusion predicate・WAV decode_samples
-  stream-order の計 60 proof が selective lane で追加され、現行 registry は
-  166 local proof である。166 member pack 全体の
+  stream-order・AVI stream clock accumulation・WAV writer stream-order・
+  WAV round-trip の計 72 proof が selective lane で追加され、現行 registry は
+  178 local proof である。178 member pack 全体の
   controlled 再測定は NotRun であり、追加 member の selective 実測を
   合算して pack cost を推定・補間しない(matrix
   `cost_matrix.current_registry_extension`)。
