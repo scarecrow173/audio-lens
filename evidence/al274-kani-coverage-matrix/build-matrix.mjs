@@ -59,6 +59,8 @@ const verdictPath = {
   "wav-pcm-float-conversion":
     "evidence/al274-wav-float-conversion-proof/kani-canonical/verdict.json",
   "wav-pcm-stream-order": "evidence/al274-wav-pcm-stream-order-proof/kani-post-revert/verdict.json",
+  "wav-decode-shape-enum":
+    "evidence/al274-wav-decode-shape-enum-proof/kani-post-revert/verdict.json",
   "wav-writer-integer-encode":
     "evidence/al274-wav-writer-integer-encode-proof/kani-canonical/verdict.json",
   "wav-writer-float-encode":
@@ -523,6 +525,30 @@ const groupMeta = {
     ],
     "evidence/al274-wav-pcm-stream-order-proof/",
     "decode_samples の s16 dispatch byte order を [raw[0], raw[1]] から [raw[1], raw[0]] へ反転する production mutation を width16 proof が VERIFICATION:- FAILED（assertion failed: samples[i].to_bits() == bits）で検出。byte-for-byte revert 後に 6/6 が再 Pass。",
+  ),
+  "wav-decode-shape-enum": meta(
+    ["WAV-PCM-CONV-007"],
+    "decode_samples / sample_layout / validate_wav_sample_layout / decode_wav_pcm_*_sample",
+    "channels{1,2,3,4} × frames{1,2,3,4} の bounded shape grid を layout-major に 12 proof（6 supported layout × shape 群 {le3: (1,1)(1,2)(2,1)(1,3)(3,1)・eq4: (1,4)(4,1)}、各々 concrete fmt で decode。(2,2) は wav-pcm-stream-order が所有) + fault proof（3ch frames1 の奇数 block_align=3×width で全 6 layout の 1 byte truncate mid-frame 拒否、accept 側は width* le3/eq4 proof が同一 domain で所有）。fmt は全て concrete（tag/bits/channels/frames/sample_rate=48000）、block_align/byte_rate は整合導出。data は 32 byte・8 値 alphabet を channels×frames×width（最大 32 byte）で slice",
+    "decode_samples の sample_layout→is_multiple_of(block_align)→chunks_exact→width/tag dispatch→Vec 組立。shape proof は 1 proof あたり 1 layout の concrete decode を shape ごとに直列に呼び、per-sample bit・sample_format/codec・samples.len()=channels×frames を照合。fault proof は block_align=3×width の奇数 frame サイズで 1 byte truncate の mid-frame 拒否を照合（reason は &'static str のため exact 照合可能、unwind 32 で memcmp 25 byte をカバー）。unwind は proof ごとに 24..=32。当初の shape-major 8 proof（1 proof が全 6 layout を直列 decode）は channels×frames=4 で peak RSS 約 8.4 GiB・channels×frames=2 で約 5.5 GiB と 4 GiB 予算を超過したため、layout-major の 1 layout×shape 群分割へ転換した。fmt 全 bit pattern・unsupported fmt の decode_samples 統合拒否・channels×frames>4 の shape・channels≥5・frames≥5・任意長 stream・symbolic fmt field・全 byte domain を含まない。symbolic fmt field（channels/sample_rate を含む）は is_multiple_of の symbolic block_align 除数により 600 秒 budget 超過を 5 構成で実測し、unsupported fmt の decode_samples 統合は `into_media_error` の format!-構築 String reason が solver budget を超えることを 2 構成（2 variant 合算・variant 分割後の単独）で実測したため、本 slice では concrete supported shape 列挙へ転換した",
+    "assume・stub・proof-only production 置換なし。unwinding assertions 有効",
+    [
+      "decode_samples shape enum の 13 harness",
+      "shape proof は 6 layout × 2 shape 群（le3: channels×frames≤3 の 5 shape、eq4: channels×frames=4 の (1,4)(4,1) 2 shape）の受理と per-sample bit・sample_format/codec を照合。(2,2) は stream-order group が所有。fault proof は奇数 block_align の mid-frame 拒否を照合（full 受理は shape proof が所有）",
+      "production decode_samples 合成 seam。scalar per-sample 変換は wav-pcm-conversion/wav-pcm-float-conversion、stereo 2 frame の stream-order は wav-pcm-stream-order が所有",
+    ],
+    "sample_layout/validate_wav_sample_layout の error 優先順位（supported→zero→align→rate→mid-frame）と MediaError variant/reason 写像、decode_wav/read_wav_range→decoded()→decode_samples の呼び出し経路が同じ production seam を使い、sample_format/codec・frame alignment・error kind/message を変えないこと",
+    [
+      "fmt 全 bit pattern・unsupported fmt の decode_samples 統合拒否（format! 構築 reason が solver budget 超過を実測）・channels×frames>4 の shape・channels≥5・frames≥5・任意長 stream・symbolic fmt field への一般化",
+      "data byte の全 256 値 domain（alphabet 8 値に限定）",
+      "decode_wav/read_wav_range の parser whole-call integration",
+      "writer encode/round-trip",
+      "dynamic Vec growth/allocation 一般・I/O・diagnostics",
+      "f32 NaN の符号・payload・quiet bit 同一性",
+      "公開 API 全体 no-panic",
+    ],
+    "evidence/al274-wav-decode-shape-enum-proof/",
+    "decode_samples の s16 dispatch byte order を [raw[0], raw[1]] から [raw[1], raw[0]] へ反転する production mutation を width16 の le3/eq4 両 proof が VERIFICATION:- FAILED（s16 sample の bit 不一致）で検出。他 layout の proof は dispatch arm が無変更のため Pass のまま。byte-for-byte revert 後に 13/13 が再 Pass。",
   ),
   "wav-writer-integer-encode": meta(
     ["WAV-PCM-CONV-007"],
@@ -3131,14 +3157,15 @@ function allocationFor(id) {
   if (id === "WAV-PCM-CONV-007") {
     return {
       kani_exhaustive_scope:
-        "decode/encode scalar helper の全 bit pattern に加え、decode_samples の固定 stereo 2 frame × 6 layout stream-order（alphabet byte domain）と mid-frame 拒否、WavWriter の固定 stereo 2 frame × 5 encoding encode stream-order（全 f64 bit pattern domain）、および WavWriter→decode_wav の固定 stereo round-trip（s16/s24/s32/f32 は 2 frame・f64 は 1 frame）× 5 encoding（全 f64 bit pattern domain）",
+        "decode/encode scalar helper の全 bit pattern に加え、decode_samples の固定 stereo 2 frame × 6 layout stream-order（alphabet byte domain）と mid-frame 拒否、decode_samples の bounded shape enum（channels{1,2,3,4}×frames{1,2,3,4} の bounded grid を 6 supported layout × shape 群 {channels×frames≤3・channels×frames=4} の concrete fmt で decode + 3ch frames1 奇数 block_align の mid-frame fault）、WavWriter の固定 stereo 2 frame × 5 encoding encode stream-order（全 f64 bit pattern domain）、および WavWriter→decode_wav の固定 stereo round-trip（s16/s24/s32/f32 は 2 frame・f64 は 1 frame）× 5 encoding（全 f64 bit pattern domain）",
       bounded_model_scope:
-        "decode_samples・WavWriter::write_samples・decode_wav の sample loop/frame interleave/chunk walk は stereo 2-4 samples の固定小 stream に固定（round-trip の f64 は 1 frame）。parameter error・pad・任意長・任意 channel/frame 数は含まない",
+        "decode_samples・WavWriter::write_samples・decode_wav の sample loop/frame interleave/chunk walk は stereo 2-4 samples の固定小 stream と bounded shape enum の channels×frames≤4・全 6 layout concrete fmt（round-trip の f64 は 1 frame）に固定。parameter error・pad・任意長・channels×frames>4・symbolic fmt field・symbolic data length は含まない",
       proptest_integration_scope:
         "WavWriter→decode_wav round-trip と公開 reader/writer 接続の proptest・deterministic oracle が bounded domain 外を補完する",
       lean_candidate_scope: "任意長 stream・任意 channel/frame 数の帰納証明は本 slice で導入しない",
       deferred_scope: [
         ...groupMeta["wav-pcm-stream-order"].unproven_scope,
+        ...groupMeta["wav-decode-shape-enum"].unproven_scope,
         ...groupMeta["wav-writer-stream-order"].unproven_scope,
         ...groupMeta["wav-roundtrip"].unproven_scope,
       ]
@@ -3238,7 +3265,7 @@ const connectionOverride = {
   "WAV-PCM-LAYOUT-006":
     "sample_layout/decode_samples/decode_waveformatex/decoder 経路が同じ scalar validation helper を使い、error kind/message/precedence を変えないこと",
   "WAV-PCM-CONV-007":
-    "decode_samples の integer/float arm と、WavWriter::write_samples が使う WavEncoding::encode_sample の integer/float 分岐が、それぞれ同じ production scalar helper を呼ぶこと。decode_samples stream-order proof は同じ production seam を stereo 2 frame の bounded domain で呼び、samples[i] の wire 位置対応・sample_format/codec・mid-frame 拒否を照合する。writer stream-order proof は WavWriter::new/write_samples/finish の合成 seam を stereo 2 frame × 5 encoding の bounded domain で呼び、出力 byte 列の position i が sample i の期待 wire byte・header size field と一致することを照合する。round-trip proof は同じ出力を decode_wav の parser plumbing（wav_layout/parse_fmt/WavDataLayout/body slice/decode_samples/decoded）へ通し、DecodedAudio の metadata と samples[i] の f64 bit pattern が独立 oracle の期待復号値と一致することを照合する。layout/frame alignment、error kind/message、sample format/codec 名、writer output を変えないこと",
+    "decode_samples の integer/float arm と、WavWriter::write_samples が使う WavEncoding::encode_sample の integer/float 分岐が、それぞれ同じ production scalar helper を呼ぶこと。decode_samples stream-order proof は同じ production seam を stereo 2 frame の bounded domain で呼び、samples[i] の wire 位置対応・sample_format/codec・mid-frame 拒否を照合する。shape enum proofs は同じ seam を channels{1,2,3,4}×frames{1,2,3,4}・channels×frames≤4 の 7 shape × 全 6 supported layout concrete fmt、および 3ch frames1 奇数 block_align の mid-frame fault の bounded domain で呼び、受理・拒否・per-sample bit・error variant/reason を照合する。writer stream-order proof は WavWriter::new/write_samples/finish の合成 seam を stereo 2 frame × 5 encoding の bounded domain で呼び、出力 byte 列の position i が sample i の期待 wire byte・header size field と一致することを照合する。round-trip proof は同じ出力を decode_wav の parser plumbing（wav_layout/parse_fmt/WavDataLayout/body slice/decode_samples/decoded）へ通し、DecodedAudio の metadata と samples[i] の f64 bit pattern が独立 oracle の期待復号値と一致することを照合する。layout/frame alignment、error kind/message、sample format/codec 名、writer output を変えないこと",
   "WAV-ROUNDTRIP-010":
     "WavWriter::write_samples/finish が生成する RIFF/WAVE byte 列を decode_wav が受理し、DecodedAudio の channels/sample_rate/bits_per_sample/sample_format/codec/frames/samples が入力 bit pattern に対する独立 oracle の期待復号値と一致すること。encode 側 stream-order・decode 側 stream-order・scalar helper proof が各 seam を所有し、本 proof は decode_wav の parser plumbing と writer→reader の end-to-end 値合成を所有する。公開無変換転送 API・任意長・任意 channel/frame 数を変えないこと",
   "MP4-TABLE-005":
@@ -3256,8 +3283,9 @@ const unprovenOverride = {
     "公開無変換転送 API の設計・接続検証は Required/NotRun",
     "WAV-WRITER-009 parameter/header/backpatch/padding",
     "writer/reader round-trip の任意長・任意 channel/frame 数・全 byte domain への一般化（固定 stereo round-trip は s16/s24/s32/f32 が 2 frame・f64 が 1 frame の bounded で Pass）",
-    "data length/frame alignment の任意長・任意 shape への一般化（固定 stereo 2 frame の mid-frame 拒否は Pass）",
-    "frame interleaving/sample loop ordering の任意 channel/frame 数・任意長 stream・alphabet 外 byte domain への一般化（decode 側は固定 stereo 2 frame × 6 layout、encode 側は固定 stereo 2 frame × 5 encoding が Pass）",
+    "data length/frame alignment の任意長・任意 shape への一般化（固定 stereo 2 frame の mid-frame 拒否と shape enum fault の奇数 block_align mid-frame edge は Pass）",
+    "frame interleaving/sample loop ordering の任意 channel/frame 数・任意長 stream・alphabet 外 byte domain への一般化（decode 側は固定 stereo 2 frame × 6 layout と shape enum の channels×frames≤4 × 全 6 layout concrete fmt、encode 側は固定 stereo 2 frame × 5 encoding が Pass）",
+    "fmt declaration の decode_samples 統合の全 bit pattern 化（shape enum は channels{1,2,3,4}×frames{1,2,3,4}・channels×frames≤4 の 7 shape × 全 6 supported layout + fault の bounded で Pass。受理判定単体は wav_pcm_layout_validation_exact が全域を所有するが、decode_samples 統合の全域・channels×frames>4・symbolic fmt field（is_multiple_of の symbolic block_align 除数で solver timeout を実測）・symbolic data length は未証明）",
     "dynamic Vec decode/任意長 stream",
     "chunk scan/parser integration",
     "diagnostics",

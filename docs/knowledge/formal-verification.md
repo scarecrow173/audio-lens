@@ -494,6 +494,58 @@ canonical lane は 5 proof 全件 Pass で、`decode_wav` の body slice を
 転送 API・parser integration whole-call・f64 の 2 frame domain は引き続き
 未証明である。
 
+続く slice では WAV-PCM-CONV-007 の decode 側 shape 統合を対象にした
+`wav-decode-shape-enum` group 13 proof を追加した。当初は symbolic fmt
+field を持つ `decode_samples` を対象にしたが、3 構成（2 proof 全 symbolic、
+8 per-layout proof、data length concrete pin 後も channels/sample_rate
+symbolic のまま）に加え bitwuzla solver・`kani::assume` 整合 guard の
+2 variant を試し、いずれも 600 秒 budget 内に完走しなかった。原因は
+`is_multiple_of(block_align)` の symbolic 除数であり、整合条件を
+`kani::assume` で与えても Ok 経路上の除算自体は残るため cadical・
+bitwuzla の双方で timeout した。symbolic fmt field による
+`decode_samples` 統合の全域化は現行 budget では infeasible と判断した。
+
+fmt を全て concrete に pin した bounded shape 列挙へ転換した後、
+第 1 形態の shape-major 8 proof（1 proof が全 6 supported layout を
+直列 decode）は canary で channels×frames=4 の shape が peak RSS
+約 8.4 GiB、channels×frames=2 の shape が約 5.5 GiB と 4 GiB 予算を
+超過したため採用せず、layout-major の 1 layout×shape 群分割へ再転換
+した。最終形は 6 supported layout（u8/s16/s24/s32/f32/f64）× 2 shape
+群の 12 proof で、le3 群は channels×frames≤3 の 5 shape
+（(1,1)(1,2)(2,1)(1,3)(3,1)）、eq4 群は channels×frames=4 の
+(1,4)(4,1) の 2 shape（stereo frames2 は stream-order group が
+所有）を対象とし、各 proof が 1 layout の concrete fmt で
+`decode_samples` を shape ごとに呼び、per-position `samples[i]` bit・
+`sample_format`/`codec`・`samples.len()=channels×frames` を独立
+oracle と照合する。
+unsupported fmt の decode_samples 統合拒否は、`into_media_error` が
+format!-構築する String reason の solver cost が budget を超えることを
+2 構成（2 variant 合算・variant 分割後の単独）で実測したため本 slice
+では対象外とし、受理判定は `wav_pcm_layout_validation_exact` が全域を
+所有する residual とした。fault proof は 3ch frames1 の奇数
+block_align=3×width で 1 byte truncate の mid-frame 拒否を全 6 layout
+で照合する（同 shape の full data 受理は shape proof が同一 domain
+で所有し、oracle を含まない reject 経路のみに絞った）。
+data は 32 byte・8 値 alphabet を channels×frames×width（最大
+32 byte）で slice し、fmt は tag/bits/channels/sample_rate=48000 を
+concrete、block_align/byte_rate を整合導出する。unwind は 24..=32
+（shape proof は f32 widen oracle の bit loop、fault は mid-frame reason の
+memcmp 25 byte が上限）。この転換は、fmt field を
+symbolic にすると `is_multiple_of` の除数が symbolic になり Ok 経路
+自体が solver の分岐爆発を起こす一方、shape（channels/frames）を
+concrete に列挙し layout を proof 単位で固定すれば各 decode が
+stream-order proof と同程度の cost に収まることを示す。fmt 単体の
+受理判定は `wav_pcm_layout_validation_exact` が全 bit pattern で
+所有済みであり、本 group はその判定を `decode_samples` の data 長
+検査・dispatch・error 写像へ接続する層を bounded shape domain で
+閉じる。post-revert canonical lane の実測値と mutation 検出は
+[evidence](../../evidence/al274-wav-decode-shape-enum-proof/verification.md)
+を参照。fmt 全 bit pattern・channels×frames>4 の shape・channels≥5・
+frames≥5・任意長 stream・symbolic fmt field・symbolic data length・
+全 byte domain・parser whole-call・writer/round-trip は引き続き
+未証明であり、WAV-PCM-CONV-007 の overall verdict は NotRun のまま
+である。
+
 C1/C2/C5 prefix-transition proof では、harness 内の input generation loop 自体が unwinding assertion を
 失敗させた。固定長 input は loop で埋めるより明示的な配列要素へ展開した方が、unwind budget と solver costを
 小さくできる。非空 prefix を保持する step proof と full scalar overflow complement を分けると、
