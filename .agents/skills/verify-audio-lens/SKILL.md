@@ -197,8 +197,8 @@ mise run test-formal-kani   # Kani bounded proofs, environment-gated
   `~/.local/bin`. Without it the harness fails closed to `not_run`.
   The solver is proof technology only — it does not narrow the input
   domain, oracle, or boundary.
-- The runner's `HARNESSES` array is the registry: 192 harnesses
-  (173 local proofs + 19 legacy inventory). The consolidated Property/cost matrix is
+- The runner's `HARNESSES` array is the registry: 197 harnesses
+  (178 local proofs + 19 legacy inventory). The consolidated Property/cost matrix is
   `evidence/al274-kani-coverage-matrix/coverage-matrix.json`; local proof
   Pass applies only to the declared input domain/bound/boundary and must not
   be read as dynamic arbitrary length, parser integration, public API
@@ -240,6 +240,11 @@ mise run test-formal-kani   # Kani bounded proofs, environment-gated
   (`wav_writer_stream_order_s16/s24/s32_bounded_exact`,
   `wav_writer_stream_order_float32_bounded_exact`, and
   `wav_writer_stream_order_float64_bounded_exact`);
+  `AL_KANI_HARNESS_GROUP="wav-roundtrip"` selects the five Required
+  WAV-ROUNDTRIP-010 writer→reader round-trip proofs
+  (`wav_roundtrip_pcm_s16/s24/s32_bounded_exact`,
+  `wav_roundtrip_float32_bounded_exact`, and
+  `wav_roundtrip_float64_bounded_exact`);
   `AL_KANI_HARNESS_GROUP="mp4-avi-boundary"` selects the two Required
   MP4-BOX-002/AVI-CHUNK-001 proofs (`mp4_box_header_step_exact` and
   `avi_chunk_step_exact`); `AL_KANI_HARNESS_GROUP="mp4-scan"` selects
@@ -536,7 +541,7 @@ mise run test-formal-kani   # Kani bounded proofs, environment-gated
   `crates/al-media/src/avi.rs`; the format signature proof is registered in
   `crates/al-media/src/format.rs`. The two selection variables are mutually
   exclusive; unregistered names or groups are fail-closed `not_run`,
-  and leaving both unset runs all 192. Treat the unset full lane as the
+  and leaving both unset runs all 197. Treat the unset full lane as the
   current operational registry run, not as the assurance-pack acceptance
   shape: legacy inventory is excluded from Required assurance accounting,
   while Required local proofs are rerun by the property-local groups above.
@@ -627,6 +632,24 @@ mise run test-formal-kani   # Kani bounded proofs, environment-gated
   `wav-writer-structure`、`mise run test al-media`、`mise run test-formal`
   も再実行する。境界・mutation・復元の証跡は
   `evidence/al274-wav-writer-stream-order-proof/` を参照する。
+- WAV の writer→reader round-trip 合成（`WavWriter` 出力を `decode_wav`
+  の `wav_layout`/`parse_fmt`/`WavDataLayout`/body slice/`decode_samples`/
+  `decoded` plumbing へ通す経路）を変更したら、
+  `AL_KANI_HARNESS_GROUP=wav-roundtrip AL_KANI_TIMEOUT_MS=600000 mise run test-formal-kani`
+  を実行する。各 raw log の `VERIFICATION:- SUCCESSFUL`、lane `pass`、
+  経過時間と peak RSS を照合する。5 proof は固定 stereo の symbolic
+  `f64`（全 bit pattern）を `WavWriter<io::Cursor<Vec<u8>>>` へ流し、
+  `finish` 出力を `decode_wav` へ通して `DecodedAudio` の metadata と
+  `samples[i]` の f64 bit pattern を独立 oracle と照合する。s16/s24/
+  s32/f32 は 2 frame（4 samples）を 2 回の `write_samples` 呼び出し、
+  f64 は 600 秒 budget 収束のため 1 frame（2 samples）を 1 回呼ぶ。
+  f32/f64 NaN は分類のみ。任意 channel/frame 数・
+  任意長 stream・parameter error・pad byte・公開無変換転送 API・
+  parser integration は保証しない。
+  `wav-writer-stream-order`、`wav-pcm-stream-order`、`wav-pcm-conversion`、
+  `wav-pcm-float-conversion`、`mise run test al-media`、`mise run test-formal`
+  も再実行する。境界・mutation・復元の証跡は
+  `evidence/al274-wav-roundtrip-proof/` を参照する。
 - For a change to MP4 sample-table `stsc` validation, per-chunk expansion,
   `stsz` count matching, `stco`/`co64` chunk offsets, or chunk-map materialization,
   run `AL_KANI_HARNESS_GROUP=mp4-table-chunk-map AL_KANI_TIMEOUT_MS=600000 mise run test-formal-kani`.

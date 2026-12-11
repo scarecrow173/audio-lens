@@ -470,6 +470,30 @@ expected.as_slice()` で検出した（scalar helper proof は helper を直接�
 任意 channel/frame 数・任意長 sample 列・parameter error・pad byte・
 writer/reader round-trip 合成・parser integration whole-call は引き続き未証明である。
 
+続く slice では WAV-ROUNDTRIP-010 / WAV-PCM-CONV-007 の writer→reader
+round-trip 合成を対象にした `wav-roundtrip` group 5 proof
+（`wav_roundtrip_{pcm_s16,pcm_s24,pcm_s32,float32,float64}_bounded_exact`）を
+追加した。直前 slice が所有する encode stream-order と decode stream-order・
+scalar helper に対し、本 group は `WavWriter::new/write_samples/finish` の出力を
+公開 reader entry `decode_wav` の parser plumbing（`wav_layout` chunk walk・
+`parse_fmt`・`WavDataLayout`・body slice・`decode_samples` dispatch・`decoded`
+field 写像）へ通し、`DecodedAudio` の metadata と `samples[i]` の f64 bit
+pattern を独立 oracle と照合する end-to-end seam を閉じる。s16/s24/s32/f32 は
+固定 stereo 2 frame（4 samples、全 `f64` bit pattern）を channels ごとの
+`write_samples` 呼び出しで流し、f64 は全 bit 保存で実効 256 symbolic bit が
+600 秒 budget を超えるため stereo 1 frame（2 samples、128 bit）へ bound を
+下げた（4 samples domain は初回・NaN 分類 oracle 変更後の再試行とも timeout
+で、2 samples では約 48–59 秒で Pass）。f32・f64 の NaN 入力は payload bit
+同一性を断言せず NaN 分類のみとする（CBMC float mode の solver 限界として
+WAV-PCM-CONV-007 float boundary・f32 proof と同じ residual）。post-revert
+canonical lane は 5 proof 全件 Pass で、`decode_wav` の body slice を
+`data_end - 1` へ狭める production mutation を全 5 proof が
+`std::result::unwrap_failed`（`.expect()` panic）で検出した。実測値は
+[evidence](../../evidence/al274-wav-roundtrip-proof/verification.md) を参照。
+任意 channel/frame 数・任意長 stream・parameter error・pad byte・公開無変換
+転送 API・parser integration whole-call・f64 の 2 frame domain は引き続き
+未証明である。
+
 C1/C2/C5 prefix-transition proof では、harness 内の input generation loop 自体が unwinding assertion を
 失敗させた。固定長 input は loop で埋めるより明示的な配列要素へ展開した方が、unwind budget と solver costを
 小さくできる。非空 prefix を保持する step proof と full scalar overflow complement を分けると、
