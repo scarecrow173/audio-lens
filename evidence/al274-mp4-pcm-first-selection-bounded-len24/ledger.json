@@ -1,6 +1,6 @@
 {
   "schema": "al274-mp4-first-selection-bounded-len24-ledger/v1",
-  "base_head_sha": "e52f2c3cc47c4937b9ac7bdf1ab08bbcbf601bbb",
+  "base_head_sha": "23fa7106573b9e7d9049b3f62673ed99c30d0315",
   "tested_state": "implementation/proof head is the test(formal) commit of this slice; evidence commits add only logs, audit metadata, and references. The audit manifest records canonical committed blob bytes for the evidence artifacts. A commit cannot contain its own commit id; the exact final PR head is recorded in the PR body after push, while this manifest pins artifact bytes and the implementation/proof head.",
   "normal_verification_log": "normal-verification.log",
   "canonical_kani": {
@@ -115,7 +115,7 @@
     "allocation/Vec growth",
     "whole parser symbolic proof"
   ],
-  "implementation_head_sha": "6cf23a9e62d56ba267112263018a3ff666c320c5",
+  "implementation_head_sha": "4fa2635ebeb5b94832fb8558ee66e8bf55b936e6",
   "runtime_artifacts": {
     "normal_verification_log": "normal-verification.log",
     "matrix_build_log": "build-matrix.log",
@@ -127,7 +127,7 @@
   },
   "audit_trail_schema": "al274-mp4-first-selection-bounded-len24-audit/v1",
   "audit_hash_encoding": "SHA-256 lowercase hex of committed Git blob bytes; no escaped-prefix or backslash decoration",
-  "evidence_completion_parent_head_sha": "6cf23a9e62d56ba267112263018a3ff666c320c5",
+  "evidence_completion_parent_head_sha": "4fa2635ebeb5b94832fb8558ee66e8bf55b936e6",
   "nodecheck": {
     "command": "mise exec -- node --check tools/run-formal-kani.mjs",
     "exit": 0,
