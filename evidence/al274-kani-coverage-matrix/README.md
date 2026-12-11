@@ -8,7 +8,7 @@ WAV-PCM-CONV-007 と WAV-ROUNDTRIP-010 は処理境界適用後の現行判定�
 
 baseline `origin/main`: `3d117bafbb2d69ddb78baa8f98c59bffa4664ed0`。
 
-現行は 178 canonical / 159 local / 19 legacy / spike excluded 12 / 正規 proptest 14 / deterministic regression 23 / Property 30。直近の変更は MP4-PCM-EXTRACT-007 C6 bounded-length-49/50/51/52/53/54/55/56/57/58/59/60/61/62/63/64 tail-window first PCM selection（prefix 長 0..=64 union）。WAV/MP4/AVI の公開 Float32 接続は固定例 3 件で検証する。現行の base と件数は [coverage matrix](coverage-matrix.json) を参照。
+現行は 179 canonical / 160 local / 19 legacy / spike excluded 12 / 正規 proptest 14 / deterministic regression 23 / Property 30。直近の変更は MP4-PCM-EXTRACT-007 C6 pcm_tracks filter の per-track predicate（first PCM declaration + capability supported 合成、prefix 長 0..=4）の bounded proof 追加。C6 bounded-length tail-window first PCM selection の frontier は prefix 長 0..=64 union のまま（len 65..=72 の singleton-len 拡張は canary/diagnostic で RSS 5.04〜5.80 GiB を実測し 4 GiB 予算超過のため未証明のまま）。WAV/MP4/AVI の公開 Float32 接続は固定例 3 件で検証する。現行の base と件数は [coverage matrix](coverage-matrix.json) を参照。
 
 ## 目的
 

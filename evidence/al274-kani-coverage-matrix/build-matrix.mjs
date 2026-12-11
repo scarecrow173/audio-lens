@@ -190,6 +190,8 @@ const verdictPath = {
     "evidence/al274-mp4-pcm-first-selection-bounded-len64/kani-post-revert-len63/verdict.json",
   "mp4-pcm-first-selection-bounded-len64":
     "evidence/al274-mp4-pcm-first-selection-bounded-len64/kani-post-revert-len64/verdict.json",
+  "mp4-pcm-track-inclusion":
+    "evidence/al274-mp4-pcm-track-inclusion-proof/kani-post-revert/verdict.json",
   "mp4-pcm-connection":
     "evidence/al274-mp4-finite-shape-cost/regressions/mp4-pcm-connection/verdict.json",
   "mp4-c1-production-seam":
@@ -1978,6 +1980,31 @@ const groupMeta = {
     ],
     "evidence/al274-mp4-pcm-first-selection-bounded-len64/",
     "first PCM scan を先頭 56 entryへ制限する production mutation を bounded-length-57 / bounded-length-58 / bounded-length-59 / bounded-length-60 / bounded-length-61 / bounded-length-62 / bounded-length-63 / bounded-length-64 tail selection proof が VERIFICATION:- FAILED で検出（bounded-len56-tail proof では検出不能な len 57..=64 × positions 56..=63 領域）。byte-for-byte revert 後に再 Pass。",
+  ),
+  "mp4-pcm-track-inclusion": meta(
+    ["MP4-PCM-EXTRACT-007"],
+    "crates/al-media/src/mp4.rs pcm_tracks filter の per-track predicate（first_pcm_declaration + pcm_supported_width の is_some_and 合成）",
+    "固定 4 entry の sound entry 配列の prefix 長 0..=4。各 entry は full [u8;4] codec、full u16 channels/bits、full u32 sample_rate、presence bit付き lpcm flags/pcmC の fixed scalar declaration domain",
+    "prefix 長 0..=4 を 1 harness で網羅。scan 高々 4 iteration + oracle scan。長さ 5 以降の prefix と任意長 Vec は含まない。unwind 10 は scan/oracle loop/fourcc 比較を覆う structural bound",
+    "input narrowing assume・stub なし。prefix 長は exact reparameterization。Option presence bit も exact reparameterization",
+    [
+      "track-inclusion predicate の 1 harness",
+      "4 entry × prefix 長 0..=4 × fixed scalar declaration domain。first PCM declaration の有無とその capability supported の合成のみを検査",
+      "production first_pcm_declaration / pcm_supported_width seam。track 列挙・sample table/payload extraction/parser byte walking を除外",
+    ],
+    "pcm_tracks filter が各 track の sound entry 列へ first_pcm_declaration と pcm_supported_width を is_some_and で合成すること。first-match と capability の個別 proof・parser oracle の track-level 接続は既存 group が所有し、本 proof はその接続条件を弱めない",
+    [
+      "track 列挙を越える per-track predicate 以外の filter 振る舞い",
+      "prefix 長 5 以降の sample description scan",
+      "任意長 Vec/dynamic entry count/動的 Vec<SoundEntry> 表現上の scan",
+      "parser integration whole-call symbolic proof",
+      "sample table/payload extraction/conversion",
+      "compressed codec semantics",
+      "diagnostics/I/O/allocation",
+      "公開 API 全体 no-panic",
+    ],
+    "evidence/al274-mp4-pcm-track-inclusion-proof/",
+    "pcm_supported_width の zero-channel/zero-rate guard を除去する production mutation を track-inclusion proof が VERIFICATION:- FAILED で検出。byte-for-byte revert 後に再 Pass。",
   ),
   "mp4-pcm-connection": meta(
     ["MP4-PCM-EXTRACT-007"],

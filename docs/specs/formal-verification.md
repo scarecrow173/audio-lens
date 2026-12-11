@@ -457,8 +457,8 @@ matrix(2026-12-10 生成、baseline `3d117baf`)の集計:
 
 | 系列 | 件数 | 意味 |
 | --- | --- | --- |
-| canonical harness | 178 | runner registry の現行全登録数 |
-| canonical local proof | 159 | Required assurance の計算対象。個別 verdict は matrix/evidence |
+| canonical harness | 179 | runner registry の現行全登録数 |
+| canonical local proof | 160 | Required assurance の計算対象。個別 verdict は matrix/evidence |
 | legacy inventory | 19 | 旧来 whole-call proof。Required assurance 計算から外す(§5.2) |
 | spike excluded | 12 | 実験用。canonical と別集計、registry 非混入 |
 | 正規 proptest | 14 | Property Tested の主保証 |
@@ -564,8 +564,9 @@ fmt stub の条件付き保証・局所 proof と公開 API no-panic の区別�
   (`controlled-assurance-pack-2026-12-09T19-34-42-250Z`、106/106
   Pass、lane wall time 3119.432 s、max observed proof RSS
   4215860 KiB)。その後
-  len3..len64 tail-window 等 53 proof が selective lane で追加され、
-  現行 registry は 159 local proof である。159 member pack 全体の
+  len3..len64 tail-window と C6 track-inclusion predicate の計 54 proof
+  が selective lane で追加され、現行 registry は 160 local proof
+  である。160 member pack 全体の
   controlled 再測定は NotRun であり、追加 member の selective 実測を
   合算して pack cost を推定・補間しない(matrix
   `cost_matrix.current_registry_extension`)。
