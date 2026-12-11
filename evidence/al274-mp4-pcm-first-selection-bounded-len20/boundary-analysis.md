@@ -93,7 +93,7 @@ primary mutation は production `first_pcm_declaration` の scan を先頭 16 en
 - f32 NaN sign/payload/quiet bit exactness（Accepted residual、NaN 分類は維持）。
 - 新規 harness を含む controlled assurance-pack cost matrix 全体の再測定、runner/Daily tactical redesign、Issue close。
 
-なお、本 slice の Input Domain 分割は frontier 拡張経路を示すが、cost は symbolic entry 数ではなく scan iteration 数 × len case 数に支配されることが実測で判明している。len19/len20 統合 1 proof（len case 2 × symbolic entry 2）の peak RSS 4436856 KiB という実測は、symbolic entry を 1 に絞った singleton len 分割の必要性を裏付ける。window を positions 20..=23・len 21..=24 へ延伸する場合、同じ singleton len × symbolic position 1 分割でも scan iteration 21 / 22 へ増えるため、4 GiB 予算内に収まるかは実測が必要である。len 21 以降の延伸と、任意長そのもの（独立 SMT モデルや production seam 接続）は別 slice の対象である。
+なお、本 slice の Input Domain 分割は frontier 拡張経路を示す。後続の cost model 精緻化（[knowledge](../../docs/knowledge/formal-verification.md)）により、scan proof の memory/solver cost は scan iteration 数だけでなく symbolic entry instance 数（symbolic len case 数 × symbolic position 数）に強く支配されることが実測で判明している。len19/len20 統合 1 proof（len case 2 × symbolic entry 2、instance 4）が peak RSS 4436856 KiB で予算超過となり、singleton len × symbolic position 1（instance 1）への再分割で len19 は post-revert 680960 KiB・len20 は 713884 KiB へ縮小した実測がその根拠である。window を positions 20..=23・len 21..=24 へ延伸する場合も同じ singleton len × symbolic position 1 分割を維持するが、scan iteration が 21..=24 へ増えるため、4 GiB 予算内に収まるかは実測が必要である。len 21 以降の延伸と、任意長そのもの（独立 SMT モデルや production seam 接続）は別 slice の対象である。
 
 ## 8. RF還元判定
 

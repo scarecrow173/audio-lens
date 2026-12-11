@@ -8,7 +8,7 @@ WAV-PCM-CONV-007 と WAV-ROUNDTRIP-010 は処理境界適用後の現行判定�
 
 baseline `origin/main`: `3d117bafbb2d69ddb78baa8f98c59bffa4664ed0`。
 
-現行は 125 canonical / 106 local / 19 legacy / spike excluded 12 / 正規 proptest 14 / deterministic regression 22 / Property 30。直近の変更は `mp4-c1-spc2-outer-seam` の C1-PC-SPC2-OL1 spc=2 outer-loop seam composition。WAV/MP4/AVI の公開 Float32 接続は固定例 3 件で検証する。現行の base と件数は [coverage matrix](coverage-matrix.json) を参照。
+現行は 138 canonical / 119 local / 19 legacy / spike excluded 12 / 正規 proptest 14 / deterministic regression 23 / Property 30。直近の変更は MP4-PCM-EXTRACT-007 C6 bounded-length-21/22/23/24 tail-window first PCM selection（prefix 長 0..=24 union）。WAV/MP4/AVI の公開 Float32 接続は固定例 3 件で検証する。現行の base と件数は [coverage matrix](coverage-matrix.json) を参照。
 
 ## 目的
 
