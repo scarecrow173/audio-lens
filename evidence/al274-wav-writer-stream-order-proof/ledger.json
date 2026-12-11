@@ -1,0 +1,106 @@
+{
+  "schema": "al274-wav-writer-stream-order-ledger/v1",
+  "base_head_sha": "6d3c54dd9180879588923e1a19c79e011c24c3e0",
+  "tested_state": "implementation/proof head is the test(formal) commit of this slice; evidence commits add only logs, audit metadata, and references. The audit manifest records canonical committed blob bytes for the evidence artifacts. A commit cannot contain its own commit id; the exact final PR head is recorded in the PR body after push, while this manifest pins artifact bytes and the implementation/proof head.",
+  "normal_verification_log": "normal-verification.log",
+  "canonical_kani": {
+    "groups": ["wav-writer-stream-order"],
+    "verdict_paths": ["kani-post-revert/verdict.json"],
+    "raw_logs": [
+      "kani-post-revert/kani-wav_writer_stream_order_s16_bounded_exact.txt",
+      "kani-post-revert/kani-wav_writer_stream_order_s24_bounded_exact.txt",
+      "kani-post-revert/kani-wav_writer_stream_order_s32_bounded_exact.txt",
+      "kani-post-revert/kani-wav_writer_stream_order_float32_bounded_exact.txt",
+      "kani-post-revert/kani-wav_writer_stream_order_float64_bounded_exact.txt"
+    ],
+    "exit": 0,
+    "verdict": "pass",
+    "verification": "SUCCESSFUL",
+    "harnesses": [
+      {
+        "harness": "wav_writer_stream_order_s16_bounded_exact",
+        "elapsed_ms": 70358,
+        "max_rss_kb": 1682624
+      },
+      {
+        "harness": "wav_writer_stream_order_s24_bounded_exact",
+        "elapsed_ms": 58419,
+        "max_rss_kb": 1694520
+      },
+      {
+        "harness": "wav_writer_stream_order_s32_bounded_exact",
+        "elapsed_ms": 65403,
+        "max_rss_kb": 1801404
+      },
+      {
+        "harness": "wav_writer_stream_order_float32_bounded_exact",
+        "elapsed_ms": 54521,
+        "max_rss_kb": 1942716
+      },
+      {
+        "harness": "wav_writer_stream_order_float64_bounded_exact",
+        "elapsed_ms": 43934,
+        "max_rss_kb": 1366332
+      }
+    ],
+    "timeout_ms": 600000,
+    "timed_out": false,
+    "budget": "each proof under 600000 ms and peak RSS under 4194304 KiB (4 GiB)"
+  },
+  "pre_mutation_runs": {
+    "canary": {
+      "verdict_path": "kani-canary/verdict.json",
+      "note": "pre-mutation confirming run of the new proofs on the committed (post-fmt) source; canonical evidence is the post-revert lane",
+      "harnesses": [
+        "wav_writer_stream_order_s16_bounded_exact",
+        "wav_writer_stream_order_s24_bounded_exact",
+        "wav_writer_stream_order_s32_bounded_exact",
+        "wav_writer_stream_order_float32_bounded_exact",
+        "wav_writer_stream_order_float64_bounded_exact"
+      ],
+      "total_elapsed_ms": 268113,
+      "max_observed_rss_kb": 1942844
+    }
+  },
+  "mutation": {
+    "patch": "mutation-writer-stream-order-reverse.diff",
+    "verdict_path": "kani-mutation/verdict.json",
+    "raw_logs": [
+      "kani-mutation/kani-wav_writer_stream_order_s16_bounded_exact.txt",
+      "kani-mutation/kani-wav_writer_stream_order_s24_bounded_exact.txt",
+      "kani-mutation/kani-wav_writer_stream_order_s32_bounded_exact.txt",
+      "kani-mutation/kani-wav_writer_stream_order_float32_bounded_exact.txt",
+      "kani-mutation/kani-wav_writer_stream_order_float64_bounded_exact.txt"
+    ],
+    "exit": 1,
+    "verdict": "fail",
+    "verification": "FAILED",
+    "total_elapsed_ms": 244662,
+    "max_observed_rss_kb": 2070456,
+    "detection_basis": "semantic sample-loop reversal in production WavWriter::write_samples (for &v in samples -> for &v in samples.iter().rev()) detected by all 5 proofs via position-wise wire byte mismatch (VERIFICATION:- FAILED, assertion failed: &out[start..start + WIDTH] == expected.as_slice()); scalar helper proofs call encode_pcm_* directly and are unaffected, which is exactly the composition-layer defect this group owns"
+  },
+  "revert": {
+    "check": "revert-check.txt",
+    "cmp_exit": 0,
+    "sha256": "3254af9ed45996ba18c746901ff2a39204028ac4057e6ef9694c9cc766f4182c"
+  },
+  "selective_closure_refresh": {
+    "note": "crates/al-media/src/wav.rs source hash changed in this slice, so the al274-wav-selective-closure mutation/native ledgers pinned to the previous hash were refreshed: mutation-check.mjs re-ran all 5 pinned mutations (fmt-duplicate, fmt-presence, writer-header, writer-padding, writer-riff-size) against the current source - all detected=true with byte_for_byte_revert=true - and native-checks.json was rewritten with fresh fmt/check/lint/test/test-formal runs (all exit 0) bound to the current wav.rs sha256",
+    "evidence": "evidence/al274-wav-selective-closure/mutation-ledger.json, evidence/al274-wav-selective-closure/native-checks.json"
+  },
+  "coverage_matrix": {
+    "build_log": "build-matrix.log",
+    "validate_log": "validate-matrix.log",
+    "canonical_harnesses": 192,
+    "canonical_local": 173,
+    "deterministic_regressions": 23,
+    "controlled_pack_extension": [
+      "wav_writer_stream_order_s16_bounded_exact",
+      "wav_writer_stream_order_s24_bounded_exact",
+      "wav_writer_stream_order_s32_bounded_exact",
+      "wav_writer_stream_order_float32_bounded_exact",
+      "wav_writer_stream_order_float64_bounded_exact"
+    ],
+    "controlled_pack_verdict": "NotRun"
+  }
+}

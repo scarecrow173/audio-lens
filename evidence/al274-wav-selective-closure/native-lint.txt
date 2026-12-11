@@ -1,8 +1,5 @@
 [lint] $ if [ "$#" -lt 1 ]; then
-   Compiling al-core v0.1.0 (G:\orca\workspaces\audio-lens\al274-next-slice15\crates\al-core)
-    Checking al-testkit v0.1.0 (G:\orca\workspaces\audio-lens\al274-next-slice15\crates\al-testkit)
-    Checking al-job v0.1.0 (G:\orca\workspaces\audio-lens\al274-next-slice15\crates\al-job)
-    Checking al-media v0.1.0 (G:\orca\workspaces\audio-lens\al274-next-slice15\crates\al-media)
-    Finished `dev` profile [unoptimized + debuginfo] target(s) in 8.91s
-mbx[cache]: 5 hits, 12 misses; 0 B downloaded, 0 B uploaded, 1.1 MiB stored locally
-mbx[savings]: lent the same 1.3 TiB to every checkout at once. none of them has checked.
+    Checking al-media v0.1.0 (G:\orca\workspaces\audio-lens\al274-next-slice17\crates\al-media)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.69s
+mbx[cache]: 12 hits, 0 misses; 0 B downloaded, 0 B uploaded, 0 B stored locally
+mbx[savings]: 8d 19h not spent compiling, over 17434 builds. what you did instead is between you and the terminal.
