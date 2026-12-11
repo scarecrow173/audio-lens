@@ -1,0 +1,62 @@
+{
+  "schema": "al274-mp4-track-inclusion-ledger/v1",
+  "base_head_sha": "e3d39279",
+  "tested_state": "implementation/proof head is the test(formal) commit of this slice; evidence commits add only logs, audit metadata, and references. The audit manifest records canonical committed blob bytes for the evidence artifacts. A commit cannot contain its own commit id; the exact final PR head is recorded in the PR body after push, while this manifest pins artifact bytes and the implementation/proof head.",
+  "normal_verification_log": "normal-verification.log",
+  "canonical_kani": {
+    "groups": ["mp4-pcm-track-inclusion"],
+    "verdict_paths": ["kani-post-revert/verdict.json"],
+    "raw_logs": ["kani-post-revert/kani-mp4_pcm_track_inclusion_bounded_exact.txt"],
+    "exit": 0,
+    "verdict": "pass",
+    "verification": "SUCCESSFUL",
+    "harnesses": [
+      {
+        "harness": "mp4_pcm_track_inclusion_bounded_exact",
+        "elapsed_ms": 26892,
+        "max_rss_kb": 1182224
+      }
+    ],
+    "timeout_ms": 600000,
+    "timed_out": false,
+    "budget": "each proof under 600000 ms and peak RSS under 4194304 KiB (4 GiB)"
+  },
+  "pre_mutation_runs": {
+    "canary": {
+      "verdict_path": "kani-canary/verdict.json",
+      "note": "pre-mutation confirming run of the new proof; canonical evidence is the post-revert lane",
+      "harness": "mp4_pcm_track_inclusion_bounded_exact",
+      "elapsed_ms": 30293,
+      "max_rss_kb": 1182380
+    },
+    "abandoned_frontier_extension": {
+      "note": "len 65..=72 bounded tail-window first PCM selection was evaluated first and abandoned: singleton-len x symbolic-position-1 split still exceeded the 4194304 KiB RSS budget (len65 5043516 KiB, len66 5161788 KiB, len72 5800380 KiB; all verification SUCCESSFUL). len65+ remains honestly NotRun; no oracle weakening was applied.",
+      "evidence": "boundary-analysis.md section 0"
+    }
+  },
+  "mutation": {
+    "patch": "mutation-guard-and.diff",
+    "verdict_path": "kani-mutation-guard-and/verdict.json",
+    "raw_logs": ["kani-mutation-guard-and/kani-mp4_pcm_track_inclusion_bounded_exact.txt"],
+    "exit": 1,
+    "verdict": "fail",
+    "verification": "FAILED",
+    "total_elapsed_ms": 17028,
+    "max_observed_rss_kb": 1010860,
+    "detection_basis": "semantic pcm_supported_width zero-channel/zero-rate guard mutation (|| -> &&) detected by the proof via assertion failed: included == oracle; not runner/compile/unwind error"
+  },
+  "revert": {
+    "check": "revert-check.txt",
+    "cmp_exit": 0,
+    "sha256": "22b0719460472745a81101f2911b1703dc4e17296aa3cfc262441644759b7dcc"
+  },
+  "coverage_matrix": {
+    "build_log": "build-matrix.log",
+    "validate_log": "validate-matrix.log",
+    "canonical_harnesses": 179,
+    "canonical_local": 160,
+    "deterministic_regressions": 23,
+    "controlled_pack_extension": ["mp4_pcm_track_inclusion_bounded_exact"],
+    "controlled_pack_verdict": "NotRun"
+  }
+}
