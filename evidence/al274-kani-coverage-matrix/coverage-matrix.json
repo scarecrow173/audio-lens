@@ -21,8 +21,8 @@
     ]
   },
   "counts": {
-    "canonical_harnesses": 187,
-    "canonical_local": 168,
+    "canonical_harnesses": 192,
+    "canonical_local": 173,
     "legacy_inventory": 19,
     "deferred_classification": 0,
     "retired_candidate_classification": 0,
@@ -36,7 +36,7 @@
     "selection": "AL_KANI_HARNESS_GROUPまたはAL_KANI_HARNESSES。unknownはfail-closed not_run。groupとsubsetは排他",
     "assurance_pack_shape": "Required local proofをgroupで選択再実行し、legacy inventoryはRequired assurance計算から外す。全件laneはlegacy timeoutを含む運用確認であって assurance pack Passの同義語ではない",
     "daily_aggregation": "Daily Full CIへ集約する設計契約を文書化するだけで、CI/workflowやrunner semanticsはこの sliceで変更しない",
-    "full_lane_note": "未指定全件実行は187件を逐次実行する現行runner semantics。本matrixはそのregistry coverageを照合するが、legacy timeoutを完了コストにしない"
+    "full_lane_note": "未指定全件実行は192件を逐次実行する現行runner semantics。本matrixはそのregistry coverageを照合するが、legacy timeoutを完了コストにしない"
   },
   "properties": [
     {
@@ -213,23 +213,28 @@
         "wav_writer_integer_sample_width24_exact",
         "wav_writer_integer_sample_width32_exact",
         "wav_writer_float32_sample_exact",
-        "wav_writer_float64_sample_exact"
+        "wav_writer_float64_sample_exact",
+        "wav_writer_stream_order_s16_bounded_exact",
+        "wav_writer_stream_order_s24_bounded_exact",
+        "wav_writer_stream_order_s32_bounded_exact",
+        "wav_writer_stream_order_float32_bounded_exact",
+        "wav_writer_stream_order_float64_bounded_exact"
       ],
       "method_allocation": {
-        "kani_exhaustive_scope": "decode/encode scalar helper の全 bit pattern に加え、decode_samples の固定 stereo 2 frame × 6 layout stream-order（alphabet byte domain）と mid-frame 拒否",
-        "bounded_model_scope": "decode_samples の sample loop/frame interleave は stereo 2 frame に固定。encode 側は scalar helper のみで writer 全体 loop は含まない",
+        "kani_exhaustive_scope": "decode/encode scalar helper の全 bit pattern に加え、decode_samples の固定 stereo 2 frame × 6 layout stream-order（alphabet byte domain）と mid-frame 拒否、WavWriter の固定 stereo 2 frame × 5 encoding encode stream-order（全 f64 bit pattern domain）",
+        "bounded_model_scope": "decode_samples と WavWriter::write_samples の sample loop/frame interleave は stereo 2 frame に固定。parameter error・pad・任意長・任意 channel/frame 数は含まない",
         "proptest_integration_scope": "WavWriter→decode_wav round-trip と公開 reader/writer 接続の proptest・deterministic oracle が補完する",
         "lean_candidate_scope": "任意長 stream・任意 channel/frame 数の帰納証明は本 slice で導入しない",
-        "deferred_scope": "任意 channel/frame 数・任意長 stream への一般化、data byte の全 256 値 domain（alphabet 8 値に限定）、fmt field の symbolic 化・不正 layout、chunk scan/parser integration whole-call、writer encode/round-trip、diagnostics/I/O/allocation、公開 API 全体 no-panic"
+        "deferred_scope": "任意 channel/frame 数・任意長 stream への一般化、data byte の全 256 値 domain（alphabet 8 値に限定）、fmt field の symbolic 化・不正 layout、chunk scan/parser integration whole-call、writer encode/round-trip、diagnostics/I/O/allocation、公開 API 全体 no-panic、任意 channel/frame 数・任意長 sample 列・任意長 stream への一般化、write_samples の is_multiple_of error 経路・WavWriter::new parameter error・finish の size limit error・pad byte 経路、W: Write+Seek の Cursor 以外の backend・seek/write error 伝播、dynamic Vec growth/allocation 一般・I/O・diagnostics、writer/reader round-trip 合成・parser integration whole-call、f32 NaN の符号・payload・quiet bit 同一性"
       },
-      "connection_conditions": "decode_samples の integer/float arm と、WavWriter::write_samples が使う WavEncoding::encode_sample の integer/float 分岐が、それぞれ同じ production scalar helper を呼ぶこと。decode_samples stream-order proof は同じ production seam を stereo 2 frame の bounded domain で呼び、samples[i] の wire 位置対応・sample_format/codec・mid-frame 拒否を照合する。layout/frame alignment、error kind/message、sample format/codec 名、writer output を変えないこと",
+      "connection_conditions": "decode_samples の integer/float arm と、WavWriter::write_samples が使う WavEncoding::encode_sample の integer/float 分岐が、それぞれ同じ production scalar helper を呼ぶこと。decode_samples stream-order proof は同じ production seam を stereo 2 frame の bounded domain で呼び、samples[i] の wire 位置対応・sample_format/codec・mid-frame 拒否を照合する。writer stream-order proof は WavWriter::new/write_samples/finish の合成 seam を stereo 2 frame × 5 encoding の bounded domain で呼び、出力 byte 列の position i が sample i の期待 wire byte・header size field と一致することを照合する。layout/frame alignment、error kind/message、sample format/codec 名、writer output を変えないこと",
       "unproven_scope": [
         "公開数値経路の固定 Float32 入力は Example Tested Pass。任意入力の合成は未証明",
         "公開無変換転送 API の設計・接続検証は Required/NotRun",
         "WAV-WRITER-009 parameter/header/backpatch/padding",
         "writer/reader round-trip 全体",
         "data length/frame alignment の任意長・任意 shape への一般化（固定 stereo 2 frame の mid-frame 拒否は Pass）",
-        "frame interleaving/sample loop ordering の任意 channel/frame 数・任意長 stream・alphabet 外 byte domain への一般化（固定 stereo 2 frame × 6 layout は Pass）",
+        "frame interleaving/sample loop ordering の任意 channel/frame 数・任意長 stream・alphabet 外 byte domain への一般化（decode 側は固定 stereo 2 frame × 6 layout、encode 側は固定 stereo 2 frame × 5 encoding が Pass）",
         "dynamic Vec decode/任意長 stream",
         "chunk scan/parser integration",
         "diagnostics",
@@ -2737,6 +2742,261 @@
         "note": "同じ WSL/Kani/CBMC/ runner 条件の group内では比較できる。旧 whole-call timeoutや異なる cache 条件との速度比は計算しない"
       },
       "evidence_note": "evidence/al274-wav-writer-float-encode-proof/ の boundary-analysis/verification/ledger に照合"
+    },
+    {
+      "harness": "wav_writer_stream_order_s16_bounded_exact",
+      "property_ids": ["WAV-PCM-CONV-007"],
+      "production_subject": "WavWriter::new/write_samples/finish → WavEncoding::encode_sample → encode_pcm_s16/s24/s32/f32/f64",
+      "canonical_classification": "canonical local",
+      "requirement_state": "Required",
+      "verdict": "Pass",
+      "assurance_kind": "Bounded Exhaustive",
+      "assurance_target": "implementation",
+      "input_state_domain": "固定 stereo（channels=2）2 frame（4 samples）の symbolic f64。各 sample は全 2^64 bit pattern。sample_rate=48000 固定、encoding は proof ごとに 5 variant の 1 つ。writer backend は io::Cursor<Vec<u8>>。2 回の write_samples 呼び出しで [s0,s1]→[s2,s3] を分割。input narrowing なし",
+      "bound": "write_samples の sample loop 2 呼び出し・verify loop 4 回。unwind 16。header 44 byte + data 8..32 byte の固定小出力。任意長 stream・任意 channel/frame 数・parameter error 経路・pad byte 経路を含まない",
+      "assume_stub": "assume・stub・proof-only production 置換なし。unwinding assertions 有効",
+      "boundary_split": {
+        "Harness": "writer encode stream-order の encoding 別 5 harness",
+        "Input Domain": "各 encoding で stereo 2 frame の全 f64 bit pattern domain。f32 NaN は分類のみ",
+        "Boundary": "production WavWriter 合成 seam（header write・sample loop・Vec 連結・data_len 累積・finish backpatch）。scalar per-sample 変換は wav-writer-integer-encode/wav-writer-float-encode が所有"
+      },
+      "connection_conditions": "WavWriter::write_samples → WavEncoding::encode_sample の分岐が同じ production scalar helper を呼び、出力 byte 列の position i が sample i の期待 wire byte と一致すること。decode 側 stream-order・writer parameter/header 単体・round-trip 合成を変えないこと",
+      "unproven_scope": [
+        "任意 channel/frame 数・任意長 sample 列・任意長 stream への一般化",
+        "write_samples の is_multiple_of error 経路・WavWriter::new parameter error・finish の size limit error・pad byte 経路",
+        "W: Write+Seek の Cursor 以外の backend・seek/write error 伝播",
+        "dynamic Vec growth/allocation 一般・I/O・diagnostics",
+        "writer/reader round-trip 合成・parser integration whole-call",
+        "f32 NaN の符号・payload・quiet bit 同一性",
+        "公開 API 全体 no-panic"
+      ],
+      "mutation_evidence": {
+        "status": "Pass",
+        "summary": "write_samples の sample loop を samples.iter().rev() へ反転する production mutation を全 5 proof が VERIFICATION:- FAILED（position 対応の wire byte 不一致）で検出。byte-for-byte revert 後に 5/5 が再 Pass。",
+        "evidence_path": "evidence/al274-wav-writer-stream-order-proof/"
+      },
+      "rerun_group": "wav-writer-stream-order",
+      "evidence_path": "evidence/al274-wav-writer-stream-order-proof/kani-post-revert/verdict.json",
+      "cost": {
+        "comparability": "comparable-within-group",
+        "proof_elapsed_ms": 70358,
+        "proof_max_rss_kb": 1682624,
+        "raw_result": "VERIFICATION:- SUCCESSFUL",
+        "timed_out": false,
+        "rerun_cost": {
+          "group": "wav-writer-stream-order",
+          "selected_proofs": 5,
+          "verified_proofs": 5,
+          "total_elapsed_ms": 292635,
+          "max_observed_rss_kb": 1942716
+        },
+        "note": "同じ WSL/Kani/CBMC/ runner 条件の group内では比較できる。旧 whole-call timeoutや異なる cache 条件との速度比は計算しない"
+      },
+      "evidence_note": "evidence/al274-wav-writer-stream-order-proof/ の boundary-analysis/verification/ledger に照合"
+    },
+    {
+      "harness": "wav_writer_stream_order_s24_bounded_exact",
+      "property_ids": ["WAV-PCM-CONV-007"],
+      "production_subject": "WavWriter::new/write_samples/finish → WavEncoding::encode_sample → encode_pcm_s16/s24/s32/f32/f64",
+      "canonical_classification": "canonical local",
+      "requirement_state": "Required",
+      "verdict": "Pass",
+      "assurance_kind": "Bounded Exhaustive",
+      "assurance_target": "implementation",
+      "input_state_domain": "固定 stereo（channels=2）2 frame（4 samples）の symbolic f64。各 sample は全 2^64 bit pattern。sample_rate=48000 固定、encoding は proof ごとに 5 variant の 1 つ。writer backend は io::Cursor<Vec<u8>>。2 回の write_samples 呼び出しで [s0,s1]→[s2,s3] を分割。input narrowing なし",
+      "bound": "write_samples の sample loop 2 呼び出し・verify loop 4 回。unwind 16。header 44 byte + data 8..32 byte の固定小出力。任意長 stream・任意 channel/frame 数・parameter error 経路・pad byte 経路を含まない",
+      "assume_stub": "assume・stub・proof-only production 置換なし。unwinding assertions 有効",
+      "boundary_split": {
+        "Harness": "writer encode stream-order の encoding 別 5 harness",
+        "Input Domain": "各 encoding で stereo 2 frame の全 f64 bit pattern domain。f32 NaN は分類のみ",
+        "Boundary": "production WavWriter 合成 seam（header write・sample loop・Vec 連結・data_len 累積・finish backpatch）。scalar per-sample 変換は wav-writer-integer-encode/wav-writer-float-encode が所有"
+      },
+      "connection_conditions": "WavWriter::write_samples → WavEncoding::encode_sample の分岐が同じ production scalar helper を呼び、出力 byte 列の position i が sample i の期待 wire byte と一致すること。decode 側 stream-order・writer parameter/header 単体・round-trip 合成を変えないこと",
+      "unproven_scope": [
+        "任意 channel/frame 数・任意長 sample 列・任意長 stream への一般化",
+        "write_samples の is_multiple_of error 経路・WavWriter::new parameter error・finish の size limit error・pad byte 経路",
+        "W: Write+Seek の Cursor 以外の backend・seek/write error 伝播",
+        "dynamic Vec growth/allocation 一般・I/O・diagnostics",
+        "writer/reader round-trip 合成・parser integration whole-call",
+        "f32 NaN の符号・payload・quiet bit 同一性",
+        "公開 API 全体 no-panic"
+      ],
+      "mutation_evidence": {
+        "status": "Pass",
+        "summary": "write_samples の sample loop を samples.iter().rev() へ反転する production mutation を全 5 proof が VERIFICATION:- FAILED（position 対応の wire byte 不一致）で検出。byte-for-byte revert 後に 5/5 が再 Pass。",
+        "evidence_path": "evidence/al274-wav-writer-stream-order-proof/"
+      },
+      "rerun_group": "wav-writer-stream-order",
+      "evidence_path": "evidence/al274-wav-writer-stream-order-proof/kani-post-revert/verdict.json",
+      "cost": {
+        "comparability": "comparable-within-group",
+        "proof_elapsed_ms": 58419,
+        "proof_max_rss_kb": 1694520,
+        "raw_result": "VERIFICATION:- SUCCESSFUL",
+        "timed_out": false,
+        "rerun_cost": {
+          "group": "wav-writer-stream-order",
+          "selected_proofs": 5,
+          "verified_proofs": 5,
+          "total_elapsed_ms": 292635,
+          "max_observed_rss_kb": 1942716
+        },
+        "note": "同じ WSL/Kani/CBMC/ runner 条件の group内では比較できる。旧 whole-call timeoutや異なる cache 条件との速度比は計算しない"
+      },
+      "evidence_note": "evidence/al274-wav-writer-stream-order-proof/ の boundary-analysis/verification/ledger に照合"
+    },
+    {
+      "harness": "wav_writer_stream_order_s32_bounded_exact",
+      "property_ids": ["WAV-PCM-CONV-007"],
+      "production_subject": "WavWriter::new/write_samples/finish → WavEncoding::encode_sample → encode_pcm_s16/s24/s32/f32/f64",
+      "canonical_classification": "canonical local",
+      "requirement_state": "Required",
+      "verdict": "Pass",
+      "assurance_kind": "Bounded Exhaustive",
+      "assurance_target": "implementation",
+      "input_state_domain": "固定 stereo（channels=2）2 frame（4 samples）の symbolic f64。各 sample は全 2^64 bit pattern。sample_rate=48000 固定、encoding は proof ごとに 5 variant の 1 つ。writer backend は io::Cursor<Vec<u8>>。2 回の write_samples 呼び出しで [s0,s1]→[s2,s3] を分割。input narrowing なし",
+      "bound": "write_samples の sample loop 2 呼び出し・verify loop 4 回。unwind 16。header 44 byte + data 8..32 byte の固定小出力。任意長 stream・任意 channel/frame 数・parameter error 経路・pad byte 経路を含まない",
+      "assume_stub": "assume・stub・proof-only production 置換なし。unwinding assertions 有効",
+      "boundary_split": {
+        "Harness": "writer encode stream-order の encoding 別 5 harness",
+        "Input Domain": "各 encoding で stereo 2 frame の全 f64 bit pattern domain。f32 NaN は分類のみ",
+        "Boundary": "production WavWriter 合成 seam（header write・sample loop・Vec 連結・data_len 累積・finish backpatch）。scalar per-sample 変換は wav-writer-integer-encode/wav-writer-float-encode が所有"
+      },
+      "connection_conditions": "WavWriter::write_samples → WavEncoding::encode_sample の分岐が同じ production scalar helper を呼び、出力 byte 列の position i が sample i の期待 wire byte と一致すること。decode 側 stream-order・writer parameter/header 単体・round-trip 合成を変えないこと",
+      "unproven_scope": [
+        "任意 channel/frame 数・任意長 sample 列・任意長 stream への一般化",
+        "write_samples の is_multiple_of error 経路・WavWriter::new parameter error・finish の size limit error・pad byte 経路",
+        "W: Write+Seek の Cursor 以外の backend・seek/write error 伝播",
+        "dynamic Vec growth/allocation 一般・I/O・diagnostics",
+        "writer/reader round-trip 合成・parser integration whole-call",
+        "f32 NaN の符号・payload・quiet bit 同一性",
+        "公開 API 全体 no-panic"
+      ],
+      "mutation_evidence": {
+        "status": "Pass",
+        "summary": "write_samples の sample loop を samples.iter().rev() へ反転する production mutation を全 5 proof が VERIFICATION:- FAILED（position 対応の wire byte 不一致）で検出。byte-for-byte revert 後に 5/5 が再 Pass。",
+        "evidence_path": "evidence/al274-wav-writer-stream-order-proof/"
+      },
+      "rerun_group": "wav-writer-stream-order",
+      "evidence_path": "evidence/al274-wav-writer-stream-order-proof/kani-post-revert/verdict.json",
+      "cost": {
+        "comparability": "comparable-within-group",
+        "proof_elapsed_ms": 65403,
+        "proof_max_rss_kb": 1801404,
+        "raw_result": "VERIFICATION:- SUCCESSFUL",
+        "timed_out": false,
+        "rerun_cost": {
+          "group": "wav-writer-stream-order",
+          "selected_proofs": 5,
+          "verified_proofs": 5,
+          "total_elapsed_ms": 292635,
+          "max_observed_rss_kb": 1942716
+        },
+        "note": "同じ WSL/Kani/CBMC/ runner 条件の group内では比較できる。旧 whole-call timeoutや異なる cache 条件との速度比は計算しない"
+      },
+      "evidence_note": "evidence/al274-wav-writer-stream-order-proof/ の boundary-analysis/verification/ledger に照合"
+    },
+    {
+      "harness": "wav_writer_stream_order_float32_bounded_exact",
+      "property_ids": ["WAV-PCM-CONV-007"],
+      "production_subject": "WavWriter::new/write_samples/finish → WavEncoding::encode_sample → encode_pcm_s16/s24/s32/f32/f64",
+      "canonical_classification": "canonical local",
+      "requirement_state": "Required",
+      "verdict": "Pass",
+      "assurance_kind": "Bounded Exhaustive",
+      "assurance_target": "implementation",
+      "input_state_domain": "固定 stereo（channels=2）2 frame（4 samples）の symbolic f64。各 sample は全 2^64 bit pattern。sample_rate=48000 固定、encoding は proof ごとに 5 variant の 1 つ。writer backend は io::Cursor<Vec<u8>>。2 回の write_samples 呼び出しで [s0,s1]→[s2,s3] を分割。input narrowing なし",
+      "bound": "write_samples の sample loop 2 呼び出し・verify loop 4 回。unwind 16。header 44 byte + data 8..32 byte の固定小出力。任意長 stream・任意 channel/frame 数・parameter error 経路・pad byte 経路を含まない",
+      "assume_stub": "assume・stub・proof-only production 置換なし。unwinding assertions 有効",
+      "boundary_split": {
+        "Harness": "writer encode stream-order の encoding 別 5 harness",
+        "Input Domain": "各 encoding で stereo 2 frame の全 f64 bit pattern domain。f32 NaN は分類のみ",
+        "Boundary": "production WavWriter 合成 seam（header write・sample loop・Vec 連結・data_len 累積・finish backpatch）。scalar per-sample 変換は wav-writer-integer-encode/wav-writer-float-encode が所有"
+      },
+      "connection_conditions": "WavWriter::write_samples → WavEncoding::encode_sample の分岐が同じ production scalar helper を呼び、出力 byte 列の position i が sample i の期待 wire byte と一致すること。decode 側 stream-order・writer parameter/header 単体・round-trip 合成を変えないこと",
+      "unproven_scope": [
+        "任意 channel/frame 数・任意長 sample 列・任意長 stream への一般化",
+        "write_samples の is_multiple_of error 経路・WavWriter::new parameter error・finish の size limit error・pad byte 経路",
+        "W: Write+Seek の Cursor 以外の backend・seek/write error 伝播",
+        "dynamic Vec growth/allocation 一般・I/O・diagnostics",
+        "writer/reader round-trip 合成・parser integration whole-call",
+        "f32 NaN の符号・payload・quiet bit 同一性",
+        "公開 API 全体 no-panic"
+      ],
+      "mutation_evidence": {
+        "status": "Pass",
+        "summary": "write_samples の sample loop を samples.iter().rev() へ反転する production mutation を全 5 proof が VERIFICATION:- FAILED（position 対応の wire byte 不一致）で検出。byte-for-byte revert 後に 5/5 が再 Pass。",
+        "evidence_path": "evidence/al274-wav-writer-stream-order-proof/"
+      },
+      "rerun_group": "wav-writer-stream-order",
+      "evidence_path": "evidence/al274-wav-writer-stream-order-proof/kani-post-revert/verdict.json",
+      "cost": {
+        "comparability": "comparable-within-group",
+        "proof_elapsed_ms": 54521,
+        "proof_max_rss_kb": 1942716,
+        "raw_result": "VERIFICATION:- SUCCESSFUL",
+        "timed_out": false,
+        "rerun_cost": {
+          "group": "wav-writer-stream-order",
+          "selected_proofs": 5,
+          "verified_proofs": 5,
+          "total_elapsed_ms": 292635,
+          "max_observed_rss_kb": 1942716
+        },
+        "note": "同じ WSL/Kani/CBMC/ runner 条件の group内では比較できる。旧 whole-call timeoutや異なる cache 条件との速度比は計算しない"
+      },
+      "evidence_note": "evidence/al274-wav-writer-stream-order-proof/ の boundary-analysis/verification/ledger に照合"
+    },
+    {
+      "harness": "wav_writer_stream_order_float64_bounded_exact",
+      "property_ids": ["WAV-PCM-CONV-007"],
+      "production_subject": "WavWriter::new/write_samples/finish → WavEncoding::encode_sample → encode_pcm_s16/s24/s32/f32/f64",
+      "canonical_classification": "canonical local",
+      "requirement_state": "Required",
+      "verdict": "Pass",
+      "assurance_kind": "Bounded Exhaustive",
+      "assurance_target": "implementation",
+      "input_state_domain": "固定 stereo（channels=2）2 frame（4 samples）の symbolic f64。各 sample は全 2^64 bit pattern。sample_rate=48000 固定、encoding は proof ごとに 5 variant の 1 つ。writer backend は io::Cursor<Vec<u8>>。2 回の write_samples 呼び出しで [s0,s1]→[s2,s3] を分割。input narrowing なし",
+      "bound": "write_samples の sample loop 2 呼び出し・verify loop 4 回。unwind 16。header 44 byte + data 8..32 byte の固定小出力。任意長 stream・任意 channel/frame 数・parameter error 経路・pad byte 経路を含まない",
+      "assume_stub": "assume・stub・proof-only production 置換なし。unwinding assertions 有効",
+      "boundary_split": {
+        "Harness": "writer encode stream-order の encoding 別 5 harness",
+        "Input Domain": "各 encoding で stereo 2 frame の全 f64 bit pattern domain。f32 NaN は分類のみ",
+        "Boundary": "production WavWriter 合成 seam（header write・sample loop・Vec 連結・data_len 累積・finish backpatch）。scalar per-sample 変換は wav-writer-integer-encode/wav-writer-float-encode が所有"
+      },
+      "connection_conditions": "WavWriter::write_samples → WavEncoding::encode_sample の分岐が同じ production scalar helper を呼び、出力 byte 列の position i が sample i の期待 wire byte と一致すること。decode 側 stream-order・writer parameter/header 単体・round-trip 合成を変えないこと",
+      "unproven_scope": [
+        "任意 channel/frame 数・任意長 sample 列・任意長 stream への一般化",
+        "write_samples の is_multiple_of error 経路・WavWriter::new parameter error・finish の size limit error・pad byte 経路",
+        "W: Write+Seek の Cursor 以外の backend・seek/write error 伝播",
+        "dynamic Vec growth/allocation 一般・I/O・diagnostics",
+        "writer/reader round-trip 合成・parser integration whole-call",
+        "f32 NaN の符号・payload・quiet bit 同一性",
+        "公開 API 全体 no-panic"
+      ],
+      "mutation_evidence": {
+        "status": "Pass",
+        "summary": "write_samples の sample loop を samples.iter().rev() へ反転する production mutation を全 5 proof が VERIFICATION:- FAILED（position 対応の wire byte 不一致）で検出。byte-for-byte revert 後に 5/5 が再 Pass。",
+        "evidence_path": "evidence/al274-wav-writer-stream-order-proof/"
+      },
+      "rerun_group": "wav-writer-stream-order",
+      "evidence_path": "evidence/al274-wav-writer-stream-order-proof/kani-post-revert/verdict.json",
+      "cost": {
+        "comparability": "comparable-within-group",
+        "proof_elapsed_ms": 43934,
+        "proof_max_rss_kb": 1366332,
+        "raw_result": "VERIFICATION:- SUCCESSFUL",
+        "timed_out": false,
+        "rerun_cost": {
+          "group": "wav-writer-stream-order",
+          "selected_proofs": 5,
+          "verified_proofs": 5,
+          "total_elapsed_ms": 292635,
+          "max_observed_rss_kb": 1942716
+        },
+        "note": "同じ WSL/Kani/CBMC/ runner 条件の group内では比較できる。旧 whole-call timeoutや異なる cache 条件との速度比は計算しない"
+      },
+      "evidence_note": "evidence/al274-wav-writer-stream-order-proof/ の boundary-analysis/verification/ledger に照合"
     },
     {
       "harness": "mp4_box_header_step_exact",
@@ -10919,6 +11179,16 @@
       "evidence_path": "evidence/al274-wav-writer-float-encode-proof/kani-canonical/verdict.json",
       "lane": "post-revert-canonical"
     },
+    "wav-writer-stream-order": {
+      "verdict": "pass",
+      "selected_proofs": 5,
+      "verified_proofs": 5,
+      "total_elapsed_ms": 292635,
+      "max_observed_rss_kb": 1942716,
+      "rss_measured_proofs": 5,
+      "evidence_path": "evidence/al274-wav-writer-stream-order-proof/kani-post-revert/verdict.json",
+      "lane": "post-revert"
+    },
     "wav-chunk-scan": {
       "verdict": "pass",
       "selected_proofs": 2,
@@ -13397,6 +13667,11 @@
         "wav_decode_samples_stream_order_width32_bounded_exact",
         "wav_decode_samples_stream_order_float32_bounded_exact",
         "wav_decode_samples_stream_order_float64_bounded_exact",
+        "wav_writer_stream_order_s16_bounded_exact",
+        "wav_writer_stream_order_s24_bounded_exact",
+        "wav_writer_stream_order_s32_bounded_exact",
+        "wav_writer_stream_order_float32_bounded_exact",
+        "wav_writer_stream_order_float64_bounded_exact",
         "mp4_first_pcm_selection_len3_bounded_exact",
         "mp4_first_pcm_selection_bounded_len_exact",
         "mp4_first_pcm_selection_bounded_len6_exact",
@@ -13454,12 +13729,13 @@
         "avi_stream_clock_step_sampled_remainder_domain_exact",
         "avi_stream_clock_two_packet_unsampled_exact"
       ],
-      "current_member_count": 168,
+      "current_member_count": 173,
       "controlled_pack_verdict": "NotRun",
       "controlled_pack_elapsed_ms": null,
       "reason": "既存 controlled pack は measurement evidence に記録された当時の member 集合の実測。追加 member は別 selective lane の cost で、現行 controlled pack の wall time は未測定。合算して補間しない",
       "selective_group_evidence": [
         "evidence/al274-wav-pcm-stream-order-proof/kani-post-revert/verdict.json",
+        "evidence/al274-wav-writer-stream-order-proof/kani-post-revert/verdict.json",
         "evidence/al274-mp4-pcm-first-selection-len3/kani-post-revert/verdict.json",
         "evidence/al274-mp4-pcm-first-selection-bounded-len/kani-post-revert/verdict.json",
         "evidence/al274-mp4-pcm-first-selection-bounded-len6/kani-post-revert/verdict.json",

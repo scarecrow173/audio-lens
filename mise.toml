@@ -258,11 +258,12 @@ run = "cargo test --locked -p al-media --test formal_wav --test formal_container
 # AVI strh presence 1 件 +
 # AVI clock start 1 件 + AVI clock advance 2 件 + AVI clock composition 3 件 +
 # AVI clock accumulation 2 件 +
+# WAV writer encode stream-order 5 件 +
 # AVI Float32 NaN stereo 接続 1 件 + C1 append finite-prefix production refinement 1 件 +
 # C1 two-chunk append composition 1 件 + C1 second-chunk missing-size first-error 1 件 +
 # C1 caller-loop finite witness 2 件 + C1 accepted caller success 1 件 +
 # C1 arbitrary-prefix unit-step 1 件 + C1 caller adapter 2 件 +
-# C1 spc=2 outer-loop seam 4 件 + legacy containers 10 件の計 187 件。
+# C1 spc=2 outer-loop seam 4 件 + legacy containers 10 件の計 192 件。
 # runner は全 harness に `-Z stubbing`
 # を渡して stub attribute 機構を有効化するが、stub attribute を
 # 持たない harness の検証意味論は変わらない。
@@ -285,7 +286,8 @@ run = "cargo test --locked -p al-media --test formal_wav --test formal_container
 # `"wav-writer-integer-encode"` は
 # 同 Property の writer integer encode scalar subboundary の 3 proof、
 # `"wav-writer-float-encode"` は同 Property の writer float encode scalar
-# subboundary の 2 proof、
+# subboundary の 2 proof、`"wav-writer-stream-order"` は同 Property の
+# writer encode stream-order subboundary の 5 proof、
 # `"mp4-avi-boundary"` は MP4-BOX-002 / AVI-CHUNK-001 の
 # 2 proof、`"mp4-scan"` は MP4-SCAN-003 の 1 proof、
 # `"mp4-table-chunk-map"` は MP4-TABLE-005 stsc expansion/chunk-map
@@ -406,7 +408,7 @@ run = "cargo test --locked -p al-media --test formal_wav --test formal_container
 # (環境不在は lane 失敗ではない — POLICIES §3)。実走して
 # verification 結果が出れば pass/fail で exit 0/1 の fail-closed。
 [tasks.test-formal-kani]
-description = "al-media WAV+MP4/AVI Kani bounded proofs via env-detect (187 registry harnesses or assurance-pack alias, Issue #256/#274)"
+description = "al-media WAV+MP4/AVI Kani bounded proofs via env-detect (192 registry harnesses or assurance-pack alias, Issue #256/#274)"
 run = "node tools/run-formal-kani.mjs"
 
 # Issue #274 AC9: controlled assurance-pack cost measurement。
