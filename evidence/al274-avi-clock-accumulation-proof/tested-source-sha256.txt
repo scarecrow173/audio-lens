@@ -1,0 +1,13 @@
+# avi.rs sha256 before mutation (== post-revert, byte-for-byte verified)
+688cdc8717551261555ab3d2c8a1ca04895cb79065826fb35c04bafc51254d9b *../../crates/al-media/src/avi.rs
+4bc07f62a4e7e91aa9a69a931b03d9047a4949603e5b3d69a324a7a69ca880e6 *../../tools/run-formal-kani.mjs
+20f0f53e61c70a41871699a4287c60465762336c086141be3c3b2ba4ad2394fb *../al274-kani-coverage-matrix/build-matrix.mjs
+7644566108179528aeaccb36ec8ae4d376244da250dce781b6ed1825fffa8f0b *../al274-kani-coverage-matrix/validate-matrix.mjs
+
+# proof-surface file hashes at evidence time
+688cdc8717551261555ab3d2c8a1ca04895cb79065826fb35c04bafc51254d9b *../../crates/al-media/src/avi.rs
+4bc07f62a4e7e91aa9a69a931b03d9047a4949603e5b3d69a324a7a69ca880e6 *../../tools/run-formal-kani.mjs
+20f0f53e61c70a41871699a4287c60465762336c086141be3c3b2ba4ad2394fb *../al274-kani-coverage-matrix/build-matrix.mjs
+7644566108179528aeaccb36ec8ae4d376244da250dce781b6ed1825fffa8f0b *../al274-kani-coverage-matrix/validate-matrix.mjs
+59920f9c9452fbf35a881aa9424b2856c6e6b34f1d23fc6da1012c0acc230c19 *../../mise.toml
+69ea2fb9abd3b5a3bab1a8c5142fbc4fef2b8bc2d71300b9cdc2bfe0588923c2 *../../docs/knowledge/formal-verification.md

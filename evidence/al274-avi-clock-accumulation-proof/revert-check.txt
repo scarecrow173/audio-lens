@@ -1,0 +1,13 @@
+revert check: crates/al-media/src/avi.rs
+
+Mutation lane ran against avi.rs with the remainder-carry drop
+(see mutation-remainder-carry-drop.diff). The file was then restored from the
+pre-mutation backup and verified byte-for-byte at revert time:
+
+  pre-mutation  sha256: 688cdc8717551261555ab3d2c8a1ca04895cb79065826fb35c04bafc51254d9b
+  post-revert   sha256: 688cdc8717551261555ab3d2c8a1ca04895cb79065826fb35c04bafc51254d9b
+  -> BYTE-FOR-BYTE IDENTICAL
+
+avi.rs.before-mutation in this directory preserves the verified
+pre-mutation (= post-revert) bytes so mutation-remainder-carry-drop.diff is
+reproducible against the committed source.

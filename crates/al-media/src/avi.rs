@@ -2114,6 +2114,71 @@ mod proofs {
 
     #[kani::proof]
     #[kani::solver(bitwuzla)]
+    fn avi_stream_clock_step_sampled_remainder_domain_exact() {
+        let scale: u32 = kani::any();
+        let sample_size: u32 = kani::any();
+        kani::assume(sample_size != 0);
+        let body_len32: u32 = kani::any();
+        let tick: i64 = kani::any();
+        let initial_remainder: u128 = kani::any();
+        kani::assume(initial_remainder < u128::from(sample_size));
+        let clock = AviStreamClock {
+            tick,
+            remainder: initial_remainder,
+        };
+
+        if let Ok((_, post)) = avi_stream_clock_step(scale, sample_size, body_len32 as usize, clock)
+        {
+            // A successful sampled step leaves remainder = numerator %
+            // sample_size, so the post-state re-establishes the
+            // remainder < sample_size precondition that packet_ticks
+            // relies on for every subsequent packet of the same stream.
+            assert!(post.remainder < u128::from(sample_size));
+        }
+    }
+
+    #[kani::proof]
+    fn avi_stream_clock_two_packet_unsampled_exact() {
+        let scale: u32 = kani::any();
+        let body_len1: u32 = kani::any();
+        let body_len2: u32 = kani::any();
+        let tick: i64 = kani::any();
+        let initial_remainder: u128 = kani::any();
+        let clock = AviStreamClock {
+            tick,
+            remainder: initial_remainder,
+        };
+
+        let actual = match avi_stream_clock_step(scale, 0, body_len1 as usize, clock) {
+            Ok((returned1, post1)) => {
+                match avi_stream_clock_step(scale, 0, body_len2 as usize, post1) {
+                    Ok((returned2, post2)) => Ok((returned1, returned2, post2)),
+                    Err(error) => Err(error),
+                }
+            }
+            Err(error) => Err(error),
+        };
+
+        let advance = i64::from(scale);
+        let expected = match tick.checked_add(advance) {
+            None => Err(AviStreamClockError::ClockAdd),
+            Some(tick1) => match tick1.checked_add(advance) {
+                None => Err(AviStreamClockError::ClockAdd),
+                Some(tick2) => Ok((
+                    tick,
+                    tick1,
+                    AviStreamClock {
+                        tick: tick2,
+                        remainder: initial_remainder,
+                    },
+                )),
+            },
+        };
+        assert_eq!(actual, expected);
+    }
+
+    #[kani::proof]
+    #[kani::solver(bitwuzla)]
     fn avi_tick_advance_sampled_exact() {
         let scale: u32 = kani::any();
         let sample_size: u32 = kani::any();

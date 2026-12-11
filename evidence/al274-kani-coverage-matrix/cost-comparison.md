@@ -35,6 +35,7 @@
 | `avi-clock-start` | canonical-or-final | pass | 1/1 | 13.097 s | 255816 KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |
 | `avi-clock-advance` | canonical-or-final | pass | 2/2 | 19.375 s | 356252 KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |
 | `avi-clock-composition` | post-revert | pass | 3/3 | 47.137 s | 323176 KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |
+| `avi-clock-accumulation` | post-revert | pass | 2/2 | 18.407 s | 359416 KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |
 | `mp4-pcm-declaration` | post-revert | pass | 2/2 | 19.373 s | 315984 KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |
 | `mp4-pcm-first-selection` | post-revert | pass | 1/1 | 9.916 s | 347564 KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |
 | `mp4-pcm-first-selection-len3` | post-revert | pass | 1/1 | 22.815 s | 316368 KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |

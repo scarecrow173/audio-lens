@@ -82,6 +82,8 @@ const verdictPath = {
   "avi-clock-start": "evidence/al274-avi-clock-start-proof/avi-clock-start/verdict.json",
   "avi-clock-advance": "evidence/al274-avi-clock-advance-proof/avi-clock-advance/verdict.json",
   "avi-clock-composition": "evidence/al274-avi-clock-composition-proof/post-revert/verdict.json",
+  "avi-clock-accumulation":
+    "evidence/al274-avi-clock-accumulation-proof/kani-post-revert/verdict.json",
   "mp4-pcm-declaration": "evidence/al274-mp4-pcm-declaration-proof/kani-post-revert/verdict.json",
   "mp4-pcm-first-selection":
     "evidence/al274-mp4-pcm-first-selection-proof/kani-post-revert/verdict.json",
@@ -2727,6 +2729,30 @@ const groupMeta = {
     "evidence/al274-avi-clock-composition-proof/",
     "post-state 更新の checked_add を wrapping_add へ変える mutationを sampled/unsampled step proof が検出。byte-for-byte revert 後の lane で再 Pass。",
   ),
+  "avi-clock-accumulation": meta(
+    ["AVI-TIME-004"],
+    "crates/al-media/src/avi.rs avi_stream_clock_step",
+    "two-packet unsampled は full u32 dwScale と 2 packet 分の full u32 payload length、full i64 current tick、full u128 remainder。sampled remainder-domain は full u32 dwScale/dwSampleSize/payload length、full i64 current tick、内部事前条件 remainder < dwSampleSize を満たす全 remainder",
+    "two-packet unsampled は反復なしの 2 step state composition。sampled remainder-domain は 1 step の post-condition のみ",
+    "assume は sampled pre-state remainder < dwSampleSize の内部 state 事前条件のみ。stub・proof-only production 置換なし",
+    [
+      "unsampled 2-packet composition + sampled remainder-domain の 2 harness",
+      "payload length は AVI chunk size 由来の全 u32。current tick は非負 invariant へ narrow しない full i64",
+      "production packet_ticks が使う scalar state seam。sampled 2-packet 合成・3 packet 以上の任意長 accumulation・stream separation/parser integration を除外",
+    ],
+    "packet_ticks が stream ごとに avi_stream_clock_initial/step を packet 順に呼び、成功時だけ clock state を commit し、AviStreamClockError を既存 malformed reason へ写像すること。sampled step の post-remainder < dwSampleSize 正規化が次 packet の事前条件を再成立させること",
+    [
+      "sampled 2-packet 合成（600 秒 budget を 3 solver で超過実測、ClockAdvance 経路を保持する full u32 領域では証明不能）",
+      "3 packet 以上の任意長 packet 列の accumulation invariant・termination/overflow invariant",
+      "packet_ticks/stream_timings の Vec commit・stream separation/interleaving",
+      "parser integration",
+      "PCM/video",
+      "I/O/allocation/diagnostic",
+      "公開 API 全体 no-panic",
+    ],
+    "evidence/al274-avi-clock-accumulation-proof/",
+    "avi_stream_clock_step の remainder carry を断つ mutation（clock.remainder の代わりに 0 を seed）を two-packet unsampled proof が検出。byte-for-byte revert 後の lane で再 Pass。",
+  ),
 };
 
 const floatOrderMeta = meta(
@@ -3140,7 +3166,7 @@ const connectionOverride = {
   "MP4-PCM-EXTRACT-007":
     "C1 table→map、C2 description index→filter/copy、C3 bytes/layout→validation、C4 width/layout→scalar、C5 sample index→frame/channel、C6 parser→first PCM selection。C1 table/caller-loop と C2 の独立モデルの帰納義務、C5 の整数算術モデルは Pass。C1/C2/C5 の production 対応は Required/NotRun",
   "AVI-TIME-004":
-    "packet_ticks が avi_stream_clock_initial/step の production seam を使い、scalar error を既存 malformed reason へ写像すること。1 packet state composition は Pass、複数 packet accumulation/stream separation/parser integration の接続は未証明",
+    "packet_ticks が avi_stream_clock_initial/step の production seam を使い、scalar error を既存 malformed reason へ写像すること。1 packet state composition、unsampled 2 packet 逐次適用の bounded accumulation、sampled post-remainder の dwSampleSize 未満正規化は Pass、sampled 2 packet 合成・任意長 accumulation/stream separation/parser integration の接続は未証明",
 };
 const unprovenOverride = {
   "WAV-FMT-005": groupMeta["wav-fmt"].unproven_scope,
@@ -3234,7 +3260,8 @@ const unprovenOverride = {
     "公開 API 全体 no-panic",
   ],
   "AVI-TIME-004": [
-    "複数 packet の accumulation invariant",
+    "sampled 2 packet 合成（budget 超過実測）",
+    "任意長 packet 列の accumulation invariant（unsampled 2 packet bounded composition は Pass）",
     "任意長 packet 列の termination/overflow invariant",
     "stream separation/interleaving",
     "PCM/parser integration",

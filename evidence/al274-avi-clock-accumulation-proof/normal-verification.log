@@ -1,0 +1,57 @@
+=== mise run fmt ===
+             // A successful sampled step leaves remainder = numerator %
+             // sample_size, so the post-state re-establishes the
+[fmt] ERROR task failed
+fmt_exit=0
+
+=== mise run check al-media ===
+[check] $ cargo check --locked --all-targets -p al-media
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 7.94s
+mbx[savings]: 523387 compilations. rustc did each once; mbx did the rest of the showing up.
+check_exit=0
+
+=== mise run lint al-media ===
+[lint] $ if [ "$#" -lt 1 ]; then
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.34s
+mbx[savings]: escorted 30.7 TiB logical of ownerless outputs off the premises.
+lint_exit=0
+
+=== mise run test al-media ===
+running 8 tests
+test avi_first_audio_error_precedence_survives_partial_ingest ... ok
+test compressed_audio_is_an_observation_not_an_error ... ok
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.30s
+running 11 tests
+test writer_parameter_errors_preserve_kind_message_and_precedence ... ok
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.28s
+running 12 tests
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+running 10 tests
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.34s
+running 47 tests
+test incomplete_sample_table_is_structural_error_not_track_fallback ... ok
+test result: ok. 47 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.24s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.23s
+running 3 tests
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+running 13 tests
+test native_registry_resolves_and_corruption_errors_at_the_backend ... ok
+test avi_audio_errors_are_typed_and_independent_clocks_survive ... ok
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+running 4 tests
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test_exit=0
+
+=== mise run test-formal ===
+running 8 tests
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+running 11 tests
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+running 3 tests
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test_formal_exit=0
+
+=== mise exec -- node --check tools/run-formal-kani.mjs ===
+nodecheck_exit=0

@@ -197,8 +197,8 @@ mise run test-formal-kani   # Kani bounded proofs, environment-gated
   `~/.local/bin`. Without it the harness fails closed to `not_run`.
   The solver is proof technology only — it does not narrow the input
   domain, oracle, or boundary.
-- The runner's `HARNESSES` array is the registry: 185 harnesses
-  (166 local proofs + 19 legacy inventory). The consolidated Property/cost matrix is
+- The runner's `HARNESSES` array is the registry: 187 harnesses
+  (168 local proofs + 19 legacy inventory). The consolidated Property/cost matrix is
   `evidence/al274-kani-coverage-matrix/coverage-matrix.json`; local proof
   Pass applies only to the declared input domain/bound/boundary and must not
   be read as dynamic arbitrary length, parser integration, public API
@@ -521,13 +521,17 @@ mise run test-formal-kani   # Kani bounded proofs, environment-gated
   `AL_KANI_HARNESS_GROUP="avi-clock-composition"` selects the three Required
   AVI-TIME-004 stream clock state composition proofs
   (`avi_stream_clock_initial_exact`, `avi_stream_clock_step_sampled_exact`,
-  and `avi_stream_clock_step_unsampled_exact`). The WAV proofs and the audio strf declaration proof are registered in
+  and `avi_stream_clock_step_unsampled_exact`);
+  `AL_KANI_HARNESS_GROUP="avi-clock-accumulation"` selects the two Required
+  AVI-TIME-004 accumulation proofs
+  (`avi_stream_clock_step_sampled_remainder_domain_exact` and
+  `avi_stream_clock_two_packet_unsampled_exact`). The WAV proofs and the audio strf declaration proof are registered in
   `crates/al-media/src/wav.rs`; the MP4 scan/boundary/table/PCM declaration/first-selection/extraction and AVI boundary/tag/scan/stream declaration proofs are
   registered in `crates/al-media/src/mp4.rs` and
   `crates/al-media/src/avi.rs`; the format signature proof is registered in
   `crates/al-media/src/format.rs`. The two selection variables are mutually
   exclusive; unregistered names or groups are fail-closed `not_run`,
-  and leaving both unset runs all 179. Treat the unset full lane as the
+  and leaving both unset runs all 187. Treat the unset full lane as the
   current operational registry run, not as the assurance-pack acceptance
   shape: legacy inventory is excluded from Required assurance accounting,
   while Required local proofs are rerun by the property-local groups above.
@@ -757,6 +761,23 @@ mise run test-formal-kani   # Kani bounded proofs, environment-gated
   multi-packet accumulation, stream separation, parser integration, PCM, or
   the full parser. See `evidence/al274-avi-clock-composition-proof/` for the
   boundary and mutation.
+- For changes to AVI stream clock accumulation across packets, run
+  `AL_KANI_HARNESS_GROUP=avi-clock-accumulation AL_KANI_TIMEOUT_MS=600000 mise run test-formal-kani`.
+  Check the raw proof result and the budget (at most 600 seconds, peak RSS
+  below 4 GiB). The unsampled harness applies `avi_stream_clock_step`
+  twice on the same stream clock and checks the composed
+  `(returned1, returned2, post2)` result against an independent oracle,
+  including per-step error precedence and remainder invariance; the
+  sampled harness checks that a successful step's post-remainder stays
+  below `sample_size`, re-establishing the next packet's precondition.
+  The sampled two-packet composition was measured infeasible inside the
+  budget and remains NotRun. Rerun `avi-clock-composition`,
+  `avi-clock-advance`, and `mise run test al-media` for the connection to
+  `packet_ticks`. Do not extend these proofs to sampled two-packet
+  composition, three-or-more packet accumulation, stream
+  separation/interleaving, parser integration, PCM, or the full parser.
+  See `evidence/al274-avi-clock-accumulation-proof/` for the boundary and
+  mutation.
 - Two registered WAV proofs —
   `wav_reads_never_panics_unsigned` and
   `read_wav_range_never_panics_signed` — carry
