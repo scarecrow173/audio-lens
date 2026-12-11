@@ -44,7 +44,7 @@ relations:
 
 本書は、WAV/MP4/AVI Media Parser の Property について、何を Kani で網羅的に証明し、何を proptest/Fuzzing/統合テストに委ね、どこに Lean 等のより強い手法を検討し、どこに形式的検証を適用しないかを定める。判定単位は API やファイルではなく Property と、その保証を構成する局所契約である。
 
-本書は検証境界と粒度の正本である。`tools/run-formal-kani.mjs`、harness 実装、実行時間の履歴は実装・証跡側の記録であり、それらが変わっても本書の保証範囲を自動的に拡張しない。`docs/specs/formal-verification.md` は Property ごとの詳細な旧来仕様を保持し、本書は実行境界の分類を正本化する。現在の registry/evidence 照合結果は `evidence/al274-kani-coverage-matrix/` に固定し、両者が矛盾する場合は次の sync commit で修正する。audio-lens#278 が担う最終的な文書責務分離は本書では先取りしない。
+本書は検証境界と粒度の正本である。`tools/run-formal-kani.mjs`、harness 実装、実行時間の履歴は実装・証跡側の記録であり、それらが変わっても本書の保証範囲を自動的に拡張しない。`docs/specs/formal-verification.md` は audio-lens#278 で Verification Specification(検証仕様書)として再構成され、検証対象・Property Catalog・対象別の設計要約・保証網羅・実行予算・証跡参照を持つ。Property ごとの詳細な旧来仕様の保持先は coverage matrix の `harnesses` 行へ移り、本書は実行境界の分類を正本化し続ける。現在の registry/evidence 照合結果は `evidence/al274-kani-coverage-matrix/` に固定し、両者が矛盾する場合は次の sync commit で修正する。
 
 ## 用語と判定軸
 
@@ -93,7 +93,7 @@ Kani local proof の第一候補は次の性質である。
 
 ### 現行 assurance pack の成立状況
 
-現行 registry は 125 canonical harness、106 local proof、19 legacy inventory、spike excluded 12 件である。直近の変更は MP4-TABLE-005 finite-shape proof-cost decomposition と、それに伴う C1 production seam の direct mutable-state 表現への同期である。local proof の Pass は各境界の実行証跡で判断する。legacy の `detect_format_signature_rules` のみ small legacy Pass、残りは timeout/NotRun evidence である。30 Property の coverage matrix は正規 proptest 14 件と deterministic regression 22 件を分けて数える。現行 106 member controlled pack は `controlled-assurance-pack-2026-12-09T19-34-42-250Z` で実測済みである。106/106 Pass、lane wall time 3119.432 s、observed attempt elapsed 3117.062 s、max observed proof RSS 4215860 KiB。過去の 85 member 測定とは集合と cache/lane 条件が違い、wall time の速度比には使わない。
+現行 registry は 134 canonical harness、115 local proof、19 legacy inventory、spike excluded 12 件である(matrix 2026-12-10 生成の照合値)。直近の変更は MP4-TABLE-005 finite-shape proof-cost decomposition と、それに伴う C1 production seam の direct mutable-state 表現への同期である。local proof の Pass は各境界の実行証跡で判断する。legacy の `detect_format_signature_rules` のみ small legacy Pass、残りは timeout/NotRun evidence である。30 Property の coverage matrix は正規 proptest 14 件と deterministic regression 23 件を分けて数える。controlled pack の最新実測は SHA `3d117baf` の 106 member lane `controlled-assurance-pack-2026-12-09T19-34-42-250Z` で、106/106 Pass、lane wall time 3119.432 s、observed attempt elapsed 3117.062 s、max observed proof RSS 4215860 KiB。その後追加された 9 member を含む現行 115 member pack の controlled 再測定は NotRun であり、selective lane の実測を合算しない。過去の 85 member 測定とは集合と cache/lane 条件が違い、wall time の速度比には使わない。
 
 2026-12-10 時点の照合正本は `evidence/al274-kani-coverage-matrix/coverage-matrix.json` / `coverage-matrix.md` / `cost-comparison.md` である。matrix は各 harness の Property ID、production subject、requirement state、verdict、assurance kind、input/state domain、bound、assume/stub、boundary split、接続条件、未証明 scope、mutation evidence、rerun group、evidence path、cost comparability を保持し、`validate-matrix.mjs` が runner registry・group・spike exclusion・proptest inventory・evidence path existence を fail-closed で照合する。
 
@@ -306,7 +306,7 @@ Lean の導入候補は、Kani の bounded model checking では任意長・任�
 - Lean 等の強い手法を導入するか、導入対象を何に限定するか。
 - 4 要素以上の scan/iteration、nested walker、任意長 copy/dynamic Vec をどこまで local model で拡張するか。
 - legacy whole-call proof を runner registry から物理削除する時期。代替 assurance と Required 判定が揃うまで退役判断は個別に行う。
-- 既存 `docs/specs/formal-verification.md` との統合方法。変更中の文書との競合を避け、後続 sliceで統合する。
+- 既存 `docs/specs/formal-verification.md` との統合方法 → audio-lens#278 で解決済み。同書は Verification Specification として再構成され、per-Property の詳細は本書の対応表と coverage matrix が担う。
 
 ## RF 還元判定
 
