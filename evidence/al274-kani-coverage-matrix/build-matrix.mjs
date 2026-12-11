@@ -58,6 +58,7 @@ const verdictPath = {
   "wav-pcm-conversion": "evidence/al274-wav-pcm-conversion-proof/kani-canonical/verdict.json",
   "wav-pcm-float-conversion":
     "evidence/al274-wav-float-conversion-proof/kani-canonical/verdict.json",
+  "wav-pcm-stream-order": "evidence/al274-wav-pcm-stream-order-proof/kani-post-revert/verdict.json",
   "wav-writer-integer-encode":
     "evidence/al274-wav-writer-integer-encode-proof/kani-canonical/verdict.json",
   "wav-writer-float-encode":
@@ -493,6 +494,30 @@ const groupMeta = {
     ],
     "evidence/al274-wav-float-conversion-proof/",
     "f32 little-endian byte order を反転する production mutation を float32 proof が VERIFICATION:- FAILED で検出。byte-for-byte revert 後に 2/2 が再 Pass。",
+  ),
+  "wav-pcm-stream-order": meta(
+    ["WAV-PCM-CONV-007"],
+    "decode_samples / sample_layout / validate_wav_sample_layout / decode_wav_pcm_*_sample",
+    "固定 stereo（channels=2）2 frame（4 samples）の symbolic PCM stream。data は最大 32 byte の alphabet byte（8 値）列、fmt は 6 layout の受理済み固定宣言。input narrowing なし",
+    "4 sample の chunks_exact loop と oracle 照合 loop。oracle 内 bit loop は width 依存（整数/u64 wire は unwind 10、f32 widen oracle は unwind 24）。任意長 stream・任意 channel/frame 数・全 bit pattern domain は含まない",
+    "assume・fmt/alloc/IO stub・proof-only production 置換なし。unwinding assertions 有効",
+    [
+      "decode_samples stream-order の 6 layout harness",
+      "各 layout で stereo 2 frame の alphabet byte domain。frame 境界（block_align 倍数）違反の mid-frame 拒否を含む",
+      "production decode_samples 合成 seam。scalar per-sample 変換は wav-pcm-conversion/wav-pcm-float-conversion が所有",
+    ],
+    "decode_wav/read_wav_range → decoded() → decode_samples の呼び出し経路が同じ production seam を使い、layout validation、frame alignment、error kind/message、sample format/codec 名を変えないこと",
+    [
+      "任意 channel/frame 数・任意長 stream への一般化",
+      "data byte の全 256 値 domain（alphabet 8 値に限定）",
+      "fmt field の symbolic 化・不正 layout",
+      "chunk scan/parser integration whole-call",
+      "writer encode/round-trip",
+      "diagnostics/I/O/allocation",
+      "公開 API 全体 no-panic",
+    ],
+    "evidence/al274-wav-pcm-stream-order-proof/",
+    "decode_samples の s16 dispatch byte order を [raw[0], raw[1]] から [raw[1], raw[0]] へ反転する production mutation を width16 proof が VERIFICATION:- FAILED（assertion failed: samples[i].to_bits() == bits）で検出。byte-for-byte revert 後に 6/6 が再 Pass。",
   ),
   "wav-writer-integer-encode": meta(
     ["WAV-PCM-CONV-007"],
@@ -3023,6 +3048,18 @@ function allocationFor(id) {
       deferred_scope: "任意長 copy、一般の Vec growth、parser 全体の symbolic proof",
     };
   }
+  if (id === "WAV-PCM-CONV-007") {
+    return {
+      kani_exhaustive_scope:
+        "decode/encode scalar helper の全 bit pattern に加え、decode_samples の固定 stereo 2 frame × 6 layout stream-order（alphabet byte domain）と mid-frame 拒否",
+      bounded_model_scope:
+        "decode_samples の sample loop/frame interleave は stereo 2 frame に固定。encode 側は scalar helper のみで writer 全体 loop は含まない",
+      proptest_integration_scope:
+        "WavWriter→decode_wav round-trip と公開 reader/writer 接続の proptest・deterministic oracle が補完する",
+      lean_candidate_scope: "任意長 stream・任意 channel/frame 数の帰納証明は本 slice で導入しない",
+      deferred_scope: groupMeta["wav-pcm-stream-order"].unproven_scope.join("、"),
+    };
+  }
   if (id === "WAV-FMT-005" || id === "WAV-WRITER-009") {
     const fmt = id === "WAV-FMT-005";
     return {
@@ -3097,7 +3134,7 @@ const connectionOverride = {
   "WAV-PCM-LAYOUT-006":
     "sample_layout/decode_samples/decode_waveformatex/decoder 経路が同じ scalar validation helper を使い、error kind/message/precedence を変えないこと",
   "WAV-PCM-CONV-007":
-    "decode_samples の integer/float arm と、WavWriter::write_samples が使う WavEncoding::encode_sample の integer/float 分岐が、それぞれ同じ production scalar helper を呼ぶこと。layout/frame alignment、error kind/message、sample format/codec 名、writer output を変えないこと",
+    "decode_samples の integer/float arm と、WavWriter::write_samples が使う WavEncoding::encode_sample の integer/float 分岐が、それぞれ同じ production scalar helper を呼ぶこと。decode_samples stream-order proof は同じ production seam を stereo 2 frame の bounded domain で呼び、samples[i] の wire 位置対応・sample_format/codec・mid-frame 拒否を照合する。layout/frame alignment、error kind/message、sample format/codec 名、writer output を変えないこと",
   "MP4-TABLE-005":
     "parser が stts/ctts/stsz count 一致と stsc/stsz 写像数を保証し、pts_series と build_chunk_map を production timing/extraction path から呼ぶこと。finite-shape proof は fixed structural representative、mp4_chunk_map_prefix_step_bounded_exact は prefix 保持の 1 transition、parser oracle は実 decode_mp4 の受理/拒否接続観測。任意長合成は documented induction、whole-call symbolic proof は Deferred",
   "MP4-PCM-EXTRACT-007":
@@ -3113,8 +3150,8 @@ const unprovenOverride = {
     "公開無変換転送 API の設計・接続検証は Required/NotRun",
     "WAV-WRITER-009 parameter/header/backpatch/padding",
     "writer/reader round-trip 全体",
-    "data length/frame alignment",
-    "frame interleaving/sample loop ordering",
+    "data length/frame alignment の任意長・任意 shape への一般化（固定 stereo 2 frame の mid-frame 拒否は Pass）",
+    "frame interleaving/sample loop ordering の任意 channel/frame 数・任意長 stream・alphabet 外 byte domain への一般化（固定 stereo 2 frame × 6 layout は Pass）",
     "dynamic Vec decode/任意長 stream",
     "chunk scan/parser integration",
     "diagnostics",

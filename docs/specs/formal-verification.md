@@ -269,6 +269,7 @@ suite と `#[cfg(kani)]` bounded proof harness を同居させる。
 | `wav_chunk_role`/`wav_required_chunks` | WAV-FMT-005 | 全 tag/presence/body length・固定 16B fmt prefix・全 u64 data extent | data extent/frame alignment(`WavDataLayout` の別境界)・whole-call・任意回数 scan |
 | writer parameter gate + 固定 44B header + finish/pad/backpatch | WAV-WRITER-009 | 全 5 encoding・全 u16 channels・全 u32 sample rate・全 u64 data length | whole-call symbolic proof・dynamic arbitrary length sample loop・PCM conversion/round-trip |
 | `decode_wav_pcm_{u8,s16,s24,s32,f32,f64}_sample` | WAV-PCM-CONV-007 | 幅別 fixed symbolic byte storage の全 bit pattern。f32 NaN は分類のみ | writer encode・frame interleaving・Vec decode・parser integration・Property 全体 |
+| `decode_samples`(PCM stream 合成) | WAV-PCM-CONV-007 | 固定 stereo 2 frame(4 samples)×6 layout の alphabet byte domain。samples[i] の wire 位置対応・sample_format/codec・mid-frame 拒否 | 任意 channel/frame 数・任意長 stream・alphabet 外 byte domain・fmt symbolic・chunk scan/parser integration・Property 全体 |
 | `encode_pcm_{s16,s24,s32}` / `encode_pcm_{f32,f64}` | WAV-PCM-CONV-007 | native-scale `f64` 全 bit pattern、assume なし | writer parameter/header/backpatch(WAV-WRITER-009)・round-trip 合成 |
 | 署名 predicate(§4.4 と共有) | WAV-SIG-001 | full `usize` length × symbolic 12B prefix | signature は decode capability を意味しない |
 
@@ -458,8 +459,8 @@ matrix(2026-12-10 生成、baseline `3d117baf`)の集計:
 
 | 系列 | 件数 | 意味 |
 | --- | --- | --- |
-| canonical harness | 179 | runner registry の現行全登録数 |
-| canonical local proof | 160 | Required assurance の計算対象。個別 verdict は matrix/evidence |
+| canonical harness | 185 | runner registry の現行全登録数 |
+| canonical local proof | 166 | Required assurance の計算対象。個別 verdict は matrix/evidence |
 | legacy inventory | 19 | 旧来 whole-call proof。Required assurance 計算から外す(§5.2) |
 | spike excluded | 12 | 実験用。canonical と別集計、registry 非混入 |
 | 正規 proptest | 14 | Property Tested の主保証 |
@@ -565,9 +566,9 @@ fmt stub の条件付き保証・局所 proof と公開 API no-panic の区別�
   (`controlled-assurance-pack-2026-12-09T19-34-42-250Z`、106/106
   Pass、lane wall time 3119.432 s、max observed proof RSS
   4215860 KiB)。その後
-  len3..len64 tail-window と C6 track-inclusion predicate の計 54 proof
-  が selective lane で追加され、現行 registry は 160 local proof
-  である。160 member pack 全体の
+  len3..len64 tail-window・C6 track-inclusion predicate・WAV decode_samples
+  stream-order の計 60 proof が selective lane で追加され、現行 registry は
+  166 local proof である。166 member pack 全体の
   controlled 再測定は NotRun であり、追加 member の selective 実測を
   合算して pack cost を推定・補間しない(matrix
   `cost_matrix.current_registry_extension`)。

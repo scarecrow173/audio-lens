@@ -218,6 +218,14 @@ const WAV_PCM_FLOAT_CONVERSION_HARNESSES = [
   "wav_pcm_float32_sample_exact",
   "wav_pcm_float64_sample_exact",
 ];
+const WAV_PCM_STREAM_ORDER_HARNESSES = [
+  "wav_decode_samples_stream_order_width8_bounded_exact",
+  "wav_decode_samples_stream_order_width16_bounded_exact",
+  "wav_decode_samples_stream_order_width24_bounded_exact",
+  "wav_decode_samples_stream_order_width32_bounded_exact",
+  "wav_decode_samples_stream_order_float32_bounded_exact",
+  "wav_decode_samples_stream_order_float64_bounded_exact",
+];
 const WAV_WRITER_INTEGER_ENCODE_HARNESSES = [
   "wav_writer_integer_sample_width16_exact",
   "wav_writer_integer_sample_width24_exact",
@@ -513,6 +521,7 @@ const HARNESS_GROUPS = {
   "wav-writer-structure": WAV_WRITER_STRUCTURE_HARNESSES,
   "wav-pcm-conversion": WAV_PCM_CONVERSION_HARNESSES,
   "wav-pcm-float-conversion": WAV_PCM_FLOAT_CONVERSION_HARNESSES,
+  "wav-pcm-stream-order": WAV_PCM_STREAM_ORDER_HARNESSES,
   "wav-writer-integer-encode": WAV_WRITER_INTEGER_ENCODE_HARNESSES,
   "wav-writer-float-encode": WAV_WRITER_FLOAT_ENCODE_HARNESSES,
   "mp4-avi-boundary": MP4_AVI_BOUNDARY_HARNESSES,
@@ -632,6 +641,7 @@ const HARNESSES = [
   ...WAV_WRITER_STRUCTURE_HARNESSES,
   ...WAV_PCM_CONVERSION_HARNESSES,
   ...WAV_PCM_FLOAT_CONVERSION_HARNESSES,
+  ...WAV_PCM_STREAM_ORDER_HARNESSES,
   ...WAV_WRITER_INTEGER_ENCODE_HARNESSES,
   ...WAV_WRITER_FLOAT_ENCODE_HARNESSES,
   ...MP4_AVI_BOUNDARY_HARNESSES,

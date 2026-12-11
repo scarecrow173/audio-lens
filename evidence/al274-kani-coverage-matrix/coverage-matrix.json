@@ -21,8 +21,8 @@
     ]
   },
   "counts": {
-    "canonical_harnesses": 179,
-    "canonical_local": 160,
+    "canonical_harnesses": 185,
+    "canonical_local": 166,
     "legacy_inventory": 19,
     "deferred_classification": 0,
     "retired_candidate_classification": 0,
@@ -36,7 +36,7 @@
     "selection": "AL_KANI_HARNESS_GROUPまたはAL_KANI_HARNESSES。unknownはfail-closed not_run。groupとsubsetは排他",
     "assurance_pack_shape": "Required local proofをgroupで選択再実行し、legacy inventoryはRequired assurance計算から外す。全件laneはlegacy timeoutを含む運用確認であって assurance pack Passの同義語ではない",
     "daily_aggregation": "Daily Full CIへ集約する設計契約を文書化するだけで、CI/workflowやrunner semanticsはこの sliceで変更しない",
-    "full_lane_note": "未指定全件実行は179件を逐次実行する現行runner semantics。本matrixはそのregistry coverageを照合するが、legacy timeoutを完了コストにしない"
+    "full_lane_note": "未指定全件実行は185件を逐次実行する現行runner semantics。本matrixはそのregistry coverageを照合するが、legacy timeoutを完了コストにしない"
   },
   "properties": [
     {
@@ -203,6 +203,12 @@
         "wav_pcm_integer_sample_width32_exact",
         "wav_pcm_float32_sample_exact",
         "wav_pcm_float64_sample_exact",
+        "wav_decode_samples_stream_order_width8_bounded_exact",
+        "wav_decode_samples_stream_order_width16_bounded_exact",
+        "wav_decode_samples_stream_order_width24_bounded_exact",
+        "wav_decode_samples_stream_order_width32_bounded_exact",
+        "wav_decode_samples_stream_order_float32_bounded_exact",
+        "wav_decode_samples_stream_order_float64_bounded_exact",
         "wav_writer_integer_sample_width16_exact",
         "wav_writer_integer_sample_width24_exact",
         "wav_writer_integer_sample_width32_exact",
@@ -210,20 +216,20 @@
         "wav_writer_float64_sample_exact"
       ],
       "method_allocation": {
-        "kani_exhaustive_scope": "scalar/fixed-width/finite compositionの declared local subboundary",
-        "bounded_model_scope": "反復を含まない scalar/fixed prefix が中心",
-        "proptest_integration_scope": "local proofと production integration をつなぐ補完保証",
-        "lean_candidate_scope": "任意長/任意回数の termination・accumulation・overflow invariant。採否は未決定で Required ではない",
-        "deferred_scope": "公開 API 全体 no-panic、dynamic arbitrary length、parser integration全体、diagnostics、I/O、allocationの symbolic whole-call proof"
+        "kani_exhaustive_scope": "decode/encode scalar helper の全 bit pattern に加え、decode_samples の固定 stereo 2 frame × 6 layout stream-order（alphabet byte domain）と mid-frame 拒否",
+        "bounded_model_scope": "decode_samples の sample loop/frame interleave は stereo 2 frame に固定。encode 側は scalar helper のみで writer 全体 loop は含まない",
+        "proptest_integration_scope": "WavWriter→decode_wav round-trip と公開 reader/writer 接続の proptest・deterministic oracle が補完する",
+        "lean_candidate_scope": "任意長 stream・任意 channel/frame 数の帰納証明は本 slice で導入しない",
+        "deferred_scope": "任意 channel/frame 数・任意長 stream への一般化、data byte の全 256 値 domain（alphabet 8 値に限定）、fmt field の symbolic 化・不正 layout、chunk scan/parser integration whole-call、writer encode/round-trip、diagnostics/I/O/allocation、公開 API 全体 no-panic"
       },
-      "connection_conditions": "decode_samples の integer/float arm と、WavWriter::write_samples が使う WavEncoding::encode_sample の integer/float 分岐が、それぞれ同じ production scalar helper を呼ぶこと。layout/frame alignment、error kind/message、sample format/codec 名、writer output を変えないこと",
+      "connection_conditions": "decode_samples の integer/float arm と、WavWriter::write_samples が使う WavEncoding::encode_sample の integer/float 分岐が、それぞれ同じ production scalar helper を呼ぶこと。decode_samples stream-order proof は同じ production seam を stereo 2 frame の bounded domain で呼び、samples[i] の wire 位置対応・sample_format/codec・mid-frame 拒否を照合する。layout/frame alignment、error kind/message、sample format/codec 名、writer output を変えないこと",
       "unproven_scope": [
         "公開数値経路の固定 Float32 入力は Example Tested Pass。任意入力の合成は未証明",
         "公開無変換転送 API の設計・接続検証は Required/NotRun",
         "WAV-WRITER-009 parameter/header/backpatch/padding",
         "writer/reader round-trip 全体",
-        "data length/frame alignment",
-        "frame interleaving/sample loop ordering",
+        "data length/frame alignment の任意長・任意 shape への一般化（固定 stereo 2 frame の mid-frame 拒否は Pass）",
+        "frame interleaving/sample loop ordering の任意 channel/frame 数・任意長 stream・alphabet 外 byte domain への一般化（固定 stereo 2 frame × 6 layout は Pass）",
         "dynamic Vec decode/任意長 stream",
         "chunk scan/parser integration",
         "diagnostics",
@@ -2170,6 +2176,312 @@
         "note": "同じ WSL/Kani/CBMC/ runner 条件の group内では比較できる。旧 whole-call timeoutや異なる cache 条件との速度比は計算しない"
       },
       "evidence_note": "evidence/al274-wav-float-conversion-proof/ の boundary-analysis/verification/ledger に照合"
+    },
+    {
+      "harness": "wav_decode_samples_stream_order_width8_bounded_exact",
+      "property_ids": ["WAV-PCM-CONV-007"],
+      "production_subject": "decode_samples / sample_layout / validate_wav_sample_layout / decode_wav_pcm_*_sample",
+      "canonical_classification": "canonical local",
+      "requirement_state": "Required",
+      "verdict": "Pass",
+      "assurance_kind": "Bounded Exhaustive",
+      "assurance_target": "implementation",
+      "input_state_domain": "固定 stereo（channels=2）2 frame（4 samples）の symbolic PCM stream。data は最大 32 byte の alphabet byte（8 値）列、fmt は 6 layout の受理済み固定宣言。input narrowing なし",
+      "bound": "4 sample の chunks_exact loop と oracle 照合 loop。oracle 内 bit loop は width 依存（整数/u64 wire は unwind 10、f32 widen oracle は unwind 24）。任意長 stream・任意 channel/frame 数・全 bit pattern domain は含まない",
+      "assume_stub": "assume・fmt/alloc/IO stub・proof-only production 置換なし。unwinding assertions 有効",
+      "boundary_split": {
+        "Harness": "decode_samples stream-order の 6 layout harness",
+        "Input Domain": "各 layout で stereo 2 frame の alphabet byte domain。frame 境界（block_align 倍数）違反の mid-frame 拒否を含む",
+        "Boundary": "production decode_samples 合成 seam。scalar per-sample 変換は wav-pcm-conversion/wav-pcm-float-conversion が所有"
+      },
+      "connection_conditions": "decode_wav/read_wav_range → decoded() → decode_samples の呼び出し経路が同じ production seam を使い、layout validation、frame alignment、error kind/message、sample format/codec 名を変えないこと",
+      "unproven_scope": [
+        "任意 channel/frame 数・任意長 stream への一般化",
+        "data byte の全 256 値 domain（alphabet 8 値に限定）",
+        "fmt field の symbolic 化・不正 layout",
+        "chunk scan/parser integration whole-call",
+        "writer encode/round-trip",
+        "diagnostics/I/O/allocation",
+        "公開 API 全体 no-panic"
+      ],
+      "mutation_evidence": {
+        "status": "Pass",
+        "summary": "decode_samples の s16 dispatch byte order を [raw[0], raw[1]] から [raw[1], raw[0]] へ反転する production mutation を width16 proof が VERIFICATION:- FAILED（assertion failed: samples[i].to_bits() == bits）で検出。byte-for-byte revert 後に 6/6 が再 Pass。",
+        "evidence_path": "evidence/al274-wav-pcm-stream-order-proof/"
+      },
+      "rerun_group": "wav-pcm-stream-order",
+      "evidence_path": "evidence/al274-wav-pcm-stream-order-proof/kani-post-revert/verdict.json",
+      "cost": {
+        "comparability": "comparable-within-group",
+        "proof_elapsed_ms": 18100,
+        "proof_max_rss_kb": 634168,
+        "raw_result": "VERIFICATION:- SUCCESSFUL",
+        "timed_out": false,
+        "rerun_cost": {
+          "group": "wav-pcm-stream-order",
+          "selected_proofs": 6,
+          "verified_proofs": 6,
+          "total_elapsed_ms": 119486,
+          "max_observed_rss_kb": 635888
+        },
+        "note": "同じ WSL/Kani/CBMC/ runner 条件の group内では比較できる。旧 whole-call timeoutや異なる cache 条件との速度比は計算しない"
+      },
+      "evidence_note": "evidence/al274-wav-pcm-stream-order-proof/ の boundary-analysis/verification/ledger に照合"
+    },
+    {
+      "harness": "wav_decode_samples_stream_order_width16_bounded_exact",
+      "property_ids": ["WAV-PCM-CONV-007"],
+      "production_subject": "decode_samples / sample_layout / validate_wav_sample_layout / decode_wav_pcm_*_sample",
+      "canonical_classification": "canonical local",
+      "requirement_state": "Required",
+      "verdict": "Pass",
+      "assurance_kind": "Bounded Exhaustive",
+      "assurance_target": "implementation",
+      "input_state_domain": "固定 stereo（channels=2）2 frame（4 samples）の symbolic PCM stream。data は最大 32 byte の alphabet byte（8 値）列、fmt は 6 layout の受理済み固定宣言。input narrowing なし",
+      "bound": "4 sample の chunks_exact loop と oracle 照合 loop。oracle 内 bit loop は width 依存（整数/u64 wire は unwind 10、f32 widen oracle は unwind 24）。任意長 stream・任意 channel/frame 数・全 bit pattern domain は含まない",
+      "assume_stub": "assume・fmt/alloc/IO stub・proof-only production 置換なし。unwinding assertions 有効",
+      "boundary_split": {
+        "Harness": "decode_samples stream-order の 6 layout harness",
+        "Input Domain": "各 layout で stereo 2 frame の alphabet byte domain。frame 境界（block_align 倍数）違反の mid-frame 拒否を含む",
+        "Boundary": "production decode_samples 合成 seam。scalar per-sample 変換は wav-pcm-conversion/wav-pcm-float-conversion が所有"
+      },
+      "connection_conditions": "decode_wav/read_wav_range → decoded() → decode_samples の呼び出し経路が同じ production seam を使い、layout validation、frame alignment、error kind/message、sample format/codec 名を変えないこと",
+      "unproven_scope": [
+        "任意 channel/frame 数・任意長 stream への一般化",
+        "data byte の全 256 値 domain（alphabet 8 値に限定）",
+        "fmt field の symbolic 化・不正 layout",
+        "chunk scan/parser integration whole-call",
+        "writer encode/round-trip",
+        "diagnostics/I/O/allocation",
+        "公開 API 全体 no-panic"
+      ],
+      "mutation_evidence": {
+        "status": "Pass",
+        "summary": "decode_samples の s16 dispatch byte order を [raw[0], raw[1]] から [raw[1], raw[0]] へ反転する production mutation を width16 proof が VERIFICATION:- FAILED（assertion failed: samples[i].to_bits() == bits）で検出。byte-for-byte revert 後に 6/6 が再 Pass。",
+        "evidence_path": "evidence/al274-wav-pcm-stream-order-proof/"
+      },
+      "rerun_group": "wav-pcm-stream-order",
+      "evidence_path": "evidence/al274-wav-pcm-stream-order-proof/kani-post-revert/verdict.json",
+      "cost": {
+        "comparability": "comparable-within-group",
+        "proof_elapsed_ms": 19588,
+        "proof_max_rss_kb": 634300,
+        "raw_result": "VERIFICATION:- SUCCESSFUL",
+        "timed_out": false,
+        "rerun_cost": {
+          "group": "wav-pcm-stream-order",
+          "selected_proofs": 6,
+          "verified_proofs": 6,
+          "total_elapsed_ms": 119486,
+          "max_observed_rss_kb": 635888
+        },
+        "note": "同じ WSL/Kani/CBMC/ runner 条件の group内では比較できる。旧 whole-call timeoutや異なる cache 条件との速度比は計算しない"
+      },
+      "evidence_note": "evidence/al274-wav-pcm-stream-order-proof/ の boundary-analysis/verification/ledger に照合"
+    },
+    {
+      "harness": "wav_decode_samples_stream_order_width24_bounded_exact",
+      "property_ids": ["WAV-PCM-CONV-007"],
+      "production_subject": "decode_samples / sample_layout / validate_wav_sample_layout / decode_wav_pcm_*_sample",
+      "canonical_classification": "canonical local",
+      "requirement_state": "Required",
+      "verdict": "Pass",
+      "assurance_kind": "Bounded Exhaustive",
+      "assurance_target": "implementation",
+      "input_state_domain": "固定 stereo（channels=2）2 frame（4 samples）の symbolic PCM stream。data は最大 32 byte の alphabet byte（8 値）列、fmt は 6 layout の受理済み固定宣言。input narrowing なし",
+      "bound": "4 sample の chunks_exact loop と oracle 照合 loop。oracle 内 bit loop は width 依存（整数/u64 wire は unwind 10、f32 widen oracle は unwind 24）。任意長 stream・任意 channel/frame 数・全 bit pattern domain は含まない",
+      "assume_stub": "assume・fmt/alloc/IO stub・proof-only production 置換なし。unwinding assertions 有効",
+      "boundary_split": {
+        "Harness": "decode_samples stream-order の 6 layout harness",
+        "Input Domain": "各 layout で stereo 2 frame の alphabet byte domain。frame 境界（block_align 倍数）違反の mid-frame 拒否を含む",
+        "Boundary": "production decode_samples 合成 seam。scalar per-sample 変換は wav-pcm-conversion/wav-pcm-float-conversion が所有"
+      },
+      "connection_conditions": "decode_wav/read_wav_range → decoded() → decode_samples の呼び出し経路が同じ production seam を使い、layout validation、frame alignment、error kind/message、sample format/codec 名を変えないこと",
+      "unproven_scope": [
+        "任意 channel/frame 数・任意長 stream への一般化",
+        "data byte の全 256 値 domain（alphabet 8 値に限定）",
+        "fmt field の symbolic 化・不正 layout",
+        "chunk scan/parser integration whole-call",
+        "writer encode/round-trip",
+        "diagnostics/I/O/allocation",
+        "公開 API 全体 no-panic"
+      ],
+      "mutation_evidence": {
+        "status": "Pass",
+        "summary": "decode_samples の s16 dispatch byte order を [raw[0], raw[1]] から [raw[1], raw[0]] へ反転する production mutation を width16 proof が VERIFICATION:- FAILED（assertion failed: samples[i].to_bits() == bits）で検出。byte-for-byte revert 後に 6/6 が再 Pass。",
+        "evidence_path": "evidence/al274-wav-pcm-stream-order-proof/"
+      },
+      "rerun_group": "wav-pcm-stream-order",
+      "evidence_path": "evidence/al274-wav-pcm-stream-order-proof/kani-post-revert/verdict.json",
+      "cost": {
+        "comparability": "comparable-within-group",
+        "proof_elapsed_ms": 20588,
+        "proof_max_rss_kb": 635240,
+        "raw_result": "VERIFICATION:- SUCCESSFUL",
+        "timed_out": false,
+        "rerun_cost": {
+          "group": "wav-pcm-stream-order",
+          "selected_proofs": 6,
+          "verified_proofs": 6,
+          "total_elapsed_ms": 119486,
+          "max_observed_rss_kb": 635888
+        },
+        "note": "同じ WSL/Kani/CBMC/ runner 条件の group内では比較できる。旧 whole-call timeoutや異なる cache 条件との速度比は計算しない"
+      },
+      "evidence_note": "evidence/al274-wav-pcm-stream-order-proof/ の boundary-analysis/verification/ledger に照合"
+    },
+    {
+      "harness": "wav_decode_samples_stream_order_width32_bounded_exact",
+      "property_ids": ["WAV-PCM-CONV-007"],
+      "production_subject": "decode_samples / sample_layout / validate_wav_sample_layout / decode_wav_pcm_*_sample",
+      "canonical_classification": "canonical local",
+      "requirement_state": "Required",
+      "verdict": "Pass",
+      "assurance_kind": "Bounded Exhaustive",
+      "assurance_target": "implementation",
+      "input_state_domain": "固定 stereo（channels=2）2 frame（4 samples）の symbolic PCM stream。data は最大 32 byte の alphabet byte（8 値）列、fmt は 6 layout の受理済み固定宣言。input narrowing なし",
+      "bound": "4 sample の chunks_exact loop と oracle 照合 loop。oracle 内 bit loop は width 依存（整数/u64 wire は unwind 10、f32 widen oracle は unwind 24）。任意長 stream・任意 channel/frame 数・全 bit pattern domain は含まない",
+      "assume_stub": "assume・fmt/alloc/IO stub・proof-only production 置換なし。unwinding assertions 有効",
+      "boundary_split": {
+        "Harness": "decode_samples stream-order の 6 layout harness",
+        "Input Domain": "各 layout で stereo 2 frame の alphabet byte domain。frame 境界（block_align 倍数）違反の mid-frame 拒否を含む",
+        "Boundary": "production decode_samples 合成 seam。scalar per-sample 変換は wav-pcm-conversion/wav-pcm-float-conversion が所有"
+      },
+      "connection_conditions": "decode_wav/read_wav_range → decoded() → decode_samples の呼び出し経路が同じ production seam を使い、layout validation、frame alignment、error kind/message、sample format/codec 名を変えないこと",
+      "unproven_scope": [
+        "任意 channel/frame 数・任意長 stream への一般化",
+        "data byte の全 256 値 domain（alphabet 8 値に限定）",
+        "fmt field の symbolic 化・不正 layout",
+        "chunk scan/parser integration whole-call",
+        "writer encode/round-trip",
+        "diagnostics/I/O/allocation",
+        "公開 API 全体 no-panic"
+      ],
+      "mutation_evidence": {
+        "status": "Pass",
+        "summary": "decode_samples の s16 dispatch byte order を [raw[0], raw[1]] から [raw[1], raw[0]] へ反転する production mutation を width16 proof が VERIFICATION:- FAILED（assertion failed: samples[i].to_bits() == bits）で検出。byte-for-byte revert 後に 6/6 が再 Pass。",
+        "evidence_path": "evidence/al274-wav-pcm-stream-order-proof/"
+      },
+      "rerun_group": "wav-pcm-stream-order",
+      "evidence_path": "evidence/al274-wav-pcm-stream-order-proof/kani-post-revert/verdict.json",
+      "cost": {
+        "comparability": "comparable-within-group",
+        "proof_elapsed_ms": 21196,
+        "proof_max_rss_kb": 634592,
+        "raw_result": "VERIFICATION:- SUCCESSFUL",
+        "timed_out": false,
+        "rerun_cost": {
+          "group": "wav-pcm-stream-order",
+          "selected_proofs": 6,
+          "verified_proofs": 6,
+          "total_elapsed_ms": 119486,
+          "max_observed_rss_kb": 635888
+        },
+        "note": "同じ WSL/Kani/CBMC/ runner 条件の group内では比較できる。旧 whole-call timeoutや異なる cache 条件との速度比は計算しない"
+      },
+      "evidence_note": "evidence/al274-wav-pcm-stream-order-proof/ の boundary-analysis/verification/ledger に照合"
+    },
+    {
+      "harness": "wav_decode_samples_stream_order_float32_bounded_exact",
+      "property_ids": ["WAV-PCM-CONV-007"],
+      "production_subject": "decode_samples / sample_layout / validate_wav_sample_layout / decode_wav_pcm_*_sample",
+      "canonical_classification": "canonical local",
+      "requirement_state": "Required",
+      "verdict": "Pass",
+      "assurance_kind": "Bounded Exhaustive",
+      "assurance_target": "implementation",
+      "input_state_domain": "固定 stereo（channels=2）2 frame（4 samples）の symbolic PCM stream。data は最大 32 byte の alphabet byte（8 値）列、fmt は 6 layout の受理済み固定宣言。input narrowing なし",
+      "bound": "4 sample の chunks_exact loop と oracle 照合 loop。oracle 内 bit loop は width 依存（整数/u64 wire は unwind 10、f32 widen oracle は unwind 24）。任意長 stream・任意 channel/frame 数・全 bit pattern domain は含まない",
+      "assume_stub": "assume・fmt/alloc/IO stub・proof-only production 置換なし。unwinding assertions 有効",
+      "boundary_split": {
+        "Harness": "decode_samples stream-order の 6 layout harness",
+        "Input Domain": "各 layout で stereo 2 frame の alphabet byte domain。frame 境界（block_align 倍数）違反の mid-frame 拒否を含む",
+        "Boundary": "production decode_samples 合成 seam。scalar per-sample 変換は wav-pcm-conversion/wav-pcm-float-conversion が所有"
+      },
+      "connection_conditions": "decode_wav/read_wav_range → decoded() → decode_samples の呼び出し経路が同じ production seam を使い、layout validation、frame alignment、error kind/message、sample format/codec 名を変えないこと",
+      "unproven_scope": [
+        "任意 channel/frame 数・任意長 stream への一般化",
+        "data byte の全 256 値 domain（alphabet 8 値に限定）",
+        "fmt field の symbolic 化・不正 layout",
+        "chunk scan/parser integration whole-call",
+        "writer encode/round-trip",
+        "diagnostics/I/O/allocation",
+        "公開 API 全体 no-panic"
+      ],
+      "mutation_evidence": {
+        "status": "Pass",
+        "summary": "decode_samples の s16 dispatch byte order を [raw[0], raw[1]] から [raw[1], raw[0]] へ反転する production mutation を width16 proof が VERIFICATION:- FAILED（assertion failed: samples[i].to_bits() == bits）で検出。byte-for-byte revert 後に 6/6 が再 Pass。",
+        "evidence_path": "evidence/al274-wav-pcm-stream-order-proof/"
+      },
+      "rerun_group": "wav-pcm-stream-order",
+      "evidence_path": "evidence/al274-wav-pcm-stream-order-proof/kani-post-revert/verdict.json",
+      "cost": {
+        "comparability": "comparable-within-group",
+        "proof_elapsed_ms": 21783,
+        "proof_max_rss_kb": 635888,
+        "raw_result": "VERIFICATION:- SUCCESSFUL",
+        "timed_out": false,
+        "rerun_cost": {
+          "group": "wav-pcm-stream-order",
+          "selected_proofs": 6,
+          "verified_proofs": 6,
+          "total_elapsed_ms": 119486,
+          "max_observed_rss_kb": 635888
+        },
+        "note": "同じ WSL/Kani/CBMC/ runner 条件の group内では比較できる。旧 whole-call timeoutや異なる cache 条件との速度比は計算しない"
+      },
+      "evidence_note": "evidence/al274-wav-pcm-stream-order-proof/ の boundary-analysis/verification/ledger に照合"
+    },
+    {
+      "harness": "wav_decode_samples_stream_order_float64_bounded_exact",
+      "property_ids": ["WAV-PCM-CONV-007"],
+      "production_subject": "decode_samples / sample_layout / validate_wav_sample_layout / decode_wav_pcm_*_sample",
+      "canonical_classification": "canonical local",
+      "requirement_state": "Required",
+      "verdict": "Pass",
+      "assurance_kind": "Bounded Exhaustive",
+      "assurance_target": "implementation",
+      "input_state_domain": "固定 stereo（channels=2）2 frame（4 samples）の symbolic PCM stream。data は最大 32 byte の alphabet byte（8 値）列、fmt は 6 layout の受理済み固定宣言。input narrowing なし",
+      "bound": "4 sample の chunks_exact loop と oracle 照合 loop。oracle 内 bit loop は width 依存（整数/u64 wire は unwind 10、f32 widen oracle は unwind 24）。任意長 stream・任意 channel/frame 数・全 bit pattern domain は含まない",
+      "assume_stub": "assume・fmt/alloc/IO stub・proof-only production 置換なし。unwinding assertions 有効",
+      "boundary_split": {
+        "Harness": "decode_samples stream-order の 6 layout harness",
+        "Input Domain": "各 layout で stereo 2 frame の alphabet byte domain。frame 境界（block_align 倍数）違反の mid-frame 拒否を含む",
+        "Boundary": "production decode_samples 合成 seam。scalar per-sample 変換は wav-pcm-conversion/wav-pcm-float-conversion が所有"
+      },
+      "connection_conditions": "decode_wav/read_wav_range → decoded() → decode_samples の呼び出し経路が同じ production seam を使い、layout validation、frame alignment、error kind/message、sample format/codec 名を変えないこと",
+      "unproven_scope": [
+        "任意 channel/frame 数・任意長 stream への一般化",
+        "data byte の全 256 値 domain（alphabet 8 値に限定）",
+        "fmt field の symbolic 化・不正 layout",
+        "chunk scan/parser integration whole-call",
+        "writer encode/round-trip",
+        "diagnostics/I/O/allocation",
+        "公開 API 全体 no-panic"
+      ],
+      "mutation_evidence": {
+        "status": "Pass",
+        "summary": "decode_samples の s16 dispatch byte order を [raw[0], raw[1]] から [raw[1], raw[0]] へ反転する production mutation を width16 proof が VERIFICATION:- FAILED（assertion failed: samples[i].to_bits() == bits）で検出。byte-for-byte revert 後に 6/6 が再 Pass。",
+        "evidence_path": "evidence/al274-wav-pcm-stream-order-proof/"
+      },
+      "rerun_group": "wav-pcm-stream-order",
+      "evidence_path": "evidence/al274-wav-pcm-stream-order-proof/kani-post-revert/verdict.json",
+      "cost": {
+        "comparability": "comparable-within-group",
+        "proof_elapsed_ms": 18231,
+        "proof_max_rss_kb": 633652,
+        "raw_result": "VERIFICATION:- SUCCESSFUL",
+        "timed_out": false,
+        "rerun_cost": {
+          "group": "wav-pcm-stream-order",
+          "selected_proofs": 6,
+          "verified_proofs": 6,
+          "total_elapsed_ms": 119486,
+          "max_observed_rss_kb": 635888
+        },
+        "note": "同じ WSL/Kani/CBMC/ runner 条件の group内では比較できる。旧 whole-call timeoutや異なる cache 条件との速度比は計算しない"
+      },
+      "evidence_note": "evidence/al274-wav-pcm-stream-order-proof/ の boundary-analysis/verification/ledger に照合"
     },
     {
       "harness": "wav_writer_integer_sample_width16_exact",
@@ -10472,6 +10784,16 @@
       "evidence_path": "evidence/al274-wav-float-conversion-proof/kani-canonical/verdict.json",
       "lane": "canonical-or-final"
     },
+    "wav-pcm-stream-order": {
+      "verdict": "pass",
+      "selected_proofs": 6,
+      "verified_proofs": 6,
+      "total_elapsed_ms": 119486,
+      "max_observed_rss_kb": 635888,
+      "rss_measured_proofs": 6,
+      "evidence_path": "evidence/al274-wav-pcm-stream-order-proof/kani-post-revert/verdict.json",
+      "lane": "post-revert"
+    },
     "wav-writer-integer-encode": {
       "verdict": "pass",
       "selected_proofs": 3,
@@ -12954,6 +13276,12 @@
     ],
     "current_registry_extension": {
       "selected_members": [
+        "wav_decode_samples_stream_order_width8_bounded_exact",
+        "wav_decode_samples_stream_order_width16_bounded_exact",
+        "wav_decode_samples_stream_order_width24_bounded_exact",
+        "wav_decode_samples_stream_order_width32_bounded_exact",
+        "wav_decode_samples_stream_order_float32_bounded_exact",
+        "wav_decode_samples_stream_order_float64_bounded_exact",
         "mp4_first_pcm_selection_len3_bounded_exact",
         "mp4_first_pcm_selection_bounded_len_exact",
         "mp4_first_pcm_selection_bounded_len6_exact",
@@ -13009,11 +13337,12 @@
         "mp4_first_pcm_selection_bounded_len64_tail_exact",
         "mp4_pcm_track_inclusion_bounded_exact"
       ],
-      "current_member_count": 160,
+      "current_member_count": 166,
       "controlled_pack_verdict": "NotRun",
       "controlled_pack_elapsed_ms": null,
       "reason": "既存 controlled pack は measurement evidence に記録された当時の member 集合の実測。追加 member は別 selective lane の cost で、現行 controlled pack の wall time は未測定。合算して補間しない",
       "selective_group_evidence": [
+        "evidence/al274-wav-pcm-stream-order-proof/kani-post-revert/verdict.json",
         "evidence/al274-mp4-pcm-first-selection-len3/kani-post-revert/verdict.json",
         "evidence/al274-mp4-pcm-first-selection-bounded-len/kani-post-revert/verdict.json",
         "evidence/al274-mp4-pcm-first-selection-bounded-len6/kani-post-revert/verdict.json",

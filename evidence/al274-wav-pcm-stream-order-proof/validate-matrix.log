@@ -1,0 +1,3 @@
+=== node evidence/al274-kani-coverage-matrix/validate-matrix.mjs ===
+validate-matrix: PASS canonical=185 local=166 legacy=19 spike_excluded=12 proptest=14 deterministic=23 properties=30
+validate_exit=0
