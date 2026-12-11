@@ -1,0 +1,138 @@
+{
+  "schema": "al274-avi-clock-accumulation-audit/v1",
+  "implementation_head_sha": "f3e1f141eaa8bc96bdb7f570982b70a63449d87f",
+  "evidence_completion_parent_head_sha": "f3e1f141eaa8bc96bdb7f570982b70a63449d87f",
+  "base_head_sha": "94b9d1b480198dd25f32db1f7e23e6e25a0a1074",
+  "hash_encoding": {
+    "algorithm": "SHA-256",
+    "digest_format": "lowercase hex without prefix, escape marker, whitespace, or path separator",
+    "digest_pattern": "^[0-9a-f]{64}$",
+    "input_bytes": "committed Git blob bytes",
+    "path_format": "repo-relative UTF-8 path with forward slashes"
+  },
+  "evidence_scope": "The implementation, Kani harness, mutation evidence, and proof boundary are unchanged from implementation_head_sha. This audit schema records canonical committed blob bytes for the evidence artifacts. A commit cannot contain its own commit id; the exact final PR head is recorded in the PR body after push, while this manifest pins artifact bytes and the implementation/proof head.",
+  "command_results": {
+    "mise run fmt": {
+      "exit": 0,
+      "artifact": "normal-verification.log"
+    },
+    "mise run check al-media": {
+      "exit": 0,
+      "artifact": "normal-verification.log"
+    },
+    "mise run lint al-media": {
+      "exit": 0,
+      "artifact": "normal-verification.log"
+    },
+    "mise run test al-media": {
+      "exit": 0,
+      "artifact": "normal-verification.log"
+    },
+    "mise run test-formal": {
+      "exit": 0,
+      "artifact": "normal-verification.log"
+    },
+    "matrix build": {
+      "exit": 0,
+      "artifact": "build-matrix.log"
+    },
+    "matrix validator": {
+      "exit": 0,
+      "artifact": "validate-matrix.log"
+    },
+    "mise run measure-formal-cost-smoke": {
+      "exit": 0,
+      "artifact": "cost-smoke.log"
+    },
+    "mise exec -- prek run --all-files": {
+      "exit": 0,
+      "artifact": "prek.log"
+    },
+    "mise exec -- node --check tools/run-formal-kani.mjs": {
+      "exit": 0,
+      "artifact": "nodecheck-runner.log"
+    }
+  },
+  "artifacts": {
+    "boundary-analysis.md": {
+      "path": "evidence/al274-avi-clock-accumulation-proof/boundary-analysis.md",
+      "sha256": "37948553cd1fbe8184c7e14010788d617e87253b599f1a4c0dcef191f6d01424",
+      "bytes": 15213
+    },
+    "environment.txt": {
+      "path": "evidence/al274-avi-clock-accumulation-proof/environment.txt",
+      "sha256": "3dd0c369ebef18a87e1856f1fd0fb01574d182c4e6cfe19d6850df4b8114004b",
+      "bytes": 224
+    },
+    "ledger.json": {
+      "path": "evidence/al274-avi-clock-accumulation-proof/ledger.json",
+      "sha256": "1d01f35e78e629f8b8be3bb976b3b2bcb43f85bdeaa82f87ca83e96cd8a0f8f4",
+      "bytes": 4476
+    },
+    "verification.md": {
+      "path": "evidence/al274-avi-clock-accumulation-proof/verification.md",
+      "sha256": "051c9f375d9d88a24c9e3b3e36125629536e00c249e771b6a67fb0382c8f2674",
+      "bytes": 10022
+    },
+    "normal-verification.log": {
+      "path": "evidence/al274-avi-clock-accumulation-proof/normal-verification.log",
+      "sha256": "9fd7ffb86c3d4c12b3457ba5d9b1dadb9b87d30ac4b1f8ef13792b366caf5534",
+      "bytes": 2708
+    },
+    "build-matrix.log": {
+      "path": "evidence/al274-avi-clock-accumulation-proof/build-matrix.log",
+      "sha256": "644a6d349c235cf76dfdf74149ff200b74818ee37ecb09bd7f552a823adce65b",
+      "bytes": 86
+    },
+    "validate-matrix.log": {
+      "path": "evidence/al274-avi-clock-accumulation-proof/validate-matrix.log",
+      "sha256": "c7a932cac8f76d3fb2070a8ba319055cef092e3b056646b752a53480022f02fa",
+      "bytes": 133
+    },
+    "cost-smoke.log": {
+      "path": "evidence/al274-avi-clock-accumulation-proof/cost-smoke.log",
+      "sha256": "2ce02a31f06261bbbdf78b89366be419eb98691d5217effb28e20524cef13cce",
+      "bytes": 40337
+    },
+    "prek.log": {
+      "path": "evidence/al274-avi-clock-accumulation-proof/prek.log",
+      "sha256": "c5c4cfbba12ca46281f42428cdacd5c118fe80202b88461120aa6e62336c71a4",
+      "bytes": 972
+    },
+    "nodecheck-runner.log": {
+      "path": "evidence/al274-avi-clock-accumulation-proof/nodecheck-runner.log",
+      "sha256": "28898eb6cd3b3d2e40c6129b3a7f789f6938724b46e133ac9928ddaf0c28a51e",
+      "bytes": 17
+    },
+    "tested-source-sha256.txt": {
+      "path": "evidence/al274-avi-clock-accumulation-proof/tested-source-sha256.txt",
+      "sha256": "a8d23d8c25352964dd937f9fd65df0220255cd1bc1518800ed95a03b238bbd5c",
+      "bytes": 1163
+    },
+    "revert-check.txt": {
+      "path": "evidence/al274-avi-clock-accumulation-proof/revert-check.txt",
+      "sha256": "08ad187a82dd15482f719e2ade9d08beeb6468335b21bb2377f9e18723c40098",
+      "bytes": 638
+    },
+    "mutation-hashes-before.txt": {
+      "path": "evidence/al274-avi-clock-accumulation-proof/mutation-hashes-before.txt",
+      "sha256": "a8d23d8c25352964dd937f9fd65df0220255cd1bc1518800ed95a03b238bbd5c",
+      "bytes": 1163
+    },
+    "mutation-hashes-after.txt": {
+      "path": "evidence/al274-avi-clock-accumulation-proof/mutation-hashes-after.txt",
+      "sha256": "a8d23d8c25352964dd937f9fd65df0220255cd1bc1518800ed95a03b238bbd5c",
+      "bytes": 1163
+    },
+    "mutation-remainder-carry-drop.diff": {
+      "path": "evidence/al274-avi-clock-accumulation-proof/mutation-remainder-carry-drop.diff",
+      "sha256": "a84e69bc3d219e2bbf23bfe1a5806c8a91a9288bd636e84e7c893ec729c2526d",
+      "bytes": 410
+    },
+    "avi.rs.before-mutation": {
+      "path": "evidence/al274-avi-clock-accumulation-proof/avi.rs.before-mutation",
+      "sha256": "688cdc8717551261555ab3d2c8a1ca04895cb79065826fb35c04bafc51254d9b",
+      "bytes": 131883
+    }
+  }
+}
