@@ -226,6 +226,8 @@ const verdictPath = {
   "mp4-pcm-extraction": "evidence/al274-mp4-pcm-extraction-proof/kani-post-revert/verdict.json",
   "mp4-pcm-stream-copy": "evidence/al274-mp4-pcm-stream-copy-proof/kani-post-revert/verdict.json",
   "mp4-pcm-decode": `${floatOrderEvidence}kani-post-revert/verdict.json`,
+  "mp4-pcm-decode-shape-enum":
+    "evidence/al274-mp4-pcm-decode-shape-enum-proof/kani-post-revert/verdict.json",
   "mp4-pcm-float-conversion":
     "evidence/al274-mp4-pcm-float-conversion-proof/recheck-main-45f5c1d/kani-canonical/verdict.json",
 };
@@ -2416,6 +2418,31 @@ const groupMeta = {
     "evidence/al274-mp4-pcm-decode-proof/",
     "frame strideをwidthへ縮めるmutationを validation proof が検出。",
   ),
+  "mp4-pcm-decode-shape-enum": meta(
+    ["MP4-PCM-EXTRACT-007"],
+    "pcm_decode_validation / decode_pcm_bytes / decode_pcm_sample_at / decode_pcm_integer_sample / decode_pcm_f32_sample / decode_pcm_f64_sample",
+    "channels{1,2,3,4} × frames{1,2,3,4} の bounded shape grid を layout-major に 12 proof（integer width8/16/24/32 と float width32/64 の 6 width × shape 群 {le3: (1,1)(1,2)(2,1)(1,3)(3,1)・eq4: (1,4)(4,1)}、各々 concrete layout で decode。(2,2) は mp4-pcm-decode が所有）。data は 8 値 alphabet の symbolic byte 列で integer は 16 byte storage・float は WIDTH×4 byte storage、signed/big_endian は symbolic（float は signed=true 固定）",
+    "decode_pcm_bytes の pcm_decode_validation→sample_count 確定→0..sample_count 順次 decode→SampleFormat 導出。shape proof は 1 proof あたり 1 width の concrete layout を shape ごとに直列に呼び、samples.len()=channels×frames・samples[frame×channels+channel] の per-sample bit（float は SampleFormat label と NaN 分類）を独立 oracle と照合。unwind は proof ごとに 12。channels×frames>4 の shape・channels≥5・frames≥5・任意長 stream・symbolic layout field・全 byte domain・error 経路 reason text を含まない",
+    "assume・fmt/alloc/IO stub・proof-only production 置換なし。unwinding assertions 有効",
+    [
+      "decode_pcm_bytes shape enum の 12 harness",
+      "shape proof は 6 width × 2 shape 群（le3: channels×frames≤3 の 5 shape、eq4: channels×frames=4 の (1,4)(4,1) 2 shape）の受理と per-position sample bit・SampleFormat label を照合。(2,2) は mp4-pcm-decode group が所有",
+      "production decode_pcm_bytes 合成 seam。scalar per-sample 変換は mp4-pcm-extraction/mp4-pcm-float-conversion、stereo 2 frame の stream-order は mp4-pcm-decode、prefix step connection は mp4-pcm-connection が所有",
+    ],
+    "pcm_decode_validation が production decode_pcm_bytes から呼ばれ、shape proof が同じ production decode_pcm_bytes を直接呼ぶこと。sample_index=frame×channels+channel の index 対応は独立 C5 整数算術モデルと接続する",
+    [
+      "channels×frames>4 の shape・channels≥5・frames≥5 への一般化",
+      "任意長/大容量 stream・multi-chunk end-to-end materialization",
+      "data byte の全 256 値 domain（alphabet 8 値に限定）・symbolic layout field",
+      "decode_pcm_bytes error 経路の reason text 形式検証（UnsupportedWidth の format! 構築は solver budget リスク。受理判定は mp4_decode_pcm_validation_bounded_exact、reason text は native test が所有）",
+      "C1/C2 任意長 production connection・parser integration whole-call",
+      "compressed codec semantics",
+      "diagnostics/I/O/allocation",
+      "公開 API 全体 no-panic",
+    ],
+    "evidence/al274-mp4-pcm-decode-shape-enum-proof/",
+    "decode_pcm_integer_sample の endian dispatch を反転する production mutation を integer shape proof のうち width16/24/32 の 6 件（le3/eq4 各 3 width）が VERIFICATION:- FAILED で検出（big_endian symbolic のため wire byte 順が逆転）。width8 の 2 件は 1 byte sample で endian が値に影響しないため Pass、float proof 4 件は dispatch 外のため Pass のまま。byte-for-byte revert 後に 12/12 が再 Pass。",
+  ),
   "mp4-pcm-float-conversion": meta(
     ["MP4-PCM-EXTRACT-007"],
     "decode_pcm_f32_sample / decode_pcm_f64_sample",
@@ -3209,9 +3236,9 @@ function allocationFor(id) {
   if (id === "MP4-PCM-EXTRACT-007") {
     return {
       kani_exhaustive_scope:
-        "固定幅 scalar と range、validation/dispatch 算術、fixed stereo/two-frame ordering、C1 arbitrary-prefix unit transition と C1/C2/C5 の production seam prefix-transition（Pass は宣言済み領域のみ）",
+        "固定幅 scalar と range、validation/dispatch 算術、fixed stereo/two-frame ordering と decode_pcm_bytes の bounded channel/frame shape enum（channels{1,2,3,4}×frames{1,2,3,4}・channels×frames≤4 の concrete layout）、C1 arbitrary-prefix unit transition と C1/C2/C5 の production seam prefix-transition（Pass は宣言済み領域のみ）",
       bounded_model_scope:
-        "table/copy/frame の有限形状と prefix step。独立 C1/C2 モデルは任意位置の帰納義務、C5 モデルは整数算術を検査。production の 4+ entries・複数 chunk・大容量は parser oracle/generated regression で補完する",
+        "table/copy/frame の有限形状と prefix step、decode shape は channels×frames≤4 に固定。独立 C1/C2 モデルは任意位置の帰納義務、C5 モデルは整数算術を検査。production の 4+ entries・複数 chunk・大容量・channels×frames>4 は parser oracle/generated regression で補完する",
       proptest_integration_scope:
         "独立 oracle による stream/shape/順序に加え、実 parser の multi-description/track selection、最初の Ok 固定、unsupported/missing table observation、incomplete table の structural 分類を deterministic oracle で確認する。Fuzzing は異常入力探索。Required な形式的接続の代替にはしない",
       lean_candidate_scope:
@@ -3271,7 +3298,7 @@ const connectionOverride = {
   "MP4-TABLE-005":
     "parser が stts/ctts/stsz count 一致と stsc/stsz 写像数を保証し、pts_series と build_chunk_map を production timing/extraction path から呼ぶこと。finite-shape proof は fixed structural representative、mp4_chunk_map_prefix_step_bounded_exact は prefix 保持の 1 transition、parser oracle は実 decode_mp4 の受理/拒否接続観測。任意長合成は documented induction、whole-call symbolic proof は Deferred",
   "MP4-PCM-EXTRACT-007":
-    "C1 table→map、C2 description index→filter/copy、C3 bytes/layout→validation、C4 width/layout→scalar、C5 sample index→frame/channel、C6 parser→first PCM selection。C1 table/caller-loop と C2 の独立モデルの帰納義務、C5 の整数算術モデルは Pass。C1/C2/C5 の production 対応は Required/NotRun",
+    "C1 table→map、C2 description index→filter/copy、C3 bytes/layout→validation、C4 width/layout→scalar、C5 sample index→frame/channel、C6 parser→first PCM selection。C1 table/caller-loop と C2 の独立モデルの帰納義務、C5 の整数算術モデルは Pass。decode_pcm_bytes の stream-order proof は stereo 2 frame の bounded domain を、shape enum proof は channels{1,2,3,4}×frames{1,2,3,4}・channels×frames≤4 の 7 shape × 6 width（integer 8/16/24/32・float 32/64）concrete layout の bounded domain を所有する。C1/C2/C5 の production 対応は Required/NotRun",
   "AVI-TIME-004":
     "packet_ticks が avi_stream_clock_initial/step の production seam を使い、scalar error を既存 malformed reason へ写像すること。1 packet state composition、unsampled 2 packet 逐次適用の bounded accumulation、sampled post-remainder の dwSampleSize 未満正規化は Pass、sampled 2 packet 合成・任意長 accumulation/stream separation/parser integration の接続は未証明",
 };
@@ -3333,7 +3360,7 @@ const unprovenOverride = {
     "multi-chunk end-to-end materialization",
     "C4 f32 → f64 の NaN sign/payload/quiet bit は Accepted residual。NaN 分類は Required",
     "C5 float stream の alphabet 外の位置別の変換・分類保証",
-    "fixed proof外の channel/frame 数の Kani bounded exhaustive proof（3ch/float複数frameは parser oracle で補完）",
+    "channels×frames≤4 の bounded shape enum は Kani Pass（stereo 2 frame は mp4-pcm-decode が所有）。channels×frames>4 の shape・channels≥5・frames≥5 の Kani bounded exhaustive proof は未証明（parser oracle で補完）",
     "parser integration whole-call symbolic proof",
     "len65 以降の sample-description scan",
     "track-inclusion predicate の prefix 長 5 以降の scan",
@@ -3587,7 +3614,7 @@ const deterministic = [
 
 const matrix = {
   schema: "al274-kani-coverage-matrix/v1",
-  generated_at: "2026-12-10",
+  generated_at: "2026-12-11",
   baseline_origin_main: baseline,
   issue: "https://github.com/scarecrow173/audio-lens/issues/274",
   purpose:
@@ -3853,6 +3880,11 @@ const matrix = {
         evidence_path: `${floatOrderEvidence}boundary-analysis.md`,
         rerun_group: "mp4-pcm-decode",
       },
+      decode_shape_enum: {
+        evidence_path: "evidence/al274-mp4-pcm-decode-shape-enum-proof/boundary-analysis.md",
+        verification_path: "evidence/al274-mp4-pcm-decode-shape-enum-proof/verification.md",
+        rerun_group: "mp4-pcm-decode-shape-enum",
+      },
       first_selection: {
         evidence_path: "evidence/al274-mp4-pcm-first-selection-proof/boundary-analysis.md",
         rerun_group: "mp4-pcm-first-selection",
@@ -4089,9 +4121,9 @@ const matrix = {
           postcondition:
             "output index sample_index が wire window sample_index * width の scalar に対応し、prefix が保持される",
           evidence:
-            "mp4_decode_pcm_integer/float prefix step proofs Pass + 独立 C5 整数算術モデル Pass + 3ch/float generated parser oracle",
+            "mp4_decode_pcm_integer/float prefix step proofs Pass + mp4_decode_pcm_*_shape_{le3,eq4}_width*_bounded_exact Pass（decode_pcm_bytes の channels×frames≤4 bounded shape enum）+ 独立 C5 整数算術モデル Pass + 3ch/float generated parser oracle",
           residual:
-            "Rust caller と decode/push の任意長 prefix 合成は NotRun。Kani の byte alphabet は有限",
+            "Rust caller と decode/push の任意長 prefix 合成は NotRun。Kani の byte alphabet は有限。channels×frames>4 の shape は未証明",
         },
         {
           id: "C6 declaration/parser → first PCM selection",
@@ -4245,6 +4277,7 @@ ${mp4TableDesign.overall_verdict_note}
 const mp4ExtractDesign = matrix.boundary_designs["MP4-PCM-EXTRACT-007"];
 md += `\n[MP4-PCM-EXTRACT-007 の接続条件と NaN 判定](../../${mp4ExtractDesign.evidence_path})。既存 float scalar proof 2 件の Pass を Property 全体へ転用しない。\n`;
 md += `\n[fixed small float C4/C5 の接続と入力領域](../../${mp4ExtractDesign.float_ordering.evidence_path})。全 wire bits の scalar proof と有限 alphabet の stream proof は別の保証である。\n`;
+md += `\n[decode_pcm_bytes の channel/frame shape enum の接続と入力領域](../../${mp4ExtractDesign.decode_shape_enum.evidence_path})。stereo 2 frame の stream-order proof と channels×frames≤4 の bounded shape 列挙は別の保証である。\n`;
 md += `\n[fixed 2-entry first PCM selection の接続と入力領域](../../${mp4ExtractDesign.first_selection.evidence_path})。selection proof は scan order/stop rule のみを担い、parser whole-call symbolic proof や len4 以降へ転用しない。\n`;
 md += `\n[C1/C2/C5 prefix-transition connection の接続と入力領域](../../${mp4ExtractDesign.connection_closure.evidence_path})。documented induction は machine-checked arbitrary-length theorem と同じ assurance kind ではない。\n`;
 const mp4Theorem = mp4ExtractDesign.arbitrary_length_theorem;
