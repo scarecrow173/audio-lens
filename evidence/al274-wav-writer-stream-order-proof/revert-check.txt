@@ -1,0 +1,13 @@
+revert check: crates/al-media/src/wav.rs
+
+Mutation lane ran against wav.rs with the write_samples sample-loop
+reversal (see mutation-writer-stream-order-reverse.diff). The file was then
+restored from the pre-mutation backup and verified byte-for-byte at revert time:
+
+  pre-mutation  sha256: 3254af9ed45996ba18c746901ff2a39204028ac4057e6ef9694c9cc766f4182c
+  post-revert   sha256: 3254af9ed45996ba18c746901ff2a39204028ac4057e6ef9694c9cc766f4182c
+  -> BYTE-FOR-BYTE IDENTICAL
+
+wav.rs.before-mutation in this directory preserves the verified
+pre-mutation (= post-revert) bytes so mutation-writer-stream-order-reverse.diff is
+reproducible against the committed source.

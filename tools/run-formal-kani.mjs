@@ -235,6 +235,13 @@ const WAV_WRITER_FLOAT_ENCODE_HARNESSES = [
   "wav_writer_float32_sample_exact",
   "wav_writer_float64_sample_exact",
 ];
+const WAV_WRITER_STREAM_ORDER_HARNESSES = [
+  "wav_writer_stream_order_s16_bounded_exact",
+  "wav_writer_stream_order_s24_bounded_exact",
+  "wav_writer_stream_order_s32_bounded_exact",
+  "wav_writer_stream_order_float32_bounded_exact",
+  "wav_writer_stream_order_float64_bounded_exact",
+];
 const MP4_AVI_BOUNDARY_HARNESSES = ["mp4_box_header_step_exact", "avi_chunk_step_exact"];
 const MP4_SCAN_HARNESSES = ["mp4_box_scan_progress_bounded_exact"];
 const MP4_TABLE_CHUNK_MAP_HARNESSES = [
@@ -528,6 +535,7 @@ const HARNESS_GROUPS = {
   "wav-pcm-stream-order": WAV_PCM_STREAM_ORDER_HARNESSES,
   "wav-writer-integer-encode": WAV_WRITER_INTEGER_ENCODE_HARNESSES,
   "wav-writer-float-encode": WAV_WRITER_FLOAT_ENCODE_HARNESSES,
+  "wav-writer-stream-order": WAV_WRITER_STREAM_ORDER_HARNESSES,
   "mp4-avi-boundary": MP4_AVI_BOUNDARY_HARNESSES,
   "mp4-scan": MP4_SCAN_HARNESSES,
   "mp4-table-chunk-map": MP4_TABLE_CHUNK_MAP_HARNESSES,
@@ -649,6 +657,7 @@ const HARNESSES = [
   ...WAV_PCM_STREAM_ORDER_HARNESSES,
   ...WAV_WRITER_INTEGER_ENCODE_HARNESSES,
   ...WAV_WRITER_FLOAT_ENCODE_HARNESSES,
+  ...WAV_WRITER_STREAM_ORDER_HARNESSES,
   ...MP4_AVI_BOUNDARY_HARNESSES,
   ...MP4_SCAN_HARNESSES,
   ...MP4_TABLE_CHUNK_MAP_HARNESSES,

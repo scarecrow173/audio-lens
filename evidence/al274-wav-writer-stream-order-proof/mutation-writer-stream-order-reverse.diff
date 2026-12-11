@@ -1,0 +1,11 @@
+--- a/crates/al-media/src/wav.rs
++++ b/crates/al-media/src/wav.rs
+@@ -1906,7 +1906,7 @@
+             ));
+         }
+         let mut buf = Vec::with_capacity(samples.len() * 3);
+-        for &v in samples {
++        for &v in samples.iter().rev() {
+             self.encoding.encode_sample(v, &mut buf);
+         }
+         self.out.write_all(&buf)?;

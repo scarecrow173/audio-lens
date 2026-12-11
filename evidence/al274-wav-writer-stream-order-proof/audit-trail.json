@@ -1,0 +1,93 @@
+{
+  "schema": "al274-wav-writer-stream-order-audit/v1",
+  "implementation_head_sha": "feb865fd70f3f21002b8112d553d57ef69684f9e",
+  "evidence_completion_parent_head_sha": "feb865fd70f3f21002b8112d553d57ef69684f9e",
+  "base_head_sha": "6d3c54dd9180879588923e1a19c79e011c24c3e0",
+  "hash_encoding": {
+    "algorithm": "SHA-256",
+    "digest_format": "lowercase hex without prefix, escape marker, whitespace, or path separator",
+    "digest_pattern": "^[0-9a-f]{64}$",
+    "input_bytes": "committed Git blob bytes",
+    "path_format": "repo-relative UTF-8 path with forward slashes"
+  },
+  "evidence_scope": "The implementation, Kani harness, mutation evidence, and proof boundary are unchanged from implementation_head_sha. This audit schema records canonical committed blob bytes for the evidence artifacts. A commit cannot contain its own commit id; the exact final PR head is recorded in the PR body after push, while this manifest pins artifact bytes and the implementation/proof head.",
+  "command_results": {
+    "mise run fmt": {
+      "exit": 0,
+      "artifact": "normal-verification.log"
+    },
+    "mise run check al-media": {
+      "exit": 0,
+      "artifact": "normal-verification.log"
+    },
+    "mise run lint al-media": {
+      "exit": 0,
+      "artifact": "normal-verification.log"
+    },
+    "mise run test al-media": {
+      "exit": 0,
+      "artifact": "normal-verification.log"
+    },
+    "mise run test-formal": {
+      "exit": 0,
+      "artifact": "normal-verification.log"
+    },
+    "matrix build": {
+      "exit": 0,
+      "artifact": "build-matrix.log"
+    },
+    "matrix validator": {
+      "exit": 0,
+      "artifact": "validate-matrix.log"
+    },
+    "mise run measure-formal-cost-smoke": {
+      "exit": 0,
+      "artifact": "cost-smoke.log"
+    },
+    "mise exec -- prek run --all-files": {
+      "exit": 0,
+      "artifact": "prek.log"
+    },
+    "mise exec -- node --check tools/run-formal-kani.mjs": {
+      "exit": 0,
+      "artifact": "nodecheck-runner.log"
+    }
+  },
+  "artifacts": {
+    "normal-verification.log": {
+      "path": "evidence/al274-wav-writer-stream-order-proof/normal-verification.log",
+      "sha256": "ea5c92bc47939ba3f7a67ff6ae045b94e2decdcfa08033fd7bd114361dce1fae",
+      "bytes": 23160
+    },
+    "build-matrix.log": {
+      "path": "evidence/al274-wav-writer-stream-order-proof/build-matrix.log",
+      "sha256": "8b8c63d3123c3458ea68073bf21e84847ceb5586dabc7891ea1f484171cd9b2b",
+      "bytes": 73
+    },
+    "validate-matrix.log": {
+      "path": "evidence/al274-wav-writer-stream-order-proof/validate-matrix.log",
+      "sha256": "96f711cfd846669470039b309f4a67295b6c1eff1e80965e4596c6d4d96f7db0",
+      "bytes": 117
+    },
+    "cost-smoke.log": {
+      "path": "evidence/al274-wav-writer-stream-order-proof/cost-smoke.log",
+      "sha256": "892495ef37ecc10b74f5be933dde7f24be986e1a5481664765e6660595aed88a",
+      "bytes": 41294
+    },
+    "prek.log": {
+      "path": "evidence/al274-wav-writer-stream-order-proof/prek.log",
+      "sha256": "a45d09cf7bc686c313c9c462b38eae0dc7fb3844d28d0fd80cc71ccb11ed9a0e",
+      "bytes": 960
+    },
+    "tested-source-sha256.txt": {
+      "path": "evidence/al274-wav-writer-stream-order-proof/tested-source-sha256.txt",
+      "sha256": "7a3907c481f5f70ffe03698054e2cacce393396ec7da7909f3b5950dc44a5878",
+      "bytes": 714
+    },
+    "nodecheck-runner.log": {
+      "path": "evidence/al274-wav-writer-stream-order-proof/nodecheck-runner.log",
+      "sha256": "1d35bdbc925c0399b537926bec80dc048ad802cdd6f96eca6416b65c99c48dce",
+      "bytes": 64
+    }
+  }
+}

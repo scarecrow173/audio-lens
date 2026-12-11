@@ -63,6 +63,8 @@ const verdictPath = {
     "evidence/al274-wav-writer-integer-encode-proof/kani-canonical/verdict.json",
   "wav-writer-float-encode":
     "evidence/al274-wav-writer-float-encode-proof/kani-canonical/verdict.json",
+  "wav-writer-stream-order":
+    "evidence/al274-wav-writer-stream-order-proof/kani-post-revert/verdict.json",
   "wav-chunk-scan": "evidence/al274-chunk-scan-proof/kani/verdict.json",
   "mp4-avi-boundary": "evidence/al274-mp4-avi-proof/kani/verdict.json",
   "mp4-scan": "evidence/al274-mp4-scan-proof/kani/verdict.json",
@@ -567,6 +569,30 @@ const groupMeta = {
     ],
     "evidence/al274-wav-writer-float-encode-proof/",
     "両 width の byte 順反転を対応する proof が VERIFICATION:- FAILED で検出。byte-for-byte 復元後の正規 lane は 2/2 Pass。",
+  ),
+  "wav-writer-stream-order": meta(
+    ["WAV-PCM-CONV-007"],
+    "WavWriter::new/write_samples/finish → WavEncoding::encode_sample → encode_pcm_s16/s24/s32/f32/f64",
+    "固定 stereo（channels=2）2 frame（4 samples）の symbolic f64。各 sample は全 2^64 bit pattern。sample_rate=48000 固定、encoding は proof ごとに 5 variant の 1 つ。writer backend は io::Cursor<Vec<u8>>。2 回の write_samples 呼び出しで [s0,s1]→[s2,s3] を分割。input narrowing なし",
+    "write_samples の sample loop 2 呼び出し・verify loop 4 回。unwind 16。header 44 byte + data 8..32 byte の固定小出力。任意長 stream・任意 channel/frame 数・parameter error 経路・pad byte 経路を含まない",
+    "assume・stub・proof-only production 置換なし。unwinding assertions 有効",
+    [
+      "writer encode stream-order の encoding 別 5 harness",
+      "各 encoding で stereo 2 frame の全 f64 bit pattern domain。f32 NaN は分類のみ",
+      "production WavWriter 合成 seam（header write・sample loop・Vec 連結・data_len 累積・finish backpatch）。scalar per-sample 変換は wav-writer-integer-encode/wav-writer-float-encode が所有",
+    ],
+    "WavWriter::write_samples → WavEncoding::encode_sample の分岐が同じ production scalar helper を呼び、出力 byte 列の position i が sample i の期待 wire byte と一致すること。decode 側 stream-order・writer parameter/header 単体・round-trip 合成を変えないこと",
+    [
+      "任意 channel/frame 数・任意長 sample 列・任意長 stream への一般化",
+      "write_samples の is_multiple_of error 経路・WavWriter::new parameter error・finish の size limit error・pad byte 経路",
+      "W: Write+Seek の Cursor 以外の backend・seek/write error 伝播",
+      "dynamic Vec growth/allocation 一般・I/O・diagnostics",
+      "writer/reader round-trip 合成・parser integration whole-call",
+      "f32 NaN の符号・payload・quiet bit 同一性",
+      "公開 API 全体 no-panic",
+    ],
+    "evidence/al274-wav-writer-stream-order-proof/",
+    "write_samples の sample loop を samples.iter().rev() へ反転する production mutation を全 5 proof が VERIFICATION:- FAILED（position 対応の wire byte 不一致）で検出。byte-for-byte revert 後に 5/5 が再 Pass。",
   ),
   "mp4-avi-boundary": meta(
     ["MP4-BOX-002", "AVI-CHUNK-001"],
@@ -3077,13 +3103,18 @@ function allocationFor(id) {
   if (id === "WAV-PCM-CONV-007") {
     return {
       kani_exhaustive_scope:
-        "decode/encode scalar helper の全 bit pattern に加え、decode_samples の固定 stereo 2 frame × 6 layout stream-order（alphabet byte domain）と mid-frame 拒否",
+        "decode/encode scalar helper の全 bit pattern に加え、decode_samples の固定 stereo 2 frame × 6 layout stream-order（alphabet byte domain）と mid-frame 拒否、WavWriter の固定 stereo 2 frame × 5 encoding encode stream-order（全 f64 bit pattern domain）",
       bounded_model_scope:
-        "decode_samples の sample loop/frame interleave は stereo 2 frame に固定。encode 側は scalar helper のみで writer 全体 loop は含まない",
+        "decode_samples と WavWriter::write_samples の sample loop/frame interleave は stereo 2 frame に固定。parameter error・pad・任意長・任意 channel/frame 数は含まない",
       proptest_integration_scope:
         "WavWriter→decode_wav round-trip と公開 reader/writer 接続の proptest・deterministic oracle が補完する",
       lean_candidate_scope: "任意長 stream・任意 channel/frame 数の帰納証明は本 slice で導入しない",
-      deferred_scope: groupMeta["wav-pcm-stream-order"].unproven_scope.join("、"),
+      deferred_scope: [
+        ...groupMeta["wav-pcm-stream-order"].unproven_scope,
+        ...groupMeta["wav-writer-stream-order"].unproven_scope,
+      ]
+        .filter((s, i, a) => a.indexOf(s) === i)
+        .join("、"),
     };
   }
   if (id === "WAV-FMT-005" || id === "WAV-WRITER-009") {
@@ -3160,7 +3191,7 @@ const connectionOverride = {
   "WAV-PCM-LAYOUT-006":
     "sample_layout/decode_samples/decode_waveformatex/decoder 経路が同じ scalar validation helper を使い、error kind/message/precedence を変えないこと",
   "WAV-PCM-CONV-007":
-    "decode_samples の integer/float arm と、WavWriter::write_samples が使う WavEncoding::encode_sample の integer/float 分岐が、それぞれ同じ production scalar helper を呼ぶこと。decode_samples stream-order proof は同じ production seam を stereo 2 frame の bounded domain で呼び、samples[i] の wire 位置対応・sample_format/codec・mid-frame 拒否を照合する。layout/frame alignment、error kind/message、sample format/codec 名、writer output を変えないこと",
+    "decode_samples の integer/float arm と、WavWriter::write_samples が使う WavEncoding::encode_sample の integer/float 分岐が、それぞれ同じ production scalar helper を呼ぶこと。decode_samples stream-order proof は同じ production seam を stereo 2 frame の bounded domain で呼び、samples[i] の wire 位置対応・sample_format/codec・mid-frame 拒否を照合する。writer stream-order proof は WavWriter::new/write_samples/finish の合成 seam を stereo 2 frame × 5 encoding の bounded domain で呼び、出力 byte 列の position i が sample i の期待 wire byte・header size field と一致することを照合する。layout/frame alignment、error kind/message、sample format/codec 名、writer output を変えないこと",
   "MP4-TABLE-005":
     "parser が stts/ctts/stsz count 一致と stsc/stsz 写像数を保証し、pts_series と build_chunk_map を production timing/extraction path から呼ぶこと。finite-shape proof は fixed structural representative、mp4_chunk_map_prefix_step_bounded_exact は prefix 保持の 1 transition、parser oracle は実 decode_mp4 の受理/拒否接続観測。任意長合成は documented induction、whole-call symbolic proof は Deferred",
   "MP4-PCM-EXTRACT-007":
@@ -3177,7 +3208,7 @@ const unprovenOverride = {
     "WAV-WRITER-009 parameter/header/backpatch/padding",
     "writer/reader round-trip 全体",
     "data length/frame alignment の任意長・任意 shape への一般化（固定 stereo 2 frame の mid-frame 拒否は Pass）",
-    "frame interleaving/sample loop ordering の任意 channel/frame 数・任意長 stream・alphabet 外 byte domain への一般化（固定 stereo 2 frame × 6 layout は Pass）",
+    "frame interleaving/sample loop ordering の任意 channel/frame 数・任意長 stream・alphabet 外 byte domain への一般化（decode 側は固定 stereo 2 frame × 6 layout、encode 側は固定 stereo 2 frame × 5 encoding が Pass）",
     "dynamic Vec decode/任意長 stream",
     "chunk scan/parser integration",
     "diagnostics",

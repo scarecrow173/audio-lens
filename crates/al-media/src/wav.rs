@@ -1518,19 +1518,31 @@ mod writer_float_proofs {
         }
     }
 
+    /// Independent oracle for one native-scale f64 bit pattern -> binary32
+    /// wire bits. `None` marks NaN inputs, whose payload/sign the `as`
+    /// cast does not pin down; callers assert the NaN classification.
+    pub(super) fn expected_f32_wire(bits: u64) -> Option<u32> {
+        let exponent = ((bits >> 52) & 0x7ff) as u32;
+        let fraction = bits & ((1_u64 << 52) - 1);
+        if exponent == 0x7ff && fraction != 0 {
+            None
+        } else {
+            let sign = ((bits >> 63) as u32) << 31;
+            Some(sign | expected_binary32_magnitude(exponent, fraction))
+        }
+    }
+
     #[kani::proof]
     fn wav_writer_float32_sample_exact() {
         let bits: u64 = kani::any();
         let [a, b, c, d] = encode_pcm_f32(f64::from_bits(bits));
         let wire = u32::from(a) | (u32::from(b) << 8) | (u32::from(c) << 16) | (u32::from(d) << 24);
-        let exponent = ((bits >> 52) & 0x7ff) as u32;
-        let fraction = bits & ((1_u64 << 52) - 1);
-        if exponent == 0x7ff && fraction != 0 {
-            assert_eq!(wire & 0x7f80_0000, 0x7f80_0000);
-            assert_ne!(wire & 0x007f_ffff, 0);
-        } else {
-            let sign = ((bits >> 63) as u32) << 31;
-            assert_eq!(wire, sign | expected_binary32_magnitude(exponent, fraction));
+        match expected_f32_wire(bits) {
+            Some(expected) => assert_eq!(wire, expected),
+            None => {
+                assert_eq!(wire & 0x7f80_0000, 0x7f80_0000);
+                assert_ne!(wire & 0x007f_ffff, 0);
+            }
         }
     }
 
@@ -1554,7 +1566,7 @@ mod writer_float_proofs {
 mod writer_integer_proofs {
     use super::{encode_pcm_s16, encode_pcm_s24, encode_pcm_s32};
 
-    fn expected_sample<const WIDTH: u32>(bits: u64) -> i64 {
+    pub(super) fn expected_sample<const WIDTH: u32>(bits: u64) -> i64 {
         let exponent = ((bits >> 52) & 0x7ff) as u32;
         let fraction = bits & ((1_u64 << 52) - 1);
         if (exponent == 0x7ff && fraction != 0) || exponent < 1022 {
@@ -1600,6 +1612,139 @@ mod writer_integer_proofs {
             + 65_536 * i64::from(hi)
             + 16_777_216 * i64::from(top as i8);
         assert_eq!(actual, expected_sample::<32>(bits));
+    }
+}
+
+#[cfg(kani)]
+mod writer_stream_order_proofs {
+    use std::io;
+
+    use super::writer_float_proofs::expected_f32_wire;
+    use super::writer_integer_proofs::expected_sample;
+    use super::{WavEncoding, WavWriter};
+
+    const WRITER_STREAM_SAMPLES: usize = 4;
+    const WRITER_STREAM_CHANNELS: u16 = 2;
+    const WRITER_STREAM_RATE: u32 = 48_000;
+
+    fn le_low<const WIDTH: usize>(value: i64) -> [u8; WIDTH] {
+        let bytes = value.to_le_bytes();
+        let mut out = [0u8; WIDTH];
+        out.copy_from_slice(&bytes[..WIDTH]);
+        out
+    }
+
+    fn expected_s16_wire(bits: u64) -> [u8; 2] {
+        le_low::<2>(expected_sample::<16>(bits))
+    }
+
+    fn expected_s24_wire(bits: u64) -> [u8; 3] {
+        le_low::<3>(expected_sample::<24>(bits))
+    }
+
+    fn expected_s32_wire(bits: u64) -> [u8; 4] {
+        le_low::<4>(expected_sample::<32>(bits))
+    }
+
+    fn symbolic_writer_sample_bits() -> [u64; WRITER_STREAM_SAMPLES] {
+        [kani::any(), kani::any(), kani::any(), kani::any()]
+    }
+
+    fn verify_wav_writer_stream_order<const WIDTH: usize>(
+        encoding: WavEncoding,
+        format_tag: u16,
+        bits_per_sample: u16,
+        expected_sample_wire: impl Fn(u64) -> Option<[u8; WIDTH]>,
+    ) {
+        let bits = symbolic_writer_sample_bits();
+        let samples = [
+            f64::from_bits(bits[0]),
+            f64::from_bits(bits[1]),
+            f64::from_bits(bits[2]),
+            f64::from_bits(bits[3]),
+        ];
+        let mut writer = WavWriter::new(
+            io::Cursor::new(Vec::new()),
+            encoding,
+            WRITER_STREAM_CHANNELS,
+            WRITER_STREAM_RATE,
+        )
+        .unwrap();
+        writer.write_samples(&samples[..2]).unwrap();
+        writer.write_samples(&samples[2..]).unwrap();
+        let out = writer.finish().unwrap().into_inner();
+
+        let data_len = (WRITER_STREAM_SAMPLES * WIDTH) as u64;
+        let data_len32 = data_len as u32;
+        let block_align = (WRITER_STREAM_CHANNELS as usize * WIDTH) as u16;
+        let byte_rate = WRITER_STREAM_RATE * u32::from(block_align);
+        assert_eq!(out.len(), 44 + WRITER_STREAM_SAMPLES * WIDTH);
+        assert_eq!(&out[0..4], b"RIFF");
+        assert_eq!(&out[4..8], &(36 + data_len32).to_le_bytes());
+        assert_eq!(&out[8..12], b"WAVE");
+        assert_eq!(&out[12..16], b"fmt ");
+        assert_eq!(&out[16..20], &16u32.to_le_bytes());
+        assert_eq!(&out[20..22], &format_tag.to_le_bytes());
+        assert_eq!(&out[22..24], &WRITER_STREAM_CHANNELS.to_le_bytes());
+        assert_eq!(&out[24..28], &WRITER_STREAM_RATE.to_le_bytes());
+        assert_eq!(&out[28..32], &byte_rate.to_le_bytes());
+        assert_eq!(&out[32..34], &block_align.to_le_bytes());
+        assert_eq!(&out[34..36], &bits_per_sample.to_le_bytes());
+        assert_eq!(&out[36..40], b"data");
+        assert_eq!(&out[40..44], &data_len32.to_le_bytes());
+        for i in 0..WRITER_STREAM_SAMPLES {
+            let start = 44 + i * WIDTH;
+            match expected_sample_wire(bits[i]) {
+                Some(expected) => assert_eq!(&out[start..start + WIDTH], expected.as_slice()),
+                // NaN 分類のみを断言する f32 専用経路。WIDTH は 4。
+                None => {
+                    let wire: [u8; 4] = out[start..start + WIDTH].try_into().unwrap();
+                    let wire32 = u32::from_le_bytes(wire);
+                    assert_eq!(wire32 & 0x7f80_0000, 0x7f80_0000);
+                    assert_ne!(wire32 & 0x007f_ffff, 0);
+                }
+            }
+        }
+    }
+
+    #[kani::proof]
+    #[kani::unwind(16)]
+    fn wav_writer_stream_order_s16_bounded_exact() {
+        verify_wav_writer_stream_order::<2>(WavEncoding::PcmS16, 1, 16, |bits| {
+            Some(expected_s16_wire(bits))
+        });
+    }
+
+    #[kani::proof]
+    #[kani::unwind(16)]
+    fn wav_writer_stream_order_s24_bounded_exact() {
+        verify_wav_writer_stream_order::<3>(WavEncoding::PcmS24, 1, 24, |bits| {
+            Some(expected_s24_wire(bits))
+        });
+    }
+
+    #[kani::proof]
+    #[kani::unwind(16)]
+    fn wav_writer_stream_order_s32_bounded_exact() {
+        verify_wav_writer_stream_order::<4>(WavEncoding::PcmS32, 1, 32, |bits| {
+            Some(expected_s32_wire(bits))
+        });
+    }
+
+    #[kani::proof]
+    #[kani::unwind(16)]
+    fn wav_writer_stream_order_float32_bounded_exact() {
+        verify_wav_writer_stream_order::<4>(WavEncoding::Float32, 3, 32, |bits| {
+            expected_f32_wire(bits).map(u32::to_le_bytes)
+        });
+    }
+
+    #[kani::proof]
+    #[kani::unwind(16)]
+    fn wav_writer_stream_order_float64_bounded_exact() {
+        verify_wav_writer_stream_order::<8>(WavEncoding::Float64, 3, 64, |bits| {
+            Some(bits.to_le_bytes())
+        });
     }
 }
 
