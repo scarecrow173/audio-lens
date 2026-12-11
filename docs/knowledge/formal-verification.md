@@ -115,7 +115,7 @@ open draft PR #281 は main に統合されていないが、WAV-RANGE-008 の r
 
 ## main 統合済み proof slice 群の知見
 
-PR #282 以降、WAV range、chunk scan、PCM layout scalar validation、format signature、MP4 box/scan/table chunk-map/PCM declaration/PCM extraction scalar/stream-copy、AVI chunk/movi/stream/strf/wb/timing arithmetic の local proof が段階的に統合された。現行 registry は canonical harness 138 件（local proof 119 件、legacy inventory 19 件）である。`header_reads_valid_ranges_slice_exact` と `header_reads_invalid_ranges_error` は WAV-RANGE-008 の exact replacement へ置き換えられて退役した。
+PR #282 以降、WAV range、chunk scan、PCM layout scalar validation、format signature、MP4 box/scan/table chunk-map/PCM declaration/PCM extraction scalar/stream-copy、AVI chunk/movi/stream/strf/wb/timing arithmetic の local proof が段階的に統合された。現行 registry は canonical harness 146 件（local proof 127 件、legacy inventory 19 件）である。`header_reads_valid_ranges_slice_exact` と `header_reads_invalid_ranges_error` は WAV-RANGE-008 の exact replacement へ置き換えられて退役した。
 
 主な local proof の最新の非 mutation pass evidence は、概ね次の範囲にある。
 
@@ -219,7 +219,7 @@ mutation evidence が重要なのは、proof が単に何も検査していな�
 
 ## spike harness と正式 proof の分離
 
-`spike_` 12 件は runner registryの canonical 138 件に含まれない。spike は ablation、solver 実験、no-stub baseline、stub 組合せの比較に使う。正式 proof と同じ表に混ぜると、採用済み保証と実験結果の区別が失われる。
+`spike_` 12 件は runner registryの canonical 146 件に含まれない。spike は ablation、solver 実験、no-stub baseline、stub 組合せの比較に使う。正式 proof と同じ表に混ぜると、採用済み保証と実験結果の区別が失われる。
 
 分離の運用は次である。
 
@@ -340,6 +340,19 @@ len19/20 と同じ singleton len × symbolic position 1 分割を維持したま
 prefix の positions 20..=23 が唯一の PCM declaration の領域で `expected[j].is_none()` が
 破れる。len N で first-match position N-2 の入力は scan がその位置で止まるため len N-1
 proof の witness と同じ出力を与える点も coverage union の根拠である。長さ 25 以降と任意長
+Vec・動的 Vec 表現上の scan は引き続き未証明である。
+
+bounded-length-25/26/27/28/29/30/31/32 tail-window first PCM selection（各 len は
+singleton prefix 長、position 24..=31 がそれぞれ唯一の symbolic entry）では、前 slice の
+精緻化 cost model（symbolic entry instance 数 = symbolic len case 数 × symbolic position 数が
+支配的）に従い、len19/20 と同じ singleton len × symbolic position 1 分割を維持したまま
+frontier を len 32 まで延伸した。scan iteration は 25..=32 へ増えるが symbolic entry
+instance は 1 のままであり、各 proof の post-revert 実測は 4 GiB 予算内に収まった（実測値は
+[evidence](../../evidence/al274-mp4-pcm-first-selection-bounded-len32/verification.md) を参照）。
+検出 mutation は既存 proof が検出できない先頭 24 entry 制限（`.take(24)`）で、len 25..=32
+prefix の positions 24..=31 が唯一の PCM declaration の領域で `expected[j].is_none()` が
+破れる。len N で first-match position N-2 の入力は scan がその位置で止まるため len N-1
+proof の witness と同じ出力を与える点も coverage union の根拠である。長さ 33 以降と任意長
 Vec・動的 Vec 表現上の scan は引き続き未証明である。
 
 C1/C2/C5 prefix-transition proof では、harness 内の input generation loop 自体が unwinding assertion を
