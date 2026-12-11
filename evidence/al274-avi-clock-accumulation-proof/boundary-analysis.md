@@ -38,6 +38,13 @@ sampled 2 packet 合成の infeasibility 実測（本 slice の証拠として�
 - cvc5 + u64 oracle + 積形閉形式: 600 秒 timeout。
 - z3 + u64 oracle + 積形閉形式: 600 秒 timeout。
 
+harness は commit されなかった abandoned proof であり、variant ソース・
+残存 GOTO・計測記録は `abandoned-sampled-two-packet/` に保存した。
+上記 5 件の内訳は、2026-12-11 試行の残存生 log 3 件
+（`kani-canary-sampled*/`、VCC fingerprint で variant 同定）と、
+log の残らなかった bitwuzla 2 variant の復元ソース再計測 2 件
+（`abandoned-sampled-two-packet/remeasure-v1|v2/`）である。
+
 1 packet の sampled proof は約 7 秒で Pass するのに対し、2 packet は同一
 `scale`/`sample_size` を共有する 2 組の symbolic-division 合成で急激に難化
 する。field 幅を u16 等へ絞る bounded variant は `body_len*scale` の積が

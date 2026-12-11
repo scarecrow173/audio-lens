@@ -64,8 +64,7 @@ raw log は `kani-post-revert/kani-*.txt` に各 `VERIFICATION:- SUCCESSFUL` が
 dwScale/dwSampleSize・2 packet 分の full u32 body_len・full i64 tick・
 `remainder < sample_size` の全 remainder、独立 2-step oracle 照合）は、
 次の 5 構成すべてで 600 秒 timeout となった（`timedOut: true`、
-verdict `not_run`）。raw log は `kani-canary-sampled/`、
-`kani-canary-sampled-cvc5/`、`kani-canary-sampled-z3/` に保存した。
+verdict `not_run`）。
 
 1. bitwuzla + u128 oracle（`total/divisor`・`total%divisor` 閉形式照合）
 2. bitwuzla + u128 oracle + 積形閉形式 `total == (advance1+advance2)*ss + remainder2`
@@ -73,6 +72,28 @@ verdict `not_run`）。raw log は `kani-canary-sampled/`、
    + 閉形式なし逐次 oracle
 4. cvc5 + u64 oracle + 積形閉形式
 5. z3 + u64 oracle + 積形閉形式
+
+この harness は commit されず working tree のみの abandoned proof であり、
+variant ソース・残存 GOTO binary の pretty-print・計測記録は
+`abandoned-sampled-two-packet/` に保存した。計測の内訳は次のとおりで、
+「5 構成すべて 600 秒 timeout」のうち 3 件は 2026-12-11 試行の残存生 log、
+2 件は証拠整備時の再計測である。
+
+- 残存生 log 3 件: `kani-canary-sampled/`（bitwuzla、200 VCC/62
+  remaining/6223 steps）、`kani-canary-sampled-cvc5/`（214/76/6562）、
+  `kani-canary-sampled-z3/`（214/76/6562）。いずれも `timedOut: true`、
+  elapsed 600012–600027 ms。
+- variant 同定: bitwuzla は 3 variant を逐次試行したため variant 別の
+  raw log は後続 run に上書きされて失われた。復元ソースを再 codegen
+  した VCC fingerprint が残存 log と一致することで同定した
+  （`abandoned-sampled-two-packet/fingerprint-v3/` = 200/62/6223 が
+  bitwuzla log と一致、`fingerprint-v5/` = 214/76 が z3/cvc5 log と
+  一致。v4 は v5 と goto program が同一のため cvc5 log = v4）。
+- 再計測 2 件: log の残らなかった v1・v2 は、復元ソース
+  （`abandoned-sampled-two-packet/variants/`）を同一条件
+  （solver=bitwuzla、`AL_KANI_TIMEOUT_MS=600000`、Ubuntu/WSL2）で
+  再実行し、いずれも `timedOut: true` を確認した
+  （`abandoned-sampled-two-packet/remeasure-v1/`、`remeasure-v2/`）。
 
 比較として、1 packet の既存 `avi_stream_clock_step_sampled_exact` は約 7 秒で
 Pass する。2 packet は同一 `scale`/`sample_size` を共有する 2 組の
@@ -130,7 +151,7 @@ remainder 不変を独立 oracle と照合する。`avi_stream_clock_step_sample
 | group | post-revert elapsed | max RSS | 備考 |
 | --- | ---: | ---: | --- |
 | `avi-clock-accumulation`（2 proofs） | 計 18407 ms | 359416 KiB | 1〜2 step scalar composition。既存 `avi-clock-composition`（3 proofs、約 47 秒・max 約 323 MiB）と同程度 |
-| sampled 2-packet 合成（試行・未登録） | 5 構成すべて 600000 ms timeout | — | bitwuzla×3・cvc5・z3。`not_run` として証拠保存、registry には含めない |
+| sampled 2-packet 合成（試行・未登録） | 5 構成すべて 600000 ms timeout（残存 log 3 + 再計測 2） | — | bitwuzla×3・cvc5・z3。内訳は上記「infeasibility 実測」節と `abandoned-sampled-two-packet/`。`not_run` として証拠保存、registry には含めない |
 
 ## Coverage matrix
 
@@ -144,7 +165,9 @@ proptest=14, deterministic=23, properties=30。`validate-matrix` PASS、
 ## NotRun / Unsupported / NotApplicable
 
 - sampled stream の 2 packet 以上の accumulation（600 秒 budget を
-  bitwuzla/cvc5/z3 の 3 solver・複数 oracle 形状で超過することを実測。
+  bitwuzla/cvc5/z3 の 3 solver・複数 oracle 形状で超過することを実測
+  — 内訳は残存生 log 3 件 + 復元ソース再計測 2 件、
+  `abandoned-sampled-two-packet/` 参照。
   ClockAdvance 経路を保持する full u32 領域では現 proof shape/budget
   では証明不能）。
 - unsampled stream の 3 packet 以上の任意長 accumulation・termination・

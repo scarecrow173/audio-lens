@@ -1,0 +1,55 @@
+# v3 fingerprint — surviving bitwuzla log の同定
+
+## 目的
+
+`../kani-canary-sampled/` の残存生 log(200 VCC / 62 remaining / 6223
+steps / bitwuzla / timedOut)がどの variant に対応するかを、復元ソースの
+再 codegen + cbmc symex fingerprint で同定する。
+
+## 方法
+
+1. `variants/v3-bitwuzla-u64-oracle-sequential.rs` の関数本体を
+   `crates/al-media/src/avi.rs` の `mod proofs` 内へ挿入し、
+   `tools/run-formal-kani.mjs` の `AVI_CLOCK_ACCUMULATION_HARNESSES` に
+   `avi_stream_clock_two_packet_sampled_exact` を一時登録した。
+2. WSL mirror(`~/.cache/al-formal-kani/src`)で `cargo kani` を実行し、
+   生成された `.out`(`…/al-media/6a1c23afc60c5d13/out/
+   al_media-…__RNvNtNtCsagM2MKksdvB_8al_media3avi6proofs
+   41avi_stream_clock_two_packet_sampled_exact.out`、163719 bytes、
+   mtime 2026-12-11 19:23 JST)に対し cbmc を直接起動した:
+
+   ```
+   timeout 240 /home/akiyoshi/.kani/kani-0.68.0/bin/cbmc \
+     --no-malloc-may-fail --no-undefined-shift-check \
+     --no-signed-overflow-check --nan-check \
+     --no-self-loops-to-assumptions --no-pointer-primitive-check \
+     --object-bits 16 --bitwuzla --slice-formula <上記 .out> \
+     --verbosity 9
+   ```
+
+   (cbmc 引数は `cargo kani` が内部で使うものと同一。solver は
+   `#[kani::solver(bitwuzla)]` 属性に対応する `--bitwuzla`。)
+
+3. symex 完了後の fingerprint 行を採取した(下記)。240 秒で solver
+   phase に入った時点で打ち切り — fingerprint の取得が目的であり、
+   timeout 計測は残存生 log(`../kani-canary-sampled/`)が担う。
+
+## 結果(採取行)
+
+```
+size of program expression: 6223 steps
+Generated 200 VCC(s), 62 remaining after simplification
+Passing problem to SMT2 QF_AUFBV (with FPA) using Bitwuzla
+Running SMT2 QF_AUFBV (with FPA) using Bitwuzla
+```
+
+## 判定
+
+残存 `../kani-canary-sampled/` 生 log の fingerprint
+(200 VCC / 62 remaining / 6223 steps / bitwuzla)と**完全一致**。
+よって残存 bitwuzla log は **v3(u64 oracle・逐次 replay・閉形式
+assert なし)** の計測であると同定した。
+
+同様に `../fingerprint-v5/` では v5 復元ソースが 214 VCC / 76
+remaining / 6576 steps を再現し、残存 z3・cvc5 log(214/76)と一致
+した(v4 は v5 と goto program が同一のため cvc5 log = v4)。
