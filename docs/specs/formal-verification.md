@@ -399,6 +399,7 @@ parser の first PCM selection(C6)の各接続について、前段の事後条�
 
 - scalar・stream-copy・decode validation・float scalar・C4/C5
   固定形状 ordering・C6 fixed/bounded-length first selection・
+  C6 track-inclusion predicate・
   C1/C2/C5 prefix-transition・C1 各種 finite refinement は
   local proof Pass(matrix `harnesses` 行・各 evidence を参照)。
 - C1/C2/C5 の任意有限列に対する prefix 保持・連結・index の
