@@ -6,6 +6,8 @@ Issueの起票・改訂、設計、実装、テスト、レビュー、受入判
 
 作業開始時は、検証・受入方針を `POLICIES.md`、タスク名・引数を `mise.toml`、Rust Workspace の構成を `Cargo.toml` で確認する。詳細をこのファイルに重複記載しない。
 
+検証・Issue完了・Consumer追従の判断は現行 `POLICIES.md` を正本とする。起票済みのRuviform IssueはConsumerの利用・実証を待たずに進め、Daily Full CIの結果待ちをIssue Close条件にしない。YAGNIは起票済みの共通基盤要件を保留する理由にしない。
+
 `audio-lens`(AudioLens)は、ゲームのキャプチャ映像と比較用入力を
 アラインし、音声に何が起きたかを計測して構造化解析データを
 出力する、ゲーム音声デバッグ解析ツール。
@@ -27,8 +29,8 @@ Issueの起票・改訂、設計、実装、テスト、レビュー、受入判
 - `scarecrow173/ruviform`
   (https://github.com/scarecrow173/ruviform) は再利用可能な
   共通基盤を担い、AudioLens はその利用側アプリケーションとする。
-  処理単位で用途に依存せず再利用できるものは Ruviform への
-  配置を検討し、AudioLens 固有の処理は AudioLens に残す。
+  処理単位で用途に依存せず再利用できるものは Ruviform へ積極的に
+  還元し、AudioLens 固有の処理は AudioLens に残す。
   責務・不変条件・依存方向を踏まえて判断し、既存実装を
   無条件に移動・削除しない。
 - AudioLens の開発・調査・レビュー中に Ruviform 側の不具合、
