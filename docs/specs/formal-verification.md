@@ -405,7 +405,7 @@ parser の first PCM selection(C6)の各接続について、前段の事後条�
   machine-checked theorem は独立モデル(cvc5/Z3 artifact)で
   Required/Pass(Model)。帰納の合成は文書に記す。
 - C1/C2/C5 の任意長 production 接続、caller loop 全体、任意長
-  Vec・動的表現、長さ 49 以降の description scan、multi-chunk
+  Vec・動的表現、長さ 57 以降の description scan、multi-chunk
   whole-table materialization、parser whole-call symbolic proof は
   Required/NotRun または Deferred であり、Property overall は
   NotRun を維持する。
@@ -457,8 +457,8 @@ matrix(2026-12-10 生成、baseline `3d117baf`)の集計:
 
 | 系列 | 件数 | 意味 |
 | --- | --- | --- |
-| canonical harness | 162 | runner registry の現行全登録数 |
-| canonical local proof | 143 | Required assurance の計算対象。個別 verdict は matrix/evidence |
+| canonical harness | 170 | runner registry の現行全登録数 |
+| canonical local proof | 151 | Required assurance の計算対象。個別 verdict は matrix/evidence |
 | legacy inventory | 19 | 旧来 whole-call proof。Required assurance 計算から外す(§5.2) |
 | spike excluded | 12 | 実験用。canonical と別集計、registry 非混入 |
 | 正規 proptest | 14 | Property Tested の主保証 |
@@ -517,7 +517,7 @@ fmt stub の条件付き保証・局所 proof と公開 API no-panic の区別�
   狙った範囲であり、形式的検証を直接適用しない/Deferred とする
   (boundary spec「形式的検証を適用しない範囲」)。
 - **NotRun**: MP4-PCM-EXTRACT-007 の C1/C2/C5 任意長 production
-  接続・caller loop 全体・長さ 49 以降の scan・multi-chunk
+  接続・caller loop 全体・長さ 57 以降の scan・multi-chunk
   whole-table。WAV-PCM-CONV-007・WAV-ROUNDTRIP-010 の overall。
   AVI-MOVI-003/AVI-STREAM-002/AVI-TIME-004/AVI-PCM-005 の Property
   overall(局所 proof は Pass)。
@@ -564,8 +564,8 @@ fmt stub の条件付き保証・局所 proof と公開 API no-panic の区別�
   (`controlled-assurance-pack-2026-12-09T19-34-42-250Z`、106/106
   Pass、lane wall time 3119.432 s、max observed proof RSS
   4215860 KiB)。その後
-  len3..len48 tail-window 等 37 proof が selective lane で追加され、
-  現行 registry は 143 local proof である。143 member pack 全体の
+  len3..len56 tail-window 等 45 proof が selective lane で追加され、
+  現行 registry は 151 local proof である。151 member pack 全体の
   controlled 再測定は NotRun であり、追加 member の selective 実測を
   合算して pack cost を推定・補間しない(matrix
   `cost_matrix.current_registry_extension`)。
