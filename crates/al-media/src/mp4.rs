@@ -5241,6 +5241,1017 @@ mod proofs {
         }
     }
 
+    /// MP4-PCM-EXTRACT-007 C6 bounded-length-33 tail-window first PCM
+    /// selection: for the fixed prefix length 33 of the fixed 33-entry
+    /// declaration domain where positions 0..=31 are concrete non-PCM fillers
+    /// and position 32 is fully symbolic, the production scan returns the first
+    /// PCM declaration in declaration order — index, entry, and layout — or
+    /// `None` on the exact no-match complement. The scan result is a function
+    /// of the entries up to and including the first PCM position, so prefix
+    /// lengths 0..=32 and first-match positions 0..=31 are witnessed by the
+    /// bounded-length-8, bounded-length-12 tail-window, bounded-length-16
+    /// tail-window, bounded-length-18 tail-window, bounded-length-19
+    /// tail-window, bounded-length-20 tail-window, bounded-length-21
+    /// tail-window, bounded-length-22 tail-window, bounded-length-23
+    /// tail-window, bounded-length-24 tail-window, bounded-length-25
+    /// tail-window, bounded-length-26 tail-window, bounded-length-27
+    /// tail-window, bounded-length-28 tail-window, bounded-length-29
+    /// tail-window, bounded-length-30 tail-window, bounded-length-31
+    /// tail-window, bounded-length-32 tail-window proofs; a length-33 input
+    /// whose first PCM position is 31 or earlier produces the same scan
+    /// output as the shorter witness because the scan stops before reaching
+    /// position 32. This proof owns length 33, first-match position 32, and
+    /// scan iterations 33 frontier. Lengths >= 34 and arbitrary-length Vec
+    /// remain unproven.
+    #[kani::proof]
+    #[kani::unwind(36)]
+    fn mp4_first_pcm_selection_bounded_len33_tail_exact() {
+        let entries = [
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            symbolic_sound_entry(),
+        ];
+        let len = 33;
+        let expected = [
+            expected_pcm_layout(&entries[0]),
+            expected_pcm_layout(&entries[1]),
+            expected_pcm_layout(&entries[2]),
+            expected_pcm_layout(&entries[3]),
+            expected_pcm_layout(&entries[4]),
+            expected_pcm_layout(&entries[5]),
+            expected_pcm_layout(&entries[6]),
+            expected_pcm_layout(&entries[7]),
+            expected_pcm_layout(&entries[8]),
+            expected_pcm_layout(&entries[9]),
+            expected_pcm_layout(&entries[10]),
+            expected_pcm_layout(&entries[11]),
+            expected_pcm_layout(&entries[12]),
+            expected_pcm_layout(&entries[13]),
+            expected_pcm_layout(&entries[14]),
+            expected_pcm_layout(&entries[15]),
+            expected_pcm_layout(&entries[16]),
+            expected_pcm_layout(&entries[17]),
+            expected_pcm_layout(&entries[18]),
+            expected_pcm_layout(&entries[19]),
+            expected_pcm_layout(&entries[20]),
+            expected_pcm_layout(&entries[21]),
+            expected_pcm_layout(&entries[22]),
+            expected_pcm_layout(&entries[23]),
+            expected_pcm_layout(&entries[24]),
+            expected_pcm_layout(&entries[25]),
+            expected_pcm_layout(&entries[26]),
+            expected_pcm_layout(&entries[27]),
+            expected_pcm_layout(&entries[28]),
+            expected_pcm_layout(&entries[29]),
+            expected_pcm_layout(&entries[30]),
+            expected_pcm_layout(&entries[31]),
+            expected_pcm_layout(&entries[32]),
+        ];
+        let actual = first_pcm_declaration(&entries[..len]);
+
+        match actual {
+            Some((index, entry, layout)) => {
+                assert!(index < len);
+                assert_eq!(
+                    layout,
+                    expected[index].expect("selected index is a PCM declaration")
+                );
+                assert_same_sound_entry(entry, &entries[index]);
+                for prior in 0..index {
+                    assert!(expected[prior].is_none());
+                }
+            }
+            None => {
+                for j in 0..len {
+                    assert!(expected[j].is_none());
+                }
+            }
+        }
+    }
+
+    /// MP4-PCM-EXTRACT-007 C6 bounded-length-34 tail-window first PCM
+    /// selection: for the fixed prefix length 34 of the fixed 34-entry
+    /// declaration domain where positions 0..=32 are concrete non-PCM fillers
+    /// and position 33 is fully symbolic, the production scan returns the first
+    /// PCM declaration in declaration order — index, entry, and layout — or
+    /// `None` on the exact no-match complement. The scan result is a function
+    /// of the entries up to and including the first PCM position, so prefix
+    /// lengths 0..=33 and first-match positions 0..=32 are witnessed by the
+    /// bounded-length-8, bounded-length-12 tail-window, bounded-length-16
+    /// tail-window, bounded-length-18 tail-window, bounded-length-19
+    /// tail-window, bounded-length-20 tail-window, bounded-length-21
+    /// tail-window, bounded-length-22 tail-window, bounded-length-23
+    /// tail-window, bounded-length-24 tail-window, bounded-length-25
+    /// tail-window, bounded-length-26 tail-window, bounded-length-27
+    /// tail-window, bounded-length-28 tail-window, bounded-length-29
+    /// tail-window, bounded-length-30 tail-window, bounded-length-31
+    /// tail-window, bounded-length-32 tail-window, bounded-length-33
+    /// tail-window proofs; a length-34 input whose first PCM position is 32
+    /// or earlier produces the same scan output as the shorter witness
+    /// because the scan stops before reaching position 33. This proof owns
+    /// length 34, first-match position 33, and scan iterations 34 frontier.
+    /// Lengths >= 35 and arbitrary-length Vec remain unproven.
+    #[kani::proof]
+    #[kani::unwind(37)]
+    fn mp4_first_pcm_selection_bounded_len34_tail_exact() {
+        let entries = [
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            symbolic_sound_entry(),
+        ];
+        let len = 34;
+        let expected = [
+            expected_pcm_layout(&entries[0]),
+            expected_pcm_layout(&entries[1]),
+            expected_pcm_layout(&entries[2]),
+            expected_pcm_layout(&entries[3]),
+            expected_pcm_layout(&entries[4]),
+            expected_pcm_layout(&entries[5]),
+            expected_pcm_layout(&entries[6]),
+            expected_pcm_layout(&entries[7]),
+            expected_pcm_layout(&entries[8]),
+            expected_pcm_layout(&entries[9]),
+            expected_pcm_layout(&entries[10]),
+            expected_pcm_layout(&entries[11]),
+            expected_pcm_layout(&entries[12]),
+            expected_pcm_layout(&entries[13]),
+            expected_pcm_layout(&entries[14]),
+            expected_pcm_layout(&entries[15]),
+            expected_pcm_layout(&entries[16]),
+            expected_pcm_layout(&entries[17]),
+            expected_pcm_layout(&entries[18]),
+            expected_pcm_layout(&entries[19]),
+            expected_pcm_layout(&entries[20]),
+            expected_pcm_layout(&entries[21]),
+            expected_pcm_layout(&entries[22]),
+            expected_pcm_layout(&entries[23]),
+            expected_pcm_layout(&entries[24]),
+            expected_pcm_layout(&entries[25]),
+            expected_pcm_layout(&entries[26]),
+            expected_pcm_layout(&entries[27]),
+            expected_pcm_layout(&entries[28]),
+            expected_pcm_layout(&entries[29]),
+            expected_pcm_layout(&entries[30]),
+            expected_pcm_layout(&entries[31]),
+            expected_pcm_layout(&entries[32]),
+            expected_pcm_layout(&entries[33]),
+        ];
+        let actual = first_pcm_declaration(&entries[..len]);
+
+        match actual {
+            Some((index, entry, layout)) => {
+                assert!(index < len);
+                assert_eq!(
+                    layout,
+                    expected[index].expect("selected index is a PCM declaration")
+                );
+                assert_same_sound_entry(entry, &entries[index]);
+                for prior in 0..index {
+                    assert!(expected[prior].is_none());
+                }
+            }
+            None => {
+                for j in 0..len {
+                    assert!(expected[j].is_none());
+                }
+            }
+        }
+    }
+
+    /// MP4-PCM-EXTRACT-007 C6 bounded-length-35 tail-window first PCM
+    /// selection: for the fixed prefix length 35 of the fixed 35-entry
+    /// declaration domain where positions 0..=33 are concrete non-PCM fillers
+    /// and position 34 is fully symbolic, the production scan returns the first
+    /// PCM declaration in declaration order — index, entry, and layout — or
+    /// `None` on the exact no-match complement. The scan result is a function
+    /// of the entries up to and including the first PCM position, so prefix
+    /// lengths 0..=34 and first-match positions 0..=33 are witnessed by the
+    /// bounded-length-8, bounded-length-12 tail-window, bounded-length-16
+    /// tail-window, bounded-length-18 tail-window, bounded-length-19
+    /// tail-window, bounded-length-20 tail-window, bounded-length-21
+    /// tail-window, bounded-length-22 tail-window, bounded-length-23
+    /// tail-window, bounded-length-24 tail-window, bounded-length-25
+    /// tail-window, bounded-length-26 tail-window, bounded-length-27
+    /// tail-window, bounded-length-28 tail-window, bounded-length-29
+    /// tail-window, bounded-length-30 tail-window, bounded-length-31
+    /// tail-window, bounded-length-32 tail-window, bounded-length-33
+    /// tail-window, bounded-length-34 tail-window proofs; a length-35 input
+    /// whose first PCM position is 33 or earlier produces the same scan
+    /// output as the shorter witness because the scan stops before reaching
+    /// position 34. This proof owns length 35, first-match position 34, and
+    /// scan iterations 35 frontier. Lengths >= 36 and arbitrary-length Vec
+    /// remain unproven.
+    #[kani::proof]
+    #[kani::unwind(38)]
+    fn mp4_first_pcm_selection_bounded_len35_tail_exact() {
+        let entries = [
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            symbolic_sound_entry(),
+        ];
+        let len = 35;
+        let expected = [
+            expected_pcm_layout(&entries[0]),
+            expected_pcm_layout(&entries[1]),
+            expected_pcm_layout(&entries[2]),
+            expected_pcm_layout(&entries[3]),
+            expected_pcm_layout(&entries[4]),
+            expected_pcm_layout(&entries[5]),
+            expected_pcm_layout(&entries[6]),
+            expected_pcm_layout(&entries[7]),
+            expected_pcm_layout(&entries[8]),
+            expected_pcm_layout(&entries[9]),
+            expected_pcm_layout(&entries[10]),
+            expected_pcm_layout(&entries[11]),
+            expected_pcm_layout(&entries[12]),
+            expected_pcm_layout(&entries[13]),
+            expected_pcm_layout(&entries[14]),
+            expected_pcm_layout(&entries[15]),
+            expected_pcm_layout(&entries[16]),
+            expected_pcm_layout(&entries[17]),
+            expected_pcm_layout(&entries[18]),
+            expected_pcm_layout(&entries[19]),
+            expected_pcm_layout(&entries[20]),
+            expected_pcm_layout(&entries[21]),
+            expected_pcm_layout(&entries[22]),
+            expected_pcm_layout(&entries[23]),
+            expected_pcm_layout(&entries[24]),
+            expected_pcm_layout(&entries[25]),
+            expected_pcm_layout(&entries[26]),
+            expected_pcm_layout(&entries[27]),
+            expected_pcm_layout(&entries[28]),
+            expected_pcm_layout(&entries[29]),
+            expected_pcm_layout(&entries[30]),
+            expected_pcm_layout(&entries[31]),
+            expected_pcm_layout(&entries[32]),
+            expected_pcm_layout(&entries[33]),
+            expected_pcm_layout(&entries[34]),
+        ];
+        let actual = first_pcm_declaration(&entries[..len]);
+
+        match actual {
+            Some((index, entry, layout)) => {
+                assert!(index < len);
+                assert_eq!(
+                    layout,
+                    expected[index].expect("selected index is a PCM declaration")
+                );
+                assert_same_sound_entry(entry, &entries[index]);
+                for prior in 0..index {
+                    assert!(expected[prior].is_none());
+                }
+            }
+            None => {
+                for j in 0..len {
+                    assert!(expected[j].is_none());
+                }
+            }
+        }
+    }
+
+    /// MP4-PCM-EXTRACT-007 C6 bounded-length-36 tail-window first PCM
+    /// selection: for the fixed prefix length 36 of the fixed 36-entry
+    /// declaration domain where positions 0..=34 are concrete non-PCM fillers
+    /// and position 35 is fully symbolic, the production scan returns the first
+    /// PCM declaration in declaration order — index, entry, and layout — or
+    /// `None` on the exact no-match complement. The scan result is a function
+    /// of the entries up to and including the first PCM position, so prefix
+    /// lengths 0..=35 and first-match positions 0..=34 are witnessed by the
+    /// bounded-length-8, bounded-length-12 tail-window, bounded-length-16
+    /// tail-window, bounded-length-18 tail-window, bounded-length-19
+    /// tail-window, bounded-length-20 tail-window, bounded-length-21
+    /// tail-window, bounded-length-22 tail-window, bounded-length-23
+    /// tail-window, bounded-length-24 tail-window, bounded-length-25
+    /// tail-window, bounded-length-26 tail-window, bounded-length-27
+    /// tail-window, bounded-length-28 tail-window, bounded-length-29
+    /// tail-window, bounded-length-30 tail-window, bounded-length-31
+    /// tail-window, bounded-length-32 tail-window, bounded-length-33
+    /// tail-window, bounded-length-34 tail-window, bounded-length-35
+    /// tail-window proofs; a length-36 input whose first PCM position is 34
+    /// or earlier produces the same scan output as the shorter witness
+    /// because the scan stops before reaching position 35. This proof owns
+    /// length 36, first-match position 35, and scan iterations 36 frontier.
+    /// Lengths >= 37 and arbitrary-length Vec remain unproven.
+    #[kani::proof]
+    #[kani::unwind(39)]
+    fn mp4_first_pcm_selection_bounded_len36_tail_exact() {
+        let entries = [
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            symbolic_sound_entry(),
+        ];
+        let len = 36;
+        let expected = [
+            expected_pcm_layout(&entries[0]),
+            expected_pcm_layout(&entries[1]),
+            expected_pcm_layout(&entries[2]),
+            expected_pcm_layout(&entries[3]),
+            expected_pcm_layout(&entries[4]),
+            expected_pcm_layout(&entries[5]),
+            expected_pcm_layout(&entries[6]),
+            expected_pcm_layout(&entries[7]),
+            expected_pcm_layout(&entries[8]),
+            expected_pcm_layout(&entries[9]),
+            expected_pcm_layout(&entries[10]),
+            expected_pcm_layout(&entries[11]),
+            expected_pcm_layout(&entries[12]),
+            expected_pcm_layout(&entries[13]),
+            expected_pcm_layout(&entries[14]),
+            expected_pcm_layout(&entries[15]),
+            expected_pcm_layout(&entries[16]),
+            expected_pcm_layout(&entries[17]),
+            expected_pcm_layout(&entries[18]),
+            expected_pcm_layout(&entries[19]),
+            expected_pcm_layout(&entries[20]),
+            expected_pcm_layout(&entries[21]),
+            expected_pcm_layout(&entries[22]),
+            expected_pcm_layout(&entries[23]),
+            expected_pcm_layout(&entries[24]),
+            expected_pcm_layout(&entries[25]),
+            expected_pcm_layout(&entries[26]),
+            expected_pcm_layout(&entries[27]),
+            expected_pcm_layout(&entries[28]),
+            expected_pcm_layout(&entries[29]),
+            expected_pcm_layout(&entries[30]),
+            expected_pcm_layout(&entries[31]),
+            expected_pcm_layout(&entries[32]),
+            expected_pcm_layout(&entries[33]),
+            expected_pcm_layout(&entries[34]),
+            expected_pcm_layout(&entries[35]),
+        ];
+        let actual = first_pcm_declaration(&entries[..len]);
+
+        match actual {
+            Some((index, entry, layout)) => {
+                assert!(index < len);
+                assert_eq!(
+                    layout,
+                    expected[index].expect("selected index is a PCM declaration")
+                );
+                assert_same_sound_entry(entry, &entries[index]);
+                for prior in 0..index {
+                    assert!(expected[prior].is_none());
+                }
+            }
+            None => {
+                for j in 0..len {
+                    assert!(expected[j].is_none());
+                }
+            }
+        }
+    }
+
+    /// MP4-PCM-EXTRACT-007 C6 bounded-length-37 tail-window first PCM
+    /// selection: for the fixed prefix length 37 of the fixed 37-entry
+    /// declaration domain where positions 0..=35 are concrete non-PCM fillers
+    /// and position 36 is fully symbolic, the production scan returns the first
+    /// PCM declaration in declaration order — index, entry, and layout — or
+    /// `None` on the exact no-match complement. The scan result is a function
+    /// of the entries up to and including the first PCM position, so prefix
+    /// lengths 0..=36 and first-match positions 0..=35 are witnessed by the
+    /// bounded-length-8, bounded-length-12 tail-window, bounded-length-16
+    /// tail-window, bounded-length-18 tail-window, bounded-length-19
+    /// tail-window, bounded-length-20 tail-window, bounded-length-21
+    /// tail-window, bounded-length-22 tail-window, bounded-length-23
+    /// tail-window, bounded-length-24 tail-window, bounded-length-25
+    /// tail-window, bounded-length-26 tail-window, bounded-length-27
+    /// tail-window, bounded-length-28 tail-window, bounded-length-29
+    /// tail-window, bounded-length-30 tail-window, bounded-length-31
+    /// tail-window, bounded-length-32 tail-window, bounded-length-33
+    /// tail-window, bounded-length-34 tail-window, bounded-length-35
+    /// tail-window, bounded-length-36 tail-window proofs; a length-37 input
+    /// whose first PCM position is 35 or earlier produces the same scan
+    /// output as the shorter witness because the scan stops before reaching
+    /// position 36. This proof owns length 37, first-match position 36, and
+    /// scan iterations 37 frontier. Lengths >= 38 and arbitrary-length Vec
+    /// remain unproven.
+    #[kani::proof]
+    #[kani::unwind(40)]
+    fn mp4_first_pcm_selection_bounded_len37_tail_exact() {
+        let entries = [
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            symbolic_sound_entry(),
+        ];
+        let len = 37;
+        let expected = [
+            expected_pcm_layout(&entries[0]),
+            expected_pcm_layout(&entries[1]),
+            expected_pcm_layout(&entries[2]),
+            expected_pcm_layout(&entries[3]),
+            expected_pcm_layout(&entries[4]),
+            expected_pcm_layout(&entries[5]),
+            expected_pcm_layout(&entries[6]),
+            expected_pcm_layout(&entries[7]),
+            expected_pcm_layout(&entries[8]),
+            expected_pcm_layout(&entries[9]),
+            expected_pcm_layout(&entries[10]),
+            expected_pcm_layout(&entries[11]),
+            expected_pcm_layout(&entries[12]),
+            expected_pcm_layout(&entries[13]),
+            expected_pcm_layout(&entries[14]),
+            expected_pcm_layout(&entries[15]),
+            expected_pcm_layout(&entries[16]),
+            expected_pcm_layout(&entries[17]),
+            expected_pcm_layout(&entries[18]),
+            expected_pcm_layout(&entries[19]),
+            expected_pcm_layout(&entries[20]),
+            expected_pcm_layout(&entries[21]),
+            expected_pcm_layout(&entries[22]),
+            expected_pcm_layout(&entries[23]),
+            expected_pcm_layout(&entries[24]),
+            expected_pcm_layout(&entries[25]),
+            expected_pcm_layout(&entries[26]),
+            expected_pcm_layout(&entries[27]),
+            expected_pcm_layout(&entries[28]),
+            expected_pcm_layout(&entries[29]),
+            expected_pcm_layout(&entries[30]),
+            expected_pcm_layout(&entries[31]),
+            expected_pcm_layout(&entries[32]),
+            expected_pcm_layout(&entries[33]),
+            expected_pcm_layout(&entries[34]),
+            expected_pcm_layout(&entries[35]),
+            expected_pcm_layout(&entries[36]),
+        ];
+        let actual = first_pcm_declaration(&entries[..len]);
+
+        match actual {
+            Some((index, entry, layout)) => {
+                assert!(index < len);
+                assert_eq!(
+                    layout,
+                    expected[index].expect("selected index is a PCM declaration")
+                );
+                assert_same_sound_entry(entry, &entries[index]);
+                for prior in 0..index {
+                    assert!(expected[prior].is_none());
+                }
+            }
+            None => {
+                for j in 0..len {
+                    assert!(expected[j].is_none());
+                }
+            }
+        }
+    }
+
+    /// MP4-PCM-EXTRACT-007 C6 bounded-length-38 tail-window first PCM
+    /// selection: for the fixed prefix length 38 of the fixed 38-entry
+    /// declaration domain where positions 0..=36 are concrete non-PCM fillers
+    /// and position 37 is fully symbolic, the production scan returns the first
+    /// PCM declaration in declaration order — index, entry, and layout — or
+    /// `None` on the exact no-match complement. The scan result is a function
+    /// of the entries up to and including the first PCM position, so prefix
+    /// lengths 0..=37 and first-match positions 0..=36 are witnessed by the
+    /// bounded-length-8, bounded-length-12 tail-window, bounded-length-16
+    /// tail-window, bounded-length-18 tail-window, bounded-length-19
+    /// tail-window, bounded-length-20 tail-window, bounded-length-21
+    /// tail-window, bounded-length-22 tail-window, bounded-length-23
+    /// tail-window, bounded-length-24 tail-window, bounded-length-25
+    /// tail-window, bounded-length-26 tail-window, bounded-length-27
+    /// tail-window, bounded-length-28 tail-window, bounded-length-29
+    /// tail-window, bounded-length-30 tail-window, bounded-length-31
+    /// tail-window, bounded-length-32 tail-window, bounded-length-33
+    /// tail-window, bounded-length-34 tail-window, bounded-length-35
+    /// tail-window, bounded-length-36 tail-window, bounded-length-37
+    /// tail-window proofs; a length-38 input whose first PCM position is 36
+    /// or earlier produces the same scan output as the shorter witness
+    /// because the scan stops before reaching position 37. This proof owns
+    /// length 38, first-match position 37, and scan iterations 38 frontier.
+    /// Lengths >= 39 and arbitrary-length Vec remain unproven.
+    #[kani::proof]
+    #[kani::unwind(41)]
+    fn mp4_first_pcm_selection_bounded_len38_tail_exact() {
+        let entries = [
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            symbolic_sound_entry(),
+        ];
+        let len = 38;
+        let expected = [
+            expected_pcm_layout(&entries[0]),
+            expected_pcm_layout(&entries[1]),
+            expected_pcm_layout(&entries[2]),
+            expected_pcm_layout(&entries[3]),
+            expected_pcm_layout(&entries[4]),
+            expected_pcm_layout(&entries[5]),
+            expected_pcm_layout(&entries[6]),
+            expected_pcm_layout(&entries[7]),
+            expected_pcm_layout(&entries[8]),
+            expected_pcm_layout(&entries[9]),
+            expected_pcm_layout(&entries[10]),
+            expected_pcm_layout(&entries[11]),
+            expected_pcm_layout(&entries[12]),
+            expected_pcm_layout(&entries[13]),
+            expected_pcm_layout(&entries[14]),
+            expected_pcm_layout(&entries[15]),
+            expected_pcm_layout(&entries[16]),
+            expected_pcm_layout(&entries[17]),
+            expected_pcm_layout(&entries[18]),
+            expected_pcm_layout(&entries[19]),
+            expected_pcm_layout(&entries[20]),
+            expected_pcm_layout(&entries[21]),
+            expected_pcm_layout(&entries[22]),
+            expected_pcm_layout(&entries[23]),
+            expected_pcm_layout(&entries[24]),
+            expected_pcm_layout(&entries[25]),
+            expected_pcm_layout(&entries[26]),
+            expected_pcm_layout(&entries[27]),
+            expected_pcm_layout(&entries[28]),
+            expected_pcm_layout(&entries[29]),
+            expected_pcm_layout(&entries[30]),
+            expected_pcm_layout(&entries[31]),
+            expected_pcm_layout(&entries[32]),
+            expected_pcm_layout(&entries[33]),
+            expected_pcm_layout(&entries[34]),
+            expected_pcm_layout(&entries[35]),
+            expected_pcm_layout(&entries[36]),
+            expected_pcm_layout(&entries[37]),
+        ];
+        let actual = first_pcm_declaration(&entries[..len]);
+
+        match actual {
+            Some((index, entry, layout)) => {
+                assert!(index < len);
+                assert_eq!(
+                    layout,
+                    expected[index].expect("selected index is a PCM declaration")
+                );
+                assert_same_sound_entry(entry, &entries[index]);
+                for prior in 0..index {
+                    assert!(expected[prior].is_none());
+                }
+            }
+            None => {
+                for j in 0..len {
+                    assert!(expected[j].is_none());
+                }
+            }
+        }
+    }
+
+    /// MP4-PCM-EXTRACT-007 C6 bounded-length-39 tail-window first PCM
+    /// selection: for the fixed prefix length 39 of the fixed 39-entry
+    /// declaration domain where positions 0..=37 are concrete non-PCM fillers
+    /// and position 38 is fully symbolic, the production scan returns the first
+    /// PCM declaration in declaration order — index, entry, and layout — or
+    /// `None` on the exact no-match complement. The scan result is a function
+    /// of the entries up to and including the first PCM position, so prefix
+    /// lengths 0..=38 and first-match positions 0..=37 are witnessed by the
+    /// bounded-length-8, bounded-length-12 tail-window, bounded-length-16
+    /// tail-window, bounded-length-18 tail-window, bounded-length-19
+    /// tail-window, bounded-length-20 tail-window, bounded-length-21
+    /// tail-window, bounded-length-22 tail-window, bounded-length-23
+    /// tail-window, bounded-length-24 tail-window, bounded-length-25
+    /// tail-window, bounded-length-26 tail-window, bounded-length-27
+    /// tail-window, bounded-length-28 tail-window, bounded-length-29
+    /// tail-window, bounded-length-30 tail-window, bounded-length-31
+    /// tail-window, bounded-length-32 tail-window, bounded-length-33
+    /// tail-window, bounded-length-34 tail-window, bounded-length-35
+    /// tail-window, bounded-length-36 tail-window, bounded-length-37
+    /// tail-window, bounded-length-38 tail-window proofs; a length-39 input
+    /// whose first PCM position is 37 or earlier produces the same scan
+    /// output as the shorter witness because the scan stops before reaching
+    /// position 38. This proof owns length 39, first-match position 38, and
+    /// scan iterations 39 frontier. Lengths >= 40 and arbitrary-length Vec
+    /// remain unproven.
+    #[kani::proof]
+    #[kani::unwind(42)]
+    fn mp4_first_pcm_selection_bounded_len39_tail_exact() {
+        let entries = [
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            symbolic_sound_entry(),
+        ];
+        let len = 39;
+        let expected = [
+            expected_pcm_layout(&entries[0]),
+            expected_pcm_layout(&entries[1]),
+            expected_pcm_layout(&entries[2]),
+            expected_pcm_layout(&entries[3]),
+            expected_pcm_layout(&entries[4]),
+            expected_pcm_layout(&entries[5]),
+            expected_pcm_layout(&entries[6]),
+            expected_pcm_layout(&entries[7]),
+            expected_pcm_layout(&entries[8]),
+            expected_pcm_layout(&entries[9]),
+            expected_pcm_layout(&entries[10]),
+            expected_pcm_layout(&entries[11]),
+            expected_pcm_layout(&entries[12]),
+            expected_pcm_layout(&entries[13]),
+            expected_pcm_layout(&entries[14]),
+            expected_pcm_layout(&entries[15]),
+            expected_pcm_layout(&entries[16]),
+            expected_pcm_layout(&entries[17]),
+            expected_pcm_layout(&entries[18]),
+            expected_pcm_layout(&entries[19]),
+            expected_pcm_layout(&entries[20]),
+            expected_pcm_layout(&entries[21]),
+            expected_pcm_layout(&entries[22]),
+            expected_pcm_layout(&entries[23]),
+            expected_pcm_layout(&entries[24]),
+            expected_pcm_layout(&entries[25]),
+            expected_pcm_layout(&entries[26]),
+            expected_pcm_layout(&entries[27]),
+            expected_pcm_layout(&entries[28]),
+            expected_pcm_layout(&entries[29]),
+            expected_pcm_layout(&entries[30]),
+            expected_pcm_layout(&entries[31]),
+            expected_pcm_layout(&entries[32]),
+            expected_pcm_layout(&entries[33]),
+            expected_pcm_layout(&entries[34]),
+            expected_pcm_layout(&entries[35]),
+            expected_pcm_layout(&entries[36]),
+            expected_pcm_layout(&entries[37]),
+            expected_pcm_layout(&entries[38]),
+        ];
+        let actual = first_pcm_declaration(&entries[..len]);
+
+        match actual {
+            Some((index, entry, layout)) => {
+                assert!(index < len);
+                assert_eq!(
+                    layout,
+                    expected[index].expect("selected index is a PCM declaration")
+                );
+                assert_same_sound_entry(entry, &entries[index]);
+                for prior in 0..index {
+                    assert!(expected[prior].is_none());
+                }
+            }
+            None => {
+                for j in 0..len {
+                    assert!(expected[j].is_none());
+                }
+            }
+        }
+    }
+
+    /// MP4-PCM-EXTRACT-007 C6 bounded-length-40 tail-window first PCM
+    /// selection: for the fixed prefix length 40 of the fixed 40-entry
+    /// declaration domain where positions 0..=38 are concrete non-PCM fillers
+    /// and position 39 is fully symbolic, the production scan returns the first
+    /// PCM declaration in declaration order — index, entry, and layout — or
+    /// `None` on the exact no-match complement. The scan result is a function
+    /// of the entries up to and including the first PCM position, so prefix
+    /// lengths 0..=39 and first-match positions 0..=38 are witnessed by the
+    /// bounded-length-8, bounded-length-12 tail-window, bounded-length-16
+    /// tail-window, bounded-length-18 tail-window, bounded-length-19
+    /// tail-window, bounded-length-20 tail-window, bounded-length-21
+    /// tail-window, bounded-length-22 tail-window, bounded-length-23
+    /// tail-window, bounded-length-24 tail-window, bounded-length-25
+    /// tail-window, bounded-length-26 tail-window, bounded-length-27
+    /// tail-window, bounded-length-28 tail-window, bounded-length-29
+    /// tail-window, bounded-length-30 tail-window, bounded-length-31
+    /// tail-window, bounded-length-32 tail-window, bounded-length-33
+    /// tail-window, bounded-length-34 tail-window, bounded-length-35
+    /// tail-window, bounded-length-36 tail-window, bounded-length-37
+    /// tail-window, bounded-length-38 tail-window, bounded-length-39
+    /// tail-window proofs; a length-40 input whose first PCM position is 38
+    /// or earlier produces the same scan output as the shorter witness
+    /// because the scan stops before reaching position 39. This proof owns
+    /// length 40, first-match position 39, and scan iterations 40 frontier.
+    /// Lengths >= 41 and arbitrary-length Vec remain unproven.
+    #[kani::proof]
+    #[kani::unwind(43)]
+    fn mp4_first_pcm_selection_bounded_len40_tail_exact() {
+        let entries = [
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            non_pcm_sound_entry(),
+            symbolic_sound_entry(),
+        ];
+        let len = 40;
+        let expected = [
+            expected_pcm_layout(&entries[0]),
+            expected_pcm_layout(&entries[1]),
+            expected_pcm_layout(&entries[2]),
+            expected_pcm_layout(&entries[3]),
+            expected_pcm_layout(&entries[4]),
+            expected_pcm_layout(&entries[5]),
+            expected_pcm_layout(&entries[6]),
+            expected_pcm_layout(&entries[7]),
+            expected_pcm_layout(&entries[8]),
+            expected_pcm_layout(&entries[9]),
+            expected_pcm_layout(&entries[10]),
+            expected_pcm_layout(&entries[11]),
+            expected_pcm_layout(&entries[12]),
+            expected_pcm_layout(&entries[13]),
+            expected_pcm_layout(&entries[14]),
+            expected_pcm_layout(&entries[15]),
+            expected_pcm_layout(&entries[16]),
+            expected_pcm_layout(&entries[17]),
+            expected_pcm_layout(&entries[18]),
+            expected_pcm_layout(&entries[19]),
+            expected_pcm_layout(&entries[20]),
+            expected_pcm_layout(&entries[21]),
+            expected_pcm_layout(&entries[22]),
+            expected_pcm_layout(&entries[23]),
+            expected_pcm_layout(&entries[24]),
+            expected_pcm_layout(&entries[25]),
+            expected_pcm_layout(&entries[26]),
+            expected_pcm_layout(&entries[27]),
+            expected_pcm_layout(&entries[28]),
+            expected_pcm_layout(&entries[29]),
+            expected_pcm_layout(&entries[30]),
+            expected_pcm_layout(&entries[31]),
+            expected_pcm_layout(&entries[32]),
+            expected_pcm_layout(&entries[33]),
+            expected_pcm_layout(&entries[34]),
+            expected_pcm_layout(&entries[35]),
+            expected_pcm_layout(&entries[36]),
+            expected_pcm_layout(&entries[37]),
+            expected_pcm_layout(&entries[38]),
+            expected_pcm_layout(&entries[39]),
+        ];
+        let actual = first_pcm_declaration(&entries[..len]);
+
+        match actual {
+            Some((index, entry, layout)) => {
+                assert!(index < len);
+                assert_eq!(
+                    layout,
+                    expected[index].expect("selected index is a PCM declaration")
+                );
+                assert_same_sound_entry(entry, &entries[index]);
+                for prior in 0..index {
+                    assert!(expected[prior].is_none());
+                }
+            }
+            None => {
+                for j in 0..len {
+                    assert!(expected[j].is_none());
+                }
+            }
+        }
+    }
     #[kani::proof]
     fn mp4_sample_byte_range_exact() {
         let offset: u64 = kani::any();
