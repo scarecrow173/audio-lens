@@ -1,0 +1,79 @@
+{
+  "schema": "al274-avi-clock-accumulation-ledger/v1",
+  "base_head_sha": "94b9d1b480198dd25f32db1f7e23e6e25a0a1074",
+  "tested_state": "implementation/proof head is the test(formal) commit of this slice; evidence commits add only logs, audit metadata, and references. The audit manifest records canonical committed blob bytes for the evidence artifacts. A commit cannot contain its own commit id; the exact final PR head is recorded in the PR body after push, while this manifest pins artifact bytes and the implementation/proof head.",
+  "normal_verification_log": "normal-verification.log",
+  "canonical_kani": {
+    "groups": ["avi-clock-accumulation"],
+    "verdict_paths": ["kani-post-revert/verdict.json"],
+    "raw_logs": [
+      "kani-post-revert/kani-avi_stream_clock_step_sampled_remainder_domain_exact.txt",
+      "kani-post-revert/kani-avi_stream_clock_two_packet_unsampled_exact.txt"
+    ],
+    "exit": 0,
+    "verdict": "pass",
+    "verification": "SUCCESSFUL",
+    "harnesses": [
+      {
+        "harness": "avi_stream_clock_step_sampled_remainder_domain_exact",
+        "elapsed_ms": 10690,
+        "max_rss_kb": 356680
+      },
+      {
+        "harness": "avi_stream_clock_two_packet_unsampled_exact",
+        "elapsed_ms": 7717,
+        "max_rss_kb": 359416
+      }
+    ],
+    "timeout_ms": 600000,
+    "timed_out": false,
+    "budget": "each proof under 600000 ms and peak RSS under 4194304 KiB (4 GiB)"
+  },
+  "pre_mutation_runs": {
+    "canary": {
+      "verdict_path": "kani-canary/verdict.json",
+      "note": "pre-mutation confirming run of the new proofs on the committed (post-fmt) source; canonical evidence is the post-revert lane",
+      "harnesses": [
+        "avi_stream_clock_step_sampled_remainder_domain_exact",
+        "avi_stream_clock_two_packet_unsampled_exact"
+      ],
+      "total_elapsed_ms": 17113,
+      "max_observed_rss_kb": 359372
+    },
+    "abandoned_frontier_extension": {
+      "note": "The originally designed sampled two-packet composition proof (avi_stream_clock_two_packet_sampled_exact, full u32 dwScale/dwSampleSize/2x body_len/tick/remainder domain with an independent two-step oracle) was evaluated and abandoned: it exceeded the 600000 ms timeout on bitwuzla (u128 oracle + quotient/remainder closed form; u128 oracle + product-form closed form; u64-equivalent oracle sequential-only), cvc5 (u64 oracle + product-form closed form), and z3 (u64 oracle + product-form closed form) - 5 measured timeouts. A field-width-bounded variant (e.g. u16) was rejected because body_len*scale could no longer exceed i64::MAX, making the ClockAdvance error path unreachable and weakening error coverage. Sampled two-packet composition therefore remains honestly NotRun; the slice was re-scoped to the unsampled two-packet composition plus the sampled post-remainder domain-closure lemma.",
+      "evidence": "boundary-analysis.md section 0; raw timeout logs in kani-canary-sampled/, kani-canary-sampled-cvc5/, kani-canary-sampled-z3/"
+    }
+  },
+  "mutation": {
+    "patch": "mutation-remainder-carry-drop.diff",
+    "verdict_path": "kani-mutation/verdict.json",
+    "raw_logs": [
+      "kani-mutation/kani-avi_stream_clock_step_sampled_remainder_domain_exact.txt",
+      "kani-mutation/kani-avi_stream_clock_two_packet_unsampled_exact.txt"
+    ],
+    "exit": 1,
+    "verdict": "fail",
+    "verification": "FAILED",
+    "total_elapsed_ms": 16429,
+    "max_observed_rss_kb": 359616,
+    "detection_basis": "semantic remainder-carry mutation in production avi_stream_clock_step (let mut remainder = clock.remainder -> let mut remainder = 0, dropping the carried remainder between packets) detected by avi_stream_clock_two_packet_unsampled_exact via post-state remainder mismatch (VERIFICATION:- FAILED); the sampled remainder-domain proof still passed because 0 is inside the asserted domain, which is expected - the domain lemma checks the bound, not the carried value."
+  },
+  "revert": {
+    "check": "revert-check.txt",
+    "cmp_exit": 0,
+    "sha256": "688cdc8717551261555ab3d2c8a1ca04895cb79065826fb35c04bafc51254d9b"
+  },
+  "coverage_matrix": {
+    "build_log": "build-matrix.log",
+    "validate_log": "validate-matrix.log",
+    "canonical_harnesses": 187,
+    "canonical_local": 168,
+    "deterministic_regressions": 23,
+    "controlled_pack_extension": [
+      "avi_stream_clock_step_sampled_remainder_domain_exact",
+      "avi_stream_clock_two_packet_unsampled_exact"
+    ],
+    "controlled_pack_verdict": "NotRun"
+  }
+}

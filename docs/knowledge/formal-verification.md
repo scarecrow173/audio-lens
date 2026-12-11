@@ -115,7 +115,7 @@ open draft PR #281 は main に統合されていないが、WAV-RANGE-008 の r
 
 ## main 統合済み proof slice 群の知見
 
-PR #282 以降、WAV range、chunk scan、PCM layout scalar validation、format signature、MP4 box/scan/table chunk-map/PCM declaration/PCM extraction scalar/stream-copy、AVI chunk/movi/stream/strf/wb/timing arithmetic の local proof が段階的に統合された。現行 registry は canonical harness 185 件（local proof 166 件、legacy inventory 19 件）である。`header_reads_valid_ranges_slice_exact` と `header_reads_invalid_ranges_error` は WAV-RANGE-008 の exact replacement へ置き換えられて退役した。
+PR #282 以降、WAV range、chunk scan、PCM layout scalar validation、format signature、MP4 box/scan/table chunk-map/PCM declaration/PCM extraction scalar/stream-copy、AVI chunk/movi/stream/strf/wb/timing arithmetic の local proof が段階的に統合された。現行 registry は canonical harness 187 件（local proof 168 件、legacy inventory 19 件）である。`header_reads_valid_ranges_slice_exact` と `header_reads_invalid_ranges_error` は WAV-RANGE-008 の exact replacement へ置き換えられて退役した。
 
 主な local proof の最新の非 mutation pass evidence は、概ね次の範囲にある。
 
@@ -194,13 +194,13 @@ production の float sample 順反転を検出したが、別形状や parser �
 
 ### AVI の partial proof は Property 全体 Pass にしない
 
-AVI では、tag、entry decision、scan collection、stream kind、strh declaration、strh presence、video/audio strf declaration、strf capture、wb concatenation、start tick、packet clock advance、stream clock state composition の local proof が個別に Pass している。しかし、AVI-STREAM-002、AVI-MOVI-003、AVI-TIME-004、AVI-PCM-005 の Property 全体はまだ Pass としない。
+AVI では、tag、entry decision、scan collection、stream kind、strh declaration、strh presence、video/audio strf declaration、strf capture、wb concatenation、start tick、packet clock advance、stream clock state composition、2 packet stream clock accumulation の local proof が個別に Pass している。しかし、AVI-STREAM-002、AVI-MOVI-003、AVI-TIME-004、AVI-PCM-005 の Property 全体はまだ Pass としない。
 
 理由は、残っている未証明領域が Property の核心を含むからである。
 
 - AVI-MOVI-003: body boundary/lifetime composition、任意長 scan、実 Vec accumulation。
 - AVI-STREAM-002: 任意長 nested walker、複数 strl、完全な declaration correspondence。
-- AVI-TIME-004: 複数 packet の accumulation invariant、任意長 packet 列の termination/overflow invariant、stream separation/interleaving、PCM/parser integration。1 packet の商・剰余・remainder carry・i64 受理/拒否 complement、初期 state、返却 pre-tick、post-state checked_add を含む 1 packet state composition は proof 済み。
+- AVI-TIME-004: 任意長 packet 列の accumulation invariant・termination/overflow invariant、stream separation/interleaving、PCM/parser integration。1 packet の商・剰余・remainder carry・i64 受理/拒否 complement、初期 state、返却 pre-tick、post-state checked_add を含む 1 packet state composition と、同一 stream clock への 2 packet 逐次適用の bounded accumulation（閉形式の結合除算との照合・error precedence・post-remainder 正規化）は proof 済み。
 - AVI-PCM-005: PCM conversion semantics、任意長 copy、dynamic Vec。
 
 個別 proof の Pass は積み上がった証拠として記録するが、Property 単位の verdict は残りの必要条件が揃うまで NotRun を維持する。
@@ -219,7 +219,7 @@ mutation evidence が重要なのは、proof が単に何も検査していな�
 
 ## spike harness と正式 proof の分離
 
-`spike_` 12 件は runner registryの canonical 185 件に含まれない。spike は ablation、solver 実験、no-stub baseline、stub 組合せの比較に使う。正式 proof と同じ表に混ぜると、採用済み保証と実験結果の区別が失われる。
+`spike_` 12 件は runner registryの canonical 187 件に含まれない。spike は ablation、solver 実験、no-stub baseline、stub 組合せの比較に使う。正式 proof と同じ表に混ぜると、採用済み保証と実験結果の区別が失われる。
 
 分離の運用は次である。
 
@@ -438,6 +438,21 @@ helper を直接呼ぶため検出できない合成層の defect）。実測値
 [evidence](../../evidence/al274-wav-pcm-stream-order-proof/verification.md) を参照。
 任意 channel/frame 数・任意長 stream・alphabet 外 byte domain・fmt symbolic・
 chunk scan/parser integration whole-call は引き続き未証明である。
+
+C6・WAV-PCM-CONV-007 以外の残 Required/NotRun を監査した slice では、AVI-TIME-004 の
+stream clock accumulation を対象にした `avi-clock-accumulation` group 2 proof を追加した。
+`avi_stream_clock_two_packet_unsampled_exact` は `dwSampleSize == 0` の全 u32 領域で
+`avi_stream_clock_step` の 2 packet 逐次適用を独立 oracle と照合し、
+`(returned1, returned2, post2)`・step ごとの error precedence・remainder 不変を検査する。
+`avi_stream_clock_step_sampled_remainder_domain_exact` は sampled step の成功時
+post-remainder が `sample_size` 未満へ正規化され次 packet の事前条件を再成立させることを
+全 u32 領域で証明し、任意長 accumulation の帰納仮定を閉じる。sampled の 2 packet 合成は
+bitwuzla/cvc5/z3 の 3 solver・複数 oracle 形状で 600 秒 budget を超過することを実測し、
+ClockAdvance 経路を保持する full u32 領域では現 proof shape/budget では証明不能として
+NotRun に留めた（実測値は
+[evidence](../../evidence/al274-avi-clock-accumulation-proof/verification.md) を参照）。
+3 packet 以上の任意長 accumulation・sampled 2 packet 合成・`packet_ticks`/`stream_timings`
+の Vec commit・stream separation/interleaving・PCM/parser integration は引き続き未証明である。
 
 C1/C2/C5 prefix-transition proof では、harness 内の input generation loop 自体が unwinding assertion を
 失敗させた。固定長 input は loop で埋めるより明示的な配列要素へ展開した方が、unwind budget と solver costを

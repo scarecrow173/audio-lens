@@ -1,0 +1,12 @@
+--- a/crates/al-media/src/avi.rs
++++ b/crates/al-media/src/avi.rs
+@@ -721,7 +721,7 @@
+     sample_size: u32,
+     body_len: usize,
+     clock: AviStreamClock,
+ ) -> Result<(i64, AviStreamClock), AviStreamClockError> {
+-    let mut remainder = clock.remainder;
++    let mut remainder = 0;
+     let advance = tick_advance(scale, sample_size, body_len, &mut remainder)?;
+     let next_tick = clock
+         .tick

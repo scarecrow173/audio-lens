@@ -1,0 +1,29 @@
+{
+  "lane": "test-formal-kani",
+  "verdict": "not_run",
+  "reason": "0/1 harness(es) verified; incomplete: avi_stream_clock_two_packet_sampled_exact(timeout 600000ms)",
+  "env": "Ubuntu",
+  "details": [
+    {
+      "harness": "avi_stream_clock_two_packet_sampled_exact",
+      "ok": false,
+      "bad": false,
+      "timedOut": true,
+      "status": null,
+      "started_at": "2026-12-11T09:11:10.512Z",
+      "ended_at": "2026-12-11T09:21:10.540Z",
+      "elapsed_ms": 600027,
+      "max_rss_kb": null,
+      "peak_memory_measurement": "/usr/bin/time -v",
+      "tail": "   Compiling al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.27s\nwarning: the following packages contain code that will be rejected by a future version of Rust: al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)\nnote: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 7`\n   Compiling al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.14s\nwarning: the following packages contain code that will be rejected by a future version of Rust: al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)\nnote: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 7`"
+    }
+  ],
+  "cost_summary": {
+    "selected_proofs": 1,
+    "verified_proofs": 0,
+    "total_elapsed_ms": 600027,
+    "max_observed_rss_kb": null,
+    "rss_measured_proofs": 0,
+    "peak_memory_measurement": "/usr/bin/time -v"
+  }
+}
