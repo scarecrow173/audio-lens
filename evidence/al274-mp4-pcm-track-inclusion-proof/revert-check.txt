@@ -1,0 +1,7 @@
+revert check: mp4.rs.before-mutation vs crates/al-media/src/mp4.rs
+BYTE-FOR-BYTE IDENTICAL
+
+sha256 after revert:
+22b0719460472745a81101f2911b1703dc4e17296aa3cfc262441644759b7dcc *crates/al-media/src/mp4.rs
+
+mutation-hashes before==after: YES

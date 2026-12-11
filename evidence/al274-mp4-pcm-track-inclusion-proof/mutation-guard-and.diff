@@ -1,0 +1,11 @@
+--- a/crates/al-media/src/mp4.rs
++++ b/crates/al-media/src/mp4.rs
+@@ -961,7 +961,7 @@
+ }
+
+ fn pcm_supported_width(layout: &PcmLayout) -> Option<usize> {
+-    if layout.channels == 0 || layout.sample_rate == 0 {
++    if layout.channels == 0 && layout.sample_rate == 0 {
+         return None;
+     }
+     pcm_sample_width_value(layout.float, layout.bits)

@@ -89,6 +89,7 @@
 | `mp4-pcm-first-selection-bounded-len62` | post-revert | pass | 1/1 | 77.164 s | 2805312 KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |
 | `mp4-pcm-first-selection-bounded-len63` | post-revert | pass | 1/1 | 116.469 s | 2847040 KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |
 | `mp4-pcm-first-selection-bounded-len64` | post-revert | pass | 1/1 | 118.476 s | 2914364 KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |
+| `mp4-pcm-track-inclusion` | post-revert | pass | 1/1 | 26.892 s | 1182224 KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |
 | `mp4-pcm-connection` | canonical-or-final | pass | 4/4 | 264.471 s | 3081532 KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |
 | `mp4-c1-production-seam` | canonical-or-final | pass | 1/1 | 13.765 s | 460060 KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |
 | `mp4-c1-chunk-loop` | canonical-or-final | pass | 1/1 | 10.582 s | 398084 KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |

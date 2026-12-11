@@ -115,7 +115,7 @@ open draft PR #281 は main に統合されていないが、WAV-RANGE-008 の r
 
 ## main 統合済み proof slice 群の知見
 
-PR #282 以降、WAV range、chunk scan、PCM layout scalar validation、format signature、MP4 box/scan/table chunk-map/PCM declaration/PCM extraction scalar/stream-copy、AVI chunk/movi/stream/strf/wb/timing arithmetic の local proof が段階的に統合された。現行 registry は canonical harness 178 件（local proof 159 件、legacy inventory 19 件）である。`header_reads_valid_ranges_slice_exact` と `header_reads_invalid_ranges_error` は WAV-RANGE-008 の exact replacement へ置き換えられて退役した。
+PR #282 以降、WAV range、chunk scan、PCM layout scalar validation、format signature、MP4 box/scan/table chunk-map/PCM declaration/PCM extraction scalar/stream-copy、AVI chunk/movi/stream/strf/wb/timing arithmetic の local proof が段階的に統合された。現行 registry は canonical harness 179 件（local proof 160 件、legacy inventory 19 件）である。`header_reads_valid_ranges_slice_exact` と `header_reads_invalid_ranges_error` は WAV-RANGE-008 の exact replacement へ置き換えられて退役した。
 
 主な local proof の最新の非 mutation pass evidence は、概ね次の範囲にある。
 
@@ -219,7 +219,7 @@ mutation evidence が重要なのは、proof が単に何も検査していな�
 
 ## spike harness と正式 proof の分離
 
-`spike_` 12 件は runner registryの canonical 178 件に含まれない。spike は ablation、solver 実験、no-stub baseline、stub 組合せの比較に使う。正式 proof と同じ表に混ぜると、採用済み保証と実験結果の区別が失われる。
+`spike_` 12 件は runner registryの canonical 179 件に含まれない。spike は ablation、solver 実験、no-stub baseline、stub 組合せの比較に使う。正式 proof と同じ表に混ぜると、採用済み保証と実験結果の区別が失われる。
 
 分離の運用は次である。
 
@@ -406,6 +406,24 @@ prefix の positions 56..=63 が唯一の PCM declaration の領域で `expected
 破れる。len N で first-match position N-2 の入力は scan がその位置で止まるため len N-1
 proof の witness と同じ出力を与える点も coverage union の根拠である。長さ 65 以降と任意長
 Vec・動的 Vec 表現上の scan は引き続き未証明である。
+
+len 65..=72 への tail-window 延伸を試みたが、singleton-len × symbolic position 1 分割でも
+cost model の前提が崩れた。len 64 の post-revert RSS 約 2.91 GB に対し、len 65 の canary は
+verification SUCCESSFUL のまま peak RSS 5043516 KiB（約 4.81 GiB）、len 66 は 5161788 KiB、
+len 72 は 5800380 KiB（約 5.53 GiB）を記録し、いずれも 4194304 KiB の RSS 予算を超過した。
+len 64→65 の 1 entry 増で約 2.1 GB の段差があり、symbolic entry instance 数一定でも solver の
+探索状態が phase transition を起こす。したがって len 範囲の縮小では len 65 単体でも予算を
+満たせず、tail-window 系のこれ以上の frontier 延伸は現行 proof 形状では実質的に閉じている。
+この実測を受け、次の C6 slice は first-match scan ではなく pcm_tracks filter の
+per-track predicate（first PCM declaration の存在とその layout の capability supported の
+合成、prefix 長 0..=4）を対象にした `mp4_pcm_track_inclusion_bounded_exact` を追加した。
+first-match と capability を個別に証明する既存 proof では検出できない、capability guard
+反転や first-match 順序への依存差を独立 oracle で照合する。post-revert 実測は約 30 秒・
+peak RSS 約 1.13 GiB で、`pcm_supported_width` の zero-channel/zero-rate guard を `||` から
+`&&` へ変える mutation を assertion failure で検出した（実測値は
+[evidence](../../evidence/al274-mp4-pcm-track-inclusion-proof/verification.md) を参照）。
+track 列挙を越える filter 振る舞い、prefix 長 5 以降、任意長 Vec、parser integration
+whole-call は引き続き未証明である。
 
 C1/C2/C5 prefix-transition proof では、harness 内の input generation loop 自体が unwinding assertion を
 失敗させた。固定長 input は loop で埋めるより明示的な配列要素へ展開した方が、unwind budget と solver costを

@@ -3257,6 +3257,47 @@ mod proofs {
         assert_eq!(actual, expected);
     }
 
+    /// MP4-PCM-EXTRACT-007 C6 track-inclusion predicate: for every prefix
+    /// length 0..=4 of the fixed symbolic declaration domain, the production
+    /// `pcm_tracks` filter condition — first PCM declaration present AND its
+    /// layout capability-supported — agrees with the independent oracle.
+    /// An unsupported-width first PCM declaration excludes the track even
+    /// when a later declaration is supported; a supported first PCM
+    /// declaration includes it regardless of later entries. Track
+    /// enumeration beyond the per-track predicate, prefix lengths >= 5, and
+    /// arbitrary-length Vec remain unproven.
+    #[kani::proof]
+    #[kani::unwind(10)]
+    fn mp4_pcm_track_inclusion_bounded_exact() {
+        let entries = [
+            symbolic_sound_entry(),
+            symbolic_sound_entry(),
+            symbolic_sound_entry(),
+            symbolic_sound_entry(),
+        ];
+        // Exact reparameterization of the declared bound: every prefix
+        // length in 0..=4 is reachable; no input narrowing assume.
+        let len = usize::from(kani::any::<u8>() % 5);
+        let expected = [
+            expected_pcm_layout(&entries[0]),
+            expected_pcm_layout(&entries[1]),
+            expected_pcm_layout(&entries[2]),
+            expected_pcm_layout(&entries[3]),
+        ];
+
+        let included = first_pcm_declaration(&entries[..len])
+            .is_some_and(|(_, _, layout)| pcm_supported_width(&layout).is_some());
+
+        let mut oracle = false;
+        for j in 0..len {
+            if let Some(layout) = &expected[j] {
+                oracle = expected_capability_width(layout).is_some();
+                break;
+            }
+        }
+        assert_eq!(included, oracle);
+    }
+
     #[kani::proof]
     #[kani::unwind(5)]
     fn mp4_first_pcm_selection_len2_bounded_exact() {
