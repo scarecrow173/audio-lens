@@ -1,0 +1,219 @@
+{
+  "schema": "al274-mp4-first-selection-bounded-len64-ledger/v1",
+  "base_head_sha": "bf378c6f7ea37b61cd360de7e3de591a06ddd198",
+  "tested_state": "implementation/proof head is the test(formal) commit of this slice; evidence commits add only logs, audit metadata, and references. The audit manifest records canonical committed blob bytes for the evidence artifacts. A commit cannot contain its own commit id; the exact final PR head is recorded in the PR body after push, while this manifest pins artifact bytes and the implementation/proof head.",
+  "normal_verification_log": "normal-verification.log",
+  "canonical_kani": {
+    "groups": [
+      "mp4-pcm-first-selection-bounded-len57",
+      "mp4-pcm-first-selection-bounded-len58",
+      "mp4-pcm-first-selection-bounded-len59",
+      "mp4-pcm-first-selection-bounded-len60",
+      "mp4-pcm-first-selection-bounded-len61",
+      "mp4-pcm-first-selection-bounded-len62",
+      "mp4-pcm-first-selection-bounded-len63",
+      "mp4-pcm-first-selection-bounded-len64"
+    ],
+    "verdict_paths": [
+      "kani-post-revert-len57/verdict.json",
+      "kani-post-revert-len58/verdict.json",
+      "kani-post-revert-len59/verdict.json",
+      "kani-post-revert-len60/verdict.json",
+      "kani-post-revert-len61/verdict.json",
+      "kani-post-revert-len62/verdict.json",
+      "kani-post-revert-len63/verdict.json",
+      "kani-post-revert-len64/verdict.json"
+    ],
+    "raw_logs": [
+      "kani-post-revert-len57/kani-mp4_first_pcm_selection_bounded_len57_tail_exact.txt",
+      "kani-post-revert-len58/kani-mp4_first_pcm_selection_bounded_len58_tail_exact.txt",
+      "kani-post-revert-len59/kani-mp4_first_pcm_selection_bounded_len59_tail_exact.txt",
+      "kani-post-revert-len60/kani-mp4_first_pcm_selection_bounded_len60_tail_exact.txt",
+      "kani-post-revert-len61/kani-mp4_first_pcm_selection_bounded_len61_tail_exact.txt",
+      "kani-post-revert-len62/kani-mp4_first_pcm_selection_bounded_len62_tail_exact.txt",
+      "kani-post-revert-len63/kani-mp4_first_pcm_selection_bounded_len63_tail_exact.txt",
+      "kani-post-revert-len64/kani-mp4_first_pcm_selection_bounded_len64_tail_exact.txt"
+    ],
+    "exit": 0,
+    "verdict": "pass",
+    "verification": "SUCCESSFUL",
+    "harnesses": [
+      {
+        "harness": "mp4_first_pcm_selection_bounded_len57_tail_exact",
+        "elapsed_ms": 71227,
+        "max_rss_kb": 2487100
+      },
+      {
+        "harness": "mp4_first_pcm_selection_bounded_len58_tail_exact",
+        "elapsed_ms": 70225,
+        "max_rss_kb": 2542140
+      },
+      {
+        "harness": "mp4_first_pcm_selection_bounded_len59_tail_exact",
+        "elapsed_ms": 75369,
+        "max_rss_kb": 2603580
+      },
+      {
+        "harness": "mp4_first_pcm_selection_bounded_len60_tail_exact",
+        "elapsed_ms": 73931,
+        "max_rss_kb": 2682812
+      },
+      {
+        "harness": "mp4_first_pcm_selection_bounded_len61_tail_exact",
+        "elapsed_ms": 75494,
+        "max_rss_kb": 2742080
+      },
+      {
+        "harness": "mp4_first_pcm_selection_bounded_len62_tail_exact",
+        "elapsed_ms": 77164,
+        "max_rss_kb": 2805312
+      },
+      {
+        "harness": "mp4_first_pcm_selection_bounded_len63_tail_exact",
+        "elapsed_ms": 116469,
+        "max_rss_kb": 2847040
+      },
+      {
+        "harness": "mp4_first_pcm_selection_bounded_len64_tail_exact",
+        "elapsed_ms": 118476,
+        "max_rss_kb": 2914364
+      }
+    ],
+    "timeout_ms": 600000,
+    "timed_out": false,
+    "budget": "each proof under 600000 ms and peak RSS under 4194304 KiB (4 GiB)"
+  },
+  "pre_mutation_runs": {
+    "canary": {
+      "verdict_path": "kani-canary-len64/verdict.json",
+      "note": "pre-diagnostic budget canary for the heaviest new proof (bounded-length-64); canonical evidence is the post-revert lanes",
+      "harness": "mp4_first_pcm_selection_bounded_len64_tail_exact",
+      "elapsed_ms": 87711,
+      "max_rss_kb": 2914620
+    },
+    "diagnostic": {
+      "verdict_path": "kani-diagnostic/verdict.json",
+      "note": "pre-mutation confirming run of the final singleton-len proofs; canonical evidence is the post-revert lanes",
+      "len57": {
+        "elapsed_ms": 71207,
+        "max_rss_kb": 2487324
+      },
+      "len58": {
+        "elapsed_ms": 73659,
+        "max_rss_kb": 2542136
+      },
+      "len59": {
+        "elapsed_ms": 77657,
+        "max_rss_kb": 2603192
+      },
+      "len60": {
+        "elapsed_ms": 78838,
+        "max_rss_kb": 2682944
+      },
+      "len61": {
+        "elapsed_ms": 80938,
+        "max_rss_kb": 2741916
+      },
+      "len62": {
+        "elapsed_ms": 81053,
+        "max_rss_kb": 2805692
+      },
+      "len63": {
+        "elapsed_ms": 86967,
+        "max_rss_kb": 2847036
+      },
+      "len64": {
+        "elapsed_ms": 85591,
+        "max_rss_kb": 2915004
+      }
+    }
+  },
+  "mutation": {
+    "patch": "mutation-take56.diff",
+    "verdict_path": "kani-mutation-take56/verdict.json",
+    "raw_logs": [
+      "kani-mutation-take56/kani-mp4_first_pcm_selection_bounded_len57_tail_exact.txt",
+      "kani-mutation-take56/kani-mp4_first_pcm_selection_bounded_len58_tail_exact.txt",
+      "kani-mutation-take56/kani-mp4_first_pcm_selection_bounded_len59_tail_exact.txt",
+      "kani-mutation-take56/kani-mp4_first_pcm_selection_bounded_len60_tail_exact.txt",
+      "kani-mutation-take56/kani-mp4_first_pcm_selection_bounded_len61_tail_exact.txt",
+      "kani-mutation-take56/kani-mp4_first_pcm_selection_bounded_len62_tail_exact.txt",
+      "kani-mutation-take56/kani-mp4_first_pcm_selection_bounded_len63_tail_exact.txt",
+      "kani-mutation-take56/kani-mp4_first_pcm_selection_bounded_len64_tail_exact.txt"
+    ],
+    "exit": 1,
+    "verdict": "fail",
+    "verification": "FAILED",
+    "total_elapsed_ms": 355653,
+    "max_observed_rss_kb": 883644,
+    "detection_basis": "semantic .take(56) production scan-limit mutation detected by all eight proofs via the no-match exact-complement assertion expected[j].is_none() in the positions 56..=63 region; a region no bounded-length-56-or-earlier tail-window proof can reach (the bounded-length-56 proof scans at most positions 0..=55). not runner/compile/unwind error"
+  },
+  "revert": {
+    "check": "revert-check.txt",
+    "cmp_exit": 0,
+    "sha256": "ba7976d4a9f98faa56715d9eab3071d3b450c335b5dbefdebdcb895adb0267ed"
+  },
+  "coverage_matrix": {
+    "build_log": "build-matrix.log",
+    "validate_log": "validate-matrix.log",
+    "canonical_harnesses": 178,
+    "canonical_local": 159,
+    "deterministic_regressions": 23,
+    "controlled_pack_extension": [
+      "mp4_first_pcm_selection_len3_bounded_exact",
+      "mp4_first_pcm_selection_bounded_len_exact",
+      "mp4_first_pcm_selection_bounded_len6_exact",
+      "mp4_first_pcm_selection_bounded_len8_exact",
+      "mp4_first_pcm_selection_bounded_len12_tail_exact",
+      "mp4_first_pcm_selection_bounded_len16_tail_exact",
+      "mp4_first_pcm_selection_bounded_len18_tail_exact",
+      "mp4_first_pcm_selection_bounded_len19_tail_exact",
+      "mp4_first_pcm_selection_bounded_len20_tail_exact",
+      "mp4_first_pcm_selection_bounded_len21_tail_exact",
+      "mp4_first_pcm_selection_bounded_len22_tail_exact",
+      "mp4_first_pcm_selection_bounded_len23_tail_exact",
+      "mp4_first_pcm_selection_bounded_len24_tail_exact",
+      "mp4_first_pcm_selection_bounded_len25_tail_exact",
+      "mp4_first_pcm_selection_bounded_len26_tail_exact",
+      "mp4_first_pcm_selection_bounded_len27_tail_exact",
+      "mp4_first_pcm_selection_bounded_len28_tail_exact",
+      "mp4_first_pcm_selection_bounded_len29_tail_exact",
+      "mp4_first_pcm_selection_bounded_len30_tail_exact",
+      "mp4_first_pcm_selection_bounded_len31_tail_exact",
+      "mp4_first_pcm_selection_bounded_len32_tail_exact",
+      "mp4_first_pcm_selection_bounded_len33_tail_exact",
+      "mp4_first_pcm_selection_bounded_len34_tail_exact",
+      "mp4_first_pcm_selection_bounded_len35_tail_exact",
+      "mp4_first_pcm_selection_bounded_len36_tail_exact",
+      "mp4_first_pcm_selection_bounded_len37_tail_exact",
+      "mp4_first_pcm_selection_bounded_len38_tail_exact",
+      "mp4_first_pcm_selection_bounded_len39_tail_exact",
+      "mp4_first_pcm_selection_bounded_len40_tail_exact",
+      "mp4_first_pcm_selection_bounded_len41_tail_exact",
+      "mp4_first_pcm_selection_bounded_len42_tail_exact",
+      "mp4_first_pcm_selection_bounded_len43_tail_exact",
+      "mp4_first_pcm_selection_bounded_len44_tail_exact",
+      "mp4_first_pcm_selection_bounded_len45_tail_exact",
+      "mp4_first_pcm_selection_bounded_len46_tail_exact",
+      "mp4_first_pcm_selection_bounded_len47_tail_exact",
+      "mp4_first_pcm_selection_bounded_len48_tail_exact",
+      "mp4_first_pcm_selection_bounded_len49_tail_exact",
+      "mp4_first_pcm_selection_bounded_len50_tail_exact",
+      "mp4_first_pcm_selection_bounded_len51_tail_exact",
+      "mp4_first_pcm_selection_bounded_len52_tail_exact",
+      "mp4_first_pcm_selection_bounded_len53_tail_exact",
+      "mp4_first_pcm_selection_bounded_len54_tail_exact",
+      "mp4_first_pcm_selection_bounded_len55_tail_exact",
+      "mp4_first_pcm_selection_bounded_len56_tail_exact",
+      "mp4_first_pcm_selection_bounded_len57_tail_exact",
+      "mp4_first_pcm_selection_bounded_len58_tail_exact",
+      "mp4_first_pcm_selection_bounded_len59_tail_exact",
+      "mp4_first_pcm_selection_bounded_len60_tail_exact",
+      "mp4_first_pcm_selection_bounded_len61_tail_exact",
+      "mp4_first_pcm_selection_bounded_len62_tail_exact",
+      "mp4_first_pcm_selection_bounded_len63_tail_exact",
+      "mp4_first_pcm_selection_bounded_len64_tail_exact"
+    ],
+    "controlled_pack_verdict": "NotRun"
+  }
+}

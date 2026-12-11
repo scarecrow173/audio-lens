@@ -197,8 +197,8 @@ mise run test-formal-kani   # Kani bounded proofs, environment-gated
   `~/.local/bin`. Without it the harness fails closed to `not_run`.
   The solver is proof technology only — it does not narrow the input
   domain, oracle, or boundary.
-- The runner's `HARNESSES` array is the registry: 170 harnesses
-  (151 local proofs + 19 legacy inventory). The consolidated Property/cost matrix is
+- The runner's `HARNESSES` array is the registry: 178 harnesses
+  (159 local proofs + 19 legacy inventory). The consolidated Property/cost matrix is
   `evidence/al274-kani-coverage-matrix/coverage-matrix.json`; local proof
   Pass applies only to the declared input domain/bound/boundary and must not
   be read as dynamic arbitrary length, parser integration, public API
@@ -427,6 +427,38 @@ mise run test-formal-kani   # Kani bounded proofs, environment-gated
   MP4-PCM-EXTRACT-007 C6 bounded-length-56 tail-window (length 56, position 55
   symbolic, union covering prefixes 0..=56) first PCM selection proof
   (`mp4_first_pcm_selection_bounded_len56_tail_exact`);
+  `AL_KANI_HARNESS_GROUP="mp4-pcm-first-selection-bounded-len57"` selects the Required
+  MP4-PCM-EXTRACT-007 C6 bounded-length-57 tail-window (length 57, position 56
+  symbolic, union covering prefixes 0..=57) first PCM selection proof
+  (`mp4_first_pcm_selection_bounded_len57_tail_exact`);
+  `AL_KANI_HARNESS_GROUP="mp4-pcm-first-selection-bounded-len58"` selects the Required
+  MP4-PCM-EXTRACT-007 C6 bounded-length-58 tail-window (length 58, position 57
+  symbolic, union covering prefixes 0..=58) first PCM selection proof
+  (`mp4_first_pcm_selection_bounded_len58_tail_exact`);
+  `AL_KANI_HARNESS_GROUP="mp4-pcm-first-selection-bounded-len59"` selects the Required
+  MP4-PCM-EXTRACT-007 C6 bounded-length-59 tail-window (length 59, position 58
+  symbolic, union covering prefixes 0..=59) first PCM selection proof
+  (`mp4_first_pcm_selection_bounded_len59_tail_exact`);
+  `AL_KANI_HARNESS_GROUP="mp4-pcm-first-selection-bounded-len60"` selects the Required
+  MP4-PCM-EXTRACT-007 C6 bounded-length-60 tail-window (length 60, position 59
+  symbolic, union covering prefixes 0..=60) first PCM selection proof
+  (`mp4_first_pcm_selection_bounded_len60_tail_exact`);
+  `AL_KANI_HARNESS_GROUP="mp4-pcm-first-selection-bounded-len61"` selects the Required
+  MP4-PCM-EXTRACT-007 C6 bounded-length-61 tail-window (length 61, position 60
+  symbolic, union covering prefixes 0..=61) first PCM selection proof
+  (`mp4_first_pcm_selection_bounded_len61_tail_exact`);
+  `AL_KANI_HARNESS_GROUP="mp4-pcm-first-selection-bounded-len62"` selects the Required
+  MP4-PCM-EXTRACT-007 C6 bounded-length-62 tail-window (length 62, position 61
+  symbolic, union covering prefixes 0..=62) first PCM selection proof
+  (`mp4_first_pcm_selection_bounded_len62_tail_exact`);
+  `AL_KANI_HARNESS_GROUP="mp4-pcm-first-selection-bounded-len63"` selects the Required
+  MP4-PCM-EXTRACT-007 C6 bounded-length-63 tail-window (length 63, position 62
+  symbolic, union covering prefixes 0..=63) first PCM selection proof
+  (`mp4_first_pcm_selection_bounded_len63_tail_exact`);
+  `AL_KANI_HARNESS_GROUP="mp4-pcm-first-selection-bounded-len64"` selects the Required
+  MP4-PCM-EXTRACT-007 C6 bounded-length-64 tail-window (length 64, position 63
+  symbolic, union covering prefixes 0..=64) first PCM selection proof
+  (`mp4_first_pcm_selection_bounded_len64_tail_exact`);
   `AL_KANI_HARNESS_GROUP="mp4-pcm-connection"` selects the four Required
   MP4-PCM-EXTRACT-007 C1/C2/C5 prefix-transition connection proofs
   (`mp4_chunk_map_prefix_step_bounded_exact`,
@@ -486,7 +518,7 @@ mise run test-formal-kani   # Kani bounded proofs, environment-gated
   `crates/al-media/src/avi.rs`; the format signature proof is registered in
   `crates/al-media/src/format.rs`. The two selection variables are mutually
   exclusive; unregistered names or groups are fail-closed `not_run`,
-  and leaving both unset runs all 170. Treat the unset full lane as the
+  and leaving both unset runs all 178. Treat the unset full lane as the
   current operational registry run, not as the assurance-pack acceptance
   shape: legacy inventory is excluded from Required assurance accounting,
   while Required local proofs are rerun by the property-local groups above.
