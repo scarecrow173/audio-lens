@@ -141,12 +141,15 @@ row is `NotRun`, never a real-window `Pass`.
 ## Formal verification
 
 The normative policy is `POLICIES.md` §6; this section is only the
-AudioLens-specific operating procedure. The individual WAV/MP4/AVI proof
-specifications in `docs/specs/formal-verification.md` have not yet been
-migrated to that policy. Their migration is tracked in
-`scarecrow173/audio-lens#274`; until then, treat them as unmigrated
-per-property specifications rather than as the source of a fixed tool
-promotion path.
+AudioLens-specific operating procedure. `docs/specs/formal-verification.md`
+is the Verification Specification (Issue #278): it owns the verification
+targets, the Property catalog, per-target design summaries, assurance
+coverage, and the execution/budget contract. Boundary classification is
+canonical in `docs/specs/formal-verification-boundary.md`; the registry/
+Property/cost ledger is canonical in
+`evidence/al274-kani-coverage-matrix/coverage-matrix.json`. Neither the
+spec nor the boundary doc is a fixed tool-promotion path — method
+selection and remaining Required work stay tracked under #274.
 
 Targets so far: the `al-media` WAV codec
 (`crates/al-media/src/wav.rs`) and the MP4/AVI container parse
@@ -194,8 +197,8 @@ mise run test-formal-kani   # Kani bounded proofs, environment-gated
   `~/.local/bin`. Without it the harness fails closed to `not_run`.
   The solver is proof technology only — it does not narrow the input
   domain, oracle, or boundary.
-- The runner's `HARNESSES` array is the registry: 125 harnesses
-  (106 local proofs + 19 legacy inventory). The consolidated Property/cost matrix is
+- The runner's `HARNESSES` array is the registry: 134 harnesses
+  (115 local proofs + 19 legacy inventory). The consolidated Property/cost matrix is
   `evidence/al274-kani-coverage-matrix/coverage-matrix.json`; local proof
   Pass applies only to the declared input domain/bound/boundary and must not
   be read as dynamic arbitrary length, parser integration, public API
@@ -339,7 +342,7 @@ mise run test-formal-kani   # Kani bounded proofs, environment-gated
   `crates/al-media/src/avi.rs`; the format signature proof is registered in
   `crates/al-media/src/format.rs`. The two selection variables are mutually
   exclusive; unregistered names or groups are fail-closed `not_run`,
-  and leaving both unset runs all 125. Treat the unset full lane as the
+  and leaving both unset runs all 134. Treat the unset full lane as the
   current operational registry run, not as the assurance-pack acceptance
   shape: legacy inventory is excluded from Required assurance accounting,
   while Required local proofs are rerun by the property-local groups above.

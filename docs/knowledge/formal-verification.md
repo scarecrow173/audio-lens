@@ -364,7 +364,7 @@ timeout の経過時間、途中の RSS、欠測の peak RSS は完了時の計�
 - 任意長 scan/iteration、nested walker、dynamic Vec/copy を small model からどう拡張するか。WAV-PCM-LAYOUT-006 の scalar validation と WAV-PCM-CONV-007 の integer/float decode・writer encode の scalar proof は実施済み。次候補は decode validation/order の mono/他 frame 数や任意長 stream への拡張可否である。
 - Lean 等の強い手法の導入可否。対象は任意長・任意回数の算術不変条件に限定して評価する。
 - legacy whole-call proof を registry から物理削除する時期。代替 assurance と requirement state の整理が先である。
-- 旧 `docs/specs/formal-verification.md` との最終統合。
+- 旧 `docs/specs/formal-verification.md` との最終統合 → Issue #278 で解決済み。同書は Verification Specification として再構成され、per-Property の詳細は coverage matrix と boundary spec が担う。
 
 ## 実務上のチェックリスト
 
