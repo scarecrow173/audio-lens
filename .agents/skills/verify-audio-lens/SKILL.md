@@ -197,8 +197,8 @@ mise run test-formal-kani   # Kani bounded proofs, environment-gated
   `~/.local/bin`. Without it the harness fails closed to `not_run`.
   The solver is proof technology only — it does not narrow the input
   domain, oracle, or boundary.
-- The runner's `HARNESSES` array is the registry: 134 harnesses
-  (115 local proofs + 19 legacy inventory). The consolidated Property/cost matrix is
+- The runner's `HARNESSES` array is the registry: 138 harnesses
+  (119 local proofs + 19 legacy inventory). The consolidated Property/cost matrix is
   `evidence/al274-kani-coverage-matrix/coverage-matrix.json`; local proof
   Pass applies only to the declared input domain/bound/boundary and must not
   be read as dynamic arbitrary length, parser integration, public API
@@ -283,6 +283,22 @@ mise run test-formal-kani   # Kani bounded proofs, environment-gated
   MP4-PCM-EXTRACT-007 C6 bounded-length-20 tail-window (length 20, position 19
   symbolic, union covering prefixes 0..=20) first PCM selection proof
   (`mp4_first_pcm_selection_bounded_len20_tail_exact`);
+  `AL_KANI_HARNESS_GROUP="mp4-pcm-first-selection-bounded-len21"` selects the Required
+  MP4-PCM-EXTRACT-007 C6 bounded-length-21 tail-window (length 21, position 20
+  symbolic, union covering prefixes 0..=21) first PCM selection proof
+  (`mp4_first_pcm_selection_bounded_len21_tail_exact`);
+  `AL_KANI_HARNESS_GROUP="mp4-pcm-first-selection-bounded-len22"` selects the Required
+  MP4-PCM-EXTRACT-007 C6 bounded-length-22 tail-window (length 22, position 21
+  symbolic, union covering prefixes 0..=22) first PCM selection proof
+  (`mp4_first_pcm_selection_bounded_len22_tail_exact`);
+  `AL_KANI_HARNESS_GROUP="mp4-pcm-first-selection-bounded-len23"` selects the Required
+  MP4-PCM-EXTRACT-007 C6 bounded-length-23 tail-window (length 23, position 22
+  symbolic, union covering prefixes 0..=23) first PCM selection proof
+  (`mp4_first_pcm_selection_bounded_len23_tail_exact`);
+  `AL_KANI_HARNESS_GROUP="mp4-pcm-first-selection-bounded-len24"` selects the Required
+  MP4-PCM-EXTRACT-007 C6 bounded-length-24 tail-window (length 24, position 23
+  symbolic, union covering prefixes 0..=24) first PCM selection proof
+  (`mp4_first_pcm_selection_bounded_len24_tail_exact`);
   `AL_KANI_HARNESS_GROUP="mp4-pcm-connection"` selects the four Required
   MP4-PCM-EXTRACT-007 C1/C2/C5 prefix-transition connection proofs
   (`mp4_chunk_map_prefix_step_bounded_exact`,
@@ -342,7 +358,7 @@ mise run test-formal-kani   # Kani bounded proofs, environment-gated
   `crates/al-media/src/avi.rs`; the format signature proof is registered in
   `crates/al-media/src/format.rs`. The two selection variables are mutually
   exclusive; unregistered names or groups are fail-closed `not_run`,
-  and leaving both unset runs all 134. Treat the unset full lane as the
+  and leaving both unset runs all 138. Treat the unset full lane as the
   current operational registry run, not as the assurance-pack acceptance
   shape: legacy inventory is excluded from Required assurance accounting,
   while Required local proofs are rerun by the property-local groups above.

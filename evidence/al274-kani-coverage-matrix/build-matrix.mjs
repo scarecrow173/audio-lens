@@ -102,6 +102,14 @@ const verdictPath = {
     "evidence/al274-mp4-pcm-first-selection-bounded-len20/kani-post-revert-len19/verdict.json",
   "mp4-pcm-first-selection-bounded-len20":
     "evidence/al274-mp4-pcm-first-selection-bounded-len20/kani-post-revert-len20/verdict.json",
+  "mp4-pcm-first-selection-bounded-len21":
+    "evidence/al274-mp4-pcm-first-selection-bounded-len24/kani-post-revert-len21/verdict.json",
+  "mp4-pcm-first-selection-bounded-len22":
+    "evidence/al274-mp4-pcm-first-selection-bounded-len24/kani-post-revert-len22/verdict.json",
+  "mp4-pcm-first-selection-bounded-len23":
+    "evidence/al274-mp4-pcm-first-selection-bounded-len24/kani-post-revert-len23/verdict.json",
+  "mp4-pcm-first-selection-bounded-len24":
+    "evidence/al274-mp4-pcm-first-selection-bounded-len24/kani-post-revert-len24/verdict.json",
   "mp4-pcm-connection":
     "evidence/al274-mp4-finite-shape-cost/regressions/mp4-pcm-connection/verdict.json",
   "mp4-c1-production-seam":
@@ -834,6 +842,102 @@ const groupMeta = {
     ],
     "evidence/al274-mp4-pcm-first-selection-bounded-len20/",
     "first PCM scan を先頭 16 entryへ制限する production mutation を bounded-length-18 / bounded-length-19 / bounded-length-20 tail selection proof が VERIFICATION:- FAILED で検出（bounded-len16-tail proof では検出不能な len 17..=20 × positions 16..=19 領域）。byte-for-byte revert 後に再 Pass。",
+  ),
+  "mp4-pcm-first-selection-bounded-len21": meta(
+    ["MP4-PCM-EXTRACT-007"],
+    "crates/al-media/src/mp4.rs first_pcm_declaration",
+    "固定 21 entry の sound entry 配列の prefix 長 21。positions 0..=19 は concrete な非 PCM filler entry、position 20 は full [u8;4] codec、full u16 channels/bits、full u32 sample_rate、presence bit付き lpcm flags/pcmC の fixed scalar declaration domain。prefix 長は 21 の singleton domain（len ≤ 20 は bounded-length-8 / bounded-length-12 tail-window / bounded-length-16 tail-window / bounded-length-18 tail-window / bounded-length-19 tail-window / bounded-length-20 tail-window proof の分担領域）",
+    "prefix 長は 21 の singleton length で scan 高々 21 iteration。first-match position 20 と scan iteration 21 の frontier。長さ 22 以上と任意長 Vec/動的 Vec 表現は含まない。len 21 で first-match position 19 の入力は scan が position 19 で止まるため bounded-length-20 tail-window proof の len 20 witness と同じ出力を与える。unwind 24 は scan/oracle loop/fourcc 比較を覆う structural bound（dead unroll を抑えるため実 iteration 上限に近い bound）",
+    "input narrowing assume・stub なし。長さは singleton exact domain。Option presence bit も exact reparameterization",
+    [
+      "bounded-length-21 tail-window first-match/stop-rule/no-match complement の 1 harness",
+      "len 21 × position 20 symbolic / 0..=19 concrete 非 PCM filler の Input Domain 分割。scan 出力は first PCM position までの entry のみの関数であり、len ≤ 20 と position 0..=19 の witness は bounded-length-8 / bounded-length-12 tail-window / bounded-length-16 tail-window / bounded-length-18 tail-window / bounded-length-19 tail-window / bounded-length-20 tail-window proof が所有する。first-match 条件は独立 oracle の位置照合で記述",
+      "production first_pcm_declaration seam。sample table/payload extraction/parser byte walking を除外",
+    ],
+    "pcm_tracks と最初の extraction selection が同じ production first_pcm_declaration を共有すること。既存 len2/len3/bounded-len parser oracle が実 decode_mp4 の固定長接続を所有し、本 proof はその接続条件を弱めない。bounded-length-8 / bounded-length-12 tail-window / bounded-length-16 tail-window / bounded-length-18 tail-window / bounded-length-19 tail-window / bounded-length-20 tail-window proof との union は固定 21 entry 配列の任意 prefix（長さ 0..=21）の全振る舞いを覆う",
+    [
+      "長さ 22 以降の sample description scan（bounded-length-22 / bounded-length-23 / bounded-length-24 tail-window proof が len 22..=24 を担当。長さ 25 以降は未証明）",
+      "任意長 Vec/dynamic entry count/動的 Vec<SoundEntry> 表現上の scan",
+      "parser integration whole-call symbolic proof",
+      "sample table/payload extraction/conversion",
+      "compressed codec semantics",
+      "diagnostics/I/O/allocation",
+      "公開 API 全体 no-panic",
+    ],
+    "evidence/al274-mp4-pcm-first-selection-bounded-len24/",
+    "first PCM scan を先頭 20 entryへ制限する production mutation を bounded-length-21 / bounded-length-22 / bounded-length-23 / bounded-length-24 tail selection proof が VERIFICATION:- FAILED で検出（bounded-len20-tail proof では検出不能な len 21..=24 × positions 20..=23 領域）。byte-for-byte revert 後に再 Pass。",
+  ),
+  "mp4-pcm-first-selection-bounded-len22": meta(
+    ["MP4-PCM-EXTRACT-007"],
+    "crates/al-media/src/mp4.rs first_pcm_declaration",
+    "固定 22 entry の sound entry 配列の prefix 長 22。positions 0..=20 は concrete な非 PCM filler entry、position 21 は full [u8;4] codec、full u16 channels/bits、full u32 sample_rate、presence bit付き lpcm flags/pcmC の fixed scalar declaration domain。prefix 長は 22 の singleton domain（len ≤ 21 は bounded-length-8 / bounded-length-12 tail-window / bounded-length-16 tail-window / bounded-length-18 tail-window / bounded-length-19 tail-window / bounded-length-20 tail-window / bounded-length-21 tail-window proof の分担領域）",
+    "prefix 長は 22 の singleton length で scan 高々 22 iteration。first-match position 21 と scan iteration 22 の frontier。長さ 23 以上と任意長 Vec/動的 Vec 表現は含まない。len 22 で first-match position 20 の入力は scan が position 20 で止まるため bounded-length-21 tail-window proof の len 21 witness と同じ出力を与える。unwind 25 は scan/oracle loop/fourcc 比較を覆う structural bound（dead unroll を抑えるため実 iteration 上限に近い bound）",
+    "input narrowing assume・stub なし。長さは singleton exact domain。Option presence bit も exact reparameterization",
+    [
+      "bounded-length-22 tail-window first-match/stop-rule/no-match complement の 1 harness",
+      "len 22 × position 21 symbolic / 0..=20 concrete 非 PCM filler の Input Domain 分割。scan 出力は first PCM position までの entry のみの関数であり、len ≤ 21 と position 0..=20 の witness は bounded-length-8 / bounded-length-12 tail-window / bounded-length-16 tail-window / bounded-length-18 tail-window / bounded-length-19 tail-window / bounded-length-20 tail-window / bounded-length-21 tail-window proof が所有する。first-match 条件は独立 oracle の位置照合で記述",
+      "production first_pcm_declaration seam。sample table/payload extraction/parser byte walking を除外",
+    ],
+    "pcm_tracks と最初の extraction selection が同じ production first_pcm_declaration を共有すること。既存 len2/len3/bounded-len parser oracle が実 decode_mp4 の固定長接続を所有し、本 proof はその接続条件を弱めない。bounded-length-8 / bounded-length-12 tail-window / bounded-length-16 tail-window / bounded-length-18 tail-window / bounded-length-19 tail-window / bounded-length-20 tail-window / bounded-length-21 tail-window proof との union は固定 22 entry 配列の任意 prefix（長さ 0..=22）の全振る舞いを覆う",
+    [
+      "長さ 23 以降の sample description scan（bounded-length-23 / bounded-length-24 tail-window proof が len 23..=24 を担当。長さ 25 以降は未証明）",
+      "任意長 Vec/dynamic entry count/動的 Vec<SoundEntry> 表現上の scan",
+      "parser integration whole-call symbolic proof",
+      "sample table/payload extraction/conversion",
+      "compressed codec semantics",
+      "diagnostics/I/O/allocation",
+      "公開 API 全体 no-panic",
+    ],
+    "evidence/al274-mp4-pcm-first-selection-bounded-len24/",
+    "first PCM scan を先頭 20 entryへ制限する production mutation を bounded-length-21 / bounded-length-22 / bounded-length-23 / bounded-length-24 tail selection proof が VERIFICATION:- FAILED で検出（bounded-len20-tail proof では検出不能な len 21..=24 × positions 20..=23 領域）。byte-for-byte revert 後に再 Pass。",
+  ),
+  "mp4-pcm-first-selection-bounded-len23": meta(
+    ["MP4-PCM-EXTRACT-007"],
+    "crates/al-media/src/mp4.rs first_pcm_declaration",
+    "固定 23 entry の sound entry 配列の prefix 長 23。positions 0..=21 は concrete な非 PCM filler entry、position 22 は full [u8;4] codec、full u16 channels/bits、full u32 sample_rate、presence bit付き lpcm flags/pcmC の fixed scalar declaration domain。prefix 長は 23 の singleton domain（len ≤ 22 は bounded-length-8 / bounded-length-12 tail-window / bounded-length-16 tail-window / bounded-length-18 tail-window / bounded-length-19 tail-window / bounded-length-20 tail-window / bounded-length-21 tail-window / bounded-length-22 tail-window proof の分担領域）",
+    "prefix 長は 23 の singleton length で scan 高々 23 iteration。first-match position 22 と scan iteration 23 の frontier。長さ 24 以上と任意長 Vec/動的 Vec 表現は含まない。len 23 で first-match position 21 の入力は scan が position 21 で止まるため bounded-length-22 tail-window proof の len 22 witness と同じ出力を与える。unwind 26 は scan/oracle loop/fourcc 比較を覆う structural bound（dead unroll を抑えるため実 iteration 上限に近い bound）",
+    "input narrowing assume・stub なし。長さは singleton exact domain。Option presence bit も exact reparameterization",
+    [
+      "bounded-length-23 tail-window first-match/stop-rule/no-match complement の 1 harness",
+      "len 23 × position 22 symbolic / 0..=21 concrete 非 PCM filler の Input Domain 分割。scan 出力は first PCM position までの entry のみの関数であり、len ≤ 22 と position 0..=21 の witness は bounded-length-8 / bounded-length-12 tail-window / bounded-length-16 tail-window / bounded-length-18 tail-window / bounded-length-19 tail-window / bounded-length-20 tail-window / bounded-length-21 tail-window / bounded-length-22 tail-window proof が所有する。first-match 条件は独立 oracle の位置照合で記述",
+      "production first_pcm_declaration seam。sample table/payload extraction/parser byte walking を除外",
+    ],
+    "pcm_tracks と最初の extraction selection が同じ production first_pcm_declaration を共有すること。既存 len2/len3/bounded-len parser oracle が実 decode_mp4 の固定長接続を所有し、本 proof はその接続条件を弱めない。bounded-length-8 / bounded-length-12 tail-window / bounded-length-16 tail-window / bounded-length-18 tail-window / bounded-length-19 tail-window / bounded-length-20 tail-window / bounded-length-21 tail-window / bounded-length-22 tail-window proof との union は固定 23 entry 配列の任意 prefix（長さ 0..=23）の全振る舞いを覆う",
+    [
+      "長さ 24 以降の sample description scan（bounded-length-24 tail-window proof が len 24 を担当。長さ 25 以降は未証明）",
+      "任意長 Vec/dynamic entry count/動的 Vec<SoundEntry> 表現上の scan",
+      "parser integration whole-call symbolic proof",
+      "sample table/payload extraction/conversion",
+      "compressed codec semantics",
+      "diagnostics/I/O/allocation",
+      "公開 API 全体 no-panic",
+    ],
+    "evidence/al274-mp4-pcm-first-selection-bounded-len24/",
+    "first PCM scan を先頭 20 entryへ制限する production mutation を bounded-length-21 / bounded-length-22 / bounded-length-23 / bounded-length-24 tail selection proof が VERIFICATION:- FAILED で検出（bounded-len20-tail proof では検出不能な len 21..=24 × positions 20..=23 領域）。byte-for-byte revert 後に再 Pass。",
+  ),
+  "mp4-pcm-first-selection-bounded-len24": meta(
+    ["MP4-PCM-EXTRACT-007"],
+    "crates/al-media/src/mp4.rs first_pcm_declaration",
+    "固定 24 entry の sound entry 配列の prefix 長 24。positions 0..=22 は concrete な非 PCM filler entry、position 23 は full [u8;4] codec、full u16 channels/bits、full u32 sample_rate、presence bit付き lpcm flags/pcmC の fixed scalar declaration domain。prefix 長は 24 の singleton domain（len ≤ 23 は bounded-length-8 / bounded-length-12 tail-window / bounded-length-16 tail-window / bounded-length-18 tail-window / bounded-length-19 tail-window / bounded-length-20 tail-window / bounded-length-21 tail-window / bounded-length-22 tail-window / bounded-length-23 tail-window proof の分担領域）",
+    "prefix 長は 24 の singleton length で scan 高々 24 iteration。first-match position 23 と scan iteration 24 の frontier。長さ 25 以上と任意長 Vec/動的 Vec 表現は含まない。len 24 で first-match position 22 の入力は scan が position 22 で止まるため bounded-length-23 tail-window proof の len 23 witness と同じ出力を与える。unwind 27 は scan/oracle loop/fourcc 比較を覆う structural bound（dead unroll を抑えるため実 iteration 上限に近い bound）",
+    "input narrowing assume・stub なし。長さは singleton exact domain。Option presence bit も exact reparameterization",
+    [
+      "bounded-length-24 tail-window first-match/stop-rule/no-match complement の 1 harness",
+      "len 24 × position 23 symbolic / 0..=22 concrete 非 PCM filler の Input Domain 分割。scan 出力は first PCM position までの entry のみの関数であり、len ≤ 23 と position 0..=22 の witness は bounded-length-8 / bounded-length-12 tail-window / bounded-length-16 tail-window / bounded-length-18 tail-window / bounded-length-19 tail-window / bounded-length-20 tail-window / bounded-length-21 tail-window / bounded-length-22 tail-window / bounded-length-23 tail-window proof が所有する。first-match 条件は独立 oracle の位置照合で記述",
+      "production first_pcm_declaration seam。sample table/payload extraction/parser byte walking を除外",
+    ],
+    "pcm_tracks と最初の extraction selection が同じ production first_pcm_declaration を共有すること。既存 len2/len3/bounded-len parser oracle が実 decode_mp4 の固定長接続を所有し、本 proof はその接続条件を弱めない。bounded-length-8 / bounded-length-12 tail-window / bounded-length-16 tail-window / bounded-length-18 tail-window / bounded-length-19 tail-window / bounded-length-20 tail-window / bounded-length-21 tail-window / bounded-length-22 tail-window / bounded-length-23 tail-window proof との union は固定 24 entry 配列の任意 prefix（長さ 0..=24）の全振る舞いを覆う",
+    [
+      "長さ 25 以降の sample description scan",
+      "任意長 Vec/dynamic entry count/動的 Vec<SoundEntry> 表現上の scan",
+      "parser integration whole-call symbolic proof",
+      "sample table/payload extraction/conversion",
+      "compressed codec semantics",
+      "diagnostics/I/O/allocation",
+      "公開 API 全体 no-panic",
+    ],
+    "evidence/al274-mp4-pcm-first-selection-bounded-len24/",
+    "first PCM scan を先頭 20 entryへ制限する production mutation を bounded-length-21 / bounded-length-22 / bounded-length-23 / bounded-length-24 tail selection proof が VERIFICATION:- FAILED で検出（bounded-len20-tail proof では検出不能な len 21..=24 × positions 20..=23 領域）。byte-for-byte revert 後に再 Pass。",
   ),
   "mp4-pcm-connection": meta(
     ["MP4-PCM-EXTRACT-007"],
@@ -2754,8 +2858,8 @@ const matrix = {
           postcondition:
             "最初の PCM-decodable entryの1-based index/layoutをC1–C5へ渡し、最初のOkで選択を固定する",
           evidence:
-            "mp4_first_pcm_selection_len2/len3_bounded_exact Pass + mp4_first_pcm_selection_bounded_len_exact Pass（prefix 長 0..=4）+ mp4_first_pcm_selection_bounded_len6_exact Pass（prefix 長 0..=6）+ mp4_first_pcm_selection_bounded_len8_exact Pass（prefix 長 0..=8）+ mp4_first_pcm_selection_bounded_len12_tail_exact Pass（positions 8..=11 の tail window。bounded-length-8 proof との union で prefix 長 0..=12）+ mp4_first_pcm_selection_bounded_len16_tail_exact Pass（positions 12..=15 の tail window。len8/len12-tail proof との union で prefix 長 0..=16）+ mp4_first_pcm_selection_bounded_len18_tail_exact Pass（positions 16..=17 の tail window。len8/len12-tail/len16-tail proof との union で prefix 長 0..=18）+ mp4_first_pcm_selection_bounded_len19_tail_exact Pass（position 18 の singleton len 19 tail window）+ mp4_first_pcm_selection_bounded_len20_tail_exact Pass（position 19 の singleton len 20 tail window。union で prefix 長 0..=20）+ parser integration oracle",
-          residual: "長さ 21 以降の scanとparser whole-call symbolic proofは未証明",
+            "mp4_first_pcm_selection_len2/len3_bounded_exact Pass + mp4_first_pcm_selection_bounded_len_exact Pass（prefix 長 0..=4）+ mp4_first_pcm_selection_bounded_len6_exact Pass（prefix 長 0..=6）+ mp4_first_pcm_selection_bounded_len8_exact Pass（prefix 長 0..=8）+ mp4_first_pcm_selection_bounded_len12_tail_exact Pass（positions 8..=11 の tail window。bounded-length-8 proof との union で prefix 長 0..=12）+ mp4_first_pcm_selection_bounded_len16_tail_exact Pass（positions 12..=15 の tail window。len8/len12-tail proof との union で prefix 長 0..=16）+ mp4_first_pcm_selection_bounded_len18_tail_exact Pass（positions 16..=17 の tail window。len8/len12-tail/len16-tail proof との union で prefix 長 0..=18）+ mp4_first_pcm_selection_bounded_len19_tail_exact Pass（position 18 の singleton len 19 tail window）+ mp4_first_pcm_selection_bounded_len20_tail_exact Pass（position 19 の singleton len 20 tail window）+ mp4_first_pcm_selection_bounded_len21_tail_exact Pass（position 20 の singleton len 21 tail window）+ mp4_first_pcm_selection_bounded_len22_tail_exact Pass（position 21 の singleton len 22 tail window）+ mp4_first_pcm_selection_bounded_len23_tail_exact Pass（position 22 の singleton len 23 tail window）+ mp4_first_pcm_selection_bounded_len24_tail_exact Pass（position 23 の singleton len 24 tail window。union で prefix 長 0..=24）+ parser integration oracle",
+          residual: "長さ 25 以降の scanとparser whole-call symbolic proofは未証明",
         },
       ],
       overall_verdict_note:
