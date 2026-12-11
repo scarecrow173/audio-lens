@@ -56,8 +56,8 @@
   "artifacts": {
     "boundary-analysis.md": {
       "path": "evidence/al274-avi-clock-accumulation-proof/boundary-analysis.md",
-      "sha256": "373ff3c36b80f924fe08173ed69e2b4a56f5044040574a50fd493c054f72b833",
-      "bytes": 15914
+      "sha256": "1f5810c5e80c309d7a09c7522bacb3d9f39b92978095f7c5542120d2ba29a813",
+      "bytes": 15667
     },
     "environment.txt": {
       "path": "evidence/al274-avi-clock-accumulation-proof/environment.txt",
@@ -71,8 +71,8 @@
     },
     "verification.md": {
       "path": "evidence/al274-avi-clock-accumulation-proof/verification.md",
-      "sha256": "172446c813b26edd698b692365dc5137ed7373aa6a6f92970c17b21113f9bb86",
-      "bytes": 11800
+      "sha256": "52fd8e665b163bff74ad1ebebf54c3d32b924b2ff020e7cc9ea724d308f9b645",
+      "bytes": 11609
     },
     "normal-verification.log": {
       "path": "evidence/al274-avi-clock-accumulation-proof/normal-verification.log",
@@ -136,18 +136,18 @@
     },
     "abandoned-sampled-two-packet/README.md": {
       "path": "evidence/al274-avi-clock-accumulation-proof/abandoned-sampled-two-packet/README.md",
-      "sha256": "2390f824bf0a7393861ea45dc9954d833fec6aea308db4d0c68d18897a17dd8a",
-      "bytes": 5946
+      "sha256": "aa41e7371cf9b982fd62a92560b1878c190042930c04531290bdc125a2c135af",
+      "bytes": 5863
     },
     "abandoned-sampled-two-packet/fingerprint-v3/cbmc-fingerprint.log": {
       "path": "evidence/al274-avi-clock-accumulation-proof/abandoned-sampled-two-packet/fingerprint-v3/cbmc-fingerprint.log",
-      "sha256": "dea2264c9824c8bd2139b876ba96cced2e1a7581747dc2f6bac22287582fb81b",
-      "bytes": 2417
+      "sha256": "82535f96da79703c394d74cf76557fbc00c9cb34927c4782fafdecf6e1ca89ae",
+      "bytes": 2362
     },
     "abandoned-sampled-two-packet/fingerprint-v5/README.md": {
       "path": "evidence/al274-avi-clock-accumulation-proof/abandoned-sampled-two-packet/fingerprint-v5/README.md",
-      "sha256": "0a1103ca03f12e4e8368604967ab139139a42cf47f56bf13402da8245820245a",
-      "bytes": 1687
+      "sha256": "7605b73ab0ed6ff09a16af228e180df2dd084ff50bd820a76a40c83903e63692",
+      "bytes": 1652
     },
     "abandoned-sampled-two-packet/fingerprint-v5/kani-avi_stream_clock_two_packet_sampled_exact.txt": {
       "path": "evidence/al274-avi-clock-accumulation-proof/abandoned-sampled-two-packet/fingerprint-v5/kani-avi_stream_clock_two_packet_sampled_exact.txt",
@@ -166,8 +166,8 @@
     },
     "abandoned-sampled-two-packet/remeasure-v1/README.md": {
       "path": "evidence/al274-avi-clock-accumulation-proof/abandoned-sampled-two-packet/remeasure-v1/README.md",
-      "sha256": "ddbd823359bef69e899c7d53647e083029edc25fb309bf5c197a01612b51a2fa",
-      "bytes": 1807
+      "sha256": "b4e97b3b0a67bdaddbe5c5055d504c1a0f21fdd5459b929c19d77cb8a14a94fd",
+      "bytes": 1768
     },
     "abandoned-sampled-two-packet/remeasure-v1/kani-avi_stream_clock_two_packet_sampled_exact.txt": {
       "path": "evidence/al274-avi-clock-accumulation-proof/abandoned-sampled-two-packet/remeasure-v1/kani-avi_stream_clock_two_packet_sampled_exact.txt",
@@ -181,33 +181,33 @@
     },
     "abandoned-sampled-two-packet/variants/v1-bitwuzla-u128-oracle-qdiv-closed-form.rs": {
       "path": "evidence/al274-avi-clock-accumulation-proof/abandoned-sampled-two-packet/variants/v1-bitwuzla-u128-oracle-qdiv-closed-form.rs",
-      "sha256": "4df0075014de691f4d9443ac9223fa98e3281d57bf25e053625a30077bdb0c22",
-      "bytes": 3484
+      "sha256": "028129030ddedc7a724d17bb8353423d1af79e95ae481499ea835776acc3a940",
+      "bytes": 3412
     },
     "abandoned-sampled-two-packet/variants/v2-bitwuzla-u128-oracle-product-closed-form.rs": {
       "path": "evidence/al274-avi-clock-accumulation-proof/abandoned-sampled-two-packet/variants/v2-bitwuzla-u128-oracle-product-closed-form.rs",
-      "sha256": "126ef5a0904f7d55567ce096cb8ee3e0d1f9d7c9b6ca4936405a461e357b2b0d",
-      "bytes": 3610
+      "sha256": "4b1fe8ef6fd81858f031b54ea147bdc14dab147ece7ec8a976270926150b14d6",
+      "bytes": 3536
     },
     "abandoned-sampled-two-packet/variants/v3-bitwuzla-u64-oracle-sequential.rs": {
       "path": "evidence/al274-avi-clock-accumulation-proof/abandoned-sampled-two-packet/variants/v3-bitwuzla-u64-oracle-sequential.rs",
-      "sha256": "b544828b2d16355622e452206a6e9b2b804571e6a10f7cd39f79b3dc34eb42b0",
-      "bytes": 3803
+      "sha256": "cb579bb1aaec438988188aeb29ec5b265b6b98fcf8d3e47ae2eef5c6c1951700",
+      "bytes": 3726
     },
     "abandoned-sampled-two-packet/variants/v4-cvc5-u64-oracle-product-closed-form.rs": {
       "path": "evidence/al274-avi-clock-accumulation-proof/abandoned-sampled-two-packet/variants/v4-cvc5-u64-oracle-product-closed-form.rs",
-      "sha256": "e894619721f5b16367af33a6c82db36e413797188af434903efa3dd9c1a16706",
-      "bytes": 3651
+      "sha256": "38eb71eabbc14a9137c1bfd0d40a213f1148951b646190c5cafdb6f59fdff870",
+      "bytes": 3574
     },
     "abandoned-sampled-two-packet/variants/v5-z3-u64-oracle-product-closed-form.rs": {
       "path": "evidence/al274-avi-clock-accumulation-proof/abandoned-sampled-two-packet/variants/v5-z3-u64-oracle-product-closed-form.rs",
-      "sha256": "2f1d07bd982b2a6b92ecd178ed3e88d36d6c96ad40f0eb465368970dd5b0ba12",
-      "bytes": 3914
+      "sha256": "837f269ce444be816393ff5587301927b6da906d0fd1d5da724d9fbab0fb20c7",
+      "bytes": 3835
     },
     "abandoned-sampled-two-packet/goto/README.md": {
       "path": "evidence/al274-avi-clock-accumulation-proof/abandoned-sampled-two-packet/goto/README.md",
-      "sha256": "4f3f0560db9f6c691c1e18b97fa1b1a60416b43ba58841425c59e84f785de4d2",
-      "bytes": 1534
+      "sha256": "a9165a31eb32c76a9f2087b3394c53294c602f0a65f233c8a6a4781050766c11",
+      "bytes": 1515
     },
     "abandoned-sampled-two-packet/goto/v1_reconstructed_bitwuzla_u128_qdiv_goto.txt": {
       "path": "evidence/al274-avi-clock-accumulation-proof/abandoned-sampled-two-packet/goto/v1_reconstructed_bitwuzla_u128_qdiv_goto.txt",
@@ -236,8 +236,8 @@
     },
     "abandoned-sampled-two-packet/remeasure-v2/README.md": {
       "path": "evidence/al274-avi-clock-accumulation-proof/abandoned-sampled-two-packet/remeasure-v2/README.md",
-      "sha256": "9cacc52161c544db3b6bb4c1bfbb150deb1f0d3946230e8ed6752988bcd136bd",
-      "bytes": 1804
+      "sha256": "9cca0ecb53ded44654125263c6ac9c1f1773123a0102f86a14fb586908a22279",
+      "bytes": 1766
     }
   }
 }
