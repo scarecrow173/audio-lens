@@ -244,7 +244,7 @@ run = "cargo test --locked -p al-media --test formal_wav --test formal_container
 # 登録 harness は runner の HARNESSES が正本で、WAV 30 件 +
 # MP4 scan 1 件 + MP4 table chunk-map 14 件 +
 # MP4 table time 3 件 + MP4 table finite-shape 6 件 +
-# MP4 PCM declaration/capability 2 件 + MP4 PCM first-selection 1 件 +
+# MP4 PCM declaration/capability 2 件 + MP4 PCM first-selection 14 件 +
 # MP4 PCM prefix-transition connection 4 件 +
 # MP4 PCM extraction scalar 5 件 + MP4 PCM stream copy 2 件 +
 # MP4 PCM decode validation/ordering 7 件 + MP4 PCM float conversion 2 件 +
