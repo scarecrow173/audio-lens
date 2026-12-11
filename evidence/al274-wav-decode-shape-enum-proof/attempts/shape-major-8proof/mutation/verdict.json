@@ -1,0 +1,120 @@
+{
+  "lane": "test-formal-kani",
+  "verdict": "fail",
+  "reason": "7 harness(es) failed verification (1 verified): wav_decode_samples_shape_mono_frames1_bounded_exact, wav_decode_samples_shape_mono_frames2_bounded_exact, wav_decode_samples_shape_mono_frames3_bounded_exact, wav_decode_samples_shape_mono_frames4_bounded_exact, wav_decode_samples_shape_stereo_frames1_bounded_exact, wav_decode_samples_shape_3ch_frames1_bounded_exact, wav_decode_samples_shape_4ch_frames1_bounded_exact",
+  "env": "Ubuntu",
+  "details": [
+    {
+      "harness": "wav_decode_samples_shape_mono_frames1_bounded_exact",
+      "ok": false,
+      "bad": true,
+      "timedOut": false,
+      "status": 1,
+      "started_at": "2026-12-11T18:11:48.367Z",
+      "ended_at": "2026-12-11T18:14:42.465Z",
+      "elapsed_ms": 174099,
+      "max_rss_kb": 4094336,
+      "peak_memory_measurement": "/usr/bin/time -v",
+      "tail": "\tSwaps: 0\n\tFile system inputs: 0\n\tFile system outputs: 205048\n\tSocket messages sent: 0\n\tSocket messages received: 0\n\tSignals delivered: 0\n\tPage size (bytes): 4096\n\tExit status: 1"
+    },
+    {
+      "harness": "wav_decode_samples_shape_mono_frames2_bounded_exact",
+      "ok": false,
+      "bad": true,
+      "timedOut": false,
+      "status": 1,
+      "started_at": "2026-12-11T18:14:42.474Z",
+      "ended_at": "2026-12-11T18:19:59.845Z",
+      "elapsed_ms": 317371,
+      "max_rss_kb": 5534648,
+      "peak_memory_measurement": "/usr/bin/time -v",
+      "tail": "\tSwaps: 0\n\tFile system inputs: 0\n\tFile system outputs: 131072\n\tSocket messages sent: 0\n\tSocket messages received: 0\n\tSignals delivered: 0\n\tPage size (bytes): 4096\n\tExit status: 1"
+    },
+    {
+      "harness": "wav_decode_samples_shape_mono_frames3_bounded_exact",
+      "ok": false,
+      "bad": true,
+      "timedOut": false,
+      "status": 1,
+      "started_at": "2026-12-11T18:19:59.853Z",
+      "ended_at": "2026-12-11T18:25:59.689Z",
+      "elapsed_ms": 359836,
+      "max_rss_kb": 6960316,
+      "peak_memory_measurement": "/usr/bin/time -v",
+      "tail": "\tSwaps: 0\n\tFile system inputs: 0\n\tFile system outputs: 131336\n\tSocket messages sent: 0\n\tSocket messages received: 0\n\tSignals delivered: 0\n\tPage size (bytes): 4096\n\tExit status: 1"
+    },
+    {
+      "harness": "wav_decode_samples_shape_mono_frames4_bounded_exact",
+      "ok": false,
+      "bad": true,
+      "timedOut": false,
+      "status": 1,
+      "started_at": "2026-12-11T18:25:59.713Z",
+      "ended_at": "2026-12-11T18:31:43.501Z",
+      "elapsed_ms": 343789,
+      "max_rss_kb": 8456256,
+      "peak_memory_measurement": "/usr/bin/time -v",
+      "tail": "\tSwaps: 0\n\tFile system inputs: 0\n\tFile system outputs: 131360\n\tSocket messages sent: 0\n\tSocket messages received: 0\n\tSignals delivered: 0\n\tPage size (bytes): 4096\n\tExit status: 1"
+    },
+    {
+      "harness": "wav_decode_samples_shape_stereo_frames1_bounded_exact",
+      "ok": false,
+      "bad": true,
+      "timedOut": false,
+      "status": 1,
+      "started_at": "2026-12-11T18:31:43.508Z",
+      "ended_at": "2026-12-11T18:33:37.538Z",
+      "elapsed_ms": 114029,
+      "max_rss_kb": 5534524,
+      "peak_memory_measurement": "/usr/bin/time -v",
+      "tail": "\tSwaps: 0\n\tFile system inputs: 0\n\tFile system outputs: 131368\n\tSocket messages sent: 0\n\tSocket messages received: 0\n\tSignals delivered: 0\n\tPage size (bytes): 4096\n\tExit status: 1"
+    },
+    {
+      "harness": "wav_decode_samples_shape_3ch_frames1_bounded_exact",
+      "ok": false,
+      "bad": true,
+      "timedOut": false,
+      "status": 1,
+      "started_at": "2026-12-11T18:33:37.543Z",
+      "ended_at": "2026-12-11T18:36:01.570Z",
+      "elapsed_ms": 144027,
+      "max_rss_kb": 6960448,
+      "peak_memory_measurement": "/usr/bin/time -v",
+      "tail": "\tSwaps: 0\n\tFile system inputs: 0\n\tFile system outputs: 131096\n\tSocket messages sent: 0\n\tSocket messages received: 0\n\tSignals delivered: 0\n\tPage size (bytes): 4096\n\tExit status: 1"
+    },
+    {
+      "harness": "wav_decode_samples_shape_4ch_frames1_bounded_exact",
+      "ok": false,
+      "bad": true,
+      "timedOut": false,
+      "status": 1,
+      "started_at": "2026-12-11T18:36:01.631Z",
+      "ended_at": "2026-12-11T18:38:46.343Z",
+      "elapsed_ms": 164713,
+      "max_rss_kb": 8456760,
+      "peak_memory_measurement": "/usr/bin/time -v",
+      "tail": "\tSwaps: 0\n\tFile system inputs: 0\n\tFile system outputs: 131056\n\tSocket messages sent: 0\n\tSocket messages received: 0\n\tSignals delivered: 0\n\tPage size (bytes): 4096\n\tExit status: 1"
+    },
+    {
+      "harness": "wav_decode_samples_shape_fault_bounded_exact",
+      "ok": true,
+      "bad": false,
+      "timedOut": false,
+      "status": 0,
+      "started_at": "2026-12-11T18:38:46.354Z",
+      "ended_at": "2026-12-11T18:39:17.222Z",
+      "elapsed_ms": 30868,
+      "max_rss_kb": 765028,
+      "peak_memory_measurement": "/usr/bin/time -v",
+      "tail": "\tSwaps: 0\n\tFile system inputs: 0\n\tFile system outputs: 152648\n\tSocket messages sent: 0\n\tSocket messages received: 0\n\tSignals delivered: 0\n\tPage size (bytes): 4096\n\tExit status: 0"
+    }
+  ],
+  "cost_summary": {
+    "selected_proofs": 8,
+    "verified_proofs": 1,
+    "total_elapsed_ms": 1648732,
+    "max_observed_rss_kb": 8456760,
+    "rss_measured_proofs": 8,
+    "peak_memory_measurement": "/usr/bin/time -v"
+  }
+}

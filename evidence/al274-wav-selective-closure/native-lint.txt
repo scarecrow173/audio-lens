@@ -1,5 +1,5 @@
 [lint] $ if [ "$#" -lt 1 ]; then
-    Checking al-media v0.1.0 (G:\orca\workspaces\audio-lens\al274-next-slice18\crates\al-media)
-    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.66s
-mbx[cache]: 12 hits, 0 misses; 0 B downloaded, 0 B uploaded, 0 B stored locally
-mbx[savings]: 8d 20h of compiling skipped across 17639 builds. rustc suspects nothing.
+    Checking al-media v0.1.0 (G:\orca\workspaces\audio-lens\al274-next-slice19\crates\al-media)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.13s
+mbx[cache]: 0 hits, 0 misses, 10 not looked up, 12 incremental; 0 B downloaded, 0 B uploaded, 0 B stored locally
+mbx[savings]: 8d 22h unspent across 17926 builds. compounding, in a sense.

@@ -1,0 +1,186 @@
+{
+  "schema": "al274-wav-shape-enum-ledger/v1",
+  "base_head_sha": "4283aa75cf672ee84c0f90cbd759ec753781a0e4",
+  "tested_state": "implementation/proof head is the test(formal) commit of this slice; evidence commits add only logs, audit metadata, and references. The audit manifest records canonical committed blob bytes for the evidence artifacts. A commit cannot contain its own commit id; the exact final PR head is recorded in the PR body after push, while this manifest pins artifact bytes and the implementation/proof head.",
+  "normal_verification_log": "normal-verification.log",
+  "canonical_kani": {
+    "groups": ["wav-decode-shape-enum"],
+    "verdict_paths": ["kani-post-revert/verdict.json"],
+    "raw_logs": [
+      "kani-post-revert/kani-wav_decode_samples_shape_width8_le3_bounded_exact.txt",
+      "kani-post-revert/kani-wav_decode_samples_shape_width8_eq4_bounded_exact.txt",
+      "kani-post-revert/kani-wav_decode_samples_shape_width16_le3_bounded_exact.txt",
+      "kani-post-revert/kani-wav_decode_samples_shape_width16_eq4_bounded_exact.txt",
+      "kani-post-revert/kani-wav_decode_samples_shape_width24_le3_bounded_exact.txt",
+      "kani-post-revert/kani-wav_decode_samples_shape_width24_eq4_bounded_exact.txt",
+      "kani-post-revert/kani-wav_decode_samples_shape_width32_le3_bounded_exact.txt",
+      "kani-post-revert/kani-wav_decode_samples_shape_width32_eq4_bounded_exact.txt",
+      "kani-post-revert/kani-wav_decode_samples_shape_float32_le3_bounded_exact.txt",
+      "kani-post-revert/kani-wav_decode_samples_shape_float32_eq4_bounded_exact.txt",
+      "kani-post-revert/kani-wav_decode_samples_shape_float64_le3_bounded_exact.txt",
+      "kani-post-revert/kani-wav_decode_samples_shape_float64_eq4_bounded_exact.txt",
+      "kani-post-revert/kani-wav_decode_samples_shape_fault_bounded_exact.txt"
+    ],
+    "exit": 0,
+    "verdict": "pass",
+    "verification": "SUCCESSFUL",
+    "harnesses": [
+      {
+        "harness": "wav_decode_samples_shape_width8_le3_bounded_exact",
+        "elapsed_ms": 28873,
+        "max_rss_kb": 664084
+      },
+      {
+        "harness": "wav_decode_samples_shape_width8_eq4_bounded_exact",
+        "elapsed_ms": 58338,
+        "max_rss_kb": 664036
+      },
+      {
+        "harness": "wav_decode_samples_shape_width16_le3_bounded_exact",
+        "elapsed_ms": 55115,
+        "max_rss_kb": 663212
+      },
+      {
+        "harness": "wav_decode_samples_shape_width16_eq4_bounded_exact",
+        "elapsed_ms": 23877,
+        "max_rss_kb": 663712
+      },
+      {
+        "harness": "wav_decode_samples_shape_width24_le3_bounded_exact",
+        "elapsed_ms": 33654,
+        "max_rss_kb": 664300
+      },
+      {
+        "harness": "wav_decode_samples_shape_width24_eq4_bounded_exact",
+        "elapsed_ms": 27561,
+        "max_rss_kb": 663976
+      },
+      {
+        "harness": "wav_decode_samples_shape_width32_le3_bounded_exact",
+        "elapsed_ms": 44346,
+        "max_rss_kb": 699428
+      },
+      {
+        "harness": "wav_decode_samples_shape_width32_eq4_bounded_exact",
+        "elapsed_ms": 28602,
+        "max_rss_kb": 664200
+      },
+      {
+        "harness": "wav_decode_samples_shape_float32_le3_bounded_exact",
+        "elapsed_ms": 40910,
+        "max_rss_kb": 663404
+      },
+      {
+        "harness": "wav_decode_samples_shape_float32_eq4_bounded_exact",
+        "elapsed_ms": 28460,
+        "max_rss_kb": 663572
+      },
+      {
+        "harness": "wav_decode_samples_shape_float64_le3_bounded_exact",
+        "elapsed_ms": 26428,
+        "max_rss_kb": 664112
+      },
+      {
+        "harness": "wav_decode_samples_shape_float64_eq4_bounded_exact",
+        "elapsed_ms": 21935,
+        "max_rss_kb": 665428
+      },
+      {
+        "harness": "wav_decode_samples_shape_fault_bounded_exact",
+        "elapsed_ms": 20543,
+        "max_rss_kb": 764776
+      }
+    ],
+    "timeout_ms": 600000,
+    "timed_out": false,
+    "budget": "each proof under 600000 ms and peak RSS under 4194304 KiB (4 GiB)"
+  },
+  "pre_mutation_runs": {
+    "canary": {
+      "verdict_path": "kani-canary/verdict.json",
+      "note": "pre-mutation confirming run of the new proofs; canonical evidence is the post-revert lane",
+      "harnesses": [
+        "wav_decode_samples_shape_width8_le3_bounded_exact",
+        "wav_decode_samples_shape_width8_eq4_bounded_exact",
+        "wav_decode_samples_shape_width16_le3_bounded_exact",
+        "wav_decode_samples_shape_width16_eq4_bounded_exact",
+        "wav_decode_samples_shape_width24_le3_bounded_exact",
+        "wav_decode_samples_shape_width24_eq4_bounded_exact",
+        "wav_decode_samples_shape_width32_le3_bounded_exact",
+        "wav_decode_samples_shape_width32_eq4_bounded_exact",
+        "wav_decode_samples_shape_float32_le3_bounded_exact",
+        "wav_decode_samples_shape_float32_eq4_bounded_exact",
+        "wav_decode_samples_shape_float64_le3_bounded_exact",
+        "wav_decode_samples_shape_float64_eq4_bounded_exact",
+        "wav_decode_samples_shape_fault_bounded_exact"
+      ],
+      "total_elapsed_ms": 358733,
+      "max_observed_rss_kb": 765828
+    },
+    "abandoned_frontier_extension": {
+      "note": "MP4-PCM-EXTRACT-007 C6 len 65..=72 bounded tail-window extension was evaluated before this slice and abandoned: singleton-len x symbolic-position-1 split still exceeded the 4194304 KiB RSS budget (len65 5043516 KiB, len66 5161788 KiB, len72 5800380 KiB; all verification SUCCESSFUL). len65+ remains honestly NotRun. Slice selection then moved to the WAV-PCM-CONV-007 decode_samples shape composition, the smallest coherent Required/NotRun advance outside C6.",
+      "evidence": "../al274-mp4-pcm-track-inclusion-proof/boundary-analysis.md"
+    },
+    "abandoned_symbolic_fmt": {
+      "note": "symbolic fmt field (channels/sample_rate symbolic, block_align/byte_rate derived) through decode_samples exceeded the 600s budget in 5 configurations (2-proof all-symbolic, 8 per-layout proofs, concrete data length pin, bitwuzla solver, kani::assume consistency guards). Root cause: is_multiple_of(block_align) has a symbolic divisor on the Ok path; assume guards prune error branches but cannot remove the division. Recorded in boundary-analysis.md section 2.",
+      "evidence": "boundary-analysis.md"
+    },
+    "abandoned_shape_major_form": {
+      "note": "first concrete-fmt form (8 proofs, each decoding all 6 supported layouts per fixed shape) verified SUCCESSFUL within 600s but exceeded the 4194304 KiB RSS budget: channels x frames = 4 shapes ~8.4 GiB, channels x frames = 2 ~5.5 GiB. Redesigned to layout-major 1 layout x shape-group proofs; raw logs preserved under attempts/shape-major-8proof/.",
+      "evidence": "attempts/shape-major-8proof/"
+    }
+  },
+  "mutation": {
+    "patch": "mutation-byte-order-swap.diff",
+    "verdict_path": "kani-mutation/verdict.json",
+    "raw_logs": [
+      "kani-mutation/kani-wav_decode_samples_shape_width8_le3_bounded_exact.txt",
+      "kani-mutation/kani-wav_decode_samples_shape_width8_eq4_bounded_exact.txt",
+      "kani-mutation/kani-wav_decode_samples_shape_width16_le3_bounded_exact.txt",
+      "kani-mutation/kani-wav_decode_samples_shape_width16_eq4_bounded_exact.txt",
+      "kani-mutation/kani-wav_decode_samples_shape_width24_le3_bounded_exact.txt",
+      "kani-mutation/kani-wav_decode_samples_shape_width24_eq4_bounded_exact.txt",
+      "kani-mutation/kani-wav_decode_samples_shape_width32_le3_bounded_exact.txt",
+      "kani-mutation/kani-wav_decode_samples_shape_width32_eq4_bounded_exact.txt",
+      "kani-mutation/kani-wav_decode_samples_shape_float32_le3_bounded_exact.txt",
+      "kani-mutation/kani-wav_decode_samples_shape_float32_eq4_bounded_exact.txt",
+      "kani-mutation/kani-wav_decode_samples_shape_float64_le3_bounded_exact.txt",
+      "kani-mutation/kani-wav_decode_samples_shape_float64_eq4_bounded_exact.txt",
+      "kani-mutation/kani-wav_decode_samples_shape_fault_bounded_exact.txt"
+    ],
+    "exit": 1,
+    "verdict": "fail",
+    "verification": "FAILED",
+    "total_elapsed_ms": 400755,
+    "max_observed_rss_kb": 766760,
+    "detection_basis": "semantic decode_samples s16 dispatch byte-order mutation ([raw[0], raw[1]] -> [raw[1], raw[0]]) detected by wav_decode_samples_shape_width16_le3_bounded_exact and wav_decode_samples_shape_width16_eq4_bounded_exact via assertion failed: samples[i].to_bits() == bits (VERIFICATION:- FAILED); the other 11 proofs passed because their dispatch arms were untouched. Scalar per-sample conversion proofs cannot see this composition-layer defect because they call the decode_wav_pcm_*_sample helpers directly."
+  },
+  "revert": {
+    "check": "revert-check.txt",
+    "cmp_exit": 0,
+    "sha256": "a8f2917c87c1bb196be4895b4e1daceaca55d19e36b91c936019abc25e613a44"
+  },
+  "coverage_matrix": {
+    "build_log": "build-matrix.log",
+    "validate_log": "validate-matrix.log",
+    "canonical_harnesses": 210,
+    "canonical_local": 191,
+    "deterministic_regressions": 23,
+    "controlled_pack_extension": [
+      "wav_decode_samples_shape_width8_le3_bounded_exact",
+      "wav_decode_samples_shape_width8_eq4_bounded_exact",
+      "wav_decode_samples_shape_width16_le3_bounded_exact",
+      "wav_decode_samples_shape_width16_eq4_bounded_exact",
+      "wav_decode_samples_shape_width24_le3_bounded_exact",
+      "wav_decode_samples_shape_width24_eq4_bounded_exact",
+      "wav_decode_samples_shape_width32_le3_bounded_exact",
+      "wav_decode_samples_shape_width32_eq4_bounded_exact",
+      "wav_decode_samples_shape_float32_le3_bounded_exact",
+      "wav_decode_samples_shape_float32_eq4_bounded_exact",
+      "wav_decode_samples_shape_float64_le3_bounded_exact",
+      "wav_decode_samples_shape_float64_eq4_bounded_exact",
+      "wav_decode_samples_shape_fault_bounded_exact"
+    ],
+    "controlled_pack_verdict": "NotRun"
+  }
+}
