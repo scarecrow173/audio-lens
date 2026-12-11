@@ -1,0 +1,29 @@
+{
+  "lane": "test-formal-kani",
+  "verdict": "pass",
+  "reason": "all 1 kani harness(es) verified",
+  "env": "Ubuntu",
+  "details": [
+    {
+      "harness": "mp4_first_pcm_selection_bounded_len45_tail_exact",
+      "ok": true,
+      "bad": false,
+      "timedOut": false,
+      "status": 0,
+      "started_at": "2026-12-11T03:39:32.533Z",
+      "ended_at": "2026-12-11T03:40:27.926Z",
+      "elapsed_ms": 55393,
+      "max_rss_kb": 1837884,
+      "peak_memory_measurement": "/usr/bin/time -v",
+      "tail": "\tSwaps: 0\n\tFile system inputs: 0\n\tFile system outputs: 93944\n\tSocket messages sent: 0\n\tSocket messages received: 0\n\tSignals delivered: 0\n\tPage size (bytes): 4096\n\tExit status: 0"
+    }
+  ],
+  "cost_summary": {
+    "selected_proofs": 1,
+    "verified_proofs": 1,
+    "total_elapsed_ms": 55393,
+    "max_observed_rss_kb": 1837884,
+    "rss_measured_proofs": 1,
+    "peak_memory_measurement": "/usr/bin/time -v"
+  }
+}
