@@ -1,0 +1,669 @@
+[measure-formal-cost-smoke] $ node tools/measure-formal-cost.mjs --print-plan
+{
+  "schema": "al274-cost-matrix-plan/v1",
+  "assurance_pack_group": "assurance-pack",
+  "groups": {
+    "wav-riff": [
+      "wav_riff_size_file_len_exact"
+    ],
+    "wav-chunk-scan": [
+      "wav_chunk_boundary_step_exact",
+      "wav_chunk_scan_progress_bounded_exact"
+    ],
+    "wav-range": [
+      "wav_range_plan_valid_ranges_exact",
+      "wav_range_plan_invalid_ranges_error"
+    ],
+    "wav-pcm-layout": [
+      "wav_pcm_layout_validation_exact"
+    ],
+    "wav-fmt": [
+      "wav_fmt_chunk_role_exact",
+      "wav_fmt_required_chunks_exact"
+    ],
+    "wav-writer-structure": [
+      "wav_writer_parameters_header_exact",
+      "wav_writer_finish_sizes_exact"
+    ],
+    "wav-pcm-conversion": [
+      "wav_pcm_integer_sample_width8_exact",
+      "wav_pcm_integer_sample_width16_exact",
+      "wav_pcm_integer_sample_width24_exact",
+      "wav_pcm_integer_sample_width32_exact"
+    ],
+    "wav-pcm-float-conversion": [
+      "wav_pcm_float32_sample_exact",
+      "wav_pcm_float64_sample_exact"
+    ],
+    "wav-writer-integer-encode": [
+      "wav_writer_integer_sample_width16_exact",
+      "wav_writer_integer_sample_width24_exact",
+      "wav_writer_integer_sample_width32_exact"
+    ],
+    "wav-writer-float-encode": [
+      "wav_writer_float32_sample_exact",
+      "wav_writer_float64_sample_exact"
+    ],
+    "mp4-avi-boundary": [
+      "mp4_box_header_step_exact",
+      "avi_chunk_step_exact"
+    ],
+    "mp4-scan": [
+      "mp4_box_scan_progress_bounded_exact"
+    ],
+    "mp4-table-chunk-map": [
+      "mp4_stsc_chunk_samples_len0_bounded_exact",
+      "mp4_stsc_chunk_samples_len1_bounded_exact",
+      "mp4_stsc_chunk_samples_len2_chunks0_bounded_exact",
+      "mp4_stsc_chunk_samples_len2_chunks1_bounded_exact",
+      "mp4_stsc_chunk_samples_len2_chunks2_bounded_exact",
+      "mp4_stsc_chunk_samples_len2_chunks3_bounded_exact",
+      "mp4_chunk_map_helper_spc1_len0_reject_bounded_exact",
+      "mp4_chunk_map_helper_spc1_len1_bounded_exact",
+      "mp4_chunk_map_helper_spc2_len1_reject_bounded_exact",
+      "mp4_chunk_map_helper_spc2_len2_bounded_exact",
+      "mp4_chunk_map_end_to_end_empty_bounded_exact",
+      "mp4_chunk_map_end_to_end_single_sample_bounded_exact",
+      "mp4_chunk_map_end_to_end_short_sizes_reject_bounded_exact",
+      "mp4_chunk_map_end_to_end_overlong_sizes_reject_bounded_exact"
+    ],
+    "mp4-table-time": [
+      "mp4_stts_dts_series_finite_shape_exact",
+      "mp4_ctts_cts_series_finite_shape_exact",
+      "mp4_sample_table_pts_series_finite_shape_exact"
+    ],
+    "mp4-table-finite-shape": [
+      "mp4_stsc_chunk_samples_len3_fixed_shape_exact",
+      "mp4_chunk_map_helper_spc3_len3_bounded_exact",
+      "mp4_chunk_map_helper_spc3_len4_bounded_exact",
+      "mp4_chunk_map_helper_spc4_len3_reject_bounded_exact",
+      "mp4_chunk_map_helper_spc4_len4_bounded_exact",
+      "mp4_chunk_map_end_to_end_len3_multi_chunk_fixed_shape_exact"
+    ],
+    "mp4-pcm-declaration": [
+      "mp4_pcm_declaration_classification_exact",
+      "mp4_pcm_capability_width_exact"
+    ],
+    "mp4-pcm-first-selection": [
+      "mp4_first_pcm_selection_len2_bounded_exact"
+    ],
+    "mp4-pcm-first-selection-len3": [
+      "mp4_first_pcm_selection_len3_bounded_exact"
+    ],
+    "mp4-pcm-first-selection-bounded-len": [
+      "mp4_first_pcm_selection_bounded_len_exact"
+    ],
+    "mp4-pcm-first-selection-bounded-len6": [
+      "mp4_first_pcm_selection_bounded_len6_exact"
+    ],
+    "mp4-pcm-first-selection-bounded-len8": [
+      "mp4_first_pcm_selection_bounded_len8_exact"
+    ],
+    "mp4-pcm-first-selection-bounded-len12": [
+      "mp4_first_pcm_selection_bounded_len12_tail_exact"
+    ],
+    "mp4-pcm-first-selection-bounded-len16": [
+      "mp4_first_pcm_selection_bounded_len16_tail_exact"
+    ],
+    "mp4-pcm-first-selection-bounded-len18": [
+      "mp4_first_pcm_selection_bounded_len18_tail_exact"
+    ],
+    "mp4-pcm-first-selection-bounded-len19": [
+      "mp4_first_pcm_selection_bounded_len19_tail_exact"
+    ],
+    "mp4-pcm-first-selection-bounded-len20": [
+      "mp4_first_pcm_selection_bounded_len20_tail_exact"
+    ],
+    "mp4-pcm-first-selection-bounded-len21": [
+      "mp4_first_pcm_selection_bounded_len21_tail_exact"
+    ],
+    "mp4-pcm-first-selection-bounded-len22": [
+      "mp4_first_pcm_selection_bounded_len22_tail_exact"
+    ],
+    "mp4-pcm-first-selection-bounded-len23": [
+      "mp4_first_pcm_selection_bounded_len23_tail_exact"
+    ],
+    "mp4-pcm-first-selection-bounded-len24": [
+      "mp4_first_pcm_selection_bounded_len24_tail_exact"
+    ],
+    "mp4-pcm-first-selection-bounded-len25": [
+      "mp4_first_pcm_selection_bounded_len25_tail_exact"
+    ],
+    "mp4-pcm-first-selection-bounded-len26": [
+      "mp4_first_pcm_selection_bounded_len26_tail_exact"
+    ],
+    "mp4-pcm-first-selection-bounded-len27": [
+      "mp4_first_pcm_selection_bounded_len27_tail_exact"
+    ],
+    "mp4-pcm-first-selection-bounded-len28": [
+      "mp4_first_pcm_selection_bounded_len28_tail_exact"
+    ],
+    "mp4-pcm-first-selection-bounded-len29": [
+      "mp4_first_pcm_selection_bounded_len29_tail_exact"
+    ],
+    "mp4-pcm-first-selection-bounded-len30": [
+      "mp4_first_pcm_selection_bounded_len30_tail_exact"
+    ],
+    "mp4-pcm-first-selection-bounded-len31": [
+      "mp4_first_pcm_selection_bounded_len31_tail_exact"
+    ],
+    "mp4-pcm-first-selection-bounded-len32": [
+      "mp4_first_pcm_selection_bounded_len32_tail_exact"
+    ],
+    "mp4-pcm-first-selection-bounded-len33": [
+      "mp4_first_pcm_selection_bounded_len33_tail_exact"
+    ],
+    "mp4-pcm-first-selection-bounded-len34": [
+      "mp4_first_pcm_selection_bounded_len34_tail_exact"
+    ],
+    "mp4-pcm-first-selection-bounded-len35": [
+      "mp4_first_pcm_selection_bounded_len35_tail_exact"
+    ],
+    "mp4-pcm-first-selection-bounded-len36": [
+      "mp4_first_pcm_selection_bounded_len36_tail_exact"
+    ],
+    "mp4-pcm-first-selection-bounded-len37": [
+      "mp4_first_pcm_selection_bounded_len37_tail_exact"
+    ],
+    "mp4-pcm-first-selection-bounded-len38": [
+      "mp4_first_pcm_selection_bounded_len38_tail_exact"
+    ],
+    "mp4-pcm-first-selection-bounded-len39": [
+      "mp4_first_pcm_selection_bounded_len39_tail_exact"
+    ],
+    "mp4-pcm-first-selection-bounded-len40": [
+      "mp4_first_pcm_selection_bounded_len40_tail_exact"
+    ],
+    "mp4-pcm-connection": [
+      "mp4_chunk_map_prefix_step_bounded_exact",
+      "mp4_extract_sample_bytes_prefix_step_bounded_exact",
+      "mp4_decode_pcm_integer_prefix_step_width16_bounded_exact",
+      "mp4_decode_pcm_float_prefix_step_width32_bounded_exact"
+    ],
+    "mp4-c1-production-seam": [
+      "mp4_c1_append_chunk_model_refinement_bounded_exact"
+    ],
+    "mp4-c1-chunk-loop": [
+      "mp4_c1_two_chunk_append_composition_bounded_exact"
+    ],
+    "mp4-c1-size-exhaustion": [
+      "mp4_c1_second_chunk_missing_size_first_error_bounded_exact"
+    ],
+    "mp4-c1-caller-loop": [
+      "mp4_c1_build_chunk_map_first_error_stop_bounded_exact",
+      "mp4_c1_build_chunk_map_trailing_overlong_bounded_exact"
+    ],
+    "mp4-c1-caller-success": [
+      "mp4_c1_build_chunk_map_accepted_ordered_concat_bounded_exact"
+    ],
+    "mp4-c1-arbitrary-caller": [
+      "mp4_c1_append_unit_step_arbitrary_prefix_exact"
+    ],
+    "mp4-c1-caller-adapter": [
+      "mp4_c1_caller_adapter_step_arbitrary_prefix_exact",
+      "mp4_c1_caller_adapter_terminal_contract_bounded_exact"
+    ],
+    "mp4-c1-spc2-outer-seam": [
+      "mp4_c1_spc2_outer_seam_pos0_bounded_exact",
+      "mp4_c1_spc2_outer_seam_pos1_bounded_exact",
+      "mp4_c1_spc2_outer_seam_pos2_bounded_exact",
+      "mp4_c1_spc2_outer_seam_pos3_bounded_exact"
+    ],
+    "mp4-pcm-extraction": [
+      "mp4_sample_byte_range_exact",
+      "mp4_pcm_integer_sample_width8_exact",
+      "mp4_pcm_integer_sample_width16_exact",
+      "mp4_pcm_integer_sample_width24_exact",
+      "mp4_pcm_integer_sample_width32_exact"
+    ],
+    "mp4-pcm-stream-copy": [
+      "mp4_extract_sample_bytes_copy_order_bounded_exact",
+      "mp4_extract_sample_bytes_first_error_bounded_exact"
+    ],
+    "mp4-pcm-decode": [
+      "mp4_decode_pcm_validation_bounded_exact",
+      "mp4_decode_pcm_integer_stream_order_width8_bounded_exact",
+      "mp4_decode_pcm_integer_stream_order_width16_bounded_exact",
+      "mp4_decode_pcm_integer_stream_order_width24_bounded_exact",
+      "mp4_decode_pcm_integer_stream_order_width32_bounded_exact",
+      "mp4_decode_pcm_float_stream_order_width32_bounded_exact",
+      "mp4_decode_pcm_float_stream_order_width64_bounded_exact"
+    ],
+    "mp4-pcm-float-conversion": [
+      "mp4_pcm_float32_sample_exact",
+      "mp4_pcm_float64_sample_exact"
+    ],
+    "avi-movi-tag": [
+      "avi_movi_packet_tag_exact"
+    ],
+    "avi-movi-composition": [
+      "avi_movi_entry_decision_exact"
+    ],
+    "avi-movi-scan": [
+      "avi_movi_scan_collection_bounded_exact"
+    ],
+    "avi-stream-kind": [
+      "avi_stream_kind_classification_bounded_exact"
+    ],
+    "avi-strh-declaration": [
+      "avi_strh_declaration_bounded_exact"
+    ],
+    "avi-strh-presence": [
+      "avi_strh_presence_bounded_exact"
+    ],
+    "avi-clock-start": [
+      "avi_stream_start_tick_exact"
+    ],
+    "avi-clock-advance": [
+      "avi_tick_advance_sampled_exact",
+      "avi_tick_advance_unsampled_exact"
+    ],
+    "avi-clock-composition": [
+      "avi_stream_clock_initial_exact",
+      "avi_stream_clock_step_sampled_exact",
+      "avi_stream_clock_step_unsampled_exact"
+    ],
+    "avi-strf-declaration": [
+      "avi_video_strf_declaration_bounded_exact"
+    ],
+    "avi-strf-audio-declaration": [
+      "avi_audio_strf_declaration_bounded_exact"
+    ],
+    "format-signature": [
+      "format_signature_detection_bounded_exact"
+    ],
+    "avi-strf-capture": [
+      "avi_strl_entry_classification_exact",
+      "avi_strf_capture_ordering_bounded_exact",
+      "avi_strf_materialize_bounded_exact"
+    ],
+    "avi-wb-concatenation": [
+      "avi_audio_wb_concatenation_bounded_exact"
+    ],
+    "avi-pcm-integration": [
+      "avi_audio_integer_conversion_bounded_exact",
+      "avi_audio_float_conversion_bounded_exact",
+      "avi_audio_decode_precedence_bounded_exact"
+    ],
+    "avi-pcm-nan": [
+      "avi_audio_float32_nan_stereo_bounded_classification"
+    ]
+  },
+  "selected_groups": [
+    "wav-riff",
+    "wav-chunk-scan",
+    "wav-range",
+    "wav-pcm-layout",
+    "wav-fmt",
+    "wav-writer-structure",
+    "wav-pcm-conversion",
+    "wav-pcm-float-conversion",
+    "wav-writer-integer-encode",
+    "wav-writer-float-encode",
+    "mp4-avi-boundary",
+    "mp4-scan",
+    "mp4-table-chunk-map",
+    "mp4-table-time",
+    "mp4-table-finite-shape",
+    "mp4-pcm-declaration",
+    "mp4-pcm-first-selection",
+    "mp4-pcm-first-selection-len3",
+    "mp4-pcm-first-selection-bounded-len",
+    "mp4-pcm-first-selection-bounded-len6",
+    "mp4-pcm-first-selection-bounded-len8",
+    "mp4-pcm-first-selection-bounded-len12",
+    "mp4-pcm-first-selection-bounded-len16",
+    "mp4-pcm-first-selection-bounded-len18",
+    "mp4-pcm-first-selection-bounded-len19",
+    "mp4-pcm-first-selection-bounded-len20",
+    "mp4-pcm-first-selection-bounded-len21",
+    "mp4-pcm-first-selection-bounded-len22",
+    "mp4-pcm-first-selection-bounded-len23",
+    "mp4-pcm-first-selection-bounded-len24",
+    "mp4-pcm-first-selection-bounded-len25",
+    "mp4-pcm-first-selection-bounded-len26",
+    "mp4-pcm-first-selection-bounded-len27",
+    "mp4-pcm-first-selection-bounded-len28",
+    "mp4-pcm-first-selection-bounded-len29",
+    "mp4-pcm-first-selection-bounded-len30",
+    "mp4-pcm-first-selection-bounded-len31",
+    "mp4-pcm-first-selection-bounded-len32",
+    "mp4-pcm-first-selection-bounded-len33",
+    "mp4-pcm-first-selection-bounded-len34",
+    "mp4-pcm-first-selection-bounded-len35",
+    "mp4-pcm-first-selection-bounded-len36",
+    "mp4-pcm-first-selection-bounded-len37",
+    "mp4-pcm-first-selection-bounded-len38",
+    "mp4-pcm-first-selection-bounded-len39",
+    "mp4-pcm-first-selection-bounded-len40",
+    "mp4-pcm-connection",
+    "mp4-c1-production-seam",
+    "mp4-c1-chunk-loop",
+    "mp4-c1-size-exhaustion",
+    "mp4-c1-caller-loop",
+    "mp4-c1-caller-success",
+    "mp4-c1-arbitrary-caller",
+    "mp4-c1-caller-adapter",
+    "mp4-c1-spc2-outer-seam",
+    "mp4-pcm-extraction",
+    "mp4-pcm-stream-copy",
+    "mp4-pcm-decode",
+    "mp4-pcm-float-conversion",
+    "avi-movi-tag",
+    "avi-movi-composition",
+    "avi-movi-scan",
+    "avi-stream-kind",
+    "avi-strh-declaration",
+    "avi-strh-presence",
+    "avi-clock-start",
+    "avi-clock-advance",
+    "avi-clock-composition",
+    "avi-strf-declaration",
+    "avi-strf-audio-declaration",
+    "format-signature",
+    "avi-strf-capture",
+    "avi-wb-concatenation",
+    "avi-pcm-integration",
+    "avi-pcm-nan"
+  ],
+  "selected_members": [
+    "wav_riff_size_file_len_exact",
+    "wav_chunk_boundary_step_exact",
+    "wav_chunk_scan_progress_bounded_exact",
+    "wav_range_plan_valid_ranges_exact",
+    "wav_range_plan_invalid_ranges_error",
+    "wav_pcm_layout_validation_exact",
+    "wav_fmt_chunk_role_exact",
+    "wav_fmt_required_chunks_exact",
+    "wav_writer_parameters_header_exact",
+    "wav_writer_finish_sizes_exact",
+    "wav_pcm_integer_sample_width8_exact",
+    "wav_pcm_integer_sample_width16_exact",
+    "wav_pcm_integer_sample_width24_exact",
+    "wav_pcm_integer_sample_width32_exact",
+    "wav_pcm_float32_sample_exact",
+    "wav_pcm_float64_sample_exact",
+    "wav_writer_integer_sample_width16_exact",
+    "wav_writer_integer_sample_width24_exact",
+    "wav_writer_integer_sample_width32_exact",
+    "wav_writer_float32_sample_exact",
+    "wav_writer_float64_sample_exact",
+    "mp4_box_header_step_exact",
+    "avi_chunk_step_exact",
+    "mp4_box_scan_progress_bounded_exact",
+    "mp4_stsc_chunk_samples_len0_bounded_exact",
+    "mp4_stsc_chunk_samples_len1_bounded_exact",
+    "mp4_stsc_chunk_samples_len2_chunks0_bounded_exact",
+    "mp4_stsc_chunk_samples_len2_chunks1_bounded_exact",
+    "mp4_stsc_chunk_samples_len2_chunks2_bounded_exact",
+    "mp4_stsc_chunk_samples_len2_chunks3_bounded_exact",
+    "mp4_chunk_map_helper_spc1_len0_reject_bounded_exact",
+    "mp4_chunk_map_helper_spc1_len1_bounded_exact",
+    "mp4_chunk_map_helper_spc2_len1_reject_bounded_exact",
+    "mp4_chunk_map_helper_spc2_len2_bounded_exact",
+    "mp4_chunk_map_end_to_end_empty_bounded_exact",
+    "mp4_chunk_map_end_to_end_single_sample_bounded_exact",
+    "mp4_chunk_map_end_to_end_short_sizes_reject_bounded_exact",
+    "mp4_chunk_map_end_to_end_overlong_sizes_reject_bounded_exact",
+    "mp4_stts_dts_series_finite_shape_exact",
+    "mp4_ctts_cts_series_finite_shape_exact",
+    "mp4_sample_table_pts_series_finite_shape_exact",
+    "mp4_stsc_chunk_samples_len3_fixed_shape_exact",
+    "mp4_chunk_map_helper_spc3_len3_bounded_exact",
+    "mp4_chunk_map_helper_spc3_len4_bounded_exact",
+    "mp4_chunk_map_helper_spc4_len3_reject_bounded_exact",
+    "mp4_chunk_map_helper_spc4_len4_bounded_exact",
+    "mp4_chunk_map_end_to_end_len3_multi_chunk_fixed_shape_exact",
+    "mp4_pcm_declaration_classification_exact",
+    "mp4_pcm_capability_width_exact",
+    "mp4_first_pcm_selection_len2_bounded_exact",
+    "mp4_first_pcm_selection_len3_bounded_exact",
+    "mp4_first_pcm_selection_bounded_len_exact",
+    "mp4_first_pcm_selection_bounded_len6_exact",
+    "mp4_first_pcm_selection_bounded_len8_exact",
+    "mp4_first_pcm_selection_bounded_len12_tail_exact",
+    "mp4_first_pcm_selection_bounded_len16_tail_exact",
+    "mp4_first_pcm_selection_bounded_len18_tail_exact",
+    "mp4_first_pcm_selection_bounded_len19_tail_exact",
+    "mp4_first_pcm_selection_bounded_len20_tail_exact",
+    "mp4_first_pcm_selection_bounded_len21_tail_exact",
+    "mp4_first_pcm_selection_bounded_len22_tail_exact",
+    "mp4_first_pcm_selection_bounded_len23_tail_exact",
+    "mp4_first_pcm_selection_bounded_len24_tail_exact",
+    "mp4_first_pcm_selection_bounded_len25_tail_exact",
+    "mp4_first_pcm_selection_bounded_len26_tail_exact",
+    "mp4_first_pcm_selection_bounded_len27_tail_exact",
+    "mp4_first_pcm_selection_bounded_len28_tail_exact",
+    "mp4_first_pcm_selection_bounded_len29_tail_exact",
+    "mp4_first_pcm_selection_bounded_len30_tail_exact",
+    "mp4_first_pcm_selection_bounded_len31_tail_exact",
+    "mp4_first_pcm_selection_bounded_len32_tail_exact",
+    "mp4_first_pcm_selection_bounded_len33_tail_exact",
+    "mp4_first_pcm_selection_bounded_len34_tail_exact",
+    "mp4_first_pcm_selection_bounded_len35_tail_exact",
+    "mp4_first_pcm_selection_bounded_len36_tail_exact",
+    "mp4_first_pcm_selection_bounded_len37_tail_exact",
+    "mp4_first_pcm_selection_bounded_len38_tail_exact",
+    "mp4_first_pcm_selection_bounded_len39_tail_exact",
+    "mp4_first_pcm_selection_bounded_len40_tail_exact",
+    "mp4_chunk_map_prefix_step_bounded_exact",
+    "mp4_extract_sample_bytes_prefix_step_bounded_exact",
+    "mp4_decode_pcm_integer_prefix_step_width16_bounded_exact",
+    "mp4_decode_pcm_float_prefix_step_width32_bounded_exact",
+    "mp4_c1_append_chunk_model_refinement_bounded_exact",
+    "mp4_c1_two_chunk_append_composition_bounded_exact",
+    "mp4_c1_second_chunk_missing_size_first_error_bounded_exact",
+    "mp4_c1_build_chunk_map_first_error_stop_bounded_exact",
+    "mp4_c1_build_chunk_map_trailing_overlong_bounded_exact",
+    "mp4_c1_build_chunk_map_accepted_ordered_concat_bounded_exact",
+    "mp4_c1_append_unit_step_arbitrary_prefix_exact",
+    "mp4_c1_caller_adapter_step_arbitrary_prefix_exact",
+    "mp4_c1_caller_adapter_terminal_contract_bounded_exact",
+    "mp4_c1_spc2_outer_seam_pos0_bounded_exact",
+    "mp4_c1_spc2_outer_seam_pos1_bounded_exact",
+    "mp4_c1_spc2_outer_seam_pos2_bounded_exact",
+    "mp4_c1_spc2_outer_seam_pos3_bounded_exact",
+    "mp4_sample_byte_range_exact",
+    "mp4_pcm_integer_sample_width8_exact",
+    "mp4_pcm_integer_sample_width16_exact",
+    "mp4_pcm_integer_sample_width24_exact",
+    "mp4_pcm_integer_sample_width32_exact",
+    "mp4_extract_sample_bytes_copy_order_bounded_exact",
+    "mp4_extract_sample_bytes_first_error_bounded_exact",
+    "mp4_decode_pcm_validation_bounded_exact",
+    "mp4_decode_pcm_integer_stream_order_width8_bounded_exact",
+    "mp4_decode_pcm_integer_stream_order_width16_bounded_exact",
+    "mp4_decode_pcm_integer_stream_order_width24_bounded_exact",
+    "mp4_decode_pcm_integer_stream_order_width32_bounded_exact",
+    "mp4_decode_pcm_float_stream_order_width32_bounded_exact",
+    "mp4_decode_pcm_float_stream_order_width64_bounded_exact",
+    "mp4_pcm_float32_sample_exact",
+    "mp4_pcm_float64_sample_exact",
+    "avi_movi_packet_tag_exact",
+    "avi_movi_entry_decision_exact",
+    "avi_movi_scan_collection_bounded_exact",
+    "avi_stream_kind_classification_bounded_exact",
+    "avi_strh_declaration_bounded_exact",
+    "avi_strh_presence_bounded_exact",
+    "avi_stream_start_tick_exact",
+    "avi_tick_advance_sampled_exact",
+    "avi_tick_advance_unsampled_exact",
+    "avi_stream_clock_initial_exact",
+    "avi_stream_clock_step_sampled_exact",
+    "avi_stream_clock_step_unsampled_exact",
+    "avi_video_strf_declaration_bounded_exact",
+    "avi_audio_strf_declaration_bounded_exact",
+    "format_signature_detection_bounded_exact",
+    "avi_strl_entry_classification_exact",
+    "avi_strf_capture_ordering_bounded_exact",
+    "avi_strf_materialize_bounded_exact",
+    "avi_audio_wb_concatenation_bounded_exact",
+    "avi_audio_integer_conversion_bounded_exact",
+    "avi_audio_float_conversion_bounded_exact",
+    "avi_audio_decode_precedence_bounded_exact",
+    "avi_audio_float32_nan_stereo_bounded_classification"
+  ],
+  "selected_member_count": 135,
+  "canonical_local_count": 135,
+  "legacy_inventory_excluded": [
+    "decode_wav_never_panics_signed",
+    "wav_frame_count_never_panics_signed",
+    "read_wav_range_never_panics_signed",
+    "wav_reads_never_panics_unsigned",
+    "writer_round_trip_pcm_s16",
+    "writer_round_trip_pcm_s24",
+    "writer_round_trip_pcm_s32",
+    "writer_round_trip_float32",
+    "writer_round_trip_float64",
+    "mp4_never_panics_ftyp_signed",
+    "avi_never_panics_riff_signed",
+    "containers_never_panics_unsigned",
+    "detect_format_signature_rules",
+    "mp4_writer_output_decodes",
+    "avi_writer_output_decodes",
+    "mutated_mp4_never_panics",
+    "truncated_mp4_never_panics",
+    "mutated_avi_never_panics",
+    "truncated_avi_never_panics"
+  ],
+  "groups_by_harness": {
+    "wav_riff_size_file_len_exact": "wav-riff",
+    "wav_chunk_boundary_step_exact": "wav-chunk-scan",
+    "wav_chunk_scan_progress_bounded_exact": "wav-chunk-scan",
+    "wav_range_plan_valid_ranges_exact": "wav-range",
+    "wav_range_plan_invalid_ranges_error": "wav-range",
+    "wav_pcm_layout_validation_exact": "wav-pcm-layout",
+    "wav_fmt_chunk_role_exact": "wav-fmt",
+    "wav_fmt_required_chunks_exact": "wav-fmt",
+    "wav_writer_parameters_header_exact": "wav-writer-structure",
+    "wav_writer_finish_sizes_exact": "wav-writer-structure",
+    "wav_pcm_integer_sample_width8_exact": "wav-pcm-conversion",
+    "wav_pcm_integer_sample_width16_exact": "wav-pcm-conversion",
+    "wav_pcm_integer_sample_width24_exact": "wav-pcm-conversion",
+    "wav_pcm_integer_sample_width32_exact": "wav-pcm-conversion",
+    "wav_pcm_float32_sample_exact": "wav-pcm-float-conversion",
+    "wav_pcm_float64_sample_exact": "wav-pcm-float-conversion",
+    "wav_writer_integer_sample_width16_exact": "wav-writer-integer-encode",
+    "wav_writer_integer_sample_width24_exact": "wav-writer-integer-encode",
+    "wav_writer_integer_sample_width32_exact": "wav-writer-integer-encode",
+    "wav_writer_float32_sample_exact": "wav-writer-float-encode",
+    "wav_writer_float64_sample_exact": "wav-writer-float-encode",
+    "mp4_box_header_step_exact": "mp4-avi-boundary",
+    "avi_chunk_step_exact": "mp4-avi-boundary",
+    "mp4_box_scan_progress_bounded_exact": "mp4-scan",
+    "mp4_stsc_chunk_samples_len0_bounded_exact": "mp4-table-chunk-map",
+    "mp4_stsc_chunk_samples_len1_bounded_exact": "mp4-table-chunk-map",
+    "mp4_stsc_chunk_samples_len2_chunks0_bounded_exact": "mp4-table-chunk-map",
+    "mp4_stsc_chunk_samples_len2_chunks1_bounded_exact": "mp4-table-chunk-map",
+    "mp4_stsc_chunk_samples_len2_chunks2_bounded_exact": "mp4-table-chunk-map",
+    "mp4_stsc_chunk_samples_len2_chunks3_bounded_exact": "mp4-table-chunk-map",
+    "mp4_chunk_map_helper_spc1_len0_reject_bounded_exact": "mp4-table-chunk-map",
+    "mp4_chunk_map_helper_spc1_len1_bounded_exact": "mp4-table-chunk-map",
+    "mp4_chunk_map_helper_spc2_len1_reject_bounded_exact": "mp4-table-chunk-map",
+    "mp4_chunk_map_helper_spc2_len2_bounded_exact": "mp4-table-chunk-map",
+    "mp4_chunk_map_end_to_end_empty_bounded_exact": "mp4-table-chunk-map",
+    "mp4_chunk_map_end_to_end_single_sample_bounded_exact": "mp4-table-chunk-map",
+    "mp4_chunk_map_end_to_end_short_sizes_reject_bounded_exact": "mp4-table-chunk-map",
+    "mp4_chunk_map_end_to_end_overlong_sizes_reject_bounded_exact": "mp4-table-chunk-map",
+    "mp4_stts_dts_series_finite_shape_exact": "mp4-table-time",
+    "mp4_ctts_cts_series_finite_shape_exact": "mp4-table-time",
+    "mp4_sample_table_pts_series_finite_shape_exact": "mp4-table-time",
+    "mp4_stsc_chunk_samples_len3_fixed_shape_exact": "mp4-table-finite-shape",
+    "mp4_chunk_map_helper_spc3_len3_bounded_exact": "mp4-table-finite-shape",
+    "mp4_chunk_map_helper_spc3_len4_bounded_exact": "mp4-table-finite-shape",
+    "mp4_chunk_map_helper_spc4_len3_reject_bounded_exact": "mp4-table-finite-shape",
+    "mp4_chunk_map_helper_spc4_len4_bounded_exact": "mp4-table-finite-shape",
+    "mp4_chunk_map_end_to_end_len3_multi_chunk_fixed_shape_exact": "mp4-table-finite-shape",
+    "mp4_pcm_declaration_classification_exact": "mp4-pcm-declaration",
+    "mp4_pcm_capability_width_exact": "mp4-pcm-declaration",
+    "mp4_first_pcm_selection_len2_bounded_exact": "mp4-pcm-first-selection",
+    "mp4_first_pcm_selection_len3_bounded_exact": "mp4-pcm-first-selection-len3",
+    "mp4_first_pcm_selection_bounded_len_exact": "mp4-pcm-first-selection-bounded-len",
+    "mp4_first_pcm_selection_bounded_len6_exact": "mp4-pcm-first-selection-bounded-len6",
+    "mp4_first_pcm_selection_bounded_len8_exact": "mp4-pcm-first-selection-bounded-len8",
+    "mp4_first_pcm_selection_bounded_len12_tail_exact": "mp4-pcm-first-selection-bounded-len12",
+    "mp4_first_pcm_selection_bounded_len16_tail_exact": "mp4-pcm-first-selection-bounded-len16",
+    "mp4_first_pcm_selection_bounded_len18_tail_exact": "mp4-pcm-first-selection-bounded-len18",
+    "mp4_first_pcm_selection_bounded_len19_tail_exact": "mp4-pcm-first-selection-bounded-len19",
+    "mp4_first_pcm_selection_bounded_len20_tail_exact": "mp4-pcm-first-selection-bounded-len20",
+    "mp4_first_pcm_selection_bounded_len21_tail_exact": "mp4-pcm-first-selection-bounded-len21",
+    "mp4_first_pcm_selection_bounded_len22_tail_exact": "mp4-pcm-first-selection-bounded-len22",
+    "mp4_first_pcm_selection_bounded_len23_tail_exact": "mp4-pcm-first-selection-bounded-len23",
+    "mp4_first_pcm_selection_bounded_len24_tail_exact": "mp4-pcm-first-selection-bounded-len24",
+    "mp4_first_pcm_selection_bounded_len25_tail_exact": "mp4-pcm-first-selection-bounded-len25",
+    "mp4_first_pcm_selection_bounded_len26_tail_exact": "mp4-pcm-first-selection-bounded-len26",
+    "mp4_first_pcm_selection_bounded_len27_tail_exact": "mp4-pcm-first-selection-bounded-len27",
+    "mp4_first_pcm_selection_bounded_len28_tail_exact": "mp4-pcm-first-selection-bounded-len28",
+    "mp4_first_pcm_selection_bounded_len29_tail_exact": "mp4-pcm-first-selection-bounded-len29",
+    "mp4_first_pcm_selection_bounded_len30_tail_exact": "mp4-pcm-first-selection-bounded-len30",
+    "mp4_first_pcm_selection_bounded_len31_tail_exact": "mp4-pcm-first-selection-bounded-len31",
+    "mp4_first_pcm_selection_bounded_len32_tail_exact": "mp4-pcm-first-selection-bounded-len32",
+    "mp4_first_pcm_selection_bounded_len33_tail_exact": "mp4-pcm-first-selection-bounded-len33",
+    "mp4_first_pcm_selection_bounded_len34_tail_exact": "mp4-pcm-first-selection-bounded-len34",
+    "mp4_first_pcm_selection_bounded_len35_tail_exact": "mp4-pcm-first-selection-bounded-len35",
+    "mp4_first_pcm_selection_bounded_len36_tail_exact": "mp4-pcm-first-selection-bounded-len36",
+    "mp4_first_pcm_selection_bounded_len37_tail_exact": "mp4-pcm-first-selection-bounded-len37",
+    "mp4_first_pcm_selection_bounded_len38_tail_exact": "mp4-pcm-first-selection-bounded-len38",
+    "mp4_first_pcm_selection_bounded_len39_tail_exact": "mp4-pcm-first-selection-bounded-len39",
+    "mp4_first_pcm_selection_bounded_len40_tail_exact": "mp4-pcm-first-selection-bounded-len40",
+    "mp4_chunk_map_prefix_step_bounded_exact": "mp4-pcm-connection",
+    "mp4_extract_sample_bytes_prefix_step_bounded_exact": "mp4-pcm-connection",
+    "mp4_decode_pcm_integer_prefix_step_width16_bounded_exact": "mp4-pcm-connection",
+    "mp4_decode_pcm_float_prefix_step_width32_bounded_exact": "mp4-pcm-connection",
+    "mp4_c1_append_chunk_model_refinement_bounded_exact": "mp4-c1-production-seam",
+    "mp4_c1_two_chunk_append_composition_bounded_exact": "mp4-c1-chunk-loop",
+    "mp4_c1_second_chunk_missing_size_first_error_bounded_exact": "mp4-c1-size-exhaustion",
+    "mp4_c1_build_chunk_map_first_error_stop_bounded_exact": "mp4-c1-caller-loop",
+    "mp4_c1_build_chunk_map_trailing_overlong_bounded_exact": "mp4-c1-caller-loop",
+    "mp4_c1_build_chunk_map_accepted_ordered_concat_bounded_exact": "mp4-c1-caller-success",
+    "mp4_c1_append_unit_step_arbitrary_prefix_exact": "mp4-c1-arbitrary-caller",
+    "mp4_c1_caller_adapter_step_arbitrary_prefix_exact": "mp4-c1-caller-adapter",
+    "mp4_c1_caller_adapter_terminal_contract_bounded_exact": "mp4-c1-caller-adapter",
+    "mp4_c1_spc2_outer_seam_pos0_bounded_exact": "mp4-c1-spc2-outer-seam",
+    "mp4_c1_spc2_outer_seam_pos1_bounded_exact": "mp4-c1-spc2-outer-seam",
+    "mp4_c1_spc2_outer_seam_pos2_bounded_exact": "mp4-c1-spc2-outer-seam",
+    "mp4_c1_spc2_outer_seam_pos3_bounded_exact": "mp4-c1-spc2-outer-seam",
+    "mp4_sample_byte_range_exact": "mp4-pcm-extraction",
+    "mp4_pcm_integer_sample_width8_exact": "mp4-pcm-extraction",
+    "mp4_pcm_integer_sample_width16_exact": "mp4-pcm-extraction",
+    "mp4_pcm_integer_sample_width24_exact": "mp4-pcm-extraction",
+    "mp4_pcm_integer_sample_width32_exact": "mp4-pcm-extraction",
+    "mp4_extract_sample_bytes_copy_order_bounded_exact": "mp4-pcm-stream-copy",
+    "mp4_extract_sample_bytes_first_error_bounded_exact": "mp4-pcm-stream-copy",
+    "mp4_decode_pcm_validation_bounded_exact": "mp4-pcm-decode",
+    "mp4_decode_pcm_integer_stream_order_width8_bounded_exact": "mp4-pcm-decode",
+    "mp4_decode_pcm_integer_stream_order_width16_bounded_exact": "mp4-pcm-decode",
+    "mp4_decode_pcm_integer_stream_order_width24_bounded_exact": "mp4-pcm-decode",
+    "mp4_decode_pcm_integer_stream_order_width32_bounded_exact": "mp4-pcm-decode",
+    "mp4_decode_pcm_float_stream_order_width32_bounded_exact": "mp4-pcm-decode",
+    "mp4_decode_pcm_float_stream_order_width64_bounded_exact": "mp4-pcm-decode",
+    "mp4_pcm_float32_sample_exact": "mp4-pcm-float-conversion",
+    "mp4_pcm_float64_sample_exact": "mp4-pcm-float-conversion",
+    "avi_movi_packet_tag_exact": "avi-movi-tag",
+    "avi_movi_entry_decision_exact": "avi-movi-composition",
+    "avi_movi_scan_collection_bounded_exact": "avi-movi-scan",
+    "avi_stream_kind_classification_bounded_exact": "avi-stream-kind",
+    "avi_strh_declaration_bounded_exact": "avi-strh-declaration",
+    "avi_strh_presence_bounded_exact": "avi-strh-presence",
+    "avi_stream_start_tick_exact": "avi-clock-start",
+    "avi_tick_advance_sampled_exact": "avi-clock-advance",
+    "avi_tick_advance_unsampled_exact": "avi-clock-advance",
+    "avi_stream_clock_initial_exact": "avi-clock-composition",
+    "avi_stream_clock_step_sampled_exact": "avi-clock-composition",
+    "avi_stream_clock_step_unsampled_exact": "avi-clock-composition",
+    "avi_video_strf_declaration_bounded_exact": "avi-strf-declaration",
+    "avi_audio_strf_declaration_bounded_exact": "avi-strf-audio-declaration",
+    "format_signature_detection_bounded_exact": "format-signature",
+    "avi_strl_entry_classification_exact": "avi-strf-capture",
+    "avi_strf_capture_ordering_bounded_exact": "avi-strf-capture",
+    "avi_strf_materialize_bounded_exact": "avi-strf-capture",
+    "avi_audio_wb_concatenation_bounded_exact": "avi-wb-concatenation",
+    "avi_audio_integer_conversion_bounded_exact": "avi-pcm-integration",
+    "avi_audio_float_conversion_bounded_exact": "avi-pcm-integration",
+    "avi_audio_decode_precedence_bounded_exact": "avi-pcm-integration",
+    "avi_audio_float32_nan_stereo_bounded_classification": "avi-pcm-nan"
+  },
+  "matrix_path": "evidence/al274-kani-coverage-matrix/coverage-matrix.json",
+  "runner_path": "tools/run-formal-kani.mjs",
+  "errors": []
+}
