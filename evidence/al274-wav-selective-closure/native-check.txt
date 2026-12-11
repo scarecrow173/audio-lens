@@ -1,5 +1,5 @@
 [check] $ cargo check --locked --all-targets -p al-media
-    Checking al-media v0.1.0 (G:\orca\workspaces\audio-lens\al274-next-slice18\crates\al-media)
-    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.74s
-mbx[cache]: 12 hits, 0 misses; 0 B downloaded, 0 B uploaded, 0 B stored locally
-mbx[savings]: 528048 compilations. rustc did each once; mbx did the rest of the showing up.
+    Checking al-media v0.1.0 (G:\orca\workspaces\audio-lens\al274-next-slice19\crates\al-media)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.51s
+mbx[cache]: 0 hits, 1 misses, 10 not looked up, 12 incremental; 0 B downloaded, 0 B uploaded, 0 B stored locally
+mbx[savings]: 535163 compilations served. ask rustc how many it remembers doing.

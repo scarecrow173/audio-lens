@@ -1,4 +1,4 @@
-# exit=1 signal= timedOut=false error= elapsed_ms=21568 max_rss_kb=486072
+# exit=1 signal= timedOut=false error= elapsed_ms=14777 max_rss_kb=487032
 Kani Rust Verifier 0.68.0 (cargo plugin)
 CBMC 6.11.0
 warning: unused variable: `metric`
@@ -137,9 +137,9 @@ warning: trailing semicolon in macro used in expression position
     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 warning: trailing semicolon in macro used in expression position
-    --> crates/al-media/src/wav.rs:1835:25
+    --> crates/al-media/src/wav.rs:1163:25
      |
-1835 | ...=> asser...s())),
+1163 | ...=> asser...s())),
      |       ^^^^^...^^^^^
      |
      = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
@@ -147,9 +147,19 @@ warning: trailing semicolon in macro used in expression position
      = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 warning: trailing semicolon in macro used in expression position
-    --> crates/al-media/src/wav.rs:2266:21
+    --> crates/al-media/src/wav.rs:2037:25
      |
-2266 | ...=> asser...7258),
+2037 | ...=> asser...s())),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/wav.rs:2468:21
+     |
+2468 | ...=> asser...7258),
      |       ^^^^^...^^^^^
      |
      = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
@@ -185,12 +195,12 @@ warning: constant `CHUNK_MAP_MAX_SAMPLES_PER_CHUNK_PROOF` is never used
      |       ^^^^^...^^^^^
 
 warning: field `byte_rate` is never read
-    --> crates/al-media/src/wav.rs:1937:5
+    --> crates/al-media/src/wav.rs:2139:5
      |
-1934 | struct WavWr...eader {
+2136 | struct WavWr...eader {
      |        -----...----- field in this struct
 ...
-1937 |     byte_rate: u32,
+2139 |     byte_rate: u32,
      |     ^^^^^^^^^
 
 warning: use of an unstable feature
@@ -344,9 +354,9 @@ warning: trailing semicolon in macro used in expression position
     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 warning: trailing semicolon in macro used in expression position
-    --> crates/al-media/src/wav.rs:1835:25
+    --> crates/al-media/src/wav.rs:1163:25
      |
-1835 | ...=> asser...s())),
+1163 | ...=> asser...s())),
      |       ^^^^^...^^^^^
      |
      = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
@@ -354,9 +364,19 @@ warning: trailing semicolon in macro used in expression position
      = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 warning: trailing semicolon in macro used in expression position
-    --> crates/al-media/src/wav.rs:2266:21
+    --> crates/al-media/src/wav.rs:2037:25
      |
-2266 | ...=> asser...7258),
+2037 | ...=> asser...s())),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/wav.rs:2468:21
+     |
+2468 | ...=> asser...7258),
      |       ^^^^^...^^^^^
      |
      = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
@@ -378,12 +398,12 @@ warning: constant `CHUNK_MAP_MAX_SAMPLES_PER_CHUNK_PROOF` is never used
      |       ^^^^^...^^^^^
 
 warning: field `byte_rate` is never read
-    --> crates/al-media/src/wav.rs:1937:5
+    --> crates/al-media/src/wav.rs:2139:5
      |
-1934 | struct WavWr...eader {
+2136 | struct WavWr...eader {
      |        -----...----- field in this struct
 ...
-1937 |     byte_rate: u32,
+2139 |     byte_rate: u32,
      |     ^^^^^^^^^
 
 warning: use of an unstable feature
@@ -538,9 +558,9 @@ warning: trailing semicolon in macro used in expression position
     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 warning: trailing semicolon in macro used in expression position
-    --> crates/al-media/src/wav.rs:1835:25
+    --> crates/al-media/src/wav.rs:1163:25
      |
-1835 | ...=> asser...s())),
+1163 | ...=> asser...s())),
      |       ^^^^^...^^^^^
      |
      = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
@@ -548,167 +568,9 @@ warning: trailing semicolon in macro used in expression position
      = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 warning: trailing semicolon in macro used in expression position
-    --> crates/al-media/src/wav.rs:2266:21
+    --> crates/al-media/src/wav.rs:2037:25
      |
-2266 | ...=> asser...7258),
-     |       ^^^^^...^^^^^
-     |
-     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
-     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
-     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
-
-warning: constant `CHUNK_MAP_MAX_SAMPLES` is never used
-    --> crates/al-media/src/mp4.rs:2047:11
-     |
-2047 | ...st CHUNK...MPLES: u...
-     |       ^^^^^...^^^^^
-     |
-     = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
-
-warning: constant `CHUNK_MAP_MAX_SAMPLES_PER_CHUNK_PROOF` is never used
-    --> crates/al-media/src/mp4.rs:2048:11
-     |
-2048 | ...st CHUNK...PROOF: u...
-     |       ^^^^^...^^^^^
-
-warning: field `byte_rate` is never read
-    --> crates/al-media/src/wav.rs:1937:5
-     |
-1934 | struct WavWr...eader {
-     |        -----...----- field in this struct
-...
-1937 |     byte_rate: u32,
-     |     ^^^^^^^^^
-
-warning: use of an unstable feature
- --> <crate attribute>:1:12
-  |
-1 | ...re(register_tool)]
-  |       ^^^^^^^^^^^^^
-  |
-  = note: requested on the command line with `--force-warn unstable-features`
-
-warning: function `fmt_format_empty` is never used
-  --> crates/al-media/tests/kani_stub_models/mod.rs:11:15
-   |
-11 | ...fn fmt_f...empty(_a...
-   |       ^^^^^...^^^^^
-   |
-   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
-
-warning: function `handle_alloc_error_infallible` is never used
-  --> crates/al-media/tests/kani_stub_models/mod.rs:18:15
-   |
-18 | ...fn handl...lible(_l...
-   |       ^^^^^...^^^^^
-
-warning: use of an unstable feature
- --> <crate attribute>:1:12
-  |
-1 | ...re(register_tool)]
-  |       ^^^^^^^^^^^^^
-  |
-  = note: requested on the command line with `--force-warn unstable-features`
-
-warning: unused variable: `metric`
-  --> crates/al-testkit/src/expect.rs:62:25
-   |
-62 |   pub fn expect_close_u64(metric: &...
-   |                           ^^^^^^
-63 |       let diff = expected.abs_diff(...
-64 | /     assert!(
-65 | |         diff <= tol,
-66 | |         "{metric}: expected {expe...
-67 | |     );
-   | |_____- you might have meant to use string interpolation in this string literal
-   |
-   = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
-help: if this is intentional, prefix it with an underscore
-   |
-62 | pub fn expect_close_u64(_metric: &str, expected: u64, actual: u64, tol: u64) {
-   |                         +
-
-warning: unused variable: `metric`
-  --> crates/al-testkit/src/expect.rs:72:23
-   |
-72 |   pub fn expect_between(metric: &...
-   |                         ^^^^^^
-73 | /     assert!(
-74 | |         actual >= lo && actual ...
-75 | |         "{metric}: expected [{l...
-76 | |     );
-   | |_____- you might have meant to use string interpolation in this string literal
-   |
-help: if this is intentional, prefix it with an underscore
-   |
-72 | pub fn expect_between(_metric: &str, lo: f64, hi: f64, actual: f64) {
-   |                       +
-
-warning: unused variable: `metric`
-  --> crates/al-testkit/src/expect.rs:81:20
-   |
-81 | pub fn expect_true(metric: &str, ok: bool, detail: impl ...
-   |                    ^^^^^^
-82 |     asser...il}");
-   |     -----...----- you might have meant to use string interpolation in this string literal
-   |
-help: if this is intentional, prefix it with an underscore
-   |
-81 | pub fn expect_true(_metric: &str, ok: bool, detail: impl std::fmt::Display) {
-   |                    +
-
-warning: unused variable: `detail`
-  --> crates/al-testkit/src/expect.rs:81:44
-   |
-81 | pub fn expect_true(metric: &str, ok: bool, detail: impl ...
-   |                                            ^^^^^^
-82 |     asser...il}");
-   |     -----...----- you might have meant to use string interpolation in this string literal
-   |
-help: if this is intentional, prefix it with an underscore
-   |
-81 | pub fn expect_true(metric: &str, ok: bool, _detail: impl std::fmt::Display) {
-   |                                            +
-
-warning: use of an unstable feature
- --> <crate attribute>:1:12
-  |
-1 | ...re(register_tool)]
-  |       ^^^^^^^^^^^^^
-  |
-  = note: requested on the command line with `--force-warn unstable-features`
-
-warning: use of an unstable feature
- --> <crate attribute>:1:12
-  |
-1 | ...re(register_tool)]
-  |       ^^^^^^^^^^^^^
-  |
-  = note: requested on the command line with `--force-warn unstable-features`
-
-warning: use of an unstable feature
- --> <crate attribute>:1:12
-  |
-1 | ...re(register_tool)]
-  |       ^^^^^^^^^^^^^
-  |
-  = note: requested on the command line with `--force-warn unstable-features`
-
-warning: trailing semicolon in macro used in expression position
-    --> crates/al-media/src/avi.rs:2012:18
-     |
-2012 | ...=> asser...ne()),
-     |       ^^^^^...^^^^^
-     |
-     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
-     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
-     = note: `#[warn(semicolon_in_expressions_from_non_local_macros)]` (part of `#[warn(future_incompatible)]`) on by default
-     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
-
-warning: trailing semicolon in macro used in expression position
-    --> crates/al-media/src/avi.rs:2013:18
-     |
-2013 | ...=> asser...ne()),
+2037 | ...=> asser...s())),
      |       ^^^^^...^^^^^
      |
      = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
@@ -716,49 +578,9 @@ warning: trailing semicolon in macro used in expression position
      = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 warning: trailing semicolon in macro used in expression position
-    --> crates/al-media/src/mp4.rs:3322:29
+    --> crates/al-media/src/wav.rs:2468:21
      |
-3322 | ...=> asser...ne()),
-     |       ^^^^^...^^^^^
-     |
-     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
-     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
-     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
-
-warning: trailing semicolon in macro used in expression position
-    --> crates/al-media/src/mp4.rs:3367:35
-     |
-3367 | ...=> asser...ne()),
-     |       ^^^^^...^^^^^
-     |
-     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
-     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
-     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
-
-warning: trailing semicolon in macro used in expression position
-   --> crates/al-media/src/wav.rs:967:25
-    |
-967 | ...=> asser...s())),
-    |       ^^^^^...^^^^^
-    |
-    = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
-    = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
-    = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
-
-warning: trailing semicolon in macro used in expression position
-    --> crates/al-media/src/wav.rs:1835:25
-     |
-1835 | ...=> asser...s())),
-     |       ^^^^^...^^^^^
-     |
-     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
-     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
-     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
-
-warning: trailing semicolon in macro used in expression position
-    --> crates/al-media/src/wav.rs:2266:21
-     |
-2266 | ...=> asser...7258),
+2468 | ...=> asser...7258),
      |       ^^^^^...^^^^^
      |
      = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
@@ -780,12 +602,12 @@ warning: constant `CHUNK_MAP_MAX_SAMPLES_PER_CHUNK_PROOF` is never used
      |       ^^^^^...^^^^^
 
 warning: field `byte_rate` is never read
-    --> crates/al-media/src/wav.rs:1937:5
+    --> crates/al-media/src/wav.rs:2139:5
      |
-1934 | struct WavWr...eader {
+2136 | struct WavWr...eader {
      |        -----...----- field in this struct
 ...
-1937 |     byte_rate: u32,
+2139 |     byte_rate: u32,
      |     ^^^^^^^^^
 
 warning: use of an unstable feature
@@ -954,9 +776,9 @@ warning: trailing semicolon in macro used in expression position
     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 warning: trailing semicolon in macro used in expression position
-    --> crates/al-media/src/wav.rs:1835:25
+    --> crates/al-media/src/wav.rs:1163:25
      |
-1835 | ...=> asser...s())),
+1163 | ...=> asser...s())),
      |       ^^^^^...^^^^^
      |
      = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
@@ -964,9 +786,19 @@ warning: trailing semicolon in macro used in expression position
      = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 warning: trailing semicolon in macro used in expression position
-    --> crates/al-media/src/wav.rs:2266:21
+    --> crates/al-media/src/wav.rs:2037:25
      |
-2266 | ...=> asser...7258),
+2037 | ...=> asser...s())),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/wav.rs:2468:21
+     |
+2468 | ...=> asser...7258),
      |       ^^^^^...^^^^^
      |
      = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
@@ -988,12 +820,230 @@ warning: constant `CHUNK_MAP_MAX_SAMPLES_PER_CHUNK_PROOF` is never used
      |       ^^^^^...^^^^^
 
 warning: field `byte_rate` is never read
-    --> crates/al-media/src/wav.rs:1937:5
+    --> crates/al-media/src/wav.rs:2139:5
      |
-1934 | struct WavWr...eader {
+2136 | struct WavWr...eader {
      |        -----...----- field in this struct
 ...
-1937 |     byte_rate: u32,
+2139 |     byte_rate: u32,
+     |     ^^^^^^^^^
+
+warning: use of an unstable feature
+ --> <crate attribute>:1:12
+  |
+1 | ...re(register_tool)]
+  |       ^^^^^^^^^^^^^
+  |
+  = note: requested on the command line with `--force-warn unstable-features`
+
+warning: function `fmt_format_empty` is never used
+  --> crates/al-media/tests/kani_stub_models/mod.rs:11:15
+   |
+11 | ...fn fmt_f...empty(_a...
+   |       ^^^^^...^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `handle_alloc_error_infallible` is never used
+  --> crates/al-media/tests/kani_stub_models/mod.rs:18:15
+   |
+18 | ...fn handl...lible(_l...
+   |       ^^^^^...^^^^^
+
+warning: use of an unstable feature
+ --> <crate attribute>:1:12
+  |
+1 | ...re(register_tool)]
+  |       ^^^^^^^^^^^^^
+  |
+  = note: requested on the command line with `--force-warn unstable-features`
+
+warning: unused variable: `metric`
+  --> crates/al-testkit/src/expect.rs:62:25
+   |
+62 |   pub fn expect_close_u64(metric: &...
+   |                           ^^^^^^
+63 |       let diff = expected.abs_diff(...
+64 | /     assert!(
+65 | |         diff <= tol,
+66 | |         "{metric}: expected {expe...
+67 | |     );
+   | |_____- you might have meant to use string interpolation in this string literal
+   |
+   = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+help: if this is intentional, prefix it with an underscore
+   |
+62 | pub fn expect_close_u64(_metric: &str, expected: u64, actual: u64, tol: u64) {
+   |                         +
+
+warning: unused variable: `metric`
+  --> crates/al-testkit/src/expect.rs:72:23
+   |
+72 |   pub fn expect_between(metric: &...
+   |                         ^^^^^^
+73 | /     assert!(
+74 | |         actual >= lo && actual ...
+75 | |         "{metric}: expected [{l...
+76 | |     );
+   | |_____- you might have meant to use string interpolation in this string literal
+   |
+help: if this is intentional, prefix it with an underscore
+   |
+72 | pub fn expect_between(_metric: &str, lo: f64, hi: f64, actual: f64) {
+   |                       +
+
+warning: unused variable: `metric`
+  --> crates/al-testkit/src/expect.rs:81:20
+   |
+81 | pub fn expect_true(metric: &str, ok: bool, detail: impl ...
+   |                    ^^^^^^
+82 |     asser...il}");
+   |     -----...----- you might have meant to use string interpolation in this string literal
+   |
+help: if this is intentional, prefix it with an underscore
+   |
+81 | pub fn expect_true(_metric: &str, ok: bool, detail: impl std::fmt::Display) {
+   |                    +
+
+warning: unused variable: `detail`
+  --> crates/al-testkit/src/expect.rs:81:44
+   |
+81 | pub fn expect_true(metric: &str, ok: bool, detail: impl ...
+   |                                            ^^^^^^
+82 |     asser...il}");
+   |     -----...----- you might have meant to use string interpolation in this string literal
+   |
+help: if this is intentional, prefix it with an underscore
+   |
+81 | pub fn expect_true(metric: &str, ok: bool, _detail: impl std::fmt::Display) {
+   |                                            +
+
+warning: use of an unstable feature
+ --> <crate attribute>:1:12
+  |
+1 | ...re(register_tool)]
+  |       ^^^^^^^^^^^^^
+  |
+  = note: requested on the command line with `--force-warn unstable-features`
+
+warning: use of an unstable feature
+ --> <crate attribute>:1:12
+  |
+1 | ...re(register_tool)]
+  |       ^^^^^^^^^^^^^
+  |
+  = note: requested on the command line with `--force-warn unstable-features`
+
+warning: use of an unstable feature
+ --> <crate attribute>:1:12
+  |
+1 | ...re(register_tool)]
+  |       ^^^^^^^^^^^^^
+  |
+  = note: requested on the command line with `--force-warn unstable-features`
+
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/avi.rs:2012:18
+     |
+2012 | ...=> asser...ne()),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: `#[warn(semicolon_in_expressions_from_non_local_macros)]` (part of `#[warn(future_incompatible)]`) on by default
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/avi.rs:2013:18
+     |
+2013 | ...=> asser...ne()),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/mp4.rs:3322:29
+     |
+3322 | ...=> asser...ne()),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/mp4.rs:3367:35
+     |
+3367 | ...=> asser...ne()),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: trailing semicolon in macro used in expression position
+   --> crates/al-media/src/wav.rs:967:25
+    |
+967 | ...=> asser...s())),
+    |       ^^^^^...^^^^^
+    |
+    = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+    = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+    = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/wav.rs:1163:25
+     |
+1163 | ...=> asser...s())),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/wav.rs:2037:25
+     |
+2037 | ...=> asser...s())),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/wav.rs:2468:21
+     |
+2468 | ...=> asser...7258),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: constant `CHUNK_MAP_MAX_SAMPLES` is never used
+    --> crates/al-media/src/mp4.rs:2047:11
+     |
+2047 | ...st CHUNK...MPLES: u...
+     |       ^^^^^...^^^^^
+     |
+     = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: constant `CHUNK_MAP_MAX_SAMPLES_PER_CHUNK_PROOF` is never used
+    --> crates/al-media/src/mp4.rs:2048:11
+     |
+2048 | ...st CHUNK...PROOF: u...
+     |       ^^^^^...^^^^^
+
+warning: field `byte_rate` is never read
+    --> crates/al-media/src/wav.rs:2139:5
+     |
+2136 | struct WavWr...eader {
+     |        -----...----- field in this struct
+...
+2139 |     byte_rate: u32,
      |     ^^^^^^^^^
 
 warning: use of an unstable feature
@@ -1148,9 +1198,9 @@ warning: trailing semicolon in macro used in expression position
     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 warning: trailing semicolon in macro used in expression position
-    --> crates/al-media/src/wav.rs:1835:25
+    --> crates/al-media/src/wav.rs:1163:25
      |
-1835 | ...=> asser...s())),
+1163 | ...=> asser...s())),
      |       ^^^^^...^^^^^
      |
      = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
@@ -1158,9 +1208,19 @@ warning: trailing semicolon in macro used in expression position
      = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 warning: trailing semicolon in macro used in expression position
-    --> crates/al-media/src/wav.rs:2266:21
+    --> crates/al-media/src/wav.rs:2037:25
      |
-2266 | ...=> asser...7258),
+2037 | ...=> asser...s())),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/wav.rs:2468:21
+     |
+2468 | ...=> asser...7258),
      |       ^^^^^...^^^^^
      |
      = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
@@ -1182,12 +1242,12 @@ warning: constant `CHUNK_MAP_MAX_SAMPLES_PER_CHUNK_PROOF` is never used
      |       ^^^^^...^^^^^
 
 warning: field `byte_rate` is never read
-    --> crates/al-media/src/wav.rs:1937:5
+    --> crates/al-media/src/wav.rs:2139:5
      |
-1934 | struct WavWr...eader {
+2136 | struct WavWr...eader {
      |        -----...----- field in this struct
 ...
-1937 |     byte_rate: u32,
+2139 |     byte_rate: u32,
      |     ^^^^^^^^^
 
 warning: use of an unstable feature
@@ -1342,9 +1402,9 @@ warning: trailing semicolon in macro used in expression position
     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 warning: trailing semicolon in macro used in expression position
-    --> crates/al-media/src/wav.rs:1835:25
+    --> crates/al-media/src/wav.rs:1163:25
      |
-1835 | ...=> asser...s())),
+1163 | ...=> asser...s())),
      |       ^^^^^...^^^^^
      |
      = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
@@ -1352,9 +1412,19 @@ warning: trailing semicolon in macro used in expression position
      = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 warning: trailing semicolon in macro used in expression position
-    --> crates/al-media/src/wav.rs:2266:21
+    --> crates/al-media/src/wav.rs:2037:25
      |
-2266 | ...=> asser...7258),
+2037 | ...=> asser...s())),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/wav.rs:2468:21
+     |
+2468 | ...=> asser...7258),
      |       ^^^^^...^^^^^
      |
      = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
@@ -1376,12 +1446,12 @@ warning: constant `CHUNK_MAP_MAX_SAMPLES_PER_CHUNK_PROOF` is never used
      |       ^^^^^...^^^^^
 
 warning: field `byte_rate` is never read
-    --> crates/al-media/src/wav.rs:1937:5
+    --> crates/al-media/src/wav.rs:2139:5
      |
-1934 | struct WavWr...eader {
+2136 | struct WavWr...eader {
      |        -----...----- field in this struct
 ...
-1937 |     byte_rate: u32,
+2139 |     byte_rate: u32,
      |     ^^^^^^^^^
 
 warning: use of an unstable feature
@@ -1536,9 +1606,9 @@ warning: trailing semicolon in macro used in expression position
     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 warning: trailing semicolon in macro used in expression position
-    --> crates/al-media/src/wav.rs:1835:25
+    --> crates/al-media/src/wav.rs:1163:25
      |
-1835 | ...=> asser...s())),
+1163 | ...=> asser...s())),
      |       ^^^^^...^^^^^
      |
      = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
@@ -1546,9 +1616,19 @@ warning: trailing semicolon in macro used in expression position
      = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 warning: trailing semicolon in macro used in expression position
-    --> crates/al-media/src/wav.rs:2266:21
+    --> crates/al-media/src/wav.rs:2037:25
      |
-2266 | ...=> asser...7258),
+2037 | ...=> asser...s())),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/wav.rs:2468:21
+     |
+2468 | ...=> asser...7258),
      |       ^^^^^...^^^^^
      |
      = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
@@ -1570,12 +1650,12 @@ warning: constant `CHUNK_MAP_MAX_SAMPLES_PER_CHUNK_PROOF` is never used
      |       ^^^^^...^^^^^
 
 warning: field `byte_rate` is never read
-    --> crates/al-media/src/wav.rs:1937:5
+    --> crates/al-media/src/wav.rs:2139:5
      |
-1934 | struct WavWr...eader {
+2136 | struct WavWr...eader {
      |        -----...----- field in this struct
 ...
-1937 |     byte_rate: u32,
+2139 |     byte_rate: u32,
      |     ^^^^^^^^^
 
 warning: use of an unstable feature
@@ -1730,9 +1810,9 @@ warning: trailing semicolon in macro used in expression position
     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 warning: trailing semicolon in macro used in expression position
-    --> crates/al-media/src/wav.rs:1835:25
+    --> crates/al-media/src/wav.rs:1163:25
      |
-1835 | ...=> asser...s())),
+1163 | ...=> asser...s())),
      |       ^^^^^...^^^^^
      |
      = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
@@ -1740,9 +1820,19 @@ warning: trailing semicolon in macro used in expression position
      = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 warning: trailing semicolon in macro used in expression position
-    --> crates/al-media/src/wav.rs:2266:21
+    --> crates/al-media/src/wav.rs:2037:25
      |
-2266 | ...=> asser...7258),
+2037 | ...=> asser...s())),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/wav.rs:2468:21
+     |
+2468 | ...=> asser...7258),
      |       ^^^^^...^^^^^
      |
      = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
@@ -1764,12 +1854,12 @@ warning: constant `CHUNK_MAP_MAX_SAMPLES_PER_CHUNK_PROOF` is never used
      |       ^^^^^...^^^^^
 
 warning: field `byte_rate` is never read
-    --> crates/al-media/src/wav.rs:1937:5
+    --> crates/al-media/src/wav.rs:2139:5
      |
-1934 | struct WavWr...eader {
+2136 | struct WavWr...eader {
      |        -----...----- field in this struct
 ...
-1937 |     byte_rate: u32,
+2139 |     byte_rate: u32,
      |     ^^^^^^^^^
 
 warning: use of an unstable feature
@@ -1968,9 +2058,9 @@ warning: trailing semicolon in macro used in expression position
     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 warning: trailing semicolon in macro used in expression position
-    --> crates/al-media/src/wav.rs:1835:25
+    --> crates/al-media/src/wav.rs:1163:25
      |
-1835 | ...=> asser...s())),
+1163 | ...=> asser...s())),
      |       ^^^^^...^^^^^
      |
      = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
@@ -1978,9 +2068,19 @@ warning: trailing semicolon in macro used in expression position
      = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 warning: trailing semicolon in macro used in expression position
-    --> crates/al-media/src/wav.rs:2266:21
+    --> crates/al-media/src/wav.rs:2037:25
      |
-2266 | ...=> asser...7258),
+2037 | ...=> asser...s())),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/wav.rs:2468:21
+     |
+2468 | ...=> asser...7258),
      |       ^^^^^...^^^^^
      |
      = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
@@ -2002,12 +2102,12 @@ warning: constant `CHUNK_MAP_MAX_SAMPLES_PER_CHUNK_PROOF` is never used
      |       ^^^^^...^^^^^
 
 warning: field `byte_rate` is never read
-    --> crates/al-media/src/wav.rs:1937:5
+    --> crates/al-media/src/wav.rs:2139:5
      |
-1934 | struct WavWr...eader {
+2136 | struct WavWr...eader {
      |        -----...----- field in this struct
 ...
-1937 |     byte_rate: u32,
+2139 |     byte_rate: u32,
      |     ^^^^^^^^^
 
 warning: use of an unstable feature
@@ -2162,9 +2262,9 @@ warning: trailing semicolon in macro used in expression position
     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 warning: trailing semicolon in macro used in expression position
-    --> crates/al-media/src/wav.rs:1835:25
+    --> crates/al-media/src/wav.rs:1163:25
      |
-1835 | ...=> asser...s())),
+1163 | ...=> asser...s())),
      |       ^^^^^...^^^^^
      |
      = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
@@ -2172,9 +2272,19 @@ warning: trailing semicolon in macro used in expression position
      = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 warning: trailing semicolon in macro used in expression position
-    --> crates/al-media/src/wav.rs:2266:21
+    --> crates/al-media/src/wav.rs:2037:25
      |
-2266 | ...=> asser...7258),
+2037 | ...=> asser...s())),
+     |       ^^^^^...^^^^^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: this warning originates in the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: trailing semicolon in macro used in expression position
+    --> crates/al-media/src/wav.rs:2468:21
+     |
+2468 | ...=> asser...7258),
      |       ^^^^^...^^^^^
      |
      = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
@@ -2196,12 +2306,12 @@ warning: constant `CHUNK_MAP_MAX_SAMPLES_PER_CHUNK_PROOF` is never used
      |       ^^^^^...^^^^^
 
 warning: field `byte_rate` is never read
-    --> crates/al-media/src/wav.rs:1937:5
+    --> crates/al-media/src/wav.rs:2139:5
      |
-1934 | struct WavWr...eader {
+2136 | struct WavWr...eader {
      |        -----...----- field in this struct
 ...
-1937 |     byte_rate: u32,
+2139 |     byte_rate: u32,
      |     ^^^^^^^^^
 
 warning: use of an unstable feature
@@ -2230,12 +2340,12 @@ Removal of function pointers and virtual functions
 Generic Property Instrumentation
 Running with 16 object bits, 48 offset bits (user-specified)
 Starting Bounded Model Checking
-aborting path on assume(false) at file crates/al-media/src/wav.rs line 1456 column 15 function wav::WavEncoding::bits_per_sample thread 0
+aborting path on assume(false) at file crates/al-media/src/wav.rs line 1658 column 15 function wav::WavEncoding::bits_per_sample thread 0
 aborting path on assume(false) at file /home/runner/.rustup/toolchains/nightly-2026-08-21-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/option.rs line 1334 column 15 function std::option::Option::<u32>::ok_or::<wav::WavWriterParamError> thread 0
 aborting path on assume(false) at file /home/runner/.rustup/toolchains/nightly-2026-08-21-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/result.rs line 2177 column 15 function <std::result::Result<u32, wav::WavWriterParamError> as std::ops::Try>::branch thread 0
-aborting path on assume(false) at file crates/al-media/src/wav.rs line 1960 column 25 function wav::WavWriterHeader::new thread 0
-aborting path on assume(false) at file crates/al-media/src/wav.rs line 2208 column 5 function wav::selective_structure_proofs::wav_writer_parameters_header_exact thread 0
-aborting path on assume(false) at file crates/al-media/src/wav.rs line 2258 column 18 function wav::selective_structure_proofs::wav_writer_parameters_header_exact thread 0
+aborting path on assume(false) at file crates/al-media/src/wav.rs line 2162 column 25 function wav::WavWriterHeader::new thread 0
+aborting path on assume(false) at file crates/al-media/src/wav.rs line 2410 column 5 function wav::selective_structure_proofs::wav_writer_parameters_header_exact thread 0
+aborting path on assume(false) at file crates/al-media/src/wav.rs line 2460 column 18 function wav::selective_structure_proofs::wav_writer_parameters_header_exact thread 0
 Unwinding loop memcmp.0 iteration 1 file <builtin-library-memcmp> line 25 function memcmp thread 0
 Unwinding loop memcmp.0 iteration 2 file <builtin-library-memcmp> line 25 function memcmp thread 0
 Unwinding loop memcmp.0 iteration 3 file <builtin-library-memcmp> line 25 function memcmp thread 0
@@ -2264,441 +2374,441 @@ Unwinding loop memcmp.0 iteration 1 file <builtin-library-memcmp> line 25 functi
 Unwinding loop memcmp.0 iteration 2 file <builtin-library-memcmp> line 25 function memcmp thread 0
 Unwinding loop memcmp.0 iteration 3 file <builtin-library-memcmp> line 25 function memcmp thread 0
 Unwinding loop memcmp.0 iteration 4 file <builtin-library-memcmp> line 25 function memcmp thread 0
-Runtime Symex: 0.453375s
+Runtime Symex: 0.442749s
 size of program expression: 17662 steps
 slicing removed 12361 assignments
 Generated 996 VCC(s), 64 remaining after simplification
-Runtime Postprocess Equation: 0.00582462s
+Runtime Postprocess Equation: 0.00509913s
 Passing problem to propositional reduction
 converting SSA
-Runtime Convert SSA: 0.0751807s
+Runtime Convert SSA: 0.0521823s
 Running propositional reduction
 Post-processing
-Runtime Post-process: 2.8029e-05s
+Runtime Post-process: 2.412e-05s
 Solving with CaDiCaL 3.0.0
 60044 variables, 99493 clauses
 SAT checker: instance is SATISFIABLE
-Runtime Solver: 0.00199739s
-Runtime decision procedure: 0.0795817s
+Runtime Solver: 0.00146169s
+Runtime decision procedure: 0.0548664s
 Running propositional reduction
 Solving with CaDiCaL 3.0.0
 60045 variables, 99494 clauses
 SAT checker: instance is SATISFIABLE
-Runtime Solver: 0.00427941s
-Runtime decision procedure: 0.00483474s
+Runtime Solver: 0.00473526s
+Runtime decision procedure: 0.00526905s
 Running propositional reduction
 Solving with CaDiCaL 3.0.0
 60046 variables, 99495 clauses
 SAT checker: instance is UNSATISFIABLE
-Runtime Solver: 2.99153s
-Runtime decision procedure: 2.99175s
+Runtime Solver: 2.61273s
+Runtime decision procedure: 2.61299s
 
 RESULTS:
-Check 1: core::ub_checks::maybe_is_nonoverlapping::runtime.unreachable.1
+Check 1: wav::selective_structure_proofs::wav_writer_parameters_header_exact.assertion.1
+	 - Status: SUCCESS
+	 - Description: "attempt to divide by zero"
+	 - Location: crates/al-media/src/wav.rs:2421:53 in function wav::selective_structure_proofs::wav_writer_parameters_header_exact
+
+Check 2: wav::selective_structure_proofs::wav_writer_parameters_header_exact.arithmetic_overflow.1
+	 - Status: SUCCESS
+	 - Description: "attempt to divide by zero"
+	 - Location: crates/al-media/src/wav.rs:2421:53 in function wav::selective_structure_proofs::wav_writer_parameters_header_exact
+
+Check 3: wav::selective_structure_proofs::wav_writer_parameters_header_exact.assertion.2
+	 - Status: SUCCESS
+	 - Description: "attempt to multiply with overflow"
+	 - Location: crates/al-media/src/wav.rs:2421:21 in function wav::selective_structure_proofs::wav_writer_parameters_header_exact
+
+Check 4: wav::selective_structure_proofs::wav_writer_parameters_header_exact.assertion.3
+	 - Status: SUCCESS
+	 - Description: "attempt to multiply with overflow"
+	 - Location: crates/al-media/src/wav.rs:2422:32 in function wav::selective_structure_proofs::wav_writer_parameters_header_exact
+
+Check 5: wav::selective_structure_proofs::wav_writer_parameters_header_exact.assertion.4
+	 - Status: SUCCESS
+	 - Description: "assertion failed: actual == expected"
+	 - Location: crates/al-media/src/wav.rs:2438:46 in function wav::selective_structure_proofs::wav_writer_parameters_header_exact
+
+Check 6: wav::selective_structure_proofs::wav_writer_parameters_header_exact.unreachable.1
+	 - Status: SUCCESS
+	 - Description: "unreachable code"
+	 - Location: crates/al-media/src/wav.rs:2410:5 in function wav::selective_structure_proofs::wav_writer_parameters_header_exact
+
+Check 7: wav::selective_structure_proofs::wav_writer_parameters_header_exact.assertion.5
+	 - Status: SUCCESS
+	 - Description: "writer parameter classification mismatch"
+	 - Location: crates/al-media/src/wav.rs:2460:18 in function wav::selective_structure_proofs::wav_writer_parameters_header_exact
+
+Check 8: wav::selective_structure_proofs::wav_writer_parameters_header_exact.assertion.6
+	 - Status: SUCCESS
+	 - Description: "assertion failed: &b[..4] == b"RIFF""
+	 - Location: crates/al-media/src/wav.rs:2441:17 in function wav::selective_structure_proofs::wav_writer_parameters_header_exact
+
+Check 9: wav::selective_structure_proofs::wav_writer_parameters_header_exact.assertion.7
+	 - Status: SUCCESS
+	 - Description: "assertion failed: &b[4..8] == &[0; 4]"
+	 - Location: crates/al-media/src/wav.rs:2442:17 in function wav::selective_structure_proofs::wav_writer_parameters_header_exact
+
+Check 10: wav::selective_structure_proofs::wav_writer_parameters_header_exact.assertion.8
+	 - Status: SUCCESS
+	 - Description: "assertion failed: &b[8..16] == b"WAVEfmt ""
+	 - Location: crates/al-media/src/wav.rs:2443:17 in function wav::selective_structure_proofs::wav_writer_parameters_header_exact
+
+Check 11: wav::selective_structure_proofs::wav_writer_parameters_header_exact.assertion.9
+	 - Status: SUCCESS
+	 - Description: "assertion failed: &b[16..20] == &[16, 0, 0, 0]"
+	 - Location: crates/al-media/src/wav.rs:2444:17 in function wav::selective_structure_proofs::wav_writer_parameters_header_exact
+
+Check 12: wav::selective_structure_proofs::wav_writer_parameters_header_exact.assertion.10
+	 - Status: SUCCESS
+	 - Description: "index out of bounds: the length is less than or equal to the given index"
+	 - Location: crates/al-media/src/wav.rs:2446:41 in function wav::selective_structure_proofs::wav_writer_parameters_header_exact
+
+Check 13: wav::selective_structure_proofs::wav_writer_parameters_header_exact.assertion.11
+	 - Status: SUCCESS
+	 - Description: "index out of bounds: the length is less than or equal to the given index"
+	 - Location: crates/al-media/src/wav.rs:2446:48 in function wav::selective_structure_proofs::wav_writer_parameters_header_exact
+
+Check 14: wav::selective_structure_proofs::wav_writer_parameters_header_exact.assertion.12
+	 - Status: SUCCESS
+	 - Description: "assertion failed: u16::from_le_bytes([b[20], b[21]]) == if selector >= 3 { 3 } else { 1 }"
+	 - Location: crates/al-media/src/wav.rs:2445:17 in function wav::selective_structure_proofs::wav_writer_parameters_header_exact
+
+Check 15: wav::selective_structure_proofs::wav_writer_parameters_header_exact.assertion.13
+	 - Status: SUCCESS
+	 - Description: "index out of bounds: the length is less than or equal to the given index"
+	 - Location: crates/al-media/src/wav.rs:2449:48 in function wav::selective_structure_proofs::wav_writer_parameters_header_exact
+
+Check 16: wav::selective_structure_proofs::wav_writer_parameters_header_exact.assertion.14
+	 - Status: SUCCESS
+	 - Description: "index out of bounds: the length is less than or equal to the given index"
+	 - Location: crates/al-media/src/wav.rs:2449:55 in function wav::selective_structure_proofs::wav_writer_parameters_header_exact
+
+Check 17: wav::selective_structure_proofs::wav_writer_parameters_header_exact.assertion.15
+	 - Status: SUCCESS
+	 - Description: "assertion failed: u16::from_le_bytes([b[22], b[23]]) == channels"
+	 - Location: crates/al-media/src/wav.rs:2449:17 in function wav::selective_structure_proofs::wav_writer_parameters_header_exact
+
+Check 18: wav::selective_structure_proofs::wav_writer_parameters_header_exact.assertion.16
+	 - Status: SUCCESS
+	 - Description: "index out of bounds: the length is less than or equal to the given index"
+	 - Location: crates/al-media/src/wav.rs:2450:48 in function wav::selective_structure_proofs::wav_writer_parameters_header_exact
+
+Check 19: wav::selective_structure_proofs::wav_writer_parameters_header_exact.assertion.17
+	 - Status: SUCCESS
+	 - Description: "index out of bounds: the length is less than or equal to the given index"
+	 - Location: crates/al-media/src/wav.rs:2450:55 in function wav::selective_structure_proofs::wav_writer_parameters_header_exact
+
+Check 20: wav::selective_structure_proofs::wav_writer_parameters_header_exact.assertion.18
+	 - Status: SUCCESS
+	 - Description: "index out of bounds: the length is less than or equal to the given index"
+	 - Location: crates/al-media/src/wav.rs:2450:62 in function wav::selective_structure_proofs::wav_writer_parameters_header_exact
+
+Check 21: wav::selective_structure_proofs::wav_writer_parameters_header_exact.assertion.19
+	 - Status: SUCCESS
+	 - Description: "index out of bounds: the length is less than or equal to the given index"
+	 - Location: crates/al-media/src/wav.rs:2450:69 in function wav::selective_structure_proofs::wav_writer_parameters_header_exact
+
+Check 22: wav::selective_structure_proofs::wav_writer_parameters_header_exact.assertion.20
+	 - Status: SUCCESS
+	 - Description: "assertion failed: u32::from_le_bytes([b[24], b[25], b[26], b[27]]) == rate"
+	 - Location: crates/al-media/src/wav.rs:2450:17 in function wav::selective_structure_proofs::wav_writer_parameters_header_exact
+
+Check 23: wav::selective_structure_proofs::wav_writer_parameters_header_exact.assertion.21
+	 - Status: SUCCESS
+	 - Description: "index out of bounds: the length is less than or equal to the given index"
+	 - Location: crates/al-media/src/wav.rs:2452:51 in function wav::selective_structure_proofs::wav_writer_parameters_header_exact
+
+Check 24: wav::selective_structure_proofs::wav_writer_parameters_header_exact.assertion.22
+	 - Status: SUCCESS
+	 - Description: "index out of bounds: the length is less than or equal to the given index"
+	 - Location: crates/al-media/src/wav.rs:2452:58 in function wav::selective_structure_proofs::wav_writer_parameters_header_exact
+
+Check 25: wav::selective_structure_proofs::wav_writer_parameters_header_exact.assertion.23
+	 - Status: SUCCESS
+	 - Description: "index out of bounds: the length is less than or equal to the given index"
+	 - Location: crates/al-media/src/wav.rs:2452:65 in function wav::selective_structure_proofs::wav_writer_parameters_header_exact
+
+Check 26: wav::selective_structure_proofs::wav_writer_parameters_header_exact.assertion.24
+	 - Status: SUCCESS
+	 - Description: "index out of bounds: the length is less than or equal to the given index"
+	 - Location: crates/al-media/src/wav.rs:2452:72 in function wav::selective_structure_proofs::wav_writer_parameters_header_exact
+
+Check 27: wav::selective_structure_proofs::wav_writer_parameters_header_exact.assertion.25
+	 - Status: FAILURE
+	 - Description: "assertion failed: u64::from(u32::from_le_bytes([b[28], b[29], b[30], b[31]])) ==
+bytes_per_second"
+	 - Location: crates/al-media/src/wav.rs:2451:17 in function wav::selective_structure_proofs::wav_writer_parameters_header_exact
+
+Check 28: wav::selective_structure_proofs::wav_writer_parameters_header_exact.assertion.26
+	 - Status: UNREACHABLE
+	 - Description: "index out of bounds: the length is less than or equal to the given index"
+	 - Location: crates/al-media/src/wav.rs:2455:58 in function wav::selective_structure_proofs::wav_writer_parameters_header_exact
+
+Check 29: wav::selective_structure_proofs::wav_writer_parameters_header_exact.assertion.27
+	 - Status: UNREACHABLE
+	 - Description: "index out of bounds: the length is less than or equal to the given index"
+	 - Location: crates/al-media/src/wav.rs:2455:65 in function wav::selective_structure_proofs::wav_writer_parameters_header_exact
+
+Check 30: wav::selective_structure_proofs::wav_writer_parameters_header_exact.assertion.28
+	 - Status: UNREACHABLE
+	 - Description: "assertion failed: u64::from(u16::from_le_bytes([b[32], b[33]])) == block"
+	 - Location: crates/al-media/src/wav.rs:2455:17 in function wav::selective_structure_proofs::wav_writer_parameters_header_exact
+
+Check 31: wav::selective_structure_proofs::wav_writer_parameters_header_exact.assertion.29
+	 - Status: UNREACHABLE
+	 - Description: "index out of bounds: the length is less than or equal to the given index"
+	 - Location: crates/al-media/src/wav.rs:2456:48 in function wav::selective_structure_proofs::wav_writer_parameters_header_exact
+
+Check 32: wav::selective_structure_proofs::wav_writer_parameters_header_exact.assertion.30
+	 - Status: UNREACHABLE
+	 - Description: "index out of bounds: the length is less than or equal to the given index"
+	 - Location: crates/al-media/src/wav.rs:2456:55 in function wav::selective_structure_proofs::wav_writer_parameters_header_exact
+
+Check 33: wav::selective_structure_proofs::wav_writer_parameters_header_exact.assertion.31
+	 - Status: UNREACHABLE
+	 - Description: "assertion failed: u16::from_le_bytes([b[34], b[35]]) == bits"
+	 - Location: crates/al-media/src/wav.rs:2456:17 in function wav::selective_structure_proofs::wav_writer_parameters_header_exact
+
+Check 34: wav::selective_structure_proofs::wav_writer_parameters_header_exact.assertion.32
+	 - Status: UNREACHABLE
+	 - Description: "assertion failed: &b[36..40] == b"data""
+	 - Location: crates/al-media/src/wav.rs:2457:17 in function wav::selective_structure_proofs::wav_writer_parameters_header_exact
+
+Check 35: wav::selective_structure_proofs::wav_writer_parameters_header_exact.assertion.33
+	 - Status: UNREACHABLE
+	 - Description: "assertion failed: &b[40..44] == &[0; 4]"
+	 - Location: crates/al-media/src/wav.rs:2458:17 in function wav::selective_structure_proofs::wav_writer_parameters_header_exact
+
+Check 36: core::ub_checks::maybe_is_nonoverlapping::runtime.unreachable.1
 	 - Status: SUCCESS
 	 - Description: "unreachable code"
 	 - Location: ../../../../runner/.rustup/toolchains/nightly-2026-08-21-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/intrinsics/mod.rs:2628:9 in function core::ub_checks::maybe_is_nonoverlapping::runtime
 
-Check 2: kani::rustc_intrinsics::offset::<u8, *const u8, usize>.safety_check.1
-	 - Status: SUCCESS
-	 - Description: "Offset in bytes overflows isize"
-	 - Location: library/kani/src/lib.rs:57:1 in function kani::rustc_intrinsics::offset::<u8, *const u8, usize>
-
-Check 3: kani::rustc_intrinsics::offset::<u8, *const u8, usize>.safety_check.2
-	 - Status: SUCCESS
-	 - Description: "Offset result address must equal original pointer address plus offset"
-	 - Location: library/kani/src/lib.rs:57:1 in function kani::rustc_intrinsics::offset::<u8, *const u8, usize>
-
-Check 4: kani::rustc_intrinsics::offset::<u8, *const u8, usize>.safety_check.3
-	 - Status: SUCCESS
-	 - Description: "Offset result and original pointer must point to the same allocation"
-	 - Location: library/kani/src/lib.rs:57:1 in function kani::rustc_intrinsics::offset::<u8, *const u8, usize>
-
-Check 5: core::slice::copy_from_slice_impl::len_mismatch_fail::do_panic::runtime.assertion.1
+Check 37: core::slice::copy_from_slice_impl::len_mismatch_fail::do_panic::runtime.assertion.1
 	 - Status: SUCCESS
 	 - Description: "This is a placeholder message; Kani doesn't support message formatted at runtime"
 	 - Location: ../../../../runner/.rustup/toolchains/nightly-2026-08-21-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/slice/mod.rs:5589:9 in function core::slice::copy_from_slice_impl::len_mismatch_fail::do_panic::runtime
 
-Check 6: core::slice::index::slice_index_fail::do_panic::runtime.assertion.1
-	 - Status: SUCCESS
-	 - Description: "This is a placeholder message; Kani doesn't support message formatted at runtime"
-	 - Location: ../../../../runner/.rustup/toolchains/nightly-2026-08-21-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/slice/index.rs:41:9 in function core::slice::index::slice_index_fail::do_panic::runtime
-
-Check 7: std::ptr::const_ptr::<impl *const ()>::is_aligned_to.assertion.1
-	 - Status: UNREACHABLE
-	 - Description: "attempt to subtract with overflow"
-	 - Location: ../../../../runner/.rustup/toolchains/nightly-2026-08-21-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/const_ptr.rs:1360:23 in function std::ptr::const_ptr::<impl *const ()>::is_aligned_to
-
-Check 8: std::ptr::const_ptr::<impl *const ()>::is_aligned_to.assertion.2
-	 - Status: SUCCESS
-	 - Description: "This is a placeholder message; Kani doesn't support message formatted at runtime"
-	 - Location: ../../../../runner/.rustup/toolchains/nightly-2026-08-21-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/const_ptr.rs:1357:13 in function std::ptr::const_ptr::<impl *const ()>::is_aligned_to
-
-Check 9: wav::WavEncoding::bits_per_sample.unreachable.1
-	 - Status: SUCCESS
-	 - Description: "unreachable code"
-	 - Location: crates/al-media/src/wav.rs:1456:15 in function wav::WavEncoding::bits_per_sample
-
-Check 10: core::num::<impl usize>::abs_diff.assertion.1
+Check 38: core::num::<impl usize>::abs_diff.assertion.1
 	 - Status: UNREACHABLE
 	 - Description: "attempt to subtract with overflow"
 	 - Location: ../../../../runner/.rustup/toolchains/nightly-2026-08-21-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/num/uint_macros.rs:3182:21 in function core::num::<impl usize>::abs_diff
 
-Check 11: core::num::<impl usize>::abs_diff.assertion.2
+Check 39: core::num::<impl usize>::abs_diff.assertion.2
 	 - Status: UNREACHABLE
 	 - Description: "attempt to subtract with overflow"
 	 - Location: ../../../../runner/.rustup/toolchains/nightly-2026-08-21-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/num/uint_macros.rs:3184:21 in function core::num::<impl usize>::abs_diff
 
-Check 12: core::slice::<impl [u8]>::as_array::<4>.safety_check.1
-	 - Status: SUCCESS
-	 - Description: "misaligned pointer to reference cast: address must be a multiple of its type's alignment"
-	 - Location: ../../../../runner/.rustup/toolchains/nightly-2026-08-21-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/slice/mod.rs:858:31 in function core::slice::<impl [u8]>::as_array::<4>
-
-Check 13: core::slice::<impl [u8]>::as_array::<4>.safety_check.2
-	 - Status: SUCCESS
-	 - Description: "dereference failure: pointer invalid"
-	 - Location: ../../../../runner/.rustup/toolchains/nightly-2026-08-21-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/slice/mod.rs:858:31 in function core::slice::<impl [u8]>::as_array::<4>
-
-Check 14: core::slice::index::slice_index_fail::do_panic::runtime.assertion.2
+Check 40: core::slice::index::slice_index_fail::do_panic::runtime.assertion.1
 	 - Status: SUCCESS
 	 - Description: "This is a placeholder message; Kani doesn't support message formatted at runtime"
-	 - Location: ../../../../runner/.rustup/toolchains/nightly-2026-08-21-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/slice/index.rs:59:9 in function core::slice::index::slice_index_fail::do_panic::runtime
+	 - Location: ../../../../runner/.rustup/toolchains/nightly-2026-08-21-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/slice/index.rs:41:9 in function core::slice::index::slice_index_fail::do_panic::runtime
 
-Check 15: <usize as kani::rustc_intrinsics::ToISize>::to_isize.unreachable.1
-	 - Status: SUCCESS
-	 - Description: "unreachable code"
-	 - Location: library/kani_core/src/models.rs:203:17 in function <usize as kani::rustc_intrinsics::ToISize>::to_isize
-
-Check 16: <usize as kani::rustc_intrinsics::ToISize>::to_isize.safety_check.1
-	 - Status: SUCCESS
-	 - Description: "Offset value overflows isize"
-	 - Location: library/kani/src/lib.rs:57:1 in function <usize as kani::rustc_intrinsics::ToISize>::to_isize
-
-Check 17: <usize as kani::rustc_intrinsics::ToISize>::to_isize.assertion.1
-	 - Status: SUCCESS
-	 - Description: "internal error: entered unreachable code"
-	 - Location: library/kani/src/lib.rs:57:1 in function <usize as kani::rustc_intrinsics::ToISize>::to_isize
-
-Check 18: std::ptr::copy_nonoverlapping::<u8>.safety_check.1
-	 - Status: SUCCESS
-	 - Description: "`src` must be properly aligned"
-	 - Location: ../../../../runner/.rustup/toolchains/nightly-2026-08-21-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:574:14 in function std::ptr::copy_nonoverlapping::<u8>
-
-Check 19: std::ptr::copy_nonoverlapping::<u8>.safety_check.2
-	 - Status: SUCCESS
-	 - Description: "`dst` must be properly aligned"
-	 - Location: ../../../../runner/.rustup/toolchains/nightly-2026-08-21-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:574:14 in function std::ptr::copy_nonoverlapping::<u8>
-
-Check 20: std::ptr::copy_nonoverlapping::<u8>.arithmetic_overflow.1
-	 - Status: SUCCESS
-	 - Description: "copy_nonoverlapping: attempt to compute number in bytes which would overflow"
-	 - Location: ../../../../runner/.rustup/toolchains/nightly-2026-08-21-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:574:14 in function std::ptr::copy_nonoverlapping::<u8>
-
-Check 21: std::array::equality::<impl std::cmp::PartialEq<[u8; 4]> for [u8]>::eq.unreachable.1
-	 - Status: SUCCESS
-	 - Description: "unreachable code"
-	 - Location: ../../../../runner/.rustup/toolchains/nightly-2026-08-21-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/array/equality.rs:49:15 in function std::array::equality::<impl std::cmp::PartialEq<[u8; 4]> for [u8]>::eq
-
-Check 22: std::option::Option::<u32>::ok_or::<wav::WavWriterParamError>.unreachable.1
-	 - Status: SUCCESS
-	 - Description: "unreachable code"
-	 - Location: ../../../../runner/.rustup/toolchains/nightly-2026-08-21-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/option.rs:1334:15 in function std::option::Option::<u32>::ok_or::<wav::WavWriterParamError>
-
-Check 23: std::array::equality::<impl std::cmp::PartialEq<[u8; 8]> for [u8]>::eq.unreachable.1
+Check 41: std::array::equality::<impl std::cmp::PartialEq<[u8; 8]> for [u8]>::eq.unreachable.1
 	 - Status: SUCCESS
 	 - Description: "unreachable code"
 	 - Location: ../../../../runner/.rustup/toolchains/nightly-2026-08-21-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/array/equality.rs:49:15 in function std::array::equality::<impl std::cmp::PartialEq<[u8; 8]> for [u8]>::eq
 
-Check 24: kani::mem::cbmc::same_allocation.unsupported_construct.1
-	 - Status: SUCCESS
-	 - Description: "Kani does not support reasoning about pointer to unallocated memory"
-	 - Location: library/kani/src/lib.rs:57:1 in function kani::mem::cbmc::same_allocation
+Check 42: std::ptr::const_ptr::<impl *const ()>::is_aligned_to.assertion.1
+	 - Status: UNREACHABLE
+	 - Description: "attempt to subtract with overflow"
+	 - Location: ../../../../runner/.rustup/toolchains/nightly-2026-08-21-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/const_ptr.rs:1360:23 in function std::ptr::const_ptr::<impl *const ()>::is_aligned_to
 
-Check 25: memcmp.precondition.1
-	 - Status: SUCCESS
-	 - Description: "memcmp region 1 readable"
-	 - Location: <builtin-library-memcmp>:19 in function memcmp
-
-Check 26: memcmp.precondition.2
-	 - Status: SUCCESS
-	 - Description: "memcpy region 2 readable"
-	 - Location: <builtin-library-memcmp>:21 in function memcmp
-
-Check 27: wav::WavWriterHeader::new.assertion.1
-	 - Status: SUCCESS
-	 - Description: "attempt to divide by zero"
-	 - Location: crates/al-media/src/wav.rs:1956:59 in function wav::WavWriterHeader::new
-
-Check 28: wav::WavWriterHeader::new.arithmetic_overflow.1
-	 - Status: SUCCESS
-	 - Description: "attempt to divide by zero"
-	 - Location: crates/al-media/src/wav.rs:1956:59 in function wav::WavWriterHeader::new
-
-Check 29: wav::WavWriterHeader::new.assertion.2
-	 - Status: SUCCESS
-	 - Description: "attempt to multiply with overflow"
-	 - Location: crates/al-media/src/wav.rs:1956:27 in function wav::WavWriterHeader::new
-
-Check 30: wav::WavWriterHeader::new.unreachable.1
-	 - Status: SUCCESS
-	 - Description: "unreachable code"
-	 - Location: crates/al-media/src/wav.rs:1960:25 in function wav::WavWriterHeader::new
-
-Check 31: <std::result::Result<wav::WavWriterHeader, wav::WavWriterParamError> as std::ops::FromResidual<std::result::Result<std::convert::Infallible, wav::WavWriterParamError>>>::from_residual.unreachable.1
-	 - Status: SUCCESS
-	 - Description: "unreachable code"
-	 - Location: ../../../../runner/.rustup/toolchains/nightly-2026-08-21-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/result.rs:2192:15 in function <std::result::Result<wav::WavWriterHeader, wav::WavWriterParamError> as std::ops::FromResidual<std::result::Result<std::convert::Infallible, wav::WavWriterParamError>>>::from_residual
-
-Check 32: core::slice::index::slice_index_fail::do_panic::runtime.assertion.4
+Check 43: std::ptr::const_ptr::<impl *const ()>::is_aligned_to.assertion.2
 	 - Status: SUCCESS
 	 - Description: "This is a placeholder message; Kani doesn't support message formatted at runtime"
-	 - Location: ../../../../runner/.rustup/toolchains/nightly-2026-08-21-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/slice/index.rs:50:9 in function core::slice::index::slice_index_fail::do_panic::runtime
+	 - Location: ../../../../runner/.rustup/toolchains/nightly-2026-08-21-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/const_ptr.rs:1357:13 in function std::ptr::const_ptr::<impl *const ()>::is_aligned_to
 
-Check 33: core::panicking::panic_nounwind_fmt::runtime.unsupported_construct.1
+Check 44: core::num::<impl usize>::checked_sub.arithmetic_overflow.1
 	 - Status: SUCCESS
-	 - Description: "call to foreign "Rust" function `_RNvCskSgPeDzUGbv_7___rustc17rust_begin_unwind` is not currently supported by Kani. Please post your example at https://github.com/model-checking/kani/issues/new/choose"
-	 - Location: ../../../../runner/.rustup/toolchains/nightly-2026-08-21-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/panicking.rs:110:17 in function core::panicking::panic_nounwind_fmt::runtime
+	 - Description: "attempt to compute `unchecked_sub` which would overflow"
+	 - Location: ../../../../runner/.rustup/toolchains/nightly-2026-08-21-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/num/uint_macros.rs:1096:31 in function core::num::<impl usize>::checked_sub
 
-Check 34: <std::ops::Range<usize> as std::slice::SliceIndex<[u8]>>::index_mut.unreachable.1
+Check 45: <usize as kani::rustc_intrinsics::ToISize>::to_isize.unreachable.1
 	 - Status: SUCCESS
 	 - Description: "unreachable code"
-	 - Location: ../../../../runner/.rustup/toolchains/nightly-2026-08-21-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/slice/index.rs:419:5 in function <std::ops::Range<usize> as std::slice::SliceIndex<[u8]>>::index_mut
+	 - Location: library/kani_core/src/models.rs:203:17 in function <usize as kani::rustc_intrinsics::ToISize>::to_isize
 
-Check 35: <std::ops::Range<usize> as std::slice::SliceIndex<[u8]>>::index_mut.safety_check.1
+Check 46: <usize as kani::rustc_intrinsics::ToISize>::to_isize.safety_check.1
 	 - Status: SUCCESS
-	 - Description: "misaligned pointer to reference cast: address must be a multiple of its type's alignment"
-	 - Location: ../../../../runner/.rustup/toolchains/nightly-2026-08-21-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/slice/index.rs:425:22 in function <std::ops::Range<usize> as std::slice::SliceIndex<[u8]>>::index_mut
+	 - Description: "Offset value overflows isize"
+	 - Location: library/kani/src/lib.rs:57:1 in function <usize as kani::rustc_intrinsics::ToISize>::to_isize
 
-Check 36: <std::ops::Range<usize> as std::slice::SliceIndex<[u8]>>::index_mut.safety_check.2
+Check 47: <usize as kani::rustc_intrinsics::ToISize>::to_isize.assertion.1
 	 - Status: SUCCESS
-	 - Description: "dereference failure: pointer invalid"
-	 - Location: ../../../../runner/.rustup/toolchains/nightly-2026-08-21-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/slice/index.rs:425:22 in function <std::ops::Range<usize> as std::slice::SliceIndex<[u8]>>::index_mut
+	 - Description: "internal error: entered unreachable code"
+	 - Location: library/kani/src/lib.rs:57:1 in function <usize as kani::rustc_intrinsics::ToISize>::to_isize
 
-Check 37: std::fmt::Arguments::<'_>::from_str.assertion.1
-	 - Status: UNREACHABLE
-	 - Description: "attempt to shift left with overflow"
-	 - Location: ../../../../runner/.rustup/toolchains/nightly-2026-08-21-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/fmt/mod.rs:820:38 in function std::fmt::Arguments::<'_>::from_str
-
-Check 38: std::panic::Location::<'_>::caller.unsupported_construct.1
+Check 48: std::panic::Location::<'_>::caller.unsupported_construct.1
 	 - Status: SUCCESS
 	 - Description: "caller_location is not currently supported by Kani. Please post your example at https://github.com/model-checking/kani/issues/374"
 	 - Location: ../../../../runner/.rustup/toolchains/nightly-2026-08-21-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/panic/location.rs:181:9 in function std::panic::Location::<'_>::caller
 
-Check 39: core::slice::index::slice_index_fail::do_panic::runtime.assertion.3
+Check 49: core::slice::index::slice_index_fail::do_panic::runtime.assertion.3
 	 - Status: SUCCESS
 	 - Description: "This is a placeholder message; Kani doesn't support message formatted at runtime"
 	 - Location: ../../../../runner/.rustup/toolchains/nightly-2026-08-21-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/slice/index.rs:69:5 in function core::slice::index::slice_index_fail::do_panic::runtime
 
-Check 40: kani::rustc_intrinsics::offset::<u8, *mut u8, usize>.safety_check.1
+Check 50: memcmp.precondition.1
 	 - Status: SUCCESS
-	 - Description: "Offset in bytes overflows isize"
-	 - Location: library/kani/src/lib.rs:57:1 in function kani::rustc_intrinsics::offset::<u8, *mut u8, usize>
+	 - Description: "memcmp region 1 readable"
+	 - Location: <builtin-library-memcmp>:19 in function memcmp
 
-Check 41: kani::rustc_intrinsics::offset::<u8, *mut u8, usize>.safety_check.2
+Check 51: memcmp.precondition.2
 	 - Status: SUCCESS
-	 - Description: "Offset result address must equal original pointer address plus offset"
-	 - Location: library/kani/src/lib.rs:57:1 in function kani::rustc_intrinsics::offset::<u8, *mut u8, usize>
+	 - Description: "memcpy region 2 readable"
+	 - Location: <builtin-library-memcmp>:21 in function memcmp
 
-Check 42: kani::rustc_intrinsics::offset::<u8, *mut u8, usize>.safety_check.3
+Check 52: <std::ops::Range<usize> as std::slice::SliceIndex<[u8]>>::index_mut.unreachable.1
 	 - Status: SUCCESS
-	 - Description: "Offset result and original pointer must point to the same allocation"
-	 - Location: library/kani/src/lib.rs:57:1 in function kani::rustc_intrinsics::offset::<u8, *mut u8, usize>
+	 - Description: "unreachable code"
+	 - Location: ../../../../runner/.rustup/toolchains/nightly-2026-08-21-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/slice/index.rs:419:5 in function <std::ops::Range<usize> as std::slice::SliceIndex<[u8]>>::index_mut
 
-Check 43: <std::result::Result<u32, wav::WavWriterParamError> as std::ops::Try>::branch.unreachable.1
+Check 53: <std::ops::Range<usize> as std::slice::SliceIndex<[u8]>>::index_mut.safety_check.1
+	 - Status: SUCCESS
+	 - Description: "misaligned pointer to reference cast: address must be a multiple of its type's alignment"
+	 - Location: ../../../../runner/.rustup/toolchains/nightly-2026-08-21-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/slice/index.rs:425:22 in function <std::ops::Range<usize> as std::slice::SliceIndex<[u8]>>::index_mut
+
+Check 54: <std::ops::Range<usize> as std::slice::SliceIndex<[u8]>>::index_mut.safety_check.2
+	 - Status: SUCCESS
+	 - Description: "dereference failure: pointer invalid"
+	 - Location: ../../../../runner/.rustup/toolchains/nightly-2026-08-21-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/slice/index.rs:425:22 in function <std::ops::Range<usize> as std::slice::SliceIndex<[u8]>>::index_mut
+
+Check 55: std::option::Option::<u32>::ok_or::<wav::WavWriterParamError>.unreachable.1
+	 - Status: SUCCESS
+	 - Description: "unreachable code"
+	 - Location: ../../../../runner/.rustup/toolchains/nightly-2026-08-21-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/option.rs:1334:15 in function std::option::Option::<u32>::ok_or::<wav::WavWriterParamError>
+
+Check 56: kani::mem::cbmc::same_allocation.unsupported_construct.1
+	 - Status: SUCCESS
+	 - Description: "Kani does not support reasoning about pointer to unallocated memory"
+	 - Location: library/kani/src/lib.rs:57:1 in function kani::mem::cbmc::same_allocation
+
+Check 57: std::ptr::copy_nonoverlapping::<u8>.safety_check.1
+	 - Status: SUCCESS
+	 - Description: "`src` must be properly aligned"
+	 - Location: ../../../../runner/.rustup/toolchains/nightly-2026-08-21-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:574:14 in function std::ptr::copy_nonoverlapping::<u8>
+
+Check 58: std::ptr::copy_nonoverlapping::<u8>.safety_check.2
+	 - Status: SUCCESS
+	 - Description: "`dst` must be properly aligned"
+	 - Location: ../../../../runner/.rustup/toolchains/nightly-2026-08-21-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:574:14 in function std::ptr::copy_nonoverlapping::<u8>
+
+Check 59: std::ptr::copy_nonoverlapping::<u8>.arithmetic_overflow.1
+	 - Status: SUCCESS
+	 - Description: "copy_nonoverlapping: attempt to compute number in bytes which would overflow"
+	 - Location: ../../../../runner/.rustup/toolchains/nightly-2026-08-21-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:574:14 in function std::ptr::copy_nonoverlapping::<u8>
+
+Check 60: core::slice::index::slice_index_fail::do_panic::runtime.assertion.2
+	 - Status: SUCCESS
+	 - Description: "This is a placeholder message; Kani doesn't support message formatted at runtime"
+	 - Location: ../../../../runner/.rustup/toolchains/nightly-2026-08-21-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/slice/index.rs:59:9 in function core::slice::index::slice_index_fail::do_panic::runtime
+
+Check 61: core::slice::index::slice_index_fail::do_panic::runtime.assertion.4
+	 - Status: SUCCESS
+	 - Description: "This is a placeholder message; Kani doesn't support message formatted at runtime"
+	 - Location: ../../../../runner/.rustup/toolchains/nightly-2026-08-21-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/slice/index.rs:50:9 in function core::slice::index::slice_index_fail::do_panic::runtime
+
+Check 62: <std::result::Result<u32, wav::WavWriterParamError> as std::ops::Try>::branch.unreachable.1
 	 - Status: SUCCESS
 	 - Description: "unreachable code"
 	 - Location: ../../../../runner/.rustup/toolchains/nightly-2026-08-21-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/result.rs:2177:15 in function <std::result::Result<u32, wav::WavWriterParamError> as std::ops::Try>::branch
 
-Check 44: wav::selective_structure_proofs::wav_writer_parameters_header_exact.assertion.1
+Check 63: kani::rustc_intrinsics::offset::<u8, *const u8, usize>.safety_check.1
 	 - Status: SUCCESS
-	 - Description: "attempt to divide by zero"
-	 - Location: crates/al-media/src/wav.rs:2219:53 in function wav::selective_structure_proofs::wav_writer_parameters_header_exact
+	 - Description: "Offset in bytes overflows isize"
+	 - Location: library/kani/src/lib.rs:57:1 in function kani::rustc_intrinsics::offset::<u8, *const u8, usize>
 
-Check 45: wav::selective_structure_proofs::wav_writer_parameters_header_exact.arithmetic_overflow.1
+Check 64: kani::rustc_intrinsics::offset::<u8, *const u8, usize>.safety_check.2
 	 - Status: SUCCESS
-	 - Description: "attempt to divide by zero"
-	 - Location: crates/al-media/src/wav.rs:2219:53 in function wav::selective_structure_proofs::wav_writer_parameters_header_exact
+	 - Description: "Offset result address must equal original pointer address plus offset"
+	 - Location: library/kani/src/lib.rs:57:1 in function kani::rustc_intrinsics::offset::<u8, *const u8, usize>
 
-Check 46: wav::selective_structure_proofs::wav_writer_parameters_header_exact.assertion.2
+Check 65: kani::rustc_intrinsics::offset::<u8, *const u8, usize>.safety_check.3
 	 - Status: SUCCESS
-	 - Description: "attempt to multiply with overflow"
-	 - Location: crates/al-media/src/wav.rs:2219:21 in function wav::selective_structure_proofs::wav_writer_parameters_header_exact
+	 - Description: "Offset result and original pointer must point to the same allocation"
+	 - Location: library/kani/src/lib.rs:57:1 in function kani::rustc_intrinsics::offset::<u8, *const u8, usize>
 
-Check 47: wav::selective_structure_proofs::wav_writer_parameters_header_exact.assertion.3
+Check 66: core::panicking::panic_nounwind_fmt::runtime.unsupported_construct.1
 	 - Status: SUCCESS
-	 - Description: "attempt to multiply with overflow"
-	 - Location: crates/al-media/src/wav.rs:2220:32 in function wav::selective_structure_proofs::wav_writer_parameters_header_exact
+	 - Description: "call to foreign "Rust" function `_RNvCskSgPeDzUGbv_7___rustc17rust_begin_unwind` is not currently supported by Kani. Please post your example at https://github.com/model-checking/kani/issues/new/choose"
+	 - Location: ../../../../runner/.rustup/toolchains/nightly-2026-08-21-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/panicking.rs:110:17 in function core::panicking::panic_nounwind_fmt::runtime
 
-Check 48: wav::selective_structure_proofs::wav_writer_parameters_header_exact.assertion.4
+Check 67: std::fmt::Arguments::<'_>::from_str.assertion.1
+	 - Status: UNREACHABLE
+	 - Description: "attempt to shift left with overflow"
+	 - Location: ../../../../runner/.rustup/toolchains/nightly-2026-08-21-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/fmt/mod.rs:820:38 in function std::fmt::Arguments::<'_>::from_str
+
+Check 68: kani::rustc_intrinsics::offset::<u8, *mut u8, usize>.safety_check.1
 	 - Status: SUCCESS
-	 - Description: "assertion failed: actual == expected"
-	 - Location: crates/al-media/src/wav.rs:2236:46 in function wav::selective_structure_proofs::wav_writer_parameters_header_exact
+	 - Description: "Offset in bytes overflows isize"
+	 - Location: library/kani/src/lib.rs:57:1 in function kani::rustc_intrinsics::offset::<u8, *mut u8, usize>
 
-Check 49: wav::selective_structure_proofs::wav_writer_parameters_header_exact.unreachable.1
+Check 69: kani::rustc_intrinsics::offset::<u8, *mut u8, usize>.safety_check.2
+	 - Status: SUCCESS
+	 - Description: "Offset result address must equal original pointer address plus offset"
+	 - Location: library/kani/src/lib.rs:57:1 in function kani::rustc_intrinsics::offset::<u8, *mut u8, usize>
+
+Check 70: kani::rustc_intrinsics::offset::<u8, *mut u8, usize>.safety_check.3
+	 - Status: SUCCESS
+	 - Description: "Offset result and original pointer must point to the same allocation"
+	 - Location: library/kani/src/lib.rs:57:1 in function kani::rustc_intrinsics::offset::<u8, *mut u8, usize>
+
+Check 71: <std::result::Result<wav::WavWriterHeader, wav::WavWriterParamError> as std::ops::FromResidual<std::result::Result<std::convert::Infallible, wav::WavWriterParamError>>>::from_residual.unreachable.1
 	 - Status: SUCCESS
 	 - Description: "unreachable code"
-	 - Location: crates/al-media/src/wav.rs:2208:5 in function wav::selective_structure_proofs::wav_writer_parameters_header_exact
+	 - Location: ../../../../runner/.rustup/toolchains/nightly-2026-08-21-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/result.rs:2192:15 in function <std::result::Result<wav::WavWriterHeader, wav::WavWriterParamError> as std::ops::FromResidual<std::result::Result<std::convert::Infallible, wav::WavWriterParamError>>>::from_residual
 
-Check 50: wav::selective_structure_proofs::wav_writer_parameters_header_exact.assertion.5
-	 - Status: SUCCESS
-	 - Description: "writer parameter classification mismatch"
-	 - Location: crates/al-media/src/wav.rs:2258:18 in function wav::selective_structure_proofs::wav_writer_parameters_header_exact
-
-Check 51: wav::selective_structure_proofs::wav_writer_parameters_header_exact.assertion.6
-	 - Status: SUCCESS
-	 - Description: "assertion failed: &b[..4] == b"RIFF""
-	 - Location: crates/al-media/src/wav.rs:2239:17 in function wav::selective_structure_proofs::wav_writer_parameters_header_exact
-
-Check 52: wav::selective_structure_proofs::wav_writer_parameters_header_exact.assertion.7
-	 - Status: SUCCESS
-	 - Description: "assertion failed: &b[4..8] == &[0; 4]"
-	 - Location: crates/al-media/src/wav.rs:2240:17 in function wav::selective_structure_proofs::wav_writer_parameters_header_exact
-
-Check 53: wav::selective_structure_proofs::wav_writer_parameters_header_exact.assertion.8
-	 - Status: SUCCESS
-	 - Description: "assertion failed: &b[8..16] == b"WAVEfmt ""
-	 - Location: crates/al-media/src/wav.rs:2241:17 in function wav::selective_structure_proofs::wav_writer_parameters_header_exact
-
-Check 54: wav::selective_structure_proofs::wav_writer_parameters_header_exact.assertion.9
-	 - Status: SUCCESS
-	 - Description: "assertion failed: &b[16..20] == &[16, 0, 0, 0]"
-	 - Location: crates/al-media/src/wav.rs:2242:17 in function wav::selective_structure_proofs::wav_writer_parameters_header_exact
-
-Check 55: wav::selective_structure_proofs::wav_writer_parameters_header_exact.assertion.10
-	 - Status: SUCCESS
-	 - Description: "index out of bounds: the length is less than or equal to the given index"
-	 - Location: crates/al-media/src/wav.rs:2244:41 in function wav::selective_structure_proofs::wav_writer_parameters_header_exact
-
-Check 56: wav::selective_structure_proofs::wav_writer_parameters_header_exact.assertion.11
-	 - Status: SUCCESS
-	 - Description: "index out of bounds: the length is less than or equal to the given index"
-	 - Location: crates/al-media/src/wav.rs:2244:48 in function wav::selective_structure_proofs::wav_writer_parameters_header_exact
-
-Check 57: wav::selective_structure_proofs::wav_writer_parameters_header_exact.assertion.12
-	 - Status: SUCCESS
-	 - Description: "assertion failed: u16::from_le_bytes([b[20], b[21]]) == if selector >= 3 { 3 } else { 1 }"
-	 - Location: crates/al-media/src/wav.rs:2243:17 in function wav::selective_structure_proofs::wav_writer_parameters_header_exact
-
-Check 58: wav::selective_structure_proofs::wav_writer_parameters_header_exact.assertion.13
-	 - Status: SUCCESS
-	 - Description: "index out of bounds: the length is less than or equal to the given index"
-	 - Location: crates/al-media/src/wav.rs:2247:48 in function wav::selective_structure_proofs::wav_writer_parameters_header_exact
-
-Check 59: wav::selective_structure_proofs::wav_writer_parameters_header_exact.assertion.14
-	 - Status: SUCCESS
-	 - Description: "index out of bounds: the length is less than or equal to the given index"
-	 - Location: crates/al-media/src/wav.rs:2247:55 in function wav::selective_structure_proofs::wav_writer_parameters_header_exact
-
-Check 60: wav::selective_structure_proofs::wav_writer_parameters_header_exact.assertion.15
-	 - Status: SUCCESS
-	 - Description: "assertion failed: u16::from_le_bytes([b[22], b[23]]) == channels"
-	 - Location: crates/al-media/src/wav.rs:2247:17 in function wav::selective_structure_proofs::wav_writer_parameters_header_exact
-
-Check 61: wav::selective_structure_proofs::wav_writer_parameters_header_exact.assertion.16
-	 - Status: SUCCESS
-	 - Description: "index out of bounds: the length is less than or equal to the given index"
-	 - Location: crates/al-media/src/wav.rs:2248:48 in function wav::selective_structure_proofs::wav_writer_parameters_header_exact
-
-Check 62: wav::selective_structure_proofs::wav_writer_parameters_header_exact.assertion.17
-	 - Status: SUCCESS
-	 - Description: "index out of bounds: the length is less than or equal to the given index"
-	 - Location: crates/al-media/src/wav.rs:2248:55 in function wav::selective_structure_proofs::wav_writer_parameters_header_exact
-
-Check 63: wav::selective_structure_proofs::wav_writer_parameters_header_exact.assertion.18
-	 - Status: SUCCESS
-	 - Description: "index out of bounds: the length is less than or equal to the given index"
-	 - Location: crates/al-media/src/wav.rs:2248:62 in function wav::selective_structure_proofs::wav_writer_parameters_header_exact
-
-Check 64: wav::selective_structure_proofs::wav_writer_parameters_header_exact.assertion.19
-	 - Status: SUCCESS
-	 - Description: "index out of bounds: the length is less than or equal to the given index"
-	 - Location: crates/al-media/src/wav.rs:2248:69 in function wav::selective_structure_proofs::wav_writer_parameters_header_exact
-
-Check 65: wav::selective_structure_proofs::wav_writer_parameters_header_exact.assertion.20
-	 - Status: SUCCESS
-	 - Description: "assertion failed: u32::from_le_bytes([b[24], b[25], b[26], b[27]]) == rate"
-	 - Location: crates/al-media/src/wav.rs:2248:17 in function wav::selective_structure_proofs::wav_writer_parameters_header_exact
-
-Check 66: wav::selective_structure_proofs::wav_writer_parameters_header_exact.assertion.21
-	 - Status: SUCCESS
-	 - Description: "index out of bounds: the length is less than or equal to the given index"
-	 - Location: crates/al-media/src/wav.rs:2250:51 in function wav::selective_structure_proofs::wav_writer_parameters_header_exact
-
-Check 67: wav::selective_structure_proofs::wav_writer_parameters_header_exact.assertion.22
-	 - Status: SUCCESS
-	 - Description: "index out of bounds: the length is less than or equal to the given index"
-	 - Location: crates/al-media/src/wav.rs:2250:58 in function wav::selective_structure_proofs::wav_writer_parameters_header_exact
-
-Check 68: wav::selective_structure_proofs::wav_writer_parameters_header_exact.assertion.23
-	 - Status: SUCCESS
-	 - Description: "index out of bounds: the length is less than or equal to the given index"
-	 - Location: crates/al-media/src/wav.rs:2250:65 in function wav::selective_structure_proofs::wav_writer_parameters_header_exact
-
-Check 69: wav::selective_structure_proofs::wav_writer_parameters_header_exact.assertion.24
-	 - Status: SUCCESS
-	 - Description: "index out of bounds: the length is less than or equal to the given index"
-	 - Location: crates/al-media/src/wav.rs:2250:72 in function wav::selective_structure_proofs::wav_writer_parameters_header_exact
-
-Check 70: wav::selective_structure_proofs::wav_writer_parameters_header_exact.assertion.25
-	 - Status: FAILURE
-	 - Description: "assertion failed: u64::from(u32::from_le_bytes([b[28], b[29], b[30], b[31]])) ==
-bytes_per_second"
-	 - Location: crates/al-media/src/wav.rs:2249:17 in function wav::selective_structure_proofs::wav_writer_parameters_header_exact
-
-Check 71: wav::selective_structure_proofs::wav_writer_parameters_header_exact.assertion.26
-	 - Status: UNREACHABLE
-	 - Description: "index out of bounds: the length is less than or equal to the given index"
-	 - Location: crates/al-media/src/wav.rs:2253:58 in function wav::selective_structure_proofs::wav_writer_parameters_header_exact
-
-Check 72: wav::selective_structure_proofs::wav_writer_parameters_header_exact.assertion.27
-	 - Status: UNREACHABLE
-	 - Description: "index out of bounds: the length is less than or equal to the given index"
-	 - Location: crates/al-media/src/wav.rs:2253:65 in function wav::selective_structure_proofs::wav_writer_parameters_header_exact
-
-Check 73: wav::selective_structure_proofs::wav_writer_parameters_header_exact.assertion.28
-	 - Status: UNREACHABLE
-	 - Description: "assertion failed: u64::from(u16::from_le_bytes([b[32], b[33]])) == block"
-	 - Location: crates/al-media/src/wav.rs:2253:17 in function wav::selective_structure_proofs::wav_writer_parameters_header_exact
-
-Check 74: wav::selective_structure_proofs::wav_writer_parameters_header_exact.assertion.29
-	 - Status: UNREACHABLE
-	 - Description: "index out of bounds: the length is less than or equal to the given index"
-	 - Location: crates/al-media/src/wav.rs:2254:48 in function wav::selective_structure_proofs::wav_writer_parameters_header_exact
-
-Check 75: wav::selective_structure_proofs::wav_writer_parameters_header_exact.assertion.30
-	 - Status: UNREACHABLE
-	 - Description: "index out of bounds: the length is less than or equal to the given index"
-	 - Location: crates/al-media/src/wav.rs:2254:55 in function wav::selective_structure_proofs::wav_writer_parameters_header_exact
-
-Check 76: wav::selective_structure_proofs::wav_writer_parameters_header_exact.assertion.31
-	 - Status: UNREACHABLE
-	 - Description: "assertion failed: u16::from_le_bytes([b[34], b[35]]) == bits"
-	 - Location: crates/al-media/src/wav.rs:2254:17 in function wav::selective_structure_proofs::wav_writer_parameters_header_exact
-
-Check 77: wav::selective_structure_proofs::wav_writer_parameters_header_exact.assertion.32
-	 - Status: UNREACHABLE
-	 - Description: "assertion failed: &b[36..40] == b"data""
-	 - Location: crates/al-media/src/wav.rs:2255:17 in function wav::selective_structure_proofs::wav_writer_parameters_header_exact
-
-Check 78: wav::selective_structure_proofs::wav_writer_parameters_header_exact.assertion.33
-	 - Status: UNREACHABLE
-	 - Description: "assertion failed: &b[40..44] == &[0; 4]"
-	 - Location: crates/al-media/src/wav.rs:2256:17 in function wav::selective_structure_proofs::wav_writer_parameters_header_exact
-
-Check 79: core::slice::<impl [u8]>::as_array::<8>.safety_check.1
+Check 72: core::slice::<impl [u8]>::as_array::<8>.safety_check.1
 	 - Status: SUCCESS
 	 - Description: "misaligned pointer to reference cast: address must be a multiple of its type's alignment"
 	 - Location: ../../../../runner/.rustup/toolchains/nightly-2026-08-21-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/slice/mod.rs:858:31 in function core::slice::<impl [u8]>::as_array::<8>
 
-Check 80: core::slice::<impl [u8]>::as_array::<8>.safety_check.2
+Check 73: core::slice::<impl [u8]>::as_array::<8>.safety_check.2
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer invalid"
 	 - Location: ../../../../runner/.rustup/toolchains/nightly-2026-08-21-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/slice/mod.rs:858:31 in function core::slice::<impl [u8]>::as_array::<8>
 
-Check 81: core::num::<impl usize>::checked_sub.arithmetic_overflow.1
+Check 74: core::slice::<impl [u8]>::as_array::<4>.safety_check.1
 	 - Status: SUCCESS
-	 - Description: "attempt to compute `unchecked_sub` which would overflow"
-	 - Location: ../../../../runner/.rustup/toolchains/nightly-2026-08-21-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/num/uint_macros.rs:1096:31 in function core::num::<impl usize>::checked_sub
+	 - Description: "misaligned pointer to reference cast: address must be a multiple of its type's alignment"
+	 - Location: ../../../../runner/.rustup/toolchains/nightly-2026-08-21-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/slice/mod.rs:858:31 in function core::slice::<impl [u8]>::as_array::<4>
+
+Check 75: core::slice::<impl [u8]>::as_array::<4>.safety_check.2
+	 - Status: SUCCESS
+	 - Description: "dereference failure: pointer invalid"
+	 - Location: ../../../../runner/.rustup/toolchains/nightly-2026-08-21-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/slice/mod.rs:858:31 in function core::slice::<impl [u8]>::as_array::<4>
+
+Check 76: wav::WavWriterHeader::new.assertion.1
+	 - Status: SUCCESS
+	 - Description: "attempt to divide by zero"
+	 - Location: crates/al-media/src/wav.rs:2158:59 in function wav::WavWriterHeader::new
+
+Check 77: wav::WavWriterHeader::new.arithmetic_overflow.1
+	 - Status: SUCCESS
+	 - Description: "attempt to divide by zero"
+	 - Location: crates/al-media/src/wav.rs:2158:59 in function wav::WavWriterHeader::new
+
+Check 78: wav::WavWriterHeader::new.assertion.2
+	 - Status: SUCCESS
+	 - Description: "attempt to multiply with overflow"
+	 - Location: crates/al-media/src/wav.rs:2158:27 in function wav::WavWriterHeader::new
+
+Check 79: wav::WavWriterHeader::new.unreachable.1
+	 - Status: SUCCESS
+	 - Description: "unreachable code"
+	 - Location: crates/al-media/src/wav.rs:2162:25 in function wav::WavWriterHeader::new
+
+Check 80: std::array::equality::<impl std::cmp::PartialEq<[u8; 4]> for [u8]>::eq.unreachable.1
+	 - Status: SUCCESS
+	 - Description: "unreachable code"
+	 - Location: ../../../../runner/.rustup/toolchains/nightly-2026-08-21-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/array/equality.rs:49:15 in function std::array::equality::<impl std::cmp::PartialEq<[u8; 4]> for [u8]>::eq
+
+Check 81: wav::WavEncoding::bits_per_sample.unreachable.1
+	 - Status: SUCCESS
+	 - Description: "unreachable code"
+	 - Location: crates/al-media/src/wav.rs:1658:15 in function wav::WavEncoding::bits_per_sample
 
 Check 82: <std::ops::Range<usize> as std::slice::SliceIndex<[u8]>>::index.unreachable.1
 	 - Status: SUCCESS
@@ -2753,287 +2863,287 @@ Check 91: std::ptr::copy_nonoverlapping::<u8>.precondition_instance.3
 Check 92: wav::WavWriterHeader::bytes.pointer_dereference.1
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer NULL"
-	 - Location: crates/al-media/src/wav.rs:1978:40 in function wav::WavWriterHeader::bytes
+	 - Location: crates/al-media/src/wav.rs:2180:40 in function wav::WavWriterHeader::bytes
 
 Check 93: wav::WavWriterHeader::bytes.pointer_dereference.2
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer invalid"
-	 - Location: crates/al-media/src/wav.rs:1978:40 in function wav::WavWriterHeader::bytes
+	 - Location: crates/al-media/src/wav.rs:2180:40 in function wav::WavWriterHeader::bytes
 
 Check 94: wav::WavWriterHeader::bytes.pointer_dereference.3
 	 - Status: SUCCESS
 	 - Description: "dereference failure: deallocated dynamic object"
-	 - Location: crates/al-media/src/wav.rs:1978:40 in function wav::WavWriterHeader::bytes
+	 - Location: crates/al-media/src/wav.rs:2180:40 in function wav::WavWriterHeader::bytes
 
 Check 95: wav::WavWriterHeader::bytes.pointer_dereference.4
 	 - Status: SUCCESS
 	 - Description: "dereference failure: dead object"
-	 - Location: crates/al-media/src/wav.rs:1978:40 in function wav::WavWriterHeader::bytes
+	 - Location: crates/al-media/src/wav.rs:2180:40 in function wav::WavWriterHeader::bytes
 
 Check 96: wav::WavWriterHeader::bytes.pointer_dereference.5
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer outside object bounds"
-	 - Location: crates/al-media/src/wav.rs:1978:40 in function wav::WavWriterHeader::bytes
+	 - Location: crates/al-media/src/wav.rs:2180:40 in function wav::WavWriterHeader::bytes
 
 Check 97: wav::WavWriterHeader::bytes.pointer_dereference.6
 	 - Status: SUCCESS
 	 - Description: "dereference failure: invalid integer address"
-	 - Location: crates/al-media/src/wav.rs:1978:40 in function wav::WavWriterHeader::bytes
+	 - Location: crates/al-media/src/wav.rs:2180:40 in function wav::WavWriterHeader::bytes
 
 Check 98: wav::WavWriterHeader::bytes.pointer_dereference.7
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer NULL"
-	 - Location: crates/al-media/src/wav.rs:1979:40 in function wav::WavWriterHeader::bytes
+	 - Location: crates/al-media/src/wav.rs:2181:40 in function wav::WavWriterHeader::bytes
 
 Check 99: wav::WavWriterHeader::bytes.pointer_dereference.8
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer invalid"
-	 - Location: crates/al-media/src/wav.rs:1979:40 in function wav::WavWriterHeader::bytes
+	 - Location: crates/al-media/src/wav.rs:2181:40 in function wav::WavWriterHeader::bytes
 
 Check 100: wav::WavWriterHeader::bytes.pointer_dereference.9
 	 - Status: SUCCESS
 	 - Description: "dereference failure: deallocated dynamic object"
-	 - Location: crates/al-media/src/wav.rs:1979:40 in function wav::WavWriterHeader::bytes
+	 - Location: crates/al-media/src/wav.rs:2181:40 in function wav::WavWriterHeader::bytes
 
 Check 101: wav::WavWriterHeader::bytes.pointer_dereference.10
 	 - Status: SUCCESS
 	 - Description: "dereference failure: dead object"
-	 - Location: crates/al-media/src/wav.rs:1979:40 in function wav::WavWriterHeader::bytes
+	 - Location: crates/al-media/src/wav.rs:2181:40 in function wav::WavWriterHeader::bytes
 
 Check 102: wav::WavWriterHeader::bytes.pointer_dereference.11
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer outside object bounds"
-	 - Location: crates/al-media/src/wav.rs:1979:40 in function wav::WavWriterHeader::bytes
+	 - Location: crates/al-media/src/wav.rs:2181:40 in function wav::WavWriterHeader::bytes
 
 Check 103: wav::WavWriterHeader::bytes.pointer_dereference.12
 	 - Status: SUCCESS
 	 - Description: "dereference failure: invalid integer address"
-	 - Location: crates/al-media/src/wav.rs:1979:40 in function wav::WavWriterHeader::bytes
+	 - Location: crates/al-media/src/wav.rs:2181:40 in function wav::WavWriterHeader::bytes
 
 Check 104: wav::WavWriterHeader::bytes.pointer_dereference.13
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer NULL"
-	 - Location: crates/al-media/src/wav.rs:1980:40 in function wav::WavWriterHeader::bytes
+	 - Location: crates/al-media/src/wav.rs:2182:40 in function wav::WavWriterHeader::bytes
 
 Check 105: wav::WavWriterHeader::bytes.pointer_dereference.14
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer invalid"
-	 - Location: crates/al-media/src/wav.rs:1980:40 in function wav::WavWriterHeader::bytes
+	 - Location: crates/al-media/src/wav.rs:2182:40 in function wav::WavWriterHeader::bytes
 
 Check 106: wav::WavWriterHeader::bytes.pointer_dereference.15
 	 - Status: SUCCESS
 	 - Description: "dereference failure: deallocated dynamic object"
-	 - Location: crates/al-media/src/wav.rs:1980:40 in function wav::WavWriterHeader::bytes
+	 - Location: crates/al-media/src/wav.rs:2182:40 in function wav::WavWriterHeader::bytes
 
 Check 107: wav::WavWriterHeader::bytes.pointer_dereference.16
 	 - Status: SUCCESS
 	 - Description: "dereference failure: dead object"
-	 - Location: crates/al-media/src/wav.rs:1980:40 in function wav::WavWriterHeader::bytes
+	 - Location: crates/al-media/src/wav.rs:2182:40 in function wav::WavWriterHeader::bytes
 
 Check 108: wav::WavWriterHeader::bytes.pointer_dereference.17
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer outside object bounds"
-	 - Location: crates/al-media/src/wav.rs:1980:40 in function wav::WavWriterHeader::bytes
+	 - Location: crates/al-media/src/wav.rs:2182:40 in function wav::WavWriterHeader::bytes
 
 Check 109: wav::WavWriterHeader::bytes.pointer_dereference.18
 	 - Status: SUCCESS
 	 - Description: "dereference failure: invalid integer address"
-	 - Location: crates/al-media/src/wav.rs:1980:40 in function wav::WavWriterHeader::bytes
+	 - Location: crates/al-media/src/wav.rs:2182:40 in function wav::WavWriterHeader::bytes
 
 Check 110: wav::WavWriterHeader::bytes.pointer_dereference.19
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer NULL"
-	 - Location: crates/al-media/src/wav.rs:1981:40 in function wav::WavWriterHeader::bytes
+	 - Location: crates/al-media/src/wav.rs:2183:40 in function wav::WavWriterHeader::bytes
 
 Check 111: wav::WavWriterHeader::bytes.pointer_dereference.20
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer invalid"
-	 - Location: crates/al-media/src/wav.rs:1981:40 in function wav::WavWriterHeader::bytes
+	 - Location: crates/al-media/src/wav.rs:2183:40 in function wav::WavWriterHeader::bytes
 
 Check 112: wav::WavWriterHeader::bytes.pointer_dereference.21
 	 - Status: SUCCESS
 	 - Description: "dereference failure: deallocated dynamic object"
-	 - Location: crates/al-media/src/wav.rs:1981:40 in function wav::WavWriterHeader::bytes
+	 - Location: crates/al-media/src/wav.rs:2183:40 in function wav::WavWriterHeader::bytes
 
 Check 113: wav::WavWriterHeader::bytes.pointer_dereference.22
 	 - Status: SUCCESS
 	 - Description: "dereference failure: dead object"
-	 - Location: crates/al-media/src/wav.rs:1981:40 in function wav::WavWriterHeader::bytes
+	 - Location: crates/al-media/src/wav.rs:2183:40 in function wav::WavWriterHeader::bytes
 
 Check 114: wav::WavWriterHeader::bytes.pointer_dereference.23
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer outside object bounds"
-	 - Location: crates/al-media/src/wav.rs:1981:40 in function wav::WavWriterHeader::bytes
+	 - Location: crates/al-media/src/wav.rs:2183:40 in function wav::WavWriterHeader::bytes
 
 Check 115: wav::WavWriterHeader::bytes.pointer_dereference.24
 	 - Status: SUCCESS
 	 - Description: "dereference failure: invalid integer address"
-	 - Location: crates/al-media/src/wav.rs:1981:40 in function wav::WavWriterHeader::bytes
+	 - Location: crates/al-media/src/wav.rs:2183:40 in function wav::WavWriterHeader::bytes
 
 Check 116: wav::WavWriterHeader::bytes.pointer_dereference.25
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer NULL"
-	 - Location: crates/al-media/src/wav.rs:1982:40 in function wav::WavWriterHeader::bytes
+	 - Location: crates/al-media/src/wav.rs:2184:40 in function wav::WavWriterHeader::bytes
 
 Check 117: wav::WavWriterHeader::bytes.pointer_dereference.26
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer invalid"
-	 - Location: crates/al-media/src/wav.rs:1982:40 in function wav::WavWriterHeader::bytes
+	 - Location: crates/al-media/src/wav.rs:2184:40 in function wav::WavWriterHeader::bytes
 
 Check 118: wav::WavWriterHeader::bytes.pointer_dereference.27
 	 - Status: SUCCESS
 	 - Description: "dereference failure: deallocated dynamic object"
-	 - Location: crates/al-media/src/wav.rs:1982:40 in function wav::WavWriterHeader::bytes
+	 - Location: crates/al-media/src/wav.rs:2184:40 in function wav::WavWriterHeader::bytes
 
 Check 119: wav::WavWriterHeader::bytes.pointer_dereference.28
 	 - Status: SUCCESS
 	 - Description: "dereference failure: dead object"
-	 - Location: crates/al-media/src/wav.rs:1982:40 in function wav::WavWriterHeader::bytes
+	 - Location: crates/al-media/src/wav.rs:2184:40 in function wav::WavWriterHeader::bytes
 
 Check 120: wav::WavWriterHeader::bytes.pointer_dereference.29
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer outside object bounds"
-	 - Location: crates/al-media/src/wav.rs:1982:40 in function wav::WavWriterHeader::bytes
+	 - Location: crates/al-media/src/wav.rs:2184:40 in function wav::WavWriterHeader::bytes
 
 Check 121: wav::WavWriterHeader::bytes.pointer_dereference.30
 	 - Status: SUCCESS
 	 - Description: "dereference failure: invalid integer address"
-	 - Location: crates/al-media/src/wav.rs:1982:40 in function wav::WavWriterHeader::bytes
+	 - Location: crates/al-media/src/wav.rs:2184:40 in function wav::WavWriterHeader::bytes
 
 Check 122: wav::WavWriterHeader::bytes.pointer_dereference.31
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer NULL"
-	 - Location: crates/al-media/src/wav.rs:1983:40 in function wav::WavWriterHeader::bytes
+	 - Location: crates/al-media/src/wav.rs:2185:40 in function wav::WavWriterHeader::bytes
 
 Check 123: wav::WavWriterHeader::bytes.pointer_dereference.32
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer invalid"
-	 - Location: crates/al-media/src/wav.rs:1983:40 in function wav::WavWriterHeader::bytes
+	 - Location: crates/al-media/src/wav.rs:2185:40 in function wav::WavWriterHeader::bytes
 
 Check 124: wav::WavWriterHeader::bytes.pointer_dereference.33
 	 - Status: SUCCESS
 	 - Description: "dereference failure: deallocated dynamic object"
-	 - Location: crates/al-media/src/wav.rs:1983:40 in function wav::WavWriterHeader::bytes
+	 - Location: crates/al-media/src/wav.rs:2185:40 in function wav::WavWriterHeader::bytes
 
 Check 125: wav::WavWriterHeader::bytes.pointer_dereference.34
 	 - Status: SUCCESS
 	 - Description: "dereference failure: dead object"
-	 - Location: crates/al-media/src/wav.rs:1983:40 in function wav::WavWriterHeader::bytes
+	 - Location: crates/al-media/src/wav.rs:2185:40 in function wav::WavWriterHeader::bytes
 
 Check 126: wav::WavWriterHeader::bytes.pointer_dereference.35
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer outside object bounds"
-	 - Location: crates/al-media/src/wav.rs:1983:40 in function wav::WavWriterHeader::bytes
+	 - Location: crates/al-media/src/wav.rs:2185:40 in function wav::WavWriterHeader::bytes
 
 Check 127: wav::WavWriterHeader::bytes.pointer_dereference.36
 	 - Status: SUCCESS
 	 - Description: "dereference failure: invalid integer address"
-	 - Location: crates/al-media/src/wav.rs:1983:40 in function wav::WavWriterHeader::bytes
+	 - Location: crates/al-media/src/wav.rs:2185:40 in function wav::WavWriterHeader::bytes
 
 Check 128: wav::selective_structure_proofs::wav_writer_parameters_header_exact.pointer_dereference.1
 	 - Status: SUCCESS
 	 - Description: "dereference failure: dead object"
-	 - Location: crates/al-media/src/wav.rs:2230:13 in function wav::selective_structure_proofs::wav_writer_parameters_header_exact
+	 - Location: crates/al-media/src/wav.rs:2432:13 in function wav::selective_structure_proofs::wav_writer_parameters_header_exact
 
 Check 129: wav::selective_structure_proofs::wav_writer_parameters_header_exact.pointer_dereference.2
 	 - Status: SUCCESS
 	 - Description: "dereference failure: deallocated dynamic object"
-	 - Location: crates/al-media/src/wav.rs:2232:15 in function wav::selective_structure_proofs::wav_writer_parameters_header_exact
+	 - Location: crates/al-media/src/wav.rs:2434:15 in function wav::selective_structure_proofs::wav_writer_parameters_header_exact
 
 Check 130: wav::selective_structure_proofs::wav_writer_parameters_header_exact.pointer_dereference.3
 	 - Status: SUCCESS
 	 - Description: "dereference failure: dead object"
-	 - Location: crates/al-media/src/wav.rs:2232:15 in function wav::selective_structure_proofs::wav_writer_parameters_header_exact
+	 - Location: crates/al-media/src/wav.rs:2434:15 in function wav::selective_structure_proofs::wav_writer_parameters_header_exact
 
 Check 131: wav::selective_structure_proofs::wav_writer_parameters_header_exact.pointer_dereference.4
 	 - Status: SUCCESS
 	 - Description: "dereference failure: deallocated dynamic object"
-	 - Location: crates/al-media/src/wav.rs:2232:15 in function wav::selective_structure_proofs::wav_writer_parameters_header_exact
+	 - Location: crates/al-media/src/wav.rs:2434:15 in function wav::selective_structure_proofs::wav_writer_parameters_header_exact
 
 Check 132: wav::selective_structure_proofs::wav_writer_parameters_header_exact.pointer_dereference.5
 	 - Status: SUCCESS
 	 - Description: "dereference failure: dead object"
-	 - Location: crates/al-media/src/wav.rs:2232:15 in function wav::selective_structure_proofs::wav_writer_parameters_header_exact
+	 - Location: crates/al-media/src/wav.rs:2434:15 in function wav::selective_structure_proofs::wav_writer_parameters_header_exact
 
 Check 133: wav::selective_structure_proofs::wav_writer_parameters_header_exact.array_bounds.1
 	 - Status: SUCCESS
 	 - Description: "index out of bounds: the length is less than or equal to the given index"
-	 - Location: crates/al-media/src/wav.rs:2244:41 in function wav::selective_structure_proofs::wav_writer_parameters_header_exact
+	 - Location: crates/al-media/src/wav.rs:2446:41 in function wav::selective_structure_proofs::wav_writer_parameters_header_exact
 
 Check 134: wav::selective_structure_proofs::wav_writer_parameters_header_exact.array_bounds.2
 	 - Status: SUCCESS
 	 - Description: "index out of bounds: the length is less than or equal to the given index"
-	 - Location: crates/al-media/src/wav.rs:2244:48 in function wav::selective_structure_proofs::wav_writer_parameters_header_exact
+	 - Location: crates/al-media/src/wav.rs:2446:48 in function wav::selective_structure_proofs::wav_writer_parameters_header_exact
 
 Check 135: wav::selective_structure_proofs::wav_writer_parameters_header_exact.array_bounds.3
 	 - Status: SUCCESS
 	 - Description: "index out of bounds: the length is less than or equal to the given index"
-	 - Location: crates/al-media/src/wav.rs:2247:48 in function wav::selective_structure_proofs::wav_writer_parameters_header_exact
+	 - Location: crates/al-media/src/wav.rs:2449:48 in function wav::selective_structure_proofs::wav_writer_parameters_header_exact
 
 Check 136: wav::selective_structure_proofs::wav_writer_parameters_header_exact.array_bounds.4
 	 - Status: SUCCESS
 	 - Description: "index out of bounds: the length is less than or equal to the given index"
-	 - Location: crates/al-media/src/wav.rs:2247:55 in function wav::selective_structure_proofs::wav_writer_parameters_header_exact
+	 - Location: crates/al-media/src/wav.rs:2449:55 in function wav::selective_structure_proofs::wav_writer_parameters_header_exact
 
 Check 137: wav::selective_structure_proofs::wav_writer_parameters_header_exact.array_bounds.5
 	 - Status: SUCCESS
 	 - Description: "index out of bounds: the length is less than or equal to the given index"
-	 - Location: crates/al-media/src/wav.rs:2248:48 in function wav::selective_structure_proofs::wav_writer_parameters_header_exact
+	 - Location: crates/al-media/src/wav.rs:2450:48 in function wav::selective_structure_proofs::wav_writer_parameters_header_exact
 
 Check 138: wav::selective_structure_proofs::wav_writer_parameters_header_exact.array_bounds.6
 	 - Status: SUCCESS
 	 - Description: "index out of bounds: the length is less than or equal to the given index"
-	 - Location: crates/al-media/src/wav.rs:2248:55 in function wav::selective_structure_proofs::wav_writer_parameters_header_exact
+	 - Location: crates/al-media/src/wav.rs:2450:55 in function wav::selective_structure_proofs::wav_writer_parameters_header_exact
 
 Check 139: wav::selective_structure_proofs::wav_writer_parameters_header_exact.array_bounds.7
 	 - Status: SUCCESS
 	 - Description: "index out of bounds: the length is less than or equal to the given index"
-	 - Location: crates/al-media/src/wav.rs:2248:62 in function wav::selective_structure_proofs::wav_writer_parameters_header_exact
+	 - Location: crates/al-media/src/wav.rs:2450:62 in function wav::selective_structure_proofs::wav_writer_parameters_header_exact
 
 Check 140: wav::selective_structure_proofs::wav_writer_parameters_header_exact.array_bounds.8
 	 - Status: SUCCESS
 	 - Description: "index out of bounds: the length is less than or equal to the given index"
-	 - Location: crates/al-media/src/wav.rs:2248:69 in function wav::selective_structure_proofs::wav_writer_parameters_header_exact
+	 - Location: crates/al-media/src/wav.rs:2450:69 in function wav::selective_structure_proofs::wav_writer_parameters_header_exact
 
 Check 141: wav::selective_structure_proofs::wav_writer_parameters_header_exact.array_bounds.9
 	 - Status: SUCCESS
 	 - Description: "index out of bounds: the length is less than or equal to the given index"
-	 - Location: crates/al-media/src/wav.rs:2250:51 in function wav::selective_structure_proofs::wav_writer_parameters_header_exact
+	 - Location: crates/al-media/src/wav.rs:2452:51 in function wav::selective_structure_proofs::wav_writer_parameters_header_exact
 
 Check 142: wav::selective_structure_proofs::wav_writer_parameters_header_exact.array_bounds.10
 	 - Status: SUCCESS
 	 - Description: "index out of bounds: the length is less than or equal to the given index"
-	 - Location: crates/al-media/src/wav.rs:2250:58 in function wav::selective_structure_proofs::wav_writer_parameters_header_exact
+	 - Location: crates/al-media/src/wav.rs:2452:58 in function wav::selective_structure_proofs::wav_writer_parameters_header_exact
 
 Check 143: wav::selective_structure_proofs::wav_writer_parameters_header_exact.array_bounds.11
 	 - Status: SUCCESS
 	 - Description: "index out of bounds: the length is less than or equal to the given index"
-	 - Location: crates/al-media/src/wav.rs:2250:65 in function wav::selective_structure_proofs::wav_writer_parameters_header_exact
+	 - Location: crates/al-media/src/wav.rs:2452:65 in function wav::selective_structure_proofs::wav_writer_parameters_header_exact
 
 Check 144: wav::selective_structure_proofs::wav_writer_parameters_header_exact.array_bounds.12
 	 - Status: SUCCESS
 	 - Description: "index out of bounds: the length is less than or equal to the given index"
-	 - Location: crates/al-media/src/wav.rs:2250:72 in function wav::selective_structure_proofs::wav_writer_parameters_header_exact
+	 - Location: crates/al-media/src/wav.rs:2452:72 in function wav::selective_structure_proofs::wav_writer_parameters_header_exact
 
 Check 145: wav::selective_structure_proofs::wav_writer_parameters_header_exact.array_bounds.13
 	 - Status: SUCCESS
 	 - Description: "index out of bounds: the length is less than or equal to the given index"
-	 - Location: crates/al-media/src/wav.rs:2253:58 in function wav::selective_structure_proofs::wav_writer_parameters_header_exact
+	 - Location: crates/al-media/src/wav.rs:2455:58 in function wav::selective_structure_proofs::wav_writer_parameters_header_exact
 
 Check 146: wav::selective_structure_proofs::wav_writer_parameters_header_exact.array_bounds.14
 	 - Status: SUCCESS
 	 - Description: "index out of bounds: the length is less than or equal to the given index"
-	 - Location: crates/al-media/src/wav.rs:2253:65 in function wav::selective_structure_proofs::wav_writer_parameters_header_exact
+	 - Location: crates/al-media/src/wav.rs:2455:65 in function wav::selective_structure_proofs::wav_writer_parameters_header_exact
 
 Check 147: wav::selective_structure_proofs::wav_writer_parameters_header_exact.array_bounds.15
 	 - Status: SUCCESS
 	 - Description: "index out of bounds: the length is less than or equal to the given index"
-	 - Location: crates/al-media/src/wav.rs:2254:48 in function wav::selective_structure_proofs::wav_writer_parameters_header_exact
+	 - Location: crates/al-media/src/wav.rs:2456:48 in function wav::selective_structure_proofs::wav_writer_parameters_header_exact
 
 Check 148: wav::selective_structure_proofs::wav_writer_parameters_header_exact.array_bounds.16
 	 - Status: SUCCESS
 	 - Description: "index out of bounds: the length is less than or equal to the given index"
-	 - Location: crates/al-media/src/wav.rs:2254:55 in function wav::selective_structure_proofs::wav_writer_parameters_header_exact
+	 - Location: crates/al-media/src/wav.rs:2456:55 in function wav::selective_structure_proofs::wav_writer_parameters_header_exact
 
 Check 149: std::array::equality::<impl std::cmp::PartialEq<[u8; 4]> for [u8]>::eq.pointer_dereference.1
 	 - Status: SUCCESS
@@ -3048,62 +3158,62 @@ Check 150: std::array::equality::<impl std::cmp::PartialEq<[u8; 8]> for [u8]>::e
 Check 151: <wav::WavWriterParamError as std::cmp::PartialEq>::eq.pointer_dereference.1
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer NULL"
-	 - Location: crates/al-media/src/wav.rs:1926:17 in function <wav::WavWriterParamError as std::cmp::PartialEq>::eq
+	 - Location: crates/al-media/src/wav.rs:2128:17 in function <wav::WavWriterParamError as std::cmp::PartialEq>::eq
 
 Check 152: <wav::WavWriterParamError as std::cmp::PartialEq>::eq.pointer_dereference.2
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer invalid"
-	 - Location: crates/al-media/src/wav.rs:1926:17 in function <wav::WavWriterParamError as std::cmp::PartialEq>::eq
+	 - Location: crates/al-media/src/wav.rs:2128:17 in function <wav::WavWriterParamError as std::cmp::PartialEq>::eq
 
 Check 153: <wav::WavWriterParamError as std::cmp::PartialEq>::eq.pointer_dereference.3
 	 - Status: SUCCESS
 	 - Description: "dereference failure: deallocated dynamic object"
-	 - Location: crates/al-media/src/wav.rs:1926:17 in function <wav::WavWriterParamError as std::cmp::PartialEq>::eq
+	 - Location: crates/al-media/src/wav.rs:2128:17 in function <wav::WavWriterParamError as std::cmp::PartialEq>::eq
 
 Check 154: <wav::WavWriterParamError as std::cmp::PartialEq>::eq.pointer_dereference.4
 	 - Status: SUCCESS
 	 - Description: "dereference failure: dead object"
-	 - Location: crates/al-media/src/wav.rs:1926:17 in function <wav::WavWriterParamError as std::cmp::PartialEq>::eq
+	 - Location: crates/al-media/src/wav.rs:2128:17 in function <wav::WavWriterParamError as std::cmp::PartialEq>::eq
 
 Check 155: <wav::WavWriterParamError as std::cmp::PartialEq>::eq.pointer_dereference.5
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer outside object bounds"
-	 - Location: crates/al-media/src/wav.rs:1926:17 in function <wav::WavWriterParamError as std::cmp::PartialEq>::eq
+	 - Location: crates/al-media/src/wav.rs:2128:17 in function <wav::WavWriterParamError as std::cmp::PartialEq>::eq
 
 Check 156: <wav::WavWriterParamError as std::cmp::PartialEq>::eq.pointer_dereference.6
 	 - Status: SUCCESS
 	 - Description: "dereference failure: invalid integer address"
-	 - Location: crates/al-media/src/wav.rs:1926:17 in function <wav::WavWriterParamError as std::cmp::PartialEq>::eq
+	 - Location: crates/al-media/src/wav.rs:2128:17 in function <wav::WavWriterParamError as std::cmp::PartialEq>::eq
 
 Check 157: <wav::WavWriterParamError as std::cmp::PartialEq>::eq.pointer_dereference.7
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer NULL"
-	 - Location: crates/al-media/src/wav.rs:1926:17 in function <wav::WavWriterParamError as std::cmp::PartialEq>::eq
+	 - Location: crates/al-media/src/wav.rs:2128:17 in function <wav::WavWriterParamError as std::cmp::PartialEq>::eq
 
 Check 158: <wav::WavWriterParamError as std::cmp::PartialEq>::eq.pointer_dereference.8
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer invalid"
-	 - Location: crates/al-media/src/wav.rs:1926:17 in function <wav::WavWriterParamError as std::cmp::PartialEq>::eq
+	 - Location: crates/al-media/src/wav.rs:2128:17 in function <wav::WavWriterParamError as std::cmp::PartialEq>::eq
 
 Check 159: <wav::WavWriterParamError as std::cmp::PartialEq>::eq.pointer_dereference.9
 	 - Status: SUCCESS
 	 - Description: "dereference failure: deallocated dynamic object"
-	 - Location: crates/al-media/src/wav.rs:1926:17 in function <wav::WavWriterParamError as std::cmp::PartialEq>::eq
+	 - Location: crates/al-media/src/wav.rs:2128:17 in function <wav::WavWriterParamError as std::cmp::PartialEq>::eq
 
 Check 160: <wav::WavWriterParamError as std::cmp::PartialEq>::eq.pointer_dereference.10
 	 - Status: SUCCESS
 	 - Description: "dereference failure: dead object"
-	 - Location: crates/al-media/src/wav.rs:1926:17 in function <wav::WavWriterParamError as std::cmp::PartialEq>::eq
+	 - Location: crates/al-media/src/wav.rs:2128:17 in function <wav::WavWriterParamError as std::cmp::PartialEq>::eq
 
 Check 161: <wav::WavWriterParamError as std::cmp::PartialEq>::eq.pointer_dereference.11
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer outside object bounds"
-	 - Location: crates/al-media/src/wav.rs:1926:17 in function <wav::WavWriterParamError as std::cmp::PartialEq>::eq
+	 - Location: crates/al-media/src/wav.rs:2128:17 in function <wav::WavWriterParamError as std::cmp::PartialEq>::eq
 
 Check 162: <wav::WavWriterParamError as std::cmp::PartialEq>::eq.pointer_dereference.12
 	 - Status: SUCCESS
 	 - Description: "dereference failure: invalid integer address"
-	 - Location: crates/al-media/src/wav.rs:1926:17 in function <wav::WavWriterParamError as std::cmp::PartialEq>::eq
+	 - Location: crates/al-media/src/wav.rs:2128:17 in function <wav::WavWriterParamError as std::cmp::PartialEq>::eq
 
 Check 163: std::cmp::impls::<impl std::cmp::PartialEq<&[u8; 4]> for &[u8]>::eq.pointer_dereference.1
 	 - Status: SUCCESS
@@ -3290,78 +3400,78 @@ SUMMARY:
  ** 1 of 198 failed (12 unreachable)
 Failed Checks: assertion failed: u64::from(u32::from_le_bytes([b[28], b[29], b[30], b[31]])) ==
 bytes_per_second
- File: "crates/al-media/src/wav.rs", line 2249, in wav::selective_structure_proofs::wav_writer_parameters_header_exact
+ File: "crates/al-media/src/wav.rs", line 2451, in wav::selective_structure_proofs::wav_writer_parameters_header_exact
 
 VERIFICATION:- FAILED
-Verification Time: 5.5285764s
+Verification Time: 4.7451525s
 
 Manual Harness Summary:
 Verification failed for - wav::selective_structure_proofs::wav_writer_parameters_header_exact
 Complete - 0 successfully verified harnesses, 1 failures, 1 total.
 
    Compiling al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 6.61s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.26s
 warning: the following packages contain code that will be rejected by a future version of Rust: al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
-note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 12`
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 21`
    Compiling al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.24s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.16s
 warning: the following packages contain code that will be rejected by a future version of Rust: al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
-note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 12`
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 21`
    Compiling al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.71s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.55s
 warning: the following packages contain code that will be rejected by a future version of Rust: al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
-note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 12`
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 21`
    Compiling al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.36s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.29s
 warning: the following packages contain code that will be rejected by a future version of Rust: al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
-note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 12`
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 21`
    Compiling al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.31s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.24s
 warning: the following packages contain code that will be rejected by a future version of Rust: al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
-note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 12`
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 21`
    Compiling al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.31s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.23s
 warning: the following packages contain code that will be rejected by a future version of Rust: al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
-note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 12`
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 21`
    Compiling al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.01s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.35s
 warning: the following packages contain code that will be rejected by a future version of Rust: al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
-note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 12`
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 21`
    Compiling al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.77s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.23s
 warning: the following packages contain code that will be rejected by a future version of Rust: al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
-note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 12`
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 21`
    Compiling al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.47s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.19s
 warning: the following packages contain code that will be rejected by a future version of Rust: al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
-note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 12`
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 21`
    Compiling al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.37s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.23s
 warning: the following packages contain code that will be rejected by a future version of Rust: al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
-note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 12`
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 21`
    Compiling al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
     Finished `test` profile [unoptimized + debuginfo] target(s) in 0.18s
 warning: the following packages contain code that will be rejected by a future version of Rust: al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
-note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 12`
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 21`
 Command exited with non-zero status 1
 	Command being timed: "cargo kani -p al-media --tests --harness wav_writer_parameters_header_exact -Z stubbing"
-	User time (seconds): 19.33
-	System time (seconds): 2.40
-	Percent of CPU this job got: 96%
-	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:22.47
+	User time (seconds): 13.17
+	System time (seconds): 1.76
+	Percent of CPU this job got: 113%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:13.18
 	Average shared text size (kbytes): 0
 	Average unshared data size (kbytes): 0
 	Average stack size (kbytes): 0
 	Average total size (kbytes): 0
-	Maximum resident set size (kbytes): 486072
+	Maximum resident set size (kbytes): 487032
 	Average resident set size (kbytes): 0
 	Major (requiring I/O) page faults: 0
-	Minor (reclaiming a frame) page faults: 327825
-	Voluntary context switches: 12285
-	Involuntary context switches: 161
+	Minor (reclaiming a frame) page faults: 340376
+	Voluntary context switches: 12086
+	Involuntary context switches: 145
 	Swaps: 0
-	File system inputs: 0
-	File system outputs: 168448
+	File system inputs: 264
+	File system outputs: 169160
 	Socket messages sent: 0
 	Socket messages received: 0
 	Signals delivered: 0

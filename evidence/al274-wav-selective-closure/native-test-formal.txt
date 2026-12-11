@@ -1,5 +1,5 @@
 [test-formal] $ cargo test --locked -p al-media --test formal_wav --test formal_containers --test pcm_nan_classification
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.42s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.79s
      Running tests\formal_containers.rs (target\debug\deps\formal_containers-7fe44fcee5061f33.exe)
 
 running 8 tests
@@ -12,7 +12,7 @@ test avi_writer_output_round_trips_through_decode ... ok
 test mp4_writer_output_round_trips_through_decode ... ok
 test container_decoders_never_panic_on_arbitrary_bytes ... ok
 
-test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.24s
 
      Running tests\formal_wav.rs (target\debug\deps\formal_wav-1f29e7270127782c.exe)
 
@@ -22,14 +22,14 @@ test terminal_chunk_boundaries_follow_pad_and_exact_end_contract ... ok
 test writer_header_backpatch_and_odd_padding_match_wire_oracle ... ok
 test writer_parameter_errors_preserve_kind_message_and_precedence ... ok
 test write_samples_rejects_exactly_unaligned_lengths ... ok
-test fmt_data_structure_follows_first_duplicate_or_presence ... ok
 test mutated_or_truncated_headers_never_panic ... ok
+test fmt_data_structure_follows_first_duplicate_or_presence ... ok
 test writer_new_rejects_exactly_the_documented_invalid_params ... ok
 test writer_output_round_trips_losslessly ... ok
-test frame_count_and_range_reads_hold_the_contract ... ok
 test decode_wav_never_panics_on_arbitrary_bytes ... ok
+test frame_count_and_range_reads_hold_the_contract ... ok
 
-test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.22s
 
      Running tests\pcm_nan_classification.rs (target\debug\deps\pcm_nan_classification-25d5792dd159cc06.exe)
 

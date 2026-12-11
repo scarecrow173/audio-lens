@@ -1062,6 +1062,208 @@ mod proofs {
         );
     }
 
+    const SYMBOLIC_SUPPORTED_LAYOUTS: [(u16, u16, usize); 6] = [
+        (1, 8, 1),
+        (1, 16, 2),
+        (1, 24, 3),
+        (1, 32, 4),
+        (3, 32, 4),
+        (3, 64, 8),
+    ];
+
+    const SHAPE_LE3: [(usize, usize); 5] = [(1, 1), (1, 2), (2, 1), (1, 3), (3, 1)];
+    const SHAPE_EQ4: [(usize, usize); 2] = [(1, 4), (4, 1)];
+
+    fn assert_decode_samples_layout_shapes(layout_idx: usize, shapes: &[(usize, usize)]) {
+        let (format_tag, bits_per_sample, width) = SYMBOLIC_SUPPORTED_LAYOUTS[layout_idx];
+        let storage = symbolic_wav_stream_storage();
+        for &(channels, frames) in shapes {
+            let block_align = (channels * width) as u16;
+            let fmt = FmtChunk {
+                format_tag,
+                channels: channels as u16,
+                sample_rate: 48_000,
+                byte_rate: 48_000 * u32::from(block_align),
+                block_align,
+                bits_per_sample,
+            };
+            let data_len = channels * frames * width;
+            assert!(data_len <= storage.len());
+            let data = &storage[..data_len];
+            let decoded = decode_samples(&fmt, data).expect("consistent supported fmt must decode");
+            assert_shape_layout_decode(
+                layout_idx,
+                format_tag,
+                width,
+                data,
+                decoded,
+                channels * frames,
+            );
+        }
+    }
+
+    fn shape_layout_expectation(layout_idx: usize) -> (SampleFormat, &'static str) {
+        match layout_idx {
+            0 => (SampleFormat::PcmU8, "pcm_u8"),
+            1 => (SampleFormat::PcmS16, "pcm_s16le"),
+            2 => (SampleFormat::PcmS24, "pcm_s24le"),
+            3 => (SampleFormat::PcmS32, "pcm_s32le"),
+            4 => (SampleFormat::Float32, "pcm_f32le"),
+            5 => (SampleFormat::Float64, "pcm_f64le"),
+            _ => unreachable!("unsupported layout has no decode expectation"),
+        }
+    }
+
+    fn expected_shape_layout_sample_bits(width: usize, pcm_tag: bool, bytes: &[u8]) -> Option<u64> {
+        match (width, pcm_tag) {
+            (1, true) => Some(expected_wav_pcm_u8_sample(bytes[0]).to_bits()),
+            (2, _) => Some(
+                expected_wav_pcm_signed_le_sample::<2>(bytes[..2].try_into().unwrap()).to_bits(),
+            ),
+            (3, _) => Some(
+                expected_wav_pcm_signed_le_sample::<3>(bytes[..3].try_into().unwrap()).to_bits(),
+            ),
+            (4, true) => Some(
+                expected_wav_pcm_signed_le_sample::<4>(bytes[..4].try_into().unwrap()).to_bits(),
+            ),
+            (4, false) => {
+                let wire_bytes: [u8; 4] = bytes[..4].try_into().unwrap();
+                let wire = expected_wav_pcm_f32_wire_bits(wire_bytes);
+                let input_is_nan = ((wire >> 23) & 0xff) == 0xff && (wire & 0x7f_ffff) != 0;
+                if input_is_nan {
+                    None
+                } else {
+                    Some(expected_wav_pcm_f32_widened_non_nan_bits(wire_bytes))
+                }
+            }
+            (8, _) => Some(expected_wav_pcm_f64_wire_bits(
+                bytes[..8].try_into().unwrap(),
+            )),
+            _ => unreachable!("width/tag outside the supported layout matrix"),
+        }
+    }
+
+    fn assert_shape_layout_decode(
+        layout_idx: usize,
+        fmt_tag: u16,
+        width: usize,
+        data: &[u8],
+        decoded: (SampleFormat, String, Vec<f64>),
+        expected_samples: usize,
+    ) {
+        let (format, codec, samples) = decoded;
+        let (expected_format, expected_codec) = shape_layout_expectation(layout_idx);
+        assert_eq!(format, expected_format);
+        assert_eq!(codec, expected_codec);
+        assert_eq!(samples.len(), expected_samples);
+        for i in 0..expected_samples {
+            let bytes = &data[i * width..(i + 1) * width];
+            match expected_shape_layout_sample_bits(width, fmt_tag == 1, bytes) {
+                Some(bits) => assert_eq!(samples[i].to_bits(), bits),
+                None => assert!(wav_pcm_f64_bits_are_nan(samples[i].to_bits())),
+            }
+        }
+    }
+
+    #[kani::proof]
+    #[kani::unwind(24)]
+    fn wav_decode_samples_shape_width8_le3_bounded_exact() {
+        assert_decode_samples_layout_shapes(0, &SHAPE_LE3);
+    }
+
+    #[kani::proof]
+    #[kani::unwind(24)]
+    fn wav_decode_samples_shape_width8_eq4_bounded_exact() {
+        assert_decode_samples_layout_shapes(0, &SHAPE_EQ4);
+    }
+
+    #[kani::proof]
+    #[kani::unwind(24)]
+    fn wav_decode_samples_shape_width16_le3_bounded_exact() {
+        assert_decode_samples_layout_shapes(1, &SHAPE_LE3);
+    }
+
+    #[kani::proof]
+    #[kani::unwind(24)]
+    fn wav_decode_samples_shape_width16_eq4_bounded_exact() {
+        assert_decode_samples_layout_shapes(1, &SHAPE_EQ4);
+    }
+
+    #[kani::proof]
+    #[kani::unwind(24)]
+    fn wav_decode_samples_shape_width24_le3_bounded_exact() {
+        assert_decode_samples_layout_shapes(2, &SHAPE_LE3);
+    }
+
+    #[kani::proof]
+    #[kani::unwind(24)]
+    fn wav_decode_samples_shape_width24_eq4_bounded_exact() {
+        assert_decode_samples_layout_shapes(2, &SHAPE_EQ4);
+    }
+
+    #[kani::proof]
+    #[kani::unwind(24)]
+    fn wav_decode_samples_shape_width32_le3_bounded_exact() {
+        assert_decode_samples_layout_shapes(3, &SHAPE_LE3);
+    }
+
+    #[kani::proof]
+    #[kani::unwind(24)]
+    fn wav_decode_samples_shape_width32_eq4_bounded_exact() {
+        assert_decode_samples_layout_shapes(3, &SHAPE_EQ4);
+    }
+
+    #[kani::proof]
+    #[kani::unwind(24)]
+    fn wav_decode_samples_shape_float32_le3_bounded_exact() {
+        assert_decode_samples_layout_shapes(4, &SHAPE_LE3);
+    }
+
+    #[kani::proof]
+    #[kani::unwind(24)]
+    fn wav_decode_samples_shape_float32_eq4_bounded_exact() {
+        assert_decode_samples_layout_shapes(4, &SHAPE_EQ4);
+    }
+
+    #[kani::proof]
+    #[kani::unwind(24)]
+    fn wav_decode_samples_shape_float64_le3_bounded_exact() {
+        assert_decode_samples_layout_shapes(5, &SHAPE_LE3);
+    }
+
+    #[kani::proof]
+    #[kani::unwind(24)]
+    fn wav_decode_samples_shape_float64_eq4_bounded_exact() {
+        assert_decode_samples_layout_shapes(5, &SHAPE_EQ4);
+    }
+
+    #[kani::proof]
+    #[kani::unwind(32)]
+    fn wav_decode_samples_shape_fault_bounded_exact() {
+        let storage = symbolic_wav_stream_storage();
+        for &(format_tag, bits_per_sample, width) in SYMBOLIC_SUPPORTED_LAYOUTS.iter() {
+            let channels = 3usize;
+            let block_align = (channels * width) as u16;
+            let fmt = FmtChunk {
+                format_tag,
+                channels: channels as u16,
+                sample_rate: 48_000,
+                byte_rate: 48_000 * u32::from(block_align),
+                block_align,
+                bits_per_sample,
+            };
+            let truncated = &storage[..channels * width - 1];
+            let err = decode_samples(&fmt, truncated)
+                .expect_err("truncated data must fail frame alignment");
+            match err {
+                MediaError::Malformed { reason } => {
+                    assert_eq!(reason, "data chunk ends mid-frame");
+                }
+                other => panic!("expected mid-frame Malformed, got {other:?}"),
+            }
+        }
+    }
+
     #[kani::proof]
     fn wav_riff_size_file_len_exact() {
         let riff_size: u32 = kani::any();

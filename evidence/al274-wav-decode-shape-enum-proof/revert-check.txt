@@ -1,0 +1,5 @@
+pre-mutation  sha256: a8f2917c87c1bb196be4895b4e1daceaca55d19e36b91c936019abc25e613a44
+mutated      sha256: cdf606ff5409ed863e6ea956b759654e3ebbe19d626f32fb3395b5634d95ed0b
+post-revert  sha256: a8f2917c87c1bb196be4895b4e1daceaca55d19e36b91c936019abc25e613a44
+cmp(wav.rs, wav.rs.before-mutation) exit: 0
+mutation diff: evidence/al274-wav-decode-shape-enum-proof/mutation-byte-order-swap.diff

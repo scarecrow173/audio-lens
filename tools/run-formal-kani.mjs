@@ -226,6 +226,21 @@ const WAV_PCM_STREAM_ORDER_HARNESSES = [
   "wav_decode_samples_stream_order_float32_bounded_exact",
   "wav_decode_samples_stream_order_float64_bounded_exact",
 ];
+const WAV_DECODE_SHAPE_ENUM_HARNESSES = [
+  "wav_decode_samples_shape_width8_le3_bounded_exact",
+  "wav_decode_samples_shape_width8_eq4_bounded_exact",
+  "wav_decode_samples_shape_width16_le3_bounded_exact",
+  "wav_decode_samples_shape_width16_eq4_bounded_exact",
+  "wav_decode_samples_shape_width24_le3_bounded_exact",
+  "wav_decode_samples_shape_width24_eq4_bounded_exact",
+  "wav_decode_samples_shape_width32_le3_bounded_exact",
+  "wav_decode_samples_shape_width32_eq4_bounded_exact",
+  "wav_decode_samples_shape_float32_le3_bounded_exact",
+  "wav_decode_samples_shape_float32_eq4_bounded_exact",
+  "wav_decode_samples_shape_float64_le3_bounded_exact",
+  "wav_decode_samples_shape_float64_eq4_bounded_exact",
+  "wav_decode_samples_shape_fault_bounded_exact",
+];
 const WAV_WRITER_INTEGER_ENCODE_HARNESSES = [
   "wav_writer_integer_sample_width16_exact",
   "wav_writer_integer_sample_width24_exact",
@@ -540,6 +555,7 @@ const HARNESS_GROUPS = {
   "wav-pcm-conversion": WAV_PCM_CONVERSION_HARNESSES,
   "wav-pcm-float-conversion": WAV_PCM_FLOAT_CONVERSION_HARNESSES,
   "wav-pcm-stream-order": WAV_PCM_STREAM_ORDER_HARNESSES,
+  "wav-decode-shape-enum": WAV_DECODE_SHAPE_ENUM_HARNESSES,
   "wav-writer-integer-encode": WAV_WRITER_INTEGER_ENCODE_HARNESSES,
   "wav-writer-float-encode": WAV_WRITER_FLOAT_ENCODE_HARNESSES,
   "wav-writer-stream-order": WAV_WRITER_STREAM_ORDER_HARNESSES,
@@ -663,6 +679,7 @@ const HARNESSES = [
   ...WAV_PCM_CONVERSION_HARNESSES,
   ...WAV_PCM_FLOAT_CONVERSION_HARNESSES,
   ...WAV_PCM_STREAM_ORDER_HARNESSES,
+  ...WAV_DECODE_SHAPE_ENUM_HARNESSES,
   ...WAV_WRITER_INTEGER_ENCODE_HARNESSES,
   ...WAV_WRITER_FLOAT_ENCODE_HARNESSES,
   ...WAV_WRITER_STREAM_ORDER_HARNESSES,
