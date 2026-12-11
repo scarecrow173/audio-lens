@@ -1,0 +1,7 @@
+098cf1feedb9fd23afc97d030eb27cee7eb8eb80f0dec00001ea01b6cda2ee8a *crates/al-media/src/wav.rs
+2d4ca1d13e01663c90bea36c69204191574e6a2b922e1f4ec97b0ec0a1636fb8 *tools/run-formal-kani.mjs
+31ae11ee3c130f12429853c23e75d1cc5ee4c17c2ad55309b538e82ef2d4b0d6 *evidence/al274-kani-coverage-matrix/build-matrix.mjs
+2c80283a4c83b4ed65f24662b9a8ed1c0747be2bf889294a5ef61f47c518c745 *evidence/al274-kani-coverage-matrix/validate-matrix.mjs
+60c2c53971d5becb2c9594c4bf9f92d6d7e9e714cba5147c93444df40a03f980 *mise.toml
+e8b703b9c62a0f3e3666685d9ba1a062799b957bd0dc1883c2184befa9d410c2 *docs/knowledge/formal-verification.md
+0f9e99f9ec23fe8c504368cf57d96558cad541567f0d460b88a2e5b5f9cd03cb *.agents/skills/verify-audio-lens/SKILL.md

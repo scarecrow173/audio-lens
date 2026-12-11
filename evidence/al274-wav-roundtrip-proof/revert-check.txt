@@ -1,0 +1,15 @@
+revert check: crates/al-media/src/wav.rs
+
+Mutation lane ran against wav.rs with the decode_wav body-slice
+off-by-one (see mutation-decode-wav-body-slice-short.diff). The file was
+then restored from the pre-mutation backup and verified byte-for-byte at
+revert time:
+
+  pre-mutation  sha256: 098cf1feedb9fd23afc97d030eb27cee7eb8eb80f0dec00001ea01b6cda2ee8a
+  post-revert   sha256: 098cf1feedb9fd23afc97d030eb27cee7eb8eb80f0dec00001ea01b6cda2ee8a
+  -> BYTE-FOR-BYTE IDENTICAL
+
+wav.rs.before-mutation in this directory preserves the verified
+pre-mutation (= post-revert) bytes so
+mutation-decode-wav-body-slice-short.diff is reproducible against the
+committed source.

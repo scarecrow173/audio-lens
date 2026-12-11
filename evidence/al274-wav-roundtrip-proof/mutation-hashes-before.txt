@@ -1,0 +1,5 @@
+# wav.rs sha256 before mutation (== post-revert, byte-for-byte verified)
+098cf1feedb9fd23afc97d030eb27cee7eb8eb80f0dec00001ea01b6cda2ee8a *../../crates/al-media/src/wav.rs
+2d4ca1d13e01663c90bea36c69204191574e6a2b922e1f4ec97b0ec0a1636fb8 *../../tools/run-formal-kani.mjs
+31ae11ee3c130f12429853c23e75d1cc5ee4c17c2ad55309b538e82ef2d4b0d6 *../al274-kani-coverage-matrix/build-matrix.mjs
+2c80283a4c83b4ed65f24662b9a8ed1c0747be2bf889294a5ef61f47c518c745 *../al274-kani-coverage-matrix/validate-matrix.mjs

@@ -814,7 +814,7 @@ mod proofs {
         sign | (u64::from(exponent + 896) << 52) | (u64::from(fraction) << 29)
     }
 
-    fn wav_pcm_f64_bits_are_nan(bits: u64) -> bool {
+    pub(super) fn wav_pcm_f64_bits_are_nan(bits: u64) -> bool {
         let exponent = (bits >> 52) & 0x7ff;
         let significand = bits & ((1u64 << 52) - 1);
         exponent == 0x7ff && significand != 0
@@ -1745,6 +1745,181 @@ mod writer_stream_order_proofs {
         verify_wav_writer_stream_order::<8>(WavEncoding::Float64, 3, 64, |bits| {
             Some(bits.to_le_bytes())
         });
+    }
+}
+
+#[cfg(kani)]
+mod roundtrip_proofs {
+    use std::io;
+
+    use super::proofs::wav_pcm_f64_bits_are_nan;
+    use super::writer_float_proofs::expected_f32_wire;
+    use super::writer_integer_proofs::expected_sample;
+    use super::{SampleFormat, WavEncoding, WavWriter, decode_wav};
+
+    const ROUNDTRIP_CHANNELS: u16 = 2;
+    const ROUNDTRIP_RATE: u32 = 48_000;
+
+    fn expected_roundtrip_s16_bits(bits: u64) -> Option<u64> {
+        Some((expected_sample::<16>(bits) as f64).to_bits())
+    }
+
+    fn expected_roundtrip_s24_bits(bits: u64) -> Option<u64> {
+        Some((expected_sample::<24>(bits) as f64).to_bits())
+    }
+
+    fn expected_roundtrip_s32_bits(bits: u64) -> Option<u64> {
+        Some((expected_sample::<32>(bits) as f64).to_bits())
+    }
+
+    // f32 → f64 widening は IEEE-754 で一意に定まる変換であり、bit 算術 oracle に
+    // よる独立性は wav_pcm_float32_sample_exact が所有する。ここでは encode 側の
+    // 独立 oracle expected_f32_wire が出す wire bits を仕様どおり f64 へ広げた
+    // 期待値と照合し、decode_wav plumbing の合成だけを証明する。
+    fn expected_roundtrip_f32_bits(bits: u64) -> Option<u64> {
+        expected_f32_wire(bits).map(|wire| f64::from(f32::from_bits(wire)).to_bits())
+    }
+
+    // Float64 は 4 samples（256 bit）だと 600 秒 budget を超えるため、
+    // 2 samples（128 bit、stereo 1 frame）へ bound を下げる。他 4 encoding
+    // は lossy 変換で実効 bit 数が小さいため 4 samples を維持する。
+    // f64 wire format は bit 同一だが、NaN payload の bit 保存は CBMC の
+    // float mode が所有する solver 限界であり、f32 proof・WAV-PCM-CONV-007
+    // float boundary と同じく NaN は分類のみを断言する。非 NaN は全 bit 同一。
+    fn expected_roundtrip_f64_bits(bits: u64) -> Option<u64> {
+        if wav_pcm_f64_bits_are_nan(bits) {
+            None
+        } else {
+            Some(bits)
+        }
+    }
+
+    fn verify_wav_roundtrip(
+        encoding: WavEncoding,
+        bits_per_sample: u16,
+        expected_format: SampleFormat,
+        codec: &str,
+        sample_bits: &[u64],
+        expected_sample_bits: impl Fn(u64) -> Option<u64>,
+    ) {
+        let samples: Vec<f64> = sample_bits
+            .iter()
+            .map(|&bits| f64::from_bits(bits))
+            .collect();
+        let mut writer = WavWriter::new(
+            io::Cursor::new(Vec::new()),
+            encoding,
+            ROUNDTRIP_CHANNELS,
+            ROUNDTRIP_RATE,
+        )
+        .unwrap();
+        for chunk in samples.chunks(usize::from(ROUNDTRIP_CHANNELS)) {
+            writer.write_samples(chunk).unwrap();
+        }
+        let bytes = writer.finish().unwrap().into_inner();
+
+        let decoded = decode_wav(&bytes).expect("writer output must decode through decode_wav");
+        assert_eq!(decoded.channels, ROUNDTRIP_CHANNELS);
+        assert_eq!(decoded.sample_rate, ROUNDTRIP_RATE);
+        assert_eq!(decoded.bits_per_sample, bits_per_sample);
+        assert_eq!(decoded.sample_format, expected_format);
+        assert_eq!(decoded.codec.as_str(), codec);
+        assert_eq!(
+            decoded.frames(),
+            (sample_bits.len() / usize::from(ROUNDTRIP_CHANNELS)) as u64
+        );
+        assert_eq!(decoded.samples.len(), sample_bits.len());
+        for i in 0..sample_bits.len() {
+            match expected_sample_bits(sample_bits[i]) {
+                Some(expected) => assert_eq!(decoded.samples[i].to_bits(), expected),
+                None => assert!(wav_pcm_f64_bits_are_nan(decoded.samples[i].to_bits())),
+            }
+        }
+    }
+
+    #[kani::proof]
+    #[kani::unwind(16)]
+    fn wav_roundtrip_pcm_s16_bounded_exact() {
+        verify_wav_roundtrip(
+            WavEncoding::PcmS16,
+            16,
+            SampleFormat::PcmS16,
+            "pcm_s16le",
+            &[
+                kani::any::<u64>(),
+                kani::any::<u64>(),
+                kani::any::<u64>(),
+                kani::any::<u64>(),
+            ],
+            expected_roundtrip_s16_bits,
+        );
+    }
+
+    #[kani::proof]
+    #[kani::unwind(16)]
+    fn wav_roundtrip_pcm_s24_bounded_exact() {
+        verify_wav_roundtrip(
+            WavEncoding::PcmS24,
+            24,
+            SampleFormat::PcmS24,
+            "pcm_s24le",
+            &[
+                kani::any::<u64>(),
+                kani::any::<u64>(),
+                kani::any::<u64>(),
+                kani::any::<u64>(),
+            ],
+            expected_roundtrip_s24_bits,
+        );
+    }
+
+    #[kani::proof]
+    #[kani::unwind(16)]
+    fn wav_roundtrip_pcm_s32_bounded_exact() {
+        verify_wav_roundtrip(
+            WavEncoding::PcmS32,
+            32,
+            SampleFormat::PcmS32,
+            "pcm_s32le",
+            &[
+                kani::any::<u64>(),
+                kani::any::<u64>(),
+                kani::any::<u64>(),
+                kani::any::<u64>(),
+            ],
+            expected_roundtrip_s32_bits,
+        );
+    }
+
+    #[kani::proof]
+    #[kani::unwind(16)]
+    fn wav_roundtrip_float32_bounded_exact() {
+        verify_wav_roundtrip(
+            WavEncoding::Float32,
+            32,
+            SampleFormat::Float32,
+            "pcm_f32le",
+            &[
+                kani::any::<u64>(),
+                kani::any::<u64>(),
+                kani::any::<u64>(),
+                kani::any::<u64>(),
+            ],
+            expected_roundtrip_f32_bits,
+        );
+    }
+
+    #[kani::proof]
+    #[kani::unwind(16)]
+    fn wav_roundtrip_float64_bounded_exact() {
+        verify_wav_roundtrip(
+            WavEncoding::Float64,
+            64,
+            SampleFormat::Float64,
+            "pcm_f64le",
+            &[kani::any::<u64>(), kani::any::<u64>()],
+            expected_roundtrip_f64_bits,
+        );
     }
 }
 

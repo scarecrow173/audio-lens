@@ -21,8 +21,8 @@
     ]
   },
   "counts": {
-    "canonical_harnesses": 192,
-    "canonical_local": 173,
+    "canonical_harnesses": 197,
+    "canonical_local": 178,
     "legacy_inventory": 19,
     "deferred_classification": 0,
     "retired_candidate_classification": 0,
@@ -36,7 +36,7 @@
     "selection": "AL_KANI_HARNESS_GROUPまたはAL_KANI_HARNESSES。unknownはfail-closed not_run。groupとsubsetは排他",
     "assurance_pack_shape": "Required local proofをgroupで選択再実行し、legacy inventoryはRequired assurance計算から外す。全件laneはlegacy timeoutを含む運用確認であって assurance pack Passの同義語ではない",
     "daily_aggregation": "Daily Full CIへ集約する設計契約を文書化するだけで、CI/workflowやrunner semanticsはこの sliceで変更しない",
-    "full_lane_note": "未指定全件実行は192件を逐次実行する現行runner semantics。本matrixはそのregistry coverageを照合するが、legacy timeoutを完了コストにしない"
+    "full_lane_note": "未指定全件実行は197件を逐次実行する現行runner semantics。本matrixはそのregistry coverageを照合するが、legacy timeoutを完了コストにしない"
   },
   "properties": [
     {
@@ -221,18 +221,18 @@
         "wav_writer_stream_order_float64_bounded_exact"
       ],
       "method_allocation": {
-        "kani_exhaustive_scope": "decode/encode scalar helper の全 bit pattern に加え、decode_samples の固定 stereo 2 frame × 6 layout stream-order（alphabet byte domain）と mid-frame 拒否、WavWriter の固定 stereo 2 frame × 5 encoding encode stream-order（全 f64 bit pattern domain）",
-        "bounded_model_scope": "decode_samples と WavWriter::write_samples の sample loop/frame interleave は stereo 2 frame に固定。parameter error・pad・任意長・任意 channel/frame 数は含まない",
-        "proptest_integration_scope": "WavWriter→decode_wav round-trip と公開 reader/writer 接続の proptest・deterministic oracle が補完する",
+        "kani_exhaustive_scope": "decode/encode scalar helper の全 bit pattern に加え、decode_samples の固定 stereo 2 frame × 6 layout stream-order（alphabet byte domain）と mid-frame 拒否、WavWriter の固定 stereo 2 frame × 5 encoding encode stream-order（全 f64 bit pattern domain）、および WavWriter→decode_wav の固定 stereo round-trip（s16/s24/s32/f32 は 2 frame・f64 は 1 frame）× 5 encoding（全 f64 bit pattern domain）",
+        "bounded_model_scope": "decode_samples・WavWriter::write_samples・decode_wav の sample loop/frame interleave/chunk walk は stereo 2-4 samples の固定小 stream に固定（round-trip の f64 は 1 frame）。parameter error・pad・任意長・任意 channel/frame 数は含まない",
+        "proptest_integration_scope": "WavWriter→decode_wav round-trip と公開 reader/writer 接続の proptest・deterministic oracle が bounded domain 外を補完する",
         "lean_candidate_scope": "任意長 stream・任意 channel/frame 数の帰納証明は本 slice で導入しない",
-        "deferred_scope": "任意 channel/frame 数・任意長 stream への一般化、data byte の全 256 値 domain（alphabet 8 値に限定）、fmt field の symbolic 化・不正 layout、chunk scan/parser integration whole-call、writer encode/round-trip、diagnostics/I/O/allocation、公開 API 全体 no-panic、任意 channel/frame 数・任意長 sample 列・任意長 stream への一般化、write_samples の is_multiple_of error 経路・WavWriter::new parameter error・finish の size limit error・pad byte 経路、W: Write+Seek の Cursor 以外の backend・seek/write error 伝播、dynamic Vec growth/allocation 一般・I/O・diagnostics、writer/reader round-trip 合成・parser integration whole-call、f32 NaN の符号・payload・quiet bit 同一性"
+        "deferred_scope": "任意 channel/frame 数・任意長 stream への一般化、data byte の全 256 値 domain（alphabet 8 値に限定）、fmt field の symbolic 化・不正 layout、chunk scan/parser integration whole-call、writer encode/round-trip、diagnostics/I/O/allocation、公開 API 全体 no-panic、任意 channel/frame 数・任意長 sample 列・任意長 stream への一般化、write_samples の is_multiple_of error 経路・WavWriter::new parameter error・finish の size limit error・pad byte 経路、W: Write+Seek の Cursor 以外の backend・seek/write error 伝播、dynamic Vec growth/allocation 一般・I/O・diagnostics、writer/reader round-trip 合成・parser integration whole-call、f32 NaN の符号・payload・quiet bit 同一性、f64 の stereo 2 frame（4 samples）domain（256 symbolic bit が 600 秒 budget を超過。stereo 1 frame は Pass）、reader 方向の任意 byte 列入力（corruption/partial/unknown chunk 順序）、公開無変換転送 API（transparent same-format transfer）の存在と接続、parser integration whole-call・公開 API 全体 no-panic、f32/f64 NaN の符号・payload・quiet bit 同一性（NaN 入力は分類のみ断言）、PcmU8/PcmS8 writer"
       },
-      "connection_conditions": "decode_samples の integer/float arm と、WavWriter::write_samples が使う WavEncoding::encode_sample の integer/float 分岐が、それぞれ同じ production scalar helper を呼ぶこと。decode_samples stream-order proof は同じ production seam を stereo 2 frame の bounded domain で呼び、samples[i] の wire 位置対応・sample_format/codec・mid-frame 拒否を照合する。writer stream-order proof は WavWriter::new/write_samples/finish の合成 seam を stereo 2 frame × 5 encoding の bounded domain で呼び、出力 byte 列の position i が sample i の期待 wire byte・header size field と一致することを照合する。layout/frame alignment、error kind/message、sample format/codec 名、writer output を変えないこと",
+      "connection_conditions": "decode_samples の integer/float arm と、WavWriter::write_samples が使う WavEncoding::encode_sample の integer/float 分岐が、それぞれ同じ production scalar helper を呼ぶこと。decode_samples stream-order proof は同じ production seam を stereo 2 frame の bounded domain で呼び、samples[i] の wire 位置対応・sample_format/codec・mid-frame 拒否を照合する。writer stream-order proof は WavWriter::new/write_samples/finish の合成 seam を stereo 2 frame × 5 encoding の bounded domain で呼び、出力 byte 列の position i が sample i の期待 wire byte・header size field と一致することを照合する。round-trip proof は同じ出力を decode_wav の parser plumbing（wav_layout/parse_fmt/WavDataLayout/body slice/decode_samples/decoded）へ通し、DecodedAudio の metadata と samples[i] の f64 bit pattern が独立 oracle の期待復号値と一致することを照合する。layout/frame alignment、error kind/message、sample format/codec 名、writer output を変えないこと",
       "unproven_scope": [
         "公開数値経路の固定 Float32 入力は Example Tested Pass。任意入力の合成は未証明",
         "公開無変換転送 API の設計・接続検証は Required/NotRun",
         "WAV-WRITER-009 parameter/header/backpatch/padding",
-        "writer/reader round-trip 全体",
+        "writer/reader round-trip の任意長・任意 channel/frame 数・全 byte domain への一般化（固定 stereo round-trip は s16/s24/s32/f32 が 2 frame・f64 が 1 frame の bounded で Pass）",
         "data length/frame alignment の任意長・任意 shape への一般化（固定 stereo 2 frame の mid-frame 拒否は Pass）",
         "frame interleaving/sample loop ordering の任意 channel/frame 数・任意長 stream・alphabet 外 byte domain への一般化（decode 側は固定 stereo 2 frame × 6 layout、encode 側は固定 stereo 2 frame × 5 encoding が Pass）",
         "dynamic Vec decode/任意長 stream",
@@ -309,18 +309,25 @@
       "granularity": "end-to-end codec integration",
       "boundary": "5 encoding・channels/rate/frame・分割 write。representable input",
       "execution_budget": "現行 lane 内、optional proof 10分以内",
-      "implemented_proofs": [],
+      "implemented_proofs": [
+        "wav_roundtrip_pcm_s16_bounded_exact",
+        "wav_roundtrip_pcm_s24_bounded_exact",
+        "wav_roundtrip_pcm_s32_bounded_exact",
+        "wav_roundtrip_float32_bounded_exact",
+        "wav_roundtrip_float64_bounded_exact"
+      ],
       "method_allocation": {
-        "kani_exhaustive_scope": "selective local subboundary only; whole-call/end-to-end symbolic proofはDeferred",
-        "bounded_model_scope": "反復を含まない scalar/fixed prefix が中心",
-        "proptest_integration_scope": "round-trip/corruption/partial ingest/integration接続の主保証",
-        "lean_candidate_scope": "現行は候補なしまたは優先度低",
-        "deferred_scope": "公開 API 全体 no-panic、dynamic arbitrary length、parser integration全体、diagnostics、I/O、allocationの symbolic whole-call proof"
+        "kani_exhaustive_scope": "WavWriter→decode_wav の固定 stereo round-trip（s16/s24/s32/f32 は 2 frame・f64 は 1 frame）× 5 encoding（全 f64 bit pattern domain）で、decode_wav の parser plumbing と writer→reader の end-to-end 値合成を所有",
+        "bounded_model_scope": "channels=2・rate=48000・2-4 samples の固定小 stream（f64 は 600 秒 budget 収束のため 2 samples）。legacy whole-call の symbolic params/Vec sample 負荷を除いた bounded 分割。parameter error・pad・任意長・任意 channel/frame 数は含まない",
+        "proptest_integration_scope": "writer_output_round_trips_losslessly proptest が任意 params・任意長 sample の round-trip を補完し、deterministic Float32 NaN 例が分類を補完する",
+        "lean_candidate_scope": "任意長 stream・任意 channel/frame 数の帰納証明は本 slice で導入しない",
+        "deferred_scope": "任意 channel/frame 数・任意長 sample 列・任意長 stream への一般化、f64 の stereo 2 frame（4 samples）domain（256 symbolic bit が 600 秒 budget を超過。stereo 1 frame は Pass）、write_samples の is_multiple_of error 経路・WavWriter::new parameter error・finish の size limit error・pad byte 経路、W: Write+Seek の Cursor 以外の backend・seek/write error 伝播、reader 方向の任意 byte 列入力（corruption/partial/unknown chunk 順序）、dynamic Vec growth/allocation 一般・I/O・diagnostics、公開無変換転送 API（transparent same-format transfer）の存在と接続、parser integration whole-call・公開 API 全体 no-panic、f32/f64 NaN の符号・payload・quiet bit 同一性（NaN 入力は分類のみ断言）、PcmU8/PcmS8 writer、clamp/round が効く任意 f64 の値保存（bounded domain は全 f64 bit pattern を網羅するが、変換後整数/float 値の任意 shape 一般化は別 scope）"
       },
-      "connection_conditions": "local proof は補強であって代替ではない",
+      "connection_conditions": "WavWriter::write_samples/finish が生成する RIFF/WAVE byte 列を decode_wav が受理し、DecodedAudio の channels/sample_rate/bits_per_sample/sample_format/codec/frames/samples が入力 bit pattern に対する独立 oracle の期待復号値と一致すること。encode 側 stream-order・decode 側 stream-order・scalar helper proof が各 seam を所有し、本 proof は decode_wav の parser plumbing と writer→reader の end-to-end 値合成を所有する。公開無変換転送 API・任意長・任意 channel/frame 数を変えないこと",
       "unproven_scope": [
-        "NaN 分類付き数値 round-trip の固定例は Pass。公開無変換転送は Required/NotRun",
-        "clamp/round が効く任意 f64、PcmU8/PcmS8 writer 不在"
+        "公開無変換転送 API は現行の 3 形式にない。将来の設計と全ビット・frame/channel 順の接続検証は Required/NotRun",
+        "固定 stereo round-trip（s16/s24/s32/f32 は 2 frame・f64 は 1 frame）× 5 encoding の bounded round-trip は Kani Pass。任意 channel/frame 数・任意長 sample 列・clamp/round が効く任意 f64 の値保存・PcmU8/PcmS8 writer・reader 方向の任意 byte 列入力は未証明",
+        "legacy whole-call writer_round_trip_* は symbolic params/Vec sample の solver 負荷で canonical timeout（NotRun inventory）"
       ]
     },
     {
@@ -2997,6 +3004,276 @@
         "note": "同じ WSL/Kani/CBMC/ runner 条件の group内では比較できる。旧 whole-call timeoutや異なる cache 条件との速度比は計算しない"
       },
       "evidence_note": "evidence/al274-wav-writer-stream-order-proof/ の boundary-analysis/verification/ledger に照合"
+    },
+    {
+      "harness": "wav_roundtrip_pcm_s16_bounded_exact",
+      "property_ids": ["WAV-ROUNDTRIP-010"],
+      "production_subject": "WavWriter::new/write_samples/finish → RIFF/WAVE byte 列 → decode_wav（wav_layout/parse_fmt/WavDataLayout/body slice/decode_samples/decoded）",
+      "canonical_classification": "canonical local",
+      "requirement_state": "Required",
+      "verdict": "Pass",
+      "assurance_kind": "Bounded Exhaustive",
+      "assurance_target": "implementation",
+      "input_state_domain": "固定 stereo（channels=2）の symbolic f64。s16/s24/s32/f32 は 2 frame（4 samples）、f64 は 1 frame（2 samples、600 秒 budget 収束のため bound 縮小）。各 sample は全 2^64 bit pattern。sample_rate=48000 固定、encoding は proof ごとに 5 variant の 1 つ。writer/reader backend は io::Cursor<Vec<u8>>/io::Cursor<&[u8]>。input narrowing なし",
+      "bound": "wav_layout chunk loop 3 iteration・decode_samples 2-4 sample・verify loop 2-4 回・write chunks loop 1-2 回。unwind 16。header 44 byte + data 16..32 byte の固定小 stream。任意長 stream・任意 channel/frame 数・parameter error 経路・pad byte 経路を含まない",
+      "assume_stub": "assume・stub・proof-only production 置換なし。unwinding assertions 有効",
+      "boundary_split": {
+        "Harness": "writer→reader round-trip の encoding 別 5 harness",
+        "Input Domain": "s16/s24/s32/f32 は stereo 2 frame、f64 は stereo 1 frame の全 f64 bit pattern domain。f32/f64 NaN は分類のみ",
+        "Boundary": "production decode_wav 合成 seam（RIFF signature/riff_size/chunk walk/fmt parse/data layout/body slice/decoded field 写像）。encode 側 stream-order・decode 側 stream-order・scalar helper は各 group が所有"
+      },
+      "connection_conditions": "WavWriter::write_samples → WavEncoding::encode_sample → encode_pcm_* の出力が、decode_wav の parser plumbing を通って DecodedAudio の metadata（channels/sample_rate/bits_per_sample/sample_format/codec/frames）と samples[i] の f64 bit pattern を、入力 bit pattern に対する独立 oracle の期待復号値と一致させること。任意長・任意 channel/frame 数・error 経路・公開無変換転送 API・parser whole-call を変えないこと",
+      "unproven_scope": [
+        "任意 channel/frame 数・任意長 sample 列・任意長 stream への一般化",
+        "f64 の stereo 2 frame（4 samples）domain（256 symbolic bit が 600 秒 budget を超過。stereo 1 frame は Pass）",
+        "write_samples の is_multiple_of error 経路・WavWriter::new parameter error・finish の size limit error・pad byte 経路",
+        "W: Write+Seek の Cursor 以外の backend・seek/write error 伝播",
+        "reader 方向の任意 byte 列入力（corruption/partial/unknown chunk 順序）",
+        "dynamic Vec growth/allocation 一般・I/O・diagnostics",
+        "公開無変換転送 API（transparent same-format transfer）の存在と接続",
+        "parser integration whole-call・公開 API 全体 no-panic",
+        "f32/f64 NaN の符号・payload・quiet bit 同一性（NaN 入力は分類のみ断言）",
+        "PcmU8/PcmS8 writer"
+      ],
+      "mutation_evidence": {
+        "status": "Pass",
+        "summary": "decode_wav の body slice を data_end-1 へ狭める production mutation を全 5 proof が VERIFICATION:- FAILED（decode_wav が valid writer 出力を data chunk ends mid-frame で拒否）で検出。byte-for-byte revert 後に 5/5 が再 Pass。",
+        "evidence_path": "evidence/al274-wav-roundtrip-proof/"
+      },
+      "rerun_group": "wav-roundtrip",
+      "evidence_path": "evidence/al274-wav-roundtrip-proof/kani-post-revert/verdict.json",
+      "cost": {
+        "comparability": "comparable-within-group",
+        "proof_elapsed_ms": 92638,
+        "proof_max_rss_kb": 3027644,
+        "raw_result": "VERIFICATION:- SUCCESSFUL",
+        "timed_out": false,
+        "rerun_cost": {
+          "group": "wav-roundtrip",
+          "selected_proofs": 5,
+          "verified_proofs": 5,
+          "total_elapsed_ms": 408719,
+          "max_observed_rss_kb": 3556668
+        },
+        "note": "同じ WSL/Kani/CBMC/ runner 条件の group内では比較できる。旧 whole-call timeoutや異なる cache 条件との速度比は計算しない"
+      },
+      "evidence_note": "evidence/al274-wav-roundtrip-proof/ の boundary-analysis/verification/ledger に照合"
+    },
+    {
+      "harness": "wav_roundtrip_pcm_s24_bounded_exact",
+      "property_ids": ["WAV-ROUNDTRIP-010"],
+      "production_subject": "WavWriter::new/write_samples/finish → RIFF/WAVE byte 列 → decode_wav（wav_layout/parse_fmt/WavDataLayout/body slice/decode_samples/decoded）",
+      "canonical_classification": "canonical local",
+      "requirement_state": "Required",
+      "verdict": "Pass",
+      "assurance_kind": "Bounded Exhaustive",
+      "assurance_target": "implementation",
+      "input_state_domain": "固定 stereo（channels=2）の symbolic f64。s16/s24/s32/f32 は 2 frame（4 samples）、f64 は 1 frame（2 samples、600 秒 budget 収束のため bound 縮小）。各 sample は全 2^64 bit pattern。sample_rate=48000 固定、encoding は proof ごとに 5 variant の 1 つ。writer/reader backend は io::Cursor<Vec<u8>>/io::Cursor<&[u8]>。input narrowing なし",
+      "bound": "wav_layout chunk loop 3 iteration・decode_samples 2-4 sample・verify loop 2-4 回・write chunks loop 1-2 回。unwind 16。header 44 byte + data 16..32 byte の固定小 stream。任意長 stream・任意 channel/frame 数・parameter error 経路・pad byte 経路を含まない",
+      "assume_stub": "assume・stub・proof-only production 置換なし。unwinding assertions 有効",
+      "boundary_split": {
+        "Harness": "writer→reader round-trip の encoding 別 5 harness",
+        "Input Domain": "s16/s24/s32/f32 は stereo 2 frame、f64 は stereo 1 frame の全 f64 bit pattern domain。f32/f64 NaN は分類のみ",
+        "Boundary": "production decode_wav 合成 seam（RIFF signature/riff_size/chunk walk/fmt parse/data layout/body slice/decoded field 写像）。encode 側 stream-order・decode 側 stream-order・scalar helper は各 group が所有"
+      },
+      "connection_conditions": "WavWriter::write_samples → WavEncoding::encode_sample → encode_pcm_* の出力が、decode_wav の parser plumbing を通って DecodedAudio の metadata（channels/sample_rate/bits_per_sample/sample_format/codec/frames）と samples[i] の f64 bit pattern を、入力 bit pattern に対する独立 oracle の期待復号値と一致させること。任意長・任意 channel/frame 数・error 経路・公開無変換転送 API・parser whole-call を変えないこと",
+      "unproven_scope": [
+        "任意 channel/frame 数・任意長 sample 列・任意長 stream への一般化",
+        "f64 の stereo 2 frame（4 samples）domain（256 symbolic bit が 600 秒 budget を超過。stereo 1 frame は Pass）",
+        "write_samples の is_multiple_of error 経路・WavWriter::new parameter error・finish の size limit error・pad byte 経路",
+        "W: Write+Seek の Cursor 以外の backend・seek/write error 伝播",
+        "reader 方向の任意 byte 列入力（corruption/partial/unknown chunk 順序）",
+        "dynamic Vec growth/allocation 一般・I/O・diagnostics",
+        "公開無変換転送 API（transparent same-format transfer）の存在と接続",
+        "parser integration whole-call・公開 API 全体 no-panic",
+        "f32/f64 NaN の符号・payload・quiet bit 同一性（NaN 入力は分類のみ断言）",
+        "PcmU8/PcmS8 writer"
+      ],
+      "mutation_evidence": {
+        "status": "Pass",
+        "summary": "decode_wav の body slice を data_end-1 へ狭める production mutation を全 5 proof が VERIFICATION:- FAILED（decode_wav が valid writer 出力を data chunk ends mid-frame で拒否）で検出。byte-for-byte revert 後に 5/5 が再 Pass。",
+        "evidence_path": "evidence/al274-wav-roundtrip-proof/"
+      },
+      "rerun_group": "wav-roundtrip",
+      "evidence_path": "evidence/al274-wav-roundtrip-proof/kani-post-revert/verdict.json",
+      "cost": {
+        "comparability": "comparable-within-group",
+        "proof_elapsed_ms": 78856,
+        "proof_max_rss_kb": 3316796,
+        "raw_result": "VERIFICATION:- SUCCESSFUL",
+        "timed_out": false,
+        "rerun_cost": {
+          "group": "wav-roundtrip",
+          "selected_proofs": 5,
+          "verified_proofs": 5,
+          "total_elapsed_ms": 408719,
+          "max_observed_rss_kb": 3556668
+        },
+        "note": "同じ WSL/Kani/CBMC/ runner 条件の group内では比較できる。旧 whole-call timeoutや異なる cache 条件との速度比は計算しない"
+      },
+      "evidence_note": "evidence/al274-wav-roundtrip-proof/ の boundary-analysis/verification/ledger に照合"
+    },
+    {
+      "harness": "wav_roundtrip_pcm_s32_bounded_exact",
+      "property_ids": ["WAV-ROUNDTRIP-010"],
+      "production_subject": "WavWriter::new/write_samples/finish → RIFF/WAVE byte 列 → decode_wav（wav_layout/parse_fmt/WavDataLayout/body slice/decode_samples/decoded）",
+      "canonical_classification": "canonical local",
+      "requirement_state": "Required",
+      "verdict": "Pass",
+      "assurance_kind": "Bounded Exhaustive",
+      "assurance_target": "implementation",
+      "input_state_domain": "固定 stereo（channels=2）の symbolic f64。s16/s24/s32/f32 は 2 frame（4 samples）、f64 は 1 frame（2 samples、600 秒 budget 収束のため bound 縮小）。各 sample は全 2^64 bit pattern。sample_rate=48000 固定、encoding は proof ごとに 5 variant の 1 つ。writer/reader backend は io::Cursor<Vec<u8>>/io::Cursor<&[u8]>。input narrowing なし",
+      "bound": "wav_layout chunk loop 3 iteration・decode_samples 2-4 sample・verify loop 2-4 回・write chunks loop 1-2 回。unwind 16。header 44 byte + data 16..32 byte の固定小 stream。任意長 stream・任意 channel/frame 数・parameter error 経路・pad byte 経路を含まない",
+      "assume_stub": "assume・stub・proof-only production 置換なし。unwinding assertions 有効",
+      "boundary_split": {
+        "Harness": "writer→reader round-trip の encoding 別 5 harness",
+        "Input Domain": "s16/s24/s32/f32 は stereo 2 frame、f64 は stereo 1 frame の全 f64 bit pattern domain。f32/f64 NaN は分類のみ",
+        "Boundary": "production decode_wav 合成 seam（RIFF signature/riff_size/chunk walk/fmt parse/data layout/body slice/decoded field 写像）。encode 側 stream-order・decode 側 stream-order・scalar helper は各 group が所有"
+      },
+      "connection_conditions": "WavWriter::write_samples → WavEncoding::encode_sample → encode_pcm_* の出力が、decode_wav の parser plumbing を通って DecodedAudio の metadata（channels/sample_rate/bits_per_sample/sample_format/codec/frames）と samples[i] の f64 bit pattern を、入力 bit pattern に対する独立 oracle の期待復号値と一致させること。任意長・任意 channel/frame 数・error 経路・公開無変換転送 API・parser whole-call を変えないこと",
+      "unproven_scope": [
+        "任意 channel/frame 数・任意長 sample 列・任意長 stream への一般化",
+        "f64 の stereo 2 frame（4 samples）domain（256 symbolic bit が 600 秒 budget を超過。stereo 1 frame は Pass）",
+        "write_samples の is_multiple_of error 経路・WavWriter::new parameter error・finish の size limit error・pad byte 経路",
+        "W: Write+Seek の Cursor 以外の backend・seek/write error 伝播",
+        "reader 方向の任意 byte 列入力（corruption/partial/unknown chunk 順序）",
+        "dynamic Vec growth/allocation 一般・I/O・diagnostics",
+        "公開無変換転送 API（transparent same-format transfer）の存在と接続",
+        "parser integration whole-call・公開 API 全体 no-panic",
+        "f32/f64 NaN の符号・payload・quiet bit 同一性（NaN 入力は分類のみ断言）",
+        "PcmU8/PcmS8 writer"
+      ],
+      "mutation_evidence": {
+        "status": "Pass",
+        "summary": "decode_wav の body slice を data_end-1 へ狭める production mutation を全 5 proof が VERIFICATION:- FAILED（decode_wav が valid writer 出力を data chunk ends mid-frame で拒否）で検出。byte-for-byte revert 後に 5/5 が再 Pass。",
+        "evidence_path": "evidence/al274-wav-roundtrip-proof/"
+      },
+      "rerun_group": "wav-roundtrip",
+      "evidence_path": "evidence/al274-wav-roundtrip-proof/kani-post-revert/verdict.json",
+      "cost": {
+        "comparability": "comparable-within-group",
+        "proof_elapsed_ms": 91752,
+        "proof_max_rss_kb": 3294652,
+        "raw_result": "VERIFICATION:- SUCCESSFUL",
+        "timed_out": false,
+        "rerun_cost": {
+          "group": "wav-roundtrip",
+          "selected_proofs": 5,
+          "verified_proofs": 5,
+          "total_elapsed_ms": 408719,
+          "max_observed_rss_kb": 3556668
+        },
+        "note": "同じ WSL/Kani/CBMC/ runner 条件の group内では比較できる。旧 whole-call timeoutや異なる cache 条件との速度比は計算しない"
+      },
+      "evidence_note": "evidence/al274-wav-roundtrip-proof/ の boundary-analysis/verification/ledger に照合"
+    },
+    {
+      "harness": "wav_roundtrip_float32_bounded_exact",
+      "property_ids": ["WAV-ROUNDTRIP-010"],
+      "production_subject": "WavWriter::new/write_samples/finish → RIFF/WAVE byte 列 → decode_wav（wav_layout/parse_fmt/WavDataLayout/body slice/decode_samples/decoded）",
+      "canonical_classification": "canonical local",
+      "requirement_state": "Required",
+      "verdict": "Pass",
+      "assurance_kind": "Bounded Exhaustive",
+      "assurance_target": "implementation",
+      "input_state_domain": "固定 stereo（channels=2）の symbolic f64。s16/s24/s32/f32 は 2 frame（4 samples）、f64 は 1 frame（2 samples、600 秒 budget 収束のため bound 縮小）。各 sample は全 2^64 bit pattern。sample_rate=48000 固定、encoding は proof ごとに 5 variant の 1 つ。writer/reader backend は io::Cursor<Vec<u8>>/io::Cursor<&[u8]>。input narrowing なし",
+      "bound": "wav_layout chunk loop 3 iteration・decode_samples 2-4 sample・verify loop 2-4 回・write chunks loop 1-2 回。unwind 16。header 44 byte + data 16..32 byte の固定小 stream。任意長 stream・任意 channel/frame 数・parameter error 経路・pad byte 経路を含まない",
+      "assume_stub": "assume・stub・proof-only production 置換なし。unwinding assertions 有効",
+      "boundary_split": {
+        "Harness": "writer→reader round-trip の encoding 別 5 harness",
+        "Input Domain": "s16/s24/s32/f32 は stereo 2 frame、f64 は stereo 1 frame の全 f64 bit pattern domain。f32/f64 NaN は分類のみ",
+        "Boundary": "production decode_wav 合成 seam（RIFF signature/riff_size/chunk walk/fmt parse/data layout/body slice/decoded field 写像）。encode 側 stream-order・decode 側 stream-order・scalar helper は各 group が所有"
+      },
+      "connection_conditions": "WavWriter::write_samples → WavEncoding::encode_sample → encode_pcm_* の出力が、decode_wav の parser plumbing を通って DecodedAudio の metadata（channels/sample_rate/bits_per_sample/sample_format/codec/frames）と samples[i] の f64 bit pattern を、入力 bit pattern に対する独立 oracle の期待復号値と一致させること。任意長・任意 channel/frame 数・error 経路・公開無変換転送 API・parser whole-call を変えないこと",
+      "unproven_scope": [
+        "任意 channel/frame 数・任意長 sample 列・任意長 stream への一般化",
+        "f64 の stereo 2 frame（4 samples）domain（256 symbolic bit が 600 秒 budget を超過。stereo 1 frame は Pass）",
+        "write_samples の is_multiple_of error 経路・WavWriter::new parameter error・finish の size limit error・pad byte 経路",
+        "W: Write+Seek の Cursor 以外の backend・seek/write error 伝播",
+        "reader 方向の任意 byte 列入力（corruption/partial/unknown chunk 順序）",
+        "dynamic Vec growth/allocation 一般・I/O・diagnostics",
+        "公開無変換転送 API（transparent same-format transfer）の存在と接続",
+        "parser integration whole-call・公開 API 全体 no-panic",
+        "f32/f64 NaN の符号・payload・quiet bit 同一性（NaN 入力は分類のみ断言）",
+        "PcmU8/PcmS8 writer"
+      ],
+      "mutation_evidence": {
+        "status": "Pass",
+        "summary": "decode_wav の body slice を data_end-1 へ狭める production mutation を全 5 proof が VERIFICATION:- FAILED（decode_wav が valid writer 出力を data chunk ends mid-frame で拒否）で検出。byte-for-byte revert 後に 5/5 が再 Pass。",
+        "evidence_path": "evidence/al274-wav-roundtrip-proof/"
+      },
+      "rerun_group": "wav-roundtrip",
+      "evidence_path": "evidence/al274-wav-roundtrip-proof/kani-post-revert/verdict.json",
+      "cost": {
+        "comparability": "comparable-within-group",
+        "proof_elapsed_ms": 86171,
+        "proof_max_rss_kb": 3556668,
+        "raw_result": "VERIFICATION:- SUCCESSFUL",
+        "timed_out": false,
+        "rerun_cost": {
+          "group": "wav-roundtrip",
+          "selected_proofs": 5,
+          "verified_proofs": 5,
+          "total_elapsed_ms": 408719,
+          "max_observed_rss_kb": 3556668
+        },
+        "note": "同じ WSL/Kani/CBMC/ runner 条件の group内では比較できる。旧 whole-call timeoutや異なる cache 条件との速度比は計算しない"
+      },
+      "evidence_note": "evidence/al274-wav-roundtrip-proof/ の boundary-analysis/verification/ledger に照合"
+    },
+    {
+      "harness": "wav_roundtrip_float64_bounded_exact",
+      "property_ids": ["WAV-ROUNDTRIP-010"],
+      "production_subject": "WavWriter::new/write_samples/finish → RIFF/WAVE byte 列 → decode_wav（wav_layout/parse_fmt/WavDataLayout/body slice/decode_samples/decoded）",
+      "canonical_classification": "canonical local",
+      "requirement_state": "Required",
+      "verdict": "Pass",
+      "assurance_kind": "Bounded Exhaustive",
+      "assurance_target": "implementation",
+      "input_state_domain": "固定 stereo（channels=2）の symbolic f64。s16/s24/s32/f32 は 2 frame（4 samples）、f64 は 1 frame（2 samples、600 秒 budget 収束のため bound 縮小）。各 sample は全 2^64 bit pattern。sample_rate=48000 固定、encoding は proof ごとに 5 variant の 1 つ。writer/reader backend は io::Cursor<Vec<u8>>/io::Cursor<&[u8]>。input narrowing なし",
+      "bound": "wav_layout chunk loop 3 iteration・decode_samples 2-4 sample・verify loop 2-4 回・write chunks loop 1-2 回。unwind 16。header 44 byte + data 16..32 byte の固定小 stream。任意長 stream・任意 channel/frame 数・parameter error 経路・pad byte 経路を含まない",
+      "assume_stub": "assume・stub・proof-only production 置換なし。unwinding assertions 有効",
+      "boundary_split": {
+        "Harness": "writer→reader round-trip の encoding 別 5 harness",
+        "Input Domain": "s16/s24/s32/f32 は stereo 2 frame、f64 は stereo 1 frame の全 f64 bit pattern domain。f32/f64 NaN は分類のみ",
+        "Boundary": "production decode_wav 合成 seam（RIFF signature/riff_size/chunk walk/fmt parse/data layout/body slice/decoded field 写像）。encode 側 stream-order・decode 側 stream-order・scalar helper は各 group が所有"
+      },
+      "connection_conditions": "WavWriter::write_samples → WavEncoding::encode_sample → encode_pcm_* の出力が、decode_wav の parser plumbing を通って DecodedAudio の metadata（channels/sample_rate/bits_per_sample/sample_format/codec/frames）と samples[i] の f64 bit pattern を、入力 bit pattern に対する独立 oracle の期待復号値と一致させること。任意長・任意 channel/frame 数・error 経路・公開無変換転送 API・parser whole-call を変えないこと",
+      "unproven_scope": [
+        "任意 channel/frame 数・任意長 sample 列・任意長 stream への一般化",
+        "f64 の stereo 2 frame（4 samples）domain（256 symbolic bit が 600 秒 budget を超過。stereo 1 frame は Pass）",
+        "write_samples の is_multiple_of error 経路・WavWriter::new parameter error・finish の size limit error・pad byte 経路",
+        "W: Write+Seek の Cursor 以外の backend・seek/write error 伝播",
+        "reader 方向の任意 byte 列入力（corruption/partial/unknown chunk 順序）",
+        "dynamic Vec growth/allocation 一般・I/O・diagnostics",
+        "公開無変換転送 API（transparent same-format transfer）の存在と接続",
+        "parser integration whole-call・公開 API 全体 no-panic",
+        "f32/f64 NaN の符号・payload・quiet bit 同一性（NaN 入力は分類のみ断言）",
+        "PcmU8/PcmS8 writer"
+      ],
+      "mutation_evidence": {
+        "status": "Pass",
+        "summary": "decode_wav の body slice を data_end-1 へ狭める production mutation を全 5 proof が VERIFICATION:- FAILED（decode_wav が valid writer 出力を data chunk ends mid-frame で拒否）で検出。byte-for-byte revert 後に 5/5 が再 Pass。",
+        "evidence_path": "evidence/al274-wav-roundtrip-proof/"
+      },
+      "rerun_group": "wav-roundtrip",
+      "evidence_path": "evidence/al274-wav-roundtrip-proof/kani-post-revert/verdict.json",
+      "cost": {
+        "comparability": "comparable-within-group",
+        "proof_elapsed_ms": 59302,
+        "proof_max_rss_kb": 2495164,
+        "raw_result": "VERIFICATION:- SUCCESSFUL",
+        "timed_out": false,
+        "rerun_cost": {
+          "group": "wav-roundtrip",
+          "selected_proofs": 5,
+          "verified_proofs": 5,
+          "total_elapsed_ms": 408719,
+          "max_observed_rss_kb": 3556668
+        },
+        "note": "同じ WSL/Kani/CBMC/ runner 条件の group内では比較できる。旧 whole-call timeoutや異なる cache 条件との速度比は計算しない"
+      },
+      "evidence_note": "evidence/al274-wav-roundtrip-proof/ の boundary-analysis/verification/ledger に照合"
     },
     {
       "harness": "mp4_box_header_step_exact",
@@ -11189,6 +11466,16 @@
       "evidence_path": "evidence/al274-wav-writer-stream-order-proof/kani-post-revert/verdict.json",
       "lane": "post-revert"
     },
+    "wav-roundtrip": {
+      "verdict": "pass",
+      "selected_proofs": 5,
+      "verified_proofs": 5,
+      "total_elapsed_ms": 408719,
+      "max_observed_rss_kb": 3556668,
+      "rss_measured_proofs": 5,
+      "evidence_path": "evidence/al274-wav-roundtrip-proof/kani-post-revert/verdict.json",
+      "lane": "post-revert"
+    },
     "wav-chunk-scan": {
       "verdict": "pass",
       "selected_proofs": 2,
@@ -13672,6 +13959,11 @@
         "wav_writer_stream_order_s32_bounded_exact",
         "wav_writer_stream_order_float32_bounded_exact",
         "wav_writer_stream_order_float64_bounded_exact",
+        "wav_roundtrip_pcm_s16_bounded_exact",
+        "wav_roundtrip_pcm_s24_bounded_exact",
+        "wav_roundtrip_pcm_s32_bounded_exact",
+        "wav_roundtrip_float32_bounded_exact",
+        "wav_roundtrip_float64_bounded_exact",
         "mp4_first_pcm_selection_len3_bounded_exact",
         "mp4_first_pcm_selection_bounded_len_exact",
         "mp4_first_pcm_selection_bounded_len6_exact",
@@ -13729,13 +14021,14 @@
         "avi_stream_clock_step_sampled_remainder_domain_exact",
         "avi_stream_clock_two_packet_unsampled_exact"
       ],
-      "current_member_count": 173,
+      "current_member_count": 178,
       "controlled_pack_verdict": "NotRun",
       "controlled_pack_elapsed_ms": null,
       "reason": "既存 controlled pack は measurement evidence に記録された当時の member 集合の実測。追加 member は別 selective lane の cost で、現行 controlled pack の wall time は未測定。合算して補間しない",
       "selective_group_evidence": [
         "evidence/al274-wav-pcm-stream-order-proof/kani-post-revert/verdict.json",
         "evidence/al274-wav-writer-stream-order-proof/kani-post-revert/verdict.json",
+        "evidence/al274-wav-roundtrip-proof/kani-post-revert/verdict.json",
         "evidence/al274-mp4-pcm-first-selection-len3/kani-post-revert/verdict.json",
         "evidence/al274-mp4-pcm-first-selection-bounded-len/kani-post-revert/verdict.json",
         "evidence/al274-mp4-pcm-first-selection-bounded-len6/kani-post-revert/verdict.json",

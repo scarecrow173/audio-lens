@@ -1,5 +1,5 @@
 [lint] $ if [ "$#" -lt 1 ]; then
-    Checking al-media v0.1.0 (G:\orca\workspaces\audio-lens\al274-next-slice17\crates\al-media)
-    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.69s
+    Checking al-media v0.1.0 (G:\orca\workspaces\audio-lens\al274-next-slice18\crates\al-media)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.66s
 mbx[cache]: 12 hits, 0 misses; 0 B downloaded, 0 B uploaded, 0 B stored locally
-mbx[savings]: 8d 19h not spent compiling, over 17434 builds. what you did instead is between you and the terminal.
+mbx[savings]: 8d 20h of compiling skipped across 17639 builds. rustc suspects nothing.

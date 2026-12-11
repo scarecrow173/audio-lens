@@ -65,6 +65,7 @@ const verdictPath = {
     "evidence/al274-wav-writer-float-encode-proof/kani-canonical/verdict.json",
   "wav-writer-stream-order":
     "evidence/al274-wav-writer-stream-order-proof/kani-post-revert/verdict.json",
+  "wav-roundtrip": "evidence/al274-wav-roundtrip-proof/kani-post-revert/verdict.json",
   "wav-chunk-scan": "evidence/al274-chunk-scan-proof/kani/verdict.json",
   "mp4-avi-boundary": "evidence/al274-mp4-avi-proof/kani/verdict.json",
   "mp4-scan": "evidence/al274-mp4-scan-proof/kani/verdict.json",
@@ -593,6 +594,33 @@ const groupMeta = {
     ],
     "evidence/al274-wav-writer-stream-order-proof/",
     "write_samples の sample loop を samples.iter().rev() へ反転する production mutation を全 5 proof が VERIFICATION:- FAILED（position 対応の wire byte 不一致）で検出。byte-for-byte revert 後に 5/5 が再 Pass。",
+  ),
+  "wav-roundtrip": meta(
+    ["WAV-ROUNDTRIP-010"],
+    "WavWriter::new/write_samples/finish → RIFF/WAVE byte 列 → decode_wav（wav_layout/parse_fmt/WavDataLayout/body slice/decode_samples/decoded）",
+    "固定 stereo（channels=2）の symbolic f64。s16/s24/s32/f32 は 2 frame（4 samples）、f64 は 1 frame（2 samples、600 秒 budget 収束のため bound 縮小）。各 sample は全 2^64 bit pattern。sample_rate=48000 固定、encoding は proof ごとに 5 variant の 1 つ。writer/reader backend は io::Cursor<Vec<u8>>/io::Cursor<&[u8]>。input narrowing なし",
+    "wav_layout chunk loop 3 iteration・decode_samples 2-4 sample・verify loop 2-4 回・write chunks loop 1-2 回。unwind 16。header 44 byte + data 16..32 byte の固定小 stream。任意長 stream・任意 channel/frame 数・parameter error 経路・pad byte 経路を含まない",
+    "assume・stub・proof-only production 置換なし。unwinding assertions 有効",
+    [
+      "writer→reader round-trip の encoding 別 5 harness",
+      "s16/s24/s32/f32 は stereo 2 frame、f64 は stereo 1 frame の全 f64 bit pattern domain。f32/f64 NaN は分類のみ",
+      "production decode_wav 合成 seam（RIFF signature/riff_size/chunk walk/fmt parse/data layout/body slice/decoded field 写像）。encode 側 stream-order・decode 側 stream-order・scalar helper は各 group が所有",
+    ],
+    "WavWriter::write_samples → WavEncoding::encode_sample → encode_pcm_* の出力が、decode_wav の parser plumbing を通って DecodedAudio の metadata（channels/sample_rate/bits_per_sample/sample_format/codec/frames）と samples[i] の f64 bit pattern を、入力 bit pattern に対する独立 oracle の期待復号値と一致させること。任意長・任意 channel/frame 数・error 経路・公開無変換転送 API・parser whole-call を変えないこと",
+    [
+      "任意 channel/frame 数・任意長 sample 列・任意長 stream への一般化",
+      "f64 の stereo 2 frame（4 samples）domain（256 symbolic bit が 600 秒 budget を超過。stereo 1 frame は Pass）",
+      "write_samples の is_multiple_of error 経路・WavWriter::new parameter error・finish の size limit error・pad byte 経路",
+      "W: Write+Seek の Cursor 以外の backend・seek/write error 伝播",
+      "reader 方向の任意 byte 列入力（corruption/partial/unknown chunk 順序）",
+      "dynamic Vec growth/allocation 一般・I/O・diagnostics",
+      "公開無変換転送 API（transparent same-format transfer）の存在と接続",
+      "parser integration whole-call・公開 API 全体 no-panic",
+      "f32/f64 NaN の符号・payload・quiet bit 同一性（NaN 入力は分類のみ断言）",
+      "PcmU8/PcmS8 writer",
+    ],
+    "evidence/al274-wav-roundtrip-proof/",
+    "decode_wav の body slice を data_end-1 へ狭める production mutation を全 5 proof が VERIFICATION:- FAILED（decode_wav が valid writer 出力を data chunk ends mid-frame で拒否）で検出。byte-for-byte revert 後に 5/5 が再 Pass。",
   ),
   "mp4-avi-boundary": meta(
     ["MP4-BOX-002", "AVI-CHUNK-001"],
@@ -3103,15 +3131,34 @@ function allocationFor(id) {
   if (id === "WAV-PCM-CONV-007") {
     return {
       kani_exhaustive_scope:
-        "decode/encode scalar helper の全 bit pattern に加え、decode_samples の固定 stereo 2 frame × 6 layout stream-order（alphabet byte domain）と mid-frame 拒否、WavWriter の固定 stereo 2 frame × 5 encoding encode stream-order（全 f64 bit pattern domain）",
+        "decode/encode scalar helper の全 bit pattern に加え、decode_samples の固定 stereo 2 frame × 6 layout stream-order（alphabet byte domain）と mid-frame 拒否、WavWriter の固定 stereo 2 frame × 5 encoding encode stream-order（全 f64 bit pattern domain）、および WavWriter→decode_wav の固定 stereo round-trip（s16/s24/s32/f32 は 2 frame・f64 は 1 frame）× 5 encoding（全 f64 bit pattern domain）",
       bounded_model_scope:
-        "decode_samples と WavWriter::write_samples の sample loop/frame interleave は stereo 2 frame に固定。parameter error・pad・任意長・任意 channel/frame 数は含まない",
+        "decode_samples・WavWriter::write_samples・decode_wav の sample loop/frame interleave/chunk walk は stereo 2-4 samples の固定小 stream に固定（round-trip の f64 は 1 frame）。parameter error・pad・任意長・任意 channel/frame 数は含まない",
       proptest_integration_scope:
-        "WavWriter→decode_wav round-trip と公開 reader/writer 接続の proptest・deterministic oracle が補完する",
+        "WavWriter→decode_wav round-trip と公開 reader/writer 接続の proptest・deterministic oracle が bounded domain 外を補完する",
       lean_candidate_scope: "任意長 stream・任意 channel/frame 数の帰納証明は本 slice で導入しない",
       deferred_scope: [
         ...groupMeta["wav-pcm-stream-order"].unproven_scope,
         ...groupMeta["wav-writer-stream-order"].unproven_scope,
+        ...groupMeta["wav-roundtrip"].unproven_scope,
+      ]
+        .filter((s, i, a) => a.indexOf(s) === i)
+        .join("、"),
+    };
+  }
+  if (id === "WAV-ROUNDTRIP-010") {
+    return {
+      kani_exhaustive_scope:
+        "WavWriter→decode_wav の固定 stereo round-trip（s16/s24/s32/f32 は 2 frame・f64 は 1 frame）× 5 encoding（全 f64 bit pattern domain）で、decode_wav の parser plumbing と writer→reader の end-to-end 値合成を所有",
+      bounded_model_scope:
+        "channels=2・rate=48000・2-4 samples の固定小 stream（f64 は 600 秒 budget 収束のため 2 samples）。legacy whole-call の symbolic params/Vec sample 負荷を除いた bounded 分割。parameter error・pad・任意長・任意 channel/frame 数は含まない",
+      proptest_integration_scope:
+        "writer_output_round_trips_losslessly proptest が任意 params・任意長 sample の round-trip を補完し、deterministic Float32 NaN 例が分類を補完する",
+      lean_candidate_scope: "任意長 stream・任意 channel/frame 数の帰納証明は本 slice で導入しない",
+      deferred_scope: [
+        ...groupMeta["wav-roundtrip"].unproven_scope,
+        "clamp/round が効く任意 f64 の値保存（bounded domain は全 f64 bit pattern を網羅するが、変換後整数/float 値の任意 shape 一般化は別 scope）",
+        "PcmU8/PcmS8 writer",
       ]
         .filter((s, i, a) => a.indexOf(s) === i)
         .join("、"),
@@ -3191,7 +3238,9 @@ const connectionOverride = {
   "WAV-PCM-LAYOUT-006":
     "sample_layout/decode_samples/decode_waveformatex/decoder 経路が同じ scalar validation helper を使い、error kind/message/precedence を変えないこと",
   "WAV-PCM-CONV-007":
-    "decode_samples の integer/float arm と、WavWriter::write_samples が使う WavEncoding::encode_sample の integer/float 分岐が、それぞれ同じ production scalar helper を呼ぶこと。decode_samples stream-order proof は同じ production seam を stereo 2 frame の bounded domain で呼び、samples[i] の wire 位置対応・sample_format/codec・mid-frame 拒否を照合する。writer stream-order proof は WavWriter::new/write_samples/finish の合成 seam を stereo 2 frame × 5 encoding の bounded domain で呼び、出力 byte 列の position i が sample i の期待 wire byte・header size field と一致することを照合する。layout/frame alignment、error kind/message、sample format/codec 名、writer output を変えないこと",
+    "decode_samples の integer/float arm と、WavWriter::write_samples が使う WavEncoding::encode_sample の integer/float 分岐が、それぞれ同じ production scalar helper を呼ぶこと。decode_samples stream-order proof は同じ production seam を stereo 2 frame の bounded domain で呼び、samples[i] の wire 位置対応・sample_format/codec・mid-frame 拒否を照合する。writer stream-order proof は WavWriter::new/write_samples/finish の合成 seam を stereo 2 frame × 5 encoding の bounded domain で呼び、出力 byte 列の position i が sample i の期待 wire byte・header size field と一致することを照合する。round-trip proof は同じ出力を decode_wav の parser plumbing（wav_layout/parse_fmt/WavDataLayout/body slice/decode_samples/decoded）へ通し、DecodedAudio の metadata と samples[i] の f64 bit pattern が独立 oracle の期待復号値と一致することを照合する。layout/frame alignment、error kind/message、sample format/codec 名、writer output を変えないこと",
+  "WAV-ROUNDTRIP-010":
+    "WavWriter::write_samples/finish が生成する RIFF/WAVE byte 列を decode_wav が受理し、DecodedAudio の channels/sample_rate/bits_per_sample/sample_format/codec/frames/samples が入力 bit pattern に対する独立 oracle の期待復号値と一致すること。encode 側 stream-order・decode 側 stream-order・scalar helper proof が各 seam を所有し、本 proof は decode_wav の parser plumbing と writer→reader の end-to-end 値合成を所有する。公開無変換転送 API・任意長・任意 channel/frame 数を変えないこと",
   "MP4-TABLE-005":
     "parser が stts/ctts/stsz count 一致と stsc/stsz 写像数を保証し、pts_series と build_chunk_map を production timing/extraction path から呼ぶこと。finite-shape proof は fixed structural representative、mp4_chunk_map_prefix_step_bounded_exact は prefix 保持の 1 transition、parser oracle は実 decode_mp4 の受理/拒否接続観測。任意長合成は documented induction、whole-call symbolic proof は Deferred",
   "MP4-PCM-EXTRACT-007":
@@ -3206,7 +3255,7 @@ const unprovenOverride = {
     "公開数値経路の固定 Float32 入力は Example Tested Pass。任意入力の合成は未証明",
     "公開無変換転送 API の設計・接続検証は Required/NotRun",
     "WAV-WRITER-009 parameter/header/backpatch/padding",
-    "writer/reader round-trip 全体",
+    "writer/reader round-trip の任意長・任意 channel/frame 数・全 byte domain への一般化（固定 stereo round-trip は s16/s24/s32/f32 が 2 frame・f64 が 1 frame の bounded で Pass）",
     "data length/frame alignment の任意長・任意 shape への一般化（固定 stereo 2 frame の mid-frame 拒否は Pass）",
     "frame interleaving/sample loop ordering の任意 channel/frame 数・任意長 stream・alphabet 外 byte domain への一般化（decode 側は固定 stereo 2 frame × 6 layout、encode 側は固定 stereo 2 frame × 5 encoding が Pass）",
     "dynamic Vec decode/任意長 stream",
@@ -3217,8 +3266,9 @@ const unprovenOverride = {
     "公開 API 全体 no-panic",
   ],
   "WAV-ROUNDTRIP-010": [
-    "NaN 分類付き数値 round-trip の固定例は Pass。公開無変換転送は Required/NotRun",
-    "clamp/round が効く任意 f64、PcmU8/PcmS8 writer 不在",
+    "公開無変換転送 API は現行の 3 形式にない。将来の設計と全ビット・frame/channel 順の接続検証は Required/NotRun",
+    "固定 stereo round-trip（s16/s24/s32/f32 は 2 frame・f64 は 1 frame）× 5 encoding の bounded round-trip は Kani Pass。任意 channel/frame 数・任意長 sample 列・clamp/round が効く任意 f64 の値保存・PcmU8/PcmS8 writer・reader 方向の任意 byte 列入力は未証明",
+    "legacy whole-call writer_round_trip_* は symbolic params/Vec sample の solver 負荷で canonical timeout（NotRun inventory）",
   ],
   "WAV-PCM-LAYOUT-006":
     "data length/frame alignment、PCM conversion、Vec decode、chunk scan、parser integration、diagnostics、I/O、allocation、公開 API 全体 no-panic",

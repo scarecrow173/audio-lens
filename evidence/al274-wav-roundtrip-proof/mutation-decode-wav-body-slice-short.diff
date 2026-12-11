@@ -1,0 +1,10 @@
+--- a/crates/al-media/src/wav.rs
++++ b/crates/al-media/src/wav.rs
+@@ -605,7 +605,7 @@
+ pub fn decode_wav(data: &[u8]) -> Result<DecodedAudio, MediaError> {
+     let layout = wav_layout(&mut io::Cursor::new(data))?;
+     let data_end = layout.data.data_offset + layout.data.data_len;
+-    let body = &data[layout.data.data_offset as usize..data_end as usize];
++    let body = &data[layout.data.data_offset as usize..(data_end - 1) as usize];
+     decoded(&layout.fmt, body)
+ }
