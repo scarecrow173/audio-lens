@@ -1,0 +1,6 @@
+OS: Windows x64 / MINGW64 (host), Ubuntu / WSL2 (kani lane)
+rustc: rustc 1.99.1 (58cf8f9c3 2026-10-13)
+mise: 2026.11.2 windows-x64 (2026-11-05)
+node: v26.12.1
+kani: Kani Rust Verifier 0.68.0 (cargo plugin)
+cbmc: CBMC 6.11.0

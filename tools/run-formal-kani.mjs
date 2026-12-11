@@ -394,6 +394,30 @@ const MP4_PCM_FIRST_SELECTION_BOUNDED_LEN55_HARNESSES = [
 const MP4_PCM_FIRST_SELECTION_BOUNDED_LEN56_HARNESSES = [
   "mp4_first_pcm_selection_bounded_len56_tail_exact",
 ];
+const MP4_PCM_FIRST_SELECTION_BOUNDED_LEN57_HARNESSES = [
+  "mp4_first_pcm_selection_bounded_len57_tail_exact",
+];
+const MP4_PCM_FIRST_SELECTION_BOUNDED_LEN58_HARNESSES = [
+  "mp4_first_pcm_selection_bounded_len58_tail_exact",
+];
+const MP4_PCM_FIRST_SELECTION_BOUNDED_LEN59_HARNESSES = [
+  "mp4_first_pcm_selection_bounded_len59_tail_exact",
+];
+const MP4_PCM_FIRST_SELECTION_BOUNDED_LEN60_HARNESSES = [
+  "mp4_first_pcm_selection_bounded_len60_tail_exact",
+];
+const MP4_PCM_FIRST_SELECTION_BOUNDED_LEN61_HARNESSES = [
+  "mp4_first_pcm_selection_bounded_len61_tail_exact",
+];
+const MP4_PCM_FIRST_SELECTION_BOUNDED_LEN62_HARNESSES = [
+  "mp4_first_pcm_selection_bounded_len62_tail_exact",
+];
+const MP4_PCM_FIRST_SELECTION_BOUNDED_LEN63_HARNESSES = [
+  "mp4_first_pcm_selection_bounded_len63_tail_exact",
+];
+const MP4_PCM_FIRST_SELECTION_BOUNDED_LEN64_HARNESSES = [
+  "mp4_first_pcm_selection_bounded_len64_tail_exact",
+];
 const MP4_PCM_CONNECTION_HARNESSES = [
   "mp4_chunk_map_prefix_step_bounded_exact",
   "mp4_extract_sample_bytes_prefix_step_bounded_exact",
@@ -542,6 +566,14 @@ const HARNESS_GROUPS = {
   "mp4-pcm-first-selection-bounded-len54": MP4_PCM_FIRST_SELECTION_BOUNDED_LEN54_HARNESSES,
   "mp4-pcm-first-selection-bounded-len55": MP4_PCM_FIRST_SELECTION_BOUNDED_LEN55_HARNESSES,
   "mp4-pcm-first-selection-bounded-len56": MP4_PCM_FIRST_SELECTION_BOUNDED_LEN56_HARNESSES,
+  "mp4-pcm-first-selection-bounded-len57": MP4_PCM_FIRST_SELECTION_BOUNDED_LEN57_HARNESSES,
+  "mp4-pcm-first-selection-bounded-len58": MP4_PCM_FIRST_SELECTION_BOUNDED_LEN58_HARNESSES,
+  "mp4-pcm-first-selection-bounded-len59": MP4_PCM_FIRST_SELECTION_BOUNDED_LEN59_HARNESSES,
+  "mp4-pcm-first-selection-bounded-len60": MP4_PCM_FIRST_SELECTION_BOUNDED_LEN60_HARNESSES,
+  "mp4-pcm-first-selection-bounded-len61": MP4_PCM_FIRST_SELECTION_BOUNDED_LEN61_HARNESSES,
+  "mp4-pcm-first-selection-bounded-len62": MP4_PCM_FIRST_SELECTION_BOUNDED_LEN62_HARNESSES,
+  "mp4-pcm-first-selection-bounded-len63": MP4_PCM_FIRST_SELECTION_BOUNDED_LEN63_HARNESSES,
+  "mp4-pcm-first-selection-bounded-len64": MP4_PCM_FIRST_SELECTION_BOUNDED_LEN64_HARNESSES,
   "mp4-pcm-connection": MP4_PCM_CONNECTION_HARNESSES,
   "mp4-c1-production-seam": MP4_C1_PRODUCTION_SEAM_HARNESSES,
   "mp4-c1-chunk-loop": MP4_C1_CHUNK_LOOP_HARNESSES,
@@ -652,6 +684,14 @@ const HARNESSES = [
   ...MP4_PCM_FIRST_SELECTION_BOUNDED_LEN54_HARNESSES,
   ...MP4_PCM_FIRST_SELECTION_BOUNDED_LEN55_HARNESSES,
   ...MP4_PCM_FIRST_SELECTION_BOUNDED_LEN56_HARNESSES,
+  ...MP4_PCM_FIRST_SELECTION_BOUNDED_LEN57_HARNESSES,
+  ...MP4_PCM_FIRST_SELECTION_BOUNDED_LEN58_HARNESSES,
+  ...MP4_PCM_FIRST_SELECTION_BOUNDED_LEN59_HARNESSES,
+  ...MP4_PCM_FIRST_SELECTION_BOUNDED_LEN60_HARNESSES,
+  ...MP4_PCM_FIRST_SELECTION_BOUNDED_LEN61_HARNESSES,
+  ...MP4_PCM_FIRST_SELECTION_BOUNDED_LEN62_HARNESSES,
+  ...MP4_PCM_FIRST_SELECTION_BOUNDED_LEN63_HARNESSES,
+  ...MP4_PCM_FIRST_SELECTION_BOUNDED_LEN64_HARNESSES,
   ...MP4_PCM_CONNECTION_HARNESSES,
   ...MP4_C1_PRODUCTION_SEAM_HARNESSES,
   ...MP4_C1_CHUNK_LOOP_HARNESSES,
