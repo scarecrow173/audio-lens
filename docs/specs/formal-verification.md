@@ -178,7 +178,7 @@ Property ではなく将来の検証対象候補であり、採否は個別に�
 | loom | RT 境界の lock-free 構造(現状候補少なめ) | 並行 interleaving が実コードに存在する場合 |
 
 ワークスペース調査
-(`G:/repositry/audio-products/.devin/verify-env-survey/synthesis.md`)
+(audio-products ワークスペース側 `.devin/verify-env-survey/synthesis.md`)
 §4.3 の Kani 標的表にある `RevisionedStore` 不変量
 (revision 単調・CAS 意味)の実体は `ui/src/view-state.ts` の
 TypeScript 実装であり、Rust Kani の標的に載らない。検証が要るなら
@@ -217,7 +217,7 @@ Pass に読み替えない。
 | MP4-STRUCT-004 | 必須 box・skipped_boxes・declared facts | Property Tested primary | proptest primary | Property Tested Pass / formal Deferred |
 | MP4-TABLE-005 | sample table offset/count/size/time 計算 | Bounded Exhaustive local | Kani local + proptest roundtrip | Pass |
 | MP4-PCM-DECL-006 | PCM codec declaration/capability 判定 | Property Tested + selective exhaustive matrix | proptest primary + Kani concrete matrix | Pass |
-| MP4-PCM-EXTRACT-007 | PCM extraction offset/width conversion | Bounded Exhaustive local + Property Tested | Kani local + proptest + 独立モデル | local proof Pass / Property overall NotRun |
+| MP4-PCM-EXTRACT-007 | PCM extraction offset/width conversion | Bounded Exhaustive local + Property Tested | Kani local + proptest | local proof Pass / Property overall NotRun |
 | MP4-PARTIAL-008 | compressed/missing audio の partial ingest | Property Tested | proptest primary | Property Tested Pass / formal Deferred |
 | MP4-ROUNDTRIP-009 | write_mp4/read facts/timing/PCM round-trip | Property Tested primary | proptest primary + optional concrete Kani matrix | Property Tested Pass / formal Deferred |
 | MP4-CORRUPT-010 | 破損・切断入力で panic しない | Property Tested primary + optional bounded integration | proptest primary、Kani whole-call は Deferred | Property Tested Pass / formal Deferred |

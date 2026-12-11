@@ -10,6 +10,12 @@ Directory: `docs/designs`
 | DESIGN-034HiHXIY2zsfaMpUtzj8x | shape-adaptive NCC dispatch (issue #71 P3) | draft | [adaptive-ncc-dispatch-issue-71-p3.md](./adaptive-ncc-dispatch-issue-71-p3.md) |
 | DESIGN-034DXiPrxAy7If9Jsw6gop | al-math 公開 API のバックエンド中立化と split re/im FFT | approved | [al-math-api-boundary.md](./al-math-api-boundary.md) |
 | DESIGN-034Epg45jvGomamsJiywFK | al-math vec プリミティブのモジュール構造と呼出し移行設計 | approved | [al-math-vec-primitives.md](./al-math-vec-primitives.md) |
+| DESIGN-al127-3fcdc3ed-pin | Ruviform 3fcdc3ed pin 追従の依存境界 | approved | [al127-ruviform-pin-3fcdc3ed.md](./al127-ruviform-pin-3fcdc3ed.md) |
+| DESIGN-al274CloseoutEvaluation | Issue #274 closeout evidence evaluation の設計 | draft | [al274-closeout-evaluation.md](./al274-closeout-evaluation.md) |
+| DES-al274CloseoutReassessment | Issue #274 closeout reassessment design | draft | [al274-closeout-reassessment.md](./al274-closeout-reassessment.md) |
+| DESIGN-al274CostMatrixCompletion | Issue #274 controlled assurance-pack cost matrix completion の設計 | draft | [al274-cost-matrix-completion.md](./al274-cost-matrix-completion.md) |
+| DESIGN-al274FormalVerificationBoundary | Issue #274 media parser の Property 起点形式的検証境界設計 | draft | [al274-formal-verification-boundary.md](./al274-formal-verification-boundary.md) |
+| DESIGN-al274Mp4TableOverall | Issue #274 MP4-TABLE-005 Property overall closure design | draft | [al274-mp4-table-overall.md](./al274-mp4-table-overall.md) |
 | DESIGN-034yYLbNoalTLdhNR8vS37 | 解析ステージ・イベント設計 | approved | [analysis-stages.md](./analysis-stages.md) |
 | DESIGN-034GsNQAvnJk0iYj6jFzOI | Artifact durability tiers and resume verification | approved | [artifact-durability-tiers-resume-verification.md](./artifact-durability-tiers-resume-verification.md) |
 | DESIGN-034Gs3MhX5g3FwTsySzAiT | audio fallback merge: native container authority + symphonia AAC decode | approved | [audio-fallback-merge-native-container-authority-symphonia-aac-decode.md](./audio-fallback-merge-native-container-authority-symphonia-aac-decode.md) |
@@ -35,6 +41,7 @@ Directory: `docs/designs`
 | DESIGN-034XpYvyDBAl0hCspnQyXV | main CI hygiene/verify 失敗の修正設計 | approved | [issue-210-ci-failure-fix-design.md](./issue-210-ci-failure-fix-design.md) |
 | DESIGN-034Z0TyUt7pmgy9bnozhRA | GPUI 製品 GUI 実 OS E2E 接続 lane 設計 | approved | [issue-219-gui-real-e2e.md](./issue-219-gui-real-e2e.md) |
 | DESIGN-034YZwTRwjYgvFmfPjawc6 | stale source 参照修復の設計(Issue #220) | approved | [issue-220-stale-doc-refs.md](./issue-220-stale-doc-refs.md) |
+| DESIGN-0388nonfinitepcmseam01 | Issue #388 non-finite PCM policy seam の consumer 採用 | approved | [issue-388-nonfinite-pcm-policy.md](./issue-388-nonfinite-pcm-policy.md) |
 | DESIGN-034yYLbiufAAGV4Pj6UKJc | ジョブオーケストレーション設計 | approved | [job-orchestration.md](./job-orchestration.md) |
 | DESIGN-034GNsEgwjRPsPqegmSEWU | local_lag FFT 化の設計 | approved | [local-lag-fft.md](./local-lag-fft.md) |
 | DESIGN-034yYLaqu0owt08BLocFDQ | ソース定位・トラッキング設計 | approved | [localization.md](./localization.md) |
@@ -57,20 +64,34 @@ Directory: `docs/designs`
 | DESIGN-034EdQdU4O8Ml4IzUkoFFY | observability foundation: sink・activation・計時の配線設計 | approved | [observability-foundation.md](./observability-foundation.md) |
 | DESIGN-034P4pSHzTNg4S497UokuT | pre-migration baseline の実装設計 | approved | [pre-migration-baseline.md](./pre-migration-baseline.md) |
 | DESIGN-034DlyKvtWhb8oy1WLAsPV | 残存課題の責務境界と検証設計 | approved | [residual-fixes.md](./residual-fixes.md) |
+| DESIGN-00d1aa2c127revwatch | Ruviform 00d1aa2c 追従の依存境界 | approved | [ruviform-00d1aa2c-rev-watch.md](./ruviform-00d1aa2c-rev-watch.md) |
+| DESIGN-15a2d0ca127revwatch | Ruviform 15a2d0ca 追従の依存境界 | approved | [ruviform-15a2d0ca-rev-watch.md](./ruviform-15a2d0ca-rev-watch.md) |
 | DESIGN-034VbY8pKJZK6aSmZ7mmHA | ruviform 271e2d41 pin 追従の設計と Legacy WebView 棚卸し分類 | approved | [ruviform-271e2d41-rev-watch.md](./ruviform-271e2d41-rev-watch.md) |
+| DESIGN-ZtXcfoAlWRdRnRZFYQKLuM | ruviform 36867def pin 追従の設計 | approved | [ruviform-36867def-rev-watch.md](./ruviform-36867def-rev-watch.md) |
 | DESIGN-034U1jgDOqHhX2wdbK7ElK | ruviform pin 54439fdc 追従と Spectrogram intensity 実窓検証の設計 | approved | [ruviform-463-spectrogram-intensity.md](./ruviform-463-spectrogram-intensity.md) |
 | DESIGN-6qppTQVCUfffmR60C18lKG | ruviform#464 Step C / AL#127 SemanticGuiTest scenario 採用の設計 | approved | [ruviform-464-scenario-adoption.md](./ruviform-464-scenario-adoption.md) |
-| DESIGN-ErtvZsCassKtIf2ZFlOxfb | ruviform pin 87a7ba8f 追従の設計 | approved | [ruviform-87a7ba8f-rev-watch.md](./ruviform-87a7ba8f-rev-watch.md) |
+| DESIGN-C8tQ5nH2rV6bW3kF9zLe | Ruviform 4ad7e1e1 pin の更新と復帰 | approved | [ruviform-4ad7e1e1-rev-watch.md](./ruviform-4ad7e1e1-rev-watch.md) |
+| DESIGN-ErtvZsCassKtIf2ZFlOxfb | ruviform 87a7ba8f pin 追従の設計 | approved | [ruviform-87a7ba8f-rev-watch.md](./ruviform-87a7ba8f-rev-watch.md) |
+| DESIGN-ba0b25d4699a32d5f03b | Ruviform 8c1db4a3 追従設計 | approved | [ruviform-8c1db4a3-rev-watch.md](./ruviform-8c1db4a3-rev-watch.md) |
+| DESIGN-8ed7cd7d127revwatch | Ruviform 8ed7cd7d 追従の依存境界 | approved | [ruviform-8ed7cd7d-rev-watch.md](./ruviform-8ed7cd7d-rev-watch.md) |
+| DESIGN-9b9cf71e127revwatch | Ruviform 9b9cf71e 追従の依存境界 | approved | [ruviform-9b9cf71e-rev-watch.md](./ruviform-9b9cf71e-rev-watch.md) |
+| DESIGN-829e6705fb3b23c08d | Ruviform a1dec6e1 追従設計 | approved | [ruviform-a1dec6e1-rev-watch.md](./ruviform-a1dec6e1-rev-watch.md) |
 | DESIGN-034Y1A2b3C4d5E6f7G8h9 | ruviform pin abb9f372 追従 + consumer oracle 設計 | approved | [ruviform-abb9f372-rev-watch.md](./ruviform-abb9f372-rev-watch.md) |
 | DESIGN-034XLUnMxIuBKdxEIBpIL6 | ruviform ac10a2f7 pin 追従の設計 | approved | [ruviform-ac10a2f7-rev-watch.md](./ruviform-ac10a2f7-rev-watch.md) |
 | DESIGN-034VnUBxnA88YiQguHXjSc | ruviform b02942c2 pin 追従の設計 | approved | [ruviform-b02942c2-rev-watch.md](./ruviform-b02942c2-rev-watch.md) |
+| DESIGN-b50dd296127revwatch | Ruviform b50dd296 追従の依存境界 | approved | [ruviform-b50dd296-rev-watch.md](./ruviform-b50dd296-rev-watch.md) |
 | DESIGN-034Z9kQmDatasetRevWatch02 | ruviform b6d0cc6a pin 追従の設計 | approved | [ruviform-b6d0cc6a-rev-watch.md](./ruviform-b6d0cc6a-rev-watch.md) |
 | DESIGN-034XCQM1h8KbyVH2VDHQNl | ruviform c6e4f334 pin 追従の設計 | approved | [ruviform-c6e4f334-rev-watch.md](./ruviform-c6e4f334-rev-watch.md) |
 | DESIGN-034YnH7oRHxqGNv9Fl5qMK | ruviform cbcc8343 pin 追従の設計 | approved | [ruviform-cbcc8343-rev-watch.md](./ruviform-cbcc8343-rev-watch.md) |
+| DESIGN-cdabcbfd127revwatch | Ruviform cdabcbfd 追従の依存境界 | approved | [ruviform-cdabcbfd-rev-watch.md](./ruviform-cdabcbfd-rev-watch.md) |
 | DESIGN-034P5eOr1bEaMgiImL3DHd | Ruviform Git 依存・SHA 固定・Private repo CI アクセス設計 | approved | [ruviform-dependency-ci.md](./ruviform-dependency-ci.md) |
 | DESIGN-zNicJhxcoRoEDAbP9aMrTQ | ruviform e4c9f6f0 pin 追従の設計 | approved | [ruviform-e4c9f6f0-rev-watch.md](./ruviform-e4c9f6f0-rev-watch.md) |
 | DESIGN-034YaQQQPq20bNhuQdu0AH | ruviform eafe0a08 pin 追従の設計 | approved | [ruviform-eafe0a08-rev-watch.md](./ruviform-eafe0a08-rev-watch.md) |
+| DESIGN-VxibNPMtkHUoSzNPFJPOgN | ruviform eea9e209 pin 追従の設計 | approved | [ruviform-eea9e209-rev-watch.md](./ruviform-eea9e209-rev-watch.md) |
+| DESIGN-fAUSGsnipiITlgdGIqXeqv | ruviform ef848f5c pin 追従の設計 | approved | [ruviform-ef848f5c-rev-watch.md](./ruviform-ef848f5c-rev-watch.md) |
+| DESIGN-ePSeRjqQjfccNtLIYTkSu | ruviform f4d1334e pin 追従の設計 | approved | [ruviform-f4d1334e-rev-watch.md](./ruviform-f4d1334e-rev-watch.md) |
 | DESIGN-034VFT8jbz528XiW8ZauIH | ruviform fd1d4d5f pin 追従の設計 | approved | [ruviform-fd1d4d5f-rev-watch.md](./ruviform-fd1d4d5f-rev-watch.md) |
+| DESIGN-P7w4JrB8sNd2UeA0kx6V | Ruviform ffc2aecb pin の更新と復帰 | approved | [ruviform-ffc2aecb-rev-watch.md](./ruviform-ffc2aecb-rev-watch.md) |
 | DESIGN-034PdHI4tDTk3iOLaSJO54 | Ruviform media I/O ingest 移行(Issue #100) | approved | [ruviform-ingest-migration.md](./ruviform-ingest-migration.md) |
 | DESIGN-034RN2eWIExEejH7mYYOyj | Issue #139 Ruviform 共通 I/O 移行の残存分類 — StagedFile 移行記録・回帰契約・Structured/Archive 採否 | draft | [ruviform-io-migration-issue-139.md](./ruviform-io-migration-issue-139.md) |
 | DESIGN-6TbEQKqXEHQV8F3VPpYZej | Ruviform 依存の Cargo.lock 正本化設計 | approved | [ruviform-lockfile-source-of-truth.md](./ruviform-lockfile-source-of-truth.md) |
@@ -88,31 +109,9 @@ Directory: `docs/designs`
 | DESIGN-034AasyGL3izivzyzZjS0j | 映像フレーム特徴と A/V 同期設計 | approved | [video-features.md](./video-features.md) |
 | DESIGN-HzMSjoqoRH2ibQWn8inlUp | al-gui webview host の driver-neutral API 移行の設計 | approved | [webview-host-api-migration.md](./webview-host-api-migration.md) |
 
-| DESIGN-al274FormalVerificationBoundary | Issue #274 media parser の Property 起点形式的検証境界設計 | draft | [al274-formal-verification-boundary.md](./al274-formal-verification-boundary.md) |
-
-| DESIGN-fAUSGsnipiITlgdGIqXeqv | ruviform ef848f5c pin 追従の設計 | approved | [ruviform-ef848f5c-rev-watch.md](./ruviform-ef848f5c-rev-watch.md) |
-| DESIGN-ZtXcfoAlWRdRnRZFYQKLuM | ruviform 36867def pin 追従の設計 | approved | [ruviform-36867def-rev-watch.md](./ruviform-36867def-rev-watch.md) |
-| DESIGN-ePSeRjqQjfccNtLIYTkSu | ruviform f4d1334e pin 追従の設計 | approved | [ruviform-f4d1334e-rev-watch.md](./ruviform-f4d1334e-rev-watch.md) |
-| DESIGN-P7w4JrB8sNd2UeA0kx6V | Ruviform ffc2aecb pin の更新と復帰 | approved | [ruviform-ffc2aecb-rev-watch.md](./ruviform-ffc2aecb-rev-watch.md) |
-| DESIGN-C8tQ5nH2rV6bW3kF9zLe | Ruviform 4ad7e1e1 pin の更新と復帰 | approved | [ruviform-4ad7e1e1-rev-watch.md](./ruviform-4ad7e1e1-rev-watch.md) |
-| DESIGN-00d1aa2c127revwatch | Ruviform 00d1aa2c 追従の依存境界 | approved | [ruviform-00d1aa2c-rev-watch.md](./ruviform-00d1aa2c-rev-watch.md) |
-| DESIGN-al274CostMatrixCompletion | Issue #274 controlled assurance-pack cost matrix completion の設計 | draft | [al274-cost-matrix-completion.md](./al274-cost-matrix-completion.md) |
-
-| DESIGN-al274Mp4TableOverall | Issue #274 MP4-TABLE-005 Property overall closure design | draft | [al274-mp4-table-overall.md](./al274-mp4-table-overall.md) |
-| DES-al274CloseoutReassessment | Issue #274 closeout reassessment design | draft | [al274-closeout-reassessment.md](./al274-closeout-reassessment.md) |
-| DESIGN-15a2d0ca127revwatch | Ruviform 15a2d0ca 追従の依存境界 | approved | [ruviform-15a2d0ca-rev-watch.md](./ruviform-15a2d0ca-rev-watch.md) |
-| DESIGN-b50dd296127revwatch | Ruviform b50dd296 追従の依存境界 | approved | [ruviform-b50dd296-rev-watch.md](./ruviform-b50dd296-rev-watch.md) |
-| DESIGN-9b9cf71e127revwatch | Ruviform 9b9cf71e 追従の依存境界 | approved | [ruviform-9b9cf71e-rev-watch.md](./ruviform-9b9cf71e-rev-watch.md) |
-| DESIGN-cdabcbfd127revwatch | Ruviform cdabcbfd 追従の依存境界 | approved | [ruviform-cdabcbfd-rev-watch.md](./ruviform-cdabcbfd-rev-watch.md) |
-| DESIGN-8ed7cd7d127revwatch | Ruviform 8ed7cd7d 追従の依存境界 | approved | [ruviform-8ed7cd7d-rev-watch.md](./ruviform-8ed7cd7d-rev-watch.md) |
-| DESIGN-al127-3fcdc3ed-pin | Ruviform 3fcdc3ed pin 追従の依存境界 | approved | [al127-ruviform-pin-3fcdc3ed.md](./al127-ruviform-pin-3fcdc3ed.md) |
 ## Settled <!-- doc-suite:settled-index -->
 
 | ID | Title | Status | File |
 | --- | --- | --- | --- |
 | DESIGN-034RNl7ph9ojvXsoInYjLx | Issue #149 変更影響ベース CI — AudioLens 分類規約・期待集合 Fail-Closed Gate・Shadow Mode 移行 | superseded | [impact-based-ci-issue-149.md](./impact-based-ci-issue-149.md) |
 | DESIGN-034yYLceYoIOUbV56hSfsg | 可視化・エクスポート設計 | superseded | [visualization-export.md](./visualization-export.md) |
-| DESIGN-829e6705fb3b23c08d | Ruviform a1dec6e1 追従設計 | approved | [ruviform-a1dec6e1-rev-watch.md](./ruviform-a1dec6e1-rev-watch.md) |
-| DESIGN-al274CloseoutEvaluation | Issue #274 closeout evidence evaluation の設計 | draft | [al274-closeout-evaluation.md](./al274-closeout-evaluation.md) |
-| DESIGN-ba0b25d4699a32d5f03b | Ruviform 8c1db4a3 追従設計 | approved | [ruviform-8c1db4a3-rev-watch.md](./ruviform-8c1db4a3-rev-watch.md) |
-| DESIGN-VxibNPMtkHUoSzNPFJPOgN | ruviform eea9e209 pin 追従の設計 | approved | [ruviform-eea9e209-rev-watch.md](./ruviform-eea9e209-rev-watch.md) |

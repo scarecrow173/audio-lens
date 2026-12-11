@@ -9,6 +9,11 @@ Directory: `docs/specs`
 | SPEC-034HiHWQhvLOEFEnriCF0A | shape-adaptive NCC dispatch (issue #71 P3) | draft | [adaptive-ncc-dispatch-issue-71-p3.md](./adaptive-ncc-dispatch-issue-71-p3.md) |
 | SPEC-034DXcFaOvk0LFMoPMjkaS | al-math 公開 API のバックエンド中立化と split re/im FFT 境界 | approved | [al-math-api-boundary.md](./al-math-api-boundary.md) |
 | SPEC-034EoHgAtLogjk6xxhiJWm | al-math vec プリミティブ集約と dsp ファサード経由の公開 | approved | [al-math-vec-primitives.md](./al-math-vec-primitives.md) |
+| SPEC-al127-3fcdc3ed-pin01 | Ruviform 3fcdc3ed pin 追従仕様 | approved | [al127-ruviform-pin-3fcdc3ed.md](./al127-ruviform-pin-3fcdc3ed.md) |
+| SPEC-al274CloseoutEvaluation | Issue #274 closeout evidence evaluation | proposed | [al274-closeout-evaluation.md](./al274-closeout-evaluation.md) |
+| SPEC-al274CloseoutReassessment | Issue #274 closeout evidence reassessment | proposed | [al274-closeout-reassessment.md](./al274-closeout-reassessment.md) |
+| SPEC-al274CostMatrixCompletion | Issue #274 controlled assurance-pack cost matrix completion | proposed | [al274-cost-matrix-completion.md](./al274-cost-matrix-completion.md) |
+| SPEC-al274Mp4TableOverall | Issue #274 MP4-TABLE-005 Property overall closure slice | proposed | [al274-mp4-table-overall.md](./al274-mp4-table-overall.md) |
 | SPEC-034yYltIfR72sgyFIMvsdh | 分析データセットスキーマ | proposed | [analysis-dataset.md](./analysis-dataset.md) |
 | SPEC-034yYlGGF9K5h2tGmQTOvS | 解析結果エクスポート | proposed | [analysis-export.md](./analysis-export.md) |
 | SPEC-034yYlrZw66KVKNEHErIn4 | 分析ジョブモデルとオーケストレーション | proposed | [analysis-job-model.md](./analysis-job-model.md) |
@@ -25,12 +30,14 @@ Directory: `docs/specs`
 | SPEC-034GsJJVWBOQmxiKManOlL | Artifact durability tiers and resume verification (issue #55) | approved | [durability-tiered-artifact-writes.md](./durability-tiered-artifact-writes.md) |
 | SPEC-034yYlEMw8LnaoJcOc4v9z | 高コスト詳細解析 | proposed | [expensive-analysis.md](./expensive-analysis.md) |
 | SPEC-034Rp2PraZGXQhVUwhn5KL | エクスポートパッケージのテキスト成果物可搬投影 | approved | [export-artifact-portability.md](./export-artifact-portability.md) |
+| SPEC-fgr8er1ZTGCLj1pib4Kj8H | Media Parser Property 起点の形式的検証境界: Kani / Property Test / Lean 検討範囲 (Issue #274) | proposed | [formal-verification-boundary.md](./formal-verification-boundary.md) |
+| SPEC-034FormalVerification256 | AudioLens 検証仕様書 (Verification Specification): WAV codec / MP4・AVI container / 形式判定・PCM 変換の Property・保証・検証設計 (Issue #256/#274/#278) | proposed | [formal-verification.md](./formal-verification.md) |
 | SPEC-034SmqnKZslN3lFq9I7ahH | Issue #158 Full CI 統一: 全実行化・共通 ci-summary Fail-Closed 集約・expected_sha 契約(安全な第一段階) | approved | [full-ci-ci-summary-issue-158.md](./full-ci-ci-summary-issue-158.md) |
 | SPEC-035guiAppMvp0000000000000 | GUI アプリ MVP 画面・操作仕様 | proposed | [gui-app-mvp.md](./gui-app-mvp.md) |
 | SPEC-034Z9kQmDatasetScen01 | Dataset tab→workspace driver-neutral scenario + AL 独立 oracle（AL#127） | approved | [issue-127-dataset-scenario.md](./issue-127-dataset-scenario.md) |
 | SPEC-AL127OBSNONINTERFERENCE | Issue #127 OBS 非干渉 oracle: Logging 状態が f64 解析・CLI JSON・Export に干渉しないこと | proposed | [issue-127-obs-noninterference.md](./issue-127-obs-noninterference.md) |
 | SPEC-034Y17EML4OKyeGCYsuFS8 | Issue #127 RF#628 consumer oracle: file-based f64 fidelity・長尺非回帰・gap/Validity | proposed | [issue-127-rf628-consumer-oracle.md](./issue-127-rf628-consumer-oracle.md) |
-| SPEC-034bAl189GuiMtx001 | Native al-desktop 機能 × 検証 lane 対応表（Issue #189 AC2） | proposed | [issue-189-native-gui-feature-matrix.md](./issue-189-native-gui-feature-matrix.md) |
+| SPEC-034bAl189GuiMtx001 | Native `al-desktop` 機能 × 検証 lane 対応表（Issue #189 AC2） | proposed | [issue-189-native-gui-feature-matrix.md](./issue-189-native-gui-feature-matrix.md) |
 | SPEC-034WsMa4H4RpNbIsbWENgu | Issue #199 docs/impl/ir・exp 管理 index を doc-maintenance で生成可能にする | approved | [issue-199-impl-index-generation.md](./issue-199-impl-index-generation.md) |
 | SPEC-034WuVtJ4jL3z3QSJ5v5RB | Issue #202 docs/impl/ir missing-section 本文補完 | approved | [issue-202-ir-missing-sections.md](./issue-202-ir-missing-sections.md) |
 | SPEC-034XpWEQMpT2Z7xn8JP2Nh | main CI hygiene/verify 失敗の修正(Issue #210) | approved | [issue-210-ci-failure-fix.md](./issue-210-ci-failure-fix.md) |
@@ -57,19 +64,33 @@ Directory: `docs/specs`
 | SPEC-034P3HtT4o8PMr9CfcRf9l | pre-migration baseline: 現行 golden・実メディア・性能の固定 | proposed | [pre-migration-baseline-golden.md](./pre-migration-baseline-golden.md) |
 | SPEC-034yYluri8PXVLEWU6M3qK | リファレンスアライン比較解析 | proposed | [reference-analysis.md](./reference-analysis.md) |
 | SPEC-034DlyJKMTXtsFFjEVd9w7 | 残存レビュー指摘と仕様適合の追跡 | proposed | [residual-compliance.md](./residual-compliance.md) |
+| SPEC-00d1aa2c127revwatch01 | Ruviform 00d1aa2c 追従仕様 | approved | [ruviform-00d1aa2c-rev-watch.md](./ruviform-00d1aa2c-rev-watch.md) |
+| SPEC-15a2d0ca127revwatch01 | Ruviform 15a2d0ca 追従仕様 | approved | [ruviform-15a2d0ca-rev-watch.md](./ruviform-15a2d0ca-rev-watch.md) |
 | SPEC-034VbY715KTXsTOz3r5xlf | ruviform pin 271e2d41 追従評価と Legacy WebView 棚卸し（AL#127） | approved | [ruviform-271e2d41-rev-watch.md](./ruviform-271e2d41-rev-watch.md) |
+| SPEC-daLUDIIQQJcOoCZnGFcerK | ruviform pin 36867def 追従評価（AL#127 pin 追従 slice） | approved | [ruviform-36867def-rev-watch.md](./ruviform-36867def-rev-watch.md) |
 | SPEC-034U1irN0QulZX3YeqAYVY | ruviform pin 54439fdc 追従と Spectrogram cell intensity の実窓検証（ruviform#463 consumer） | approved | [ruviform-463-spectrogram-intensity.md](./ruviform-463-spectrogram-intensity.md) |
 | SPEC-VTjFD9We5lvQrqihJN9FVo | ruviform pin 84d21641 追従と al-gui SemanticGuiTest scenario 採用（ruviform#464 Step C / AL#127） | approved | [ruviform-464-scenario-adoption.md](./ruviform-464-scenario-adoption.md) |
-| SPEC-wbaYvKekva0NN7wHt540LW | ruviform pin 87a7ba8f 追従評価（AL#127） | approved | [ruviform-87a7ba8f-rev-watch.md](./ruviform-87a7ba8f-rev-watch.md) |
+| SPEC-J2qM7eL4sN9xR5fV8kPt | Ruviform 4ad7e1e1 pin の追従評価 | approved | [ruviform-4ad7e1e1-rev-watch.md](./ruviform-4ad7e1e1-rev-watch.md) |
+| SPEC-wbaYvKekva0NN7wHt540LW | ruviform pin 87a7ba8f 追従評価（AL#127 pin 追従 slice） | approved | [ruviform-87a7ba8f-rev-watch.md](./ruviform-87a7ba8f-rev-watch.md) |
+| SPEC-66721351392754b0cda4 | Ruviform 8c1db4a3 追従仕様 | approved | [ruviform-8c1db4a3-rev-watch.md](./ruviform-8c1db4a3-rev-watch.md) |
+| SPEC-8ed7cd7d127revwatch01 | Ruviform 8ed7cd7d 追従仕様 | approved | [ruviform-8ed7cd7d-rev-watch.md](./ruviform-8ed7cd7d-rev-watch.md) |
+| SPEC-9b9cf71e127revwatch01 | Ruviform 9b9cf71e 追従仕様 | approved | [ruviform-9b9cf71e-rev-watch.md](./ruviform-9b9cf71e-rev-watch.md) |
+| SPEC-8ebead25b4a9b4cd70 | Ruviform a1dec6e1 追従仕様 | approved | [ruviform-a1dec6e1-rev-watch.md](./ruviform-a1dec6e1-rev-watch.md) |
 | SPEC-034Y1A2b3C4d5E6f7G8h9 | ruviform pin abb9f372 追従評価 + RF#628 consumer oracle（AL#127） | approved | [ruviform-abb9f372-rev-watch.md](./ruviform-abb9f372-rev-watch.md) |
 | SPEC-034XLU7bVQnduz0Pr4H8aI | ruviform pin ac10a2f7 追従評価（AL#127） | approved | [ruviform-ac10a2f7-rev-watch.md](./ruviform-ac10a2f7-rev-watch.md) |
 | SPEC-034VnTwTGyjylLQ7s4DigL | ruviform pin b02942c2 追従評価（AL#127） | approved | [ruviform-b02942c2-rev-watch.md](./ruviform-b02942c2-rev-watch.md) |
+| SPEC-b50dd296127revwatch01 | Ruviform b50dd296 追従仕様 | approved | [ruviform-b50dd296-rev-watch.md](./ruviform-b50dd296-rev-watch.md) |
 | SPEC-034Z9kQmDatasetRevWatch01 | ruviform pin b6d0cc6a 追従評価（AL#127 dataset-scenario slice） | approved | [ruviform-b6d0cc6a-rev-watch.md](./ruviform-b6d0cc6a-rev-watch.md) |
 | SPEC-034XCOYQWCk6bOeIZofauh | ruviform pin c6e4f334 追従評価（AL#127） | approved | [ruviform-c6e4f334-rev-watch.md](./ruviform-c6e4f334-rev-watch.md) |
 | SPEC-034YnFfBgevMiuCJ5T6H98 | ruviform pin cbcc8343 追従評価（AL#127） | approved | [ruviform-cbcc8343-rev-watch.md](./ruviform-cbcc8343-rev-watch.md) |
+| SPEC-cdabcbfd127revwatch01 | Ruviform cdabcbfd 追従仕様 | approved | [ruviform-cdabcbfd-rev-watch.md](./ruviform-cdabcbfd-rev-watch.md) |
 | SPEC-8cAy4DVGaJhpVS3KXAB999 | ruviform pin e4c9f6f0 追従評価（AL#127 pin 追従 slice） | approved | [ruviform-e4c9f6f0-rev-watch.md](./ruviform-e4c9f6f0-rev-watch.md) |
 | SPEC-034YaQQiC29QG0oPeT4iVS | ruviform pin eafe0a08 追従評価（AL#127） | approved | [ruviform-eafe0a08-rev-watch.md](./ruviform-eafe0a08-rev-watch.md) |
+| SPEC-hDvlkUICOQWZbnaQJCKBFW | ruviform pin eea9e209 追従評価（AL#127 pin 追従 slice） | approved | [ruviform-eea9e209-rev-watch.md](./ruviform-eea9e209-rev-watch.md) |
+| SPEC-PWbXQpLqdHgEPCAkjGvEZd | ruviform pin ef848f5c 追従評価（AL#127 pin 追従 slice） | approved | [ruviform-ef848f5c-rev-watch.md](./ruviform-ef848f5c-rev-watch.md) |
+| SPEC-eSNMYqSsiqUlWyjfftTcF | ruviform pin f4d1334e 追従評価（AL#127 pin 追従 slice） | approved | [ruviform-f4d1334e-rev-watch.md](./ruviform-f4d1334e-rev-watch.md) |
 | SPEC-034VFSKyms68sXggutXJmw | ruviform pin fd1d4d5f 追従評価（AL#127） | approved | [ruviform-fd1d4d5f-rev-watch.md](./ruviform-fd1d4d5f-rev-watch.md) |
+| SPEC-BQ4aFyd0Pc8kV2nM6wLe | Ruviform ffc2aecb pin の追従評価 | approved | [ruviform-ffc2aecb-rev-watch.md](./ruviform-ffc2aecb-rev-watch.md) |
 | SPEC-034P3nkrA1BoZbYjM3OrQ3 | Ruviform 基盤移行の要求仕様 | approved | [ruviform-foundation-migration.md](./ruviform-foundation-migration.md) |
 | SPEC-o0wlzeWCSUPIniAFtwqSCc | Ruviform Git 依存の Cargo.lock 正本化 | approved | [ruviform-lockfile-source-of-truth.md](./ruviform-lockfile-source-of-truth.md) |
 | SPEC-GAQPlJtIjsPj8TdfBwrfIw | al-observability の SinkConfig::span_events 追従 (AL#127 / Ruviform #335) | approved | [ruviform-logging-span-events-compat.md](./ruviform-logging-span-events-compat.md) |
@@ -85,31 +106,9 @@ Directory: `docs/specs`
 | SPEC-034yYlGk2ZJyVWRZif4yP3 | 検証戦略とゴールデンFixture | proposed | [validation-strategy.md](./validation-strategy.md) |
 | SPEC-034yYlFytDPfSSaZovUrRo | 映像タイミングとAV同期 | proposed | [video-av-timing.md](./video-av-timing.md) |
 | SPEC-KeMjbsfCWwN7IG007JihND | al-gui webview host の driver-neutral API 移行（CI webview-verify 修正）(Issue #176) | approved | [webview-host-api-migration.md](./webview-host-api-migration.md) |
-| SPEC-034FormalVerification256 | formal verification (D 層) 導入: Property 起点の手法選択と WAV codec / MP4・AVI container 標的 (Issue #256) | proposed | [formal-verification.md](./formal-verification.md) |
-| SPEC-fgr8er1ZTGCLj1pib4Kj8H | Media Parser Property 起点の形式的検証境界: Kani / Property Test / Lean 検討範囲 (Issue #274) | proposed | [formal-verification-boundary.md](./formal-verification-boundary.md) |
 
-| SPEC-PWbXQpLqdHgEPCAkjGvEZd | ruviform pin ef848f5c 追従評価（AL#127 pin 追従 slice） | approved | [ruviform-ef848f5c-rev-watch.md](./ruviform-ef848f5c-rev-watch.md) |
-| SPEC-daLUDIIQQJcOoCZnGFcerK | ruviform pin 36867def 追従評価（AL#127 pin 追従 slice） | approved | [ruviform-36867def-rev-watch.md](./ruviform-36867def-rev-watch.md) |
-| SPEC-eSNMYqSsiqUlWyjfftTcF | ruviform pin f4d1334e 追従評価（AL#127 pin 追従 slice） | approved | [ruviform-f4d1334e-rev-watch.md](./ruviform-f4d1334e-rev-watch.md) |
-| SPEC-BQ4aFyd0Pc8kV2nM6wLe | Ruviform ffc2aecb pin の追従評価 | approved | [ruviform-ffc2aecb-rev-watch.md](./ruviform-ffc2aecb-rev-watch.md) |
-| SPEC-J2qM7eL4sN9xR5fV8kPt | Ruviform 4ad7e1e1 pin の追従評価 | approved | [ruviform-4ad7e1e1-rev-watch.md](./ruviform-4ad7e1e1-rev-watch.md) |
-| SPEC-00d1aa2c127revwatch01 | Ruviform 00d1aa2c 追従仕様 | approved | [ruviform-00d1aa2c-rev-watch.md](./ruviform-00d1aa2c-rev-watch.md) |
-| SPEC-al274CostMatrixCompletion | Issue #274 controlled assurance-pack cost matrix completion | proposed | [al274-cost-matrix-completion.md](./al274-cost-matrix-completion.md) |
-
-| SPEC-al274Mp4TableOverall | Issue #274 MP4-TABLE-005 Property overall closure slice | proposed | [al274-mp4-table-overall.md](./al274-mp4-table-overall.md) |
-| SPEC-al274CloseoutReassessment | Issue #274 closeout evidence reassessment | proposed | [al274-closeout-reassessment.md](./al274-closeout-reassessment.md) |
-| SPEC-15a2d0ca127revwatch01 | Ruviform 15a2d0ca 追従仕様 | approved | [ruviform-15a2d0ca-rev-watch.md](./ruviform-15a2d0ca-rev-watch.md) |
-| SPEC-b50dd296127revwatch01 | Ruviform b50dd296 追従仕様 | approved | [ruviform-b50dd296-rev-watch.md](./ruviform-b50dd296-rev-watch.md) |
-| SPEC-9b9cf71e127revwatch01 | Ruviform 9b9cf71e 追従仕様 | approved | [ruviform-9b9cf71e-rev-watch.md](./ruviform-9b9cf71e-rev-watch.md) |
-| SPEC-cdabcbfd127revwatch01 | Ruviform cdabcbfd 追従仕様 | approved | [ruviform-cdabcbfd-rev-watch.md](./ruviform-cdabcbfd-rev-watch.md) |
-| SPEC-8ed7cd7d127revwatch01 | Ruviform 8ed7cd7d 追従仕様 | approved | [ruviform-8ed7cd7d-rev-watch.md](./ruviform-8ed7cd7d-rev-watch.md) |
-| SPEC-al127-3fcdc3ed-pin01 | Ruviform 3fcdc3ed pin 追従仕様 | approved | [al127-ruviform-pin-3fcdc3ed.md](./al127-ruviform-pin-3fcdc3ed.md) |
 ## Settled <!-- doc-suite:settled-index -->
 
 | ID | Title | Status | File |
 | --- | --- | --- | --- |
 | SPEC-034yYlFXqQaDagzQr4eXWW | 可視化データセット | superseded | [visualization-dataset.md](./visualization-dataset.md) |
-| SPEC-8ebead25b4a9b4cd70 | Ruviform a1dec6e1 追従仕様 | approved | [ruviform-a1dec6e1-rev-watch.md](./ruviform-a1dec6e1-rev-watch.md) |
-| SPEC-al274CloseoutEvaluation | Issue #274 closeout evidence evaluation | proposed | [al274-closeout-evaluation.md](./al274-closeout-evaluation.md) |
-| SPEC-66721351392754b0cda4 | Ruviform 8c1db4a3 追従仕様 | approved | [ruviform-8c1db4a3-rev-watch.md](./ruviform-8c1db4a3-rev-watch.md) |
-| SPEC-hDvlkUICOQWZbnaQJCKBFW | ruviform pin eea9e209 追従評価（AL#127 pin 追従 slice） | approved | [ruviform-eea9e209-rev-watch.md](./ruviform-eea9e209-rev-watch.md) |
