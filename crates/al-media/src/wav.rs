@@ -886,6 +886,182 @@ mod proofs {
         );
     }
 
+    const WAV_STREAM_BYTE_ALPHABET: [u8; 8] = [0x00, 0x01, 0x7f, 0x80, 0xfe, 0xff, 0x55, 0xaa];
+
+    fn wav_stream_byte(selector: u8) -> u8 {
+        WAV_STREAM_BYTE_ALPHABET[usize::from(selector & 7)]
+    }
+
+    fn symbolic_wav_stream_storage() -> [u8; 32] {
+        let selectors: [u8; 32] = kani::any();
+        [
+            wav_stream_byte(selectors[0]),
+            wav_stream_byte(selectors[1]),
+            wav_stream_byte(selectors[2]),
+            wav_stream_byte(selectors[3]),
+            wav_stream_byte(selectors[4]),
+            wav_stream_byte(selectors[5]),
+            wav_stream_byte(selectors[6]),
+            wav_stream_byte(selectors[7]),
+            wav_stream_byte(selectors[8]),
+            wav_stream_byte(selectors[9]),
+            wav_stream_byte(selectors[10]),
+            wav_stream_byte(selectors[11]),
+            wav_stream_byte(selectors[12]),
+            wav_stream_byte(selectors[13]),
+            wav_stream_byte(selectors[14]),
+            wav_stream_byte(selectors[15]),
+            wav_stream_byte(selectors[16]),
+            wav_stream_byte(selectors[17]),
+            wav_stream_byte(selectors[18]),
+            wav_stream_byte(selectors[19]),
+            wav_stream_byte(selectors[20]),
+            wav_stream_byte(selectors[21]),
+            wav_stream_byte(selectors[22]),
+            wav_stream_byte(selectors[23]),
+            wav_stream_byte(selectors[24]),
+            wav_stream_byte(selectors[25]),
+            wav_stream_byte(selectors[26]),
+            wav_stream_byte(selectors[27]),
+            wav_stream_byte(selectors[28]),
+            wav_stream_byte(selectors[29]),
+            wav_stream_byte(selectors[30]),
+            wav_stream_byte(selectors[31]),
+        ]
+    }
+
+    const WAV_STREAM_CHANNELS: u16 = 2;
+    const WAV_STREAM_FRAMES: usize = 2;
+    const WAV_STREAM_SAMPLES: usize = WAV_STREAM_CHANNELS as usize * WAV_STREAM_FRAMES;
+
+    fn wav_stream_fmt<const WIDTH: usize>(format_tag: u16, bits_per_sample: u16) -> FmtChunk {
+        let block_align = (WIDTH * WAV_STREAM_CHANNELS as usize) as u16;
+        FmtChunk {
+            format_tag,
+            channels: WAV_STREAM_CHANNELS,
+            sample_rate: 48_000,
+            byte_rate: 48_000 * u32::from(block_align),
+            block_align,
+            bits_per_sample,
+        }
+    }
+
+    fn verify_wav_pcm_stream_order<const WIDTH: usize>(
+        format_tag: u16,
+        bits_per_sample: u16,
+        expected_format: SampleFormat,
+        codec: &str,
+        data: &[u8],
+        expected_sample_bits: impl Fn([u8; WIDTH]) -> Option<u64>,
+    ) {
+        let fmt = wav_stream_fmt::<WIDTH>(format_tag, bits_per_sample);
+        let (format, actual_codec, samples) =
+            decode_samples(&fmt, data).expect("valid fixed small WAV PCM stream must decode");
+        assert_eq!(format, expected_format);
+        assert_eq!(actual_codec, codec);
+        assert_eq!(samples.len(), WAV_STREAM_SAMPLES);
+        for i in 0..WAV_STREAM_SAMPLES {
+            let bytes: [u8; WIDTH] = data[i * WIDTH..(i + 1) * WIDTH].try_into().unwrap();
+            match expected_sample_bits(bytes) {
+                Some(bits) => assert_eq!(samples[i].to_bits(), bits),
+                None => assert!(wav_pcm_f64_bits_are_nan(samples[i].to_bits())),
+            }
+        }
+        assert!(decode_samples(&fmt, &data[..data.len() - 1]).is_err());
+    }
+
+    #[kani::proof]
+    #[kani::unwind(10)]
+    fn wav_decode_samples_stream_order_width8_bounded_exact() {
+        let storage = symbolic_wav_stream_storage();
+        verify_wav_pcm_stream_order::<1>(
+            1,
+            8,
+            SampleFormat::PcmU8,
+            "pcm_u8",
+            &storage[..WAV_STREAM_SAMPLES],
+            |bytes| Some(expected_wav_pcm_u8_sample(bytes[0]).to_bits()),
+        );
+    }
+
+    #[kani::proof]
+    #[kani::unwind(10)]
+    fn wav_decode_samples_stream_order_width16_bounded_exact() {
+        let storage = symbolic_wav_stream_storage();
+        verify_wav_pcm_stream_order::<2>(
+            1,
+            16,
+            SampleFormat::PcmS16,
+            "pcm_s16le",
+            &storage[..WAV_STREAM_SAMPLES * 2],
+            |bytes| Some(expected_wav_pcm_signed_le_sample::<2>(bytes).to_bits()),
+        );
+    }
+
+    #[kani::proof]
+    #[kani::unwind(10)]
+    fn wav_decode_samples_stream_order_width24_bounded_exact() {
+        let storage = symbolic_wav_stream_storage();
+        verify_wav_pcm_stream_order::<3>(
+            1,
+            24,
+            SampleFormat::PcmS24,
+            "pcm_s24le",
+            &storage[..WAV_STREAM_SAMPLES * 3],
+            |bytes| Some(expected_wav_pcm_signed_le_sample::<3>(bytes).to_bits()),
+        );
+    }
+
+    #[kani::proof]
+    #[kani::unwind(10)]
+    fn wav_decode_samples_stream_order_width32_bounded_exact() {
+        let storage = symbolic_wav_stream_storage();
+        verify_wav_pcm_stream_order::<4>(
+            1,
+            32,
+            SampleFormat::PcmS32,
+            "pcm_s32le",
+            &storage[..WAV_STREAM_SAMPLES * 4],
+            |bytes| Some(expected_wav_pcm_signed_le_sample::<4>(bytes).to_bits()),
+        );
+    }
+
+    #[kani::proof]
+    #[kani::unwind(24)]
+    fn wav_decode_samples_stream_order_float32_bounded_exact() {
+        let storage = symbolic_wav_stream_storage();
+        verify_wav_pcm_stream_order::<4>(
+            3,
+            32,
+            SampleFormat::Float32,
+            "pcm_f32le",
+            &storage[..WAV_STREAM_SAMPLES * 4],
+            |bytes| {
+                let wire = expected_wav_pcm_f32_wire_bits(bytes);
+                let input_is_nan = ((wire >> 23) & 0xff) == 0xff && (wire & 0x7f_ffff) != 0;
+                if input_is_nan {
+                    None
+                } else {
+                    Some(expected_wav_pcm_f32_widened_non_nan_bits(bytes))
+                }
+            },
+        );
+    }
+
+    #[kani::proof]
+    #[kani::unwind(10)]
+    fn wav_decode_samples_stream_order_float64_bounded_exact() {
+        let storage = symbolic_wav_stream_storage();
+        verify_wav_pcm_stream_order::<8>(
+            3,
+            64,
+            SampleFormat::Float64,
+            "pcm_f64le",
+            &storage[..WAV_STREAM_SAMPLES * 8],
+            |bytes| Some(expected_wav_pcm_f64_wire_bits(bytes)),
+        );
+    }
+
     #[kani::proof]
     fn wav_riff_size_file_len_exact() {
         let riff_size: u32 = kani::any();

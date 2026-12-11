@@ -197,8 +197,8 @@ mise run test-formal-kani   # Kani bounded proofs, environment-gated
   `~/.local/bin`. Without it the harness fails closed to `not_run`.
   The solver is proof technology only — it does not narrow the input
   domain, oracle, or boundary.
-- The runner's `HARNESSES` array is the registry: 179 harnesses
-  (160 local proofs + 19 legacy inventory). The consolidated Property/cost matrix is
+- The runner's `HARNESSES` array is the registry: 185 harnesses
+  (166 local proofs + 19 legacy inventory). The consolidated Property/cost matrix is
   `evidence/al274-kani-coverage-matrix/coverage-matrix.json`; local proof
   Pass applies only to the declared input domain/bound/boundary and must not
   be read as dynamic arbitrary length, parser integration, public API
@@ -224,6 +224,11 @@ mise run test-formal-kani   # Kani bounded proofs, environment-gated
   `AL_KANI_HARNESS_GROUP="wav-pcm-float-conversion"` selects the two Required
   WAV-PCM-CONV-007 float conversion subboundary proofs
   (`wav_pcm_float32_sample_exact` and `wav_pcm_float64_sample_exact`);
+  `AL_KANI_HARNESS_GROUP="wav-pcm-stream-order"` selects the six Required
+  WAV-PCM-CONV-007 decode stream-order proofs
+  (`wav_decode_samples_stream_order_width8/16/24/32_bounded_exact`,
+  `wav_decode_samples_stream_order_float32_bounded_exact`, and
+  `wav_decode_samples_stream_order_float64_bounded_exact`);
   `AL_KANI_HARNESS_GROUP="wav-writer-integer-encode"` selects the three Required
   WAV-PCM-CONV-007 writer integer scalar proofs
   (`wav_writer_integer_sample_width16/24/32_exact`);
@@ -567,6 +572,18 @@ mise run test-formal-kani   # Kani bounded proofs, environment-gated
   parser integration, diagnostics, I/O, allocation, or public API no-panic.
   See `evidence/al274-wav-pcm-conversion-proof/` and
   `evidence/al274-wav-float-conversion-proof/` for boundary and mutation evidence.
+- For a change to WAV `decode_samples` stream composition (sample ordering,
+  width/format_tag dispatch, or the mid-frame guard), run
+  `AL_KANI_HARNESS_GROUP=wav-pcm-stream-order AL_KANI_TIMEOUT_MS=600000 mise run test-formal-kani`.
+  Require a `pass` lane and `VERIFICATION:- SUCCESSFUL` from each raw log;
+  record elapsed time and peak RSS. The six proofs cover the fixed stereo
+  two-frame (4 samples) × 6 layout domain on an 8-value byte alphabet,
+  checking per-position `samples[i]` bits against the shared scalar oracles,
+  `sample_format`/`codec`, and mid-frame rejection. They do not cover
+  arbitrary channel/frame counts, arbitrary-length streams, the full byte
+  domain, symbolic fmt fields, chunk scan/parser integration, writer encode,
+  diagnostics, I/O, allocation, or public API no-panic. See
+  `evidence/al274-wav-pcm-stream-order-proof/` for boundary and mutation evidence.
 - For a change to WAV S16/S24/S32 writer sample conversion, run
   `AL_KANI_HARNESS_GROUP=wav-writer-integer-encode AL_KANI_TIMEOUT_MS=600000 mise run test-formal-kani`.
   Require a `pass` lane and `VERIFICATION:- SUCCESSFUL` from each raw log;

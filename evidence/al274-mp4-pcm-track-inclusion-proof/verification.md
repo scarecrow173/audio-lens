@@ -96,7 +96,7 @@ compressed codec、diagnostics、I/O、allocation、公開 API 全体 no-panic �
 比較対象として、同じ 4-entry/len≤4 shape の `mp4_first_pcm_selection_bounded_len_exact`
 や declaration/capability proof と同程度の cost であり、bounded tail-window 系
 （len 64 で約 2.91 GB）とは input domain が異なるため直接の速度比は計算しない。
-len 65..=72 延伸試行の canary/diagnostic 実測（RSS 5.04〜5.80 GiB 超過）は
+len 65..=72 延伸試行の canary/diagnostic 実測（RSS 約 4.81〜5.53 GiB 超過）は
 [slice 選定の経緯](boundary-analysis.md)に記録した。
 
 ## Coverage matrix

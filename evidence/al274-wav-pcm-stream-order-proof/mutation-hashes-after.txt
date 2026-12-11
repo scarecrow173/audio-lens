@@ -1,0 +1,5 @@
+# wav.rs pre-mutation sha256 (== post-revert, byte-for-byte verified)
+69bed0ecae5eb7b34f9c3f5d3f6fdee1b6bba0c411eae3cc83522b154a4bcf30 *crates/al-media/src/wav.rs
+613260daa70c6cae58c5ed62aa1612a8821f18e7e1c642c15831fa2283927b8f *tools/run-formal-kani.mjs
+acb8e33f8b281ebf7d0f9f389cd1fef77727fb1e5a32d713b27cf52ef053300a *evidence/al274-kani-coverage-matrix/build-matrix.mjs
+a84219a2a448f5ddb1678a49e751997b733da89b411bbb14df234b582e63f531 *evidence/al274-kani-coverage-matrix/validate-matrix.mjs

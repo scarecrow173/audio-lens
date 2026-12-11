@@ -115,7 +115,7 @@ open draft PR #281 は main に統合されていないが、WAV-RANGE-008 の r
 
 ## main 統合済み proof slice 群の知見
 
-PR #282 以降、WAV range、chunk scan、PCM layout scalar validation、format signature、MP4 box/scan/table chunk-map/PCM declaration/PCM extraction scalar/stream-copy、AVI chunk/movi/stream/strf/wb/timing arithmetic の local proof が段階的に統合された。現行 registry は canonical harness 179 件（local proof 160 件、legacy inventory 19 件）である。`header_reads_valid_ranges_slice_exact` と `header_reads_invalid_ranges_error` は WAV-RANGE-008 の exact replacement へ置き換えられて退役した。
+PR #282 以降、WAV range、chunk scan、PCM layout scalar validation、format signature、MP4 box/scan/table chunk-map/PCM declaration/PCM extraction scalar/stream-copy、AVI chunk/movi/stream/strf/wb/timing arithmetic の local proof が段階的に統合された。現行 registry は canonical harness 185 件（local proof 166 件、legacy inventory 19 件）である。`header_reads_valid_ranges_slice_exact` と `header_reads_invalid_ranges_error` は WAV-RANGE-008 の exact replacement へ置き換えられて退役した。
 
 主な local proof の最新の非 mutation pass evidence は、概ね次の範囲にある。
 
@@ -219,7 +219,7 @@ mutation evidence が重要なのは、proof が単に何も検査していな�
 
 ## spike harness と正式 proof の分離
 
-`spike_` 12 件は runner registryの canonical 179 件に含まれない。spike は ablation、solver 実験、no-stub baseline、stub 組合せの比較に使う。正式 proof と同じ表に混ぜると、採用済み保証と実験結果の区別が失われる。
+`spike_` 12 件は runner registryの canonical 185 件に含まれない。spike は ablation、solver 実験、no-stub baseline、stub 組合せの比較に使う。正式 proof と同じ表に混ぜると、採用済み保証と実験結果の区別が失われる。
 
 分離の運用は次である。
 
@@ -424,6 +424,20 @@ peak RSS 約 1.13 GiB で、`pcm_supported_width` の zero-channel/zero-rate gua
 [evidence](../../evidence/al274-mp4-pcm-track-inclusion-proof/verification.md) を参照）。
 track 列挙を越える filter 振る舞い、prefix 長 5 以降、任意長 Vec、parser integration
 whole-call は引き続き未証明である。
+
+C6 以外の残 Required/NotRun を監査した slice では、WAV-PCM-CONV-007 の production
+`decode_samples` stream-order 合成を対象にした `wav-pcm-stream-order` group 6 proof
+（`wav_decode_samples_stream_order_{width8,width16,width24,width32,float32,float64}_bounded_exact`）
+を追加した。scalar conversion proof が所有する per-sample 全 bit pattern に対し、本 group は
+固定 stereo 2 frame（4 samples）× 6 layout の alphabet byte domain で `samples[i]` の
+wire 位置対応・`sample_format`/`codec`・frame 境界違反の mid-frame 拒否を独立 oracle と照合する。
+post-revert 実測は group 合計約 119 秒・max observed RSS 635888 KiB で、`decode_samples` の
+s16 dispatch byte order を `[raw[0], raw[1]]` から `[raw[1], raw[0]]` へ反転する mutation を
+width16 proof が `assertion failed: samples[i].to_bits() == bits` で検出した（scalar proof は
+helper を直接呼ぶため検出できない合成層の defect）。実測値は
+[evidence](../../evidence/al274-wav-pcm-stream-order-proof/verification.md) を参照。
+任意 channel/frame 数・任意長 stream・alphabet 外 byte domain・fmt symbolic・
+chunk scan/parser integration whole-call は引き続き未証明である。
 
 C1/C2/C5 prefix-transition proof では、harness 内の input generation loop 自体が unwinding assertion を
 失敗させた。固定長 input は loop で埋めるより明示的な配列要素へ展開した方が、unwind budget と solver costを
