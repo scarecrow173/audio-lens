@@ -78,7 +78,7 @@ top-level keys:
 ## 分類結果
 
 - canonical harness: 185
-- canonical local proof: 166（106 group、全件 Pass evidence）
+- canonical local proof: 166（101 group、全件 Pass evidence）
 - legacy inventory: 19（`detect_format_signature_rules` だけ Pass、残り 18 は timeout/NotRun inventory）
 - spike excluded: 12
 - 正規 proptest: 14
