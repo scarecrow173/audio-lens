@@ -10,19 +10,19 @@
       "bad": true,
       "timedOut": false,
       "status": 1,
-      "started_at": "2026-12-03T17:41:47.703Z",
-      "ended_at": "2026-12-03T17:41:51.387Z",
-      "elapsed_ms": 3684,
-      "max_rss_kb": 271000,
+      "started_at": "2026-12-11T07:41:00.421Z",
+      "ended_at": "2026-12-11T07:41:05.222Z",
+      "elapsed_ms": 4801,
+      "max_rss_kb": 290844,
       "peak_memory_measurement": "/usr/bin/time -v",
-      "tail": "\tSwaps: 0\n\tFile system inputs: 0\n\tFile system outputs: 125968\n\tSocket messages sent: 0\n\tSocket messages received: 0\n\tSignals delivered: 0\n\tPage size (bytes): 4096\n\tExit status: 1"
+      "tail": "\tSwaps: 0\n\tFile system inputs: 0\n\tFile system outputs: 146504\n\tSocket messages sent: 0\n\tSocket messages received: 0\n\tSignals delivered: 0\n\tPage size (bytes): 4096\n\tExit status: 1"
     }
   ],
   "cost_summary": {
     "selected_proofs": 1,
     "verified_proofs": 0,
-    "total_elapsed_ms": 3684,
-    "max_observed_rss_kb": 271000,
+    "total_elapsed_ms": 4801,
+    "max_observed_rss_kb": 290844,
     "rss_measured_proofs": 1,
     "peak_memory_measurement": "/usr/bin/time -v"
   }

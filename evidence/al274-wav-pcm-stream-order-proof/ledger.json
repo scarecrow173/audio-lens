@@ -1,0 +1,115 @@
+{
+  "schema": "al274-wav-stream-order-ledger/v1",
+  "base_head_sha": "09e3b08767578a090f900e9b8414a8fa9b1d1c8e",
+  "tested_state": "implementation/proof head is the test(formal) commit of this slice; evidence commits add only logs, audit metadata, and references. The audit manifest records canonical committed blob bytes for the evidence artifacts. A commit cannot contain its own commit id; the exact final PR head is recorded in the PR body after push, while this manifest pins artifact bytes and the implementation/proof head.",
+  "normal_verification_log": "normal-verification.log",
+  "canonical_kani": {
+    "groups": ["wav-pcm-stream-order"],
+    "verdict_paths": ["kani-post-revert/verdict.json"],
+    "raw_logs": [
+      "kani-post-revert/kani-wav_decode_samples_stream_order_width8_bounded_exact.txt",
+      "kani-post-revert/kani-wav_decode_samples_stream_order_width16_bounded_exact.txt",
+      "kani-post-revert/kani-wav_decode_samples_stream_order_width24_bounded_exact.txt",
+      "kani-post-revert/kani-wav_decode_samples_stream_order_width32_bounded_exact.txt",
+      "kani-post-revert/kani-wav_decode_samples_stream_order_float32_bounded_exact.txt",
+      "kani-post-revert/kani-wav_decode_samples_stream_order_float64_bounded_exact.txt"
+    ],
+    "exit": 0,
+    "verdict": "pass",
+    "verification": "SUCCESSFUL",
+    "harnesses": [
+      {
+        "harness": "wav_decode_samples_stream_order_width8_bounded_exact",
+        "elapsed_ms": 18100,
+        "max_rss_kb": 634168
+      },
+      {
+        "harness": "wav_decode_samples_stream_order_width16_bounded_exact",
+        "elapsed_ms": 19588,
+        "max_rss_kb": 634300
+      },
+      {
+        "harness": "wav_decode_samples_stream_order_width24_bounded_exact",
+        "elapsed_ms": 20588,
+        "max_rss_kb": 635240
+      },
+      {
+        "harness": "wav_decode_samples_stream_order_width32_bounded_exact",
+        "elapsed_ms": 21196,
+        "max_rss_kb": 634592
+      },
+      {
+        "harness": "wav_decode_samples_stream_order_float32_bounded_exact",
+        "elapsed_ms": 21783,
+        "max_rss_kb": 635888
+      },
+      {
+        "harness": "wav_decode_samples_stream_order_float64_bounded_exact",
+        "elapsed_ms": 18231,
+        "max_rss_kb": 633652
+      }
+    ],
+    "timeout_ms": 600000,
+    "timed_out": false,
+    "budget": "each proof under 600000 ms and peak RSS under 4194304 KiB (4 GiB)"
+  },
+  "pre_mutation_runs": {
+    "canary": {
+      "verdict_path": "kani-canary/verdict.json",
+      "note": "pre-mutation confirming run of the new proofs; canonical evidence is the post-revert lane",
+      "harnesses": [
+        "wav_decode_samples_stream_order_width8_bounded_exact",
+        "wav_decode_samples_stream_order_width16_bounded_exact",
+        "wav_decode_samples_stream_order_width24_bounded_exact",
+        "wav_decode_samples_stream_order_width32_bounded_exact",
+        "wav_decode_samples_stream_order_float32_bounded_exact",
+        "wav_decode_samples_stream_order_float64_bounded_exact"
+      ],
+      "total_elapsed_ms": 122002,
+      "max_observed_rss_kb": 636196
+    },
+    "abandoned_frontier_extension": {
+      "note": "MP4-PCM-EXTRACT-007 C6 len 65..=72 bounded tail-window extension was evaluated before this slice and abandoned: singleton-len x symbolic-position-1 split still exceeded the 4194304 KiB RSS budget (len65 5043516 KiB, len66 5161788 KiB, len72 5800380 KiB; all verification SUCCESSFUL). len65+ remains honestly NotRun. Slice selection then moved to the WAV-PCM-CONV-007 decode_samples stream-order composition, the smallest coherent Required/NotRun advance outside C6.",
+      "evidence": "../al274-mp4-pcm-track-inclusion-proof/boundary-analysis.md"
+    }
+  },
+  "mutation": {
+    "patch": "mutation-byte-order-swap.diff",
+    "verdict_path": "kani-mutation/verdict.json",
+    "raw_logs": [
+      "kani-mutation/kani-wav_decode_samples_stream_order_width8_bounded_exact.txt",
+      "kani-mutation/kani-wav_decode_samples_stream_order_width16_bounded_exact.txt",
+      "kani-mutation/kani-wav_decode_samples_stream_order_width24_bounded_exact.txt",
+      "kani-mutation/kani-wav_decode_samples_stream_order_width32_bounded_exact.txt",
+      "kani-mutation/kani-wav_decode_samples_stream_order_float32_bounded_exact.txt",
+      "kani-mutation/kani-wav_decode_samples_stream_order_float64_bounded_exact.txt"
+    ],
+    "exit": 1,
+    "verdict": "fail",
+    "verification": "FAILED",
+    "total_elapsed_ms": 120949,
+    "max_observed_rss_kb": 635536,
+    "detection_basis": "semantic decode_samples s16 dispatch byte-order mutation ([raw[0], raw[1]] -> [raw[1], raw[0]]) detected by wav_decode_samples_stream_order_width16_bounded_exact via assertion failed: samples[i].to_bits() == bits (VERIFICATION:- FAILED); the other 5 layouts passed because their dispatch arms were untouched. Scalar per-sample conversion proofs cannot see this composition-layer defect because they call the decode_wav_pcm_*_sample helpers directly."
+  },
+  "revert": {
+    "check": "revert-check.txt",
+    "cmp_exit": 0,
+    "sha256": "69bed0ecae5eb7b34f9c3f5d3f6fdee1b6bba0c411eae3cc83522b154a4bcf30"
+  },
+  "coverage_matrix": {
+    "build_log": "build-matrix.log",
+    "validate_log": "validate-matrix.log",
+    "canonical_harnesses": 185,
+    "canonical_local": 166,
+    "deterministic_regressions": 23,
+    "controlled_pack_extension": [
+      "wav_decode_samples_stream_order_width8_bounded_exact",
+      "wav_decode_samples_stream_order_width16_bounded_exact",
+      "wav_decode_samples_stream_order_width24_bounded_exact",
+      "wav_decode_samples_stream_order_width32_bounded_exact",
+      "wav_decode_samples_stream_order_float32_bounded_exact",
+      "wav_decode_samples_stream_order_float64_bounded_exact"
+    ],
+    "controlled_pack_verdict": "NotRun"
+  }
+}
