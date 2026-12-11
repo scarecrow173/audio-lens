@@ -1,0 +1,180 @@
+{
+  "schema": "al274-mp4-shape-enum-ledger/v1",
+  "base_head_sha": "27f9ea085bd19d7c65f11998664c67a1a45b9481",
+  "tested_state": "implementation/proof head is the test(formal) commit of this slice; evidence commits add only logs, audit metadata, and references. The audit manifest records canonical committed blob bytes for the evidence artifacts. A commit cannot contain its own commit id; the exact final PR head is recorded in the PR body after push, while this manifest pins artifact bytes and the implementation/proof head.",
+  "normal_verification_log": "normal-verification.log",
+  "canonical_kani": {
+    "groups": ["mp4-pcm-decode-shape-enum"],
+    "verdict_paths": ["kani-post-revert/verdict.json"],
+    "raw_logs": [
+      "kani-post-revert/kani-mp4_decode_pcm_integer_shape_le3_width8_bounded_exact.txt",
+      "kani-post-revert/kani-mp4_decode_pcm_integer_shape_le3_width16_bounded_exact.txt",
+      "kani-post-revert/kani-mp4_decode_pcm_integer_shape_le3_width24_bounded_exact.txt",
+      "kani-post-revert/kani-mp4_decode_pcm_integer_shape_le3_width32_bounded_exact.txt",
+      "kani-post-revert/kani-mp4_decode_pcm_integer_shape_eq4_width8_bounded_exact.txt",
+      "kani-post-revert/kani-mp4_decode_pcm_integer_shape_eq4_width16_bounded_exact.txt",
+      "kani-post-revert/kani-mp4_decode_pcm_integer_shape_eq4_width24_bounded_exact.txt",
+      "kani-post-revert/kani-mp4_decode_pcm_integer_shape_eq4_width32_bounded_exact.txt",
+      "kani-post-revert/kani-mp4_decode_pcm_float_shape_le3_width32_bounded_exact.txt",
+      "kani-post-revert/kani-mp4_decode_pcm_float_shape_le3_width64_bounded_exact.txt",
+      "kani-post-revert/kani-mp4_decode_pcm_float_shape_eq4_width32_bounded_exact.txt",
+      "kani-post-revert/kani-mp4_decode_pcm_float_shape_eq4_width64_bounded_exact.txt"
+    ],
+    "exit": 0,
+    "verdict": "pass",
+    "verification": "SUCCESSFUL",
+    "timeout_ms": 600000,
+    "timed_out": false,
+    "budget": "each proof under 600000 ms and peak RSS under 4194304 KiB (4 GiB)",
+    "harnesses": [
+      {
+        "harness": "mp4_decode_pcm_integer_shape_le3_width8_bounded_exact",
+        "elapsed_ms": 24157,
+        "max_rss_kb": 555448
+      },
+      {
+        "harness": "mp4_decode_pcm_integer_shape_le3_width16_bounded_exact",
+        "elapsed_ms": 30239,
+        "max_rss_kb": 555912
+      },
+      {
+        "harness": "mp4_decode_pcm_integer_shape_le3_width24_bounded_exact",
+        "elapsed_ms": 38514,
+        "max_rss_kb": 553408
+      },
+      {
+        "harness": "mp4_decode_pcm_integer_shape_le3_width32_bounded_exact",
+        "elapsed_ms": 94749,
+        "max_rss_kb": 567640
+      },
+      {
+        "harness": "mp4_decode_pcm_integer_shape_eq4_width8_bounded_exact",
+        "elapsed_ms": 18379,
+        "max_rss_kb": 553608
+      },
+      {
+        "harness": "mp4_decode_pcm_integer_shape_eq4_width16_bounded_exact",
+        "elapsed_ms": 24612,
+        "max_rss_kb": 553708
+      },
+      {
+        "harness": "mp4_decode_pcm_integer_shape_eq4_width24_bounded_exact",
+        "elapsed_ms": 31793,
+        "max_rss_kb": 553292
+      },
+      {
+        "harness": "mp4_decode_pcm_integer_shape_eq4_width32_bounded_exact",
+        "elapsed_ms": 36875,
+        "max_rss_kb": 553140
+      },
+      {
+        "harness": "mp4_decode_pcm_float_shape_le3_width32_bounded_exact",
+        "elapsed_ms": 19823,
+        "max_rss_kb": 553800
+      },
+      {
+        "harness": "mp4_decode_pcm_float_shape_le3_width64_bounded_exact",
+        "elapsed_ms": 16986,
+        "max_rss_kb": 552796
+      },
+      {
+        "harness": "mp4_decode_pcm_float_shape_eq4_width32_bounded_exact",
+        "elapsed_ms": 17560,
+        "max_rss_kb": 553944
+      },
+      {
+        "harness": "mp4_decode_pcm_float_shape_eq4_width64_bounded_exact",
+        "elapsed_ms": 17316,
+        "max_rss_kb": 552540
+      }
+    ],
+    "cost_summary": {
+      "selected_proofs": 12,
+      "verified_proofs": 12,
+      "total_elapsed_ms": 371003,
+      "max_observed_rss_kb": 567640,
+      "rss_measured_proofs": 12,
+      "peak_memory_measurement": "/usr/bin/time -v"
+    }
+  },
+  "pre_mutation_runs": {
+    "canary": {
+      "verdict_path": "kani-canary/verdict.json",
+      "note": "pre-mutation confirming run of the new proofs; canonical evidence is the post-revert lane",
+      "harnesses": [
+        "mp4_decode_pcm_integer_shape_le3_width8_bounded_exact",
+        "mp4_decode_pcm_integer_shape_le3_width16_bounded_exact",
+        "mp4_decode_pcm_integer_shape_le3_width24_bounded_exact",
+        "mp4_decode_pcm_integer_shape_le3_width32_bounded_exact",
+        "mp4_decode_pcm_integer_shape_eq4_width8_bounded_exact",
+        "mp4_decode_pcm_integer_shape_eq4_width16_bounded_exact",
+        "mp4_decode_pcm_integer_shape_eq4_width24_bounded_exact",
+        "mp4_decode_pcm_integer_shape_eq4_width32_bounded_exact",
+        "mp4_decode_pcm_float_shape_le3_width32_bounded_exact",
+        "mp4_decode_pcm_float_shape_le3_width64_bounded_exact",
+        "mp4_decode_pcm_float_shape_eq4_width32_bounded_exact",
+        "mp4_decode_pcm_float_shape_eq4_width64_bounded_exact"
+      ],
+      "exit": 0,
+      "verdict": "pass",
+      "cost_summary": {
+        "selected_proofs": 12,
+        "verified_proofs": 12,
+        "total_elapsed_ms": 320500,
+        "max_observed_rss_kb": 566624,
+        "rss_measured_proofs": 12,
+        "peak_memory_measurement": "/usr/bin/time -v"
+      }
+    }
+  },
+  "mutation": {
+    "patch": "mutation-endian-dispatch-swap.diff",
+    "verdict_path": "kani-mutation/verdict.json",
+    "raw_logs": [
+      "kani-mutation/kani-mp4_decode_pcm_integer_shape_le3_width8_bounded_exact.txt",
+      "kani-mutation/kani-mp4_decode_pcm_integer_shape_le3_width16_bounded_exact.txt",
+      "kani-mutation/kani-mp4_decode_pcm_integer_shape_le3_width24_bounded_exact.txt",
+      "kani-mutation/kani-mp4_decode_pcm_integer_shape_le3_width32_bounded_exact.txt",
+      "kani-mutation/kani-mp4_decode_pcm_integer_shape_eq4_width8_bounded_exact.txt",
+      "kani-mutation/kani-mp4_decode_pcm_integer_shape_eq4_width16_bounded_exact.txt",
+      "kani-mutation/kani-mp4_decode_pcm_integer_shape_eq4_width24_bounded_exact.txt",
+      "kani-mutation/kani-mp4_decode_pcm_integer_shape_eq4_width32_bounded_exact.txt",
+      "kani-mutation/kani-mp4_decode_pcm_float_shape_le3_width32_bounded_exact.txt",
+      "kani-mutation/kani-mp4_decode_pcm_float_shape_le3_width64_bounded_exact.txt",
+      "kani-mutation/kani-mp4_decode_pcm_float_shape_eq4_width32_bounded_exact.txt",
+      "kani-mutation/kani-mp4_decode_pcm_float_shape_eq4_width64_bounded_exact.txt"
+    ],
+    "exit": 1,
+    "verdict": "fail",
+    "verification": "FAILED",
+    "total_elapsed_ms": 238715,
+    "max_observed_rss_kb": 555240,
+    "detection_basis": "semantic decode_pcm_integer_sample endian dispatch inversion (if big_endian -> if !big_endian) detected by mp4_decode_pcm_integer_shape_{le3,eq4}_width{16,24,32} via per-position sample oracle assertion failure (VERIFICATION:- FAILED) because big_endian is symbolic so both endian regions produce reversed wire byte order; the two width8 proofs passed because a 1-byte sample has no byte order for the dispatch to affect, and the four float proofs passed because they use the separate decode_pcm_f32/f64_sample dispatch. Reverted byte-for-byte; post-revert canonical lane re-passed 12/12."
+  },
+  "revert": {
+    "check": "revert-check.txt",
+    "cmp_exit": 0,
+    "sha256": "31795902cb710205da17965f0f5d9b510f8887503300c07ec144f86263641d7f"
+  },
+  "coverage_matrix": {
+    "build_log": "build-matrix.log",
+    "validate_log": "validate-matrix.log",
+    "canonical_harnesses": 222,
+    "canonical_local": 203,
+    "deterministic_regressions": 23,
+    "controlled_pack_extension": [
+      "mp4_decode_pcm_integer_shape_le3_width8_bounded_exact",
+      "mp4_decode_pcm_integer_shape_le3_width16_bounded_exact",
+      "mp4_decode_pcm_integer_shape_le3_width24_bounded_exact",
+      "mp4_decode_pcm_integer_shape_le3_width32_bounded_exact",
+      "mp4_decode_pcm_integer_shape_eq4_width8_bounded_exact",
+      "mp4_decode_pcm_integer_shape_eq4_width16_bounded_exact",
+      "mp4_decode_pcm_integer_shape_eq4_width24_bounded_exact",
+      "mp4_decode_pcm_integer_shape_eq4_width32_bounded_exact",
+      "mp4_decode_pcm_float_shape_le3_width32_bounded_exact",
+      "mp4_decode_pcm_float_shape_le3_width64_bounded_exact",
+      "mp4_decode_pcm_float_shape_eq4_width32_bounded_exact",
+      "mp4_decode_pcm_float_shape_eq4_width64_bounded_exact"
+    ]
+  }
+}

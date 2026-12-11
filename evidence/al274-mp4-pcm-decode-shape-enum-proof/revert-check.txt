@@ -1,0 +1,5 @@
+pre-mutation  sha256: 31795902cb710205da17965f0f5d9b510f8887503300c07ec144f86263641d7f
+mutated      sha256: eda794ca00d1b942215a8549ea09b117a2673e0356ecc9b718f52f8a33998d98
+post-revert  sha256: 31795902cb710205da17965f0f5d9b510f8887503300c07ec144f86263641d7f
+cmp(mp4.rs, mp4.rs.before-mutation) exit: 0
+mutation diff: evidence/al274-mp4-pcm-decode-shape-enum-proof/mutation-endian-dispatch-swap.diff
