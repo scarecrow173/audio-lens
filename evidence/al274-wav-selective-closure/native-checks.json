@@ -3,35 +3,35 @@
     "task": "fmt",
     "exit_code": 0,
     "log": "evidence/al274-wav-selective-closure/native-fmt.txt",
-    "completed_at": "2026-12-11T19:22:49.000Z",
-    "source_sha256": "a8f2917c87c1bb196be4895b4e1daceaca55d19e36b91c936019abc25e613a44"
+    "completed_at": "2026-12-12T23:41:57.000Z",
+    "source_sha256": "a196754ca4b70e9b6d0636520427fa92188001e6772391aedb8561406d05e08d"
   },
   {
     "task": "check",
     "exit_code": 0,
     "log": "evidence/al274-wav-selective-closure/native-check.txt",
-    "completed_at": "2026-12-11T19:22:49.000Z",
-    "source_sha256": "a8f2917c87c1bb196be4895b4e1daceaca55d19e36b91c936019abc25e613a44"
+    "completed_at": "2026-12-12T23:42:15.000Z",
+    "source_sha256": "a196754ca4b70e9b6d0636520427fa92188001e6772391aedb8561406d05e08d"
   },
   {
     "task": "lint",
     "exit_code": 0,
     "log": "evidence/al274-wav-selective-closure/native-lint.txt",
-    "completed_at": "2026-12-11T19:22:49.000Z",
-    "source_sha256": "a8f2917c87c1bb196be4895b4e1daceaca55d19e36b91c936019abc25e613a44"
+    "completed_at": "2026-12-12T23:42:32.000Z",
+    "source_sha256": "a196754ca4b70e9b6d0636520427fa92188001e6772391aedb8561406d05e08d"
   },
   {
     "task": "test",
     "exit_code": 0,
     "log": "evidence/al274-wav-selective-closure/native-test.txt",
-    "completed_at": "2026-12-11T19:22:49.000Z",
-    "source_sha256": "a8f2917c87c1bb196be4895b4e1daceaca55d19e36b91c936019abc25e613a44"
+    "completed_at": "2026-12-12T23:43:14.000Z",
+    "source_sha256": "a196754ca4b70e9b6d0636520427fa92188001e6772391aedb8561406d05e08d"
   },
   {
     "task": "test-formal",
     "exit_code": 0,
     "log": "evidence/al274-wav-selective-closure/native-test-formal.txt",
-    "completed_at": "2026-12-11T19:22:49.000Z",
-    "source_sha256": "a8f2917c87c1bb196be4895b4e1daceaca55d19e36b91c936019abc25e613a44"
+    "completed_at": "2026-12-12T23:45:43.000Z",
+    "source_sha256": "a196754ca4b70e9b6d0636520427fa92188001e6772391aedb8561406d05e08d"
   }
 ]
