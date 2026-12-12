@@ -1,0 +1,9 @@
+pre-mutation  mp4.rs sha256: 8711003f04bc427f75ce66abb945d69b187fa11abdb9a88f4ca91d1b277345b4
+mutated       mp4.rs sha256: 2ddda23d1e4e31261415b81331cd78eb982249849cfe99d65ee7ff665ae34a61
+post-revert   mp4.rs sha256: 8711003f04bc427f75ce66abb945d69b187fa11abdb9a88f4ca91d1b277345b4
+
+pre-mutation == post-revert (byte-for-byte restore verified).
+Mutation: decode_pcm_bytes MidSample/MidFrame static reason literals swapped
+(mutation-mid-frame-reason-swap.diff). Detected by all 6 proofs via
+`assertion failed: reason == "PCM sample data ends mid-frame"` /
+`"PCM sample data ends mid-sample"` (kani-mutation/verdict.json, exit 1).

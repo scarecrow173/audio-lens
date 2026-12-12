@@ -11316,6 +11316,128 @@ mod proofs {
         );
     }
 
+    fn expected_decode_pcm_error_format<const WIDTH: usize>(
+        float: bool,
+        signed: bool,
+    ) -> SampleFormat {
+        match (float, WIDTH, signed) {
+            (true, 4, _) => SampleFormat::Float32,
+            (true, 8, _) => SampleFormat::Float64,
+            (false, 1, false) => SampleFormat::PcmU8,
+            (false, 1, true) => SampleFormat::PcmS8,
+            (false, 2, _) => SampleFormat::PcmS16,
+            (false, 3, _) => SampleFormat::PcmS24,
+            (false, 4, _) => SampleFormat::PcmS32,
+            _ => unreachable!("error proofs only cover supported widths"),
+        }
+    }
+
+    /// Bounded `(channels, data_len)` sweep of the production
+    /// `decode_pcm_bytes` validation-to-result mapping for one supported
+    /// sample width. Accept cases assert the returned sample count and
+    /// `SampleFormat` label; per-sample wire values stay with the
+    /// stream-order/shape-enum proofs.
+    fn verify_decode_pcm_error_mapping<const WIDTH: usize>(float: bool) {
+        let data = [0u8; 64];
+        let signed = if float { true } else { kani::any() };
+        let big_endian: bool = kani::any();
+        for &channels in &[0u16, 1, 2, 3] {
+            let channel_count = usize::from(channels);
+            let frame_width = WIDTH * channel_count;
+            let lens = [
+                0,
+                WIDTH.saturating_sub(1),
+                WIDTH,
+                WIDTH + 1,
+                frame_width.saturating_sub(1),
+                frame_width,
+                frame_width + WIDTH,
+                frame_width * 2,
+            ];
+            for (index, &len) in lens.iter().enumerate() {
+                if lens[..index].contains(&len) {
+                    continue;
+                }
+                let layout = PcmLayout {
+                    float,
+                    signed,
+                    big_endian,
+                    bits: (WIDTH * 8) as u16,
+                    channels,
+                    sample_rate: 48_000,
+                };
+                match expected_decode_pcm_validation(float, layout.bits, channels, len) {
+                    PcmDecodeValidation::Accept { width } => {
+                        assert_eq!(width, WIDTH);
+                        let Ok((samples, format)) = decode_pcm_bytes(&layout, &data[..len]) else {
+                            panic!("validation-accepted length must decode")
+                        };
+                        assert_eq!(samples.len(), len / width);
+                        assert_eq!(
+                            format,
+                            expected_decode_pcm_error_format::<WIDTH>(float, signed)
+                        );
+                    }
+                    PcmDecodeValidation::MidSample => {
+                        let Err(MediaError::Malformed { reason }) =
+                            decode_pcm_bytes(&layout, &data[..len])
+                        else {
+                            panic!("expected mid-sample malformed error")
+                        };
+                        assert_eq!(reason, "PCM sample data ends mid-sample");
+                    }
+                    PcmDecodeValidation::MidFrame => {
+                        let Err(MediaError::Malformed { reason }) =
+                            decode_pcm_bytes(&layout, &data[..len])
+                        else {
+                            panic!("expected mid-frame malformed error")
+                        };
+                        assert_eq!(reason, "PCM sample data ends mid-frame");
+                    }
+                    PcmDecodeValidation::UnsupportedWidth => {
+                        unreachable!("supported-width proofs never reach unsupported")
+                    }
+                }
+            }
+        }
+    }
+
+    #[kani::proof]
+    #[kani::unwind(48)]
+    fn mp4_decode_pcm_integer_error_width8_bounded_exact() {
+        verify_decode_pcm_error_mapping::<1>(false);
+    }
+
+    #[kani::proof]
+    #[kani::unwind(48)]
+    fn mp4_decode_pcm_integer_error_width16_bounded_exact() {
+        verify_decode_pcm_error_mapping::<2>(false);
+    }
+
+    #[kani::proof]
+    #[kani::unwind(48)]
+    fn mp4_decode_pcm_integer_error_width24_bounded_exact() {
+        verify_decode_pcm_error_mapping::<3>(false);
+    }
+
+    #[kani::proof]
+    #[kani::unwind(48)]
+    fn mp4_decode_pcm_integer_error_width32_bounded_exact() {
+        verify_decode_pcm_error_mapping::<4>(false);
+    }
+
+    #[kani::proof]
+    #[kani::unwind(48)]
+    fn mp4_decode_pcm_float_error_width32_bounded_exact() {
+        verify_decode_pcm_error_mapping::<4>(true);
+    }
+
+    #[kani::proof]
+    #[kani::unwind(48)]
+    fn mp4_decode_pcm_float_error_width64_bounded_exact() {
+        verify_decode_pcm_error_mapping::<8>(true);
+    }
+
     const CONNECTION_PREFIX_VALUES: [f64; 6] = [-32768.0, -1.0, 0.5, 1.5, 2.5, 12345.0];
 
     fn connection_integer_position(selector: u8) -> (usize, usize) {

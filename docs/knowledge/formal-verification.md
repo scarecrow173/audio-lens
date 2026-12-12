@@ -115,7 +115,7 @@ open draft PR #281 は main に統合されていないが、WAV-RANGE-008 の r
 
 ## main 統合済み proof slice 群の知見
 
-PR #282 以降、WAV range、chunk scan、PCM layout scalar validation、format signature、MP4 box/scan/table chunk-map/PCM declaration/PCM extraction scalar/stream-copy、AVI chunk/movi/stream/strf/wb/timing arithmetic の local proof が段階的に統合された。現行 registry は canonical harness 187 件（local proof 168 件、legacy inventory 19 件）である。`header_reads_valid_ranges_slice_exact` と `header_reads_invalid_ranges_error` は WAV-RANGE-008 の exact replacement へ置き換えられて退役した。
+PR #282 以降、WAV range、chunk scan、PCM layout scalar validation、format signature、MP4 box/scan/table chunk-map/PCM declaration/PCM extraction scalar/stream-copy、AVI chunk/movi/stream/strf/wb/timing arithmetic の local proof が段階的に統合された。現行 registry は canonical harness 228 件（local proof 209 件、legacy inventory 19 件）である。`header_reads_valid_ranges_slice_exact` と `header_reads_invalid_ranges_error` は WAV-RANGE-008 の exact replacement へ置き換えられて退役した。
 
 主な local proof の最新の非 mutation pass evidence は、概ね次の範囲にある。
 
@@ -219,7 +219,7 @@ mutation evidence が重要なのは、proof が単に何も検査していな�
 
 ## spike harness と正式 proof の分離
 
-`spike_` 12 件は runner registryの canonical 187 件に含まれない。spike は ablation、solver 実験、no-stub baseline、stub 組合せの比較に使う。正式 proof と同じ表に混ぜると、採用済み保証と実験結果の区別が失われる。
+`spike_` 12 件は runner registryの canonical 228 件に含まれない。spike は ablation、solver 実験、no-stub baseline、stub 組合せの比較に使う。正式 proof と同じ表に混ぜると、採用済み保証と実験結果の区別が失われる。
 
 分離の運用は次である。
 
@@ -570,6 +570,35 @@ stream・symbolic layout field・全 byte domain・error 経路 reason
 text・C1/C2 任意長 production connection・parser integration
 whole-call は引き続き未証明であり、MP4-PCM-EXTRACT-007 の overall
 verdict は NotRun のままである。
+
+続く slice では shape enum が明示的に残した error 経路のうち、
+`decode_pcm_bytes` の validation→MediaError 写像を対象にした
+`mp4-pcm-decode-error` group 6 proof を追加した。各 proof は
+concrete な `PcmLayout`（integer width8/16/24/32 は signed/
+big_endian を symbolic、float width32/64 は signed=true 固定で
+big_endian symbolic）で、channels{0,1,2,3} × frame 幅由来の
+data_len 候補（0・W-1・W・W+1・CW-1・CW・CW+W・2CW の重複除去、
+最大 48 byte）を concrete zero byte 列として sweep し、production
+`decode_pcm_bytes` を直接呼ぶ。分類の期待値は既存の独立 oracle
+`expected_decode_pcm_validation` を再利用し、Accept は
+`samples.len()==data_len/width` と `SampleFormat` label、
+MidSample/MidFrame は `MediaError::Malformed` variant と static
+reason text の exact 一致を照合する。unwind は proof ごとに 48 で、
+30 byte の reason literal memcmp が支配的である（shape-enum の
+12 より深いが、4 GiB budget・600 秒 timeout 内に収まる）。
+post-revert canonical lane は 6 proof 合計 507.339 秒・max RSS
+1,481,024 KiB で、MidSample/MidFrame の static reason literal を
+相互に swap する mutation を 6/6 proof が reason text assertion
+failure で検出した。byte-for-byte revert は sha256 で確認済み。
+実測値と境界は
+[evidence](../../evidence/al274-mp4-pcm-decode-error/verification.md)
+を参照。channels≥4・3 frame 以上の (channels,data_len) 組合せ・
+任意長 stream・全 byte domain・symbolic layout field・accept 経路の
+per-sample wire value（channels×frames>4 shape）・UnsupportedWidth
+経路の `format!` reason text（solver budget リスクで未証明）・
+C1/C2 任意長 production connection・parser integration whole-call
+は引き続き未証明であり、MP4-PCM-EXTRACT-007 の overall verdict は
+NotRun のままである。
 
 C1/C2/C5 prefix-transition proof では、harness 内の input generation loop 自体が unwinding assertion を
 失敗させた。固定長 input は loop で埋めるより明示的な配列要素へ展開した方が、unwind budget と solver costを

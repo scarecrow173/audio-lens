@@ -1,0 +1,106 @@
+{
+  "schema": "al274-mp4-decode-error-audit/v1",
+  "implementation_head_sha": "ce16718c50799867697fedba9684f06f915272ed",
+  "evidence_completion_parent_head_sha": "ce16718c50799867697fedba9684f06f915272ed",
+  "base_head_sha": "93c6cf68cb292ad3be95fdcb057b386512a2c20c",
+  "hash_encoding": {
+    "algorithm": "SHA-256",
+    "digest_format": "lowercase hex without prefix, escape marker, whitespace, or path separator",
+    "digest_pattern": "^[0-9a-f]{64}$",
+    "input_bytes": "committed Git blob bytes",
+    "path_format": "repo-relative UTF-8 path with forward slashes"
+  },
+  "evidence_scope": "The implementation, Kani harness, mutation evidence, and proof boundary are unchanged from implementation_head_sha. This audit schema records canonical committed blob bytes for the evidence artifacts. A commit cannot contain its own commit id; the exact final PR head is recorded in the PR body after push, while this manifest pins artifact bytes and the implementation/proof head.",
+  "command_results": {
+    "mise run fmt": {
+      "exit": 0,
+      "artifact": "normal-verification.log"
+    },
+    "mise run check al-media": {
+      "exit": 0,
+      "artifact": "normal-verification.log"
+    },
+    "mise run lint al-media": {
+      "exit": 0,
+      "artifact": "normal-verification.log"
+    },
+    "mise run test al-media": {
+      "exit": 0,
+      "artifact": "normal-verification.log"
+    },
+    "mise run test-formal": {
+      "exit": 0,
+      "artifact": "normal-verification.log"
+    },
+    "matrix build": {
+      "exit": 0,
+      "artifact": "build-matrix.log"
+    },
+    "matrix validator": {
+      "exit": 0,
+      "artifact": "validate-matrix.log"
+    },
+    "mise run measure-formal-cost-smoke": {
+      "exit": 0,
+      "artifact": "cost-smoke.log"
+    },
+    "mise exec -- prek run --all-files": {
+      "exit": 0,
+      "artifact": "prek.log"
+    },
+    "AL_KANI_HARNESS_GROUP=mp4-pcm-decode-error (canary unwind12)": {
+      "exit": 1,
+      "artifact": "kani-canary/verdict.json",
+      "note": "unwind(12) first attempt; all 6 proofs failed on the memcmp unwinding assertion inside the 30-byte reason literal comparison before any semantic claim"
+    },
+    "AL_KANI_HARNESS_GROUP=mp4-pcm-decode-error (canary unwind48)": {
+      "exit": 0,
+      "artifact": "kani-canary-u48/verdict.json"
+    },
+    "AL_KANI_HARNESS_GROUP=mp4-pcm-decode-error (mutation)": {
+      "exit": 1,
+      "artifact": "kani-mutation/verdict.json"
+    },
+    "AL_KANI_HARNESS_GROUP=mp4-pcm-decode-error (post-revert)": {
+      "exit": 0,
+      "artifact": "kani-post-revert/verdict.json"
+    }
+  },
+  "artifacts": {
+    "normal-verification.log": {
+      "path": "evidence/al274-mp4-pcm-decode-error/normal-verification.log",
+      "sha256": "98ec1b9e923fa3c695cd78257477718e564e33e6d221af97af685563047699e7",
+      "bytes": 35593
+    },
+    "build-matrix.log": {
+      "path": "evidence/al274-mp4-pcm-decode-error/build-matrix.log",
+      "sha256": "b7ad3374c89543bb1ebbd15b4b03ce26eed3f4dd7466a06a560ce1100c849948",
+      "bytes": 73
+    },
+    "validate-matrix.log": {
+      "path": "evidence/al274-mp4-pcm-decode-error/validate-matrix.log",
+      "sha256": "b9715edd5031a6d6ac9d24c40d7f2a25c8e15e233c0e29331539351855f4c434",
+      "bytes": 117
+    },
+    "cost-smoke.log": {
+      "path": "evidence/al274-mp4-pcm-decode-error/cost-smoke.log",
+      "sha256": "257d9971e3f27e92a1ecdddcb5fe472112432d45b3c308bbea5d19f12659643d",
+      "bytes": 48636
+    },
+    "prek.log": {
+      "path": "evidence/al274-mp4-pcm-decode-error/prek.log",
+      "sha256": "a45d09cf7bc686c313c9c462b38eae0dc7fb3844d28d0fd80cc71ccb11ed9a0e",
+      "bytes": 960
+    },
+    "tested-source-sha256.txt": {
+      "path": "evidence/al274-mp4-pcm-decode-error/tested-source-sha256.txt",
+      "sha256": "187eb00b702e49e69a57eaf66b7627ab93c5b2fe0e6d67b614afec12a1932eec",
+      "bytes": 814
+    },
+    "nodecheck-runner.log": {
+      "path": "evidence/al274-mp4-pcm-decode-error/nodecheck-runner.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    }
+  }
+}
