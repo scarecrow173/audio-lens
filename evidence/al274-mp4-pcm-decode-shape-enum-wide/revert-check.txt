@@ -1,0 +1,5 @@
+mutation: endian-dispatch swap in decode_pcm_integer_sample (if big_endian -> if !big_endian)
+pre-mutation sha256  : 1635fdb38216f3cd9af15fa9bd3be23f0c23aae5ba315903fd1ccf8c158d3511
+mutated     sha256  : 6d465156d4e53372ffae7417037d1de783c60a853a777721d227b49be6659093
+post-revert sha256  : 1635fdb38216f3cd9af15fa9bd3be23f0c23aae5ba315903fd1ccf8c158d3511
+revert result       : byte-exact (pre == post)

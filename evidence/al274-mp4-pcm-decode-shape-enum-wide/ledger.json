@@ -1,0 +1,145 @@
+{
+  "schema": "al274-mp4-pcm-decode-shape-enum-wide-ledger/v1",
+  "base_head_sha": "88d6e02a0d1961b12ad3deb4a80be2c69d85a1c9",
+  "tested_state": "implementation/proof head is the test(formal) commit of this slice; evidence commits add only logs, audit metadata, and references. The audit manifest records canonical committed blob bytes for the evidence artifacts. A commit cannot contain its own commit id; the exact final PR head is recorded in the PR body after push, while this manifest pins artifact bytes and the implementation/proof head.",
+  "normal_verification_log": "normal-verification.log",
+  "canonical_kani": {
+    "groups": ["mp4-pcm-decode-shape-enum-wide"],
+    "verdict_paths": ["kani-post-revert/verdict.json"],
+    "raw_logs": [
+      "kani-post-revert/kani-mp4_decode_pcm_integer_shape_wide_width8_bounded_exact.txt",
+      "kani-post-revert/kani-mp4_decode_pcm_integer_shape_wide_width16_bounded_exact.txt",
+      "kani-post-revert/kani-mp4_decode_pcm_integer_shape_wide_width24_bounded_exact.txt",
+      "kani-post-revert/kani-mp4_decode_pcm_integer_shape_wide_width32_bounded_exact.txt",
+      "kani-post-revert/kani-mp4_decode_pcm_float_shape_wide_width32_bounded_exact.txt",
+      "kani-post-revert/kani-mp4_decode_pcm_float_shape_wide_width64_bounded_exact.txt"
+    ],
+    "exit": 0,
+    "verdict": "pass",
+    "verification": "SUCCESSFUL",
+    "timeout_ms": 600000,
+    "timed_out": false,
+    "budget": "each proof under 600000 ms and peak RSS under 4194304 KiB (4 GiB)",
+    "harnesses": [
+      {
+        "harness": "mp4_decode_pcm_integer_shape_wide_width8_bounded_exact",
+        "elapsed_ms": 44191,
+        "max_rss_kb": 1132340
+      },
+      {
+        "harness": "mp4_decode_pcm_integer_shape_wide_width16_bounded_exact",
+        "elapsed_ms": 87933,
+        "max_rss_kb": 1270332
+      },
+      {
+        "harness": "mp4_decode_pcm_integer_shape_wide_width24_bounded_exact",
+        "elapsed_ms": 111739,
+        "max_rss_kb": 1445024
+      },
+      {
+        "harness": "mp4_decode_pcm_integer_shape_wide_width32_bounded_exact",
+        "elapsed_ms": 291211,
+        "max_rss_kb": 1609856
+      },
+      {
+        "harness": "mp4_decode_pcm_float_shape_wide_width32_bounded_exact",
+        "elapsed_ms": 39141,
+        "max_rss_kb": 759260
+      },
+      {
+        "harness": "mp4_decode_pcm_float_shape_wide_width64_bounded_exact",
+        "elapsed_ms": 31654,
+        "max_rss_kb": 764368
+      }
+    ],
+    "cost_summary": {
+      "selected_proofs": 6,
+      "verified_proofs": 6,
+      "total_elapsed_ms": 605869,
+      "max_observed_rss_kb": 1609856,
+      "rss_measured_proofs": 6,
+      "peak_memory_measurement": "/usr/bin/time -v"
+    }
+  },
+  "pre_mutation_runs": {
+    "canary_subset": {
+      "verdict_path": "kani-canary-subset/verdict.json",
+      "note": "feasibility spot check of the two heaviest proofs (integer width32 + float width64) before the full-group canary; both passed well inside the 600 s / 4 GiB budget",
+      "harnesses": [
+        "mp4_decode_pcm_integer_shape_wide_width32_bounded_exact",
+        "mp4_decode_pcm_float_shape_wide_width64_bounded_exact"
+      ],
+      "exit": 0,
+      "verdict": "pass",
+      "cost_summary": {
+        "selected_proofs": 2,
+        "verified_proofs": 2,
+        "total_elapsed_ms": 197380,
+        "max_observed_rss_kb": 1611044,
+        "rss_measured_proofs": 2,
+        "peak_memory_measurement": "/usr/bin/time -v"
+      }
+    },
+    "canary": {
+      "verdict_path": "kani-canary/verdict.json",
+      "note": "pre-mutation confirming run of the full wide domain (channels×frames in {5,6}, 6 shapes, max 6 samples/decode) at unwind(12); canonical evidence is the post-revert lane",
+      "harnesses": [
+        "mp4_decode_pcm_integer_shape_wide_width8_bounded_exact",
+        "mp4_decode_pcm_integer_shape_wide_width16_bounded_exact",
+        "mp4_decode_pcm_integer_shape_wide_width24_bounded_exact",
+        "mp4_decode_pcm_integer_shape_wide_width32_bounded_exact",
+        "mp4_decode_pcm_float_shape_wide_width32_bounded_exact",
+        "mp4_decode_pcm_float_shape_wide_width64_bounded_exact"
+      ],
+      "exit": 0,
+      "verdict": "pass",
+      "cost_summary": {
+        "selected_proofs": 6,
+        "verified_proofs": 6,
+        "total_elapsed_ms": 478188,
+        "max_observed_rss_kb": 1609628,
+        "rss_measured_proofs": 6,
+        "peak_memory_measurement": "/usr/bin/time -v"
+      }
+    }
+  },
+  "mutation": {
+    "patch": "mutation-endian-dispatch-swap.diff",
+    "verdict_path": "kani-mutation/verdict.json",
+    "raw_logs": [
+      "kani-mutation/kani-mp4_decode_pcm_integer_shape_wide_width8_bounded_exact.txt",
+      "kani-mutation/kani-mp4_decode_pcm_integer_shape_wide_width16_bounded_exact.txt",
+      "kani-mutation/kani-mp4_decode_pcm_integer_shape_wide_width24_bounded_exact.txt",
+      "kani-mutation/kani-mp4_decode_pcm_integer_shape_wide_width32_bounded_exact.txt",
+      "kani-mutation/kani-mp4_decode_pcm_float_shape_wide_width32_bounded_exact.txt",
+      "kani-mutation/kani-mp4_decode_pcm_float_shape_wide_width64_bounded_exact.txt"
+    ],
+    "exit": 1,
+    "verdict": "fail",
+    "verification": "FAILED",
+    "total_elapsed_ms": 263940,
+    "max_observed_rss_kb": 1593672,
+    "detection_basis": "semantic decode_pcm_integer_sample endian dispatch swap (if big_endian -> if !big_endian) detected by the integer width16/24/32 wide proofs via the per-sample bit oracle (VERIFICATION:- FAILED). width8 passes because a 1-byte sample is endian-insensitive; float width32/64 pass because they use a separate dispatch. Reverted byte-for-byte; post-revert canonical lane re-passed 6/6 on the final formatted bytes."
+  },
+  "revert": {
+    "check": "revert-check.txt",
+    "cmp_exit": 0,
+    "sha256": "1635fdb38216f3cd9af15fa9bd3be23f0c23aae5ba315903fd1ccf8c158d3511",
+    "note": "pre-mutation == post-revert mp4.rs sha256; final committed bytes are pinned in tested-source-sha256.txt"
+  },
+  "coverage_matrix": {
+    "build_log": "build-matrix.log",
+    "validate_log": "validate-matrix.log",
+    "canonical_harnesses": 234,
+    "canonical_local": 215,
+    "deterministic_regressions": 23,
+    "controlled_pack_extension": [
+      "mp4_decode_pcm_integer_shape_wide_width8_bounded_exact",
+      "mp4_decode_pcm_integer_shape_wide_width16_bounded_exact",
+      "mp4_decode_pcm_integer_shape_wide_width24_bounded_exact",
+      "mp4_decode_pcm_integer_shape_wide_width32_bounded_exact",
+      "mp4_decode_pcm_float_shape_wide_width32_bounded_exact",
+      "mp4_decode_pcm_float_shape_wide_width64_bounded_exact"
+    ]
+  }
+}

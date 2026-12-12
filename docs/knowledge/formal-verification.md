@@ -115,7 +115,7 @@ open draft PR #281 は main に統合されていないが、WAV-RANGE-008 の r
 
 ## main 統合済み proof slice 群の知見
 
-PR #282 以降、WAV range、chunk scan、PCM layout scalar validation、format signature、MP4 box/scan/table chunk-map/PCM declaration/PCM extraction scalar/stream-copy、AVI chunk/movi/stream/strf/wb/timing arithmetic の local proof が段階的に統合された。現行 registry は canonical harness 228 件（local proof 209 件、legacy inventory 19 件）である。`header_reads_valid_ranges_slice_exact` と `header_reads_invalid_ranges_error` は WAV-RANGE-008 の exact replacement へ置き換えられて退役した。
+PR #282 以降、WAV range、chunk scan、PCM layout scalar validation、format signature、MP4 box/scan/table chunk-map/PCM declaration/PCM extraction scalar/stream-copy、AVI chunk/movi/stream/strf/wb/timing arithmetic の local proof が段階的に統合された。現行 registry は canonical harness 234 件（local proof 215 件、legacy inventory 19 件）である。`header_reads_valid_ranges_slice_exact` と `header_reads_invalid_ranges_error` は WAV-RANGE-008 の exact replacement へ置き換えられて退役した。
 
 主な local proof の最新の非 mutation pass evidence は、概ね次の範囲にある。
 
@@ -219,7 +219,7 @@ mutation evidence が重要なのは、proof が単に何も検査していな�
 
 ## spike harness と正式 proof の分離
 
-`spike_` 12 件は runner registryの canonical 228 件に含まれない。spike は ablation、solver 実験、no-stub baseline、stub 組合せの比較に使う。正式 proof と同じ表に混ぜると、採用済み保証と実験結果の区別が失われる。
+`spike_` 12 件は runner registryの canonical 234 件に含まれない。spike は ablation、solver 実験、no-stub baseline、stub 組合せの比較に使う。正式 proof と同じ表に混ぜると、採用済み保証と実験結果の区別が失われる。
 
 分離の運用は次である。
 
@@ -623,6 +623,34 @@ per-sample wire value（channels×frames>4 shape）・UnsupportedWidth
 C1/C2 任意長 production connection・parser integration whole-call
 は引き続き未証明であり、MP4-PCM-EXTRACT-007 の overall verdict は
 NotRun のままである。
+
+続く slice では `mp4-pcm-decode-shape-enum` が residual として
+残した shape 列挙のうち bounded/enumerated で成立する
+channels×frames∈{5,6} 領域を対象にし、新 group
+`mp4-pcm-decode-shape-enum-wide` 6 proof を追加した。対象は
+`decode_pcm_bytes` の wide shape 群 6 shape
+{(1,5)(5,1)(1,6)(6,1)(2,3)(3,2)} で、既存の
+channels×frames≤4 の 8 shape（product≤4）と合併すると
+channels≤6・frames≤6・channels×frames≤6 を満たす全 14 組が
+完結する。oracle・unwind(12)・layout-major 構造は slice20 と同一で、
+integer は 24 byte・float は WIDTH×6 sample の symbolic storage を
+使う（既存 proof の storage・domain は変更しない）。post-revert
+canonical lane は 6 proof 合計 605869 ms・max RSS 1609856 KiB
+（`integer_shape_wide_width32`、4 GiB budget の約 38%）で、
+`decode_pcm_integer_sample` の endian dispatch 反転 mutation を
+integer width16/24/32 の 3 proof が FAILED で検出した（width8 は
+1 byte sample のため endian が値に影響せず Pass、float は
+dispatch 外のため Pass）。byte-for-byte revert は sha256 で
+確認済み。canonical harness 数は 228→234、canonical local は
+209→215 に増えた。実測値と境界は
+[evidence](../../evidence/al274-mp4-pcm-decode-shape-enum-wide/verification.md)
+を参照。channels×frames>6 の shape（channels≥7・frames≥7・
+product>6 内部形状を含む）・error/accept 境界の channels≥4・5
+frame 以上（slice22 canary で infeasible 実測済み）・任意長
+stream・全 byte domain・symbolic layout field・error 経路 reason
+text・C1/C2 任意長 production connection・parser integration
+whole-call は引き続き未証明であり、MP4-PCM-EXTRACT-007 の overall
+verdict は NotRun のままである。
 
 C1/C2/C5 prefix-transition proof では、harness 内の input generation loop 自体が unwinding assertion を
 失敗させた。固定長 input は loop で埋めるより明示的な配列要素へ展開した方が、unwind budget と solver costを

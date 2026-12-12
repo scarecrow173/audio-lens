@@ -10897,12 +10897,42 @@ mod proofs {
         ]
     }
 
+    fn symbolic_pcm_stream_storage_wide() -> [u8; 24] {
+        let selectors: [u8; 24] = kani::any();
+        [
+            pcm_stream_byte(selectors[0]),
+            pcm_stream_byte(selectors[1]),
+            pcm_stream_byte(selectors[2]),
+            pcm_stream_byte(selectors[3]),
+            pcm_stream_byte(selectors[4]),
+            pcm_stream_byte(selectors[5]),
+            pcm_stream_byte(selectors[6]),
+            pcm_stream_byte(selectors[7]),
+            pcm_stream_byte(selectors[8]),
+            pcm_stream_byte(selectors[9]),
+            pcm_stream_byte(selectors[10]),
+            pcm_stream_byte(selectors[11]),
+            pcm_stream_byte(selectors[12]),
+            pcm_stream_byte(selectors[13]),
+            pcm_stream_byte(selectors[14]),
+            pcm_stream_byte(selectors[15]),
+            pcm_stream_byte(selectors[16]),
+            pcm_stream_byte(selectors[17]),
+            pcm_stream_byte(selectors[18]),
+            pcm_stream_byte(selectors[19]),
+            pcm_stream_byte(selectors[20]),
+            pcm_stream_byte(selectors[21]),
+            pcm_stream_byte(selectors[22]),
+            pcm_stream_byte(selectors[23]),
+        ]
+    }
+
     const PCM_STREAM_CHANNELS: u16 = 2;
     const PCM_STREAM_FRAMES: usize = 2;
     const PCM_STREAM_SAMPLES: usize = 4;
 
     fn expected_pcm_stream_sample<const WIDTH: usize>(
-        storage: &[u8; 16],
+        storage: &[u8],
         sample_index: usize,
         signed: bool,
         big_endian: bool,
@@ -10916,7 +10946,7 @@ mod proofs {
 
     fn assert_pcm_stream_position<const WIDTH: usize>(
         samples: &[f64],
-        storage: &[u8; 16],
+        storage: &[u8],
         channels: u16,
         frame: usize,
         channel: usize,
@@ -11100,9 +11130,13 @@ mod proofs {
 
     const PCM_STREAM_SHAPE_LE3: [(usize, usize); 5] = [(1, 1), (1, 2), (2, 1), (1, 3), (3, 1)];
     const PCM_STREAM_SHAPE_EQ4: [(usize, usize); 2] = [(1, 4), (4, 1)];
+    const PCM_STREAM_SHAPE_WIDE: [(usize, usize); 6] =
+        [(1, 5), (5, 1), (1, 6), (6, 1), (2, 3), (3, 2)];
 
-    fn verify_pcm_integer_stream_order_shapes<const WIDTH: usize>(shapes: &[(usize, usize)]) {
-        let storage = symbolic_pcm_stream_storage();
+    fn verify_pcm_integer_stream_order_shapes<const WIDTH: usize>(
+        storage: &[u8],
+        shapes: &[(usize, usize)],
+    ) {
         let signed: bool = kani::any();
         let big_endian: bool = kani::any();
         for &(channels, frames) in shapes {
@@ -11133,7 +11167,7 @@ mod proofs {
                 for channel in 0..channels {
                     assert_pcm_stream_position::<WIDTH>(
                         &samples,
-                        &storage,
+                        storage,
                         channels as u16,
                         frame,
                         channel,
@@ -11148,53 +11182,77 @@ mod proofs {
     #[kani::proof]
     #[kani::unwind(12)]
     fn mp4_decode_pcm_integer_shape_le3_width8_bounded_exact() {
-        verify_pcm_integer_stream_order_shapes::<1>(&PCM_STREAM_SHAPE_LE3);
+        verify_pcm_integer_stream_order_shapes::<1>(
+            &symbolic_pcm_stream_storage(),
+            &PCM_STREAM_SHAPE_LE3,
+        );
     }
 
     #[kani::proof]
     #[kani::unwind(12)]
     fn mp4_decode_pcm_integer_shape_le3_width16_bounded_exact() {
-        verify_pcm_integer_stream_order_shapes::<2>(&PCM_STREAM_SHAPE_LE3);
+        verify_pcm_integer_stream_order_shapes::<2>(
+            &symbolic_pcm_stream_storage(),
+            &PCM_STREAM_SHAPE_LE3,
+        );
     }
 
     #[kani::proof]
     #[kani::unwind(12)]
     fn mp4_decode_pcm_integer_shape_le3_width24_bounded_exact() {
-        verify_pcm_integer_stream_order_shapes::<3>(&PCM_STREAM_SHAPE_LE3);
+        verify_pcm_integer_stream_order_shapes::<3>(
+            &symbolic_pcm_stream_storage(),
+            &PCM_STREAM_SHAPE_LE3,
+        );
     }
 
     #[kani::proof]
     #[kani::unwind(12)]
     fn mp4_decode_pcm_integer_shape_le3_width32_bounded_exact() {
-        verify_pcm_integer_stream_order_shapes::<4>(&PCM_STREAM_SHAPE_LE3);
+        verify_pcm_integer_stream_order_shapes::<4>(
+            &symbolic_pcm_stream_storage(),
+            &PCM_STREAM_SHAPE_LE3,
+        );
     }
 
     #[kani::proof]
     #[kani::unwind(12)]
     fn mp4_decode_pcm_integer_shape_eq4_width8_bounded_exact() {
-        verify_pcm_integer_stream_order_shapes::<1>(&PCM_STREAM_SHAPE_EQ4);
+        verify_pcm_integer_stream_order_shapes::<1>(
+            &symbolic_pcm_stream_storage(),
+            &PCM_STREAM_SHAPE_EQ4,
+        );
     }
 
     #[kani::proof]
     #[kani::unwind(12)]
     fn mp4_decode_pcm_integer_shape_eq4_width16_bounded_exact() {
-        verify_pcm_integer_stream_order_shapes::<2>(&PCM_STREAM_SHAPE_EQ4);
+        verify_pcm_integer_stream_order_shapes::<2>(
+            &symbolic_pcm_stream_storage(),
+            &PCM_STREAM_SHAPE_EQ4,
+        );
     }
 
     #[kani::proof]
     #[kani::unwind(12)]
     fn mp4_decode_pcm_integer_shape_eq4_width24_bounded_exact() {
-        verify_pcm_integer_stream_order_shapes::<3>(&PCM_STREAM_SHAPE_EQ4);
+        verify_pcm_integer_stream_order_shapes::<3>(
+            &symbolic_pcm_stream_storage(),
+            &PCM_STREAM_SHAPE_EQ4,
+        );
     }
 
     #[kani::proof]
     #[kani::unwind(12)]
     fn mp4_decode_pcm_integer_shape_eq4_width32_bounded_exact() {
-        verify_pcm_integer_stream_order_shapes::<4>(&PCM_STREAM_SHAPE_EQ4);
+        verify_pcm_integer_stream_order_shapes::<4>(
+            &symbolic_pcm_stream_storage(),
+            &PCM_STREAM_SHAPE_EQ4,
+        );
     }
 
-    fn verify_pcm_float_stream_order_shapes<const WIDTH: usize>(
-        storage: [[u8; WIDTH]; PCM_STREAM_SAMPLES],
+    fn verify_pcm_float_stream_order_shapes<const WIDTH: usize, const SAMPLES: usize>(
+        storage: [[u8; WIDTH]; SAMPLES],
         format: SampleFormat,
         expected_non_nan_bits: impl Fn(u64) -> Option<u64>,
         shapes: &[(usize, usize)],
@@ -11237,7 +11295,7 @@ mod proofs {
     #[kani::proof]
     #[kani::unwind(12)]
     fn mp4_decode_pcm_float_shape_le3_width32_bounded_exact() {
-        verify_pcm_float_stream_order_shapes::<4>(
+        verify_pcm_float_stream_order_shapes::<4, 4>(
             [
                 symbolic_float_wire32(),
                 symbolic_float_wire32(),
@@ -11262,7 +11320,7 @@ mod proofs {
     #[kani::proof]
     #[kani::unwind(12)]
     fn mp4_decode_pcm_float_shape_le3_width64_bounded_exact() {
-        verify_pcm_float_stream_order_shapes::<8>(
+        verify_pcm_float_stream_order_shapes::<8, 4>(
             [
                 symbolic_float_wire64(),
                 symbolic_float_wire64(),
@@ -11278,7 +11336,7 @@ mod proofs {
     #[kani::proof]
     #[kani::unwind(12)]
     fn mp4_decode_pcm_float_shape_eq4_width32_bounded_exact() {
-        verify_pcm_float_stream_order_shapes::<4>(
+        verify_pcm_float_stream_order_shapes::<4, 4>(
             [
                 symbolic_float_wire32(),
                 symbolic_float_wire32(),
@@ -11303,7 +11361,7 @@ mod proofs {
     #[kani::proof]
     #[kani::unwind(12)]
     fn mp4_decode_pcm_float_shape_eq4_width64_bounded_exact() {
-        verify_pcm_float_stream_order_shapes::<8>(
+        verify_pcm_float_stream_order_shapes::<8, 4>(
             [
                 symbolic_float_wire64(),
                 symbolic_float_wire64(),
@@ -11313,6 +11371,87 @@ mod proofs {
             SampleFormat::Float64,
             |wire| ((wire & 0x7fff_ffff_ffff_ffff) <= 0x7ff0_0000_0000_0000).then_some(wire),
             &PCM_STREAM_SHAPE_EQ4,
+        );
+    }
+
+    #[kani::proof]
+    #[kani::unwind(12)]
+    fn mp4_decode_pcm_integer_shape_wide_width8_bounded_exact() {
+        verify_pcm_integer_stream_order_shapes::<1>(
+            &symbolic_pcm_stream_storage_wide(),
+            &PCM_STREAM_SHAPE_WIDE,
+        );
+    }
+
+    #[kani::proof]
+    #[kani::unwind(12)]
+    fn mp4_decode_pcm_integer_shape_wide_width16_bounded_exact() {
+        verify_pcm_integer_stream_order_shapes::<2>(
+            &symbolic_pcm_stream_storage_wide(),
+            &PCM_STREAM_SHAPE_WIDE,
+        );
+    }
+
+    #[kani::proof]
+    #[kani::unwind(12)]
+    fn mp4_decode_pcm_integer_shape_wide_width24_bounded_exact() {
+        verify_pcm_integer_stream_order_shapes::<3>(
+            &symbolic_pcm_stream_storage_wide(),
+            &PCM_STREAM_SHAPE_WIDE,
+        );
+    }
+
+    #[kani::proof]
+    #[kani::unwind(12)]
+    fn mp4_decode_pcm_integer_shape_wide_width32_bounded_exact() {
+        verify_pcm_integer_stream_order_shapes::<4>(
+            &symbolic_pcm_stream_storage_wide(),
+            &PCM_STREAM_SHAPE_WIDE,
+        );
+    }
+
+    #[kani::proof]
+    #[kani::unwind(12)]
+    fn mp4_decode_pcm_float_shape_wide_width32_bounded_exact() {
+        verify_pcm_float_stream_order_shapes::<4, 6>(
+            [
+                symbolic_float_wire32(),
+                symbolic_float_wire32(),
+                symbolic_float_wire32(),
+                symbolic_float_wire32(),
+                symbolic_float_wire32(),
+                symbolic_float_wire32(),
+            ],
+            SampleFormat::Float32,
+            |wire| {
+                let exponent = ((wire >> 23) & 0xff) as u32;
+                let fraction = (wire & 0x7f_ffff) as u32;
+                if exponent == 0xff && fraction != 0 {
+                    None
+                } else {
+                    let sign = (wire >> 31) << 63;
+                    Some(expected_widened_non_nan_bits(sign, exponent, fraction))
+                }
+            },
+            &PCM_STREAM_SHAPE_WIDE,
+        );
+    }
+
+    #[kani::proof]
+    #[kani::unwind(12)]
+    fn mp4_decode_pcm_float_shape_wide_width64_bounded_exact() {
+        verify_pcm_float_stream_order_shapes::<8, 6>(
+            [
+                symbolic_float_wire64(),
+                symbolic_float_wire64(),
+                symbolic_float_wire64(),
+                symbolic_float_wire64(),
+                symbolic_float_wire64(),
+                symbolic_float_wire64(),
+            ],
+            SampleFormat::Float64,
+            |wire| ((wire & 0x7fff_ffff_ffff_ffff) <= 0x7ff0_0000_0000_0000).then_some(wire),
+            &PCM_STREAM_SHAPE_WIDE,
         );
     }
 

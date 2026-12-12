@@ -527,6 +527,14 @@ const MP4_PCM_DECODE_ERROR_HARNESSES = [
   "mp4_decode_pcm_float_error_width32_bounded_exact",
   "mp4_decode_pcm_float_error_width64_bounded_exact",
 ];
+const MP4_PCM_DECODE_SHAPE_ENUM_WIDE_HARNESSES = [
+  "mp4_decode_pcm_integer_shape_wide_width8_bounded_exact",
+  "mp4_decode_pcm_integer_shape_wide_width16_bounded_exact",
+  "mp4_decode_pcm_integer_shape_wide_width24_bounded_exact",
+  "mp4_decode_pcm_integer_shape_wide_width32_bounded_exact",
+  "mp4_decode_pcm_float_shape_wide_width32_bounded_exact",
+  "mp4_decode_pcm_float_shape_wide_width64_bounded_exact",
+];
 const MP4_PCM_FLOAT_CONVERSION_HARNESSES = [
   "mp4_pcm_float32_sample_exact",
   "mp4_pcm_float64_sample_exact",
@@ -656,6 +664,7 @@ const HARNESS_GROUPS = {
   "mp4-pcm-stream-copy": MP4_PCM_STREAM_COPY_HARNESSES,
   "mp4-pcm-decode": MP4_PCM_DECODE_HARNESSES,
   "mp4-pcm-decode-shape-enum": MP4_PCM_DECODE_SHAPE_ENUM_HARNESSES,
+  "mp4-pcm-decode-shape-enum-wide": MP4_PCM_DECODE_SHAPE_ENUM_WIDE_HARNESSES,
   "mp4-pcm-decode-error": MP4_PCM_DECODE_ERROR_HARNESSES,
   "mp4-pcm-float-conversion": MP4_PCM_FLOAT_CONVERSION_HARNESSES,
   "avi-movi-tag": AVI_MOVI_TAG_HARNESSES,
@@ -782,6 +791,7 @@ const HARNESSES = [
   ...MP4_PCM_STREAM_COPY_HARNESSES,
   ...MP4_PCM_DECODE_HARNESSES,
   ...MP4_PCM_DECODE_SHAPE_ENUM_HARNESSES,
+  ...MP4_PCM_DECODE_SHAPE_ENUM_WIDE_HARNESSES,
   ...MP4_PCM_DECODE_ERROR_HARNESSES,
   ...MP4_PCM_FLOAT_CONVERSION_HARNESSES,
   ...AVI_MOVI_TAG_HARNESSES,

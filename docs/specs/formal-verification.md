@@ -4,7 +4,7 @@ type: "spec"
 status: "proposed"
 title: "AudioLens 検証仕様書 (Verification Specification): WAV codec / MP4・AVI container / 形式判定・PCM 変換の Property・保証・検証設計 (Issue #256/#274/#278)"
 created: "2026-11-20"
-updated: "2026-12-11"
+updated: "2026-12-12"
 owners: []
 relations:
   source:
@@ -458,12 +458,12 @@ parser の first PCM selection(C6)の各接続について、前段の事後条�
 
 ### 5.1 現行 registry と保証の分布
 
-matrix(2026-12-10 生成、baseline `3d117baf`)の集計:
+matrix(2026-12-11 生成、baseline `3d117baf`)の集計:
 
 | 系列 | 件数 | 意味 |
 | --- | --- | --- |
-| canonical harness | 197 | runner registry の現行全登録数 |
-| canonical local proof | 178 | Required assurance の計算対象。個別 verdict は matrix/evidence |
+| canonical harness | 234 | runner registry の現行全登録数 |
+| canonical local proof | 215 | Required assurance の計算対象。個別 verdict は matrix/evidence |
 | legacy inventory | 19 | 旧来 whole-call proof。Required assurance 計算から外す(§5.2) |
 | spike excluded | 12 | 実験用。canonical と別集計、registry 非混入 |
 | 正規 proptest | 14 | Property Tested の主保証 |
@@ -571,8 +571,9 @@ fmt stub の条件付き保証・局所 proof と公開 API no-panic の区別�
   4215860 KiB)。その後
   len3..len64 tail-window・C6 track-inclusion predicate・WAV decode_samples
   stream-order・AVI stream clock accumulation・WAV writer stream-order・
-  WAV round-trip の計 72 proof が selective lane で追加され、現行 registry は
-  178 local proof である。178 member pack 全体の
+  WAV round-trip の計 72 proof が selective lane で追加され、その後の
+  slice で MP4 decode shape enum wide 等が加わり、現行 registry は
+  215 local proof である。215 member pack 全体の
   controlled 再測定は NotRun であり、追加 member の selective 実測を
   合算して pack cost を推定・補間しない(matrix
   `cost_matrix.current_registry_extension`)。

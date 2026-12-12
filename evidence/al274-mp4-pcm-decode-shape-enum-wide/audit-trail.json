@@ -1,0 +1,110 @@
+{
+  "schema": "al274-mp4-pcm-decode-shape-enum-wide-audit/v1",
+  "implementation_head_sha": "afc2d916c9e479107505146c74099260d81345dc",
+  "evidence_completion_parent_head_sha": "afc2d916c9e479107505146c74099260d81345dc",
+  "base_head_sha": "88d6e02a0d1961b12ad3deb4a80be2c69d85a1c9",
+  "hash_encoding": {
+    "algorithm": "SHA-256",
+    "digest_format": "lowercase hex without prefix, escape marker, whitespace, or path separator",
+    "digest_pattern": "^[0-9a-f]{64}$",
+    "input_bytes": "committed Git blob bytes",
+    "path_format": "repo-relative UTF-8 path with forward slashes"
+  },
+  "evidence_scope": "The implementation, Kani harness domain, mutation evidence, and proof boundary are unchanged from implementation_head_sha. This audit schema records canonical committed blob bytes for the evidence artifacts. A commit cannot contain its own commit id; the exact final PR head is recorded in the PR body after push, while this manifest pins artifact bytes and the implementation/proof head.",
+  "command_results": {
+    "mise run fmt": {
+      "exit": 0,
+      "artifact": "normal-verification.log"
+    },
+    "mise run check al-media": {
+      "exit": 0,
+      "artifact": "normal-verification.log"
+    },
+    "mise run lint al-media": {
+      "exit": 0,
+      "artifact": "normal-verification.log"
+    },
+    "mise run test al-media": {
+      "exit": 0,
+      "artifact": "normal-verification.log"
+    },
+    "mise run test-formal": {
+      "exit": 0,
+      "artifact": "normal-verification.log"
+    },
+    "matrix build": {
+      "exit": 0,
+      "artifact": "build-matrix.log"
+    },
+    "matrix validator": {
+      "exit": 0,
+      "artifact": "validate-matrix.log"
+    },
+    "mise run measure-formal-cost-smoke": {
+      "exit": 0,
+      "artifact": "cost-smoke.log"
+    },
+    "mise exec -- prek run --all-files": {
+      "exit": 0,
+      "artifact": "prek.log"
+    },
+    "mise exec -- node --check tools/run-formal-kani.mjs": {
+      "exit": 0,
+      "artifact": "nodecheck-runner.log"
+    },
+    "AL_KANI_HARNESS_GROUP=mp4-pcm-decode-shape-enum-wide (canary subset int32+float64)": {
+      "exit": 0,
+      "artifact": "kani-canary-subset/verdict.json",
+      "note": "feasibility spot check of the two heaviest proofs before the full-group canary"
+    },
+    "AL_KANI_HARNESS_GROUP=mp4-pcm-decode-shape-enum-wide (canary)": {
+      "exit": 0,
+      "artifact": "kani-canary/verdict.json"
+    },
+    "AL_KANI_HARNESS_GROUP=mp4-pcm-decode-shape-enum-wide (mutation)": {
+      "exit": 1,
+      "artifact": "kani-mutation/verdict.json"
+    },
+    "AL_KANI_HARNESS_GROUP=mp4-pcm-decode-shape-enum-wide (post-revert)": {
+      "exit": 0,
+      "artifact": "kani-post-revert/verdict.json"
+    }
+  },
+  "artifacts": {
+    "normal-verification.log": {
+      "path": "evidence/al274-mp4-pcm-decode-shape-enum-wide/normal-verification.log",
+      "sha256": "6da5ff64fec63b177040e8ac6e85996266ece963087ab48969604f9a294abd0d",
+      "bytes": 23584
+    },
+    "build-matrix.log": {
+      "path": "evidence/al274-mp4-pcm-decode-shape-enum-wide/build-matrix.log",
+      "sha256": "65095c68828ca6af09c8d966545732d6467eea435082822405d59d31717b2ade",
+      "bytes": 86
+    },
+    "validate-matrix.log": {
+      "path": "evidence/al274-mp4-pcm-decode-shape-enum-wide/validate-matrix.log",
+      "sha256": "e56bfd0381bdb085c2dbf709febe7573bdee52e082e27067d489d7b5af69fdc5",
+      "bytes": 133
+    },
+    "cost-smoke.log": {
+      "path": "evidence/al274-mp4-pcm-decode-shape-enum-wide/cost-smoke.log",
+      "sha256": "6c3e70b5c88bb1d70670e9ef2d9693c9acce64e3ae1c4af78d547ff2ccabde8b",
+      "bytes": 50073
+    },
+    "prek.log": {
+      "path": "evidence/al274-mp4-pcm-decode-shape-enum-wide/prek.log",
+      "sha256": "c5c4cfbba12ca46281f42428cdacd5c118fe80202b88461120aa6e62336c71a4",
+      "bytes": 972
+    },
+    "tested-source-sha256.txt": {
+      "path": "evidence/al274-mp4-pcm-decode-shape-enum-wide/tested-source-sha256.txt",
+      "sha256": "35a4f007ff11ce901468b8ba137ed12ccdfd415492a3aa5e4ed64d38aab9cbc6",
+      "bytes": 814
+    },
+    "nodecheck-runner.log": {
+      "path": "evidence/al274-mp4-pcm-decode-shape-enum-wide/nodecheck-runner.log",
+      "sha256": "28898eb6cd3b3d2e40c6129b3a7f789f6938724b46e133ac9928ddaf0c28a51e",
+      "bytes": 17
+    }
+  }
+}
