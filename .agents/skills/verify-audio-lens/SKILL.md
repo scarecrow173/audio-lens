@@ -801,7 +801,7 @@ mise run test-formal-kani   # Kani bounded proofs, environment-gated
   variant and the exact static reason text. They do not cover
   channels≥4 or 5+ frame (channels,data_len) combinations, arbitrary-length
   streams, the full byte domain, symbolic layout fields, per-sample wire
-  values on accept (channels×frames>4 shapes), the `UnsupportedWidth`
+  values on accept (channels×frames>6 shapes), the `UnsupportedWidth`
   `format!` reason text, parser whole-call integration, multi-chunk
   materialization, compressed codecs, diagnostics, I/O, allocation,
   or public API no-panic. See

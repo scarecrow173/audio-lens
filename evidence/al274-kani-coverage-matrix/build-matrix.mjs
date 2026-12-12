@@ -2487,7 +2487,7 @@ const groupMeta = {
       "channels≥4 の (channels,data_len) 組合せへの一般化（channels{0..7}×frames≤4 の全面拡張は canary で 600 秒 timeout を実測）・5 frame 以上の data_len 組合せへの一般化",
       "任意長/大容量 stream・multi-chunk end-to-end materialization",
       "data byte の全 256 値 domain・symbolic layout field",
-      "channels×frames>4 shape の per-sample wire value 保証（本 group の accept case は samples.len() と SampleFormat label のみ照合）",
+      "channels×frames>6 shape の per-sample wire value 保証（product 5..=6 の bounded shape は mp4-pcm-decode-shape-enum-wide が所有。本 group の accept case は samples.len() と SampleFormat label のみ照合）",
       "decode_pcm_bytes UnsupportedWidth 経路の InputUnavailable reason text（format! 構築は solver budget リスクで未証明。受理判定は mp4_decode_pcm_validation_bounded_exact、MidSample/MidFrame static reason text は本 group が所有）",
       "C1/C2 任意長 production connection・parser integration whole-call",
       "compressed codec semantics",
