@@ -1,0 +1,11 @@
+--- a/crates/al-media/src/mp4.rs
++++ b/crates/al-media/src/mp4.rs
+@@ -1003,7 +1003,7 @@
+ /// Decode one fixed-width integer PCM sample to the same integer scale
+ /// that `decode_pcm_bytes` returns as `f64`.
+ fn decode_pcm_integer_sample(bytes: &[u8], signed: bool, big_endian: bool, bits: u16) -> f64 {
+-    let raw = if big_endian {
++    let raw = if !big_endian {
+         bytes.iter().fold(0u64, |v, &b| (v << 8) | u64::from(b))
+     } else {
+         bytes

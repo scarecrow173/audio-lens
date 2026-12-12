@@ -546,6 +546,31 @@ frames≥5・任意長 stream・symbolic fmt field・symbolic data length・
 未証明であり、WAV-PCM-CONV-007 の overall verdict は NotRun のまま
 である。
 
+続く slice では同じ shape enum を MP4 側へ展開し、`mp4-pcm-decode-shape-enum`
+group 12 proof を追加した。対象は `decode_pcm_bytes` の
+channels×frames≤4 の bounded shape grid で、WAV と同じ layout-major
+分割（integer width8/16/24/32 と float width32/64 の 6 width ×
+shape 群 {le3: (1,1)(1,2)(2,1)(1,3)(3,1)、eq4: (1,4)(4,1)}、
+(2,2) は既存の stereo 2 frame stream-order proof が所有）を採る。
+MP4 には WAV の fmt-validation 層がなく `PcmLayout` は proof ごとに
+concrete で、symbolic なのは data byte 列（8 値 alphabet）と
+signed/big_endian flag のみである。integer は 16 byte storage、
+float は WIDTH×4 byte storage を使い、各 proof が shape ごとに
+`decode_pcm_bytes` を呼んで `samples.len()=channels×frames` と
+`samples[frame×channels+channel]` の per-position bit と
+SampleFormat label（float は NaN 分類も）を独立 oracle と照合する。
+unwind は proof ごとに 12。post-revert canonical lane は 12 proof
+合計約 359 秒・max RSS 約 555 MiB で、`decode_pcm_integer_sample`
+の endian dispatch 反転 mutation を width16/24/32 の 6 proof が
+FAILED で検出した（width8 は 1 byte sample のため endian が値に
+影響せず Pass、float は dispatch 外のため Pass）。実測値と境界は
+[evidence](../../evidence/al274-mp4-pcm-decode-shape-enum-proof/verification.md)
+を参照。channels×frames>4 の shape・channels≥5・frames≥5・任意長
+stream・symbolic layout field・全 byte domain・error 経路 reason
+text・C1/C2 任意長 production connection・parser integration
+whole-call は引き続き未証明であり、MP4-PCM-EXTRACT-007 の overall
+verdict は NotRun のままである。
+
 C1/C2/C5 prefix-transition proof では、harness 内の input generation loop 自体が unwinding assertion を
 失敗させた。固定長 input は loop で埋めるより明示的な配列要素へ展開した方が、unwind budget と solver costを
 小さくできる。非空 prefix を保持する step proof と full scalar overflow complement を分けると、

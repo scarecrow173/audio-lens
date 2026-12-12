@@ -197,8 +197,8 @@ mise run test-formal-kani   # Kani bounded proofs, environment-gated
   `~/.local/bin`. Without it the harness fails closed to `not_run`.
   The solver is proof technology only — it does not narrow the input
   domain, oracle, or boundary.
-- The runner's `HARNESSES` array is the registry: 210 harnesses
-  (191 local proofs + 19 legacy inventory). The consolidated Property/cost matrix is
+- The runner's `HARNESSES` array is the registry: 222 harnesses
+  (203 local proofs + 19 legacy inventory). The consolidated Property/cost matrix is
   `evidence/al274-kani-coverage-matrix/coverage-matrix.json`; local proof
   Pass applies only to the declared input domain/bound/boundary and must not
   be read as dynamic arbitrary length, parser integration, public API
@@ -502,6 +502,10 @@ mise run test-formal-kani   # Kani bounded proofs, environment-gated
   (`mp4_decode_pcm_validation_bounded_exact` and
   `mp4_decode_pcm_integer_stream_order_width8/16/24/32_bounded_exact` and
   `mp4_decode_pcm_float_stream_order_width32/64_bounded_exact`);
+  `AL_KANI_HARNESS_GROUP="mp4-pcm-decode-shape-enum"` selects the twelve Required
+  MP4-PCM-EXTRACT-007 decode shape enum proofs
+  (`mp4_decode_pcm_integer_shape_{le3,eq4}_width{8,16,24,32}_bounded_exact` and
+  `mp4_decode_pcm_float_shape_{le3,eq4}_width{32,64}_bounded_exact`);
   `AL_KANI_HARNESS_GROUP="mp4-pcm-float-conversion"` selects the two Required
   MP4-PCM-EXTRACT-007 float scalar conversion proofs
   (`mp4_pcm_float32_sample_exact` and `mp4_pcm_float64_sample_exact`);
@@ -545,7 +549,7 @@ mise run test-formal-kani   # Kani bounded proofs, environment-gated
   `crates/al-media/src/avi.rs`; the format signature proof is registered in
   `crates/al-media/src/format.rs`. The two selection variables are mutually
   exclusive; unregistered names or groups are fail-closed `not_run`,
-  and leaving both unset runs all 210. Treat the unset full lane as the
+  and leaving both unset runs all 222. Treat the unset full lane as the
   current operational registry run, not as the assurance-pack acceptance
   shape: legacy inventory is excluded from Required assurance accounting,
   while Required local proofs are rerun by the property-local groups above.
@@ -742,6 +746,29 @@ mise run test-formal-kani   # Kani bounded proofs, environment-gated
   compressed codecs, diagnostics, I/O, allocation, or public API no-panic.
   See `evidence/al274-mp4-pcm-decode-proof/` and
   `evidence/al274-mp4-pcm-float-order-proof/` for boundaries, mutation, and cost.
+- For a change to MP4 `decode_pcm_bytes` channel/frame shape handling
+  (layout channel count vs data length validation, frame width
+  `width×channels`, sample count `data.len()/width`, or the
+  frame-major/channel-minor interleave order under bounded shapes), run
+  `AL_KANI_HARNESS_GROUP=mp4-pcm-decode-shape-enum AL_KANI_TIMEOUT_MS=600000 mise run test-formal-kani`.
+  Require a `pass` lane and `VERIFICATION:- SUCCESSFUL` from each raw log;
+  record elapsed time and peak RSS (each proof must stay under the
+  4 GiB peak-RSS budget). The twelve proofs cover the
+  channels{1,2,3,4}×frames{1,2,3,4} grid with channels×frames≤4 on the
+  8-value byte alphabet: eight integer shape proofs (width8/16/24/32 ×
+  le3/eq4 shape groups) and four float shape proofs (width32/64 ×
+  le3/eq4) each decode one width across a shape group with concrete
+  layout (le3: (1,1)(1,2)(2,1)(1,3)(3,1); eq4: (1,4)(4,1); stereo
+  2 frame is owned by mp4-pcm-decode) and check `samples.len()`,
+  per-position `samples[frame×channels+channel]` bits, and the float
+  `SampleFormat` label (NaN by class only). They do not cover
+  channels×frames>4 shapes, channels≥5, frames≥5, arbitrary-length
+  streams, symbolic layout fields, the full byte domain, error-path
+  reason text, parser whole-call integration, multi-chunk
+  materialization, compressed codecs, diagnostics, I/O, allocation,
+  or public API no-panic. See
+  `evidence/al274-mp4-pcm-decode-shape-enum-proof/` for boundary and
+  mutation evidence.
 - MP4 PCM float の読み取りを変更した場合は
   `AL_KANI_HARNESS_GROUP=mp4-pcm-float-conversion AL_KANI_TIMEOUT_MS=600000 mise run test-formal-kani`
   を実行し、raw success、lane `pass`、600 秒以内、peak RSS 4 GiB 未満を確認する。
