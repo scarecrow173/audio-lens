@@ -13,30 +13,29 @@
 
 ## 上流差分と AudioLens の利用範囲
 
-`1b68a197..bc7bde6b` は実測 106 commits / 192 files（+51,090/−2,291）。crates 配下 115 files、docs 29、evidence 37、その他は upstream `Cargo.lock`・`POLICIES.md`・`AGENTS.md`・`mise.toml`/`mise.ci.toml`/lock・`.github`。upstream `ui/` TypeScript source の差分は 0 files（vendor 内容は不変、`REV` のみ同期）。
+`1b68a197..bc7bde6b` は実測 23 commits / 131 files（+23,714/−1,010）。crates 配下 85 files、docs 23、evidence 12、その他は upstream `Cargo.lock`・`POLICIES.md`・`AGENTS.md`・`README.md`・`apm.lock.yaml`・`mise.toml`/`mise.ci.toml`/lock・`.github`。upstream `ui/` TypeScript source の差分は 0 files（vendor 内容は不変、`REV` のみ同期）。
 
-commit を issue 領域で分類すると rf#1242（19、docked-attach / wire v15 PoC Phase 2-3）、rf#318（18、audio-rate control delivery / Event Chunks wire / ControlChunkPlan）、rf#316（18、graph feedback contract / loop assessment / typed graph）、rf#315（13、clock-sync contract + `ResamplePlan` streaming/overlap + derived-stream provenance）、rf#317（10、MIDI 2.0 UMP/MPE vocabulary・decoder・conversion boundary）、rf#281（9）、rf#465（4）、rf#1263/rf#1261（各 2）、rf#867・rf#1283（各 1）、残りは chore/docs 系に分かれる。
+commit を issue 領域で分類すると rf#316（5、graph feedback contract / LoopAssessor / condensation-DAG schedule / bounded scheduling mode）、rf#318（5、chunk delivery class certification / param quantization / ControlChunkPlan install・composition / held-value priming）、rf#315（3、ResamplePlan streaming overlap / online weighted LSQ / clock-gap interval splitting）、rf#317（4、NoteIdentity note tracking / canonical→CLAP UMP Midi2 encode / CLAP UMP decode / MIDI 2.0 UMP・MPE vocabulary）、rf#1242（2、SendGuiPointer wire verb + Phase 3 pointer lane / Phase 2 observation lane test）、rf#465（1、WebView 台帳再監査 doc）、残りは chore（apm/mise pin）と fix（audio-test clippy doc）に分かれる。
 
 AL lock 内で source diff を持つ crate と分類:
 
 | crate | files | 分類 |
 | --- | ---: | --- |
-| `ruviform-media-core` | 4 | `clock_sync.rs`（Issue #315 clock-domain 語彙、additive）と `midi2.rs`（MIDI 2.0 UMP 語彙、additive）の新規 module + `midi.rs` の per-note controller/expression/`NoteIdentity` 語彙拡張 + `lib.rs` re-export。`LedgerKey` の root re-export は外れたが型自体は `NoteLedger` 内部で存続。AL は midi 型を未使用 |
-| `ruviform-media-io` | 2 | `derived.rs` 新規 module（derived-stream provenance、additive）+ `lib.rs` re-export |
-| `ruviform-numeric` | 2 | `resample.rs` +611: `ResamplePlan::streaming()` / `StreamingResampler` の追加（rf#315、additive）。one-shot `resample`/`resample_into`/`ResampleParams::ALGORITHM_ID` は不変。`lib.rs` は rt_tests 追記のみ |
-| `ruviform-audio-core` | 2 | `device.rs` +39: `InputStream`/`OutputStream` に default 実装付き `clock_sync_capability()` 追加（additive）。`midi_input.rs` 新規 module |
-| `ruviform-audio-test` | 6 | `clock_fit.rs`/`clock_intervals.rs`/`clock_sync.rs` 新規 module + `lib.rs` export + dev-dep `ruviform-numeric`（dev-only）+ `tests/resample_compare.rs`。`oracle`/`pcm` module は差分 0 で rf628 surface 不変 |
-| `ruviform-audio` | 11 | rf#316 typed graph / feedback（`src/typed/*` 等）。transitive compile surface のみ、AL direct use 0 件 |
-| `ruviform-graph` | 7 | rf#316 feedback contract / loop assessment。transitive のみ |
-| `ruviform-plugin-core` | 11 | rf#318 control delivery / wire / param write。transitive のみ |
-| `ruviform-plugin-host` | 11 | rf#1242 docked-attach Phase 2-3 / editor session / l1。transitive のみ |
-| `ruviform-audio-plugin-bridge` | 19 | rf#318 delivery contract / chunk call composition。transitive のみ |
+| `ruviform-media-core` | 3 | `midi2.rs` 新規 module（MIDI 2.0 UMP/MPE 語彙・decoder・conversion boundary、rf#317 additive）+ `midi.rs` per-note controller/expression/`NoteIdentity` 語彙拡張 + `lib.rs` re-export。`LedgerKey` の root re-export は外れたが型自体は `NoteLedger` 内部で存続。AL は midi 型を未使用。`clock_sync` module は前 pin 時点で導入済みで本 range 差分なし |
+| `ruviform-numeric` | 2 | `resample.rs` +611: `ResamplePlan::streaming()` / `StreamingResampler` の追加と内部実装の `fir_output` 抽出（rf#315、公開 API は additive のみ・削除 `pub` item 0）。one-shot `resample`/`resample_into`/`ResampleParams::ALGORITHM_ID` は不変。`lib.rs` は rt_tests 追記のみ |
+| `ruviform-audio-core` | 1 | `midi_input.rs` 新規 module（rf#317）。`device.rs` の `clock_sync_capability()` は前 pin 時点の変更で本 range 差分なし |
+| `ruviform-audio-test` | 4 | `clock_intervals.rs` 新規 + `clock_fit.rs`/`clock_sync.rs` 拡張 + `lib.rs` export 1 行（rf#315 clock-sync fixture 系）。`oracle`/`pcm` module は差分 0 で rf628 surface 不変 |
+| `ruviform-audio` | 10 | `src/typed/{compile,feedback,feedback_cost_poc,mod,runtime}.rs` + bench + `Cargo.toml` + tests（rf#316 feedback/loop assessment、rf#315 cost PoC）。transitive compile surface のみ、AL direct use 0 件 |
+| `ruviform-graph` | 4 | `lib.rs`/`mapping.rs`/`validate.rs` + `tests/feedback_ex.rs`（rf#316 feedback contract）。transitive のみ |
+| `ruviform-plugin-core` | 11 | `boundary.rs`/`control_delivery.rs`/`event.rs`/`lib.rs`/`param_snapshot.rs`/`param_write.rs`/`plugin.rs`/`transport_bridge.rs`/`wire.rs` + tests（rf#318 delivery contract）。transitive のみ |
+| `ruviform-plugin-host` | 6 | `command.rs`/`composite.rs`/`host.rs`/`l1/mod.rs`/`lib.rs` + `bin/l1-test-worker.rs`（rf#1242 docked-attach Phase 2-3）。transitive のみ |
+| `ruviform-audio-plugin-bridge` | 15 | `attach.rs`/`cap.rs`/`control*.rs`/`dispatch.rs`/`lib.rs`/`node.rs`/`status.rs`/`target.rs`/`vault.rs` + 5 tests（rf#318 chunk/control delivery + rf#317 MIDI delivery）。transitive のみ |
 
-AL 依存木外（直接依存も推移的 compile surface にも入らない）: `ruviform-plugin-{clap,vst3,test-clap,test-vst3,dock-test,export}`、`ruviform-ui-webview`、upstream `ui/`、docs/evidence、workflow 非変更。
+AL 依存木外（直接依存も推移的 compile surface にも入らない）: `ruviform-plugin-{clap,vst3,test-clap,test-vst3,dock-test,export}`、upstream `ui/`、docs/evidence、workflow 非変更。`ruviform-media-io` は本 range 差分なし（`derived.rs` は前 pin `1b68a197` の導入分）。
 
-AL direct use の確認: `ruviform_numeric` は `al-analysis`（`bands`/`vec`/`corr`/`conv`、bench 含む）と `al-locate/src/normalize.rs`（`resample::{ResampleParams, ResamplePlan}`）が使用。resample の既存 API は差分なしで additive のみ。`ruviform_audio_test` の import は `crates/al-analysis/tests/rf628_oracle.rs` の `oracle::{PcmCompare, pcm_assert_eq, pcm_reference_block}` と `pcm::{PcmFixture, PcmPattern, PcmScenario, PcmSegment}` のみ（差分 0 の module）。`ruviform_audio`/`ruviform_graph`/`ruviform_plugin_*` の direct use は 0 件。`ruviform-media-core`/`media-io`/`audio-core` の利用型はいずれも差分なし（compile + 全 test lane で実証）。新 API（clock-sync/derived/streaming-resampler/MIDI 2.0/typed-graph/control-delivery/docked-attach）の AL 側採用は見送り — opt-in・別ドメイン・製品需要未定義のため。
+AL direct use の確認: `ruviform_numeric` は `al-analysis`（`bands`/`vec`/`corr`/`conv`、bench 含む）と `al-locate/src/normalize.rs`（`resample::{ResampleParams, ResamplePlan}`）が使用。resample の既存 API は差分なしで additive のみ（公開 item 削除 0、全 test lane で実証）。`ruviform_audio_test` の import は `crates/al-analysis/tests/rf628_oracle.rs` の `oracle::{PcmCompare, pcm_assert_eq, pcm_reference_block}` と `pcm::{PcmFixture, PcmPattern, PcmScenario, PcmSegment}` のみ（差分 0 の module）。`ruviform_audio`/`ruviform_graph`/`ruviform_plugin_*` の direct use は 0 件。`ruviform-media-core`/`audio-core` の利用型はいずれも差分なし（compile + 全 test lane で実証）。新 API（MIDI 2.0 UMP / streaming resampler / typed-graph feedback / control delivery / docked-attach Phase 2-3）の AL 側採用は見送り — opt-in・別ドメイン・製品需要未定義のため。
 
-upstream `Cargo.lock` の差分は `ruviform-audio-test` の dev-dep 追加（path 依存、consumer graph に伝播しない）のみ。AL `Cargo.toml` manifest は非変更、lockfile-primary 維持。`cargo update` は ruviform source fragment のみ更新し crates.io 依存・gpui rev は不変（"114 unchanged dependencies behind latest"）。
+upstream `Cargo.lock` の差分は `ruviform-audio` の dev-dep `criterion` edge 追加のみ（bench 用、consumer graph に伝播しない）。AL `Cargo.toml` manifest は非変更、lockfile-primary 維持。`cargo update` は ruviform source fragment のみ更新し crates.io 依存・gpui rev は不変（"114 unchanged dependencies behind latest"）。
 
 ## Pin と vendor
 
