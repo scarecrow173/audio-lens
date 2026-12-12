@@ -704,12 +704,12 @@
       ],
       "method_allocation": {
         "kani_exhaustive_scope": "固定幅 scalar と range、validation/dispatch 算術、fixed stereo/two-frame ordering と decode_pcm_bytes の bounded channel/frame shape enum（channels{1,2,3,4}×frames{1,2,3,4}・channels×frames≤4 の concrete layout）と validation→MediaError 写像の bounded (channels{0,1,2,3}×data_len) sweep（static reason text・accept 境界・SampleFormat label）、C1 arbitrary-prefix unit transition と C1/C2/C5 の production seam prefix-transition（Pass は宣言済み領域のみ）",
-        "bounded_model_scope": "table/copy/frame の有限形状と prefix step、decode shape は channels×frames≤4、error sweep は channels≤3・frames≤2・data_len≤48 byte に固定。独立 C1/C2 モデルは任意位置の帰納義務、C5 モデルは整数算術を検査。production の 4+ entries・複数 chunk・大容量・channels×frames>4 は parser oracle/generated regression で補完する",
+        "bounded_model_scope": "table/copy/frame の有限形状と prefix step、decode shape は channels×frames≤4、error sweep は channels≤3・frames≤4・data_len≤96 byte に固定。独立 C1/C2 モデルは任意位置の帰納義務、C5 モデルは整数算術を検査。production の 4+ entries・複数 chunk・大容量・channels×frames>4 は parser oracle/generated regression で補完する",
         "proptest_integration_scope": "独立 oracle による stream/shape/順序に加え、実 parser の multi-description/track selection、最初の Ok 固定、unsupported/missing table observation、incomplete table の structural 分類を deterministic oracle で確認する。Fuzzing は異常入力探索。Required な形式的接続の代替にはしない",
         "lean_candidate_scope": "Lean/cvc5: 任意長 prefix/連結/index の machine-check。C1 unit-list induction artifact は Pass、production caller 全体との cross-language equivalence は残る。TLA+: track 選択遷移",
         "deferred_scope": "任意長 Vec の確保・I/O・診断・公開 API 全体 no-panic・圧縮 codec 復号の直接 whole-call proof は設計境界外"
       },
-      "connection_conditions": "C1 table→map、C2 description index→filter/copy、C3 bytes/layout→validation、C4 width/layout→scalar、C5 sample index→frame/channel、C6 parser→first PCM selection。C1 table/caller-loop と C2 の独立モデルの帰納義務、C5 の整数算術モデルは Pass。decode_pcm_bytes の stream-order proof は stereo 2 frame の bounded domain を、shape enum proof は channels{1,2,3,4}×frames{1,2,3,4}・channels×frames≤4 の 7 shape × 6 width（integer 8/16/24/32・float 32/64）concrete layout の bounded domain を、error proof は channels{0,1,2,3} × bounded data_len の validation→MediaError 写像（static reason text・accept 境界・SampleFormat label）を所有する。C1/C2/C5 の production 対応は Required/NotRun",
+      "connection_conditions": "C1 table→map、C2 description index→filter/copy、C3 bytes/layout→validation、C4 width/layout→scalar、C5 sample index→frame/channel、C6 parser→first PCM selection。C1 table/caller-loop と C2 の独立モデルの帰納義務、C5 の整数算術モデルは Pass。decode_pcm_bytes の stream-order proof は stereo 2 frame の bounded domain を、shape enum proof は channels{1,2,3,4}×frames{1,2,3,4}・channels×frames≤4 の 7 shape × 6 width（integer 8/16/24/32・float 32/64）concrete layout の bounded domain を、error proof は channels{0,1,2,3} × frames≤4 の bounded data_len sweep の validation→MediaError 写像（static reason text・accept 境界・SampleFormat label）を所有する。C1/C2/C5 の production 対応は Required/NotRun",
       "unproven_scope": [
         "4+ entries",
         "任意長/大容量 stream",
@@ -717,7 +717,7 @@
         "C4 f32 → f64 の NaN sign/payload/quiet bit は Accepted residual。NaN 分類は Required",
         "C5 float stream の alphabet 外の位置別の変換・分類保証",
         "channels×frames≤4 の bounded shape enum は Kani Pass（stereo 2 frame は mp4-pcm-decode が所有）。channels×frames>4 の shape・channels≥5・frames≥5 の Kani bounded exhaustive proof は未証明（parser oracle で補完）",
-        "decode_pcm_bytes の error/accept 境界は channels{0,1,2,3}・frames≤2・data_len≤48 byte の bounded sweep で Kani Pass（mp4-pcm-decode-error が MidSample/MidFrame static reason text・accept の samples.len()/SampleFormat label を所有）。channels≥4・3 frame 以上・任意長 stream・UnsupportedWidth の format! reason text は未証明",
+        "decode_pcm_bytes の error/accept 境界は channels{0,1,2,3}・frames≤4・data_len≤96 byte の bounded sweep で Kani Pass（mp4-pcm-decode-error が MidSample/MidFrame static reason text・accept の samples.len()/SampleFormat label を所有）。channels≥4・5 frame 以上・任意長 stream・UnsupportedWidth の format! reason text は未証明",
         "parser integration whole-call symbolic proof",
         "len65 以降の sample-description scan",
         "track-inclusion predicate の prefix 長 5 以降の scan",
@@ -10997,17 +10997,17 @@
       "verdict": "Pass",
       "assurance_kind": "Bounded Exhaustive",
       "assurance_target": "implementation",
-      "input_state_domain": "channels{0,1,2,3} × data_len{0,W-1,W,W+1,CW-1,CW,CW+W,2CW}（重複除去、最大 6W=48 byte）の concrete zero byte 列。width は integer 8/16/24/32・float 32/64 の 6 concrete layout。integer は signed/big_endian symbolic、float は signed=true・big_endian symbolic",
-      "bound": "decode_pcm_bytes の pcm_decode_validation→Accept/MidSample/MidFrame 分類→MediaError/Ok 返却の写像を独立 oracle と照合。Accept は samples.len()=data_len/width と SampleFormat label、MidSample/MidFrame は Malformed variant と static reason text の exact 一致を照合。unwind は proof ごとに 48（30 byte reason literal の memcmp 走査が支配的。shape 反復 4・len 反復 8・decode sample 反復 6 より深い）",
+      "input_state_domain": "channels{0,1,2,3} × data_len{0,W-1,W,W+1,CW-1,CW,CW+W,2CW,2CW+W,3CW,3CW+W,4CW}（重複除去、最大 12W=96 byte、accept 最大 4 frame）の concrete zero byte 列。width は integer 8/16/24/32・float 32/64 の 6 concrete layout。integer は signed/big_endian symbolic、float は signed=true・big_endian symbolic",
+      "bound": "decode_pcm_bytes の pcm_decode_validation→Accept/MidSample/MidFrame 分類→MediaError/Ok 返却の写像を独立 oracle と照合。Accept は samples.len()=data_len/width と SampleFormat label、MidSample/MidFrame は Malformed variant と static reason text の exact 一致を照合。unwind は proof ごとに 48（30 byte reason literal の memcmp 走査が支配的。shape 反復 4・len 反復 ≤12・decode sample 反復 ≤12 より深い）",
       "assume_stub": "assume・fmt/alloc/IO stub・proof-only production 置換なし。unwinding assertions 有効",
       "boundary_split": {
         "Harness": "decode_pcm_bytes error/accept 境界の 6 harness",
-        "Input Domain": "width は concrete、channels は {0,1,2,3}、data_len は frame 幅由来の bounded 代表長。byte 値は concrete 0 で、error 経路は data を読まず、accept 経路の per-sample 値は本 group の照合対象外",
+        "Input Domain": "width は concrete、channels は {0,1,2,3}、data_len は frame 幅由来の bounded 代表長（accept は最大 4 frame）。byte 値は concrete 0 で、error 経路は data を読まず、accept 経路の per-sample 値は本 group の照合対象外",
         "Boundary": "production decode_pcm_bytes 合成 seam の validation→error mapping。scalar 変換・shape 値・parser integration を除外"
       },
       "connection_conditions": "pcm_decode_validation が production decode_pcm_bytes から呼ばれ、proof が同じ production decode_pcm_bytes を直接呼ぶこと。分類期待値は既存 expected_decode_pcm_validation 独立 oracle を再利用する",
       "unproven_scope": [
-        "channels≥4・3 frame 以上の (channels,data_len) 組合せへの一般化",
+        "channels≥4 の (channels,data_len) 組合せへの一般化（channels{0..7}×frames≤4 の全面拡張は canary で 600 秒 timeout を実測）・5 frame 以上の data_len 組合せへの一般化",
         "任意長/大容量 stream・multi-chunk end-to-end materialization",
         "data byte の全 256 値 domain・symbolic layout field",
         "channels×frames>4 shape の per-sample wire value 保証（本 group の accept case は samples.len() と SampleFormat label のみ照合）",
@@ -11019,27 +11019,27 @@
       ],
       "mutation_evidence": {
         "status": "Pass",
-        "summary": "decode_pcm_bytes の MidSample/MidFrame static reason literal を相互に swap する production mutation を 6 proof 全件が VERIFICATION:- FAILED で検出（reason text assertion failure）。byte-for-byte revert 後に 6/6 が再 Pass。",
-        "evidence_path": "evidence/al274-mp4-pcm-decode-error/"
+        "summary": "decode_pcm_bytes の MidSample/MidFrame static reason literal を相互に swap する production mutation を wide domain（channels{0,1,2,3}×frames≤4・data_len≤96 byte）の 6 proof 全件が VERIFICATION:- FAILED で検出（reason text assertion failure）。byte-for-byte revert 後に 6/6 が再 Pass。初出の frames≤2・data_len≤48 byte domain での同 mutation 検出は evidence/al274-mp4-pcm-decode-error/ を参照",
+        "evidence_path": "evidence/al274-mp4-pcm-decode-error-wide/"
       },
       "rerun_group": "mp4-pcm-decode-error",
-      "evidence_path": "evidence/al274-mp4-pcm-decode-error/kani-post-revert/verdict.json",
+      "evidence_path": "evidence/al274-mp4-pcm-decode-error-wide/kani-post-revert/verdict.json",
       "cost": {
         "comparability": "comparable-within-group",
-        "proof_elapsed_ms": 53321,
-        "proof_max_rss_kb": 998548,
+        "proof_elapsed_ms": 362949,
+        "proof_max_rss_kb": 2446560,
         "raw_result": "VERIFICATION:- SUCCESSFUL",
         "timed_out": false,
         "rerun_cost": {
           "group": "mp4-pcm-decode-error",
           "selected_proofs": 6,
           "verified_proofs": 6,
-          "total_elapsed_ms": 507339,
-          "max_observed_rss_kb": 1481024
+          "total_elapsed_ms": 1686665,
+          "max_observed_rss_kb": 4037336
         },
         "note": "同じ WSL/Kani/CBMC/ runner 条件の group内では比較できる。旧 whole-call timeoutや異なる cache 条件との速度比は計算しない"
       },
-      "evidence_note": "evidence/al274-mp4-pcm-decode-error/ の boundary-analysis/verification/ledger に照合"
+      "evidence_note": "evidence/al274-mp4-pcm-decode-error-wide/ の boundary-analysis/verification/ledger に照合"
     },
     {
       "harness": "mp4_decode_pcm_integer_error_width16_bounded_exact",
@@ -11052,17 +11052,17 @@
       "verdict": "Pass",
       "assurance_kind": "Bounded Exhaustive",
       "assurance_target": "implementation",
-      "input_state_domain": "channels{0,1,2,3} × data_len{0,W-1,W,W+1,CW-1,CW,CW+W,2CW}（重複除去、最大 6W=48 byte）の concrete zero byte 列。width は integer 8/16/24/32・float 32/64 の 6 concrete layout。integer は signed/big_endian symbolic、float は signed=true・big_endian symbolic",
-      "bound": "decode_pcm_bytes の pcm_decode_validation→Accept/MidSample/MidFrame 分類→MediaError/Ok 返却の写像を独立 oracle と照合。Accept は samples.len()=data_len/width と SampleFormat label、MidSample/MidFrame は Malformed variant と static reason text の exact 一致を照合。unwind は proof ごとに 48（30 byte reason literal の memcmp 走査が支配的。shape 反復 4・len 反復 8・decode sample 反復 6 より深い）",
+      "input_state_domain": "channels{0,1,2,3} × data_len{0,W-1,W,W+1,CW-1,CW,CW+W,2CW,2CW+W,3CW,3CW+W,4CW}（重複除去、最大 12W=96 byte、accept 最大 4 frame）の concrete zero byte 列。width は integer 8/16/24/32・float 32/64 の 6 concrete layout。integer は signed/big_endian symbolic、float は signed=true・big_endian symbolic",
+      "bound": "decode_pcm_bytes の pcm_decode_validation→Accept/MidSample/MidFrame 分類→MediaError/Ok 返却の写像を独立 oracle と照合。Accept は samples.len()=data_len/width と SampleFormat label、MidSample/MidFrame は Malformed variant と static reason text の exact 一致を照合。unwind は proof ごとに 48（30 byte reason literal の memcmp 走査が支配的。shape 反復 4・len 反復 ≤12・decode sample 反復 ≤12 より深い）",
       "assume_stub": "assume・fmt/alloc/IO stub・proof-only production 置換なし。unwinding assertions 有効",
       "boundary_split": {
         "Harness": "decode_pcm_bytes error/accept 境界の 6 harness",
-        "Input Domain": "width は concrete、channels は {0,1,2,3}、data_len は frame 幅由来の bounded 代表長。byte 値は concrete 0 で、error 経路は data を読まず、accept 経路の per-sample 値は本 group の照合対象外",
+        "Input Domain": "width は concrete、channels は {0,1,2,3}、data_len は frame 幅由来の bounded 代表長（accept は最大 4 frame）。byte 値は concrete 0 で、error 経路は data を読まず、accept 経路の per-sample 値は本 group の照合対象外",
         "Boundary": "production decode_pcm_bytes 合成 seam の validation→error mapping。scalar 変換・shape 値・parser integration を除外"
       },
       "connection_conditions": "pcm_decode_validation が production decode_pcm_bytes から呼ばれ、proof が同じ production decode_pcm_bytes を直接呼ぶこと。分類期待値は既存 expected_decode_pcm_validation 独立 oracle を再利用する",
       "unproven_scope": [
-        "channels≥4・3 frame 以上の (channels,data_len) 組合せへの一般化",
+        "channels≥4 の (channels,data_len) 組合せへの一般化（channels{0..7}×frames≤4 の全面拡張は canary で 600 秒 timeout を実測）・5 frame 以上の data_len 組合せへの一般化",
         "任意長/大容量 stream・multi-chunk end-to-end materialization",
         "data byte の全 256 値 domain・symbolic layout field",
         "channels×frames>4 shape の per-sample wire value 保証（本 group の accept case は samples.len() と SampleFormat label のみ照合）",
@@ -11074,27 +11074,27 @@
       ],
       "mutation_evidence": {
         "status": "Pass",
-        "summary": "decode_pcm_bytes の MidSample/MidFrame static reason literal を相互に swap する production mutation を 6 proof 全件が VERIFICATION:- FAILED で検出（reason text assertion failure）。byte-for-byte revert 後に 6/6 が再 Pass。",
-        "evidence_path": "evidence/al274-mp4-pcm-decode-error/"
+        "summary": "decode_pcm_bytes の MidSample/MidFrame static reason literal を相互に swap する production mutation を wide domain（channels{0,1,2,3}×frames≤4・data_len≤96 byte）の 6 proof 全件が VERIFICATION:- FAILED で検出（reason text assertion failure）。byte-for-byte revert 後に 6/6 が再 Pass。初出の frames≤2・data_len≤48 byte domain での同 mutation 検出は evidence/al274-mp4-pcm-decode-error/ を参照",
+        "evidence_path": "evidence/al274-mp4-pcm-decode-error-wide/"
       },
       "rerun_group": "mp4-pcm-decode-error",
-      "evidence_path": "evidence/al274-mp4-pcm-decode-error/kani-post-revert/verdict.json",
+      "evidence_path": "evidence/al274-mp4-pcm-decode-error-wide/kani-post-revert/verdict.json",
       "cost": {
         "comparability": "comparable-within-group",
-        "proof_elapsed_ms": 68566,
-        "proof_max_rss_kb": 1314600,
+        "proof_elapsed_ms": 255868,
+        "proof_max_rss_kb": 3147072,
         "raw_result": "VERIFICATION:- SUCCESSFUL",
         "timed_out": false,
         "rerun_cost": {
           "group": "mp4-pcm-decode-error",
           "selected_proofs": 6,
           "verified_proofs": 6,
-          "total_elapsed_ms": 507339,
-          "max_observed_rss_kb": 1481024
+          "total_elapsed_ms": 1686665,
+          "max_observed_rss_kb": 4037336
         },
         "note": "同じ WSL/Kani/CBMC/ runner 条件の group内では比較できる。旧 whole-call timeoutや異なる cache 条件との速度比は計算しない"
       },
-      "evidence_note": "evidence/al274-mp4-pcm-decode-error/ の boundary-analysis/verification/ledger に照合"
+      "evidence_note": "evidence/al274-mp4-pcm-decode-error-wide/ の boundary-analysis/verification/ledger に照合"
     },
     {
       "harness": "mp4_decode_pcm_integer_error_width24_bounded_exact",
@@ -11107,17 +11107,17 @@
       "verdict": "Pass",
       "assurance_kind": "Bounded Exhaustive",
       "assurance_target": "implementation",
-      "input_state_domain": "channels{0,1,2,3} × data_len{0,W-1,W,W+1,CW-1,CW,CW+W,2CW}（重複除去、最大 6W=48 byte）の concrete zero byte 列。width は integer 8/16/24/32・float 32/64 の 6 concrete layout。integer は signed/big_endian symbolic、float は signed=true・big_endian symbolic",
-      "bound": "decode_pcm_bytes の pcm_decode_validation→Accept/MidSample/MidFrame 分類→MediaError/Ok 返却の写像を独立 oracle と照合。Accept は samples.len()=data_len/width と SampleFormat label、MidSample/MidFrame は Malformed variant と static reason text の exact 一致を照合。unwind は proof ごとに 48（30 byte reason literal の memcmp 走査が支配的。shape 反復 4・len 反復 8・decode sample 反復 6 より深い）",
+      "input_state_domain": "channels{0,1,2,3} × data_len{0,W-1,W,W+1,CW-1,CW,CW+W,2CW,2CW+W,3CW,3CW+W,4CW}（重複除去、最大 12W=96 byte、accept 最大 4 frame）の concrete zero byte 列。width は integer 8/16/24/32・float 32/64 の 6 concrete layout。integer は signed/big_endian symbolic、float は signed=true・big_endian symbolic",
+      "bound": "decode_pcm_bytes の pcm_decode_validation→Accept/MidSample/MidFrame 分類→MediaError/Ok 返却の写像を独立 oracle と照合。Accept は samples.len()=data_len/width と SampleFormat label、MidSample/MidFrame は Malformed variant と static reason text の exact 一致を照合。unwind は proof ごとに 48（30 byte reason literal の memcmp 走査が支配的。shape 反復 4・len 反復 ≤12・decode sample 反復 ≤12 より深い）",
       "assume_stub": "assume・fmt/alloc/IO stub・proof-only production 置換なし。unwinding assertions 有効",
       "boundary_split": {
         "Harness": "decode_pcm_bytes error/accept 境界の 6 harness",
-        "Input Domain": "width は concrete、channels は {0,1,2,3}、data_len は frame 幅由来の bounded 代表長。byte 値は concrete 0 で、error 経路は data を読まず、accept 経路の per-sample 値は本 group の照合対象外",
+        "Input Domain": "width は concrete、channels は {0,1,2,3}、data_len は frame 幅由来の bounded 代表長（accept は最大 4 frame）。byte 値は concrete 0 で、error 経路は data を読まず、accept 経路の per-sample 値は本 group の照合対象外",
         "Boundary": "production decode_pcm_bytes 合成 seam の validation→error mapping。scalar 変換・shape 値・parser integration を除外"
       },
       "connection_conditions": "pcm_decode_validation が production decode_pcm_bytes から呼ばれ、proof が同じ production decode_pcm_bytes を直接呼ぶこと。分類期待値は既存 expected_decode_pcm_validation 独立 oracle を再利用する",
       "unproven_scope": [
-        "channels≥4・3 frame 以上の (channels,data_len) 組合せへの一般化",
+        "channels≥4 の (channels,data_len) 組合せへの一般化（channels{0..7}×frames≤4 の全面拡張は canary で 600 秒 timeout を実測）・5 frame 以上の data_len 組合せへの一般化",
         "任意長/大容量 stream・multi-chunk end-to-end materialization",
         "data byte の全 256 値 domain・symbolic layout field",
         "channels×frames>4 shape の per-sample wire value 保証（本 group の accept case は samples.len() と SampleFormat label のみ照合）",
@@ -11129,27 +11129,27 @@
       ],
       "mutation_evidence": {
         "status": "Pass",
-        "summary": "decode_pcm_bytes の MidSample/MidFrame static reason literal を相互に swap する production mutation を 6 proof 全件が VERIFICATION:- FAILED で検出（reason text assertion failure）。byte-for-byte revert 後に 6/6 が再 Pass。",
-        "evidence_path": "evidence/al274-mp4-pcm-decode-error/"
+        "summary": "decode_pcm_bytes の MidSample/MidFrame static reason literal を相互に swap する production mutation を wide domain（channels{0,1,2,3}×frames≤4・data_len≤96 byte）の 6 proof 全件が VERIFICATION:- FAILED で検出（reason text assertion failure）。byte-for-byte revert 後に 6/6 が再 Pass。初出の frames≤2・data_len≤48 byte domain での同 mutation 検出は evidence/al274-mp4-pcm-decode-error/ を参照",
+        "evidence_path": "evidence/al274-mp4-pcm-decode-error-wide/"
       },
       "rerun_group": "mp4-pcm-decode-error",
-      "evidence_path": "evidence/al274-mp4-pcm-decode-error/kani-post-revert/verdict.json",
+      "evidence_path": "evidence/al274-mp4-pcm-decode-error-wide/kani-post-revert/verdict.json",
       "cost": {
         "comparability": "comparable-within-group",
-        "proof_elapsed_ms": 87315,
-        "proof_max_rss_kb": 1412808,
+        "proof_elapsed_ms": 386268,
+        "proof_max_rss_kb": 3575940,
         "raw_result": "VERIFICATION:- SUCCESSFUL",
         "timed_out": false,
         "rerun_cost": {
           "group": "mp4-pcm-decode-error",
           "selected_proofs": 6,
           "verified_proofs": 6,
-          "total_elapsed_ms": 507339,
-          "max_observed_rss_kb": 1481024
+          "total_elapsed_ms": 1686665,
+          "max_observed_rss_kb": 4037336
         },
         "note": "同じ WSL/Kani/CBMC/ runner 条件の group内では比較できる。旧 whole-call timeoutや異なる cache 条件との速度比は計算しない"
       },
-      "evidence_note": "evidence/al274-mp4-pcm-decode-error/ の boundary-analysis/verification/ledger に照合"
+      "evidence_note": "evidence/al274-mp4-pcm-decode-error-wide/ の boundary-analysis/verification/ledger に照合"
     },
     {
       "harness": "mp4_decode_pcm_integer_error_width32_bounded_exact",
@@ -11162,17 +11162,17 @@
       "verdict": "Pass",
       "assurance_kind": "Bounded Exhaustive",
       "assurance_target": "implementation",
-      "input_state_domain": "channels{0,1,2,3} × data_len{0,W-1,W,W+1,CW-1,CW,CW+W,2CW}（重複除去、最大 6W=48 byte）の concrete zero byte 列。width は integer 8/16/24/32・float 32/64 の 6 concrete layout。integer は signed/big_endian symbolic、float は signed=true・big_endian symbolic",
-      "bound": "decode_pcm_bytes の pcm_decode_validation→Accept/MidSample/MidFrame 分類→MediaError/Ok 返却の写像を独立 oracle と照合。Accept は samples.len()=data_len/width と SampleFormat label、MidSample/MidFrame は Malformed variant と static reason text の exact 一致を照合。unwind は proof ごとに 48（30 byte reason literal の memcmp 走査が支配的。shape 反復 4・len 反復 8・decode sample 反復 6 より深い）",
+      "input_state_domain": "channels{0,1,2,3} × data_len{0,W-1,W,W+1,CW-1,CW,CW+W,2CW,2CW+W,3CW,3CW+W,4CW}（重複除去、最大 12W=96 byte、accept 最大 4 frame）の concrete zero byte 列。width は integer 8/16/24/32・float 32/64 の 6 concrete layout。integer は signed/big_endian symbolic、float は signed=true・big_endian symbolic",
+      "bound": "decode_pcm_bytes の pcm_decode_validation→Accept/MidSample/MidFrame 分類→MediaError/Ok 返却の写像を独立 oracle と照合。Accept は samples.len()=data_len/width と SampleFormat label、MidSample/MidFrame は Malformed variant と static reason text の exact 一致を照合。unwind は proof ごとに 48（30 byte reason literal の memcmp 走査が支配的。shape 反復 4・len 反復 ≤12・decode sample 反復 ≤12 より深い）",
       "assume_stub": "assume・fmt/alloc/IO stub・proof-only production 置換なし。unwinding assertions 有効",
       "boundary_split": {
         "Harness": "decode_pcm_bytes error/accept 境界の 6 harness",
-        "Input Domain": "width は concrete、channels は {0,1,2,3}、data_len は frame 幅由来の bounded 代表長。byte 値は concrete 0 で、error 経路は data を読まず、accept 経路の per-sample 値は本 group の照合対象外",
+        "Input Domain": "width は concrete、channels は {0,1,2,3}、data_len は frame 幅由来の bounded 代表長（accept は最大 4 frame）。byte 値は concrete 0 で、error 経路は data を読まず、accept 経路の per-sample 値は本 group の照合対象外",
         "Boundary": "production decode_pcm_bytes 合成 seam の validation→error mapping。scalar 変換・shape 値・parser integration を除外"
       },
       "connection_conditions": "pcm_decode_validation が production decode_pcm_bytes から呼ばれ、proof が同じ production decode_pcm_bytes を直接呼ぶこと。分類期待値は既存 expected_decode_pcm_validation 独立 oracle を再利用する",
       "unproven_scope": [
-        "channels≥4・3 frame 以上の (channels,data_len) 組合せへの一般化",
+        "channels≥4 の (channels,data_len) 組合せへの一般化（channels{0..7}×frames≤4 の全面拡張は canary で 600 秒 timeout を実測）・5 frame 以上の data_len 組合せへの一般化",
         "任意長/大容量 stream・multi-chunk end-to-end materialization",
         "data byte の全 256 値 domain・symbolic layout field",
         "channels×frames>4 shape の per-sample wire value 保証（本 group の accept case は samples.len() と SampleFormat label のみ照合）",
@@ -11184,27 +11184,27 @@
       ],
       "mutation_evidence": {
         "status": "Pass",
-        "summary": "decode_pcm_bytes の MidSample/MidFrame static reason literal を相互に swap する production mutation を 6 proof 全件が VERIFICATION:- FAILED で検出（reason text assertion failure）。byte-for-byte revert 後に 6/6 が再 Pass。",
-        "evidence_path": "evidence/al274-mp4-pcm-decode-error/"
+        "summary": "decode_pcm_bytes の MidSample/MidFrame static reason literal を相互に swap する production mutation を wide domain（channels{0,1,2,3}×frames≤4・data_len≤96 byte）の 6 proof 全件が VERIFICATION:- FAILED で検出（reason text assertion failure）。byte-for-byte revert 後に 6/6 が再 Pass。初出の frames≤2・data_len≤48 byte domain での同 mutation 検出は evidence/al274-mp4-pcm-decode-error/ を参照",
+        "evidence_path": "evidence/al274-mp4-pcm-decode-error-wide/"
       },
       "rerun_group": "mp4-pcm-decode-error",
-      "evidence_path": "evidence/al274-mp4-pcm-decode-error/kani-post-revert/verdict.json",
+      "evidence_path": "evidence/al274-mp4-pcm-decode-error-wide/kani-post-revert/verdict.json",
       "cost": {
         "comparability": "comparable-within-group",
-        "proof_elapsed_ms": 95536,
-        "proof_max_rss_kb": 1481024,
+        "proof_elapsed_ms": 370019,
+        "proof_max_rss_kb": 4037336,
         "raw_result": "VERIFICATION:- SUCCESSFUL",
         "timed_out": false,
         "rerun_cost": {
           "group": "mp4-pcm-decode-error",
           "selected_proofs": 6,
           "verified_proofs": 6,
-          "total_elapsed_ms": 507339,
-          "max_observed_rss_kb": 1481024
+          "total_elapsed_ms": 1686665,
+          "max_observed_rss_kb": 4037336
         },
         "note": "同じ WSL/Kani/CBMC/ runner 条件の group内では比較できる。旧 whole-call timeoutや異なる cache 条件との速度比は計算しない"
       },
-      "evidence_note": "evidence/al274-mp4-pcm-decode-error/ の boundary-analysis/verification/ledger に照合"
+      "evidence_note": "evidence/al274-mp4-pcm-decode-error-wide/ の boundary-analysis/verification/ledger に照合"
     },
     {
       "harness": "mp4_decode_pcm_float_error_width32_bounded_exact",
@@ -11217,17 +11217,17 @@
       "verdict": "Pass",
       "assurance_kind": "Bounded Exhaustive",
       "assurance_target": "implementation",
-      "input_state_domain": "channels{0,1,2,3} × data_len{0,W-1,W,W+1,CW-1,CW,CW+W,2CW}（重複除去、最大 6W=48 byte）の concrete zero byte 列。width は integer 8/16/24/32・float 32/64 の 6 concrete layout。integer は signed/big_endian symbolic、float は signed=true・big_endian symbolic",
-      "bound": "decode_pcm_bytes の pcm_decode_validation→Accept/MidSample/MidFrame 分類→MediaError/Ok 返却の写像を独立 oracle と照合。Accept は samples.len()=data_len/width と SampleFormat label、MidSample/MidFrame は Malformed variant と static reason text の exact 一致を照合。unwind は proof ごとに 48（30 byte reason literal の memcmp 走査が支配的。shape 反復 4・len 反復 8・decode sample 反復 6 より深い）",
+      "input_state_domain": "channels{0,1,2,3} × data_len{0,W-1,W,W+1,CW-1,CW,CW+W,2CW,2CW+W,3CW,3CW+W,4CW}（重複除去、最大 12W=96 byte、accept 最大 4 frame）の concrete zero byte 列。width は integer 8/16/24/32・float 32/64 の 6 concrete layout。integer は signed/big_endian symbolic、float は signed=true・big_endian symbolic",
+      "bound": "decode_pcm_bytes の pcm_decode_validation→Accept/MidSample/MidFrame 分類→MediaError/Ok 返却の写像を独立 oracle と照合。Accept は samples.len()=data_len/width と SampleFormat label、MidSample/MidFrame は Malformed variant と static reason text の exact 一致を照合。unwind は proof ごとに 48（30 byte reason literal の memcmp 走査が支配的。shape 反復 4・len 反復 ≤12・decode sample 反復 ≤12 より深い）",
       "assume_stub": "assume・fmt/alloc/IO stub・proof-only production 置換なし。unwinding assertions 有効",
       "boundary_split": {
         "Harness": "decode_pcm_bytes error/accept 境界の 6 harness",
-        "Input Domain": "width は concrete、channels は {0,1,2,3}、data_len は frame 幅由来の bounded 代表長。byte 値は concrete 0 で、error 経路は data を読まず、accept 経路の per-sample 値は本 group の照合対象外",
+        "Input Domain": "width は concrete、channels は {0,1,2,3}、data_len は frame 幅由来の bounded 代表長（accept は最大 4 frame）。byte 値は concrete 0 で、error 経路は data を読まず、accept 経路の per-sample 値は本 group の照合対象外",
         "Boundary": "production decode_pcm_bytes 合成 seam の validation→error mapping。scalar 変換・shape 値・parser integration を除外"
       },
       "connection_conditions": "pcm_decode_validation が production decode_pcm_bytes から呼ばれ、proof が同じ production decode_pcm_bytes を直接呼ぶこと。分類期待値は既存 expected_decode_pcm_validation 独立 oracle を再利用する",
       "unproven_scope": [
-        "channels≥4・3 frame 以上の (channels,data_len) 組合せへの一般化",
+        "channels≥4 の (channels,data_len) 組合せへの一般化（channels{0..7}×frames≤4 の全面拡張は canary で 600 秒 timeout を実測）・5 frame 以上の data_len 組合せへの一般化",
         "任意長/大容量 stream・multi-chunk end-to-end materialization",
         "data byte の全 256 値 domain・symbolic layout field",
         "channels×frames>4 shape の per-sample wire value 保証（本 group の accept case は samples.len() と SampleFormat label のみ照合）",
@@ -11239,27 +11239,27 @@
       ],
       "mutation_evidence": {
         "status": "Pass",
-        "summary": "decode_pcm_bytes の MidSample/MidFrame static reason literal を相互に swap する production mutation を 6 proof 全件が VERIFICATION:- FAILED で検出（reason text assertion failure）。byte-for-byte revert 後に 6/6 が再 Pass。",
-        "evidence_path": "evidence/al274-mp4-pcm-decode-error/"
+        "summary": "decode_pcm_bytes の MidSample/MidFrame static reason literal を相互に swap する production mutation を wide domain（channels{0,1,2,3}×frames≤4・data_len≤96 byte）の 6 proof 全件が VERIFICATION:- FAILED で検出（reason text assertion failure）。byte-for-byte revert 後に 6/6 が再 Pass。初出の frames≤2・data_len≤48 byte domain での同 mutation 検出は evidence/al274-mp4-pcm-decode-error/ を参照",
+        "evidence_path": "evidence/al274-mp4-pcm-decode-error-wide/"
       },
       "rerun_group": "mp4-pcm-decode-error",
-      "evidence_path": "evidence/al274-mp4-pcm-decode-error/kani-post-revert/verdict.json",
+      "evidence_path": "evidence/al274-mp4-pcm-decode-error-wide/kani-post-revert/verdict.json",
       "cost": {
         "comparability": "comparable-within-group",
-        "proof_elapsed_ms": 143774,
-        "proof_max_rss_kb": 1011560,
+        "proof_elapsed_ms": 143144,
+        "proof_max_rss_kb": 2022140,
         "raw_result": "VERIFICATION:- SUCCESSFUL",
         "timed_out": false,
         "rerun_cost": {
           "group": "mp4-pcm-decode-error",
           "selected_proofs": 6,
           "verified_proofs": 6,
-          "total_elapsed_ms": 507339,
-          "max_observed_rss_kb": 1481024
+          "total_elapsed_ms": 1686665,
+          "max_observed_rss_kb": 4037336
         },
         "note": "同じ WSL/Kani/CBMC/ runner 条件の group内では比較できる。旧 whole-call timeoutや異なる cache 条件との速度比は計算しない"
       },
-      "evidence_note": "evidence/al274-mp4-pcm-decode-error/ の boundary-analysis/verification/ledger に照合"
+      "evidence_note": "evidence/al274-mp4-pcm-decode-error-wide/ の boundary-analysis/verification/ledger に照合"
     },
     {
       "harness": "mp4_decode_pcm_float_error_width64_bounded_exact",
@@ -11272,17 +11272,17 @@
       "verdict": "Pass",
       "assurance_kind": "Bounded Exhaustive",
       "assurance_target": "implementation",
-      "input_state_domain": "channels{0,1,2,3} × data_len{0,W-1,W,W+1,CW-1,CW,CW+W,2CW}（重複除去、最大 6W=48 byte）の concrete zero byte 列。width は integer 8/16/24/32・float 32/64 の 6 concrete layout。integer は signed/big_endian symbolic、float は signed=true・big_endian symbolic",
-      "bound": "decode_pcm_bytes の pcm_decode_validation→Accept/MidSample/MidFrame 分類→MediaError/Ok 返却の写像を独立 oracle と照合。Accept は samples.len()=data_len/width と SampleFormat label、MidSample/MidFrame は Malformed variant と static reason text の exact 一致を照合。unwind は proof ごとに 48（30 byte reason literal の memcmp 走査が支配的。shape 反復 4・len 反復 8・decode sample 反復 6 より深い）",
+      "input_state_domain": "channels{0,1,2,3} × data_len{0,W-1,W,W+1,CW-1,CW,CW+W,2CW,2CW+W,3CW,3CW+W,4CW}（重複除去、最大 12W=96 byte、accept 最大 4 frame）の concrete zero byte 列。width は integer 8/16/24/32・float 32/64 の 6 concrete layout。integer は signed/big_endian symbolic、float は signed=true・big_endian symbolic",
+      "bound": "decode_pcm_bytes の pcm_decode_validation→Accept/MidSample/MidFrame 分類→MediaError/Ok 返却の写像を独立 oracle と照合。Accept は samples.len()=data_len/width と SampleFormat label、MidSample/MidFrame は Malformed variant と static reason text の exact 一致を照合。unwind は proof ごとに 48（30 byte reason literal の memcmp 走査が支配的。shape 反復 4・len 反復 ≤12・decode sample 反復 ≤12 より深い）",
       "assume_stub": "assume・fmt/alloc/IO stub・proof-only production 置換なし。unwinding assertions 有効",
       "boundary_split": {
         "Harness": "decode_pcm_bytes error/accept 境界の 6 harness",
-        "Input Domain": "width は concrete、channels は {0,1,2,3}、data_len は frame 幅由来の bounded 代表長。byte 値は concrete 0 で、error 経路は data を読まず、accept 経路の per-sample 値は本 group の照合対象外",
+        "Input Domain": "width は concrete、channels は {0,1,2,3}、data_len は frame 幅由来の bounded 代表長（accept は最大 4 frame）。byte 値は concrete 0 で、error 経路は data を読まず、accept 経路の per-sample 値は本 group の照合対象外",
         "Boundary": "production decode_pcm_bytes 合成 seam の validation→error mapping。scalar 変換・shape 値・parser integration を除外"
       },
       "connection_conditions": "pcm_decode_validation が production decode_pcm_bytes から呼ばれ、proof が同じ production decode_pcm_bytes を直接呼ぶこと。分類期待値は既存 expected_decode_pcm_validation 独立 oracle を再利用する",
       "unproven_scope": [
-        "channels≥4・3 frame 以上の (channels,data_len) 組合せへの一般化",
+        "channels≥4 の (channels,data_len) 組合せへの一般化（channels{0..7}×frames≤4 の全面拡張は canary で 600 秒 timeout を実測）・5 frame 以上の data_len 組合せへの一般化",
         "任意長/大容量 stream・multi-chunk end-to-end materialization",
         "data byte の全 256 値 domain・symbolic layout field",
         "channels×frames>4 shape の per-sample wire value 保証（本 group の accept case は samples.len() と SampleFormat label のみ照合）",
@@ -11294,27 +11294,27 @@
       ],
       "mutation_evidence": {
         "status": "Pass",
-        "summary": "decode_pcm_bytes の MidSample/MidFrame static reason literal を相互に swap する production mutation を 6 proof 全件が VERIFICATION:- FAILED で検出（reason text assertion failure）。byte-for-byte revert 後に 6/6 が再 Pass。",
-        "evidence_path": "evidence/al274-mp4-pcm-decode-error/"
+        "summary": "decode_pcm_bytes の MidSample/MidFrame static reason literal を相互に swap する production mutation を wide domain（channels{0,1,2,3}×frames≤4・data_len≤96 byte）の 6 proof 全件が VERIFICATION:- FAILED で検出（reason text assertion failure）。byte-for-byte revert 後に 6/6 が再 Pass。初出の frames≤2・data_len≤48 byte domain での同 mutation 検出は evidence/al274-mp4-pcm-decode-error/ を参照",
+        "evidence_path": "evidence/al274-mp4-pcm-decode-error-wide/"
       },
       "rerun_group": "mp4-pcm-decode-error",
-      "evidence_path": "evidence/al274-mp4-pcm-decode-error/kani-post-revert/verdict.json",
+      "evidence_path": "evidence/al274-mp4-pcm-decode-error-wide/kani-post-revert/verdict.json",
       "cost": {
         "comparability": "comparable-within-group",
-        "proof_elapsed_ms": 58827,
-        "proof_max_rss_kb": 1016300,
+        "proof_elapsed_ms": 168417,
+        "proof_max_rss_kb": 2035912,
         "raw_result": "VERIFICATION:- SUCCESSFUL",
         "timed_out": false,
         "rerun_cost": {
           "group": "mp4-pcm-decode-error",
           "selected_proofs": 6,
           "verified_proofs": 6,
-          "total_elapsed_ms": 507339,
-          "max_observed_rss_kb": 1481024
+          "total_elapsed_ms": 1686665,
+          "max_observed_rss_kb": 4037336
         },
         "note": "同じ WSL/Kani/CBMC/ runner 条件の group内では比較できる。旧 whole-call timeoutや異なる cache 条件との速度比は計算しない"
       },
-      "evidence_note": "evidence/al274-mp4-pcm-decode-error/ の boundary-analysis/verification/ledger に照合"
+      "evidence_note": "evidence/al274-mp4-pcm-decode-error-wide/ の boundary-analysis/verification/ledger に照合"
     },
     {
       "harness": "mp4_pcm_float32_sample_exact",
@@ -14635,10 +14635,10 @@
       "verdict": "pass",
       "selected_proofs": 6,
       "verified_proofs": 6,
-      "total_elapsed_ms": 507339,
-      "max_observed_rss_kb": 1481024,
+      "total_elapsed_ms": 1686665,
+      "max_observed_rss_kb": 4037336,
       "rss_measured_proofs": 6,
-      "evidence_path": "evidence/al274-mp4-pcm-decode-error/kani-post-revert/verdict.json",
+      "evidence_path": "evidence/al274-mp4-pcm-decode-error-wide/kani-post-revert/verdict.json",
       "lane": "post-revert"
     },
     "mp4-pcm-float-conversion": {
@@ -14879,8 +14879,8 @@
         "rerun_group": "mp4-pcm-decode-shape-enum"
       },
       "decode_error": {
-        "evidence_path": "evidence/al274-mp4-pcm-decode-error/boundary-analysis.md",
-        "verification_path": "evidence/al274-mp4-pcm-decode-error/verification.md",
+        "evidence_path": "evidence/al274-mp4-pcm-decode-error-wide/boundary-analysis.md",
+        "verification_path": "evidence/al274-mp4-pcm-decode-error-wide/verification.md",
         "rerun_group": "mp4-pcm-decode-error"
       },
       "first_selection": {
@@ -16455,7 +16455,7 @@
         "evidence/al274-mp4-pcm-first-selection-bounded-len64/kani-post-revert-len64/verdict.json",
         "evidence/al274-mp4-pcm-track-inclusion-proof/kani-post-revert/verdict.json",
         "evidence/al274-mp4-pcm-decode-shape-enum-proof/kani-post-revert/verdict.json",
-        "evidence/al274-mp4-pcm-decode-error/kani-post-revert/verdict.json",
+        "evidence/al274-mp4-pcm-decode-error-wide/kani-post-revert/verdict.json",
         "evidence/al274-avi-clock-accumulation-proof/kani-post-revert/verdict.json"
       ],
       "boundary_evidence": "evidence/al274-mp4-pcm-first-selection-bounded-len/boundary-analysis.md"

@@ -11338,7 +11338,7 @@ mod proofs {
     /// `SampleFormat` label; per-sample wire values stay with the
     /// stream-order/shape-enum proofs.
     fn verify_decode_pcm_error_mapping<const WIDTH: usize>(float: bool) {
-        let data = [0u8; 64];
+        let data = [0u8; 128];
         let signed = if float { true } else { kani::any() };
         let big_endian: bool = kani::any();
         for &channels in &[0u16, 1, 2, 3] {
@@ -11353,6 +11353,10 @@ mod proofs {
                 frame_width,
                 frame_width + WIDTH,
                 frame_width * 2,
+                frame_width * 2 + WIDTH,
+                frame_width * 3,
+                frame_width * 3 + WIDTH,
+                frame_width * 4,
             ];
             for (index, &len) in lens.iter().enumerate() {
                 if lens[..index].contains(&len) {
