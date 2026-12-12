@@ -624,6 +624,34 @@ C1/C2 任意長 production connection・parser integration whole-call
 は引き続き未証明であり、MP4-PCM-EXTRACT-007 の overall verdict は
 NotRun のままである。
 
+続く slice では `mp4-pcm-decode-shape-enum` が residual として
+残した shape 列挙のうち bounded/enumerated で成立する
+channels×frames∈{5,6} 領域を対象にし、新 group
+`mp4-pcm-decode-shape-enum-wide` 6 proof を追加した。対象は
+`decode_pcm_bytes` の wide shape 群 6 shape
+{(1,5)(5,1)(1,6)(6,1)(2,3)(3,2)} で、既存の
+channels×frames≤4 の 8 shape（product≤4）と合併すると
+channels≤6・frames≤6・channels×frames≤6 を満たす全 14 組が
+完結する。oracle・unwind(12)・layout-major 構造は slice20 と同一で、
+integer は 24 byte・float は WIDTH×6 sample の symbolic storage を
+使う（既存 proof の storage・domain は変更しない）。post-revert
+canonical lane は 6 proof 合計 605869 ms・max RSS 1609856 KiB
+（`integer_shape_wide_width32`、4 GiB budget の約 38%）で、
+`decode_pcm_integer_sample` の endian dispatch 反転 mutation を
+integer width16/24/32 の 3 proof が FAILED で検出した（width8 は
+1 byte sample のため endian が値に影響せず Pass、float は
+dispatch 外のため Pass）。byte-for-byte revert は sha256 で
+確認済み。canonical harness 数は 228→234、canonical local は
+209→215 に増えた。実測値と境界は
+[evidence](../../evidence/al274-mp4-pcm-decode-shape-enum-wide/verification.md)
+を参照。channels×frames>6 の shape（channels≥7・frames≥7・
+product>6 内部形状を含む）・error/accept 境界の channels≥4・5
+frame 以上（slice22 canary で infeasible 実測済み）・任意長
+stream・全 byte domain・symbolic layout field・error 経路 reason
+text・C1/C2 任意長 production connection・parser integration
+whole-call は引き続き未証明であり、MP4-PCM-EXTRACT-007 の overall
+verdict は NotRun のままである。
+
 C1/C2/C5 prefix-transition proof では、harness 内の input generation loop 自体が unwinding assertion を
 失敗させた。固定長 input は loop で埋めるより明示的な配列要素へ展開した方が、unwind budget と solver costを
 小さくできる。非空 prefix を保持する step proof と full scalar overflow complement を分けると、

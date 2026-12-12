@@ -249,7 +249,7 @@ run = "cargo test --locked -p al-media --test formal_wav --test formal_container
 # MP4 PCM prefix-transition connection 4 件 +
 # MP4 PCM extraction scalar 5 件 + MP4 PCM stream copy 2 件 +
 # MP4 PCM decode validation/ordering 7 件 + MP4 PCM decode shape enum 12 件 +
-# MP4 PCM decode error 6 件 +
+# MP4 PCM decode shape enum wide 6 件 + MP4 PCM decode error 6 件 +
 # MP4 PCM float conversion 2 件 +
 # MP4/AVI boundary 2 件 +
 # AVI movi tag 1 件 +
@@ -266,7 +266,7 @@ run = "cargo test --locked -p al-media --test formal_wav --test formal_container
 # C1 two-chunk append composition 1 件 + C1 second-chunk missing-size first-error 1 件 +
 # C1 caller-loop finite witness 2 件 + C1 accepted caller success 1 件 +
 # C1 arbitrary-prefix unit-step 1 件 + C1 caller adapter 2 件 +
-# C1 spc=2 outer-loop seam 4 件 + legacy containers 10 件の計 228 件。
+# C1 spc=2 outer-loop seam 4 件 + legacy containers 10 件の計 234 件。
 # runner は全 harness に `-Z stubbing`
 # を渡して stub attribute 機構を有効化するが、stub attribute を
 # 持たない harness の検証意味論は変わらない。
