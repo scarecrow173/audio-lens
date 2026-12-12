@@ -153,8 +153,8 @@ activate する(`apm`・`pipx:serena-agent` を CI の `mise exec` /
 `mise run` から除外)。install も `mise install --locked <tools>` で
 scope する:
 
-- `rust`(components rustfmt/clippy、1.99.0 pin — `mise.ci.toml` に
-  分離し `MISE_ENV=ci` で有効化。lockfile は `mise.ci.lock`):
+- `rust`(components rustfmt/clippy、1.99.0 pin — `mise.toml` が
+  開発・CI 共通の正本。lockfile は `mise.lock`):
   cargo 系全 lane
 - `git-lfs`: fixture 実体復元(`git lfs pull` / checkout lfs)
 - `node`: `tools/*.mjs`・`ui/` npm lane
