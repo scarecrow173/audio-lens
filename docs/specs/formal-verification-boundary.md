@@ -4,7 +4,7 @@ type: "spec"
 status: "proposed"
 title: "Media Parser Property 起点の形式的検証境界: Kani / Property Test / Lean 検討範囲 (Issue #274)"
 created: "2026-11-28"
-updated: "2026-12-04"
+updated: "2026-12-12"
 owners: []
 relations:
   source:
@@ -93,9 +93,9 @@ Kani local proof の第一候補は次の性質である。
 
 ### 現行 assurance pack の成立状況
 
-現行 registry は 197 canonical harness、178 local proof、19 legacy inventory、spike excluded 12 件である（coverage matrix の照合値）。直近の変更は AVI-TIME-004 の stream clock accumulation bounded proof 2 件(`avi-clock-accumulation` group)、WAV-PCM-CONV-007 の writer encode stream-order bounded proof 5 件(`wav-writer-stream-order` group)、WAV-ROUNDTRIP-010 の bounded round-trip proof 5 件(`wav-roundtrip` group)の追加であり、MP4-PCM-EXTRACT-007 C6 bounded-length tail-window first PCM selection の frontier は prefix 長 0..=64 union のまま（len 65..=72 の singleton-len 拡張は canary/diagnostic で RSS 約 4.81〜5.53 GiB を実測し 4 GiB 予算超過のため未証明のまま）である。local proof の Pass は各境界の実行証跡で判断する。legacy の `detect_format_signature_rules` のみ small legacy Pass、残りは timeout/NotRun evidence である。30 Property の coverage matrix は正規 proptest 14 件と deterministic regression 23 件を分けて数える。controlled pack の最新実測は SHA `3d117baf` の 106 member lane `controlled-assurance-pack-2026-12-09T19-34-42-250Z` で、106/106 Pass、lane wall time 3119.432 s、observed attempt elapsed 3117.062 s、max observed proof RSS 4215860 KiB。その後追加された 72 member を含む現行 178 member pack の controlled 再測定は NotRun であり、selective lane の実測を合算しない。過去の 85 member 測定とは集合と cache/lane 条件が違い、wall time の速度比には使わない。
+現行 registry は 234 canonical harness、215 local proof、19 legacy inventory、spike excluded 12 件である（coverage matrix の照合値）。registry の直近の追加（2026-12-04 時点の記録）は AVI-TIME-004 の stream clock accumulation bounded proof 2 件(`avi-clock-accumulation` group)、WAV-PCM-CONV-007 の writer encode stream-order bounded proof 5 件(`wav-writer-stream-order` group)、WAV-ROUNDTRIP-010 の bounded round-trip proof 5 件(`wav-roundtrip` group)であり、その後 MP4 decode shape enum wide 等の slice が続いた。MP4-PCM-EXTRACT-007 C6 bounded-length tail-window first PCM selection の frontier は prefix 長 0..=64 union のまま（len 65..=72 の singleton-len 拡張は canary/diagnostic で RSS 約 4.81〜5.53 GiB を実測し 4 GiB 予算超過のため未証明のまま）である。local proof の Pass は各境界の実行証跡で判断する。legacy の `detect_format_signature_rules` のみ small legacy Pass、残りは timeout/NotRun evidence である。30 Property の coverage matrix は正規 proptest 14 件と deterministic regression 23 件を分けて数える。controlled pack の最新実測は SHA `3d117baf` の 106 member lane `controlled-assurance-pack-2026-12-09T19-34-42-250Z` で、106/106 Pass、lane wall time 3119.432 s、observed attempt elapsed 3117.062 s、max observed proof RSS 4215860 KiB。その後追加された member を含む現行 215 member pack の controlled 再測定は NotRun であり、selective lane の実測を合算しない。過去の 85 member 測定とは集合と cache/lane 条件が違い、wall time の速度比には使わない。
 
-2026-12-10 時点の照合正本は `evidence/al274-kani-coverage-matrix/coverage-matrix.json` / `coverage-matrix.md` / `cost-comparison.md` である。matrix は各 harness の Property ID、production subject、requirement state、verdict、assurance kind、input/state domain、bound、assume/stub、boundary split、接続条件、未証明 scope、mutation evidence、rerun group、evidence path、cost comparability を保持し、`validate-matrix.mjs` が runner registry・group・spike exclusion・proptest inventory・evidence path existence を fail-closed で照合する。
+2026-12-12 時点の照合正本は `evidence/al274-kani-coverage-matrix/coverage-matrix.json` / `coverage-matrix.md` / `cost-comparison.md` である。matrix は各 harness の Property ID、production subject、requirement state、verdict、assurance kind、input/state domain、bound、assume/stub、boundary split、接続条件、未証明 scope、mutation evidence、rerun group、evidence path、cost comparability を保持し、`validate-matrix.mjs` が runner registry・group・spike exclusion・proptest inventory・evidence path existence を fail-closed で照合する。
 
 | Property / 代表 proof | 証明範囲 | 現行 verdict | 明示された残り |
 | --- | --- | --- | --- |

@@ -197,8 +197,8 @@ mise run test-formal-kani   # Kani bounded proofs, environment-gated
   `~/.local/bin`. Without it the harness fails closed to `not_run`.
   The solver is proof technology only — it does not narrow the input
   domain, oracle, or boundary.
-- The runner's `HARNESSES` array is the registry: 228 harnesses
-  (209 local proofs + 19 legacy inventory). The consolidated Property/cost matrix is
+- The runner's `HARNESSES` array is the registry: 234 harnesses
+  (215 local proofs + 19 legacy inventory). The consolidated Property/cost matrix is
   `evidence/al274-kani-coverage-matrix/coverage-matrix.json`; local proof
   Pass applies only to the declared input domain/bound/boundary and must not
   be read as dynamic arbitrary length, parser integration, public API
@@ -506,6 +506,10 @@ mise run test-formal-kani   # Kani bounded proofs, environment-gated
   MP4-PCM-EXTRACT-007 decode shape enum proofs
   (`mp4_decode_pcm_integer_shape_{le3,eq4}_width{8,16,24,32}_bounded_exact` and
   `mp4_decode_pcm_float_shape_{le3,eq4}_width{32,64}_bounded_exact`);
+  `AL_KANI_HARNESS_GROUP="mp4-pcm-decode-shape-enum-wide"` selects the six Required
+  MP4-PCM-EXTRACT-007 decode shape enum wide domain proofs
+  (`mp4_decode_pcm_integer_shape_wide_width{8,16,24,32}_bounded_exact` and
+  `mp4_decode_pcm_float_shape_wide_width{32,64}_bounded_exact`);
   `AL_KANI_HARNESS_GROUP="mp4-pcm-decode-error"` selects the six Required
   MP4-PCM-EXTRACT-007 decode error/accept boundary proofs
   (`mp4_decode_pcm_integer_error_width{8,16,24,32}_bounded_exact` and
@@ -553,7 +557,7 @@ mise run test-formal-kani   # Kani bounded proofs, environment-gated
   `crates/al-media/src/avi.rs`; the format signature proof is registered in
   `crates/al-media/src/format.rs`. The two selection variables are mutually
   exclusive; unregistered names or groups are fail-closed `not_run`,
-  and leaving both unset runs all 228. Treat the unset full lane as the
+  and leaving both unset runs all 234. Treat the unset full lane as the
   current operational registry run, not as the assurance-pack acceptance
   shape: legacy inventory is excluded from Required assurance accounting,
   while Required local proofs are rerun by the property-local groups above.
@@ -754,7 +758,9 @@ mise run test-formal-kani   # Kani bounded proofs, environment-gated
   (layout channel count vs data length validation, frame width
   `width×channels`, sample count `data.len()/width`, or the
   frame-major/channel-minor interleave order under bounded shapes), run
-  `AL_KANI_HARNESS_GROUP=mp4-pcm-decode-shape-enum AL_KANI_TIMEOUT_MS=600000 mise run test-formal-kani`.
+  `AL_KANI_HARNESS_GROUP=mp4-pcm-decode-shape-enum AL_KANI_TIMEOUT_MS=600000 mise run test-formal-kani`
+  and `AL_KANI_HARNESS_GROUP=mp4-pcm-decode-shape-enum-wide` with the same
+  timeout.
   Require a `pass` lane and `VERIFICATION:- SUCCESSFUL` from each raw log;
   record elapsed time and peak RSS (each proof must stay under the
   4 GiB peak-RSS budget). The twelve proofs cover the
@@ -765,13 +771,18 @@ mise run test-formal-kani   # Kani bounded proofs, environment-gated
   layout (le3: (1,1)(1,2)(2,1)(1,3)(3,1); eq4: (1,4)(4,1); stereo
   2 frame is owned by mp4-pcm-decode) and check `samples.len()`,
   per-position `samples[frame×channels+channel]` bits, and the float
-  `SampleFormat` label (NaN by class only). They do not cover
-  channels×frames>4 shapes, channels≥5, frames≥5, arbitrary-length
+  `SampleFormat` label (NaN by class only). The companion wide group
+  adds six proofs covering the product 5..=6 shapes
+  (1,5)(5,1)(1,6)(6,1)(2,3)(3,2) on the same alphabet (four integer
+  width8/16/24/32, two float width32/64, same checks). Together they
+  do not cover channels×frames>6 shapes, channels≥7, frames≥7,
+  arbitrary-length
   streams, symbolic layout fields, the full byte domain, error-path
   reason text, parser whole-call integration, multi-chunk
   materialization, compressed codecs, diagnostics, I/O, allocation,
   or public API no-panic. See
-  `evidence/al274-mp4-pcm-decode-shape-enum-proof/` for boundary and
+  `evidence/al274-mp4-pcm-decode-shape-enum-proof/` and
+  `evidence/al274-mp4-pcm-decode-shape-enum-wide/` for boundary and
   mutation evidence.
 - For a change to MP4 `decode_pcm_bytes` validation→error mapping
   (mid-sample/mid-frame rejection reason text, accept boundary
@@ -781,14 +792,14 @@ mise run test-formal-kani   # Kani bounded proofs, environment-gated
   Require a `pass` lane and `VERIFICATION:- SUCCESSFUL` from each raw log;
   record elapsed time and peak RSS. The six proofs sweep
   channels{0,1,2,3} × data_len derived from the frame width (deduplicated,
-  max 48 bytes of concrete zero data) across the six concrete layouts
+  max 96 bytes of concrete zero data) across the six concrete layouts
   (integer width8/16/24/32 with symbolic signed/big_endian, float
   width32/64): each calls the production `decode_pcm_bytes` and checks
   the result against the independent `expected_decode_pcm_validation`
   oracle — Accept asserts `samples.len()==data_len/width` and the
   `SampleFormat` label; MidSample/MidFrame assert the `MediaError::Malformed`
   variant and the exact static reason text. They do not cover
-  channels≥4 or 3+ frame (channels,data_len) combinations, arbitrary-length
+  channels≥4 or 5+ frame (channels,data_len) combinations, arbitrary-length
   streams, the full byte domain, symbolic layout fields, per-sample wire
   values on accept (channels×frames>4 shapes), the `UnsupportedWidth`
   `format!` reason text, parser whole-call integration, multi-chunk
