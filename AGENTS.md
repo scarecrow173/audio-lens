@@ -63,7 +63,7 @@ hookの定義は `.pre-commit-config.yaml`。どの検証を実行するかは `
 通常不要。APM 依存が変更された場合や生成資産が存在しない場合は
 `mise install` → `mise run setup` で復元する。
 
-RustツールチェーンとCargo Profileの設定は `mise.toml` / `mise.ci.toml` / `Cargo.toml`、適用方針は `POLICIES.md` を参照する。
+RustツールチェーンとCargo Profileの設定は `mise.toml` / `Cargo.toml`、適用方針は `POLICIES.md` を参照する。
 
 mise 管理下のコマンドは `mise exec -- <コマンド>` で実行する
 (例: `mise exec -- apm compile`)。

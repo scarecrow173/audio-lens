@@ -281,18 +281,19 @@ GIT_LFS_SKIP_SMUDGE = "1"
 
 ### 5. toolchain の明示検証
 
-- CI の Rust pin は `mise.ci.toml` の `rust = "1.99.0"`
-  (components: rustfmt, clippy)を正とする。Ruviform の pin と
-  同一であり、`rust-toolchain.toml` は新設しない(mise が唯一の
-  toolchain 定義であり、二重定義を避ける)。`mise.ci.toml` は
-  `MISE_ENV=ci` でのみ有効化され、通常開発は環境導入済みの
-  rust(rustup / global mise)を使う。lockfile の正本は
-  `mise.ci.lock`(`MISE_ENV=ci mise lock` が生成)。
+- Rust pin は `mise.toml` の `rust = "1.99.0"`
+  (components: rustfmt, clippy)を正とし、開発・CI で同一
+  toolchain を使う(Issue #435 — ambient toolchain の drift 対策
+  として mise.ci.toml への CI 専用分離を廃止した)。Ruviform の
+  pin と同一であり、`rust-toolchain.toml` は新設しない(mise が
+  唯一の toolchain 定義であり、二重定義を避ける)。lockfile の
+  正本は `mise.lock`。`MISE_ENV=ci` は引き続き Cargo ci
+  Profile と `CARGO_INCREMENTAL=0` の選択に使う。
 - `[tasks.verify-toolchain]` を新設し、`tools/verify-toolchain.mjs`
   (node スクリプト、3 OS 共通)が `rustc`/`cargo`/`rustfmt`/
   `cargo-clippy` の解決バージョンが `mise current rust` の pin と
   一致することを検証する。バージョンをソースへ二重記述しない
-  (pin の正本は `mise.ci.toml`/`mise.ci.lock` のみ)。
+  (pin の正本は `mise.toml`/`mise.lock` のみ)。
 - `mise run`/`mise exec` 配下では mise の tool dir が PATH 先頭に
   来るため本チェックは主に (a) component 欠落、(b) `mise exec` を
   介さずに cargo を呼ぶ CI step/ローカル手順の検出、(c) 将来の
@@ -304,8 +305,8 @@ GIT_LFS_SKIP_SMUDGE = "1"
 - Ruviform 側 rust-version(MSRV 1.89)< AL CI pin 1.99.0 であり、
   依存解決上の矛盾は無い。**AL 側は rust-version(MSRV)を宣言
   しない**ことを本設計で決定する: pre-release で公開もせず、
-  CI の実効 toolchain は mise.ci.toml の pin が担う(通常開発は
-  環境導入済み toolchain)。未検証の MSRV 宣言は誤りと
+  実効 toolchain は mise.toml の pin が開発・CI 共通で担う。
+  未検証の MSRV 宣言は誤りと
   なるため、MSRV matrix が必要になった時点で再評価する
   (Deferred 参照)。
 
