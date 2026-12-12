@@ -29,70 +29,70 @@
     "harnesses": [
       {
         "harness": "mp4_decode_pcm_integer_shape_le3_width8_bounded_exact",
-        "elapsed_ms": 24157,
-        "max_rss_kb": 555448
+        "elapsed_ms": 26220,
+        "max_rss_kb": 553892
       },
       {
         "harness": "mp4_decode_pcm_integer_shape_le3_width16_bounded_exact",
-        "elapsed_ms": 30239,
-        "max_rss_kb": 555912
+        "elapsed_ms": 31416,
+        "max_rss_kb": 554284
       },
       {
         "harness": "mp4_decode_pcm_integer_shape_le3_width24_bounded_exact",
-        "elapsed_ms": 38514,
-        "max_rss_kb": 553408
+        "elapsed_ms": 54523,
+        "max_rss_kb": 555104
       },
       {
         "harness": "mp4_decode_pcm_integer_shape_le3_width32_bounded_exact",
-        "elapsed_ms": 94749,
-        "max_rss_kb": 567640
+        "elapsed_ms": 50537,
+        "max_rss_kb": 568404
       },
       {
         "harness": "mp4_decode_pcm_integer_shape_eq4_width8_bounded_exact",
-        "elapsed_ms": 18379,
-        "max_rss_kb": 553608
+        "elapsed_ms": 19889,
+        "max_rss_kb": 555276
       },
       {
         "harness": "mp4_decode_pcm_integer_shape_eq4_width16_bounded_exact",
-        "elapsed_ms": 24612,
-        "max_rss_kb": 553708
+        "elapsed_ms": 26737,
+        "max_rss_kb": 554112
       },
       {
         "harness": "mp4_decode_pcm_integer_shape_eq4_width24_bounded_exact",
-        "elapsed_ms": 31793,
-        "max_rss_kb": 553292
+        "elapsed_ms": 33728,
+        "max_rss_kb": 554476
       },
       {
         "harness": "mp4_decode_pcm_integer_shape_eq4_width32_bounded_exact",
-        "elapsed_ms": 36875,
-        "max_rss_kb": 553140
+        "elapsed_ms": 40993,
+        "max_rss_kb": 554924
       },
       {
         "harness": "mp4_decode_pcm_float_shape_le3_width32_bounded_exact",
-        "elapsed_ms": 19823,
-        "max_rss_kb": 553800
+        "elapsed_ms": 21430,
+        "max_rss_kb": 553392
       },
       {
         "harness": "mp4_decode_pcm_float_shape_le3_width64_bounded_exact",
-        "elapsed_ms": 16986,
-        "max_rss_kb": 552796
+        "elapsed_ms": 18104,
+        "max_rss_kb": 552240
       },
       {
         "harness": "mp4_decode_pcm_float_shape_eq4_width32_bounded_exact",
-        "elapsed_ms": 17560,
-        "max_rss_kb": 553944
+        "elapsed_ms": 18549,
+        "max_rss_kb": 553548
       },
       {
         "harness": "mp4_decode_pcm_float_shape_eq4_width64_bounded_exact",
-        "elapsed_ms": 17316,
-        "max_rss_kb": 552540
+        "elapsed_ms": 16711,
+        "max_rss_kb": 551832
       }
     ],
     "cost_summary": {
       "selected_proofs": 12,
       "verified_proofs": 12,
-      "total_elapsed_ms": 371003,
-      "max_observed_rss_kb": 567640,
+      "total_elapsed_ms": 358837,
+      "max_observed_rss_kb": 568404,
       "rss_measured_proofs": 12,
       "peak_memory_measurement": "/usr/bin/time -v"
     }
@@ -120,8 +120,8 @@
       "cost_summary": {
         "selected_proofs": 12,
         "verified_proofs": 12,
-        "total_elapsed_ms": 320500,
-        "max_observed_rss_kb": 566624,
+        "total_elapsed_ms": 347767,
+        "max_observed_rss_kb": 569144,
         "rss_measured_proofs": 12,
         "peak_memory_measurement": "/usr/bin/time -v"
       }
@@ -147,14 +147,14 @@
     "exit": 1,
     "verdict": "fail",
     "verification": "FAILED",
-    "total_elapsed_ms": 238715,
-    "max_observed_rss_kb": 555240,
+    "total_elapsed_ms": 247268,
+    "max_observed_rss_kb": 556192,
     "detection_basis": "semantic decode_pcm_integer_sample endian dispatch inversion (if big_endian -> if !big_endian) detected by mp4_decode_pcm_integer_shape_{le3,eq4}_width{16,24,32} via per-position sample oracle assertion failure (VERIFICATION:- FAILED) because big_endian is symbolic so both endian regions produce reversed wire byte order; the two width8 proofs passed because a 1-byte sample has no byte order for the dispatch to affect, and the four float proofs passed because they use the separate decode_pcm_f32/f64_sample dispatch. Reverted byte-for-byte; post-revert canonical lane re-passed 12/12."
   },
   "revert": {
     "check": "revert-check.txt",
     "cmp_exit": 0,
-    "sha256": "31795902cb710205da17965f0f5d9b510f8887503300c07ec144f86263641d7f"
+    "sha256": "3eac61fb768809b178968d809e07d94752e69ca68e6d976364a4476f0d880bb2"
   },
   "coverage_matrix": {
     "build_log": "build-matrix.log",

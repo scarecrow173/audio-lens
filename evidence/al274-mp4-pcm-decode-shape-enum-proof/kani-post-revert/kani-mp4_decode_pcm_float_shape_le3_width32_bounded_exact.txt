@@ -1,4 +1,4 @@
-# exit=0 signal= timedOut=false error= elapsed_ms=19823 max_rss_kb=553800
+# exit=0 signal= timedOut=false error= elapsed_ms=21430 max_rss_kb=553392
 Kani Rust Verifier 0.68.0 (cargo plugin)
 CBMC 6.11.0
 warning: unused variable: `metric`
@@ -2246,68 +2246,43 @@ Unwinding loop _RINvNtNtCsagM2MKksdvB_8al_media3mp46proofs24expected_float_wire_
 Unwinding loop _RINvNtNtCsagM2MKksdvB_8al_media3mp46proofs24expected_float_wire_bitsKj4_EB6_.0 iteration 2 file crates/al-media/src/mp4.rs line 10769 column 9 function mp4::proofs::expected_float_wire_bits::<4> thread 0
 Unwinding loop _RINvNtNtCsagM2MKksdvB_8al_media3mp46proofs24expected_float_wire_bitsKj4_EB6_.0 iteration 3 file crates/al-media/src/mp4.rs line 10769 column 9 function mp4::proofs::expected_float_wire_bits::<4> thread 0
 Unwinding loop _RINvNtNtCsagM2MKksdvB_8al_media3mp46proofs24expected_float_wire_bitsKj4_EB6_.0 iteration 4 file crates/al-media/src/mp4.rs line 10769 column 9 function mp4::proofs::expected_float_wire_bits::<4> thread 0
-aborting path on assume(false) at file crates/al-media/src/lib.rs line 0 column 0 function mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11238:13: 11238:19}> thread 0
-Unwinding loop _RINvNtNtCsagM2MKksdvB_8al_media3mp46proofs36verify_pcm_float_stream_order_shapesKj4_NCNvB2_52mp4_decode_pcm_float_shape_le3_width32_bounded_exact0EB6_.0 iteration 1 file crates/al-media/src/mp4.rs line 11210 column 17 function mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11238:13: 11238:19}> thread 0
-Unwinding loop _RINvNtNtCsagM2MKksdvB_8al_media3mp46proofs36verify_pcm_float_stream_order_shapesKj4_NCNvB2_52mp4_decode_pcm_float_shape_le3_width32_bounded_exact0EB6_.1 iteration 1 file crates/al-media/src/mp4.rs line 11209 column 13 function mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11238:13: 11238:19}> thread 0
-Unwinding loop _RINvNtNtCsagM2MKksdvB_8al_media3mp46proofs36verify_pcm_float_stream_order_shapesKj4_NCNvB2_52mp4_decode_pcm_float_shape_le3_width32_bounded_exact0EB6_.2 iteration 1 file crates/al-media/src/mp4.rs line 11194 column 9 function mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11238:13: 11238:19}> thread 0
+aborting path on assume(false) at file crates/al-media/src/lib.rs line 0 column 0 function mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11248:13: 11248:19}> thread 0
+Unwinding loop _RINvNtNtCsagM2MKksdvB_8al_media3mp46proofs36verify_pcm_float_stream_order_shapesKj4_NCNvB2_52mp4_decode_pcm_float_shape_le3_width32_bounded_exact0EB6_.0 iteration 1 file crates/al-media/src/mp4.rs line 11220 column 17 function mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11248:13: 11248:19}> thread 0
+Unwinding loop _RINvNtNtCsagM2MKksdvB_8al_media3mp46proofs36verify_pcm_float_stream_order_shapesKj4_NCNvB2_52mp4_decode_pcm_float_shape_le3_width32_bounded_exact0EB6_.1 iteration 1 file crates/al-media/src/mp4.rs line 11219 column 13 function mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11248:13: 11248:19}> thread 0
+Unwinding loop _RINvNtNtCsagM2MKksdvB_8al_media3mp46proofs36verify_pcm_float_stream_order_shapesKj4_NCNvB2_52mp4_decode_pcm_float_shape_le3_width32_bounded_exact0EB6_.2 iteration 1 file crates/al-media/src/mp4.rs line 11204 column 9 function mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11248:13: 11248:19}> thread 0
 Unwinding loop _RNvNtCsagM2MKksdvB_8al_media3mp416decode_pcm_bytes.0 iteration 1 file crates/al-media/src/mp4.rs line 1097 column 5 function mp4::decode_pcm_bytes thread 0
 Unwinding loop _RNvNtCsagM2MKksdvB_8al_media3mp416decode_pcm_bytes.0 iteration 2 file crates/al-media/src/mp4.rs line 1097 column 5 function mp4::decode_pcm_bytes thread 0
 Unwinding loop _RINvNtNtCsagM2MKksdvB_8al_media3mp46proofs24expected_float_wire_bitsKj4_EB6_.0 iteration 1 file crates/al-media/src/mp4.rs line 10769 column 9 function mp4::proofs::expected_float_wire_bits::<4> thread 0
 Unwinding loop _RINvNtNtCsagM2MKksdvB_8al_media3mp46proofs24expected_float_wire_bitsKj4_EB6_.0 iteration 2 file crates/al-media/src/mp4.rs line 10769 column 9 function mp4::proofs::expected_float_wire_bits::<4> thread 0
 Unwinding loop _RINvNtNtCsagM2MKksdvB_8al_media3mp46proofs24expected_float_wire_bitsKj4_EB6_.0 iteration 3 file crates/al-media/src/mp4.rs line 10769 column 9 function mp4::proofs::expected_float_wire_bits::<4> thread 0
 Unwinding loop _RINvNtNtCsagM2MKksdvB_8al_media3mp46proofs24expected_float_wire_bitsKj4_EB6_.0 iteration 4 file crates/al-media/src/mp4.rs line 10769 column 9 function mp4::proofs::expected_float_wire_bits::<4> thread 0
-aborting path on assume(false) at file crates/al-media/src/lib.rs line 0 column 0 function mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11238:13: 11238:19}> thread 0
-Unwinding loop _RINvNtNtCsagM2MKksdvB_8al_media3mp46proofs36verify_pcm_float_stream_order_shapesKj4_NCNvB2_52mp4_decode_pcm_float_shape_le3_width32_bounded_exact0EB6_.0 iteration 1 file crates/al-media/src/mp4.rs line 11210 column 17 function mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11238:13: 11238:19}> thread 0
-Unwinding loop _RINvNtNtCsagM2MKksdvB_8al_media3mp46proofs36verify_pcm_float_stream_order_shapesKj4_NCNvB2_52mp4_decode_pcm_float_shape_le3_width32_bounded_exact0EB6_.1 iteration 1 file crates/al-media/src/mp4.rs line 11209 column 13 function mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11238:13: 11238:19}> thread 0
+aborting path on assume(false) at file crates/al-media/src/lib.rs line 0 column 0 function mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11248:13: 11248:19}> thread 0
+Unwinding loop _RINvNtNtCsagM2MKksdvB_8al_media3mp46proofs36verify_pcm_float_stream_order_shapesKj4_NCNvB2_52mp4_decode_pcm_float_shape_le3_width32_bounded_exact0EB6_.0 iteration 1 file crates/al-media/src/mp4.rs line 11220 column 17 function mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11248:13: 11248:19}> thread 0
+Unwinding loop _RINvNtNtCsagM2MKksdvB_8al_media3mp46proofs36verify_pcm_float_stream_order_shapesKj4_NCNvB2_52mp4_decode_pcm_float_shape_le3_width32_bounded_exact0EB6_.1 iteration 1 file crates/al-media/src/mp4.rs line 11219 column 13 function mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11248:13: 11248:19}> thread 0
 Unwinding loop _RINvNtNtCsagM2MKksdvB_8al_media3mp46proofs24expected_float_wire_bitsKj4_EB6_.0 iteration 1 file crates/al-media/src/mp4.rs line 10769 column 9 function mp4::proofs::expected_float_wire_bits::<4> thread 0
 Unwinding loop _RINvNtNtCsagM2MKksdvB_8al_media3mp46proofs24expected_float_wire_bitsKj4_EB6_.0 iteration 2 file crates/al-media/src/mp4.rs line 10769 column 9 function mp4::proofs::expected_float_wire_bits::<4> thread 0
 Unwinding loop _RINvNtNtCsagM2MKksdvB_8al_media3mp46proofs24expected_float_wire_bitsKj4_EB6_.0 iteration 3 file crates/al-media/src/mp4.rs line 10769 column 9 function mp4::proofs::expected_float_wire_bits::<4> thread 0
 Unwinding loop _RINvNtNtCsagM2MKksdvB_8al_media3mp46proofs24expected_float_wire_bitsKj4_EB6_.0 iteration 4 file crates/al-media/src/mp4.rs line 10769 column 9 function mp4::proofs::expected_float_wire_bits::<4> thread 0
-aborting path on assume(false) at file crates/al-media/src/lib.rs line 0 column 0 function mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11238:13: 11238:19}> thread 0
-Unwinding loop _RINvNtNtCsagM2MKksdvB_8al_media3mp46proofs36verify_pcm_float_stream_order_shapesKj4_NCNvB2_52mp4_decode_pcm_float_shape_le3_width32_bounded_exact0EB6_.0 iteration 1 file crates/al-media/src/mp4.rs line 11210 column 17 function mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11238:13: 11238:19}> thread 0
-Unwinding loop _RINvNtNtCsagM2MKksdvB_8al_media3mp46proofs36verify_pcm_float_stream_order_shapesKj4_NCNvB2_52mp4_decode_pcm_float_shape_le3_width32_bounded_exact0EB6_.1 iteration 2 file crates/al-media/src/mp4.rs line 11209 column 13 function mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11238:13: 11238:19}> thread 0
-Unwinding loop _RINvNtNtCsagM2MKksdvB_8al_media3mp46proofs36verify_pcm_float_stream_order_shapesKj4_NCNvB2_52mp4_decode_pcm_float_shape_le3_width32_bounded_exact0EB6_.2 iteration 2 file crates/al-media/src/mp4.rs line 11194 column 9 function mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11238:13: 11238:19}> thread 0
+aborting path on assume(false) at file crates/al-media/src/lib.rs line 0 column 0 function mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11248:13: 11248:19}> thread 0
+Unwinding loop _RINvNtNtCsagM2MKksdvB_8al_media3mp46proofs36verify_pcm_float_stream_order_shapesKj4_NCNvB2_52mp4_decode_pcm_float_shape_le3_width32_bounded_exact0EB6_.0 iteration 1 file crates/al-media/src/mp4.rs line 11220 column 17 function mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11248:13: 11248:19}> thread 0
+Unwinding loop _RINvNtNtCsagM2MKksdvB_8al_media3mp46proofs36verify_pcm_float_stream_order_shapesKj4_NCNvB2_52mp4_decode_pcm_float_shape_le3_width32_bounded_exact0EB6_.1 iteration 2 file crates/al-media/src/mp4.rs line 11219 column 13 function mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11248:13: 11248:19}> thread 0
+Unwinding loop _RINvNtNtCsagM2MKksdvB_8al_media3mp46proofs36verify_pcm_float_stream_order_shapesKj4_NCNvB2_52mp4_decode_pcm_float_shape_le3_width32_bounded_exact0EB6_.2 iteration 2 file crates/al-media/src/mp4.rs line 11204 column 9 function mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11248:13: 11248:19}> thread 0
 Unwinding loop _RNvNtCsagM2MKksdvB_8al_media3mp416decode_pcm_bytes.0 iteration 1 file crates/al-media/src/mp4.rs line 1097 column 5 function mp4::decode_pcm_bytes thread 0
 Unwinding loop _RNvNtCsagM2MKksdvB_8al_media3mp416decode_pcm_bytes.0 iteration 2 file crates/al-media/src/mp4.rs line 1097 column 5 function mp4::decode_pcm_bytes thread 0
 Unwinding loop _RINvNtNtCsagM2MKksdvB_8al_media3mp46proofs24expected_float_wire_bitsKj4_EB6_.0 iteration 1 file crates/al-media/src/mp4.rs line 10769 column 9 function mp4::proofs::expected_float_wire_bits::<4> thread 0
 Unwinding loop _RINvNtNtCsagM2MKksdvB_8al_media3mp46proofs24expected_float_wire_bitsKj4_EB6_.0 iteration 2 file crates/al-media/src/mp4.rs line 10769 column 9 function mp4::proofs::expected_float_wire_bits::<4> thread 0
 Unwinding loop _RINvNtNtCsagM2MKksdvB_8al_media3mp46proofs24expected_float_wire_bitsKj4_EB6_.0 iteration 3 file crates/al-media/src/mp4.rs line 10769 column 9 function mp4::proofs::expected_float_wire_bits::<4> thread 0
 Unwinding loop _RINvNtNtCsagM2MKksdvB_8al_media3mp46proofs24expected_float_wire_bitsKj4_EB6_.0 iteration 4 file crates/al-media/src/mp4.rs line 10769 column 9 function mp4::proofs::expected_float_wire_bits::<4> thread 0
-aborting path on assume(false) at file crates/al-media/src/lib.rs line 0 column 0 function mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11238:13: 11238:19}> thread 0
-Unwinding loop _RINvNtNtCsagM2MKksdvB_8al_media3mp46proofs36verify_pcm_float_stream_order_shapesKj4_NCNvB2_52mp4_decode_pcm_float_shape_le3_width32_bounded_exact0EB6_.0 iteration 1 file crates/al-media/src/mp4.rs line 11210 column 17 function mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11238:13: 11238:19}> thread 0
+aborting path on assume(false) at file crates/al-media/src/lib.rs line 0 column 0 function mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11248:13: 11248:19}> thread 0
+Unwinding loop _RINvNtNtCsagM2MKksdvB_8al_media3mp46proofs36verify_pcm_float_stream_order_shapesKj4_NCNvB2_52mp4_decode_pcm_float_shape_le3_width32_bounded_exact0EB6_.0 iteration 1 file crates/al-media/src/mp4.rs line 11220 column 17 function mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11248:13: 11248:19}> thread 0
 Unwinding loop _RINvNtNtCsagM2MKksdvB_8al_media3mp46proofs24expected_float_wire_bitsKj4_EB6_.0 iteration 1 file crates/al-media/src/mp4.rs line 10769 column 9 function mp4::proofs::expected_float_wire_bits::<4> thread 0
 Unwinding loop _RINvNtNtCsagM2MKksdvB_8al_media3mp46proofs24expected_float_wire_bitsKj4_EB6_.0 iteration 2 file crates/al-media/src/mp4.rs line 10769 column 9 function mp4::proofs::expected_float_wire_bits::<4> thread 0
 Unwinding loop _RINvNtNtCsagM2MKksdvB_8al_media3mp46proofs24expected_float_wire_bitsKj4_EB6_.0 iteration 3 file crates/al-media/src/mp4.rs line 10769 column 9 function mp4::proofs::expected_float_wire_bits::<4> thread 0
 Unwinding loop _RINvNtNtCsagM2MKksdvB_8al_media3mp46proofs24expected_float_wire_bitsKj4_EB6_.0 iteration 4 file crates/al-media/src/mp4.rs line 10769 column 9 function mp4::proofs::expected_float_wire_bits::<4> thread 0
-aborting path on assume(false) at file crates/al-media/src/lib.rs line 0 column 0 function mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11238:13: 11238:19}> thread 0
-Unwinding loop _RINvNtNtCsagM2MKksdvB_8al_media3mp46proofs36verify_pcm_float_stream_order_shapesKj4_NCNvB2_52mp4_decode_pcm_float_shape_le3_width32_bounded_exact0EB6_.0 iteration 2 file crates/al-media/src/mp4.rs line 11210 column 17 function mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11238:13: 11238:19}> thread 0
-Unwinding loop _RINvNtNtCsagM2MKksdvB_8al_media3mp46proofs36verify_pcm_float_stream_order_shapesKj4_NCNvB2_52mp4_decode_pcm_float_shape_le3_width32_bounded_exact0EB6_.1 iteration 1 file crates/al-media/src/mp4.rs line 11209 column 13 function mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11238:13: 11238:19}> thread 0
-Unwinding loop _RINvNtNtCsagM2MKksdvB_8al_media3mp46proofs36verify_pcm_float_stream_order_shapesKj4_NCNvB2_52mp4_decode_pcm_float_shape_le3_width32_bounded_exact0EB6_.2 iteration 3 file crates/al-media/src/mp4.rs line 11194 column 9 function mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11238:13: 11238:19}> thread 0
-Unwinding loop _RNvNtCsagM2MKksdvB_8al_media3mp416decode_pcm_bytes.0 iteration 1 file crates/al-media/src/mp4.rs line 1097 column 5 function mp4::decode_pcm_bytes thread 0
-Unwinding loop _RNvNtCsagM2MKksdvB_8al_media3mp416decode_pcm_bytes.0 iteration 2 file crates/al-media/src/mp4.rs line 1097 column 5 function mp4::decode_pcm_bytes thread 0
-Unwinding loop _RNvNtCsagM2MKksdvB_8al_media3mp416decode_pcm_bytes.0 iteration 3 file crates/al-media/src/mp4.rs line 1097 column 5 function mp4::decode_pcm_bytes thread 0
-Unwinding loop _RINvNtNtCsagM2MKksdvB_8al_media3mp46proofs24expected_float_wire_bitsKj4_EB6_.0 iteration 1 file crates/al-media/src/mp4.rs line 10769 column 9 function mp4::proofs::expected_float_wire_bits::<4> thread 0
-Unwinding loop _RINvNtNtCsagM2MKksdvB_8al_media3mp46proofs24expected_float_wire_bitsKj4_EB6_.0 iteration 2 file crates/al-media/src/mp4.rs line 10769 column 9 function mp4::proofs::expected_float_wire_bits::<4> thread 0
-Unwinding loop _RINvNtNtCsagM2MKksdvB_8al_media3mp46proofs24expected_float_wire_bitsKj4_EB6_.0 iteration 3 file crates/al-media/src/mp4.rs line 10769 column 9 function mp4::proofs::expected_float_wire_bits::<4> thread 0
-Unwinding loop _RINvNtNtCsagM2MKksdvB_8al_media3mp46proofs24expected_float_wire_bitsKj4_EB6_.0 iteration 4 file crates/al-media/src/mp4.rs line 10769 column 9 function mp4::proofs::expected_float_wire_bits::<4> thread 0
-aborting path on assume(false) at file crates/al-media/src/lib.rs line 0 column 0 function mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11238:13: 11238:19}> thread 0
-Unwinding loop _RINvNtNtCsagM2MKksdvB_8al_media3mp46proofs36verify_pcm_float_stream_order_shapesKj4_NCNvB2_52mp4_decode_pcm_float_shape_le3_width32_bounded_exact0EB6_.0 iteration 1 file crates/al-media/src/mp4.rs line 11210 column 17 function mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11238:13: 11238:19}> thread 0
-Unwinding loop _RINvNtNtCsagM2MKksdvB_8al_media3mp46proofs36verify_pcm_float_stream_order_shapesKj4_NCNvB2_52mp4_decode_pcm_float_shape_le3_width32_bounded_exact0EB6_.1 iteration 1 file crates/al-media/src/mp4.rs line 11209 column 13 function mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11238:13: 11238:19}> thread 0
-Unwinding loop _RINvNtNtCsagM2MKksdvB_8al_media3mp46proofs24expected_float_wire_bitsKj4_EB6_.0 iteration 1 file crates/al-media/src/mp4.rs line 10769 column 9 function mp4::proofs::expected_float_wire_bits::<4> thread 0
-Unwinding loop _RINvNtNtCsagM2MKksdvB_8al_media3mp46proofs24expected_float_wire_bitsKj4_EB6_.0 iteration 2 file crates/al-media/src/mp4.rs line 10769 column 9 function mp4::proofs::expected_float_wire_bits::<4> thread 0
-Unwinding loop _RINvNtNtCsagM2MKksdvB_8al_media3mp46proofs24expected_float_wire_bitsKj4_EB6_.0 iteration 3 file crates/al-media/src/mp4.rs line 10769 column 9 function mp4::proofs::expected_float_wire_bits::<4> thread 0
-Unwinding loop _RINvNtNtCsagM2MKksdvB_8al_media3mp46proofs24expected_float_wire_bitsKj4_EB6_.0 iteration 4 file crates/al-media/src/mp4.rs line 10769 column 9 function mp4::proofs::expected_float_wire_bits::<4> thread 0
-aborting path on assume(false) at file crates/al-media/src/lib.rs line 0 column 0 function mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11238:13: 11238:19}> thread 0
-Unwinding loop _RINvNtNtCsagM2MKksdvB_8al_media3mp46proofs36verify_pcm_float_stream_order_shapesKj4_NCNvB2_52mp4_decode_pcm_float_shape_le3_width32_bounded_exact0EB6_.0 iteration 1 file crates/al-media/src/mp4.rs line 11210 column 17 function mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11238:13: 11238:19}> thread 0
-Unwinding loop _RINvNtNtCsagM2MKksdvB_8al_media3mp46proofs36verify_pcm_float_stream_order_shapesKj4_NCNvB2_52mp4_decode_pcm_float_shape_le3_width32_bounded_exact0EB6_.1 iteration 2 file crates/al-media/src/mp4.rs line 11209 column 13 function mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11238:13: 11238:19}> thread 0
-Unwinding loop _RINvNtNtCsagM2MKksdvB_8al_media3mp46proofs24expected_float_wire_bitsKj4_EB6_.0 iteration 1 file crates/al-media/src/mp4.rs line 10769 column 9 function mp4::proofs::expected_float_wire_bits::<4> thread 0
-Unwinding loop _RINvNtNtCsagM2MKksdvB_8al_media3mp46proofs24expected_float_wire_bitsKj4_EB6_.0 iteration 2 file crates/al-media/src/mp4.rs line 10769 column 9 function mp4::proofs::expected_float_wire_bits::<4> thread 0
-Unwinding loop _RINvNtNtCsagM2MKksdvB_8al_media3mp46proofs24expected_float_wire_bitsKj4_EB6_.0 iteration 3 file crates/al-media/src/mp4.rs line 10769 column 9 function mp4::proofs::expected_float_wire_bits::<4> thread 0
-Unwinding loop _RINvNtNtCsagM2MKksdvB_8al_media3mp46proofs24expected_float_wire_bitsKj4_EB6_.0 iteration 4 file crates/al-media/src/mp4.rs line 10769 column 9 function mp4::proofs::expected_float_wire_bits::<4> thread 0
-aborting path on assume(false) at file crates/al-media/src/lib.rs line 0 column 0 function mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11238:13: 11238:19}> thread 0
-Unwinding loop _RINvNtNtCsagM2MKksdvB_8al_media3mp46proofs36verify_pcm_float_stream_order_shapesKj4_NCNvB2_52mp4_decode_pcm_float_shape_le3_width32_bounded_exact0EB6_.0 iteration 1 file crates/al-media/src/mp4.rs line 11210 column 17 function mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11238:13: 11238:19}> thread 0
-Unwinding loop _RINvNtNtCsagM2MKksdvB_8al_media3mp46proofs36verify_pcm_float_stream_order_shapesKj4_NCNvB2_52mp4_decode_pcm_float_shape_le3_width32_bounded_exact0EB6_.1 iteration 3 file crates/al-media/src/mp4.rs line 11209 column 13 function mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11238:13: 11238:19}> thread 0
-Unwinding loop _RINvNtNtCsagM2MKksdvB_8al_media3mp46proofs36verify_pcm_float_stream_order_shapesKj4_NCNvB2_52mp4_decode_pcm_float_shape_le3_width32_bounded_exact0EB6_.2 iteration 4 file crates/al-media/src/mp4.rs line 11194 column 9 function mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11238:13: 11238:19}> thread 0
+aborting path on assume(false) at file crates/al-media/src/lib.rs line 0 column 0 function mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11248:13: 11248:19}> thread 0
+Unwinding loop _RINvNtNtCsagM2MKksdvB_8al_media3mp46proofs36verify_pcm_float_stream_order_shapesKj4_NCNvB2_52mp4_decode_pcm_float_shape_le3_width32_bounded_exact0EB6_.0 iteration 2 file crates/al-media/src/mp4.rs line 11220 column 17 function mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11248:13: 11248:19}> thread 0
+Unwinding loop _RINvNtNtCsagM2MKksdvB_8al_media3mp46proofs36verify_pcm_float_stream_order_shapesKj4_NCNvB2_52mp4_decode_pcm_float_shape_le3_width32_bounded_exact0EB6_.1 iteration 1 file crates/al-media/src/mp4.rs line 11219 column 13 function mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11248:13: 11248:19}> thread 0
+Unwinding loop _RINvNtNtCsagM2MKksdvB_8al_media3mp46proofs36verify_pcm_float_stream_order_shapesKj4_NCNvB2_52mp4_decode_pcm_float_shape_le3_width32_bounded_exact0EB6_.2 iteration 3 file crates/al-media/src/mp4.rs line 11204 column 9 function mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11248:13: 11248:19}> thread 0
 Unwinding loop _RNvNtCsagM2MKksdvB_8al_media3mp416decode_pcm_bytes.0 iteration 1 file crates/al-media/src/mp4.rs line 1097 column 5 function mp4::decode_pcm_bytes thread 0
 Unwinding loop _RNvNtCsagM2MKksdvB_8al_media3mp416decode_pcm_bytes.0 iteration 2 file crates/al-media/src/mp4.rs line 1097 column 5 function mp4::decode_pcm_bytes thread 0
 Unwinding loop _RNvNtCsagM2MKksdvB_8al_media3mp416decode_pcm_bytes.0 iteration 3 file crates/al-media/src/mp4.rs line 1097 column 5 function mp4::decode_pcm_bytes thread 0
@@ -2315,74 +2290,99 @@ Unwinding loop _RINvNtNtCsagM2MKksdvB_8al_media3mp46proofs24expected_float_wire_
 Unwinding loop _RINvNtNtCsagM2MKksdvB_8al_media3mp46proofs24expected_float_wire_bitsKj4_EB6_.0 iteration 2 file crates/al-media/src/mp4.rs line 10769 column 9 function mp4::proofs::expected_float_wire_bits::<4> thread 0
 Unwinding loop _RINvNtNtCsagM2MKksdvB_8al_media3mp46proofs24expected_float_wire_bitsKj4_EB6_.0 iteration 3 file crates/al-media/src/mp4.rs line 10769 column 9 function mp4::proofs::expected_float_wire_bits::<4> thread 0
 Unwinding loop _RINvNtNtCsagM2MKksdvB_8al_media3mp46proofs24expected_float_wire_bitsKj4_EB6_.0 iteration 4 file crates/al-media/src/mp4.rs line 10769 column 9 function mp4::proofs::expected_float_wire_bits::<4> thread 0
-aborting path on assume(false) at file crates/al-media/src/lib.rs line 0 column 0 function mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11238:13: 11238:19}> thread 0
-Unwinding loop _RINvNtNtCsagM2MKksdvB_8al_media3mp46proofs36verify_pcm_float_stream_order_shapesKj4_NCNvB2_52mp4_decode_pcm_float_shape_le3_width32_bounded_exact0EB6_.0 iteration 1 file crates/al-media/src/mp4.rs line 11210 column 17 function mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11238:13: 11238:19}> thread 0
+aborting path on assume(false) at file crates/al-media/src/lib.rs line 0 column 0 function mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11248:13: 11248:19}> thread 0
+Unwinding loop _RINvNtNtCsagM2MKksdvB_8al_media3mp46proofs36verify_pcm_float_stream_order_shapesKj4_NCNvB2_52mp4_decode_pcm_float_shape_le3_width32_bounded_exact0EB6_.0 iteration 1 file crates/al-media/src/mp4.rs line 11220 column 17 function mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11248:13: 11248:19}> thread 0
+Unwinding loop _RINvNtNtCsagM2MKksdvB_8al_media3mp46proofs36verify_pcm_float_stream_order_shapesKj4_NCNvB2_52mp4_decode_pcm_float_shape_le3_width32_bounded_exact0EB6_.1 iteration 1 file crates/al-media/src/mp4.rs line 11219 column 13 function mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11248:13: 11248:19}> thread 0
 Unwinding loop _RINvNtNtCsagM2MKksdvB_8al_media3mp46proofs24expected_float_wire_bitsKj4_EB6_.0 iteration 1 file crates/al-media/src/mp4.rs line 10769 column 9 function mp4::proofs::expected_float_wire_bits::<4> thread 0
 Unwinding loop _RINvNtNtCsagM2MKksdvB_8al_media3mp46proofs24expected_float_wire_bitsKj4_EB6_.0 iteration 2 file crates/al-media/src/mp4.rs line 10769 column 9 function mp4::proofs::expected_float_wire_bits::<4> thread 0
 Unwinding loop _RINvNtNtCsagM2MKksdvB_8al_media3mp46proofs24expected_float_wire_bitsKj4_EB6_.0 iteration 3 file crates/al-media/src/mp4.rs line 10769 column 9 function mp4::proofs::expected_float_wire_bits::<4> thread 0
 Unwinding loop _RINvNtNtCsagM2MKksdvB_8al_media3mp46proofs24expected_float_wire_bitsKj4_EB6_.0 iteration 4 file crates/al-media/src/mp4.rs line 10769 column 9 function mp4::proofs::expected_float_wire_bits::<4> thread 0
-aborting path on assume(false) at file crates/al-media/src/lib.rs line 0 column 0 function mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11238:13: 11238:19}> thread 0
-Unwinding loop _RINvNtNtCsagM2MKksdvB_8al_media3mp46proofs36verify_pcm_float_stream_order_shapesKj4_NCNvB2_52mp4_decode_pcm_float_shape_le3_width32_bounded_exact0EB6_.0 iteration 2 file crates/al-media/src/mp4.rs line 11210 column 17 function mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11238:13: 11238:19}> thread 0
+aborting path on assume(false) at file crates/al-media/src/lib.rs line 0 column 0 function mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11248:13: 11248:19}> thread 0
+Unwinding loop _RINvNtNtCsagM2MKksdvB_8al_media3mp46proofs36verify_pcm_float_stream_order_shapesKj4_NCNvB2_52mp4_decode_pcm_float_shape_le3_width32_bounded_exact0EB6_.0 iteration 1 file crates/al-media/src/mp4.rs line 11220 column 17 function mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11248:13: 11248:19}> thread 0
+Unwinding loop _RINvNtNtCsagM2MKksdvB_8al_media3mp46proofs36verify_pcm_float_stream_order_shapesKj4_NCNvB2_52mp4_decode_pcm_float_shape_le3_width32_bounded_exact0EB6_.1 iteration 2 file crates/al-media/src/mp4.rs line 11219 column 13 function mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11248:13: 11248:19}> thread 0
 Unwinding loop _RINvNtNtCsagM2MKksdvB_8al_media3mp46proofs24expected_float_wire_bitsKj4_EB6_.0 iteration 1 file crates/al-media/src/mp4.rs line 10769 column 9 function mp4::proofs::expected_float_wire_bits::<4> thread 0
 Unwinding loop _RINvNtNtCsagM2MKksdvB_8al_media3mp46proofs24expected_float_wire_bitsKj4_EB6_.0 iteration 2 file crates/al-media/src/mp4.rs line 10769 column 9 function mp4::proofs::expected_float_wire_bits::<4> thread 0
 Unwinding loop _RINvNtNtCsagM2MKksdvB_8al_media3mp46proofs24expected_float_wire_bitsKj4_EB6_.0 iteration 3 file crates/al-media/src/mp4.rs line 10769 column 9 function mp4::proofs::expected_float_wire_bits::<4> thread 0
 Unwinding loop _RINvNtNtCsagM2MKksdvB_8al_media3mp46proofs24expected_float_wire_bitsKj4_EB6_.0 iteration 4 file crates/al-media/src/mp4.rs line 10769 column 9 function mp4::proofs::expected_float_wire_bits::<4> thread 0
-aborting path on assume(false) at file crates/al-media/src/lib.rs line 0 column 0 function mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11238:13: 11238:19}> thread 0
-Unwinding loop _RINvNtNtCsagM2MKksdvB_8al_media3mp46proofs36verify_pcm_float_stream_order_shapesKj4_NCNvB2_52mp4_decode_pcm_float_shape_le3_width32_bounded_exact0EB6_.0 iteration 3 file crates/al-media/src/mp4.rs line 11210 column 17 function mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11238:13: 11238:19}> thread 0
-Unwinding loop _RINvNtNtCsagM2MKksdvB_8al_media3mp46proofs36verify_pcm_float_stream_order_shapesKj4_NCNvB2_52mp4_decode_pcm_float_shape_le3_width32_bounded_exact0EB6_.1 iteration 1 file crates/al-media/src/mp4.rs line 11209 column 13 function mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11238:13: 11238:19}> thread 0
-Unwinding loop _RINvNtNtCsagM2MKksdvB_8al_media3mp46proofs36verify_pcm_float_stream_order_shapesKj4_NCNvB2_52mp4_decode_pcm_float_shape_le3_width32_bounded_exact0EB6_.2 iteration 5 file crates/al-media/src/mp4.rs line 11194 column 9 function mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11238:13: 11238:19}> thread 0
-Runtime Symex: 2.02908s
+aborting path on assume(false) at file crates/al-media/src/lib.rs line 0 column 0 function mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11248:13: 11248:19}> thread 0
+Unwinding loop _RINvNtNtCsagM2MKksdvB_8al_media3mp46proofs36verify_pcm_float_stream_order_shapesKj4_NCNvB2_52mp4_decode_pcm_float_shape_le3_width32_bounded_exact0EB6_.0 iteration 1 file crates/al-media/src/mp4.rs line 11220 column 17 function mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11248:13: 11248:19}> thread 0
+Unwinding loop _RINvNtNtCsagM2MKksdvB_8al_media3mp46proofs36verify_pcm_float_stream_order_shapesKj4_NCNvB2_52mp4_decode_pcm_float_shape_le3_width32_bounded_exact0EB6_.1 iteration 3 file crates/al-media/src/mp4.rs line 11219 column 13 function mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11248:13: 11248:19}> thread 0
+Unwinding loop _RINvNtNtCsagM2MKksdvB_8al_media3mp46proofs36verify_pcm_float_stream_order_shapesKj4_NCNvB2_52mp4_decode_pcm_float_shape_le3_width32_bounded_exact0EB6_.2 iteration 4 file crates/al-media/src/mp4.rs line 11204 column 9 function mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11248:13: 11248:19}> thread 0
+Unwinding loop _RNvNtCsagM2MKksdvB_8al_media3mp416decode_pcm_bytes.0 iteration 1 file crates/al-media/src/mp4.rs line 1097 column 5 function mp4::decode_pcm_bytes thread 0
+Unwinding loop _RNvNtCsagM2MKksdvB_8al_media3mp416decode_pcm_bytes.0 iteration 2 file crates/al-media/src/mp4.rs line 1097 column 5 function mp4::decode_pcm_bytes thread 0
+Unwinding loop _RNvNtCsagM2MKksdvB_8al_media3mp416decode_pcm_bytes.0 iteration 3 file crates/al-media/src/mp4.rs line 1097 column 5 function mp4::decode_pcm_bytes thread 0
+Unwinding loop _RINvNtNtCsagM2MKksdvB_8al_media3mp46proofs24expected_float_wire_bitsKj4_EB6_.0 iteration 1 file crates/al-media/src/mp4.rs line 10769 column 9 function mp4::proofs::expected_float_wire_bits::<4> thread 0
+Unwinding loop _RINvNtNtCsagM2MKksdvB_8al_media3mp46proofs24expected_float_wire_bitsKj4_EB6_.0 iteration 2 file crates/al-media/src/mp4.rs line 10769 column 9 function mp4::proofs::expected_float_wire_bits::<4> thread 0
+Unwinding loop _RINvNtNtCsagM2MKksdvB_8al_media3mp46proofs24expected_float_wire_bitsKj4_EB6_.0 iteration 3 file crates/al-media/src/mp4.rs line 10769 column 9 function mp4::proofs::expected_float_wire_bits::<4> thread 0
+Unwinding loop _RINvNtNtCsagM2MKksdvB_8al_media3mp46proofs24expected_float_wire_bitsKj4_EB6_.0 iteration 4 file crates/al-media/src/mp4.rs line 10769 column 9 function mp4::proofs::expected_float_wire_bits::<4> thread 0
+aborting path on assume(false) at file crates/al-media/src/lib.rs line 0 column 0 function mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11248:13: 11248:19}> thread 0
+Unwinding loop _RINvNtNtCsagM2MKksdvB_8al_media3mp46proofs36verify_pcm_float_stream_order_shapesKj4_NCNvB2_52mp4_decode_pcm_float_shape_le3_width32_bounded_exact0EB6_.0 iteration 1 file crates/al-media/src/mp4.rs line 11220 column 17 function mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11248:13: 11248:19}> thread 0
+Unwinding loop _RINvNtNtCsagM2MKksdvB_8al_media3mp46proofs24expected_float_wire_bitsKj4_EB6_.0 iteration 1 file crates/al-media/src/mp4.rs line 10769 column 9 function mp4::proofs::expected_float_wire_bits::<4> thread 0
+Unwinding loop _RINvNtNtCsagM2MKksdvB_8al_media3mp46proofs24expected_float_wire_bitsKj4_EB6_.0 iteration 2 file crates/al-media/src/mp4.rs line 10769 column 9 function mp4::proofs::expected_float_wire_bits::<4> thread 0
+Unwinding loop _RINvNtNtCsagM2MKksdvB_8al_media3mp46proofs24expected_float_wire_bitsKj4_EB6_.0 iteration 3 file crates/al-media/src/mp4.rs line 10769 column 9 function mp4::proofs::expected_float_wire_bits::<4> thread 0
+Unwinding loop _RINvNtNtCsagM2MKksdvB_8al_media3mp46proofs24expected_float_wire_bitsKj4_EB6_.0 iteration 4 file crates/al-media/src/mp4.rs line 10769 column 9 function mp4::proofs::expected_float_wire_bits::<4> thread 0
+aborting path on assume(false) at file crates/al-media/src/lib.rs line 0 column 0 function mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11248:13: 11248:19}> thread 0
+Unwinding loop _RINvNtNtCsagM2MKksdvB_8al_media3mp46proofs36verify_pcm_float_stream_order_shapesKj4_NCNvB2_52mp4_decode_pcm_float_shape_le3_width32_bounded_exact0EB6_.0 iteration 2 file crates/al-media/src/mp4.rs line 11220 column 17 function mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11248:13: 11248:19}> thread 0
+Unwinding loop _RINvNtNtCsagM2MKksdvB_8al_media3mp46proofs24expected_float_wire_bitsKj4_EB6_.0 iteration 1 file crates/al-media/src/mp4.rs line 10769 column 9 function mp4::proofs::expected_float_wire_bits::<4> thread 0
+Unwinding loop _RINvNtNtCsagM2MKksdvB_8al_media3mp46proofs24expected_float_wire_bitsKj4_EB6_.0 iteration 2 file crates/al-media/src/mp4.rs line 10769 column 9 function mp4::proofs::expected_float_wire_bits::<4> thread 0
+Unwinding loop _RINvNtNtCsagM2MKksdvB_8al_media3mp46proofs24expected_float_wire_bitsKj4_EB6_.0 iteration 3 file crates/al-media/src/mp4.rs line 10769 column 9 function mp4::proofs::expected_float_wire_bits::<4> thread 0
+Unwinding loop _RINvNtNtCsagM2MKksdvB_8al_media3mp46proofs24expected_float_wire_bitsKj4_EB6_.0 iteration 4 file crates/al-media/src/mp4.rs line 10769 column 9 function mp4::proofs::expected_float_wire_bits::<4> thread 0
+aborting path on assume(false) at file crates/al-media/src/lib.rs line 0 column 0 function mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11248:13: 11248:19}> thread 0
+Unwinding loop _RINvNtNtCsagM2MKksdvB_8al_media3mp46proofs36verify_pcm_float_stream_order_shapesKj4_NCNvB2_52mp4_decode_pcm_float_shape_le3_width32_bounded_exact0EB6_.0 iteration 3 file crates/al-media/src/mp4.rs line 11220 column 17 function mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11248:13: 11248:19}> thread 0
+Unwinding loop _RINvNtNtCsagM2MKksdvB_8al_media3mp46proofs36verify_pcm_float_stream_order_shapesKj4_NCNvB2_52mp4_decode_pcm_float_shape_le3_width32_bounded_exact0EB6_.1 iteration 1 file crates/al-media/src/mp4.rs line 11219 column 13 function mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11248:13: 11248:19}> thread 0
+Unwinding loop _RINvNtNtCsagM2MKksdvB_8al_media3mp46proofs36verify_pcm_float_stream_order_shapesKj4_NCNvB2_52mp4_decode_pcm_float_shape_le3_width32_bounded_exact0EB6_.2 iteration 5 file crates/al-media/src/mp4.rs line 11204 column 9 function mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11248:13: 11248:19}> thread 0
+Runtime Symex: 2.21159s
 size of program expression: 67828 steps
 slicing removed 47160 assignments
 Generated 6046 VCC(s), 1054 remaining after simplification
-Runtime Postprocess Equation: 0.0528395s
+Runtime Postprocess Equation: 0.0637548s
 Passing problem to propositional reduction
 converting SSA
-Runtime Convert SSA: 0.285757s
+Runtime Convert SSA: 0.266298s
 Running propositional reduction
 Post-processing
-Runtime Post-process: 7.92e-06s
+Runtime Post-process: 2.52e-05s
 Solving with CaDiCaL 3.0.0
 258687 variables, 399121 clauses
 SAT checker: instance is SATISFIABLE
-Runtime Solver: 0.0140266s
-Runtime decision procedure: 0.307121s
+Runtime Solver: 0.0156171s
+Runtime decision procedure: 0.29008s
 Running propositional reduction
 Solving with CaDiCaL 3.0.0
 258688 variables, 399122 clauses
 SAT checker: instance is SATISFIABLE
-Runtime Solver: 0.00563688s
-Runtime decision procedure: 0.00713907s
+Runtime Solver: 0.00848025s
+Runtime decision procedure: 0.0103307s
 Running propositional reduction
 Solving with CaDiCaL 3.0.0
 258689 variables, 399123 clauses
 SAT checker: instance is SATISFIABLE
-Runtime Solver: 0.00684045s
-Runtime decision procedure: 0.00839538s
+Runtime Solver: 0.00557685s
+Runtime decision procedure: 0.00680418s
 Running propositional reduction
 Solving with CaDiCaL 3.0.0
 258690 variables, 399124 clauses
 SAT checker: instance is SATISFIABLE
-Runtime Solver: 0.0141903s
-Runtime decision procedure: 0.015435s
+Runtime Solver: 0.0156116s
+Runtime decision procedure: 0.0168764s
 Running propositional reduction
 Solving with CaDiCaL 3.0.0
 258691 variables, 399125 clauses
 SAT checker: instance is SATISFIABLE
-Runtime Solver: 0.203166s
-Runtime decision procedure: 0.204443s
+Runtime Solver: 0.262348s
+Runtime decision procedure: 0.263669s
 Running propositional reduction
 Solving with CaDiCaL 3.0.0
 258692 variables, 399126 clauses
 SAT checker: instance is SATISFIABLE
-Runtime Solver: 0.15727s
-Runtime decision procedure: 0.158816s
+Runtime Solver: 0.168683s
+Runtime decision procedure: 0.170376s
 Running propositional reduction
 Solving with CaDiCaL 3.0.0
 258693 variables, 399127 clauses
 SAT checker: instance is UNSATISFIABLE
-Runtime Solver: 2.00266s
-Runtime decision procedure: 2.00364s
+Runtime Solver: 2.12411s
+Runtime decision procedure: 2.12517s
 
 RESULTS:
 Check 1: mp4::decode_pcm_integer_sample::{closure#1}.assertion.1
@@ -3681,75 +3681,75 @@ Check 259: <std::collections::TryReserveErrorKind as std::clone::Clone>::clone.u
 	 - Description: "unreachable code"
 	 - Location: ../../../../runner/.rustup/toolchains/nightly-2026-08-21-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/alloc/src/collections/mod.rs:134:15 in function <std::collections::TryReserveErrorKind as std::clone::Clone>::clone
 
-Check 260: mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11238:13: 11238:19}>.assertion.1
+Check 260: mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11248:13: 11248:19}>.assertion.1
 	 - Status: SUCCESS
 	 - Description: "attempt to multiply with overflow"
-	 - Location: crates/al-media/src/mp4.rs:11195:28 in function mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11238:13: 11238:19}>
+	 - Location: crates/al-media/src/mp4.rs:11205:28 in function mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11248:13: 11248:19}>
 
-Check 261: mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11238:13: 11238:19}>.assertion.2
+Check 261: mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11248:13: 11248:19}>.assertion.2
 	 - Status: SUCCESS
 	 - Description: "attempt to multiply with overflow"
-	 - Location: crates/al-media/src/mp4.rs:11195:28 in function mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11238:13: 11238:19}>
+	 - Location: crates/al-media/src/mp4.rs:11205:28 in function mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11248:13: 11248:19}>
 
-Check 262: mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11238:13: 11238:19}>.assertion.3
+Check 262: mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11248:13: 11248:19}>.assertion.3
 	 - Status: SUCCESS
 	 - Description: "attempt to multiply with overflow"
-	 - Location: crates/al-media/src/mp4.rs:11200:23 in function mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11238:13: 11238:19}>
+	 - Location: crates/al-media/src/mp4.rs:11210:23 in function mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11248:13: 11248:19}>
 
-Check 263: mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11238:13: 11238:19}>.assertion.4
+Check 263: mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11248:13: 11248:19}>.assertion.4
 	 - Status: SUCCESS
 	 - Description: "valid fixed small float stream must be accepted"
-	 - Location: crates/al-media/src/mp4.rs:11205:17 in function mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11238:13: 11238:19}>
+	 - Location: crates/al-media/src/mp4.rs:11215:17 in function mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11248:13: 11248:19}>
 
-Check 264: mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11238:13: 11238:19}>.assertion.5
+Check 264: mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11248:13: 11248:19}>.assertion.5
 	 - Status: SUCCESS
 	 - Description: "attempt to multiply with overflow"
-	 - Location: crates/al-media/src/mp4.rs:11207:39 in function mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11238:13: 11238:19}>
+	 - Location: crates/al-media/src/mp4.rs:11217:39 in function mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11248:13: 11248:19}>
 
-Check 265: mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11238:13: 11238:19}>.assertion.6
+Check 265: mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11248:13: 11248:19}>.assertion.6
 	 - Status: SUCCESS
 	 - Description: "assertion failed: samples.len() == channels * frames"
-	 - Location: crates/al-media/src/mp4.rs:11207:13 in function mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11238:13: 11238:19}>
+	 - Location: crates/al-media/src/mp4.rs:11217:13 in function mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11248:13: 11248:19}>
 
-Check 266: mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11238:13: 11238:19}>.assertion.7
+Check 266: mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11248:13: 11248:19}>.assertion.7
 	 - Status: SUCCESS
 	 - Description: "assertion failed: actual_format == format"
-	 - Location: crates/al-media/src/mp4.rs:11208:13 in function mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11238:13: 11238:19}>
+	 - Location: crates/al-media/src/mp4.rs:11218:13 in function mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11248:13: 11248:19}>
 
-Check 267: mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11238:13: 11238:19}>.assertion.8
+Check 267: mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11248:13: 11248:19}>.assertion.8
 	 - Status: SUCCESS
 	 - Description: "attempt to multiply with overflow"
-	 - Location: crates/al-media/src/mp4.rs:11211:29 in function mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11238:13: 11238:19}>
+	 - Location: crates/al-media/src/mp4.rs:11221:29 in function mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11248:13: 11248:19}>
 
-Check 268: mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11238:13: 11238:19}>.assertion.9
+Check 268: mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11248:13: 11248:19}>.assertion.9
 	 - Status: SUCCESS
 	 - Description: "attempt to add with overflow"
-	 - Location: crates/al-media/src/mp4.rs:11211:29 in function mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11238:13: 11238:19}>
+	 - Location: crates/al-media/src/mp4.rs:11221:29 in function mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11248:13: 11248:19}>
 
-Check 269: mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11238:13: 11238:19}>.assertion.10
+Check 269: mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11248:13: 11248:19}>.assertion.10
 	 - Status: SUCCESS
 	 - Description: "attempt to multiply with overflow"
-	 - Location: crates/al-media/src/mp4.rs:11212:33 in function mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11238:13: 11238:19}>
+	 - Location: crates/al-media/src/mp4.rs:11222:33 in function mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11248:13: 11248:19}>
 
-Check 270: mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11238:13: 11238:19}>.assertion.11
+Check 270: mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11248:13: 11248:19}>.assertion.11
 	 - Status: SUCCESS
 	 - Description: "attempt to add with overflow"
-	 - Location: crates/al-media/src/mp4.rs:11213:58 in function mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11238:13: 11238:19}>
+	 - Location: crates/al-media/src/mp4.rs:11223:58 in function mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11248:13: 11248:19}>
 
-Check 271: mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11238:13: 11238:19}>.unreachable.1
+Check 271: mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11248:13: 11248:19}>.unreachable.1
 	 - Status: SUCCESS
 	 - Description: "unreachable code"
-	 - Location: crates/al-media/src/lib.rs:0:0 in function mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11238:13: 11238:19}>
+	 - Location: crates/al-media/src/lib.rs:0:0 in function mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11248:13: 11248:19}>
 
-Check 272: mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11238:13: 11238:19}>.assertion.12
+Check 272: mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11248:13: 11248:19}>.assertion.12
 	 - Status: SUCCESS
 	 - Description: ""float stream sample bits""
-	 - Location: crates/al-media/src/mp4.rs:11218:29 in function mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11238:13: 11238:19}>
+	 - Location: crates/al-media/src/mp4.rs:11228:29 in function mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11248:13: 11248:19}>
 
-Check 273: mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11238:13: 11238:19}>.assertion.13
+Check 273: mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11248:13: 11248:19}>.assertion.13
 	 - Status: SUCCESS
 	 - Description: ""float stream sample NaN class""
-	 - Location: crates/al-media/src/mp4.rs:11220:33 in function mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11238:13: 11238:19}>
+	 - Location: crates/al-media/src/mp4.rs:11230:33 in function mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11248:13: 11248:19}>
 
 Check 274: std::result::Result::<[u8; 8], std::array::TryFromSliceError>::unwrap.unreachable.1
 	 - Status: SUCCESS
@@ -4814,17 +4814,17 @@ Check 485: <usize as std::slice::SliceIndex<[f64]>>::index.assertion.1
 Check 486: mp4::proofs::mp4_decode_pcm_float_shape_le3_width32_bounded_exact::{closure#0}.assertion.1
 	 - Status: SUCCESS
 	 - Description: "attempt to shift right with overflow"
-	 - Location: crates/al-media/src/mp4.rs:11239:33 in function mp4::proofs::mp4_decode_pcm_float_shape_le3_width32_bounded_exact::{closure#0}
+	 - Location: crates/al-media/src/mp4.rs:11249:33 in function mp4::proofs::mp4_decode_pcm_float_shape_le3_width32_bounded_exact::{closure#0}
 
 Check 487: mp4::proofs::mp4_decode_pcm_float_shape_le3_width32_bounded_exact::{closure#0}.assertion.2
 	 - Status: SUCCESS
 	 - Description: "attempt to shift right with overflow"
-	 - Location: crates/al-media/src/mp4.rs:11244:32 in function mp4::proofs::mp4_decode_pcm_float_shape_le3_width32_bounded_exact::{closure#0}
+	 - Location: crates/al-media/src/mp4.rs:11254:32 in function mp4::proofs::mp4_decode_pcm_float_shape_le3_width32_bounded_exact::{closure#0}
 
 Check 488: mp4::proofs::mp4_decode_pcm_float_shape_le3_width32_bounded_exact::{closure#0}.assertion.3
 	 - Status: SUCCESS
 	 - Description: "attempt to shift left with overflow"
-	 - Location: crates/al-media/src/mp4.rs:11244:32 in function mp4::proofs::mp4_decode_pcm_float_shape_le3_width32_bounded_exact::{closure#0}
+	 - Location: crates/al-media/src/mp4.rs:11254:32 in function mp4::proofs::mp4_decode_pcm_float_shape_le3_width32_bounded_exact::{closure#0}
 
 Check 489: std::fmt::Arguments::<'_>::as_str.assertion.1
 	 - Status: UNREACHABLE
@@ -5791,130 +5791,130 @@ Check 681: mp4::proofs::expected_float_wire_bits::<4>.array_bounds.1
 	 - Description: "index out of bounds: the length is less than or equal to the given index"
 	 - Location: crates/al-media/src/mp4.rs:10771:31 in function mp4::proofs::expected_float_wire_bits::<4>
 
-Check 682: mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11238:13: 11238:19}>.pointer_dereference.1
+Check 682: mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11248:13: 11248:19}>.pointer_dereference.1
 	 - Status: SUCCESS
 	 - Description: "dereference failure: dead object"
-	 - Location: crates/al-media/src/mp4.rs:11194:36 in function mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11238:13: 11238:19}>
+	 - Location: crates/al-media/src/mp4.rs:11204:36 in function mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11248:13: 11248:19}>
 
-Check 683: mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11238:13: 11238:19}>.pointer_dereference.2
+Check 683: mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11248:13: 11248:19}>.pointer_dereference.2
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer NULL"
-	 - Location: crates/al-media/src/mp4.rs:11194:15 in function mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11238:13: 11238:19}>
+	 - Location: crates/al-media/src/mp4.rs:11204:15 in function mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11248:13: 11248:19}>
 
-Check 684: mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11238:13: 11238:19}>.pointer_dereference.3
+Check 684: mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11248:13: 11248:19}>.pointer_dereference.3
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer invalid"
-	 - Location: crates/al-media/src/mp4.rs:11194:15 in function mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11238:13: 11238:19}>
+	 - Location: crates/al-media/src/mp4.rs:11204:15 in function mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11248:13: 11248:19}>
 
-Check 685: mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11238:13: 11238:19}>.pointer_dereference.4
+Check 685: mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11248:13: 11248:19}>.pointer_dereference.4
 	 - Status: SUCCESS
 	 - Description: "dereference failure: deallocated dynamic object"
-	 - Location: crates/al-media/src/mp4.rs:11194:15 in function mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11238:13: 11238:19}>
+	 - Location: crates/al-media/src/mp4.rs:11204:15 in function mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11248:13: 11248:19}>
 
-Check 686: mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11238:13: 11238:19}>.pointer_dereference.5
+Check 686: mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11248:13: 11248:19}>.pointer_dereference.5
 	 - Status: SUCCESS
 	 - Description: "dereference failure: dead object"
-	 - Location: crates/al-media/src/mp4.rs:11194:15 in function mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11238:13: 11238:19}>
+	 - Location: crates/al-media/src/mp4.rs:11204:15 in function mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11248:13: 11248:19}>
 
-Check 687: mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11238:13: 11238:19}>.pointer_dereference.6
+Check 687: mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11248:13: 11248:19}>.pointer_dereference.6
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer outside object bounds"
-	 - Location: crates/al-media/src/mp4.rs:11194:15 in function mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11238:13: 11238:19}>
+	 - Location: crates/al-media/src/mp4.rs:11204:15 in function mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11248:13: 11248:19}>
 
-Check 688: mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11238:13: 11238:19}>.pointer_dereference.7
+Check 688: mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11248:13: 11248:19}>.pointer_dereference.7
 	 - Status: SUCCESS
 	 - Description: "dereference failure: invalid integer address"
-	 - Location: crates/al-media/src/mp4.rs:11194:15 in function mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11238:13: 11238:19}>
+	 - Location: crates/al-media/src/mp4.rs:11204:15 in function mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11248:13: 11248:19}>
 
-Check 689: mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11238:13: 11238:19}>.pointer_dereference.8
+Check 689: mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11248:13: 11248:19}>.pointer_dereference.8
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer NULL"
-	 - Location: crates/al-media/src/mp4.rs:11194:25 in function mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11238:13: 11238:19}>
+	 - Location: crates/al-media/src/mp4.rs:11204:25 in function mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11248:13: 11248:19}>
 
-Check 690: mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11238:13: 11238:19}>.pointer_dereference.9
+Check 690: mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11248:13: 11248:19}>.pointer_dereference.9
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer invalid"
-	 - Location: crates/al-media/src/mp4.rs:11194:25 in function mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11238:13: 11238:19}>
+	 - Location: crates/al-media/src/mp4.rs:11204:25 in function mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11248:13: 11248:19}>
 
-Check 691: mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11238:13: 11238:19}>.pointer_dereference.10
+Check 691: mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11248:13: 11248:19}>.pointer_dereference.10
 	 - Status: SUCCESS
 	 - Description: "dereference failure: deallocated dynamic object"
-	 - Location: crates/al-media/src/mp4.rs:11194:25 in function mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11238:13: 11238:19}>
+	 - Location: crates/al-media/src/mp4.rs:11204:25 in function mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11248:13: 11248:19}>
 
-Check 692: mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11238:13: 11238:19}>.pointer_dereference.11
+Check 692: mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11248:13: 11248:19}>.pointer_dereference.11
 	 - Status: SUCCESS
 	 - Description: "dereference failure: dead object"
-	 - Location: crates/al-media/src/mp4.rs:11194:25 in function mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11238:13: 11238:19}>
+	 - Location: crates/al-media/src/mp4.rs:11204:25 in function mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11248:13: 11248:19}>
 
-Check 693: mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11238:13: 11238:19}>.pointer_dereference.12
+Check 693: mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11248:13: 11248:19}>.pointer_dereference.12
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer outside object bounds"
-	 - Location: crates/al-media/src/mp4.rs:11194:25 in function mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11238:13: 11238:19}>
+	 - Location: crates/al-media/src/mp4.rs:11204:25 in function mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11248:13: 11248:19}>
 
-Check 694: mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11238:13: 11238:19}>.pointer_dereference.13
+Check 694: mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11248:13: 11248:19}>.pointer_dereference.13
 	 - Status: SUCCESS
 	 - Description: "dereference failure: invalid integer address"
-	 - Location: crates/al-media/src/mp4.rs:11194:25 in function mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11238:13: 11238:19}>
+	 - Location: crates/al-media/src/mp4.rs:11204:25 in function mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11248:13: 11248:19}>
 
-Check 695: mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11238:13: 11238:19}>.pointer_dereference.14
+Check 695: mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11248:13: 11248:19}>.pointer_dereference.14
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer NULL"
-	 - Location: crates/al-media/src/mp4.rs:11218:40 in function mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11238:13: 11238:19}>
+	 - Location: crates/al-media/src/mp4.rs:11228:40 in function mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11248:13: 11248:19}>
 
-Check 696: mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11238:13: 11238:19}>.pointer_dereference.15
+Check 696: mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11248:13: 11248:19}>.pointer_dereference.15
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer invalid"
-	 - Location: crates/al-media/src/mp4.rs:11218:40 in function mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11238:13: 11238:19}>
+	 - Location: crates/al-media/src/mp4.rs:11228:40 in function mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11248:13: 11248:19}>
 
-Check 697: mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11238:13: 11238:19}>.pointer_dereference.16
+Check 697: mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11248:13: 11248:19}>.pointer_dereference.16
 	 - Status: SUCCESS
 	 - Description: "dereference failure: deallocated dynamic object"
-	 - Location: crates/al-media/src/mp4.rs:11218:40 in function mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11238:13: 11238:19}>
+	 - Location: crates/al-media/src/mp4.rs:11228:40 in function mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11248:13: 11248:19}>
 
-Check 698: mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11238:13: 11238:19}>.pointer_dereference.17
+Check 698: mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11248:13: 11248:19}>.pointer_dereference.17
 	 - Status: SUCCESS
 	 - Description: "dereference failure: dead object"
-	 - Location: crates/al-media/src/mp4.rs:11218:40 in function mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11238:13: 11238:19}>
+	 - Location: crates/al-media/src/mp4.rs:11228:40 in function mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11248:13: 11248:19}>
 
-Check 699: mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11238:13: 11238:19}>.pointer_dereference.18
+Check 699: mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11248:13: 11248:19}>.pointer_dereference.18
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer outside object bounds"
-	 - Location: crates/al-media/src/mp4.rs:11218:40 in function mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11238:13: 11238:19}>
+	 - Location: crates/al-media/src/mp4.rs:11228:40 in function mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11248:13: 11248:19}>
 
-Check 700: mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11238:13: 11238:19}>.pointer_dereference.19
+Check 700: mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11248:13: 11248:19}>.pointer_dereference.19
 	 - Status: SUCCESS
 	 - Description: "dereference failure: invalid integer address"
-	 - Location: crates/al-media/src/mp4.rs:11218:40 in function mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11238:13: 11238:19}>
+	 - Location: crates/al-media/src/mp4.rs:11228:40 in function mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11248:13: 11248:19}>
 
-Check 701: mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11238:13: 11238:19}>.pointer_dereference.20
+Check 701: mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11248:13: 11248:19}>.pointer_dereference.20
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer NULL"
-	 - Location: crates/al-media/src/mp4.rs:11220:41 in function mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11238:13: 11238:19}>
+	 - Location: crates/al-media/src/mp4.rs:11230:41 in function mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11248:13: 11248:19}>
 
-Check 702: mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11238:13: 11238:19}>.pointer_dereference.21
+Check 702: mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11248:13: 11248:19}>.pointer_dereference.21
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer invalid"
-	 - Location: crates/al-media/src/mp4.rs:11220:41 in function mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11238:13: 11238:19}>
+	 - Location: crates/al-media/src/mp4.rs:11230:41 in function mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11248:13: 11248:19}>
 
-Check 703: mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11238:13: 11238:19}>.pointer_dereference.22
+Check 703: mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11248:13: 11248:19}>.pointer_dereference.22
 	 - Status: SUCCESS
 	 - Description: "dereference failure: deallocated dynamic object"
-	 - Location: crates/al-media/src/mp4.rs:11220:41 in function mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11238:13: 11238:19}>
+	 - Location: crates/al-media/src/mp4.rs:11230:41 in function mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11248:13: 11248:19}>
 
-Check 704: mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11238:13: 11238:19}>.pointer_dereference.23
+Check 704: mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11248:13: 11248:19}>.pointer_dereference.23
 	 - Status: SUCCESS
 	 - Description: "dereference failure: dead object"
-	 - Location: crates/al-media/src/mp4.rs:11220:41 in function mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11238:13: 11238:19}>
+	 - Location: crates/al-media/src/mp4.rs:11230:41 in function mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11248:13: 11248:19}>
 
-Check 705: mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11238:13: 11238:19}>.pointer_dereference.24
+Check 705: mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11248:13: 11248:19}>.pointer_dereference.24
 	 - Status: SUCCESS
 	 - Description: "dereference failure: pointer outside object bounds"
-	 - Location: crates/al-media/src/mp4.rs:11220:41 in function mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11238:13: 11238:19}>
+	 - Location: crates/al-media/src/mp4.rs:11230:41 in function mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11248:13: 11248:19}>
 
-Check 706: mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11238:13: 11238:19}>.pointer_dereference.25
+Check 706: mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11248:13: 11248:19}>.pointer_dereference.25
 	 - Status: SUCCESS
 	 - Description: "dereference failure: invalid integer address"
-	 - Location: crates/al-media/src/mp4.rs:11220:41 in function mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11238:13: 11238:19}>
+	 - Location: crates/al-media/src/mp4.rs:11230:41 in function mp4::proofs::verify_pcm_float_stream_order_shapes::<4, {closure@crates/al-media/src/mp4.rs:11248:13: 11248:19}>
 
 Check 707: alloc::raw_vec::RawVecInner::<A>::reserve::do_reserve_and_handle::<std::alloc::Global>.pointer_dereference.1
 	 - Status: SUCCESS
@@ -16239,21 +16239,21 @@ SUMMARY:
  ** 0 of 2802 failed (192 unreachable)
 
 VERIFICATION:- SUCCESSFUL
-Verification Time: 9.466026s
+Verification Time: 10.200235s
 
 Manual Harness Summary:
 Complete - 1 successfully verified harnesses, 0 failures, 1 total.
 
    Compiling al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.19s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.24s
 warning: the following packages contain code that will be rejected by a future version of Rust: al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
 note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 21`
    Compiling al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.18s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.20s
 warning: the following packages contain code that will be rejected by a future version of Rust: al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
 note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 21`
    Compiling al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.49s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.50s
 warning: the following packages contain code that will be rejected by a future version of Rust: al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
 note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 21`
    Compiling al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
@@ -16261,23 +16261,23 @@ note: to see what the problems were, use the option `--future-incompat-report`, 
 warning: the following packages contain code that will be rejected by a future version of Rust: al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
 note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 21`
    Compiling al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.26s
+warning: the following packages contain code that will be rejected by a future version of Rust: al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 21`
+   Compiling al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
     Finished `test` profile [unoptimized + debuginfo] target(s) in 0.28s
 warning: the following packages contain code that will be rejected by a future version of Rust: al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
 note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 21`
    Compiling al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.22s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.39s
 warning: the following packages contain code that will be rejected by a future version of Rust: al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
 note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 21`
    Compiling al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.31s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.21s
 warning: the following packages contain code that will be rejected by a future version of Rust: al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
 note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 21`
    Compiling al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.20s
-warning: the following packages contain code that will be rejected by a future version of Rust: al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
-note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 21`
-   Compiling al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.20s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.21s
 warning: the following packages contain code that will be rejected by a future version of Rust: al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
 note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 21`
    Compiling al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
@@ -16285,24 +16285,24 @@ note: to see what the problems were, use the option `--future-incompat-report`, 
 warning: the following packages contain code that will be rejected by a future version of Rust: al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
 note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 21`
    Compiling al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.14s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.15s
 warning: the following packages contain code that will be rejected by a future version of Rust: al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)
 note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 21`
 	Command being timed: "cargo kani -p al-media --tests --harness mp4_decode_pcm_float_shape_le3_width32_bounded_exact -Z stubbing"
-	User time (seconds): 18.39
-	System time (seconds): 2.11
-	Percent of CPU this job got: 97%
-	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:21.07
+	User time (seconds): 19.93
+	System time (seconds): 2.15
+	Percent of CPU this job got: 115%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:19.17
 	Average shared text size (kbytes): 0
 	Average unshared data size (kbytes): 0
 	Average stack size (kbytes): 0
 	Average total size (kbytes): 0
-	Maximum resident set size (kbytes): 553800
+	Maximum resident set size (kbytes): 553392
 	Average resident set size (kbytes): 0
 	Major (requiring I/O) page faults: 0
-	Minor (reclaiming a frame) page faults: 365003
-	Voluntary context switches: 22744
-	Involuntary context switches: 135
+	Minor (reclaiming a frame) page faults: 371293
+	Voluntary context switches: 22906
+	Involuntary context switches: 156
 	Swaps: 0
 	File system inputs: 0
 	File system outputs: 111840

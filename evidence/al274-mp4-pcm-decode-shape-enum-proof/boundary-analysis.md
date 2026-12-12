@@ -97,9 +97,13 @@ margin）。
   `PcmLayout{float:false, signed, big_endian（両者 symbolic）,
   bits: WIDTH×8, channels, sample_rate:48000}` を構成して
   `decode_pcm_bytes(&layout, &storage[..channels×frames×WIDTH])`
-  を呼ぶ。`expected_pcm_stream_sample::<WIDTH>`（内部は独立 oracle
-  `expected_pcm_integer_sample` の u128 算術）で sample ごとの
-  期待 f64 を計算し `samples[frame×channels+channel]` と照合。
+  を呼ぶ。`samples.len()=channels×frames`、返り値の
+  `SampleFormat` が width/sign 契約（8bit は signed で
+  PcmU8/PcmS8 を区別、16bit 以上は常に signed label）と一致
+  すること、`expected_pcm_stream_sample::<WIDTH>`（内部は独立
+  oracle `expected_pcm_integer_sample` の u128 算術）で sample
+  ごとの期待 f64 を計算し `samples[frame×channels+channel]`
+  と照合。
 - `verify_pcm_float_stream_order_shapes::<WIDTH>(storage, format,
   expected_non_nan_bits, shapes)`: 同じ shape 反復で float layout
   （signed=true 固定、big_endian symbolic）を構成し、

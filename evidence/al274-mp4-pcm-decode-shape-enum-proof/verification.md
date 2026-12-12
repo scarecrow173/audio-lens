@@ -29,6 +29,11 @@ shape を proof 内で直列 decode）を採用した。MP4 には WAV の fmt-v
 `symbolic_pcm_stream_storage`（16 byte、width≤4 で eq4 がちょうど収まる）、
 float proof は `symbolic_float_wire32/64`（WIDTH×4 byte storage）を使う。
 
+レビュー指摘を受け、integer shape proof にも返り値 `SampleFormat` の
+width/sign 契約 assertion を追加した（8bit は signed で PcmU8/PcmS8 を
+区別、16bit 以降は常に signed label）。本書の lane 実測値は assertion
+追加後の最終 proof code に対する再実行結果である。
+
 ## Runtime Verification
 
 Windows x64 / MINGW64、rustc 1.99.1、mise 2026.11.2 で実行した。生ログは
@@ -64,15 +69,15 @@ AL_KANI_HARNESS_GROUP=mp4-pcm-decode-shape-enum AL_KANI_TIMEOUT_MS=600000 AL_KAN
 
 | lane | verdict | harness | elapsed | max RSS |
 | --- | --- | --- | ---: | ---: |
-| canary（pre-mutation） | pass | 12 proofs 全件 | 計 320500 ms | max 566624 KiB |
-| mutation | fail（期待どおり） | integer width16/24/32 の le3/eq4 の 6 件 FAILED、他 6 Pass | 計 238715 ms | max 555240 KiB |
-| post-revert canonical | pass | 12 proofs 全件 | 計 371003 ms | max 567640 KiB |
+| canary（pre-mutation） | pass | 12 proofs 全件 | 計 347767 ms | max 569144 KiB |
+| mutation | fail（期待どおり） | integer width16/24/32 の le3/eq4 の 6 件 FAILED、他 6 Pass | 計 247268 ms | max 556192 KiB |
+| post-revert canonical | pass | 12 proofs 全件 | 計 358837 ms | max 568404 KiB |
 
 post-revert canonical lane の verdict は `kani-post-revert/verdict.json`、
 raw log は `kani-post-revert/kani-*.txt` に各 `VERIFICATION:- SUCCESSFUL` が
 ある。設計予算の 1 proof 600 秒以内・4 GiB 未満を満たす（最遅は
-`integer_shape_le3_width32` の 94749 ms、最大 RSS は同 proof の
-567640 KiB ≈ 0.54 GiB）。個別 proof の peak RSS は約 528〜554 MiB で、
+`integer_shape_le3_width24` の 54523 ms、最大 RSS は同 proof 群の
+568404 KiB ≈ 0.54 GiB）。個別 proof の peak RSS は約 539〜555 MiB で、
 既存 `mp4-pcm-decode` stream-order proof（約 0.5 GiB）と同程度の cost に
 収まった。
 
@@ -98,8 +103,8 @@ composition-layer mutation であり、診断的 mutation ではない。
 - 復元: pre-mutation backup から byte-for-byte 復元し、`revert-check.txt`
   が pre-mutation/mutated/post-revert の mp4.rs sha256 を記録する
   （pre-mutation = post-revert =
-  `31795902cb710205da17965f0f5d9b510f8887503300c07ec144f86263641d7f`、
-  mutated = `eda794ca00d1b942215a8549ea09b117a2673e0356ecc9b718f52f8a33998d98`）。
+  `3eac61fb768809b178968d809e07d94752e69ca68e6d976364a4476f0d880bb2`、
+  mutated = `469388d16a5e33f523d43368366581c9401edffe6b235381cc599eb9815ae788`）。
   `mp4.rs.before-mutation` は検証済み復元 bytes を保存し、mutation diff の
   再現に使う。
 
@@ -114,8 +119,10 @@ post-revert canonical lane は上表のとおり Pass に戻った。
 ## Production seam と保証範囲
 
 proof harness は production `decode_pcm_bytes` を concrete `PcmLayout` +
-data bytes で直接呼び、返り値の `samples` を独立 oracle と照合する。
-proof-only implementation で本物の判定を迂回していない。oracle は
+data bytes で直接呼び、返り値の `samples` と `SampleFormat` を独立
+oracle と照合する（integer は width/sign 契約の format label、float は
+format label と NaN 分類を含む）。proof-only implementation で本物の
+判定を迂回していない。oracle は
 `expected_pcm_integer_sample`（u128 算術）・`expected_float_wire_bits` /
 `expected_widened_non_nan_bits` の独立実装であり、production helper を
 再利用しない。検査対象は `decode_pcm_bytes` の validation→sample_count→
@@ -137,9 +144,9 @@ MP4-PCM-EXTRACT-007 Property overall は引き続き Required/NotRun である�
 
 ## Cost comparison
 
-本 group は canary 計 320500 ms / max observed RSS 566624 KiB、
-post-revert 計 371003 ms / 567640 KiB。1 proof あたり約 10〜95 秒・
-約 0.53〜0.55 GiB で、既存 `mp4-pcm-decode` stream-order proof
+本 group は canary 計 347767 ms / max observed RSS 569144 KiB、
+post-revert 計 358837 ms / 568404 KiB。1 proof あたり約 17〜55 秒・
+約 0.53〜0.54 GiB で、既存 `mp4-pcm-decode` stream-order proof
 （約 13〜21 秒・約 0.5 GiB）と同程度の cost である。`wav-decode-shape-enum`
 （約 19〜58 秒・約 0.63〜0.73 GiB）よりやや軽い。bounded tail-window 系
 （len 64 で約 2.91 GB）とは input domain が異なるため直接の速度比は

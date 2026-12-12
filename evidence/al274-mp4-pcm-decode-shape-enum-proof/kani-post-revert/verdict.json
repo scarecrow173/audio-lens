@@ -10,12 +10,12 @@
       "bad": false,
       "timedOut": false,
       "status": 0,
-      "started_at": "2026-12-11T22:29:17.243Z",
-      "ended_at": "2026-12-11T22:29:41.400Z",
-      "elapsed_ms": 24157,
-      "max_rss_kb": 555448,
+      "started_at": "2026-12-12T01:19:41.471Z",
+      "ended_at": "2026-12-12T01:20:07.691Z",
+      "elapsed_ms": 26220,
+      "max_rss_kb": 553892,
       "peak_memory_measurement": "/usr/bin/time -v",
-      "tail": "\tSwaps: 0\n\tFile system inputs: 208\n\tFile system outputs: 186176\n\tSocket messages sent: 0\n\tSocket messages received: 0\n\tSignals delivered: 0\n\tPage size (bytes): 4096\n\tExit status: 0"
+      "tail": "\tSwaps: 0\n\tFile system inputs: 0\n\tFile system outputs: 186328\n\tSocket messages sent: 0\n\tSocket messages received: 0\n\tSignals delivered: 0\n\tPage size (bytes): 4096\n\tExit status: 0"
     },
     {
       "harness": "mp4_decode_pcm_integer_shape_le3_width16_bounded_exact",
@@ -23,12 +23,12 @@
       "bad": false,
       "timedOut": false,
       "status": 0,
-      "started_at": "2026-12-11T22:29:41.404Z",
-      "ended_at": "2026-12-11T22:30:11.643Z",
-      "elapsed_ms": 30239,
-      "max_rss_kb": 555912,
+      "started_at": "2026-12-12T01:20:07.695Z",
+      "ended_at": "2026-12-12T01:20:39.111Z",
+      "elapsed_ms": 31416,
+      "max_rss_kb": 554284,
       "peak_memory_measurement": "/usr/bin/time -v",
-      "tail": "\tSwaps: 0\n\tFile system inputs: 0\n\tFile system outputs: 111592\n\tSocket messages sent: 0\n\tSocket messages received: 0\n\tSignals delivered: 0\n\tPage size (bytes): 4096\n\tExit status: 0"
+      "tail": "\tSwaps: 0\n\tFile system inputs: 0\n\tFile system outputs: 111712\n\tSocket messages sent: 0\n\tSocket messages received: 0\n\tSignals delivered: 0\n\tPage size (bytes): 4096\n\tExit status: 0"
     },
     {
       "harness": "mp4_decode_pcm_integer_shape_le3_width24_bounded_exact",
@@ -36,12 +36,12 @@
       "bad": false,
       "timedOut": false,
       "status": 0,
-      "started_at": "2026-12-11T22:30:11.647Z",
-      "ended_at": "2026-12-11T22:30:50.161Z",
-      "elapsed_ms": 38514,
-      "max_rss_kb": 553408,
+      "started_at": "2026-12-12T01:20:39.115Z",
+      "ended_at": "2026-12-12T01:21:33.638Z",
+      "elapsed_ms": 54523,
+      "max_rss_kb": 555104,
       "peak_memory_measurement": "/usr/bin/time -v",
-      "tail": "\tSwaps: 0\n\tFile system inputs: 0\n\tFile system outputs: 111624\n\tSocket messages sent: 0\n\tSocket messages received: 0\n\tSignals delivered: 0\n\tPage size (bytes): 4096\n\tExit status: 0"
+      "tail": "\tSwaps: 0\n\tFile system inputs: 0\n\tFile system outputs: 111768\n\tSocket messages sent: 0\n\tSocket messages received: 0\n\tSignals delivered: 0\n\tPage size (bytes): 4096\n\tExit status: 0"
     },
     {
       "harness": "mp4_decode_pcm_integer_shape_le3_width32_bounded_exact",
@@ -49,12 +49,12 @@
       "bad": false,
       "timedOut": false,
       "status": 0,
-      "started_at": "2026-12-11T22:30:50.165Z",
-      "ended_at": "2026-12-11T22:32:24.913Z",
-      "elapsed_ms": 94749,
-      "max_rss_kb": 567640,
+      "started_at": "2026-12-12T01:21:33.644Z",
+      "ended_at": "2026-12-12T01:22:24.181Z",
+      "elapsed_ms": 50537,
+      "max_rss_kb": 568404,
       "peak_memory_measurement": "/usr/bin/time -v",
-      "tail": "\tSwaps: 0\n\tFile system inputs: 0\n\tFile system outputs: 111584\n\tSocket messages sent: 0\n\tSocket messages received: 0\n\tSignals delivered: 0\n\tPage size (bytes): 4096\n\tExit status: 0"
+      "tail": "\tSwaps: 0\n\tFile system inputs: 0\n\tFile system outputs: 111728\n\tSocket messages sent: 0\n\tSocket messages received: 0\n\tSignals delivered: 0\n\tPage size (bytes): 4096\n\tExit status: 0"
     },
     {
       "harness": "mp4_decode_pcm_integer_shape_eq4_width8_bounded_exact",
@@ -62,12 +62,12 @@
       "bad": false,
       "timedOut": false,
       "status": 0,
-      "started_at": "2026-12-11T22:32:24.917Z",
-      "ended_at": "2026-12-11T22:32:43.295Z",
-      "elapsed_ms": 18379,
-      "max_rss_kb": 553608,
+      "started_at": "2026-12-12T01:22:24.186Z",
+      "ended_at": "2026-12-12T01:22:44.076Z",
+      "elapsed_ms": 19889,
+      "max_rss_kb": 555276,
       "peak_memory_measurement": "/usr/bin/time -v",
-      "tail": "\tSwaps: 0\n\tFile system inputs: 0\n\tFile system outputs: 111608\n\tSocket messages sent: 0\n\tSocket messages received: 0\n\tSignals delivered: 0\n\tPage size (bytes): 4096\n\tExit status: 0"
+      "tail": "\tSwaps: 0\n\tFile system inputs: 0\n\tFile system outputs: 111688\n\tSocket messages sent: 0\n\tSocket messages received: 0\n\tSignals delivered: 0\n\tPage size (bytes): 4096\n\tExit status: 0"
     },
     {
       "harness": "mp4_decode_pcm_integer_shape_eq4_width16_bounded_exact",
@@ -75,12 +75,12 @@
       "bad": false,
       "timedOut": false,
       "status": 0,
-      "started_at": "2026-12-11T22:32:43.301Z",
-      "ended_at": "2026-12-11T22:33:07.913Z",
-      "elapsed_ms": 24612,
-      "max_rss_kb": 553708,
+      "started_at": "2026-12-12T01:22:44.082Z",
+      "ended_at": "2026-12-12T01:23:10.819Z",
+      "elapsed_ms": 26737,
+      "max_rss_kb": 554112,
       "peak_memory_measurement": "/usr/bin/time -v",
-      "tail": "\tSwaps: 0\n\tFile system inputs: 0\n\tFile system outputs: 111592\n\tSocket messages sent: 0\n\tSocket messages received: 0\n\tSignals delivered: 0\n\tPage size (bytes): 4096\n\tExit status: 0"
+      "tail": "\tSwaps: 0\n\tFile system inputs: 0\n\tFile system outputs: 111704\n\tSocket messages sent: 0\n\tSocket messages received: 0\n\tSignals delivered: 0\n\tPage size (bytes): 4096\n\tExit status: 0"
     },
     {
       "harness": "mp4_decode_pcm_integer_shape_eq4_width24_bounded_exact",
@@ -88,12 +88,12 @@
       "bad": false,
       "timedOut": false,
       "status": 0,
-      "started_at": "2026-12-11T22:33:07.916Z",
-      "ended_at": "2026-12-11T22:33:39.710Z",
-      "elapsed_ms": 31793,
-      "max_rss_kb": 553292,
+      "started_at": "2026-12-12T01:23:10.823Z",
+      "ended_at": "2026-12-12T01:23:44.551Z",
+      "elapsed_ms": 33728,
+      "max_rss_kb": 554476,
       "peak_memory_measurement": "/usr/bin/time -v",
-      "tail": "\tSwaps: 0\n\tFile system inputs: 0\n\tFile system outputs: 111576\n\tSocket messages sent: 0\n\tSocket messages received: 0\n\tSignals delivered: 0\n\tPage size (bytes): 4096\n\tExit status: 0"
+      "tail": "\tSwaps: 0\n\tFile system inputs: 0\n\tFile system outputs: 111960\n\tSocket messages sent: 0\n\tSocket messages received: 0\n\tSignals delivered: 0\n\tPage size (bytes): 4096\n\tExit status: 0"
     },
     {
       "harness": "mp4_decode_pcm_integer_shape_eq4_width32_bounded_exact",
@@ -101,12 +101,12 @@
       "bad": false,
       "timedOut": false,
       "status": 0,
-      "started_at": "2026-12-11T22:33:39.713Z",
-      "ended_at": "2026-12-11T22:34:16.588Z",
-      "elapsed_ms": 36875,
-      "max_rss_kb": 553140,
+      "started_at": "2026-12-12T01:23:44.555Z",
+      "ended_at": "2026-12-12T01:24:25.547Z",
+      "elapsed_ms": 40993,
+      "max_rss_kb": 554924,
       "peak_memory_measurement": "/usr/bin/time -v",
-      "tail": "\tSwaps: 0\n\tFile system inputs: 0\n\tFile system outputs: 111904\n\tSocket messages sent: 0\n\tSocket messages received: 0\n\tSignals delivered: 0\n\tPage size (bytes): 4096\n\tExit status: 0"
+      "tail": "\tSwaps: 0\n\tFile system inputs: 0\n\tFile system outputs: 111696\n\tSocket messages sent: 0\n\tSocket messages received: 0\n\tSignals delivered: 0\n\tPage size (bytes): 4096\n\tExit status: 0"
     },
     {
       "harness": "mp4_decode_pcm_float_shape_le3_width32_bounded_exact",
@@ -114,10 +114,10 @@
       "bad": false,
       "timedOut": false,
       "status": 0,
-      "started_at": "2026-12-11T22:34:16.592Z",
-      "ended_at": "2026-12-11T22:34:36.415Z",
-      "elapsed_ms": 19823,
-      "max_rss_kb": 553800,
+      "started_at": "2026-12-12T01:24:25.552Z",
+      "ended_at": "2026-12-12T01:24:46.983Z",
+      "elapsed_ms": 21430,
+      "max_rss_kb": 553392,
       "peak_memory_measurement": "/usr/bin/time -v",
       "tail": "\tSwaps: 0\n\tFile system inputs: 0\n\tFile system outputs: 111840\n\tSocket messages sent: 0\n\tSocket messages received: 0\n\tSignals delivered: 0\n\tPage size (bytes): 4096\n\tExit status: 0"
     },
@@ -127,12 +127,12 @@
       "bad": false,
       "timedOut": false,
       "status": 0,
-      "started_at": "2026-12-11T22:34:36.421Z",
-      "ended_at": "2026-12-11T22:34:53.407Z",
-      "elapsed_ms": 16986,
-      "max_rss_kb": 552796,
+      "started_at": "2026-12-12T01:24:46.990Z",
+      "ended_at": "2026-12-12T01:25:05.094Z",
+      "elapsed_ms": 18104,
+      "max_rss_kb": 552240,
       "peak_memory_measurement": "/usr/bin/time -v",
-      "tail": "\tSwaps: 0\n\tFile system inputs: 8\n\tFile system outputs: 111808\n\tSocket messages sent: 0\n\tSocket messages received: 0\n\tSignals delivered: 0\n\tPage size (bytes): 4096\n\tExit status: 0"
+      "tail": "\tSwaps: 0\n\tFile system inputs: 0\n\tFile system outputs: 111824\n\tSocket messages sent: 0\n\tSocket messages received: 0\n\tSignals delivered: 0\n\tPage size (bytes): 4096\n\tExit status: 0"
     },
     {
       "harness": "mp4_decode_pcm_float_shape_eq4_width32_bounded_exact",
@@ -140,10 +140,10 @@
       "bad": false,
       "timedOut": false,
       "status": 0,
-      "started_at": "2026-12-11T22:34:53.410Z",
-      "ended_at": "2026-12-11T22:35:10.970Z",
-      "elapsed_ms": 17560,
-      "max_rss_kb": 553944,
+      "started_at": "2026-12-12T01:25:05.097Z",
+      "ended_at": "2026-12-12T01:25:23.646Z",
+      "elapsed_ms": 18549,
+      "max_rss_kb": 553548,
       "peak_memory_measurement": "/usr/bin/time -v",
       "tail": "\tSwaps: 0\n\tFile system inputs: 0\n\tFile system outputs: 111864\n\tSocket messages sent: 0\n\tSocket messages received: 0\n\tSignals delivered: 0\n\tPage size (bytes): 4096\n\tExit status: 0"
     },
@@ -153,10 +153,10 @@
       "bad": false,
       "timedOut": false,
       "status": 0,
-      "started_at": "2026-12-11T22:35:10.973Z",
-      "ended_at": "2026-12-11T22:35:28.289Z",
-      "elapsed_ms": 17316,
-      "max_rss_kb": 552540,
+      "started_at": "2026-12-12T01:25:23.651Z",
+      "ended_at": "2026-12-12T01:25:40.362Z",
+      "elapsed_ms": 16711,
+      "max_rss_kb": 551832,
       "peak_memory_measurement": "/usr/bin/time -v",
       "tail": "\tSwaps: 0\n\tFile system inputs: 0\n\tFile system outputs: 111592\n\tSocket messages sent: 0\n\tSocket messages received: 0\n\tSignals delivered: 0\n\tPage size (bytes): 4096\n\tExit status: 0"
     }
@@ -164,8 +164,8 @@
   "cost_summary": {
     "selected_proofs": 12,
     "verified_proofs": 12,
-    "total_elapsed_ms": 371003,
-    "max_observed_rss_kb": 567640,
+    "total_elapsed_ms": 358837,
+    "max_observed_rss_kb": 568404,
     "rss_measured_proofs": 12,
     "peak_memory_measurement": "/usr/bin/time -v"
   }
