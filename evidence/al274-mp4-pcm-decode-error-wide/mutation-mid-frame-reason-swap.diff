@@ -1,0 +1,15 @@
+--- evidence/al274-mp4-pcm-decode-error-wide/mp4.rs.before-mutation	2026-12-12 15:41:03.621949400 +0900
++++ crates/al-media/src/mp4.rs	2026-12-12 15:41:05.137917600 +0900
+@@ -1086,10 +1086,10 @@
+             )));
+         }
+         PcmDecodeValidation::MidSample => {
+-            return Err(MediaError::malformed("PCM sample data ends mid-sample"));
++            return Err(MediaError::malformed("PCM sample data ends mid-frame"));
+         }
+         PcmDecodeValidation::MidFrame => {
+-            return Err(MediaError::malformed("PCM sample data ends mid-frame"));
++            return Err(MediaError::malformed("PCM sample data ends mid-sample"));
+         }
+     };
+     let sample_count = data.len() / width;

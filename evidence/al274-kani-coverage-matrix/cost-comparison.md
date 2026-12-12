@@ -111,7 +111,7 @@
 | `mp4-pcm-stream-copy` | post-revert | pass | 2/2 | 383.199 s | 3526920 KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |
 | `mp4-pcm-decode` | post-revert | pass | 7/7 | 106.755 s | 517060 KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |
 | `mp4-pcm-decode-shape-enum` | post-revert | pass | 12/12 | 358.837 s | 568404 KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |
-| `mp4-pcm-decode-error` | post-revert | pass | 6/6 | 507.339 s | 1481024 KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |
+| `mp4-pcm-decode-error` | post-revert | pass | 6/6 | 1686.665 s | 4037336 KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |
 | `mp4-pcm-float-conversion` | post-revert-canonical | pass | 2/2 | 17.085 s | 322620 KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |
 
 ## MP4 table finite-shape historical/current separation

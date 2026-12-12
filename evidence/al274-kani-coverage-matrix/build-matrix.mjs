@@ -228,7 +228,7 @@ const verdictPath = {
   "mp4-pcm-decode": `${floatOrderEvidence}kani-post-revert/verdict.json`,
   "mp4-pcm-decode-shape-enum":
     "evidence/al274-mp4-pcm-decode-shape-enum-proof/kani-post-revert/verdict.json",
-  "mp4-pcm-decode-error": "evidence/al274-mp4-pcm-decode-error/kani-post-revert/verdict.json",
+  "mp4-pcm-decode-error": "evidence/al274-mp4-pcm-decode-error-wide/kani-post-revert/verdict.json",
   "mp4-pcm-float-conversion":
     "evidence/al274-mp4-pcm-float-conversion-proof/recheck-main-45f5c1d/kani-canonical/verdict.json",
 };
@@ -2447,17 +2447,17 @@ const groupMeta = {
   "mp4-pcm-decode-error": meta(
     ["MP4-PCM-EXTRACT-007"],
     "pcm_decode_validation / decode_pcm_bytes",
-    "channels{0,1,2,3} × data_len{0,W-1,W,W+1,CW-1,CW,CW+W,2CW}（重複除去、最大 6W=48 byte）の concrete zero byte 列。width は integer 8/16/24/32・float 32/64 の 6 concrete layout。integer は signed/big_endian symbolic、float は signed=true・big_endian symbolic",
-    "decode_pcm_bytes の pcm_decode_validation→Accept/MidSample/MidFrame 分類→MediaError/Ok 返却の写像を独立 oracle と照合。Accept は samples.len()=data_len/width と SampleFormat label、MidSample/MidFrame は Malformed variant と static reason text の exact 一致を照合。unwind は proof ごとに 48（30 byte reason literal の memcmp 走査が支配的。shape 反復 4・len 反復 8・decode sample 反復 6 より深い）",
+    "channels{0,1,2,3} × data_len{0,W-1,W,W+1,CW-1,CW,CW+W,2CW,2CW+W,3CW,3CW+W,4CW}（重複除去、最大 12W=96 byte、accept 最大 4 frame）の concrete zero byte 列。width は integer 8/16/24/32・float 32/64 の 6 concrete layout。integer は signed/big_endian symbolic、float は signed=true・big_endian symbolic",
+    "decode_pcm_bytes の pcm_decode_validation→Accept/MidSample/MidFrame 分類→MediaError/Ok 返却の写像を独立 oracle と照合。Accept は samples.len()=data_len/width と SampleFormat label、MidSample/MidFrame は Malformed variant と static reason text の exact 一致を照合。unwind は proof ごとに 48（30 byte reason literal の memcmp 走査が支配的。shape 反復 4・len 反復 ≤12・decode sample 反復 ≤12 より深い）",
     "assume・fmt/alloc/IO stub・proof-only production 置換なし。unwinding assertions 有効",
     [
       "decode_pcm_bytes error/accept 境界の 6 harness",
-      "width は concrete、channels は {0,1,2,3}、data_len は frame 幅由来の bounded 代表長。byte 値は concrete 0 で、error 経路は data を読まず、accept 経路の per-sample 値は本 group の照合対象外",
+      "width は concrete、channels は {0,1,2,3}、data_len は frame 幅由来の bounded 代表長（accept は最大 4 frame）。byte 値は concrete 0 で、error 経路は data を読まず、accept 経路の per-sample 値は本 group の照合対象外",
       "production decode_pcm_bytes 合成 seam の validation→error mapping。scalar 変換・shape 値・parser integration を除外",
     ],
     "pcm_decode_validation が production decode_pcm_bytes から呼ばれ、proof が同じ production decode_pcm_bytes を直接呼ぶこと。分類期待値は既存 expected_decode_pcm_validation 独立 oracle を再利用する",
     [
-      "channels≥4・3 frame 以上の (channels,data_len) 組合せへの一般化",
+      "channels≥4 の (channels,data_len) 組合せへの一般化（channels{0..7}×frames≤4 の全面拡張は canary で 600 秒 timeout を実測）・5 frame 以上の data_len 組合せへの一般化",
       "任意長/大容量 stream・multi-chunk end-to-end materialization",
       "data byte の全 256 値 domain・symbolic layout field",
       "channels×frames>4 shape の per-sample wire value 保証（本 group の accept case は samples.len() と SampleFormat label のみ照合）",
@@ -2467,8 +2467,8 @@ const groupMeta = {
       "diagnostics/I/O/allocation",
       "公開 API 全体 no-panic",
     ],
-    "evidence/al274-mp4-pcm-decode-error/",
-    "decode_pcm_bytes の MidSample/MidFrame static reason literal を相互に swap する production mutation を 6 proof 全件が VERIFICATION:- FAILED で検出（reason text assertion failure）。byte-for-byte revert 後に 6/6 が再 Pass。",
+    "evidence/al274-mp4-pcm-decode-error-wide/",
+    "decode_pcm_bytes の MidSample/MidFrame static reason literal を相互に swap する production mutation を wide domain（channels{0,1,2,3}×frames≤4・data_len≤96 byte）の 6 proof 全件が VERIFICATION:- FAILED で検出（reason text assertion failure）。byte-for-byte revert 後に 6/6 が再 Pass。初出の frames≤2・data_len≤48 byte domain での同 mutation 検出は evidence/al274-mp4-pcm-decode-error/ を参照",
   ),
   "mp4-pcm-float-conversion": meta(
     ["MP4-PCM-EXTRACT-007"],
@@ -3265,7 +3265,7 @@ function allocationFor(id) {
       kani_exhaustive_scope:
         "固定幅 scalar と range、validation/dispatch 算術、fixed stereo/two-frame ordering と decode_pcm_bytes の bounded channel/frame shape enum（channels{1,2,3,4}×frames{1,2,3,4}・channels×frames≤4 の concrete layout）と validation→MediaError 写像の bounded (channels{0,1,2,3}×data_len) sweep（static reason text・accept 境界・SampleFormat label）、C1 arbitrary-prefix unit transition と C1/C2/C5 の production seam prefix-transition（Pass は宣言済み領域のみ）",
       bounded_model_scope:
-        "table/copy/frame の有限形状と prefix step、decode shape は channels×frames≤4、error sweep は channels≤3・frames≤2・data_len≤48 byte に固定。独立 C1/C2 モデルは任意位置の帰納義務、C5 モデルは整数算術を検査。production の 4+ entries・複数 chunk・大容量・channels×frames>4 は parser oracle/generated regression で補完する",
+        "table/copy/frame の有限形状と prefix step、decode shape は channels×frames≤4、error sweep は channels≤3・frames≤4・data_len≤96 byte に固定。独立 C1/C2 モデルは任意位置の帰納義務、C5 モデルは整数算術を検査。production の 4+ entries・複数 chunk・大容量・channels×frames>4 は parser oracle/generated regression で補完する",
       proptest_integration_scope:
         "独立 oracle による stream/shape/順序に加え、実 parser の multi-description/track selection、最初の Ok 固定、unsupported/missing table observation、incomplete table の structural 分類を deterministic oracle で確認する。Fuzzing は異常入力探索。Required な形式的接続の代替にはしない",
       lean_candidate_scope:
@@ -3325,7 +3325,7 @@ const connectionOverride = {
   "MP4-TABLE-005":
     "parser が stts/ctts/stsz count 一致と stsc/stsz 写像数を保証し、pts_series と build_chunk_map を production timing/extraction path から呼ぶこと。finite-shape proof は fixed structural representative、mp4_chunk_map_prefix_step_bounded_exact は prefix 保持の 1 transition、parser oracle は実 decode_mp4 の受理/拒否接続観測。任意長合成は documented induction、whole-call symbolic proof は Deferred",
   "MP4-PCM-EXTRACT-007":
-    "C1 table→map、C2 description index→filter/copy、C3 bytes/layout→validation、C4 width/layout→scalar、C5 sample index→frame/channel、C6 parser→first PCM selection。C1 table/caller-loop と C2 の独立モデルの帰納義務、C5 の整数算術モデルは Pass。decode_pcm_bytes の stream-order proof は stereo 2 frame の bounded domain を、shape enum proof は channels{1,2,3,4}×frames{1,2,3,4}・channels×frames≤4 の 7 shape × 6 width（integer 8/16/24/32・float 32/64）concrete layout の bounded domain を、error proof は channels{0,1,2,3} × bounded data_len の validation→MediaError 写像（static reason text・accept 境界・SampleFormat label）を所有する。C1/C2/C5 の production 対応は Required/NotRun",
+    "C1 table→map、C2 description index→filter/copy、C3 bytes/layout→validation、C4 width/layout→scalar、C5 sample index→frame/channel、C6 parser→first PCM selection。C1 table/caller-loop と C2 の独立モデルの帰納義務、C5 の整数算術モデルは Pass。decode_pcm_bytes の stream-order proof は stereo 2 frame の bounded domain を、shape enum proof は channels{1,2,3,4}×frames{1,2,3,4}・channels×frames≤4 の 7 shape × 6 width（integer 8/16/24/32・float 32/64）concrete layout の bounded domain を、error proof は channels{0,1,2,3} × frames≤4 の bounded data_len sweep の validation→MediaError 写像（static reason text・accept 境界・SampleFormat label）を所有する。C1/C2/C5 の production 対応は Required/NotRun",
   "AVI-TIME-004":
     "packet_ticks が avi_stream_clock_initial/step の production seam を使い、scalar error を既存 malformed reason へ写像すること。1 packet state composition、unsampled 2 packet 逐次適用の bounded accumulation、sampled post-remainder の dwSampleSize 未満正規化は Pass、sampled 2 packet 合成・任意長 accumulation/stream separation/parser integration の接続は未証明",
 };
@@ -3388,7 +3388,7 @@ const unprovenOverride = {
     "C4 f32 → f64 の NaN sign/payload/quiet bit は Accepted residual。NaN 分類は Required",
     "C5 float stream の alphabet 外の位置別の変換・分類保証",
     "channels×frames≤4 の bounded shape enum は Kani Pass（stereo 2 frame は mp4-pcm-decode が所有）。channels×frames>4 の shape・channels≥5・frames≥5 の Kani bounded exhaustive proof は未証明（parser oracle で補完）",
-    "decode_pcm_bytes の error/accept 境界は channels{0,1,2,3}・frames≤2・data_len≤48 byte の bounded sweep で Kani Pass（mp4-pcm-decode-error が MidSample/MidFrame static reason text・accept の samples.len()/SampleFormat label を所有）。channels≥4・3 frame 以上・任意長 stream・UnsupportedWidth の format! reason text は未証明",
+    "decode_pcm_bytes の error/accept 境界は channels{0,1,2,3}・frames≤4・data_len≤96 byte の bounded sweep で Kani Pass（mp4-pcm-decode-error が MidSample/MidFrame static reason text・accept の samples.len()/SampleFormat label を所有）。channels≥4・5 frame 以上・任意長 stream・UnsupportedWidth の format! reason text は未証明",
     "parser integration whole-call symbolic proof",
     "len65 以降の sample-description scan",
     "track-inclusion predicate の prefix 長 5 以降の scan",
@@ -3914,8 +3914,8 @@ const matrix = {
         rerun_group: "mp4-pcm-decode-shape-enum",
       },
       decode_error: {
-        evidence_path: "evidence/al274-mp4-pcm-decode-error/boundary-analysis.md",
-        verification_path: "evidence/al274-mp4-pcm-decode-error/verification.md",
+        evidence_path: "evidence/al274-mp4-pcm-decode-error-wide/boundary-analysis.md",
+        verification_path: "evidence/al274-mp4-pcm-decode-error-wide/verification.md",
         rerun_group: "mp4-pcm-decode-error",
       },
       first_selection: {

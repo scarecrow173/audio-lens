@@ -600,6 +600,30 @@ C1/C2 任意長 production connection・parser integration whole-call
 は引き続き未証明であり、MP4-PCM-EXTRACT-007 の overall verdict は
 NotRun のままである。
 
+続く slice では同じ `mp4-pcm-decode-error` group 6 proof の
+bounded `(channels, data_len)` sweep を data_len 軸で拡張し、
+`decode_pcm_bytes` の validation→`MediaError`/`SampleFormat`
+写像を 4 frame 相当（data_len≤96 byte、accept 最大 4 frame）まで
+閉じた。channels は {0,1,2,3} のまま据え置いた。当初設計した
+channels{0..7}×frames≤4 の全面拡張は canary の width8 proof が
+600 秒で timeout し budget 超過を実測したため縮小し、channels≥4
+は residual に残した。proof 数・harness 名・group 名・oracle・
+unwind(48) は slice21 と同一で、canonical harness 数 228 は
+変わらない。post-revert canonical lane は 6 proof 合計 1686665 ms
+（約 28.1 分）・max RSS 4037336 KiB（`integer_error_width32`、
+4 GiB budget の約 96%）で、MidSample/MidFrame の static reason
+literal を相互に swap する mutation を 6/6 proof が reason text
+assertion failure で検出した。byte-for-byte revert は sha256 で
+確認済み。実測値と境界は
+[evidence](../../evidence/al274-mp4-pcm-decode-error-wide/verification.md)
+を参照。channels≥4・5 frame 以上の (channels,data_len) 組合せ・
+任意長 stream・全 byte domain・symbolic layout field・accept 経路の
+per-sample wire value（channels×frames>4 shape）・UnsupportedWidth
+経路の `format!` reason text（solver budget リスクで未証明）・
+C1/C2 任意長 production connection・parser integration whole-call
+は引き続き未証明であり、MP4-PCM-EXTRACT-007 の overall verdict は
+NotRun のままである。
+
 C1/C2/C5 prefix-transition proof では、harness 内の input generation loop 自体が unwinding assertion を
 失敗させた。固定長 input は loop で埋めるより明示的な配列要素へ展開した方が、unwind budget と solver costを
 小さくできる。非空 prefix を保持する step proof と full scalar overflow complement を分けると、
