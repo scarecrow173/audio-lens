@@ -504,7 +504,8 @@ mise run test-formal-kani   # Kani bounded proofs, environment-gated
   `mp4_decode_pcm_float_stream_order_width32/64_bounded_exact`);
   `AL_KANI_HARNESS_GROUP="mp4-pcm-decode-shape-enum"` selects the twelve Required
   MP4-PCM-EXTRACT-007 decode shape enum proofs
-  (`mp4_decode_pcm_{integer,float}_shape_{le3,eq4}_width{8,16,24,32,32,64}_bounded_exact`);
+  (`mp4_decode_pcm_integer_shape_{le3,eq4}_width{8,16,24,32}_bounded_exact` and
+  `mp4_decode_pcm_float_shape_{le3,eq4}_width{32,64}_bounded_exact`);
   `AL_KANI_HARNESS_GROUP="mp4-pcm-float-conversion"` selects the two Required
   MP4-PCM-EXTRACT-007 float scalar conversion proofs
   (`mp4_pcm_float32_sample_exact` and `mp4_pcm_float64_sample_exact`);

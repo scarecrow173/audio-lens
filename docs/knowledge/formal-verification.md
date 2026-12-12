@@ -557,10 +557,10 @@ concrete で、symbolic なのは data byte 列（8 値 alphabet）と
 signed/big_endian flag のみである。integer は 16 byte storage、
 float は WIDTH×4 byte storage を使い、各 proof が shape ごとに
 `decode_pcm_bytes` を呼んで `samples.len()=channels×frames` と
-`samples[frame×channels+channel]` の per-position bit（float は
-SampleFormat label と NaN 分類）を独立 oracle と照合する。
+`samples[frame×channels+channel]` の per-position bit と
+SampleFormat label（float は NaN 分類も）を独立 oracle と照合する。
 unwind は proof ごとに 12。post-revert canonical lane は 12 proof
-合計約 320 秒・max RSS 約 567 MiB で、`decode_pcm_integer_sample`
+合計約 359 秒・max RSS 約 555 MiB で、`decode_pcm_integer_sample`
 の endian dispatch 反転 mutation を width16/24/32 の 6 proof が
 FAILED で検出した（width8 は 1 byte sample のため endian が値に
 影響せず Pass、float は dispatch 外のため Pass）。実測値と境界は

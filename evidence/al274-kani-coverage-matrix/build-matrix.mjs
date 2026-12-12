@@ -2422,7 +2422,7 @@ const groupMeta = {
     ["MP4-PCM-EXTRACT-007"],
     "pcm_decode_validation / decode_pcm_bytes / decode_pcm_sample_at / decode_pcm_integer_sample / decode_pcm_f32_sample / decode_pcm_f64_sample",
     "channels{1,2,3,4} × frames{1,2,3,4} の bounded shape grid を layout-major に 12 proof（integer width8/16/24/32 と float width32/64 の 6 width × shape 群 {le3: (1,1)(1,2)(2,1)(1,3)(3,1)・eq4: (1,4)(4,1)}、各々 concrete layout で decode。(2,2) は mp4-pcm-decode が所有）。data は 8 値 alphabet の symbolic byte 列で integer は 16 byte storage・float は WIDTH×4 byte storage、signed/big_endian は symbolic（float は signed=true 固定）",
-    "decode_pcm_bytes の pcm_decode_validation→sample_count 確定→0..sample_count 順次 decode→SampleFormat 導出。shape proof は 1 proof あたり 1 width の concrete layout を shape ごとに直列に呼び、samples.len()=channels×frames・samples[frame×channels+channel] の per-sample bit（float は SampleFormat label と NaN 分類）を独立 oracle と照合。unwind は proof ごとに 12。channels×frames>4 の shape・channels≥5・frames≥5・任意長 stream・symbolic layout field・全 byte domain・error 経路 reason text を含まない",
+    "decode_pcm_bytes の pcm_decode_validation→sample_count 確定→0..sample_count 順次 decode→SampleFormat 導出。shape proof は 1 proof あたり 1 width の concrete layout を shape ごとに直列に呼び、samples.len()=channels×frames・samples[frame×channels+channel] の per-sample bit・SampleFormat label（float は NaN 分類も）を独立 oracle と照合。unwind は proof ごとに 12。channels×frames>4 の shape・channels≥5・frames≥5・任意長 stream・symbolic layout field・全 byte domain・error 経路 reason text を含まない",
     "assume・fmt/alloc/IO stub・proof-only production 置換なし。unwinding assertions 有効",
     [
       "decode_pcm_bytes shape enum の 12 harness",

@@ -11115,10 +11115,20 @@ mod proofs {
                 channels: channels as u16,
                 sample_rate: 48_000,
             };
-            let Ok((samples, _)) = decode_pcm_bytes(&layout, &storage[..data_len]) else {
+            let Ok((samples, actual_format)) = decode_pcm_bytes(&layout, &storage[..data_len])
+            else {
                 panic!("valid fixed small integer stream must be accepted")
             };
             assert_eq!(samples.len(), channels * frames);
+            let expected_format = match (WIDTH, signed) {
+                (1, false) => SampleFormat::PcmU8,
+                (1, true) => SampleFormat::PcmS8,
+                (2, _) => SampleFormat::PcmS16,
+                (3, _) => SampleFormat::PcmS24,
+                (4, _) => SampleFormat::PcmS32,
+                _ => unreachable!("shape proofs only cover widths 1..=4"),
+            };
+            assert_eq!(actual_format, expected_format);
             for frame in 0..frames {
                 for channel in 0..channels {
                     assert_pcm_stream_position::<WIDTH>(

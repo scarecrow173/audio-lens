@@ -10343,7 +10343,7 @@
       "assurance_kind": "Bounded Exhaustive",
       "assurance_target": "implementation",
       "input_state_domain": "channels{1,2,3,4} × frames{1,2,3,4} の bounded shape grid を layout-major に 12 proof（integer width8/16/24/32 と float width32/64 の 6 width × shape 群 {le3: (1,1)(1,2)(2,1)(1,3)(3,1)・eq4: (1,4)(4,1)}、各々 concrete layout で decode。(2,2) は mp4-pcm-decode が所有）。data は 8 値 alphabet の symbolic byte 列で integer は 16 byte storage・float は WIDTH×4 byte storage、signed/big_endian は symbolic（float は signed=true 固定）",
-      "bound": "decode_pcm_bytes の pcm_decode_validation→sample_count 確定→0..sample_count 順次 decode→SampleFormat 導出。shape proof は 1 proof あたり 1 width の concrete layout を shape ごとに直列に呼び、samples.len()=channels×frames・samples[frame×channels+channel] の per-sample bit（float は SampleFormat label と NaN 分類）を独立 oracle と照合。unwind は proof ごとに 12。channels×frames>4 の shape・channels≥5・frames≥5・任意長 stream・symbolic layout field・全 byte domain・error 経路 reason text を含まない",
+      "bound": "decode_pcm_bytes の pcm_decode_validation→sample_count 確定→0..sample_count 順次 decode→SampleFormat 導出。shape proof は 1 proof あたり 1 width の concrete layout を shape ごとに直列に呼び、samples.len()=channels×frames・samples[frame×channels+channel] の per-sample bit・SampleFormat label（float は NaN 分類も）を独立 oracle と照合。unwind は proof ごとに 12。channels×frames>4 の shape・channels≥5・frames≥5・任意長 stream・symbolic layout field・全 byte domain・error 経路 reason text を含まない",
       "assume_stub": "assume・fmt/alloc/IO stub・proof-only production 置換なし。unwinding assertions 有効",
       "boundary_split": {
         "Harness": "decode_pcm_bytes shape enum の 12 harness",
@@ -10370,16 +10370,16 @@
       "evidence_path": "evidence/al274-mp4-pcm-decode-shape-enum-proof/kani-post-revert/verdict.json",
       "cost": {
         "comparability": "comparable-within-group",
-        "proof_elapsed_ms": 24157,
-        "proof_max_rss_kb": 555448,
+        "proof_elapsed_ms": 26220,
+        "proof_max_rss_kb": 553892,
         "raw_result": "VERIFICATION:- SUCCESSFUL",
         "timed_out": false,
         "rerun_cost": {
           "group": "mp4-pcm-decode-shape-enum",
           "selected_proofs": 12,
           "verified_proofs": 12,
-          "total_elapsed_ms": 371003,
-          "max_observed_rss_kb": 567640
+          "total_elapsed_ms": 358837,
+          "max_observed_rss_kb": 568404
         },
         "note": "同じ WSL/Kani/CBMC/ runner 条件の group内では比較できる。旧 whole-call timeoutや異なる cache 条件との速度比は計算しない"
       },
@@ -10397,7 +10397,7 @@
       "assurance_kind": "Bounded Exhaustive",
       "assurance_target": "implementation",
       "input_state_domain": "channels{1,2,3,4} × frames{1,2,3,4} の bounded shape grid を layout-major に 12 proof（integer width8/16/24/32 と float width32/64 の 6 width × shape 群 {le3: (1,1)(1,2)(2,1)(1,3)(3,1)・eq4: (1,4)(4,1)}、各々 concrete layout で decode。(2,2) は mp4-pcm-decode が所有）。data は 8 値 alphabet の symbolic byte 列で integer は 16 byte storage・float は WIDTH×4 byte storage、signed/big_endian は symbolic（float は signed=true 固定）",
-      "bound": "decode_pcm_bytes の pcm_decode_validation→sample_count 確定→0..sample_count 順次 decode→SampleFormat 導出。shape proof は 1 proof あたり 1 width の concrete layout を shape ごとに直列に呼び、samples.len()=channels×frames・samples[frame×channels+channel] の per-sample bit（float は SampleFormat label と NaN 分類）を独立 oracle と照合。unwind は proof ごとに 12。channels×frames>4 の shape・channels≥5・frames≥5・任意長 stream・symbolic layout field・全 byte domain・error 経路 reason text を含まない",
+      "bound": "decode_pcm_bytes の pcm_decode_validation→sample_count 確定→0..sample_count 順次 decode→SampleFormat 導出。shape proof は 1 proof あたり 1 width の concrete layout を shape ごとに直列に呼び、samples.len()=channels×frames・samples[frame×channels+channel] の per-sample bit・SampleFormat label（float は NaN 分類も）を独立 oracle と照合。unwind は proof ごとに 12。channels×frames>4 の shape・channels≥5・frames≥5・任意長 stream・symbolic layout field・全 byte domain・error 経路 reason text を含まない",
       "assume_stub": "assume・fmt/alloc/IO stub・proof-only production 置換なし。unwinding assertions 有効",
       "boundary_split": {
         "Harness": "decode_pcm_bytes shape enum の 12 harness",
@@ -10424,16 +10424,16 @@
       "evidence_path": "evidence/al274-mp4-pcm-decode-shape-enum-proof/kani-post-revert/verdict.json",
       "cost": {
         "comparability": "comparable-within-group",
-        "proof_elapsed_ms": 30239,
-        "proof_max_rss_kb": 555912,
+        "proof_elapsed_ms": 31416,
+        "proof_max_rss_kb": 554284,
         "raw_result": "VERIFICATION:- SUCCESSFUL",
         "timed_out": false,
         "rerun_cost": {
           "group": "mp4-pcm-decode-shape-enum",
           "selected_proofs": 12,
           "verified_proofs": 12,
-          "total_elapsed_ms": 371003,
-          "max_observed_rss_kb": 567640
+          "total_elapsed_ms": 358837,
+          "max_observed_rss_kb": 568404
         },
         "note": "同じ WSL/Kani/CBMC/ runner 条件の group内では比較できる。旧 whole-call timeoutや異なる cache 条件との速度比は計算しない"
       },
@@ -10451,7 +10451,7 @@
       "assurance_kind": "Bounded Exhaustive",
       "assurance_target": "implementation",
       "input_state_domain": "channels{1,2,3,4} × frames{1,2,3,4} の bounded shape grid を layout-major に 12 proof（integer width8/16/24/32 と float width32/64 の 6 width × shape 群 {le3: (1,1)(1,2)(2,1)(1,3)(3,1)・eq4: (1,4)(4,1)}、各々 concrete layout で decode。(2,2) は mp4-pcm-decode が所有）。data は 8 値 alphabet の symbolic byte 列で integer は 16 byte storage・float は WIDTH×4 byte storage、signed/big_endian は symbolic（float は signed=true 固定）",
-      "bound": "decode_pcm_bytes の pcm_decode_validation→sample_count 確定→0..sample_count 順次 decode→SampleFormat 導出。shape proof は 1 proof あたり 1 width の concrete layout を shape ごとに直列に呼び、samples.len()=channels×frames・samples[frame×channels+channel] の per-sample bit（float は SampleFormat label と NaN 分類）を独立 oracle と照合。unwind は proof ごとに 12。channels×frames>4 の shape・channels≥5・frames≥5・任意長 stream・symbolic layout field・全 byte domain・error 経路 reason text を含まない",
+      "bound": "decode_pcm_bytes の pcm_decode_validation→sample_count 確定→0..sample_count 順次 decode→SampleFormat 導出。shape proof は 1 proof あたり 1 width の concrete layout を shape ごとに直列に呼び、samples.len()=channels×frames・samples[frame×channels+channel] の per-sample bit・SampleFormat label（float は NaN 分類も）を独立 oracle と照合。unwind は proof ごとに 12。channels×frames>4 の shape・channels≥5・frames≥5・任意長 stream・symbolic layout field・全 byte domain・error 経路 reason text を含まない",
       "assume_stub": "assume・fmt/alloc/IO stub・proof-only production 置換なし。unwinding assertions 有効",
       "boundary_split": {
         "Harness": "decode_pcm_bytes shape enum の 12 harness",
@@ -10478,16 +10478,16 @@
       "evidence_path": "evidence/al274-mp4-pcm-decode-shape-enum-proof/kani-post-revert/verdict.json",
       "cost": {
         "comparability": "comparable-within-group",
-        "proof_elapsed_ms": 38514,
-        "proof_max_rss_kb": 553408,
+        "proof_elapsed_ms": 54523,
+        "proof_max_rss_kb": 555104,
         "raw_result": "VERIFICATION:- SUCCESSFUL",
         "timed_out": false,
         "rerun_cost": {
           "group": "mp4-pcm-decode-shape-enum",
           "selected_proofs": 12,
           "verified_proofs": 12,
-          "total_elapsed_ms": 371003,
-          "max_observed_rss_kb": 567640
+          "total_elapsed_ms": 358837,
+          "max_observed_rss_kb": 568404
         },
         "note": "同じ WSL/Kani/CBMC/ runner 条件の group内では比較できる。旧 whole-call timeoutや異なる cache 条件との速度比は計算しない"
       },
@@ -10505,7 +10505,7 @@
       "assurance_kind": "Bounded Exhaustive",
       "assurance_target": "implementation",
       "input_state_domain": "channels{1,2,3,4} × frames{1,2,3,4} の bounded shape grid を layout-major に 12 proof（integer width8/16/24/32 と float width32/64 の 6 width × shape 群 {le3: (1,1)(1,2)(2,1)(1,3)(3,1)・eq4: (1,4)(4,1)}、各々 concrete layout で decode。(2,2) は mp4-pcm-decode が所有）。data は 8 値 alphabet の symbolic byte 列で integer は 16 byte storage・float は WIDTH×4 byte storage、signed/big_endian は symbolic（float は signed=true 固定）",
-      "bound": "decode_pcm_bytes の pcm_decode_validation→sample_count 確定→0..sample_count 順次 decode→SampleFormat 導出。shape proof は 1 proof あたり 1 width の concrete layout を shape ごとに直列に呼び、samples.len()=channels×frames・samples[frame×channels+channel] の per-sample bit（float は SampleFormat label と NaN 分類）を独立 oracle と照合。unwind は proof ごとに 12。channels×frames>4 の shape・channels≥5・frames≥5・任意長 stream・symbolic layout field・全 byte domain・error 経路 reason text を含まない",
+      "bound": "decode_pcm_bytes の pcm_decode_validation→sample_count 確定→0..sample_count 順次 decode→SampleFormat 導出。shape proof は 1 proof あたり 1 width の concrete layout を shape ごとに直列に呼び、samples.len()=channels×frames・samples[frame×channels+channel] の per-sample bit・SampleFormat label（float は NaN 分類も）を独立 oracle と照合。unwind は proof ごとに 12。channels×frames>4 の shape・channels≥5・frames≥5・任意長 stream・symbolic layout field・全 byte domain・error 経路 reason text を含まない",
       "assume_stub": "assume・fmt/alloc/IO stub・proof-only production 置換なし。unwinding assertions 有効",
       "boundary_split": {
         "Harness": "decode_pcm_bytes shape enum の 12 harness",
@@ -10532,16 +10532,16 @@
       "evidence_path": "evidence/al274-mp4-pcm-decode-shape-enum-proof/kani-post-revert/verdict.json",
       "cost": {
         "comparability": "comparable-within-group",
-        "proof_elapsed_ms": 94749,
-        "proof_max_rss_kb": 567640,
+        "proof_elapsed_ms": 50537,
+        "proof_max_rss_kb": 568404,
         "raw_result": "VERIFICATION:- SUCCESSFUL",
         "timed_out": false,
         "rerun_cost": {
           "group": "mp4-pcm-decode-shape-enum",
           "selected_proofs": 12,
           "verified_proofs": 12,
-          "total_elapsed_ms": 371003,
-          "max_observed_rss_kb": 567640
+          "total_elapsed_ms": 358837,
+          "max_observed_rss_kb": 568404
         },
         "note": "同じ WSL/Kani/CBMC/ runner 条件の group内では比較できる。旧 whole-call timeoutや異なる cache 条件との速度比は計算しない"
       },
@@ -10559,7 +10559,7 @@
       "assurance_kind": "Bounded Exhaustive",
       "assurance_target": "implementation",
       "input_state_domain": "channels{1,2,3,4} × frames{1,2,3,4} の bounded shape grid を layout-major に 12 proof（integer width8/16/24/32 と float width32/64 の 6 width × shape 群 {le3: (1,1)(1,2)(2,1)(1,3)(3,1)・eq4: (1,4)(4,1)}、各々 concrete layout で decode。(2,2) は mp4-pcm-decode が所有）。data は 8 値 alphabet の symbolic byte 列で integer は 16 byte storage・float は WIDTH×4 byte storage、signed/big_endian は symbolic（float は signed=true 固定）",
-      "bound": "decode_pcm_bytes の pcm_decode_validation→sample_count 確定→0..sample_count 順次 decode→SampleFormat 導出。shape proof は 1 proof あたり 1 width の concrete layout を shape ごとに直列に呼び、samples.len()=channels×frames・samples[frame×channels+channel] の per-sample bit（float は SampleFormat label と NaN 分類）を独立 oracle と照合。unwind は proof ごとに 12。channels×frames>4 の shape・channels≥5・frames≥5・任意長 stream・symbolic layout field・全 byte domain・error 経路 reason text を含まない",
+      "bound": "decode_pcm_bytes の pcm_decode_validation→sample_count 確定→0..sample_count 順次 decode→SampleFormat 導出。shape proof は 1 proof あたり 1 width の concrete layout を shape ごとに直列に呼び、samples.len()=channels×frames・samples[frame×channels+channel] の per-sample bit・SampleFormat label（float は NaN 分類も）を独立 oracle と照合。unwind は proof ごとに 12。channels×frames>4 の shape・channels≥5・frames≥5・任意長 stream・symbolic layout field・全 byte domain・error 経路 reason text を含まない",
       "assume_stub": "assume・fmt/alloc/IO stub・proof-only production 置換なし。unwinding assertions 有効",
       "boundary_split": {
         "Harness": "decode_pcm_bytes shape enum の 12 harness",
@@ -10586,16 +10586,16 @@
       "evidence_path": "evidence/al274-mp4-pcm-decode-shape-enum-proof/kani-post-revert/verdict.json",
       "cost": {
         "comparability": "comparable-within-group",
-        "proof_elapsed_ms": 18379,
-        "proof_max_rss_kb": 553608,
+        "proof_elapsed_ms": 19889,
+        "proof_max_rss_kb": 555276,
         "raw_result": "VERIFICATION:- SUCCESSFUL",
         "timed_out": false,
         "rerun_cost": {
           "group": "mp4-pcm-decode-shape-enum",
           "selected_proofs": 12,
           "verified_proofs": 12,
-          "total_elapsed_ms": 371003,
-          "max_observed_rss_kb": 567640
+          "total_elapsed_ms": 358837,
+          "max_observed_rss_kb": 568404
         },
         "note": "同じ WSL/Kani/CBMC/ runner 条件の group内では比較できる。旧 whole-call timeoutや異なる cache 条件との速度比は計算しない"
       },
@@ -10613,7 +10613,7 @@
       "assurance_kind": "Bounded Exhaustive",
       "assurance_target": "implementation",
       "input_state_domain": "channels{1,2,3,4} × frames{1,2,3,4} の bounded shape grid を layout-major に 12 proof（integer width8/16/24/32 と float width32/64 の 6 width × shape 群 {le3: (1,1)(1,2)(2,1)(1,3)(3,1)・eq4: (1,4)(4,1)}、各々 concrete layout で decode。(2,2) は mp4-pcm-decode が所有）。data は 8 値 alphabet の symbolic byte 列で integer は 16 byte storage・float は WIDTH×4 byte storage、signed/big_endian は symbolic（float は signed=true 固定）",
-      "bound": "decode_pcm_bytes の pcm_decode_validation→sample_count 確定→0..sample_count 順次 decode→SampleFormat 導出。shape proof は 1 proof あたり 1 width の concrete layout を shape ごとに直列に呼び、samples.len()=channels×frames・samples[frame×channels+channel] の per-sample bit（float は SampleFormat label と NaN 分類）を独立 oracle と照合。unwind は proof ごとに 12。channels×frames>4 の shape・channels≥5・frames≥5・任意長 stream・symbolic layout field・全 byte domain・error 経路 reason text を含まない",
+      "bound": "decode_pcm_bytes の pcm_decode_validation→sample_count 確定→0..sample_count 順次 decode→SampleFormat 導出。shape proof は 1 proof あたり 1 width の concrete layout を shape ごとに直列に呼び、samples.len()=channels×frames・samples[frame×channels+channel] の per-sample bit・SampleFormat label（float は NaN 分類も）を独立 oracle と照合。unwind は proof ごとに 12。channels×frames>4 の shape・channels≥5・frames≥5・任意長 stream・symbolic layout field・全 byte domain・error 経路 reason text を含まない",
       "assume_stub": "assume・fmt/alloc/IO stub・proof-only production 置換なし。unwinding assertions 有効",
       "boundary_split": {
         "Harness": "decode_pcm_bytes shape enum の 12 harness",
@@ -10640,16 +10640,16 @@
       "evidence_path": "evidence/al274-mp4-pcm-decode-shape-enum-proof/kani-post-revert/verdict.json",
       "cost": {
         "comparability": "comparable-within-group",
-        "proof_elapsed_ms": 24612,
-        "proof_max_rss_kb": 553708,
+        "proof_elapsed_ms": 26737,
+        "proof_max_rss_kb": 554112,
         "raw_result": "VERIFICATION:- SUCCESSFUL",
         "timed_out": false,
         "rerun_cost": {
           "group": "mp4-pcm-decode-shape-enum",
           "selected_proofs": 12,
           "verified_proofs": 12,
-          "total_elapsed_ms": 371003,
-          "max_observed_rss_kb": 567640
+          "total_elapsed_ms": 358837,
+          "max_observed_rss_kb": 568404
         },
         "note": "同じ WSL/Kani/CBMC/ runner 条件の group内では比較できる。旧 whole-call timeoutや異なる cache 条件との速度比は計算しない"
       },
@@ -10667,7 +10667,7 @@
       "assurance_kind": "Bounded Exhaustive",
       "assurance_target": "implementation",
       "input_state_domain": "channels{1,2,3,4} × frames{1,2,3,4} の bounded shape grid を layout-major に 12 proof（integer width8/16/24/32 と float width32/64 の 6 width × shape 群 {le3: (1,1)(1,2)(2,1)(1,3)(3,1)・eq4: (1,4)(4,1)}、各々 concrete layout で decode。(2,2) は mp4-pcm-decode が所有）。data は 8 値 alphabet の symbolic byte 列で integer は 16 byte storage・float は WIDTH×4 byte storage、signed/big_endian は symbolic（float は signed=true 固定）",
-      "bound": "decode_pcm_bytes の pcm_decode_validation→sample_count 確定→0..sample_count 順次 decode→SampleFormat 導出。shape proof は 1 proof あたり 1 width の concrete layout を shape ごとに直列に呼び、samples.len()=channels×frames・samples[frame×channels+channel] の per-sample bit（float は SampleFormat label と NaN 分類）を独立 oracle と照合。unwind は proof ごとに 12。channels×frames>4 の shape・channels≥5・frames≥5・任意長 stream・symbolic layout field・全 byte domain・error 経路 reason text を含まない",
+      "bound": "decode_pcm_bytes の pcm_decode_validation→sample_count 確定→0..sample_count 順次 decode→SampleFormat 導出。shape proof は 1 proof あたり 1 width の concrete layout を shape ごとに直列に呼び、samples.len()=channels×frames・samples[frame×channels+channel] の per-sample bit・SampleFormat label（float は NaN 分類も）を独立 oracle と照合。unwind は proof ごとに 12。channels×frames>4 の shape・channels≥5・frames≥5・任意長 stream・symbolic layout field・全 byte domain・error 経路 reason text を含まない",
       "assume_stub": "assume・fmt/alloc/IO stub・proof-only production 置換なし。unwinding assertions 有効",
       "boundary_split": {
         "Harness": "decode_pcm_bytes shape enum の 12 harness",
@@ -10694,16 +10694,16 @@
       "evidence_path": "evidence/al274-mp4-pcm-decode-shape-enum-proof/kani-post-revert/verdict.json",
       "cost": {
         "comparability": "comparable-within-group",
-        "proof_elapsed_ms": 31793,
-        "proof_max_rss_kb": 553292,
+        "proof_elapsed_ms": 33728,
+        "proof_max_rss_kb": 554476,
         "raw_result": "VERIFICATION:- SUCCESSFUL",
         "timed_out": false,
         "rerun_cost": {
           "group": "mp4-pcm-decode-shape-enum",
           "selected_proofs": 12,
           "verified_proofs": 12,
-          "total_elapsed_ms": 371003,
-          "max_observed_rss_kb": 567640
+          "total_elapsed_ms": 358837,
+          "max_observed_rss_kb": 568404
         },
         "note": "同じ WSL/Kani/CBMC/ runner 条件の group内では比較できる。旧 whole-call timeoutや異なる cache 条件との速度比は計算しない"
       },
@@ -10721,7 +10721,7 @@
       "assurance_kind": "Bounded Exhaustive",
       "assurance_target": "implementation",
       "input_state_domain": "channels{1,2,3,4} × frames{1,2,3,4} の bounded shape grid を layout-major に 12 proof（integer width8/16/24/32 と float width32/64 の 6 width × shape 群 {le3: (1,1)(1,2)(2,1)(1,3)(3,1)・eq4: (1,4)(4,1)}、各々 concrete layout で decode。(2,2) は mp4-pcm-decode が所有）。data は 8 値 alphabet の symbolic byte 列で integer は 16 byte storage・float は WIDTH×4 byte storage、signed/big_endian は symbolic（float は signed=true 固定）",
-      "bound": "decode_pcm_bytes の pcm_decode_validation→sample_count 確定→0..sample_count 順次 decode→SampleFormat 導出。shape proof は 1 proof あたり 1 width の concrete layout を shape ごとに直列に呼び、samples.len()=channels×frames・samples[frame×channels+channel] の per-sample bit（float は SampleFormat label と NaN 分類）を独立 oracle と照合。unwind は proof ごとに 12。channels×frames>4 の shape・channels≥5・frames≥5・任意長 stream・symbolic layout field・全 byte domain・error 経路 reason text を含まない",
+      "bound": "decode_pcm_bytes の pcm_decode_validation→sample_count 確定→0..sample_count 順次 decode→SampleFormat 導出。shape proof は 1 proof あたり 1 width の concrete layout を shape ごとに直列に呼び、samples.len()=channels×frames・samples[frame×channels+channel] の per-sample bit・SampleFormat label（float は NaN 分類も）を独立 oracle と照合。unwind は proof ごとに 12。channels×frames>4 の shape・channels≥5・frames≥5・任意長 stream・symbolic layout field・全 byte domain・error 経路 reason text を含まない",
       "assume_stub": "assume・fmt/alloc/IO stub・proof-only production 置換なし。unwinding assertions 有効",
       "boundary_split": {
         "Harness": "decode_pcm_bytes shape enum の 12 harness",
@@ -10748,16 +10748,16 @@
       "evidence_path": "evidence/al274-mp4-pcm-decode-shape-enum-proof/kani-post-revert/verdict.json",
       "cost": {
         "comparability": "comparable-within-group",
-        "proof_elapsed_ms": 36875,
-        "proof_max_rss_kb": 553140,
+        "proof_elapsed_ms": 40993,
+        "proof_max_rss_kb": 554924,
         "raw_result": "VERIFICATION:- SUCCESSFUL",
         "timed_out": false,
         "rerun_cost": {
           "group": "mp4-pcm-decode-shape-enum",
           "selected_proofs": 12,
           "verified_proofs": 12,
-          "total_elapsed_ms": 371003,
-          "max_observed_rss_kb": 567640
+          "total_elapsed_ms": 358837,
+          "max_observed_rss_kb": 568404
         },
         "note": "同じ WSL/Kani/CBMC/ runner 条件の group内では比較できる。旧 whole-call timeoutや異なる cache 条件との速度比は計算しない"
       },
@@ -10775,7 +10775,7 @@
       "assurance_kind": "Bounded Exhaustive",
       "assurance_target": "implementation",
       "input_state_domain": "channels{1,2,3,4} × frames{1,2,3,4} の bounded shape grid を layout-major に 12 proof（integer width8/16/24/32 と float width32/64 の 6 width × shape 群 {le3: (1,1)(1,2)(2,1)(1,3)(3,1)・eq4: (1,4)(4,1)}、各々 concrete layout で decode。(2,2) は mp4-pcm-decode が所有）。data は 8 値 alphabet の symbolic byte 列で integer は 16 byte storage・float は WIDTH×4 byte storage、signed/big_endian は symbolic（float は signed=true 固定）",
-      "bound": "decode_pcm_bytes の pcm_decode_validation→sample_count 確定→0..sample_count 順次 decode→SampleFormat 導出。shape proof は 1 proof あたり 1 width の concrete layout を shape ごとに直列に呼び、samples.len()=channels×frames・samples[frame×channels+channel] の per-sample bit（float は SampleFormat label と NaN 分類）を独立 oracle と照合。unwind は proof ごとに 12。channels×frames>4 の shape・channels≥5・frames≥5・任意長 stream・symbolic layout field・全 byte domain・error 経路 reason text を含まない",
+      "bound": "decode_pcm_bytes の pcm_decode_validation→sample_count 確定→0..sample_count 順次 decode→SampleFormat 導出。shape proof は 1 proof あたり 1 width の concrete layout を shape ごとに直列に呼び、samples.len()=channels×frames・samples[frame×channels+channel] の per-sample bit・SampleFormat label（float は NaN 分類も）を独立 oracle と照合。unwind は proof ごとに 12。channels×frames>4 の shape・channels≥5・frames≥5・任意長 stream・symbolic layout field・全 byte domain・error 経路 reason text を含まない",
       "assume_stub": "assume・fmt/alloc/IO stub・proof-only production 置換なし。unwinding assertions 有効",
       "boundary_split": {
         "Harness": "decode_pcm_bytes shape enum の 12 harness",
@@ -10802,16 +10802,16 @@
       "evidence_path": "evidence/al274-mp4-pcm-decode-shape-enum-proof/kani-post-revert/verdict.json",
       "cost": {
         "comparability": "comparable-within-group",
-        "proof_elapsed_ms": 19823,
-        "proof_max_rss_kb": 553800,
+        "proof_elapsed_ms": 21430,
+        "proof_max_rss_kb": 553392,
         "raw_result": "VERIFICATION:- SUCCESSFUL",
         "timed_out": false,
         "rerun_cost": {
           "group": "mp4-pcm-decode-shape-enum",
           "selected_proofs": 12,
           "verified_proofs": 12,
-          "total_elapsed_ms": 371003,
-          "max_observed_rss_kb": 567640
+          "total_elapsed_ms": 358837,
+          "max_observed_rss_kb": 568404
         },
         "note": "同じ WSL/Kani/CBMC/ runner 条件の group内では比較できる。旧 whole-call timeoutや異なる cache 条件との速度比は計算しない"
       },
@@ -10829,7 +10829,7 @@
       "assurance_kind": "Bounded Exhaustive",
       "assurance_target": "implementation",
       "input_state_domain": "channels{1,2,3,4} × frames{1,2,3,4} の bounded shape grid を layout-major に 12 proof（integer width8/16/24/32 と float width32/64 の 6 width × shape 群 {le3: (1,1)(1,2)(2,1)(1,3)(3,1)・eq4: (1,4)(4,1)}、各々 concrete layout で decode。(2,2) は mp4-pcm-decode が所有）。data は 8 値 alphabet の symbolic byte 列で integer は 16 byte storage・float は WIDTH×4 byte storage、signed/big_endian は symbolic（float は signed=true 固定）",
-      "bound": "decode_pcm_bytes の pcm_decode_validation→sample_count 確定→0..sample_count 順次 decode→SampleFormat 導出。shape proof は 1 proof あたり 1 width の concrete layout を shape ごとに直列に呼び、samples.len()=channels×frames・samples[frame×channels+channel] の per-sample bit（float は SampleFormat label と NaN 分類）を独立 oracle と照合。unwind は proof ごとに 12。channels×frames>4 の shape・channels≥5・frames≥5・任意長 stream・symbolic layout field・全 byte domain・error 経路 reason text を含まない",
+      "bound": "decode_pcm_bytes の pcm_decode_validation→sample_count 確定→0..sample_count 順次 decode→SampleFormat 導出。shape proof は 1 proof あたり 1 width の concrete layout を shape ごとに直列に呼び、samples.len()=channels×frames・samples[frame×channels+channel] の per-sample bit・SampleFormat label（float は NaN 分類も）を独立 oracle と照合。unwind は proof ごとに 12。channels×frames>4 の shape・channels≥5・frames≥5・任意長 stream・symbolic layout field・全 byte domain・error 経路 reason text を含まない",
       "assume_stub": "assume・fmt/alloc/IO stub・proof-only production 置換なし。unwinding assertions 有効",
       "boundary_split": {
         "Harness": "decode_pcm_bytes shape enum の 12 harness",
@@ -10856,16 +10856,16 @@
       "evidence_path": "evidence/al274-mp4-pcm-decode-shape-enum-proof/kani-post-revert/verdict.json",
       "cost": {
         "comparability": "comparable-within-group",
-        "proof_elapsed_ms": 16986,
-        "proof_max_rss_kb": 552796,
+        "proof_elapsed_ms": 18104,
+        "proof_max_rss_kb": 552240,
         "raw_result": "VERIFICATION:- SUCCESSFUL",
         "timed_out": false,
         "rerun_cost": {
           "group": "mp4-pcm-decode-shape-enum",
           "selected_proofs": 12,
           "verified_proofs": 12,
-          "total_elapsed_ms": 371003,
-          "max_observed_rss_kb": 567640
+          "total_elapsed_ms": 358837,
+          "max_observed_rss_kb": 568404
         },
         "note": "同じ WSL/Kani/CBMC/ runner 条件の group内では比較できる。旧 whole-call timeoutや異なる cache 条件との速度比は計算しない"
       },
@@ -10883,7 +10883,7 @@
       "assurance_kind": "Bounded Exhaustive",
       "assurance_target": "implementation",
       "input_state_domain": "channels{1,2,3,4} × frames{1,2,3,4} の bounded shape grid を layout-major に 12 proof（integer width8/16/24/32 と float width32/64 の 6 width × shape 群 {le3: (1,1)(1,2)(2,1)(1,3)(3,1)・eq4: (1,4)(4,1)}、各々 concrete layout で decode。(2,2) は mp4-pcm-decode が所有）。data は 8 値 alphabet の symbolic byte 列で integer は 16 byte storage・float は WIDTH×4 byte storage、signed/big_endian は symbolic（float は signed=true 固定）",
-      "bound": "decode_pcm_bytes の pcm_decode_validation→sample_count 確定→0..sample_count 順次 decode→SampleFormat 導出。shape proof は 1 proof あたり 1 width の concrete layout を shape ごとに直列に呼び、samples.len()=channels×frames・samples[frame×channels+channel] の per-sample bit（float は SampleFormat label と NaN 分類）を独立 oracle と照合。unwind は proof ごとに 12。channels×frames>4 の shape・channels≥5・frames≥5・任意長 stream・symbolic layout field・全 byte domain・error 経路 reason text を含まない",
+      "bound": "decode_pcm_bytes の pcm_decode_validation→sample_count 確定→0..sample_count 順次 decode→SampleFormat 導出。shape proof は 1 proof あたり 1 width の concrete layout を shape ごとに直列に呼び、samples.len()=channels×frames・samples[frame×channels+channel] の per-sample bit・SampleFormat label（float は NaN 分類も）を独立 oracle と照合。unwind は proof ごとに 12。channels×frames>4 の shape・channels≥5・frames≥5・任意長 stream・symbolic layout field・全 byte domain・error 経路 reason text を含まない",
       "assume_stub": "assume・fmt/alloc/IO stub・proof-only production 置換なし。unwinding assertions 有効",
       "boundary_split": {
         "Harness": "decode_pcm_bytes shape enum の 12 harness",
@@ -10910,16 +10910,16 @@
       "evidence_path": "evidence/al274-mp4-pcm-decode-shape-enum-proof/kani-post-revert/verdict.json",
       "cost": {
         "comparability": "comparable-within-group",
-        "proof_elapsed_ms": 17560,
-        "proof_max_rss_kb": 553944,
+        "proof_elapsed_ms": 18549,
+        "proof_max_rss_kb": 553548,
         "raw_result": "VERIFICATION:- SUCCESSFUL",
         "timed_out": false,
         "rerun_cost": {
           "group": "mp4-pcm-decode-shape-enum",
           "selected_proofs": 12,
           "verified_proofs": 12,
-          "total_elapsed_ms": 371003,
-          "max_observed_rss_kb": 567640
+          "total_elapsed_ms": 358837,
+          "max_observed_rss_kb": 568404
         },
         "note": "同じ WSL/Kani/CBMC/ runner 条件の group内では比較できる。旧 whole-call timeoutや異なる cache 条件との速度比は計算しない"
       },
@@ -10937,7 +10937,7 @@
       "assurance_kind": "Bounded Exhaustive",
       "assurance_target": "implementation",
       "input_state_domain": "channels{1,2,3,4} × frames{1,2,3,4} の bounded shape grid を layout-major に 12 proof（integer width8/16/24/32 と float width32/64 の 6 width × shape 群 {le3: (1,1)(1,2)(2,1)(1,3)(3,1)・eq4: (1,4)(4,1)}、各々 concrete layout で decode。(2,2) は mp4-pcm-decode が所有）。data は 8 値 alphabet の symbolic byte 列で integer は 16 byte storage・float は WIDTH×4 byte storage、signed/big_endian は symbolic（float は signed=true 固定）",
-      "bound": "decode_pcm_bytes の pcm_decode_validation→sample_count 確定→0..sample_count 順次 decode→SampleFormat 導出。shape proof は 1 proof あたり 1 width の concrete layout を shape ごとに直列に呼び、samples.len()=channels×frames・samples[frame×channels+channel] の per-sample bit（float は SampleFormat label と NaN 分類）を独立 oracle と照合。unwind は proof ごとに 12。channels×frames>4 の shape・channels≥5・frames≥5・任意長 stream・symbolic layout field・全 byte domain・error 経路 reason text を含まない",
+      "bound": "decode_pcm_bytes の pcm_decode_validation→sample_count 確定→0..sample_count 順次 decode→SampleFormat 導出。shape proof は 1 proof あたり 1 width の concrete layout を shape ごとに直列に呼び、samples.len()=channels×frames・samples[frame×channels+channel] の per-sample bit・SampleFormat label（float は NaN 分類も）を独立 oracle と照合。unwind は proof ごとに 12。channels×frames>4 の shape・channels≥5・frames≥5・任意長 stream・symbolic layout field・全 byte domain・error 経路 reason text を含まない",
       "assume_stub": "assume・fmt/alloc/IO stub・proof-only production 置換なし。unwinding assertions 有効",
       "boundary_split": {
         "Harness": "decode_pcm_bytes shape enum の 12 harness",
@@ -10964,16 +10964,16 @@
       "evidence_path": "evidence/al274-mp4-pcm-decode-shape-enum-proof/kani-post-revert/verdict.json",
       "cost": {
         "comparability": "comparable-within-group",
-        "proof_elapsed_ms": 17316,
-        "proof_max_rss_kb": 552540,
+        "proof_elapsed_ms": 16711,
+        "proof_max_rss_kb": 551832,
         "raw_result": "VERIFICATION:- SUCCESSFUL",
         "timed_out": false,
         "rerun_cost": {
           "group": "mp4-pcm-decode-shape-enum",
           "selected_proofs": 12,
           "verified_proofs": 12,
-          "total_elapsed_ms": 371003,
-          "max_observed_rss_kb": 567640
+          "total_elapsed_ms": 358837,
+          "max_observed_rss_kb": 568404
         },
         "note": "同じ WSL/Kani/CBMC/ runner 条件の group内では比較できる。旧 whole-call timeoutや異なる cache 条件との速度比は計算しない"
       },
@@ -14288,8 +14288,8 @@
       "verdict": "pass",
       "selected_proofs": 12,
       "verified_proofs": 12,
-      "total_elapsed_ms": 371003,
-      "max_observed_rss_kb": 567640,
+      "total_elapsed_ms": 358837,
+      "max_observed_rss_kb": 568404,
       "rss_measured_proofs": 12,
       "evidence_path": "evidence/al274-mp4-pcm-decode-shape-enum-proof/kani-post-revert/verdict.json",
       "lane": "post-revert"
