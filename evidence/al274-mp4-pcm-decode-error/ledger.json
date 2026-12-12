@@ -1,0 +1,141 @@
+{
+  "schema": "al274-mp4-decode-error-ledger/v1",
+  "base_head_sha": "93c6cf68cb292ad3be95fdcb057b386512a2c20c",
+  "tested_state": "implementation/proof head is the test(formal) commit of this slice; evidence commits add only logs, audit metadata, and references. The audit manifest records canonical committed blob bytes for the evidence artifacts. A commit cannot contain its own commit id; the exact final PR head is recorded in the PR body after push, while this manifest pins artifact bytes and the implementation/proof head.",
+  "normal_verification_log": "normal-verification.log",
+  "canonical_kani": {
+    "groups": ["mp4-pcm-decode-error"],
+    "verdict_paths": ["kani-post-revert/verdict.json"],
+    "raw_logs": [
+      "kani-post-revert/kani-mp4_decode_pcm_integer_error_width8_bounded_exact.txt",
+      "kani-post-revert/kani-mp4_decode_pcm_integer_error_width16_bounded_exact.txt",
+      "kani-post-revert/kani-mp4_decode_pcm_integer_error_width24_bounded_exact.txt",
+      "kani-post-revert/kani-mp4_decode_pcm_integer_error_width32_bounded_exact.txt",
+      "kani-post-revert/kani-mp4_decode_pcm_float_error_width32_bounded_exact.txt",
+      "kani-post-revert/kani-mp4_decode_pcm_float_error_width64_bounded_exact.txt"
+    ],
+    "exit": 0,
+    "verdict": "pass",
+    "verification": "SUCCESSFUL",
+    "timeout_ms": 600000,
+    "timed_out": false,
+    "budget": "each proof under 600000 ms and peak RSS under 4194304 KiB (4 GiB)",
+    "harnesses": [
+      {
+        "harness": "mp4_decode_pcm_integer_error_width8_bounded_exact",
+        "elapsed_ms": 53321,
+        "max_rss_kb": 998548
+      },
+      {
+        "harness": "mp4_decode_pcm_integer_error_width16_bounded_exact",
+        "elapsed_ms": 68566,
+        "max_rss_kb": 1314600
+      },
+      {
+        "harness": "mp4_decode_pcm_integer_error_width24_bounded_exact",
+        "elapsed_ms": 87315,
+        "max_rss_kb": 1412808
+      },
+      {
+        "harness": "mp4_decode_pcm_integer_error_width32_bounded_exact",
+        "elapsed_ms": 95536,
+        "max_rss_kb": 1481024
+      },
+      {
+        "harness": "mp4_decode_pcm_float_error_width32_bounded_exact",
+        "elapsed_ms": 143774,
+        "max_rss_kb": 1011560
+      },
+      {
+        "harness": "mp4_decode_pcm_float_error_width64_bounded_exact",
+        "elapsed_ms": 58827,
+        "max_rss_kb": 1016300
+      }
+    ],
+    "cost_summary": {
+      "selected_proofs": 6,
+      "verified_proofs": 6,
+      "total_elapsed_ms": 507339,
+      "max_observed_rss_kb": 1481024,
+      "rss_measured_proofs": 6,
+      "peak_memory_measurement": "/usr/bin/time -v"
+    }
+  },
+  "pre_mutation_runs": {
+    "canary_unwind12": {
+      "verdict_path": "kani-canary/verdict.json",
+      "note": "first canary with #[kani::unwind(12)]; all 6 proofs failed on the memcmp unwinding assertion inside the 30-byte reason literal comparison, so the attribute was raised to unwind(48) before any semantic conclusion",
+      "exit": 1,
+      "verdict": "fail",
+      "cost_summary": {
+        "selected_proofs": 6,
+        "verified_proofs": 0,
+        "total_elapsed_ms": 95083,
+        "max_observed_rss_kb": 561028,
+        "rss_measured_proofs": 6,
+        "peak_memory_measurement": "/usr/bin/time -v"
+      }
+    },
+    "canary": {
+      "verdict_path": "kani-canary-u48/verdict.json",
+      "note": "pre-mutation confirming run of the new proofs at unwind(48); canonical evidence is the post-revert lane",
+      "harnesses": [
+        "mp4_decode_pcm_integer_error_width8_bounded_exact",
+        "mp4_decode_pcm_integer_error_width16_bounded_exact",
+        "mp4_decode_pcm_integer_error_width24_bounded_exact",
+        "mp4_decode_pcm_integer_error_width32_bounded_exact",
+        "mp4_decode_pcm_float_error_width32_bounded_exact",
+        "mp4_decode_pcm_float_error_width64_bounded_exact"
+      ],
+      "exit": 0,
+      "verdict": "pass",
+      "cost_summary": {
+        "selected_proofs": 6,
+        "verified_proofs": 6,
+        "total_elapsed_ms": 418348,
+        "max_observed_rss_kb": 1479724,
+        "rss_measured_proofs": 6,
+        "peak_memory_measurement": "/usr/bin/time -v"
+      }
+    }
+  },
+  "mutation": {
+    "patch": "mutation-mid-frame-reason-swap.diff",
+    "verdict_path": "kani-mutation/verdict.json",
+    "raw_logs": [
+      "kani-mutation/kani-mp4_decode_pcm_integer_error_width8_bounded_exact.txt",
+      "kani-mutation/kani-mp4_decode_pcm_integer_error_width16_bounded_exact.txt",
+      "kani-mutation/kani-mp4_decode_pcm_integer_error_width24_bounded_exact.txt",
+      "kani-mutation/kani-mp4_decode_pcm_integer_error_width32_bounded_exact.txt",
+      "kani-mutation/kani-mp4_decode_pcm_float_error_width32_bounded_exact.txt",
+      "kani-mutation/kani-mp4_decode_pcm_float_error_width64_bounded_exact.txt"
+    ],
+    "exit": 1,
+    "verdict": "fail",
+    "verification": "FAILED",
+    "total_elapsed_ms": 67436,
+    "max_observed_rss_kb": 559928,
+    "detection_basis": "semantic decode_pcm_bytes MidSample/MidFrame static reason literal swap detected by all 6 proofs via the exact reason text assertion (VERIFICATION:- FAILED, assertion failed: reason == \"PCM sample data ends mid-frame\" / \"PCM sample data ends mid-sample\"). Reverted byte-for-byte; post-revert canonical lane re-passed 6/6 on the final formatted bytes."
+  },
+  "revert": {
+    "check": "revert-check.txt",
+    "cmp_exit": 0,
+    "sha256": "8711003f04bc427f75ce66abb945d69b187fa11abdb9a88f4ca91d1b277345b4",
+    "note": "pre-mutation == post-revert mp4.rs sha256 recorded before the later cargo fmt normalization; final committed bytes are pinned in tested-source-sha256.txt"
+  },
+  "coverage_matrix": {
+    "build_log": "build-matrix.log",
+    "validate_log": "validate-matrix.log",
+    "canonical_harnesses": 228,
+    "canonical_local": 209,
+    "deterministic_regressions": 23,
+    "controlled_pack_extension": [
+      "mp4_decode_pcm_integer_error_width8_bounded_exact",
+      "mp4_decode_pcm_integer_error_width16_bounded_exact",
+      "mp4_decode_pcm_integer_error_width24_bounded_exact",
+      "mp4_decode_pcm_integer_error_width32_bounded_exact",
+      "mp4_decode_pcm_float_error_width32_bounded_exact",
+      "mp4_decode_pcm_float_error_width64_bounded_exact"
+    ]
+  }
+}
