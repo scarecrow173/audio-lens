@@ -6,7 +6,8 @@ use std::path::PathBuf;
 use al_core::JobId;
 use al_gui::view::desktop::desktop_screen_with_navigation;
 use al_gui::view::screen::{
-    METER_KEY, RULER_KEY, SPECTROGRAM_KEY, WAVEFORM_KEY, ZOOM_IN_KEY, ZOOM_OUT_KEY, ZOOM_RESET_KEY,
+    METER_KEY, RULER_KEY, SEEK_KEY, SPECTROGRAM_KEY, WAVEFORM_KEY, ZOOM_IN_KEY, ZOOM_OUT_KEY,
+    ZOOM_RESET_KEY,
 };
 use al_gui::view::source::WaveformView;
 use al_gui::view::workspace::workspace_screen_with_navigation;
@@ -14,12 +15,13 @@ use al_gui::{AlGuiService, DesktopSession};
 use al_service::dataset::DatasetSession;
 use al_service::jobs::JobService;
 use al_testkit::temp::TempDir;
-use ruviform_ui::view::{ComponentSpec, ViewSpec, WaveformBin};
+use ruviform_ui::behavior::CommandPhase;
+use ruviform_ui::view::{ComponentKey, ComponentSpec, ViewSpec, WaveformBin};
 use ruviform_ui::{
     DataRegistry, DriverEvent, Event, Intent, UiRuntime, WindowDriver, WindowId, WindowLifecycle,
     WindowSpec,
 };
-use ruviform_ui_test::{FakeDriver, MintedIntent};
+use ruviform_ui_test::{FakeDriver, MintedIntent, ScenarioTarget, SemanticGuiTest};
 use ruviform_viz::source::SpectrumSource;
 use ruviform_viz::{FrameGrid, SampleTimebase};
 use serde_json::{Value, json};
@@ -276,6 +278,8 @@ pub struct RoutedSeek {
     /// Commit が navigation state を変えたときの再射影 spec。
     /// 同じ位置への Commit は製品契約どおり再射影しないため `None`。
     pub update: Option<ViewSpec>,
+    /// production session が view へ配送した receipt event(時系列順)。
+    pub events: Vec<Event>,
     /// report evidence へそのまま載せる JSON。
     pub evidence: Value,
 }
@@ -342,6 +346,15 @@ pub fn route_seek_intents(
         return Err(format!("unexpected seek target {commit_target:?}"));
     }
     let position_before = fixture.session.timeline().seek_position_s();
+    let viewport_before_s = fixture.session.timeline().viewport(fixture.duration_s);
+    let width_before_s = viewport_before_s.end - viewport_before_s.start;
+    if width_before_s >= fixture.duration_s {
+        return Err(format!(
+            "viewport delta oracle requires a narrow viewport before seek, got width {width_before_s} for duration {}",
+            fixture.duration_s
+        ));
+    }
+    let payload_before = timeline_payload(&fixture.screen())?;
     let (commit_events, update) = fixture.route_minted(window, &commits);
     let Some((ok, Some(receipt))) = result_data(&commit_events, commit.command_id.as_str()) else {
         return Err("missing commit result receipt".into());
@@ -365,19 +378,38 @@ pub fn route_seek_intents(
             update.is_some()
         ));
     }
+    let mut viewport_delta = Value::Null;
     let validation = if let Some(spec) = update.as_ref() {
         let (valid, validation) = fixture.check_screen(spec);
         if !valid {
             return Err(format!("reprojected viewport mismatch: {validation}"));
+        }
+        let after = timeline_payload(spec)?;
+        let waveform_changed = payload_before.waveform_viewport != after.waveform_viewport;
+        let spectrogram_changed = payload_before.spectrogram_frames != after.spectrogram_frames;
+        viewport_delta = json!({
+            "waveform_before_s": payload_before.waveform_viewport.clone(),
+            "waveform_after_s": after.waveform_viewport.clone(),
+            "waveform_changed": waveform_changed,
+            "spectrogram_frames_before": payload_before.spectrogram_frames.clone(),
+            "spectrogram_frames_after": after.spectrogram_frames.clone(),
+            "spectrogram_frames_changed": spectrogram_changed,
+        });
+        if !(waveform_changed && spectrogram_changed) {
+            return Err(format!(
+                "narrow-viewport seek did not prove a viewport payload delta: {viewport_delta}"
+            ));
         }
         validation
     } else {
         Value::Null
     };
 
+    let events: Vec<Event> = lifecycle_events.into_iter().chain(commit_events).collect();
     let reprojected = update.is_some();
     Ok(RoutedSeek {
         update,
+        events,
         evidence: json!({
             "lifecycle_intents": lifecycle.len(),
             "lifecycle_update": false,
@@ -387,8 +419,48 @@ pub fn route_seek_intents(
             "reprojected": reprojected,
             "reprojection_ms": fixture.last_reprojection_ms,
             "projection": validation,
+            "viewport_delta": viewport_delta,
         }),
     })
+}
+
+/// Commit receipt を scenario adapter の seek component へ返し、binding が
+/// `Applied` へ到達したことを観察する。production composition では
+/// `DesktopSession` がこの配送を行うが、test lane は adapter が所有する
+/// view へ routing 結果を橋渡しする必要がある。
+pub fn route_seek_intents_with_receipts(
+    gui: &mut impl SemanticGuiTest,
+    fixture: &mut ProductionTimeline,
+    target: &ScenarioTarget,
+    window: WindowId,
+    intents: &[MintedIntent],
+) -> Result<RoutedSeek, String> {
+    let mut routed = route_seek_intents(fixture, window, intents)?;
+    for event in &routed.events {
+        gui.post_event(target, event)
+            .map_err(|error| format!("failed to post routed seek receipt: {error}"))?;
+    }
+    gui.settle()
+        .map_err(|error| format!("failed to settle routed seek receipts: {error}"))?;
+    let snapshot = gui
+        .observe(target, &ComponentKey::from(SEEK_KEY))
+        .map_err(|error| format!("failed to observe seek binding after receipt post: {error}"))?;
+    if snapshot.phase != CommandPhase::Applied {
+        return Err(format!(
+            "seek binding did not reach Applied after receipt post: {:?}",
+            snapshot.phase
+        ));
+    }
+    if let Some(object) = routed.evidence.as_object_mut() {
+        object.insert(
+            "receipt_post".to_string(),
+            json!({
+                "posted_events": routed.events.len(),
+                "seek_binding_phase": format!("{:?}", snapshot.phase),
+            }),
+        );
+    }
+    Ok(routed)
 }
 
 /// Zoom action routing の oracle 結果。

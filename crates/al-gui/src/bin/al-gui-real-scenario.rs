@@ -51,7 +51,7 @@ use std::process::{Command, ExitCode};
 use al_gui::command;
 use al_gui::view::desktop::DESKTOP_KEY;
 use al_gui::view::screen::{SEEK_KEY, SEEK_TARGET};
-use common::production::{ProductionTimeline, route_seek_intents};
+use common::production::{ProductionTimeline, route_seek_intents_with_receipts};
 use common::scenario::{
     CASE_JOB_SELECT_RESUME, CASE_SEEK_COMMIT, CASE_WORKSPACE_TABS, DatasetWorkspace,
     SCENARIO_DATASET_WORKSPACE, SCENARIO_DESKTOP_JOBS, SCENARIO_SOURCE_SEEK, al_view,
@@ -478,8 +478,8 @@ fn source_seek_case(
                 result.expected = Some(json!({
                     "commit_target": SEEK_TARGET,
                     "viewport_s_after_seek": [10.0, 20.0],
-                    "zoom_widths_s": [5.0, 2.5, 10.0, 20.0, 30.0, 30.0],
-                    "final_zoom_reprojected": false,
+                    "zoom_widths_s": [5.0, 2.5, 10.0, 20.0, 30.0, 30.0, 10.0],
+                    "final_zoom_reprojected": true,
                 }));
                 result.observed = Some(observed);
                 result.targets = vec![target];
@@ -634,7 +634,7 @@ fn pointer_seek_case(
         gui.settle()?;
         let intents = gui.drain_intents();
         let after = gui.observe(&target, &seek)?;
-        let production = route_seek_intents(fixture, window, &intents);
+        let production = route_seek_intents_with_receipts(gui, fixture, &target, window, &intents);
         let (production_ok, production_evidence, production_update) = match production {
             Ok(routed) => (true, routed.evidence, routed.update),
             Err(error) => (false, json!({ "oracle_error": error }), None),
@@ -710,7 +710,8 @@ fn keyboard_seek_case(
         }
         gui.settle()?;
         let focus_intents = gui.drain_intents();
-        let focus_production = route_seek_intents(fixture, window, &focus_intents);
+        let focus_production =
+            route_seek_intents_with_receipts(gui, fixture, &target, window, &focus_intents);
         let focus_evidence = match focus_production {
             Ok(routed) => {
                 if routed.update.is_some() {
@@ -744,7 +745,7 @@ fn keyboard_seek_case(
         gui.settle()?;
         let intents = gui.drain_intents();
         let after = gui.observe(&target, &seek)?;
-        let production = route_seek_intents(fixture, window, &intents);
+        let production = route_seek_intents_with_receipts(gui, fixture, &target, window, &intents);
         let (production_ok, production_evidence, production_update) = match production {
             Ok(routed) => (true, routed.evidence, routed.update),
             Err(error) => (false, json!({ "oracle_error": error }), None),

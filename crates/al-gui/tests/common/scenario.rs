@@ -33,7 +33,7 @@ use ruviform_ui_test::{
 };
 use serde_json::{Value, json};
 
-use super::production::{ProductionTimeline, route_seek_intents, route_zoom_intents};
+use super::production::{ProductionTimeline, route_seek_intents_with_receipts, route_zoom_intents};
 use super::{fixture_view, make_job};
 
 /// AL product namespace の scenario/case ID。
@@ -201,7 +201,8 @@ pub fn production_timeline_scenario(
 ) -> Result<(ScenarioTarget, Value), String> {
     let outcome = source_seek_scenario(gui, window, 15.0)
         .map_err(|error| format!("source seek scenario: {error}"))?;
-    let routed = route_seek_intents(fixture, window, &outcome.intents)?;
+    let routed =
+        route_seek_intents_with_receipts(gui, fixture, &outcome.target, window, &outcome.intents)?;
     if routed.evidence["projection"]["viewport_s"] != json!([10.0, 20.0])
         || routed.evidence["projection"]["audio_frames"] != json!([480_000, 960_000])
     {
@@ -220,6 +221,9 @@ pub fn production_timeline_scenario(
         (ZOOM_OUT_KEY, 30.0, true),
         // duration clamp で変化が無い操作は receipt applied でも再射影しない。
         (ZOOM_OUT_KEY, 30.0, false),
+        // real OS input case は狭い viewport で開始し、before/after の
+        // payload delta を直接観察できる状態へ戻す。
+        (ZOOM_RESET_KEY, 10.0, true),
     ] {
         let (_target, intents) = invoke_component_scenario(gui, window, key)
             .map_err(|error| format!("invoke {key}: {error}"))?;
