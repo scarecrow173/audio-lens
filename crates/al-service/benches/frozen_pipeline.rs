@@ -1429,14 +1429,14 @@ fn main() -> ExitCode {
         if let Some(th) = min_ratio {
             if res.ratio < th {
                 reasons.push(format!("ratio_below_threshold({:.3}<{th})", res.ratio));
-                if mode == Mode::Test {
+                if mode != Mode::Test {
+                    verdict = Verdict::Fail;
+                } else if verdict == Verdict::Pass {
                     verdict = Verdict::ReportOnly;
                     limiter_notes.push(format!(
                         "{} ratio {:.3} below pin {:.3} — smoke は report_only",
                         res.key, res.ratio, th
                     ));
-                } else {
-                    verdict = Verdict::Fail;
                 }
             }
         } else if !write_baseline && pinned.is_some() {
@@ -1504,14 +1504,14 @@ fn main() -> ExitCode {
                 && norm > th
             {
                 reasons.push(format!("{label}_above_threshold({norm:.3}>{th})"));
-                if mode == Mode::Test {
+                if mode != Mode::Test {
+                    verdict = Verdict::Fail;
+                } else if verdict == Verdict::Pass {
                     verdict = Verdict::ReportOnly;
                     limiter_notes.push(format!(
                         "{} {label} {norm:.3} above pin {th} — smoke は report_only",
                         cell.key
                     ));
-                } else {
-                    verdict = Verdict::Fail;
                 }
             }
         }

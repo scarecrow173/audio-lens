@@ -1,0 +1,486 @@
+{
+  "schema": "al127.baseline-compare/v1",
+  "pinned_path": "crates/al-service/benches/frozen/baseline.al257.json",
+  "candidate_path": "evidence/al127/60519d02-baseline-review/baseline-candidate-clean.json",
+  "top_level": {
+    "schema": {
+      "pinned": "al.frozen-pipeline-baseline/v2",
+      "candidate": "al.frozen-pipeline-baseline/v2",
+      "same": true
+    },
+    "issue": {
+      "pinned": "https://github.com/scarecrow173/audio-lens/issues/257",
+      "candidate": "https://github.com/scarecrow173/audio-lens/issues/257",
+      "same": true
+    },
+    "approval": {
+      "pinned": {
+        "kind": "repin",
+        "issue": "https://github.com/scarecrow173/audio-lens/issues/127",
+        "promoted_by": "Devin worker (chore/127-36867def-frozen-baseline-review)",
+        "promoted_at": "2026-11-30",
+        "note": "ruviform pin ef848f5c12a7b31a86c4c8a7196c22a1517a1f11 -> 36867defc8db395768ddf397bfe746466dcb8542 と AL repo 6b5c2e662c1ec450861fb9109d49ffce2dcf4209 -> 1ef0d4534afe8867f86d22343c26ce47a6ea266e の measured_env drift。11件/cell の fingerprint diff は decoder/feature provenance rev stamp に帰属すると artifact hash reverse-check で確認し、lag/stage/rep divergence 0、既存 pin 閾値内の performance review を満たしたため昇格"
+      },
+      "candidate": null
+    }
+  },
+  "measured_env": {
+    "arch": {
+      "pinned": "x86_64",
+      "candidate": "x86_64",
+      "changed": false
+    },
+    "cores": {
+      "pinned": 16,
+      "candidate": 16,
+      "changed": false
+    },
+    "cpu": {
+      "pinned": "Intel64 Family 6 Model 158 Stepping 13, GenuineIntel",
+      "candidate": "Intel64 Family 6 Model 158 Stepping 13, GenuineIntel",
+      "changed": false
+    },
+    "note": {
+      "pinned": "repin は機器/toolchain/al* コード・入力 asset・ruviform SHA の変更時に検討する",
+      "candidate": "repin は機器/toolchain/al* コード・入力 asset・ruviform SHA の変更時に検討する",
+      "changed": false
+    },
+    "os": {
+      "pinned": "windows",
+      "candidate": "windows",
+      "changed": false
+    },
+    "repo_sha": {
+      "pinned": "1ef0d4534afe8867f86d22343c26ce47a6ea266e",
+      "candidate": "905e93d9870a0578152b03312cd8d82838ee770a",
+      "changed": true
+    },
+    "rustc": {
+      "pinned": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+      "candidate": "rustc 1.99.0 (b940084d7 2026-09-28)",
+      "changed": true
+    },
+    "ruviform_sha": {
+      "pinned": "36867defc8db395768ddf397bfe746466dcb8542",
+      "candidate": "60519d022002566c737d53eb7994baef61b3cd4f",
+      "changed": true
+    }
+  },
+  "cell_presence": {
+    "added": [],
+    "missing": [],
+    "value_mismatch": [
+      "kernel/band_ncc",
+      "kernel/full_ncc",
+      "kernel/gcc_phat",
+      "kernel/spectral_envelope",
+      "pipeline/avi",
+      "pipeline/e2e",
+      "pipeline/mp4"
+    ],
+    "unchanged": [],
+    "counts": {
+      "added": 0,
+      "missing": 0,
+      "value_mismatch": 7,
+      "unchanged": 0
+    }
+  },
+  "cells": {
+    "kernel/band_ncc": {
+      "presence": "both",
+      "scalar_diffs": {
+        "measured_ratio": {
+          "pinned": 12.40594071201575,
+          "candidate": 4.4136409878567004
+        },
+        "min_ratio": {
+          "pinned": 6.703,
+          "candidate": 2.707
+        }
+      },
+      "fingerprint": {
+        "added": [],
+        "missing": [],
+        "value_mismatch": [],
+        "unchanged": [],
+        "counts": {
+          "added": 0,
+          "missing": 0,
+          "value_mismatch": 0,
+          "unchanged": 0
+        }
+      },
+      "performance": {
+        "ratio_vs_pinned_min": {
+          "measured": 4.4136409878567004,
+          "threshold": 6.703,
+          "absolute_margin": -2.2893590121433,
+          "relative_margin": 0.6584575545064449,
+          "within_pinned_threshold": false
+        },
+        "candidate_threshold_rule": {
+          "measured_ratio": 4.4136409878567004,
+          "new_min_ratio": 2.707
+        }
+      }
+    },
+    "kernel/full_ncc": {
+      "presence": "both",
+      "scalar_diffs": {
+        "measured_ratio": {
+          "pinned": 66.47998731392417,
+          "candidate": 32.88824469782513
+        },
+        "min_ratio": {
+          "pinned": 33.74,
+          "candidate": 16.945
+        }
+      },
+      "fingerprint": {
+        "added": [],
+        "missing": [],
+        "value_mismatch": [],
+        "unchanged": [],
+        "counts": {
+          "added": 0,
+          "missing": 0,
+          "value_mismatch": 0,
+          "unchanged": 0
+        }
+      },
+      "performance": {
+        "ratio_vs_pinned_min": {
+          "measured": 32.88824469782513,
+          "threshold": 33.74,
+          "absolute_margin": -0.8517553021748725,
+          "relative_margin": 0.9747553259580655,
+          "within_pinned_threshold": false
+        },
+        "candidate_threshold_rule": {
+          "measured_ratio": 32.88824469782513,
+          "new_min_ratio": 16.945
+        }
+      }
+    },
+    "kernel/gcc_phat": {
+      "presence": "both",
+      "scalar_diffs": {
+        "measured_ratio": {
+          "pinned": 58.68601456219699,
+          "candidate": 22.696344493852994
+        },
+        "min_ratio": {
+          "pinned": 29.844,
+          "candidate": 11.849
+        }
+      },
+      "fingerprint": {
+        "added": [],
+        "missing": [],
+        "value_mismatch": [],
+        "unchanged": [],
+        "counts": {
+          "added": 0,
+          "missing": 0,
+          "value_mismatch": 0,
+          "unchanged": 0
+        }
+      },
+      "performance": {
+        "ratio_vs_pinned_min": {
+          "measured": 22.696344493852994,
+          "threshold": 29.844,
+          "absolute_margin": -7.147655506147007,
+          "relative_margin": 0.7604994134115063,
+          "within_pinned_threshold": false
+        },
+        "candidate_threshold_rule": {
+          "measured_ratio": 22.696344493852994,
+          "new_min_ratio": 11.849
+        }
+      }
+    },
+    "kernel/spectral_envelope": {
+      "presence": "both",
+      "scalar_diffs": {
+        "measured_ratio": {
+          "pinned": 11.680889674419392,
+          "candidate": 6.055107868146827
+        },
+        "min_ratio": {
+          "pinned": 6.341,
+          "candidate": 3.528
+        }
+      },
+      "fingerprint": {
+        "added": [],
+        "missing": [],
+        "value_mismatch": [],
+        "unchanged": [],
+        "counts": {
+          "added": 0,
+          "missing": 0,
+          "value_mismatch": 0,
+          "unchanged": 0
+        }
+      },
+      "performance": {
+        "ratio_vs_pinned_min": {
+          "measured": 6.055107868146827,
+          "threshold": 6.341,
+          "absolute_margin": -0.2858921318531733,
+          "relative_margin": 0.9549137152100342,
+          "within_pinned_threshold": false
+        },
+        "candidate_threshold_rule": {
+          "measured_ratio": 6.055107868146827,
+          "new_min_ratio": 3.528
+        }
+      }
+    },
+    "pipeline/avi": {
+      "presence": "both",
+      "scalar_diffs": {
+        "max_norm_ratio": {
+          "pinned": 9.11,
+          "candidate": 8.73
+        },
+        "max_norm_ratio_locate": {
+          "pinned": 5.07,
+          "candidate": 5.16
+        },
+        "measured_norm_ratio": {
+          "pinned": 6.072755271704112,
+          "candidate": 5.814058756747913
+        },
+        "measured_norm_ratio_locate": {
+          "pinned": 3.37761432745169,
+          "candidate": 3.434253971614687
+        },
+        "work": {
+          "pinned": 3900996106,
+          "candidate": 3901380301
+        }
+      },
+      "fingerprint": {
+        "added": [],
+        "missing": [],
+        "value_mismatch": [
+          "analysis/features/cheap/IN-#1.json",
+          "analysis/features/cheap/IN-#2.json",
+          "analysis/features/expensive/IN-#1__r000.json",
+          "analysis/features/expensive/IN-#2__r000.json",
+          "analysis/features/reference/IN-#2__IN-#1.json",
+          "analysis/inputs/IN-#1.metadata.json",
+          "analysis/inputs/IN-#2.metadata.json",
+          "analysis/manifest.json",
+          "inputs/IN-#1/metadata.json",
+          "inputs/IN-#2/metadata.json",
+          "manifest.json"
+        ],
+        "unchanged": [
+          "analysis/inputs/IN-#1.video_features.json",
+          "analysis/inputs/IN-#1.video_thumbs.json",
+          "analysis/inputs/IN-#2.video_features.json",
+          "analysis/inputs/IN-#2.video_thumbs.json",
+          "analysis/inputs/declared.json",
+          "analysis/locate/IN-#2/IN-#1.json",
+          "analysis/locate/IN-#2/IN-#1/time_map.json",
+          "inputs/IN-#1/video_features.json",
+          "inputs/IN-#2/video_features.json",
+          "locate/IN-#2/IN-#1/evidence.json",
+          "locate/IN-#2/IN-#1/residual_IN-#2.json",
+          "locate/IN-#2/IN-#1/result.json",
+          "locate/IN-#2/IN-#1/time_map.json"
+        ],
+        "counts": {
+          "added": 0,
+          "missing": 0,
+          "value_mismatch": 11,
+          "unchanged": 13
+        }
+      },
+      "performance": {
+        "norm_ratio_vs_pinned_max": {
+          "measured": 5.814058756747913,
+          "threshold": 9.11,
+          "absolute_margin": 3.295941243252086,
+          "relative_margin": 0.6382062301589367,
+          "within_pinned_threshold": true
+        },
+        "locate_norm_ratio_vs_pinned_max": {
+          "measured": 3.434253971614687,
+          "threshold": 5.07,
+          "absolute_margin": 1.6357460283853134,
+          "relative_margin": 0.6773676472612794,
+          "within_pinned_threshold": true
+        },
+        "candidate_threshold_rule": {
+          "measured_norm_ratio": 5.814058756747913,
+          "new_max_norm_ratio": 8.73,
+          "measured_norm_ratio_locate": 3.434253971614687,
+          "new_max_norm_ratio_locate": 5.16
+        }
+      }
+    },
+    "pipeline/e2e": {
+      "presence": "both",
+      "scalar_diffs": {
+        "max_norm_ratio": {
+          "pinned": 8.85,
+          "candidate": 14.36
+        },
+        "max_norm_ratio_locate": {
+          "pinned": 4.97,
+          "candidate": 8.27
+        },
+        "measured_norm_ratio": {
+          "pinned": 5.8973770792872955,
+          "candidate": 9.566975419246605
+        },
+        "measured_norm_ratio_locate": {
+          "pinned": 3.312497878439769,
+          "candidate": 5.513105940903809
+        },
+        "work": {
+          "pinned": 3885178332,
+          "candidate": 3885561559
+        }
+      },
+      "fingerprint": {
+        "added": [],
+        "missing": [],
+        "value_mismatch": [
+          "analysis/features/cheap/IN-#1.json",
+          "analysis/features/cheap/IN-#2.json",
+          "analysis/features/expensive/IN-#1__r000.json",
+          "analysis/features/expensive/IN-#2__r000.json",
+          "analysis/features/reference/IN-#2__IN-#1.json",
+          "analysis/inputs/IN-#1.metadata.json",
+          "analysis/inputs/IN-#2.metadata.json",
+          "analysis/manifest.json",
+          "inputs/IN-#1/metadata.json",
+          "inputs/IN-#2/metadata.json",
+          "manifest.json"
+        ],
+        "unchanged": [
+          "analysis/inputs/declared.json",
+          "analysis/locate/IN-#2/IN-#1.json",
+          "analysis/locate/IN-#2/IN-#1/time_map.json",
+          "locate/IN-#2/IN-#1/evidence.json",
+          "locate/IN-#2/IN-#1/residual_IN-#2.json",
+          "locate/IN-#2/IN-#1/result.json",
+          "locate/IN-#2/IN-#1/time_map.json"
+        ],
+        "counts": {
+          "added": 0,
+          "missing": 0,
+          "value_mismatch": 11,
+          "unchanged": 7
+        }
+      },
+      "performance": {
+        "norm_ratio_vs_pinned_max": {
+          "measured": 9.566975419246605,
+          "threshold": 8.85,
+          "absolute_margin": -0.7169754192466051,
+          "relative_margin": 1.081014171666283,
+          "within_pinned_threshold": false
+        },
+        "locate_norm_ratio_vs_pinned_max": {
+          "measured": 5.513105940903809,
+          "threshold": 4.97,
+          "absolute_margin": -0.5431059409038088,
+          "relative_margin": 1.1092768492764202,
+          "within_pinned_threshold": false
+        },
+        "candidate_threshold_rule": {
+          "measured_norm_ratio": 9.566975419246605,
+          "new_max_norm_ratio": 14.36,
+          "measured_norm_ratio_locate": 5.513105940903809,
+          "new_max_norm_ratio_locate": 8.27
+        }
+      }
+    },
+    "pipeline/mp4": {
+      "presence": "both",
+      "scalar_diffs": {
+        "max_norm_ratio": {
+          "pinned": 13.58,
+          "candidate": 43.27
+        },
+        "max_norm_ratio_locate": {
+          "pinned": 5.4,
+          "candidate": 15.55
+        },
+        "measured_norm_ratio": {
+          "pinned": 9.052164485838409,
+          "candidate": 28.845488201436538
+        },
+        "measured_norm_ratio_locate": {
+          "pinned": 3.599492598158977,
+          "candidate": 10.360599985597371
+        },
+        "work": {
+          "pinned": 5967383800,
+          "candidate": 5967767023
+        }
+      },
+      "fingerprint": {
+        "added": [],
+        "missing": [],
+        "value_mismatch": [
+          "analysis/features/cheap/IN-#1.json",
+          "analysis/features/cheap/IN-#2.json",
+          "analysis/features/expensive/IN-#1__r000.json",
+          "analysis/features/expensive/IN-#2__r000.json",
+          "analysis/features/reference/IN-#2__IN-#1.json",
+          "analysis/inputs/IN-#1.metadata.json",
+          "analysis/inputs/IN-#2.metadata.json",
+          "analysis/manifest.json",
+          "inputs/IN-#1/metadata.json",
+          "inputs/IN-#2/metadata.json",
+          "manifest.json"
+        ],
+        "unchanged": [
+          "analysis/inputs/declared.json",
+          "analysis/locate/IN-#2/IN-#1.json",
+          "analysis/locate/IN-#2/IN-#1/time_map.json",
+          "locate/IN-#2/IN-#1/evidence.json",
+          "locate/IN-#2/IN-#1/residual_IN-#2.json",
+          "locate/IN-#2/IN-#1/result.json",
+          "locate/IN-#2/IN-#1/time_map.json"
+        ],
+        "counts": {
+          "added": 0,
+          "missing": 0,
+          "value_mismatch": 11,
+          "unchanged": 7
+        }
+      },
+      "performance": {
+        "norm_ratio_vs_pinned_max": {
+          "measured": 28.845488201436538,
+          "threshold": 13.58,
+          "absolute_margin": -15.265488201436538,
+          "relative_margin": 2.12411547875085,
+          "within_pinned_threshold": false
+        },
+        "locate_norm_ratio_vs_pinned_max": {
+          "measured": 10.360599985597371,
+          "threshold": 5.4,
+          "absolute_margin": -4.960599985597371,
+          "relative_margin": 1.918629626962476,
+          "within_pinned_threshold": false
+        },
+        "candidate_threshold_rule": {
+          "measured_norm_ratio": 28.845488201436538,
+          "new_max_norm_ratio": 43.27,
+          "measured_norm_ratio_locate": 10.360599985597371,
+          "new_max_norm_ratio_locate": 15.55
+        }
+      }
+    }
+  }
+}
