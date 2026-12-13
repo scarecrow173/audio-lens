@@ -57,7 +57,8 @@ relations:
 
 - AL#101: e2e ネット -1.7%(124612→122529ms)。locate -2.8%、reference_analysis +24.8%(band_gain 3rd-octave×窓 NCC ~380ms/pair + f0 corr0 sweep)、expensive_analysis +18.6%。カーネル単位は corr0 sweep 4.0x、NCC plan +23%、conv +45% 等の scalar 化トレードオフ。
 - AL#104: e2e 8/9 run で中立〜改善(-8.2%〜+0%)。`bench_dsp` legacy_fft 4M 325.0ms→ruviform fft 184.6ms/plan 再利用 120.6ms/rfft 68.5ms、`bench_residual` sub_scaled 1src -19%・2src -53%。
-- AL#133 mixed-radix: canonical e2e +10.2%/locate +17.1% の net 回帰。変換長 narrow_lo 65536→64000(-2.3%)、narrow_hi 262144→135000(-48.5%)、widen_mid 1048576→583200(-44.4%)、widen_hi 2097152→1062882(-49.3%)、full 4194304→2430000(-42.1%)。tpl≈sig メソッドは direct→FFT 反転で ncc 134.38→218.61ms(+63%)。
+- AL#133 mixed-radix: canonical e2e +10.2%/locate +17.1% の net 回帰。変換長 narrow_lo 65536→64000(-2.3%)、narrow_hi 262144→135000(-48.5%)、widen_mid 1048576→583200(-44.4%)、widen_hi 2097152→1062882(-49.3%)、full 4194304→2430000(-42.1%)。tpl≈sig メソッドは direct→FFT 反転で ncc 134.38→218.61ms(+63%)。これは AL#133 当時 pin の歴史記録である。
+- AL#133 再評価(2026-12-13、ruviform `60519d022002566c737d53eb7994baef61b3cd4f`): exact shape 2,400,000/2,400,240 は `fft_len()==0` の direct mode に戻り、`plan.ncc` 中央値 136.07ms(5 run、範囲 134.93–136.85ms)。upstream Issue #265 evidence 134.95ms との差は +0.83%、回帰時 218.61ms 比では -37.76%。根拠は `evidence/al133-reeval/README.md`。
 
 ## frozen benchmark baseline review（AL#127 / ruviform `ef848f5c`）
 
@@ -87,4 +88,4 @@ relations:
 
 - baseline の詳細ベンチマーク(criterion)は `target/criterion` 参照で baseline にはサマリのみ。
 - 性能比較の #98 基準との定量追跡は tools/baseline 資産の対象。
-- AL#133 の net 回帰は未解消(ruviform Issue 起票提案として残置)。
+- AL#133 の direct-mode 回帰は現行 pin `60519d022002566c737d53eb7994baef61b3cd4f` で解消済み。更新根拠は `evidence/al133-reeval/README.md` の consumer 再計測で、exact shape が `fft_len()==0`・`plan.ncc` 中央値 136.07ms に戻ったことを確認した。当時の canonical e2e +10.2%/locate +17.1% は歴史記録として残し、現行 pin での e2e 再計測は本記録では扱わない。

@@ -1,0 +1,70 @@
+--- run 1 ---
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.52s
+     Running `target\release\examples\bench_reeval.exe`
+=== window_anchors_in shapes (template=512) ===
+narrow_lo      tpl=   512 sig=   64000 fft=   65536 lags=   63489 build=    0.41ms ws=    0.46ms ncc=    1.69ms
+narrow_hi      tpl=   512 sig=  132000 fft=  147456 lags=  131489 build=    4.09ms ws=    0.31ms ncc=    5.32ms
+widen_mid      tpl=   512 sig=  580000 fft=  589824 lags=  579489 build=   17.23ms ws=    0.02ms ncc=   38.31ms
+widen_hi       tpl=   512 sig= 1050000 fft= 1105920 lags= 1049489 build=   35.36ms ws=    0.03ms ncc=   88.51ms
+full           tpl=   512 sig= 2400240 fft= 2457600 lags= 2399729 build=   76.08ms ws=    0.04ms ncc=  229.28ms
+=== band_gain windows shape ===
+band_win       tpl=  4800 sig=    8640 fft=   10240 lags=    3841 build=    0.33ms ws=    0.12ms ncc=    0.21ms
+band_win       tpl=  4800 sig=    8640 ncc_direct lags=3841 run=   15.78ms
+=== full-rate method shapes ===
+method         tpl=2400000 sig= 2400240 fft=       0 lags=     241 build=    0.00ms ws=    0.00ms ncc=  135.74ms
+--- run 2 ---
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.45s
+     Running `target\release\examples\bench_reeval.exe`
+=== window_anchors_in shapes (template=512) ===
+narrow_lo      tpl=   512 sig=   64000 fft=   65536 lags=   63489 build=    0.40ms ws=    0.51ms ncc=    1.68ms
+narrow_hi      tpl=   512 sig=  132000 fft=  147456 lags=  131489 build=    3.77ms ws=    0.31ms ncc=    4.82ms
+widen_mid      tpl=   512 sig=  580000 fft=  589824 lags=  579489 build=   16.72ms ws=    0.02ms ncc=   27.55ms
+widen_hi       tpl=   512 sig= 1050000 fft= 1105920 lags= 1049489 build=   32.98ms ws=    0.03ms ncc=  116.29ms
+full           tpl=   512 sig= 2400240 fft= 2457600 lags= 2399729 build=   77.70ms ws=    0.03ms ncc=  226.94ms
+=== band_gain windows shape ===
+band_win       tpl=  4800 sig=    8640 fft=   10240 lags=    3841 build=    0.39ms ws=    0.12ms ncc=    0.22ms
+band_win       tpl=  4800 sig=    8640 ncc_direct lags=3841 run=   16.05ms
+=== full-rate method shapes ===
+method         tpl=2400000 sig= 2400240 fft=       0 lags=     241 build=    0.00ms ws=    0.00ms ncc=  134.93ms
+--- run 3 ---
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.44s
+     Running `target\release\examples\bench_reeval.exe`
+=== window_anchors_in shapes (template=512) ===
+narrow_lo      tpl=   512 sig=   64000 fft=   65536 lags=   63489 build=    0.41ms ws=    0.53ms ncc=    1.79ms
+narrow_hi      tpl=   512 sig=  132000 fft=  147456 lags=  131489 build=    4.01ms ws=    0.28ms ncc=    6.17ms
+widen_mid      tpl=   512 sig=  580000 fft=  589824 lags=  579489 build=   17.16ms ws=    0.03ms ncc=   27.25ms
+widen_hi       tpl=   512 sig= 1050000 fft= 1105920 lags= 1049489 build=   33.52ms ws=    0.03ms ncc=   67.89ms
+full           tpl=   512 sig= 2400240 fft= 2457600 lags= 2399729 build=   79.43ms ws=    0.04ms ncc=  216.43ms
+=== band_gain windows shape ===
+band_win       tpl=  4800 sig=    8640 fft=   10240 lags=    3841 build=    0.24ms ws=    0.11ms ncc=    0.21ms
+band_win       tpl=  4800 sig=    8640 ncc_direct lags=3841 run=   15.77ms
+=== full-rate method shapes ===
+method         tpl=2400000 sig= 2400240 fft=       0 lags=     241 build=    0.00ms ws=    0.00ms ncc=  136.85ms
+--- run 4 ---
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.42s
+     Running `target\release\examples\bench_reeval.exe`
+=== window_anchors_in shapes (template=512) ===
+narrow_lo      tpl=   512 sig=   64000 fft=   65536 lags=   63489 build=    0.41ms ws=    0.49ms ncc=    1.67ms
+narrow_hi      tpl=   512 sig=  132000 fft=  147456 lags=  131489 build=    3.83ms ws=    0.29ms ncc=    4.98ms
+widen_mid      tpl=   512 sig=  580000 fft=  589824 lags=  579489 build=   17.45ms ws=    0.02ms ncc=   31.49ms
+widen_hi       tpl=   512 sig= 1050000 fft= 1105920 lags= 1049489 build=   34.53ms ws=    0.04ms ncc=  102.95ms
+full           tpl=   512 sig= 2400240 fft= 2457600 lags= 2399729 build=  101.07ms ws=    0.04ms ncc=  224.05ms
+=== band_gain windows shape ===
+band_win       tpl=  4800 sig=    8640 fft=   10240 lags=    3841 build=    0.23ms ws=    0.11ms ncc=    0.21ms
+band_win       tpl=  4800 sig=    8640 ncc_direct lags=3841 run=   15.79ms
+=== full-rate method shapes ===
+method         tpl=2400000 sig= 2400240 fft=       0 lags=     241 build=    0.00ms ws=    0.00ms ncc=  136.49ms
+--- run 5 ---
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.40s
+     Running `target\release\examples\bench_reeval.exe`
+=== window_anchors_in shapes (template=512) ===
+narrow_lo      tpl=   512 sig=   64000 fft=   65536 lags=   63489 build=    0.42ms ws=    0.50ms ncc=    1.73ms
+narrow_hi      tpl=   512 sig=  132000 fft=  147456 lags=  131489 build=    4.11ms ws=    0.21ms ncc=    4.97ms
+widen_mid      tpl=   512 sig=  580000 fft=  589824 lags=  579489 build=   16.85ms ws=    0.02ms ncc=   29.94ms
+widen_hi       tpl=   512 sig= 1050000 fft= 1105920 lags= 1049489 build=   35.11ms ws=    0.03ms ncc=   70.18ms
+full           tpl=   512 sig= 2400240 fft= 2457600 lags= 2399729 build=   77.33ms ws=    0.04ms ncc=  232.24ms
+=== band_gain windows shape ===
+band_win       tpl=  4800 sig=    8640 fft=   10240 lags=    3841 build=    0.26ms ws=    0.12ms ncc=    0.21ms
+band_win       tpl=  4800 sig=    8640 ncc_direct lags=3841 run=   15.93ms
+=== full-rate method shapes ===
+method         tpl=2400000 sig= 2400240 fft=       0 lags=     241 build=    0.00ms ws=    0.00ms ncc=  136.07ms
