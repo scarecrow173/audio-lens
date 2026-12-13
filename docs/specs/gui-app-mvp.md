@@ -82,12 +82,15 @@ MVP では複数ウィンドウ・タブは持たない。
 
 1. **ジョブ作成フォーム**
    - 入力追加: file パス + `InputRole` 選択(capture_bug /
-     capture_reference / source_reference / source_ambience 等) +
-     input_id 任意指定。
+     capture_reference / source_asset / other) + input_id 任意指定。
+     `source_reference` / `source_ambience` は `InputRole` の serde
+     vocabulary に存在しない。
    - stage 選択: `Ingest`〜`Export` の pipeline order から部分集合を
-     選択(既定は Dataset まで+解析系)。
+     選択。未指定時の既定は明示的に `ingest, locate, cheap_analysis,
+     reference_analysis, expensive_analysis, dataset` とし、Export は
+     含めない(CLI の全 pipeline 既定とは異なるフォーム既定)。
    - `config.json` 任意指定。
-   - 実行 → ジョブ進行ビューへ遷移。
+   - 実行 → 作成 job を選択 job へ採用し、ジョブ進行ビューの射影へ反映する。
 
 2. **ジョブ進行 / inspect ビュー**
    - stage 一覧: Pending/Running/Completed/Failed + duration_ms +

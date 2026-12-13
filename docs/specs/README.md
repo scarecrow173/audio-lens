@@ -107,6 +107,7 @@ Directory: `docs/specs`
 | SPEC-034yYlFytDPfSSaZovUrRo | 映像タイミングとAV同期 | proposed | [video-av-timing.md](./video-av-timing.md) |
 | SPEC-KeMjbsfCWwN7IG007JihND | al-gui webview host の driver-neutral API 移行（CI webview-verify 修正）(Issue #176) | approved | [webview-host-api-migration.md](./webview-host-api-migration.md) |
 | SPEC-034Al452TimelineNav01 | Native GUI timeline navigation viewport と Seek/Zoom 適用 (Issue #452) | draft | [issue-452-timeline-navigation.md](./issue-452-timeline-navigation.md) |
+| SPEC-al458JobCreateForm0000000 | Native GUI の Job 作成フォーム仕様 (Issue #458) | draft | [native-gui-job-create-form.md](./native-gui-job-create-form.md) |
 
 ## Settled <!-- doc-suite:settled-index -->
 

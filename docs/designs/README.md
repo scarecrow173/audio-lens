@@ -109,6 +109,7 @@ Directory: `docs/designs`
 | DESIGN-034AasyGL3izivzyzZjS0j | 映像フレーム特徴と A/V 同期設計 | approved | [video-features.md](./video-features.md) |
 | DESIGN-HzMSjoqoRH2ibQWn8inlUp | al-gui webview host の driver-neutral API 移行の設計 | approved | [webview-host-api-migration.md](./webview-host-api-migration.md) |
 | DESIGN-034Al452TimelineNav01 | Native GUI timeline navigation viewport と Seek/Zoom 適用の設計 | draft | [issue-452-timeline-navigation.md](./issue-452-timeline-navigation.md) |
+| DESIGN-al458JobCreateForm00000 | Native GUI の Job 作成フォーム設計 (Issue #458) | draft | [native-gui-job-create-form.md](./native-gui-job-create-form.md) |
 
 ## Settled <!-- doc-suite:settled-index -->
 

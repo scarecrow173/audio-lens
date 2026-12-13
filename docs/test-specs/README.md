@@ -98,6 +98,7 @@ Directory: `docs/test-specs`
 | TEST-cdabcbfd127revwatch01 | Ruviform cdabcbfd 追従の検証仕様 | approved | [ruviform-cdabcbfd-rev-watch.md](./ruviform-cdabcbfd-rev-watch.md) |
 | TEST-8ed7cd7d127revwatch01 | Ruviform 8ed7cd7d 追従の検証仕様 | approved | [ruviform-8ed7cd7d-rev-watch.md](./ruviform-8ed7cd7d-rev-watch.md) |
 | TEST-al127-3fcdc3ed-pin01 | Ruviform 3fcdc3ed pin 追従の検証仕様 | approved | [al127-ruviform-pin-3fcdc3ed.md](./al127-ruviform-pin-3fcdc3ed.md) |
+| TSPEC-al458JobCreateForm0000 | Native GUI の Job 作成フォーム検証仕様 (Issue #458) | draft | [native-gui-job-create-form.md](./native-gui-job-create-form.md) |
 ## Settled <!-- doc-suite:settled-index -->
 
 | ID | Title | Status | File |
