@@ -18,7 +18,7 @@ use al_gui::desktop::DesktopSession;
 use al_gui::preferences::{GuiPreferences, default_path};
 use al_gui::service::AlGuiService;
 use al_gui::theme;
-use al_gui::view::desktop::desktop_screen;
+use al_gui::view::desktop::desktop_screen_with_navigation;
 use ruviform_ui::dock::ViewInstanceId;
 use ruviform_ui::view::{AttachEpochAllocator, ViewHost, ViewSpec};
 use ruviform_ui::{DataRegistry, UiRuntime};
@@ -74,7 +74,11 @@ fn main() -> ExitCode {
         return ExitCode::from(2);
     }
 
-    let host = match mount_host(desktop_screen(base_dir.as_deref(), job.as_ref())) {
+    let host = match mount_host(desktop_screen_with_navigation(
+        base_dir.as_deref(),
+        job.as_ref(),
+        &al_gui::TimelineNavigation::default(),
+    )) {
         Ok(h) => h,
         Err(e) => {
             eprintln!("[al-desktop] screen mount failed: {e}");
@@ -106,7 +110,11 @@ fn main() -> ExitCode {
     match driver.run(Some(TICK), move |ev, drv| {
         session.handle(ev, drv);
         if session.take_projection_dirty() {
-            let screen = desktop_screen(base_dir.as_deref(), session.selected_job());
+            let screen = desktop_screen_with_navigation(
+                base_dir.as_deref(),
+                session.selected_job(),
+                session.timeline(),
+            );
             if let Err(e) = view.update_view(window, screen) {
                 eprintln!("[al-desktop] view update failed: {e}");
             }

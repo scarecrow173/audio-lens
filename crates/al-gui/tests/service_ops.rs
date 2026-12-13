@@ -241,6 +241,26 @@ fn command_params(target: &str, action: &str, params: Value) -> Value {
     })
 }
 
+fn gesture_params(kind: &str, target: &str, plain: f64) -> Value {
+    let mut intent = json!({
+        "kind": kind,
+        "target": target,
+        "control_id": "seek",
+        "sequence": 1,
+        "gesture_id": "g1",
+    });
+    if kind == "cancel" {
+        intent["reason"] = json!("explicit");
+    } else {
+        intent["value"] = json!({ "plain": plain, "normalized": 0.5 });
+    }
+    json!({
+        "command_id": "c",
+        "expect_receipt": true,
+        "intent": intent,
+    })
+}
+
 fn service_runtime(base: &std::path::Path) -> UiRuntime {
     let mut rt = UiRuntime::new(DataRegistry::new());
     rt.register_service(AlGuiService::with_base_dir(base))
@@ -391,6 +411,86 @@ fn command_workspace_tab_select_applies_an_in_range_index_and_rejects_the_rest()
         ),
     );
     assert_eq!(data["status"], "applied");
+}
+
+#[test]
+fn command_seek_commit_applies_and_lifecycle_gestures_do_not_apply() {
+    let dir = temp_dir("command-seek");
+    let base = dir.join("jobs");
+    let mut rt = service_runtime(&base);
+
+    let data = call_ok(
+        &mut rt,
+        "g1",
+        command::COMMAND_INTENT_OP,
+        gesture_params("commit", command::TIMELINE_SEEK_TARGET, 42.5),
+    );
+    assert_eq!(data["status"], "applied");
+    assert_eq!(data["position_s"], 42.5);
+
+    for (id, kind) in [("g2", "begin"), ("g3", "preview"), ("g4", "cancel")] {
+        let data = call_ok(
+            &mut rt,
+            id,
+            command::COMMAND_INTENT_OP,
+            gesture_params(kind, command::TIMELINE_SEEK_TARGET, 43.0),
+        );
+        assert!(
+            data.get("status").is_none(),
+            "{kind} must not apply product state: {data:?}"
+        );
+    }
+
+    for (id, plain) in [("g5", -1.0), ("g6", f64::NAN)] {
+        let err = call_err(
+            &mut rt,
+            id,
+            command::COMMAND_INTENT_OP,
+            gesture_params("commit", command::TIMELINE_SEEK_TARGET, plain),
+        );
+        assert_eq!(err.code, codes::INVALID_PARAMS, "{id}");
+    }
+}
+
+#[test]
+fn command_timeline_zoom_applies_with_duration_and_rejects_invalid_input() {
+    let dir = temp_dir("command-zoom");
+    let base = dir.join("jobs");
+    let mut rt = service_runtime(&base);
+
+    for (id, action) in [
+        ("z1", command::ACTION_ZOOM_IN),
+        ("z2", command::ACTION_ZOOM_OUT),
+        ("z3", command::ACTION_ZOOM_RESET),
+    ] {
+        let data = call_ok(
+            &mut rt,
+            id,
+            command::COMMAND_INTENT_OP,
+            command_params(
+                command::TIMELINE_TARGET,
+                action,
+                json!({"duration_s": 30.0}),
+            ),
+        );
+        assert_eq!(data["status"], "applied");
+        assert_eq!(data["action"], action);
+        assert_eq!(data["duration_s"], 30.0);
+    }
+
+    for (id, params) in [
+        ("z4", json!({})),
+        ("z5", json!({"duration_s": 0.0})),
+        ("z6", json!({"duration_s": f64::INFINITY})),
+    ] {
+        let err = call_err(
+            &mut rt,
+            id,
+            command::COMMAND_INTENT_OP,
+            command_params(command::TIMELINE_TARGET, command::ACTION_ZOOM_IN, params),
+        );
+        assert_eq!(err.code, codes::INVALID_PARAMS, "{id}");
+    }
 }
 
 #[test]

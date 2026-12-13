@@ -17,7 +17,9 @@ pub mod desktop;
 pub mod preferences;
 pub mod service;
 pub mod theme;
+pub mod timeline;
 pub mod view;
 
 pub use desktop::{DesktopPolicy, DesktopSession};
 pub use service::AlGuiService;
+pub use timeline::TimelineNavigation;

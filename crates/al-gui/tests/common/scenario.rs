@@ -13,7 +13,8 @@ use al_gui::view::analysis_screen::{ALIGNMENTS_KEY, EVENTS_KEY, EVENTS_NOTE_KEY}
 use al_gui::view::desktop::{DESKTOP_KEY, RESUME_KEY, desktop_screen};
 use al_gui::view::run_screen::JOBS_KEY;
 use al_gui::view::screen::{
-    SEEK_KEY, SPECTROGRAM_KEY, SPECTROGRAM_PANEL_KEY, WAVEFORM_KEY, source_screen,
+    SEEK_KEY, SPECTROGRAM_KEY, SPECTROGRAM_PANEL_KEY, WAVEFORM_KEY, ZOOM_IN_KEY, ZOOM_OUT_KEY,
+    ZOOM_RESET_KEY, source_screen,
 };
 use al_gui::view::workspace::{WORKSPACE_KEY, WORKSPACE_TAB_COUNT, workspace_screen};
 use al_service::dataset::DatasetSession;
@@ -32,6 +33,7 @@ use ruviform_ui_test::{
 };
 use serde_json::{Value, json};
 
+use super::production::{ProductionTimeline, route_seek_intents, route_zoom_intents};
 use super::{fixture_view, make_job};
 
 /// AL product namespace の scenario/case ID。
@@ -165,6 +167,82 @@ pub fn source_seek_scenario(
         intents,
         snapshot,
     })
+}
+
+/// component key の Button を `Invoke` し、binding-minted intent を返す。
+/// driver 非依存の小さな helper で、zoom button などの単発操作に使う。
+///
+/// # Errors
+/// target 解決・capability pre-flight・port 操作の `ScenarioError`。
+pub fn invoke_component_scenario(
+    gui: &mut impl SemanticGuiTest,
+    window: WindowId,
+    key: &str,
+) -> Result<(ScenarioTarget, Vec<MintedIntent>), ScenarioError> {
+    let key = ComponentKey::from(key);
+    let target = gui.resolve_target(&TargetQuery::new(window, al_view()).component(key.clone()))?;
+    gui.require_capabilities(&BTreeSet::from([ScenarioCapability::SemanticAction]))?;
+    gui.perform(&target, GuiAction::Invoke { key })?;
+    gui.settle()?;
+    Ok((target, gui.drain_intents()))
+}
+
+/// 長尺 production fixture に対して Seek Commit → zoom clamp の
+/// driver-neutral scenario を実行し、report 用 evidence を返す。
+/// adapter は初期 spec を mount 済みであること。intent は両方の
+/// adapter が発行し、適用は production `DesktopSession` へ routing する。
+///
+/// # Errors
+/// port 操作、production routing、viewport/zoom oracle の不一致。
+pub fn production_timeline_scenario(
+    gui: &mut impl SemanticGuiTest,
+    fixture: &mut ProductionTimeline,
+    window: WindowId,
+) -> Result<(ScenarioTarget, Value), String> {
+    let outcome = source_seek_scenario(gui, window, 15.0)
+        .map_err(|error| format!("source seek scenario: {error}"))?;
+    let routed = route_seek_intents(fixture, window, &outcome.intents)?;
+    if routed.evidence["projection"]["viewport_s"] != json!([10.0, 20.0])
+        || routed.evidence["projection"]["audio_frames"] != json!([480_000, 960_000])
+    {
+        return Err(format!(
+            "unexpected seek viewport evidence: {}",
+            routed.evidence["projection"]
+        ));
+    }
+
+    let mut zooms = Vec::new();
+    for (key, width, reprojected) in [
+        (ZOOM_IN_KEY, 5.0, true),
+        (ZOOM_IN_KEY, 2.5, true),
+        (ZOOM_RESET_KEY, 10.0, true),
+        (ZOOM_OUT_KEY, 20.0, true),
+        (ZOOM_OUT_KEY, 30.0, true),
+        // duration clamp で変化が無い操作は receipt applied でも再射影しない。
+        (ZOOM_OUT_KEY, 30.0, false),
+    ] {
+        let (_target, intents) = invoke_component_scenario(gui, window, key)
+            .map_err(|error| format!("invoke {key}: {error}"))?;
+        let routed_zoom = route_zoom_intents(fixture, window, &intents)
+            .map_err(|error| format!("production zoom routing {key}: {error}"))?;
+        if routed_zoom.evidence["width_after_s"] != json!(width)
+            || routed_zoom.evidence["reprojected"] != json!(reprojected)
+        {
+            return Err(format!(
+                "unexpected zoom evidence for {key}: {}",
+                routed_zoom.evidence
+            ));
+        }
+        zooms.push(routed_zoom.evidence);
+    }
+
+    Ok((
+        outcome.target,
+        json!({
+            "seek": routed.evidence,
+            "zooms": zooms,
+        }),
+    ))
 }
 
 /// `MintedIntent` の `CommandIntent::Action` を

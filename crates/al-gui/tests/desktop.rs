@@ -624,6 +624,30 @@ fn command_intent_on(target: &str, id: &str, action: &str, params: serde_json::V
     )
 }
 
+fn gesture_intent(kind: &str, id: &str, plain: f64) -> Intent {
+    let mut intent = json!({
+        "kind": kind,
+        "target": command::TIMELINE_SEEK_TARGET,
+        "control_id": "timeline-seek",
+        "sequence": 1,
+        "gesture_id": "gesture-1",
+    });
+    if kind == "cancel" {
+        intent["reason"] = json!("explicit");
+    } else {
+        intent["value"] = json!({ "plain": plain, "normalized": 0.5 });
+    }
+    Intent::new(
+        id,
+        command::COMMAND_INTENT_OP,
+        json!({
+            "command_id": id,
+            "expect_receipt": true,
+            "intent": intent,
+        }),
+    )
+}
+
 fn action_on(window: WindowId, intent: Intent) -> DriverEvent {
     DriverEvent::Windowed {
         window,
@@ -687,6 +711,106 @@ fn rejected_selection_keeps_the_previous_job() {
     assert_eq!(session.selected_job(), None);
     assert!(!session.take_projection_dirty());
     assert_eq!(reply(&driver, w, "s2").map(|(ok, _)| ok), Some(false));
+}
+
+#[test]
+fn seek_commit_receipt_adopts_the_position_and_marks_only_the_commit_dirty() {
+    let dir = TempDir::new("al-gui-desktop-seek-commit");
+    let base = dir.join("jobs");
+    common::make_job(&base, &dir.join("cap.wav"));
+    let mut rt = UiRuntime::new(DataRegistry::new());
+    rt.register_service(AlGuiService::with_base_dir(&base))
+        .expect("al-gui service");
+    let mut session = DesktopSession::new(rt);
+    let mut driver = FakeDriver::new();
+    let w = ready_window(&mut session, &mut driver);
+
+    driver.inject(action_on(w, gesture_intent("commit", "g1", 15.0)));
+    pump(&mut session, &mut driver);
+
+    let (ok, data) = reply(&driver, w, "g1").expect("receipt for g1");
+    assert!(ok);
+    assert_eq!(
+        data,
+        Some(json!({ "status": "applied", "position_s": 15.0 }))
+    );
+    assert_eq!(session.timeline().seek_position_s(), 15.0);
+    assert!(session.take_projection_dirty());
+    assert!(!session.take_projection_dirty());
+}
+
+#[test]
+fn seek_lifecycle_gestures_and_rejected_commit_do_not_touch_the_projection() {
+    let dir = TempDir::new("al-gui-desktop-seek-lifecycle");
+    let base = dir.join("jobs");
+    common::make_job(&base, &dir.join("cap.wav"));
+    let mut rt = UiRuntime::new(DataRegistry::new());
+    rt.register_service(AlGuiService::with_base_dir(&base))
+        .expect("al-gui service");
+    let mut session = DesktopSession::new(rt);
+    let mut driver = FakeDriver::new();
+    let w = ready_window(&mut session, &mut driver);
+
+    for (id, kind) in [("g1", "begin"), ("g2", "preview"), ("g3", "cancel")] {
+        driver.inject(action_on(w, gesture_intent(kind, id, 15.0)));
+    }
+    driver.inject(action_on(w, gesture_intent("commit", "g4", -1.0)));
+    pump(&mut session, &mut driver);
+
+    for id in ["g1", "g2", "g3"] {
+        assert_eq!(reply(&driver, w, id).map(|(ok, _)| ok), Some(true), "{id}");
+    }
+    assert_eq!(reply(&driver, w, "g4").map(|(ok, _)| ok), Some(false));
+    assert_eq!(session.timeline().seek_position_s(), 0.0);
+    assert!(!session.take_projection_dirty());
+}
+
+#[test]
+fn timeline_zoom_actions_adopt_width_and_clamp_to_the_duration() {
+    let dir = TempDir::new("al-gui-desktop-zoom");
+    let base = dir.join("jobs");
+    common::make_job(&base, &dir.join("cap.wav"));
+    let mut rt = UiRuntime::new(DataRegistry::new());
+    rt.register_service(AlGuiService::with_base_dir(&base))
+        .expect("al-gui service");
+    let mut session = DesktopSession::new(rt);
+    let mut driver = FakeDriver::new();
+    let w = ready_window(&mut session, &mut driver);
+    let zoom = |id: &str, action: &str| {
+        action_on(
+            w,
+            command_intent_on(
+                command::TIMELINE_TARGET,
+                id,
+                action,
+                json!({ "duration_s": 30.0 }),
+            ),
+        )
+    };
+
+    driver.inject(zoom("z1", command::ACTION_ZOOM_IN));
+    pump(&mut session, &mut driver);
+    assert_eq!(session.timeline().zoom_width_s(), 5.0);
+    assert!(session.take_projection_dirty());
+
+    driver.inject(zoom("z2", command::ACTION_ZOOM_OUT));
+    driver.inject(zoom("z3", command::ACTION_ZOOM_RESET));
+    pump(&mut session, &mut driver);
+    assert_eq!(session.timeline().zoom_width_s(), 10.0);
+    assert!(session.take_projection_dirty());
+
+    driver.inject(action_on(
+        w,
+        command_intent_on(
+            command::TIMELINE_TARGET,
+            "z4",
+            command::ACTION_ZOOM_IN,
+            json!({}),
+        ),
+    ));
+    pump(&mut session, &mut driver);
+    assert_eq!(reply(&driver, w, "z4").map(|(ok, _)| ok), Some(false));
+    assert!(!session.take_projection_dirty());
 }
 
 #[test]

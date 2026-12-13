@@ -20,9 +20,10 @@ use serde_json::json;
 
 use super::job::{JobRow, RunOutcome};
 use super::run_screen::{RUN_PANEL_KEY, job_list, run_screen};
-use super::workspace::workspace_screen;
+use super::workspace::workspace_screen_with_navigation;
 use super::{ViewError, button, panel, tabs, unavailable};
 use crate::command;
+use crate::timeline::TimelineNavigation;
 
 /// 画面全体(Tabs)の key。
 pub const DESKTOP_KEY: &str = "desktop";
@@ -43,8 +44,19 @@ pub const TAB_COUNT: usize = 3;
 
 /// `base_dir` 配下の job 一覧(Jobs)と、`job` の Run 結果(Run)・dataset(Dataset)を
 /// 3 つの tab に写した `ViewSpec`。`base_dir` が無い場合は全 tab が理由を示す。
+/// timeline navigation は初期値を使う。
 #[must_use]
 pub fn desktop_screen(base_dir: Option<&Path>, job: Option<&JobId>) -> ViewSpec {
+    desktop_screen_with_navigation(base_dir, job, &TimelineNavigation::default())
+}
+
+/// timeline navigation が導く viewport で Dataset tab を射影する。
+#[must_use]
+pub fn desktop_screen_with_navigation(
+    base_dir: Option<&Path>,
+    job: Option<&JobId>,
+    navigation: &TimelineNavigation,
+) -> ViewSpec {
     let service = base_dir.map(JobService::new);
     let s = service.as_ref();
     tabs(
@@ -64,7 +76,7 @@ pub fn desktop_screen(base_dir: Option<&Path>, job: Option<&JobId>) -> ViewSpec 
             (
                 DATASET_TAB_KEY,
                 "Dataset",
-                or_unavailable(DATASET_PANEL_KEY, dataset_panel(s, job)),
+                or_unavailable(DATASET_PANEL_KEY, dataset_panel(s, job, navigation)),
             ),
         ],
     )
@@ -119,7 +131,11 @@ fn run_panel(service: Option<&JobService>, job: Option<&JobId>) -> Result<ViewSp
     run_screen(&RunOutcome::from_manifest(&inspection.manifest), actions)
 }
 
-fn dataset_panel(service: Option<&JobService>, job: Option<&JobId>) -> Result<ViewSpec, ViewError> {
+fn dataset_panel(
+    service: Option<&JobService>,
+    job: Option<&JobId>,
+    navigation: &TimelineNavigation,
+) -> Result<ViewSpec, ViewError> {
     let service = service.ok_or_else(base_dir_unset)?;
     let inspection = inspect(Some(service), job)?;
     let input = inspection
@@ -128,5 +144,5 @@ fn dataset_panel(service: Option<&JobService>, job: Option<&JobId>) -> Result<Vi
         .first()
         .ok_or_else(|| ViewError::NotFound("job has no input".into()))?;
     let session = service.open_dataset(job.ok_or_else(no_job_selected)?)?;
-    workspace_screen(&session, input.input_id.as_str())
+    workspace_screen_with_navigation(&session, input.input_id.as_str(), navigation)
 }

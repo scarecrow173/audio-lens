@@ -25,6 +25,17 @@ pub const ACTION_RESUME: &str = "resume";
 pub const ACTION_CANCEL: &str = "cancel";
 /// Tab の選択(params: `{"index": n}`)。action 名は ruviform の契約どおり。
 pub const ACTION_TAB_SELECT: &str = TAB_SELECT_ACTION;
+/// timeline zoom 操作の論理 target。
+pub const TIMELINE_TARGET: &str = "al.timeline";
+/// timeline seek control の論理 target。playback/transport ではなく
+/// navigation viewport の語彙とする。
+pub const TIMELINE_SEEK_TARGET: &str = "al.timeline.seek";
+/// zoom-in(params: `{"duration_s": n}`)。
+pub const ACTION_ZOOM_IN: &str = "zoom-in";
+/// zoom-out(params: `{"duration_s": n}`)。
+pub const ACTION_ZOOM_OUT: &str = "zoom-out";
+/// zoom reset(params: `{"duration_s": n}`)。
+pub const ACTION_ZOOM_RESET: &str = "zoom-reset";
 
 /// `Action` intent の target・action・params。
 pub struct Action {
@@ -37,10 +48,17 @@ pub struct Action {
 }
 
 /// `rvf.ui.command.v1` の params(`{command_id, expect_receipt, intent}`)から
+/// gesture/action を含む `CommandIntent` を取り出す。
+#[must_use]
+pub fn decode_intent(params: &Value) -> Option<CommandIntent> {
+    serde_json::from_value::<CommandIntent>(params.get("intent")?.clone()).ok()
+}
+
+/// `rvf.ui.command.v1` の params(`{command_id, expect_receipt, intent}`)から
 /// `Action` を取り出す。Action 以外の gesture intent は `None`。
 #[must_use]
 pub fn decode_action(params: &Value) -> Option<Action> {
-    match serde_json::from_value::<CommandIntent>(params.get("intent")?.clone()).ok()? {
+    match decode_intent(params)? {
         CommandIntent::Action {
             target,
             action,
