@@ -197,6 +197,19 @@ repin は「candidate 生成→review→昇格」の 2 段階で行う。
    - pipeline cell の `fingerprint` map が cell 毎に存在し、
      ファイル数が container 差を反映しているか(AVI は video
      由来 artifact で WAV/MP4 より多い)
+   - fingerprint value mismatch は file 単位で全件分類し、
+     pin 名・frozen 値・現行値・判定根拠を evidence に残す。
+     decoder/feature provenance の version/revision stamp
+     だけの差分は `stamp`、既存 measurement/decision/lag/
+     time map の意味論が変わる差分は `behavioral` として
+     扱う。artifact semantic への意図的な追加(例: 新しい
+     feature record)も fingerprint 上は behavioral drift
+     だが、対応する実装 PR/Issue と reverse-check(追加要素と
+     provenance stamp を除いた残りが pin と一致する)で既存
+     内容に差がないことを示せる場合は、承認根拠を evidence
+     に記録した上で repin してよい。原因不明または意図しない
+     behavioral drift を含む場合は baseline を昇格せず、
+     consumer 回帰として escalation する
 3. 昇格: candidate を pin path へ複写し `approval` を記入する
    (`kind`/`promoted_by`/`promoted_at`/`note` — 事由と環境差分
    を書く)。`approval: null` のままの baseline は gate が

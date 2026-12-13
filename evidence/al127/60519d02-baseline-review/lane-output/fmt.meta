@@ -1,0 +1,5 @@
+command=mise run fmt
+exit_code=0
+start_utc=2026-12-13T14:14:11Z
+end_utc=2026-12-13T14:14:14Z
+wall_ms=2783

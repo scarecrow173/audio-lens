@@ -1,0 +1,5 @@
+command=mise run check-ruviform-lock
+exit_code=0
+start_utc=2026-12-13T13:04:21Z
+end_utc=2026-12-13T13:04:22Z
+wall_ms=1220

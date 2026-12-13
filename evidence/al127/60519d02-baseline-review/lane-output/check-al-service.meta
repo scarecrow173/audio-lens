@@ -1,0 +1,5 @@
+command=mise run check al-service
+exit_code=0
+start_utc=2026-12-13T14:21:01Z
+end_utc=2026-12-13T14:21:18Z
+wall_ms=17766
