@@ -1,0 +1,269 @@
+{
+  "schema": "al274-wav-pcm-conv-assurance-boundary-closeout-ledger/v1",
+  "slice_type": "docs/matrix assurance-boundary closeout",
+  "source_analysis": {
+    "pr": 450,
+    "path": "evidence/al274-next-boundary3/boundary-analysis.md",
+    "selected_slice": "wav-pcm-conv-assurance-boundary-closeout"
+  },
+  "base_head_sha": "4a1261dd21b77c55e5ee49bdd43edfc1afb98527",
+  "base_note": "origin/main immediately after PR #450 merge; fetched and confirmed equal before edits",
+  "runtime_assurance_delta": "none",
+  "production_behavior_changed": false,
+  "new_proof_harnesses": 0,
+  "runner_or_mise_task_changed": false,
+  "cargo_lock_changed": false,
+  "ruviform_rev_changed": false,
+  "matrix_counts": {
+    "canonical": 247,
+    "local": 228,
+    "legacy": 19,
+    "spike_excluded": 12,
+    "proptest": 14,
+    "deterministic": 23,
+    "properties": 30,
+    "rebaselined": false,
+    "baseline_metadata_sha": "4a1261dd21b77c55e5ee49bdd43edfc1afb98527"
+  },
+  "cost_smoke": {
+    "groups": 111,
+    "selected_members": 228,
+    "errors": 0,
+    "mode": "print-plan only"
+  },
+  "properties": {
+    "WAV-PCM-CONV-007": {
+      "overall": "Required/NotRun",
+      "proven_bounded_local": [
+        "decode scalar helpers on fixed byte storage",
+        "writer scalar encode on native-scale f64 bit domain",
+        "decode_samples fixed stereo 2 frame stream-order",
+        "decode_samples shape enum groups covering 19 shapes of the channels×frames≤8 grid; fixed stereo (2,2) stream-order proofs complete all 20",
+        "decode_samples concrete representative mid-frame reject",
+        "WavWriter fixed stereo 2 frame stream-order"
+      ],
+      "measured_infeasible": [
+        "mono Ok-path symbolic bounded sample count decode",
+        "symbolic bounded data length",
+        "symbolic fmt field integration",
+        "unsupported fmt decode_samples integration rejection"
+      ],
+      "deferred": [
+        "channels×frames>8 additional shape enumeration, including product 9..=10 fallback",
+        "concrete invalid-layout variant matrix (ZeroLayout/BlockAlignMismatch/ByteRateMismatch) propagation through sample_layout/decode_samples as a formal proof/exact reason matrix",
+        "arbitrary channel/frame counts and arbitrary-length streams",
+        "stream-level full byte domain",
+        "dynamic Vec, parser whole-call, diagnostics, I/O, allocation, public API no-panic",
+        "writer error/pad/backend paths",
+        "reader-side arbitrary byte inputs"
+      ],
+      "accepted_residual": [
+        "NaN sign/payload/quiet bit changes in f32↔f64 precision conversion; NaN classification remains required"
+      ],
+      "product_contract_gap": [
+        "transparent same-format transfer API absence",
+        "PcmU8/PcmS8 writer variant absence"
+      ]
+    },
+    "WAV-ROUNDTRIP-010": {
+      "overall": "Required/NotRun",
+      "proven_bounded_local": [
+        "WavWriter fixed stereo 2 frame stream-order",
+        "WavWriter→decode_wav fixed stereo round-trip: s16/s24/s32/f32 2 frames, f64 1 frame"
+      ],
+      "measured_infeasible": ["f64 stereo 2 frame round-trip"],
+      "deferred": [
+        "arbitrary channel/frame counts and arbitrary-length streams",
+        "writer error/pad/backend paths",
+        "reader-side arbitrary byte inputs",
+        "Vec growth and parser whole-call",
+        "diagnostics, I/O, allocation, public API no-panic"
+      ],
+      "accepted_residual": [
+        "NaN sign/payload/quiet bit changes in f32↔f64 precision conversion; NaN classification remains required"
+      ],
+      "product_contract_gap": [
+        "transparent same-format transfer API absence",
+        "PcmU8/PcmS8 writer variant absence"
+      ],
+      "required_assurance": "Property Tested primary + selective Bounded Exhaustive"
+    }
+  },
+  "matrix_changes": {
+    "generator": "evidence/al274-kani-coverage-matrix/build-matrix.mjs",
+    "validator": "evidence/al274-kani-coverage-matrix/validate-matrix.mjs",
+    "generated": [
+      "evidence/al274-kani-coverage-matrix/coverage-matrix.json",
+      "evidence/al274-kani-coverage-matrix/coverage-matrix.md"
+    ],
+    "new_property_field": "assurance_boundary_closeout",
+    "validator_enforcement": [
+      "exact closeout keys",
+      "runtime_assurance_delta=none",
+      "closeout evidence existence",
+      "per-property measured-infeasible/proven tokens",
+      "NaN accepted residual token",
+      "product-contract gap tokens",
+      "overall Required/NotRun token",
+      "unproven_scope exact match",
+      "deferred_scope exact match and no measured-infeasible contamination"
+    ],
+    "nan_wording_normalization": "Accepted residual is described as NaN sign/payload/quiet bit change in precision conversion. The generated matrix also clarifies the existing generic/MP4 wording; MP4 verdict, proof scope, and runtime assurance are unchanged."
+  },
+  "documents_synchronized": [
+    "docs/specs/formal-verification.md",
+    "docs/specs/formal-verification-boundary.md",
+    "docs/knowledge/formal-verification.md",
+    ".agents/skills/verify-audio-lens/SKILL.md",
+    "evidence/al274-kani-coverage-matrix/README.md"
+  ],
+  "overclaim_sweep": {
+    "path": "evidence/al274-wav-pcm-conv-assurance-boundary-closeout/overclaim-sweep.log",
+    "added_lines_scanned": 542,
+    "pattern_hits": 20,
+    "overclaims_found": 0,
+    "result": "hits are bounded-scope statements or negative measured-infeasible/Deferred/NotRun context"
+  },
+  "verification": {
+    "fmt": {
+      "command": "mise run fmt",
+      "exit_code": 0,
+      "result": "Pass"
+    },
+    "cost_smoke": {
+      "command": "mise run measure-formal-cost-smoke",
+      "exit_code": 0,
+      "result": "Pass",
+      "baseline_byte_identical": true
+    },
+    "matrix_validate": {
+      "command": "mise exec -- node evidence/al274-kani-coverage-matrix/validate-matrix.mjs",
+      "exit_code": 0,
+      "result": "Pass"
+    },
+    "node_check": {
+      "command": "mise exec -- node --check build-matrix.mjs and validate-matrix.mjs",
+      "exit_code": 0,
+      "result": "Pass"
+    },
+    "matrix_regeneration_determinism": {
+      "exit_code": 0,
+      "result": "Pass"
+    },
+    "rust_lane": {
+      "result": "NotRun",
+      "reason": "docs/matrix/evidence-only closeout; no production/test/proof code changed"
+    },
+    "kani_lane": {
+      "result": "NotRun",
+      "reason": "no new or modified proof harness/runner semantics; closeout adds no Kani target"
+    },
+    "runtime_verification": {
+      "result": "NotRun",
+      "reason": "no runtime behavior change"
+    },
+    "controlled_228_member_pack": {
+      "result": "NotRun",
+      "reason": "existing measurement gap; this slice does not re-measure or interpolate selective lanes"
+    },
+    "prek": {
+      "command": "mise exec -- prek run --files",
+      "exit_code": 0,
+      "result": "Pass",
+      "note": "initial biome formatting was incorporated; final run passed all hooks"
+    },
+    "final_audit": {
+      "exit_code": 0,
+      "result": "Pass",
+      "path": "evidence/al274-wav-pcm-conv-assurance-boundary-closeout/final-audit.log"
+    }
+  },
+  "notrun_entries": [
+    "Kani lane",
+    "Rust build/test lane",
+    "Runtime Verification",
+    "controlled 228-member assurance pack re-measurement",
+    "WAV-PCM-CONV-007 overall Required/NotRun",
+    "WAV-ROUNDTRIP-010 overall Required/NotRun",
+    "transparent transfer public API design and connection Required/NotRun",
+    "arbitrary-length production correspondence Required/NotRun"
+  ],
+  "separate_proposals_not_implemented": [
+    "transparent same-format transfer API design",
+    "arbitrary-length theorem/model plus production correspondence",
+    "production restructuring for symbolic fmt/data-length verification",
+    "PcmU8/PcmS8 writer variants",
+    "controlled 228-member assurance pack re-measurement"
+  ],
+  "artifacts": [
+    "closeout.md",
+    "verification.md",
+    "actions.jsonl",
+    "ledger.json",
+    "environment.txt",
+    "fmt.log",
+    "cost-smoke.log",
+    "validate-matrix.log",
+    "node-check.log",
+    "build-matrix.log",
+    "build-matrix-determinism.log",
+    "overclaim-sweep.log",
+    "cost-smoke.baseline.log",
+    "validate-matrix.baseline.log",
+    "final-audit.log",
+    "prek.log",
+    "artifact-consistency.log",
+    "build-matrix.review-fix.log",
+    "build-matrix-determinism.review-fix.log",
+    "validate-matrix.review-fix.log",
+    "node-check.review-fix.log",
+    "cost-smoke.review-fix.log",
+    "fmt.review-fix.log",
+    "fact-sweep.review-fix.log",
+    "overclaim-sweep.review-fix.log",
+    "final-audit.review-fix.log",
+    "prek.review-fix.log"
+  ],
+  "judge_review_corrections": {
+    "source": "PR #451 judge review corrections on the same branch",
+    "width8_measured_infeasible_attribution": {
+      "corrected_fact": "the incomplete 556886 ms / about 26 GiB width8 lane was kani-canary-k9w, K=9 per-width storage; no width8 K=12 measurement is claimed",
+      "evidence": [
+        "evidence/al274-wav-decode-bounded-length/verification.md",
+        "evidence/al274-wav-decode-bounded-length/kani-canary-k9w/verdict.json"
+      ]
+    },
+    "shape_enum_ownership": "shape enum groups cover 19 shapes of the channels×frames≤8 grid; fixed stereo (2,2) stream-order proofs complete all 20",
+    "invalid_layout_residual": {
+      "classification": "Deferred",
+      "scope": "decode_samples formal proof/exact reason matrix for concrete ZeroLayout/BlockAlignMismatch/ByteRateMismatch propagation",
+      "owned_separately": [
+        "validate_wav_sample_layout scalar exact complement (WAV-PCM-LAYOUT-006)",
+        "sample_layout error mapping native unit regression",
+        "zero sample_rate/block_align mismatch parser-level malformed native unit examples"
+      ]
+    },
+    "roundtrip_required_assurance": "Property Tested primary + selective Bounded Exhaustive; method remains proptest primary + bounded Kani round-trip selective local",
+    "validator_enforcement_added": [
+      "width8 measured-infeasible attribution uses K=9 and rejects width8 K=12",
+      "shape enum boundary must state 19 shapes plus fixed stereo (2,2)",
+      "invalid-layout residual variants must be explicitly classified",
+      "WAV-ROUNDTRIP-010 required assurance vocabulary must match the canonical wording"
+    ],
+    "validation": {
+      "matrix_regeneration": "Pass",
+      "matrix_regeneration_determinism": "Pass",
+      "matrix_validate": "Pass",
+      "node_check": "Pass",
+      "cost_smoke": "Pass: print-plan only, 111 groups / 228 members / 0 errors",
+      "fmt": "Pass",
+      "fact_sweep": "Pass: 424 files scanned, 0 width8-K12 or all-20-shape misattribution hits",
+      "overclaim_sweep": "Pass: 78 added lines, 13 pattern hits, 0 overclaims",
+      "prek": "Pass",
+      "final_audit": "Pass",
+      "kani_lane": "NotRun: docs/matrix/evidence-only correction, no proof or runner semantics changed",
+      "rust_lane": "NotRun: no production/test code changed",
+      "runtime_verification": "NotRun: no runtime behavior changed"
+    }
+  }
+}

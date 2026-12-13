@@ -1,0 +1,9 @@
+base_head_sha: 4a1261dd21b77c55e5ee49bdd43edfc1afb98527
+branch: scarecrow173/al274-pcm-conv-closeout
+origin_main: 4a1261dd21b77c55e5ee49bdd43edfc1afb98527
+OS: MINGW64_NT-10.0-26300 DESKTOP-NH00KUI 3.6.7-fb42d713.x86_64 2026-03-29 11:44 UTC x86_64 Msys
+mise: 2026.11.2 windows-x64 (2026-11-05)
+node: v26.12.1
+rustc: rustc 1.99.0 (b940084d7 2026-09-28)
+kani: NotRun（本 slice は新規 proof 変更なしの docs/matrix closeout）
+cbmc: NotRun（同上）

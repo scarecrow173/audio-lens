@@ -10,7 +10,7 @@ const mp4TheoremEvidence = "evidence/al274-mp4-arbitrary-length-theorem";
 const mp4CopyModelEvidence = "evidence/al274-mp4-c1-c2-arbitrary-theorem";
 const mp4TableMapModelEvidence = "evidence/al274-mp4-c1-table-map-arbitrary";
 const mp4CallerLoopModelEvidence = "evidence/al274-mp4-c1-caller-loop-induction";
-const baseline = "3d117bafbb2d69ddb78baa8f98c59bffa4664ed0";
+const baseline = "4a1261dd21b77c55e5ee49bdd43edfc1afb98527";
 const runnerPath = "tools/run-formal-kani.mjs";
 const runner = fs.readFileSync(path.join(repo, runnerPath), "utf8");
 const priorMatrixPath = path.join(repo, outDir, "coverage-matrix.json");
@@ -626,7 +626,7 @@ const groupMeta = {
     ],
     "sample_layout/validate_wav_sample_layout の error 優先順位（supported→zero→align→rate→mid-frame）と MediaError variant/reason 写像、decode_wav/read_wav_range→decoded()→decode_samples の呼び出し経路が同じ production seam を使い、sample_format/codec・frame alignment・error kind/message を変えないこと",
     [
-      "mono Ok-path の symbolic bounded sample count decode（count∈[0,K]）— K=12/10/9 canary で width24 が 600s timeout（RSS 約 22〜29GB 実測）、per-width storage でも 26GB@4min、width8 も 557s 未完了。measured-infeasible",
+      "mono Ok-path の symbolic bounded sample count decode（count∈[0,K]）— K=12/10/9 canary で width24 が 600s timeout（RSS 約 22〜29GB 実測）、K=9 per-width storage でも width8 が 556886ms・約26GiB で未完了 exit。measured-infeasible",
       "channels≥2 の arbitrary length Ok-path（block_align≥2w の受理→decode 合成）",
       "channels×frames>8 の shape・channels≥9・frames≥9・product>8 内部形状への一般化（shape enum band の residual）",
       "fmt 全 bit pattern・unsupported fmt の decode_samples 統合拒否（format! 構築 reason が solver budget 超過を実測）・symbolic fmt field（is_multiple_of の symbolic block_align 除数で solver timeout を実測）",
@@ -3308,6 +3308,94 @@ for (const r of rows)
       proofByProperty.get(id).push(r.harness);
     }
   }
+const wavSharedDeferredResiduals = [
+  "任意 channel/frame 数・任意長 sample 列・任意長 stream",
+  "stream 層の full byte domain(alphabet 外 byte 値・symbolic content)",
+  "dynamic Vec growth/allocation 一般",
+  "parser integration whole-call/chunk scan integration",
+  "diagnostics",
+  "I/O",
+  "allocation",
+  "公開 API 全体 no-panic",
+  "writer error/pad/backend 経路(write_samples length error・new parameter error・finish size limit・pad byte・Cursor 以外 backend・seek/write error)",
+  "reader 方向の任意 byte 列入力(corruption/partial/unknown chunk 順序)",
+];
+const wavAcceptedNanResiduals = [
+  "f32↔f64 precision conversion での NaN sign/payload/quiet bit の変化。NaN 分類は維持し、transparent same-format transfer へは適用しない",
+];
+const wavProductContractGaps = [
+  "transparent same-format transfer API の不在。公開 API 設計と全 bit/frame/channel 順接続検証は Required/NotRun",
+  "PcmU8/PcmS8 writer variant の不在",
+];
+const assuranceBoundaryCloseout = {
+  "WAV-PCM-CONV-007": {
+    evidence_path: "evidence/al274-wav-pcm-conv-assurance-boundary-closeout/closeout.md",
+    runtime_assurance_delta: "none",
+    proven_bounded_local: [
+      "u8/s16/s24/s32/f32/f64 decode scalar helper: fixed byte storage 全 bit pattern",
+      "s16/s24/s32/f32/f64 writer scalar encode: native-scale f64 全 bit pattern",
+      "decode_samples 固定 stereo 2 frame × 6 layout stream-order(alphabet byte domain)と mid-frame reject",
+      "decode_samples bounded shape enum: channels×frames≤8 grid のうち (2,2) を除く 19 shape × 全 6 supported layout concrete fmt と shape fault mid-frame edge。(2,2) は固定 stereo stream-order proof が所有し、合わせて全 20 shape",
+      "decode_samples concrete representative mid-frame reject: channels{1,2,3}×6 layout、len=frame_bytes+1（frame_bytes=1 degenerate case を除く 17 case）",
+      "WavWriter 固定 stereo 2 frame × 5 encoding stream-order",
+    ],
+    measured_infeasible: [
+      "mono Ok-path symbolic bounded sample count decode(count∈[0,12]): width24 K=12/10/9 canary は 600 s timeout・RSS 約22〜29 GiB。K=9 per-width storage でも width8 は 556886 ms・約26 GiB で未完了 exit し、K=12 目標は viable でなかった",
+      "symbolic bounded data length: symbolic slice offset cost が 4 GiB budget を超えたため concrete representative reject(len=frame_bytes+1)に限定",
+      "symbolic fmt field の decode_samples 統合: is_multiple_of(block_align) の symbolic divisor が solver timeout",
+      "unsupported fmt の decode_samples 統合拒否: format! reason が 600 s・約4.6 GiB",
+    ],
+    deferred: [
+      "channels×frames>8 の追加 shape enumeration(product 9..=10 fallback を含む。production decode loop に channel/frame shape 分岐がなく限界効用が低い)",
+      "concrete invalid-layout variant matrix(ZeroLayout/BlockAlignMismatch/ByteRateMismatch)の sample_layout/decode_samples 統合 propagation。validate_wav_sample_layout scalar exact complement、sample_layout error mapping、zero sample_rate/block_align mismatch の parser-level malformed 例は既存 native unit regression が所有するが、decode_samples を通る formal proof/exact reason matrix は未所有",
+      ...wavSharedDeferredResiduals,
+    ],
+    accepted_residual: wavAcceptedNanResiduals,
+    product_contract_gap: wavProductContractGaps,
+    required_notrun: [
+      "WAV-PCM-CONV-007 overall は Required/NotRun",
+      "transparent transfer 公開 API の設計と接続検証は Required/NotRun",
+      "任意長 production 対応は Required/NotRun。whole-call symbolic proof で直接閉じる範囲は Deferred に分類する",
+    ],
+  },
+  "WAV-ROUNDTRIP-010": {
+    evidence_path: "evidence/al274-wav-pcm-conv-assurance-boundary-closeout/closeout.md",
+    runtime_assurance_delta: "none",
+    proven_bounded_local: [
+      "WavWriter 固定 stereo 2 frame × 5 encoding stream-order",
+      "WavWriter→decode_wav fixed stereo round-trip: s16/s24/s32/f32 は 2 frame、f64 は 1 frame、5 encoding",
+    ],
+    measured_infeasible: [
+      "f64 stereo 2 frame round-trip(4 samples・256 symbolic bit): 600 s timeout。stereo 1 frame は Pass",
+    ],
+    deferred: [
+      "channels×frames>8 の追加 shape enumeration(product 9..=10 fallback を含む。同じ decode path の反復で限界効用が低い)",
+      ...wavSharedDeferredResiduals,
+    ],
+    accepted_residual: wavAcceptedNanResiduals,
+    product_contract_gap: wavProductContractGaps,
+    required_notrun: [
+      "WAV-ROUNDTRIP-010 overall は Required/NotRun",
+      "transparent transfer 公開 API の設計と接続検証は Required/NotRun",
+      "任意長 production 対応は Required/NotRun。whole-call symbolic proof で直接閉じる範囲は Deferred に分類する",
+    ],
+  },
+};
+const requiredAssuranceOverride = {
+  "WAV-ROUNDTRIP-010": "Property Tested primary + selective Bounded Exhaustive",
+};
+const methodOverride = {
+  "WAV-PCM-CONV-007": "Kani bounded local conversion + proptest round-trip",
+  "WAV-ROUNDTRIP-010": "proptest primary + bounded Kani round-trip selective local",
+};
+function closeoutUnproven(closeout) {
+  return [
+    ...closeout.measured_infeasible.map((item) => `Measured-infeasible: ${item}`),
+    ...closeout.deferred.map((item) => `Deferred: ${item}`),
+    ...closeout.required_notrun.map((item) => `Required/NotRun: ${item}`),
+  ];
+}
+
 function allocationFor(id) {
   if (id === "AVI-PCM-005") {
     return {
@@ -3322,43 +3410,29 @@ function allocationFor(id) {
     };
   }
   if (id === "WAV-PCM-CONV-007") {
+    const closeout = assuranceBoundaryCloseout["WAV-PCM-CONV-007"];
     return {
       kani_exhaustive_scope:
-        "decode/encode scalar helper の全 bit pattern に加え、decode_samples の固定 stereo 2 frame × 6 layout stream-order（alphabet byte domain）と mid-frame 拒否、decode_samples の bounded shape enum（channels×frames≤8 の bounded grid を 6 supported layout × shape 群 {channels×frames≤3・channels×frames=4・channels×frames∈{5,6}・channels×frames∈{7,8}} の concrete fmt で decode + 3ch frames1 奇数 block_align の mid-frame fault）、decode_samples の bounded data length（channels{1,2,3}×6 layout の非整列長 mid-frame reject・concrete 代表長 len=frame_bytes+1。mono Ok-path・symbolic bounded len は measured-infeasible で除外）、WavWriter の固定 stereo 2 frame × 5 encoding encode stream-order（全 f64 bit pattern domain）、および WavWriter→decode_wav の固定 stereo round-trip（s16/s24/s32/f32 は 2 frame・f64 は 1 frame）× 5 encoding（全 f64 bit pattern domain）",
+        "decode/encode scalar helper の全 bit pattern、decode_samples の固定 stereo 2 frame × 6 layout stream-order(alphabet byte domain)と mid-frame 拒否、decode_samples の bounded shape enum(channels×frames≤8 grid のうち (2,2) を除く 19 shape × 全 6 supported layout concrete fmt + shape fault mid-frame edge。(2,2) は固定 stereo stream-order proof が所有し、合わせて全 20 shape)、decode_samples の concrete representative bounded data length reject(channels{1,2,3}×6 layout・len=frame_bytes+1・frame_bytes=1 degenerate case を除く 17 case)、WavWriter の固定 stereo 2 frame × 5 encoding stream-order。writer→decode round-trip は WAV-ROUNDTRIP-010 が所有し、本 Property の接続証拠として参照する",
       bounded_model_scope:
-        "decode_samples・WavWriter::write_samples・decode_wav の sample loop/frame interleave/chunk walk は stereo 2-4 samples の固定小 stream と bounded shape enum の channels×frames≤8・全 6 layout concrete fmt、bounded data length の reject の channels≤3・frame_bytes≤24 に固定（round-trip の f64 は 1 frame）。parameter error・pad・任意長・channels×frames>8・channels≥2 の arbitrary length・symbolic fmt field・symbolic data length の受理側 decode（mono count 0..=12 の Ok-path は K=12/10/9 canary で 600s timeout・RSS 約 22〜29GB・per-width storage でも 26GB@4min を実測し measured-infeasible）・mono sample 数>8 の Ok-path は含まない",
+        "decode_samples・WavWriter::write_samples の sample loop/frame interleave は stereo 2 frame・channels×frames≤8・全 6 layout concrete fmt・channels≤3 の representative reject に固定。mono Ok-path symbolic count・symbolic bounded length・symbolic fmt・unsupported fmt integration は measured-infeasible であり、channels×frames>8 の追加列挙と任意長/whole-call 領域は Deferred と分類する",
       proptest_integration_scope:
         "WavWriter→decode_wav round-trip と公開 reader/writer 接続の proptest・deterministic oracle が bounded domain 外を補完する",
       lean_candidate_scope: "任意長 stream・任意 channel/frame 数の帰納証明は本 slice で導入しない",
-      deferred_scope: [
-        ...groupMeta["wav-pcm-stream-order"].unproven_scope,
-        ...groupMeta["wav-decode-shape-enum"].unproven_scope,
-        ...groupMeta["wav-decode-shape-enum-wide"].unproven_scope,
-        ...groupMeta["wav-decode-shape-enum-wider"].unproven_scope,
-        ...groupMeta["wav-decode-bounded-length"].unproven_scope,
-        ...groupMeta["wav-writer-stream-order"].unproven_scope,
-        ...groupMeta["wav-roundtrip"].unproven_scope,
-      ]
-        .filter((s, i, a) => a.indexOf(s) === i)
-        .join("、"),
+      deferred_scope: closeout.deferred.join("、"),
     };
   }
   if (id === "WAV-ROUNDTRIP-010") {
+    const closeout = assuranceBoundaryCloseout["WAV-ROUNDTRIP-010"];
     return {
       kani_exhaustive_scope:
-        "WavWriter→decode_wav の固定 stereo round-trip（s16/s24/s32/f32 は 2 frame・f64 は 1 frame）× 5 encoding（全 f64 bit pattern domain）で、decode_wav の parser plumbing と writer→reader の end-to-end 値合成を所有",
+        "WavWriter→decode_wav の固定 stereo round-trip(s16/s24/s32/f32 は 2 frame・f64 は 1 frame)× 5 encoding(全 f64 bit pattern domain)で、decode_wav の parser plumbing と writer→reader の end-to-end 値合成を所有",
       bounded_model_scope:
-        "channels=2・rate=48000・2-4 samples の固定小 stream（f64 は 600 秒 budget 収束のため 2 samples）。legacy whole-call の symbolic params/Vec sample 負荷を除いた bounded 分割。parameter error・pad・任意長・任意 channel/frame 数は含まない",
+        "channels=2・rate=48000・2-4 samples の固定小 stream(f64 は 600 秒 budget 収束のため 2 samples)。f64 stereo 2 frame domain は measured-infeasible、任意長・任意 channel/frame 数・error/backend/pad 経路は Deferred",
       proptest_integration_scope:
         "writer_output_round_trips_losslessly proptest が任意 params・任意長 sample の round-trip を補完し、deterministic Float32 NaN 例が分類を補完する",
       lean_candidate_scope: "任意長 stream・任意 channel/frame 数の帰納証明は本 slice で導入しない",
-      deferred_scope: [
-        ...groupMeta["wav-roundtrip"].unproven_scope,
-        "clamp/round が効く任意 f64 の値保存（bounded domain は全 f64 bit pattern を網羅するが、変換後整数/float 値の任意 shape 一般化は別 scope）",
-        "PcmU8/PcmS8 writer",
-      ]
-        .filter((s, i, a) => a.indexOf(s) === i)
-        .join("、"),
+      deferred_scope: closeout.deferred.join("、"),
     };
   }
   if (id === "WAV-FMT-005" || id === "WAV-WRITER-009") {
@@ -3448,26 +3522,8 @@ const connectionOverride = {
 const unprovenOverride = {
   "WAV-FMT-005": groupMeta["wav-fmt"].unproven_scope,
   "WAV-WRITER-009": groupMeta["wav-writer-structure"].unproven_scope,
-  "WAV-PCM-CONV-007": [
-    "公開数値経路の固定 Float32 入力は Example Tested Pass。任意入力の合成は未証明",
-    "公開無変換転送 API の設計・接続検証は Required/NotRun",
-    "WAV-WRITER-009 parameter/header/backpatch/padding",
-    "writer/reader round-trip の任意長・任意 channel/frame 数・全 byte domain への一般化（固定 stereo round-trip は s16/s24/s32/f32 が 2 frame・f64 が 1 frame の bounded で Pass）",
-    "data length/frame alignment の任意長・任意 shape への一般化（固定 stereo 2 frame の mid-frame 拒否・shape enum fault の奇数 block_align mid-frame edge・bounded length の channels{1,2,3}×6 layout 非整列長 reject は Pass）",
-    "frame interleaving/sample loop ordering の任意 channel/frame 数・任意長 stream・alphabet 外 byte domain への一般化（decode 側は固定 stereo 2 frame × 6 layout と shape enum の channels×frames≤8 × 全 6 layout concrete fmt、encode 側は固定 stereo 2 frame × 5 encoding が Pass）",
-    "fmt declaration の decode_samples 統合の全 bit pattern 化（shape enum は channels×frames≤8 の 20 shape（product≤4 の 8 shape は wav-decode-shape-enum、product 5..=6 の 6 shape は wav-decode-shape-enum-wide、product 7..=8 の 6 shape は wav-decode-shape-enum-wider）× 全 6 supported layout + fault の bounded、bounded length は channels{1,2,3} の非整列長 reject の bounded で Pass（mono Ok-path の symbolic bounded count decode は K=12/10/9 canary で 600s timeout・RSS 約 22〜29GB・per-width storage でも 26GB@4min を実測し measured-infeasible）。受理判定単体は wav_pcm_layout_validation_exact が全域を所有するが、decode_samples 統合の全域・channels×frames>8・product>8 内部形状・channels≥2 の arbitrary length・symbolic fmt field（is_multiple_of の symbolic block_align 除数で solver timeout を実測）・mono sample 数>8 の Ok-path は未証明）",
-    "dynamic Vec decode/任意長 stream",
-    "chunk scan/parser integration",
-    "diagnostics",
-    "I/O",
-    "allocation",
-    "公開 API 全体 no-panic",
-  ],
-  "WAV-ROUNDTRIP-010": [
-    "公開無変換転送 API は現行の 3 形式にない。将来の設計と全ビット・frame/channel 順の接続検証は Required/NotRun",
-    "固定 stereo round-trip（s16/s24/s32/f32 は 2 frame・f64 は 1 frame）× 5 encoding の bounded round-trip は Kani Pass。任意 channel/frame 数・任意長 sample 列・clamp/round が効く任意 f64 の値保存・PcmU8/PcmS8 writer・reader 方向の任意 byte 列入力は未証明",
-    "legacy whole-call writer_round_trip_* は symbolic params/Vec sample の solver 負荷で canonical timeout（NotRun inventory）",
-  ],
+  "WAV-PCM-CONV-007": closeoutUnproven(assuranceBoundaryCloseout["WAV-PCM-CONV-007"]),
+  "WAV-ROUNDTRIP-010": closeoutUnproven(assuranceBoundaryCloseout["WAV-ROUNDTRIP-010"]),
   "WAV-PCM-LAYOUT-006":
     "data length/frame alignment、PCM conversion、Vec decode、chunk scan、parser integration、diagnostics、I/O、allocation、公開 API 全体 no-panic",
   "WAV-RIFF-002":
@@ -3501,7 +3557,7 @@ const unprovenOverride = {
     "4+ entries",
     "任意長/大容量 stream",
     "multi-chunk end-to-end materialization",
-    "C4 f32 → f64 の NaN sign/payload/quiet bit は Accepted residual。NaN 分類は Required",
+    "C4 f32 → f64 の NaN sign/payload/quiet bit の変化は Accepted residual。NaN 分類は Required",
     "C5 float stream の alphabet 外の位置別の変換・分類保証",
     "channels×frames≤6 の bounded shape enum は Kani Pass（stereo 2 frame は mp4-pcm-decode、product≤4 の残り 7 shape は mp4-pcm-decode-shape-enum、product 5..=6 の 6 shape は mp4-pcm-decode-shape-enum-wide が所有）。channels×frames>6 の shape（channels≥7・frames≥7・product>6 内部形状を含む）の Kani bounded exhaustive proof は未証明（parser oracle で補完）",
     "decode_pcm_bytes の error/accept 境界は channels{0,1,2,3}・frames≤4・data_len≤96 byte の bounded sweep で Kani Pass（mp4-pcm-decode-error が MidSample/MidFrame static reason text・accept の samples.len()/SampleFormat label を所有）。channels≥4・5 frame 以上・任意長 stream・UnsupportedWidth の format! reason text は未証明",
@@ -3562,8 +3618,8 @@ const properties = classification.target_verification_structure.map((p) => ({
   property: p.property,
   requirement_state: p.requirement_state,
   overall_verdict: verdictOverride[p.id] ?? p.current_verdict,
-  required_assurance: p.required_assurance,
-  method: p.method,
+  required_assurance: requiredAssuranceOverride[p.id] ?? p.required_assurance,
+  method: methodOverride[p.id] ?? p.method,
   granularity: p.granularity,
   boundary: p.boundary,
   execution_budget: p.execution_budget,
@@ -3571,6 +3627,7 @@ const properties = classification.target_verification_structure.map((p) => ({
   method_allocation: allocationFor(p.id),
   connection_conditions: connectionOverride[p.id] ?? p.connection_conditions,
   unproven_scope: unprovenOverride[p.id] ?? p.unproven_scope,
+  assurance_boundary_closeout: assuranceBoundaryCloseout[p.id],
 }));
 
 const spikeText =
@@ -3773,6 +3830,14 @@ const matrix = {
       "Deferred",
       "retired-candidate",
     ],
+    residual_classes: [
+      "proven_bounded_local",
+      "measured_infeasible",
+      "deferred",
+      "accepted_residual",
+      "product_contract_gap",
+      "required_notrun",
+    ],
     notes: [
       "requirement stateとverdictは別軸。Property Tested PassとBounded Exhaustive Passを同一視しない",
       "timeout・環境不足・exit 0・CI greenをProof Passとしない",
@@ -3834,7 +3899,7 @@ const matrix = {
         ],
         boundary: "transparent same-format transfer",
         scope:
-          "公開無変換転送 API は現行の 3 形式にない。将来の設計と全ビット・frame/channel 順の接続検証",
+          "公開無変換転送 API は現行の 3 形式にない product-contract gap。将来の設計と全ビット・frame/channel 順の接続検証",
         requirement_state: "Required",
         verdict: "NotRun",
         evidence_path: `${nanEvidence}/verification.md`,
@@ -3950,7 +4015,7 @@ const matrix = {
         "Kani 0.68.0 / CBMC 6.11.0 maps both 0x7f800001 and 0x7fc00001 to f64 0x7ff0000000000001 and back to f32 0x7f800001; equality succeeds only for the former in this pair. Excluded from native NaN bit-preservation assurance, canonical registry and cost pack",
       kani_diagnosis_path: "evidence/al274-native-kani-float-semantics/verification.md",
       remaining:
-        "公開数値経路の固定 Float32 NaN 入力は Example Tested Pass。無変換転送は Required/NotRun。whole-call/dynamic arbitrary length の形式的証明は Deferred",
+        "公開数値経路の固定 Float32 NaN 入力は Example Tested Pass。無変換転送は product-contract gap を伴う Required/NotRun。mono symbolic count・symbolic bounded len・symbolic fmt・unsupported fmt integration・f64 stereo 2 frame round-trip は measured-infeasible。任意長/dynamic Vec/parser whole-call/diagnostics/I/O/allocation は Deferred",
       overall_verdict_note:
         "旧 bit 同一性 assertion は Fail。WAV-PCM-CONV-007 と WAV-ROUNDTRIP-010 は処理境界を適用し Required/NotRun。既存 scalar proof と非 NaN proptest の Pass は宣言範囲のみ",
     },
@@ -4266,7 +4331,7 @@ const matrix = {
           evidence:
             "mp4-pcm-extraction width別 integer proofs + mp4-pcm-float-conversion proofs + fixed stream ordering proofs",
           residual:
-            "f32 → f64 の NaN sign/payload/quiet bit は Accepted residual。NaN → NaN は Required",
+            "f32 → f64 の NaN sign/payload/quiet bit の変化は Accepted residual。NaN → NaN は Required",
         },
         {
           id: "C5 scalar → frame alignment/interleaving",
@@ -4400,11 +4465,28 @@ md += `## Property別の分担\n\n| Property | 要求状態 | 現行 verdict | K
 for (const p of properties) {
   md += `| ${p.id} ${esc(p.property)} | ${p.requirement_state} | ${esc(p.overall_verdict)} | ${esc(p.method_allocation.kani_exhaustive_scope)} / ${esc(p.method_allocation.bounded_model_scope)} | ${esc(p.method_allocation.proptest_integration_scope)} | ${esc(p.method_allocation.lean_candidate_scope)} / ${esc(p.method_allocation.deferred_scope)} | ${esc(p.unproven_scope)} |\n`;
 }
+const closeoutProperties = properties.filter((p) => p.assurance_boundary_closeout);
+if (closeoutProperties.length > 0) {
+  const listCell = (items) => items.map((item) => `- ${esc(item)}`).join("<br>");
+  md += `
+## WAV PCM conversion/round-trip assurance boundary closeout
+
+round-3 boundary analysis に従う再分類であり、新規 proof harness・runner 変更・runtime assurance の増加はない。canonical=247 / local=228 / legacy=19 / spike_excluded=12 / proptest=14 / deterministic=23 / properties=30 を維持する。bounded local Pass を overall Pass に読み替えない。[closeout evidence](../../evidence/al274-wav-pcm-conv-assurance-boundary-closeout/closeout.md)
+
+| Property | proven bounded local evidence | measured-infeasible | deferred | accepted residual | product/contract gap | Required/NotRun |
+| --- | --- | --- | --- | --- | --- | --- |
+`;
+  for (const p of closeoutProperties) {
+    const closeout = p.assurance_boundary_closeout;
+    md += `| ${p.id} | ${listCell(closeout.proven_bounded_local)} | ${listCell(closeout.measured_infeasible)} | ${listCell(closeout.deferred)} | ${listCell(closeout.accepted_residual)} | ${listCell(closeout.product_contract_gap)} | ${listCell(closeout.required_notrun)} |\n`;
+  }
+}
+
 const pcmBoundaries = matrix.pcm_processing_boundaries;
 md += `
 ## PCM の処理境界
 
-WAV・MP4・AVI の無変換転送は全サンプルビットを保存する。精度変換は各段階の NaN → NaN と既存の非 NaN 精度を Required とし、NaN の符号・payload・quiet bit の同一性だけを ${pcmBoundaries.precision_conversion_nan_representation} とする。DSP・解析・再生には処理別の非有限値契約を適用する。[契約と判定根拠](../../${pcmBoundaries.decision_path})
+WAV・MP4・AVI の無変換転送は全サンプルビットを保存する。精度変換は各段階の NaN → NaN と既存の非 NaN 精度を Required とし、NaN の符号・payload・quiet bit の変化だけを ${pcmBoundaries.precision_conversion_nan_representation} とする。DSP・解析・再生には処理別の非有限値契約を適用する。[契約と判定根拠](../../${pcmBoundaries.decision_path})
 
 WAV の \`0x7f800001 → 0x7ff8000020000000 → 0x7fc00001\` は精度変換で許容する。無変換転送で同じ変化が起きれば不具合となる。旧 bit 同一性 assertion の Fail を保持し、現行の WAV-PCM-CONV-007 / WAV-ROUNDTRIP-010 は Required/NotRun とする。CBMC の固定 NaN 表現の診断は native bit 保存の保証と canonical 集計から除外する。[native negative witness](../al274-wav-nan-bits-proof/verification.md)・[Kani 診断](../al274-native-kani-float-semantics/verification.md)
 

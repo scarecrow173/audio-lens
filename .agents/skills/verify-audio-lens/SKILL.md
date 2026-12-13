@@ -202,7 +202,12 @@ mise run test-formal-kani   # Kani bounded proofs, environment-gated
   `evidence/al274-kani-coverage-matrix/coverage-matrix.json`; local proof
   Pass applies only to the declared input domain/bound/boundary and must not
   be read as dynamic arbitrary length, parser integration, public API
-  no-panic, diagnostics, I/O, or allocation coverage. The runner always passes
+  no-panic, diagnostics, I/O, or allocation coverage. The WAV-PCM-CONV-007
+  and WAV-ROUNDTRIP-010 rows carry `assurance_boundary_closeout`, which
+  separates proven bounded local evidence from measured-infeasible,
+  Deferred, Accepted residual, and product/contract gap entries. Its
+  `runtime_assurance_delta` is `none`, and both Property overall verdicts
+  remain Required/NotRun. The runner always passes
   `-Z stubbing`; this only enables the attribute mechanism, so harnesses
   without stub attributes keep the same verification semantics.
   `AL_KANI_HARNESSES="a,b,c"` selects a comma-separated subset of
@@ -608,9 +613,11 @@ mise run test-formal-kani   # Kani bounded proofs, environment-gated
   patterns; f64 proves wire-bit exactness including NaN payloads, while f32
   proves exact widened bits for non-NaN inputs and only NaN classification for
   NaN inputs because Rust float widening does not fix NaN sign/quiet payload
-  bits. Neither group proves writer encode, frame interleaving, Vec decode,
-  parser integration, diagnostics, I/O, allocation, or public API no-panic.
-  See `evidence/al274-wav-pcm-conversion-proof/` and
+  bits. That NaN bit change is an Accepted residual only for precision
+  conversion; it does not apply to transparent same-format transfer. Neither
+  group proves writer encode, frame interleaving, Vec decode, parser
+  integration, diagnostics, I/O, allocation, or public API no-panic. See
+  `evidence/al274-wav-pcm-conversion-proof/` and
   `evidence/al274-wav-float-conversion-proof/` for boundary and mutation evidence.
 - For a change to WAV `decode_samples` stream composition (sample ordering,
   width/format_tag dispatch, or the mid-frame guard), run
@@ -622,8 +629,9 @@ mise run test-formal-kani   # Kani bounded proofs, environment-gated
   `sample_format`/`codec`, and mid-frame rejection. They do not cover
   arbitrary channel/frame counts, arbitrary-length streams, the full byte
   domain, symbolic fmt fields, chunk scan/parser integration, writer encode,
-  diagnostics, I/O, allocation, or public API no-panic. See
-  `evidence/al274-wav-pcm-stream-order-proof/` for boundary and mutation evidence.
+  diagnostics, I/O, allocation, or public API no-panic. Symbolic fmt-field
+  integration is measured-infeasible; the other exclusions are Deferred.
+  See `evidence/al274-wav-pcm-stream-order-proof/` for boundary and mutation evidence.
 - For a change to WAV `decode_samples` channel/frame shape handling (fmt
   declaration acceptance across channel/frame counts, block_align/byte_rate
   consistency, frame alignment, or the width/format_tag dispatch under
@@ -651,14 +659,23 @@ mise run test-formal-kani   # Kani bounded proofs, environment-gated
   storage, layout 5 a 48-byte storage). The wider group adds six
   proofs covering the product 7..=8 shapes
   (1,7)(7,1)(1,8)(8,1)(2,4)(4,2) on the same alphabet (layouts 0..=4
-  use a 32-byte storage, layout 5 a 64-byte storage). Together they
-  cover the channels×frames≤8 grid (20 (channels,frames) pairs).
+  use a 32-byte storage, layout 5 a 64-byte storage). Together with the
+  fixed stereo (2,2) stream-order proofs, they cover the channels×frames≤8
+  grid (20 (channels,frames) pairs).
   They do not
   cover channels×frames>8 shapes, channels≥9, frames≥9, product>8
   interior shapes, the full fmt bit pattern domain, arbitrary-length
   streams, symbolic fmt fields,
   the full byte domain, parser whole-call integration, writer encode,
-  diagnostics, I/O, allocation, or public API no-panic. See
+  diagnostics, I/O, allocation, or public API no-panic. The product 9..=10
+  fallback band was costed but is not recommended because it repeats the
+  same decode path; channels×frames>8 enumeration remains Deferred.
+  Symbolic fmt-field integration and unsupported-fmt `decode_samples`
+  integration rejection are measured-infeasible. Concrete invalid-layout
+  variant-matrix propagation through sample_layout/decode_samples
+  (ZeroLayout/BlockAlignMismatch/ByteRateMismatch) has Deferred formal/exact
+  integration coverage; scalar validation, sample_layout error mapping, and
+  fixed parser-level malformed examples are owned separately. See
   `evidence/al274-wav-decode-shape-enum-proof/`,
   `evidence/al274-wav-decode-shape-enum-wide/`, and
   `evidence/al274-wav-decode-shape-enum-wider/` for boundary and mutation evidence.
@@ -716,7 +733,8 @@ mise run test-formal-kani   # Kani bounded proofs, environment-gated
   `WavWriter<io::Cursor<Vec<u8>>>` へ流し、出力 header field と data
   position ごとの期待 wire byte を独立 oracle と照合する。f32 NaN は
   分類のみ。任意 channel/frame 数・任意長 stream・parameter error・
-  pad byte・round-trip 合成・parser integration は保証しない。
+  pad byte・Cursor 以外 backend・write/seek error・round-trip 合成・
+  parser integration は Deferred であり、この proof の保証に含めない。
   `wav-writer-integer-encode`、`wav-writer-float-encode`、
   `wav-writer-structure`、`mise run test al-media`、`mise run test-formal`
   も再実行する。境界・mutation・復元の証跡は
@@ -732,9 +750,14 @@ mise run test-formal-kani   # Kani bounded proofs, environment-gated
   `samples[i]` の f64 bit pattern を独立 oracle と照合する。s16/s24/
   s32/f32 は 2 frame（4 samples）を 2 回の `write_samples` 呼び出し、
   f64 は 600 秒 budget 収束のため 1 frame（2 samples）を 1 回呼ぶ。
-  f32/f64 NaN は分類のみ。任意 channel/frame 数・
-  任意長 stream・parameter error・pad byte・公開無変換転送 API・
-  parser integration は保証しない。
+  f32/f64 NaN は分類のみ。f64 stereo 2 frame round-trip は
+  measured-infeasible で、stereo 1 frame への縮小は保証差である。
+  任意 channel/frame 数・任意長 stream・parameter error・pad byte・
+  Cursor 以外 backend・write/seek error・reader 側任意 byte 列・
+  parser integration は Deferred。公開 transparent same-format transfer
+  API と PcmU8/PcmS8 writer variant の不在は product/contract gap で、
+  proof 不足として埋めない。WAV-ROUNDTRIP-010 overall は
+  Required/NotRun のままである。
   `wav-writer-stream-order`、`wav-pcm-stream-order`、`wav-pcm-conversion`、
   `wav-pcm-float-conversion`、`mise run test al-media`、`mise run test-formal`
   も再実行する。境界・mutation・復元の証跡は
@@ -875,8 +898,8 @@ mise run test-formal-kani   # Kani bounded proofs, environment-gated
   4+ entries、大容量 stream、parser whole-call symbolic proof ではない。4+ entries/multi-chunk/3ch/float
   stream は `crates/al-media/tests/mp4.rs` の deterministic parser oracle で補完する。
   局所 proof や正規 proptest の Pass だけで Property を Pass にしない。
-  f32 NaN のビット同一性は現行契約外の Accepted residual だが、NaN 分類と
-  f64 のワイヤ同一性は維持する。証跡は
+  f32 NaN のビット同一性は現行の Required 契約外であり、その変化は precision conversion に限る
+  Accepted residual だが、NaN 分類と f64 のワイヤ同一性は維持する。証跡は
   `evidence/al274-mp4-pcm-connection-proof/` を参照する。
 - MP4 C1 caller adapter（`append_chunk_map_entry` / `finish_chunk_map` / `build_chunk_map` seam）を変更する場合は
   `AL_KANI_HARNESS_GROUP=mp4-c1-caller-adapter AL_KANI_TIMEOUT_MS=600000 mise run test-formal-kani`

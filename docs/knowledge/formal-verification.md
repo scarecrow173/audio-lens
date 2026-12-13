@@ -6,7 +6,7 @@ lifecycle: "current"
 knowledge_kind: "lesson"
 title: "Media Parser 形式的検証: Kani 境界設計・solver 支配要因・stub/mutation の知見"
 created: "2026-11-28"
-updated: "2026-11-30"
+updated: "2026-12-13"
 owners: []
 relations:
   source:
@@ -246,7 +246,7 @@ NotRun のままである。[接続条件 C1–C6](../../evidence/al274-mp4-pcm-
 直接広げるのではなく、production seam の 1 step/prefix transition を Kani で証明し、任意長合成は
 documented induction、4+ entries/multi-chunk/大容量は deterministic parser oracle に分けた。
 この induction は machine-checked theorem ではないため Property overall は NotRun のままである。
-f32 NaN のビット同一性のような現行契約外の Accepted residual は、Required な接続の未実施と区別する。
+precision conversion における f32 NaN sign/payload/quiet bit の変化のような Accepted residual は、Required な接続の未実施と区別する。
 
 C1 production caller adapter では、outer loop 内の mutable prefix/idx と `?` early return を consuming state machine へ集約すると、1 transition を arbitrary prefix で直接検査できる。ただし、同じ proof に terminal/finish/sticky branchまで畳み込むと enum の Vec/error move が symex を急増させた。今回は arbitrary-prefix step と bounded terminal contract を分け、step は約 109 秒・5.08 GB 級、terminal は約 22 秒・2.38 GB 級だった。adapter refinement が Passしても outer loop 任意長合成や direct loop frame invariant は未証明である。
 
@@ -745,7 +745,7 @@ K=9 のいずれも 600 秒 timeout に達し cbmc peak RSS は約
 22〜29 GB（4 GiB budget の約 5〜7 倍）を記録した。K=9 で
 per-width storage（width24 は 27 byte に縮小）へ変えても
 4 分時点で RSS 約 26 GB に達したため打ち切り、width8 の
-K=12 canary も 557 秒で未完了だった。symbolic count が
+K=9 canary も 556886 ms で未完了 exit だった。symbolic count が
 Vec capacity・chunks_exact・oracle の trip count を全て
 symbolic にするため、storage 縮小では solver 負荷が下がら
 ないことが実測で確認できた。一方 reject-path は frame
@@ -768,6 +768,12 @@ sample 数 0..=12 の Ok-path）・channels≥2 の arbitrary
 length Ok-path・整列長側の symbolic bounded length は
 引き続き未証明であり、WAV-PCM-CONV-007 の overall verdict
 は NotRun のままである。
+
+## WAV PCM conversion/round-trip assurance boundary closeout
+
+round-3 boundary analysis は、WAV-PCM-CONV-007 / WAV-ROUNDTRIP-010 の次 slice を新規 proof ではなく assurance boundary closeout と定めた。shape enum ≤8 の 19 shape（(2,2) は fixed stereo stream-order proof が所有）、concrete representative mid-frame reject、writer scalar/stream-order、fixed stereo round-trip までが proven bounded local evidence であり、この分類は runtime assurance を増やさない。
+
+product 9..=10 shape band は linear estimate で budget 内に見えるが、production decode loop に channel/frame shape 固有の分岐がなく、次の band で 4 GiB 付近へ達する。したがって fallback として cost 見積だけを残し、実装は推奨しない。mono Ok-path symbolic bounded count、symbolic bounded data length、symbolic fmt field、unsupported fmt integration、f64 stereo 2 frame round-trip は measured-infeasible と分類する。concrete invalid-layout variant matrix（ZeroLayout/BlockAlignMismatch/ByteRateMismatch）の sample_layout/decode_samples 統合 propagation、任意長、dynamic Vec、parser whole-call、diagnostics、I/O、allocation、公開 API 全体 no-panic、stream 層の full byte domain、writer error/pad/backend 経路、reader 側任意 byte 列は Deferred である。precision conversion の NaN sign/payload/quiet bit 変化は Accepted residual、transparent same-format transfer API と PcmU8/PcmS8 writer variant の不在は product/contract gap と分ける。両 Property の overall は Required/NotRun のままである。[closeout evidence](../../evidence/al274-wav-pcm-conv-assurance-boundary-closeout/closeout.md)
 
 C1/C2/C5 prefix-transition proof では、harness 内の input generation loop 自体が unwinding assertion を
 失敗させた。固定長 input は loop で埋めるより明示的な配列要素へ展開した方が、unwind budget と solver costを
@@ -800,8 +806,8 @@ timeout の経過時間、途中の RSS、欠測の peak RSS は完了時の計�
 ## 今後に残る論点
 
 - PR #281 で観測された valid proof timeout のような非線形 bitvector 算術に対し、Property 分解・lemma・solver のどれで解くか。
-- MP4 sample table の残り（stts/ctts、より大きな table、parser integration）、MP4 PCM extraction の scalar/stream-copy/decode-validation-ordering subboundary 外、WAV PCM writer、AVI timing accumulation、AVI PCM decode の Required proof 実装。
-- 任意長 scan/iteration、nested walker、dynamic Vec/copy を small model からどう拡張するか。WAV-PCM-LAYOUT-006 の scalar validation と WAV-PCM-CONV-007 の integer/float decode・writer encode の scalar proof と両側 stream-order proof は実施済み。次候補は decode/encode validation/order の mono/他 frame 数や任意長 stream への拡張可否である。
+- MP4 sample table の残り（stts/ctts、より大きな table、parser integration）、MP4 PCM extraction の scalar/stream-copy/decode-validation-ordering subboundary 外、AVI timing accumulation、AVI PCM decode の Required proof 実装。WAV PCM writer/reader の残りは bounded local proof の追加ではなく、transparent transfer API、PcmU8/PcmS8 writer variant、任意長 production correspondence の設計判断である。
+- 任意長 scan/iteration、nested walker、dynamic Vec/copy を small model からどう拡張するか。WAV-PCM-LAYOUT-006 の scalar validation、WAV-PCM-CONV-007 の integer/float decode・writer encode scalar proof、両側 stream-order proof、shape enum ≤8 の 19 shape（(2,2) は fixed stereo stream-order proof が所有）、concrete representative bounded-length reject は実施済み。mono Ok-path symbolic count、symbolic bounded length、symbolic fmt、unsupported fmt integration、f64 stereo 2 frame round-trip は measured-infeasible であり、次候補は shape enumeration の延長ではなく任意長 production correspondence の設計である。
 - Lean 等の強い手法の導入可否。対象は任意長・任意回数の算術不変条件に限定して評価する。
 - legacy whole-call proof を registry から物理削除する時期。代替 assurance と requirement state の整理が先である。
 - 旧 `docs/specs/formal-verification.md` との最終統合 → Issue #278 で解決済み。同書は Verification Specification として再構成され、per-Property の詳細は coverage matrix と boundary spec が担う。

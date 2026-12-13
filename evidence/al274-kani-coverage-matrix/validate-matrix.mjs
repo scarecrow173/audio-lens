@@ -444,6 +444,110 @@ if (matrix) {
     const property = matrix.properties?.find((p) => p.id === id);
     if (property?.requirement_state !== "Required" || property?.overall_verdict !== "NotRun")
       fail(`${id}: revised PCM contract requires pending integration verification`);
+    const closeout = property?.assurance_boundary_closeout;
+    if (!closeout) {
+      fail(`${id}: missing assurance boundary closeout classification`);
+      continue;
+    }
+    const closeoutKeys = [
+      "evidence_path",
+      "runtime_assurance_delta",
+      "proven_bounded_local",
+      "measured_infeasible",
+      "deferred",
+      "accepted_residual",
+      "product_contract_gap",
+      "required_notrun",
+    ];
+    if (!sameSet(Object.keys(closeout), closeoutKeys))
+      fail(`${id}: assurance boundary closeout keys mismatch`);
+    if (closeout.runtime_assurance_delta !== "none")
+      fail(`${id}: closeout must not claim a runtime assurance increase`);
+    if (!closeout.evidence_path || !exists(closeout.evidence_path))
+      fail(`${id}: closeout evidence missing: ${closeout.evidence_path}`);
+    for (const key of closeoutKeys.filter(
+      (key) => !["evidence_path", "runtime_assurance_delta"].includes(key),
+    ))
+      if (!Array.isArray(closeout[key]) || closeout[key].length === 0)
+        fail(`${id}: closeout ${key} must be a non-empty array`);
+    if (!closeout.accepted_residual?.some((item) => item.includes("NaN sign/payload/quiet bit")))
+      fail(`${id}: NaN accepted residual classification missing`);
+    if (
+      !closeout.product_contract_gap?.some((item) =>
+        item.includes("transparent same-format transfer API"),
+      ) ||
+      !closeout.product_contract_gap?.some((item) => item.includes("PcmU8/PcmS8"))
+    )
+      fail(`${id}: product-contract gap classification missing`);
+    if (!closeout.required_notrun?.some((item) => item.includes(`${id} overall`)))
+      fail(`${id}: overall Required/NotRun classification missing`);
+    if (id === "WAV-PCM-CONV-007") {
+      for (const token of [
+        "mono Ok-path symbolic bounded sample count",
+        "symbolic bounded data length",
+        "symbolic fmt field",
+        "unsupported fmt",
+      ])
+        if (!closeout.measured_infeasible?.some((item) => item.includes(token)))
+          fail(`${id}: measured-infeasible classification missing ${token}`);
+      for (const token of [
+        "decode scalar helper",
+        "writer scalar encode",
+        "bounded shape enum",
+        "concrete representative mid-frame reject",
+      ])
+        if (!closeout.proven_bounded_local?.some((item) => item.includes(token)))
+          fail(`${id}: proven bounded local classification missing ${token}`);
+      const shapeEnum = closeout.proven_bounded_local?.find((item) =>
+        item.includes("bounded shape enum"),
+      );
+      if (
+        !shapeEnum?.includes("19 shape") ||
+        !shapeEnum?.includes("(2,2)") ||
+        shapeEnum.includes("20 shape ×")
+      )
+        fail(
+          `${id}: shape enum boundary must attribute 19 shapes plus fixed stereo (2,2) stream-order proofs`,
+        );
+      const mono = closeout.measured_infeasible?.find((item) =>
+        item.includes("mono Ok-path symbolic bounded sample count"),
+      );
+      if (!mono?.includes("width8") || !mono?.includes("K=9") || mono.includes("width8 K=12"))
+        fail(`${id}: width8 measured-infeasible evidence must use the K=9 per-width lane`);
+      if (
+        !closeout.deferred?.some(
+          (item) =>
+            item.includes("ZeroLayout") &&
+            item.includes("BlockAlignMismatch") &&
+            item.includes("ByteRateMismatch"),
+        )
+      )
+        fail(`${id}: invalid-layout decode_samples integration residual must be classified`);
+    } else {
+      if (!closeout.measured_infeasible?.some((item) => item.includes("f64 stereo 2 frame")))
+        fail(`${id}: measured-infeasible f64 stereo 2 frame classification missing`);
+      if (!closeout.proven_bounded_local?.some((item) => item.includes("fixed stereo round-trip")))
+        fail(`${id}: proven bounded local round-trip classification missing`);
+      if (property.required_assurance !== "Property Tested primary + selective Bounded Exhaustive")
+        fail(`${id}: canonical required assurance vocabulary mismatch`);
+    }
+    const expectedUnproven = [
+      ...(closeout.measured_infeasible ?? []).map((item) => `Measured-infeasible: ${item}`),
+      ...(closeout.deferred ?? []).map((item) => `Deferred: ${item}`),
+      ...(closeout.required_notrun ?? []).map((item) => `Required/NotRun: ${item}`),
+    ];
+    if (JSON.stringify(property.unproven_scope) !== JSON.stringify(expectedUnproven))
+      fail(`${id}: unproven_scope does not match the closeout classification`);
+    if (property.method_allocation?.deferred_scope !== closeout.deferred.join("、"))
+      fail(
+        `${id}: method_allocation.deferred_scope mixes non-deferred residuals or drifts from closeout`,
+      );
+    if (
+      /measured-infeasible|600 s timeout|4\.6 GiB/.test(
+        property.method_allocation?.deferred_scope ?? "",
+      )
+    )
+      fail(`${id}: measured-infeasible evidence must not be classified as deferred`);
   }
   const publicPcmIds = [
     "WAV-PCM-CONV-007",

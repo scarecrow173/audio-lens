@@ -1,0 +1,8 @@
+wrote matrix: harnesses=247, local=228, legacy=19, spike=12, proptest=14
+before:
+6b28c9194eb47747e11c41e370146c1aa71247b4ba3a845e48f7128595d80447 *evidence/al274-kani-coverage-matrix/coverage-matrix.json
+a6832137148e9a718c8c9c651c398143c90ccf8ee9f0e0dee6c5be09eb8cac33 *evidence/al274-kani-coverage-matrix/coverage-matrix.md
+after:
+6b28c9194eb47747e11c41e370146c1aa71247b4ba3a845e48f7128595d80447 *evidence/al274-kani-coverage-matrix/coverage-matrix.json
+a6832137148e9a718c8c9c651c398143c90ccf8ee9f0e0dee6c5be09eb8cac33 *evidence/al274-kani-coverage-matrix/coverage-matrix.md
+regeneration deterministic: yes
