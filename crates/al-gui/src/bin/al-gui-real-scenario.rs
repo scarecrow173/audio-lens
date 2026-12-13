@@ -51,13 +51,13 @@ use std::process::{Command, ExitCode};
 use al_gui::command;
 use al_gui::view::desktop::DESKTOP_KEY;
 use al_gui::view::screen::{SEEK_KEY, SEEK_TARGET};
+use common::production::{ProductionTimeline, route_seek_intents};
 use common::scenario::{
     CASE_JOB_SELECT_RESUME, CASE_SEEK_COMMIT, CASE_WORKSPACE_TABS, DatasetWorkspace,
     SCENARIO_DATASET_WORKSPACE, SCENARIO_DESKTOP_JOBS, SCENARIO_SOURCE_SEEK, al_view,
     command_actions, dataset_workspace, dataset_workspace_cells, dataset_workspace_scenario,
-    desktop_jobs_scenario, desktop_spec, source_seek_scenario, source_spec,
+    desktop_jobs_scenario, desktop_spec, production_timeline_scenario,
 };
-use ruviform_ui::behavior::CommandIntent;
 use ruviform_ui::view::{AttachEpochAllocator, ComponentKey, ViewHost, ViewSpec};
 use ruviform_ui::{CloseDecision, WindowId, WindowSpec};
 use ruviform_ui_gpui::os_input::{OsInputOutcome, OsKey, PreflightScope};
@@ -236,7 +236,11 @@ fn live_reports(repo_sha: &Option<String>) -> Vec<ScenarioReport> {
     // するため、session 終了まで生存させる。dataset workspace fixture
     // も同様に `DatasetWorkspace.dir` で job/dataset 基底を保持する。
     let (_desktop_dir, desktop_view, job_id) = desktop_spec();
-    let source_view = source_spec();
+    // source window には長尺 production fixture の desktop projection を
+    // mount する。semantic/OS input から発行された intent は scene 内の
+    // static spec に留めず、同じ fixture の production service/session へ
+    // routing して viewport payload を oracle にする。
+    let mut timeline_fixture = ProductionTimeline::new(30);
     let dataset_fixture = dataset_workspace();
     let environment = environment_json("real-window", repo_sha, LANE_REAL);
 
@@ -247,7 +251,7 @@ fn live_reports(repo_sha: &Option<String>) -> Vec<ScenarioReport> {
         },
         RealWindowMount {
             window: WindowSpec::default(),
-            view: view_mount(source_view),
+            view: view_mount(timeline_fixture.visible_workspace_screen()),
         },
         RealWindowMount {
             window: WindowSpec::default(),
@@ -256,7 +260,14 @@ fn live_reports(repo_sha: &Option<String>) -> Vec<ScenarioReport> {
     ];
 
     let outcome = RealOsGuiTest::run(mounts, RealWindowOptions::default(), |gui| {
-        run_live_cases(gui, &environment, &job_id, &dataset_fixture, repo_sha)
+        run_live_cases(
+            gui,
+            &environment,
+            &job_id,
+            &dataset_fixture,
+            &mut timeline_fixture,
+            repo_sha,
+        )
     });
 
     match outcome {
@@ -297,6 +308,7 @@ fn run_live_cases(
     environment: &Value,
     job_id: &al_core::JobId,
     dataset_fixture: &DatasetWorkspace,
+    timeline_fixture: &mut ProductionTimeline,
     repo_sha: &Option<String>,
 ) -> Vec<ScenarioReport> {
     let windows = gui.windows();
@@ -329,6 +341,7 @@ fn run_live_cases(
         gui,
         source_window,
         &spec_for(&CASE_SOURCE_SEEK, environment),
+        timeline_fixture,
     ));
     reports.push(dataset_workspace_case(
         gui,
@@ -348,11 +361,13 @@ fn run_live_cases(
         gui,
         source_window,
         &spec_for(&CASE_POINTER_SEEK, environment),
+        timeline_fixture,
     ));
     reports.push(keyboard_seek_case(
         gui,
         source_window,
         &spec_for(&CASE_KEYBOARD_SEEK, environment),
+        timeline_fixture,
     ));
     reports.push(capture_case(
         gui,
@@ -438,41 +453,48 @@ fn desktop_jobs_case(
     })
 }
 
-/// `al.source.seek`/`seek-commit`: 共有 `parity_gesture_scenario`
-/// (Begin→Preview→Commit)を実行し、Seek への Commit intent と
-/// committed plain 値を oracle とする。
+/// `al.source.seek`/`seek-commit`: 共有 gesture/button scenario が
+/// 発行した intent を production service/session へ routing し、
+/// Commit applied receipt・navigation state・waveform/ruler/meter/
+/// spectrogram payload・zoom clamp を oracle とする。
 fn source_seek_case(
     gui: &mut RealOsGuiTest,
     window: WindowId,
     spec: &ScenarioSpec,
+    fixture: &mut ProductionTimeline,
 ) -> ScenarioReport {
     run_scenario(gui, spec, |gui| {
-        let outcome = source_seek_scenario(&mut *gui, window, 0.05)?;
-        let committed = outcome.snapshot.committed;
-        let commit_found = outcome.intents.iter().any(
-            |m| matches!(&m.intent, CommandIntent::Commit { target, .. } if target == SEEK_TARGET),
-        );
-        let plain_ok = committed.is_some_and(|v| (v.plain - 0.05).abs() < 1e-6);
-        let ok = commit_found && plain_ok;
-        let mut result = ScenarioOutcome::new(if ok {
-            ScenarioVerdict::Pass
-        } else {
-            ScenarioVerdict::Fail
-        });
-        result.expected = Some(json!({
-            "commit_target": SEEK_TARGET,
-            "plain": 0.05,
-        }));
-        result.observed = Some(json!({
-            "committed": committed.map(|v| json!({"plain": v.plain, "normalized": v.normalized})),
-            "commit_found": commit_found,
-        }));
-        result.targets = vec![outcome.target];
-        if !ok {
-            result.detail =
-                Some("seek gesture did not commit the expected transport.seek value".to_string());
+        match production_timeline_scenario(&mut *gui, fixture, window) {
+            Ok((target, observed)) => {
+                // semantic input は adapter port 経由だが、production session が
+                // 得た最終 navigation は実 window にも返す。途中の再射影
+                // payload は helper が commit/zoom ごとに検査済み。
+                gui.update_view(window, fixture.visible_workspace_screen())?;
+                gui.settle()?;
+                let mut result = ScenarioOutcome::new(ScenarioVerdict::Pass);
+                result.expected = Some(json!({
+                    "commit_target": SEEK_TARGET,
+                    "viewport_s_after_seek": [10.0, 20.0],
+                    "zoom_widths_s": [5.0, 2.5, 10.0, 20.0, 30.0, 30.0],
+                    "final_zoom_reprojected": false,
+                }));
+                result.observed = Some(observed);
+                result.targets = vec![target];
+                Ok(result)
+            }
+            Err(error) => {
+                let mut result = ScenarioOutcome::new(ScenarioVerdict::Fail);
+                result.expected = Some(json!({
+                    "commit_target": SEEK_TARGET,
+                    "viewport_payload": "production reprojection matches navigation state",
+                }));
+                result.observed = Some(json!({ "oracle_error": error }));
+                result.detail = Some(
+                    "seek/zoom intents did not update the production viewport payload".to_string(),
+                );
+                Ok(result)
+            }
         }
-        Ok(result)
     })
 }
 
@@ -577,13 +599,15 @@ fn preflight_case(gui: &mut RealOsGuiTest, spec: &ScenarioSpec) -> ScenarioRepor
 }
 
 /// `al.real-os.pointer`/`seek-pointer-click`: 実 OS pointer で Seek
-/// をクリックし、Commit intent + committed 値変化を oracle とする。
+/// をクリックし、committed 値変化に加えて Commit intent が production
+/// session の viewport payload を更新することを oracle とする。
 /// `OsInputOutcome` の `EnvironmentBlocked`/`NotRun`/`Unsupported`
 /// は verdict にそのまま写し、`Injected` のみ oracle 判定へ進む。
 fn pointer_seek_case(
     gui: &mut RealOsGuiTest,
     window: WindowId,
     spec: &ScenarioSpec,
+    fixture: &mut ProductionTimeline,
 ) -> ScenarioReport {
     run_scenario(gui, spec, |gui| {
         let seek = ComponentKey::from(SEEK_KEY);
@@ -607,12 +631,23 @@ fn pointer_seek_case(
         gui.settle()?;
         let intents = gui.drain_intents();
         let after = gui.observe(&target, &seek)?;
-        let commit_found = intents.iter().any(
-            |m| matches!(&m.intent, CommandIntent::Commit { target, .. } if target == SEEK_TARGET),
-        );
+        let production = route_seek_intents(fixture, window, &intents);
+        let (production_ok, production_evidence, production_update) = match production {
+            Ok(routed) => (true, routed.evidence, routed.update),
+            Err(error) => (false, json!({ "oracle_error": error }), None),
+        };
+        if production_update.is_some() {
+            // composition root と同じく、applied receipt に伴う再射影を
+            // 同じ window へ返す。payload oracle は production desktop spec
+            // を検査済みで、visible source window には同じ navigation の
+            // workspace 形を適用する。`update_view` は generation を進めず、
+            // 後続の OS input target を stale にしない。
+            gui.update_view(window, fixture.visible_workspace_screen())?;
+            gui.settle()?;
+        }
         let after_plain = after.committed.map(|v| v.plain);
         let moved = after_plain.is_some_and(|p| before.is_none_or(|b| (p - b).abs() > 1e-9));
-        let ok = commit_found && moved;
+        let ok = moved && production_ok;
         let mut result = ScenarioOutcome::new(if ok {
             ScenarioVerdict::Pass
         } else {
@@ -621,18 +656,18 @@ fn pointer_seek_case(
         result.expected = Some(json!({
             "commit_target": SEEK_TARGET,
             "pointer": "click at 75% of seek bounds",
+            "production_viewport_payload": true,
         }));
         result.observed = Some(json!({
             "ops": ops_json,
             "before_plain": before,
             "after": after.committed.map(|v| json!({"plain": v.plain, "normalized": v.normalized})),
-            "commit_found": commit_found,
+            "production": production_evidence,
         }));
         result.targets = vec![target];
         if !ok {
-            result.detail = Some(
-                "real pointer click did not produce the expected transport.seek commit".to_string(),
-            );
+            result.detail =
+                Some("real pointer click did not update the production seek viewport".to_string());
         }
         Ok(result)
     })
@@ -640,7 +675,8 @@ fn pointer_seek_case(
 
 /// `al.real-os.keyboard`/`seek-key-end`: 実 OS pointer click で Seek
 /// に focus を置いた後、実 OS keyboard `End` で最大値へ Set し、
-/// committed normalized ≈ 1.0 を oracle とする。focus 確立
+/// committed normalized ≈ 1.0 と production viewport 更新を oracle
+/// とする。focus 確立
 /// (pointer click)が `Injected` でない場合は前提不成立として
 /// `NotRun`/`Unsupported` — keyboard を押して効果不明のまま
 /// Fail にしない。
@@ -648,6 +684,7 @@ fn keyboard_seek_case(
     gui: &mut RealOsGuiTest,
     window: WindowId,
     spec: &ScenarioSpec,
+    fixture: &mut ProductionTimeline,
 ) -> ScenarioReport {
     run_scenario(gui, spec, |gui| {
         let seek = ComponentKey::from(SEEK_KEY);
@@ -669,7 +706,28 @@ fn keyboard_seek_case(
             return Ok(gate_outcome(&ops_json, outcome));
         }
         gui.settle()?;
-        let _ = gui.drain_intents();
+        let focus_intents = gui.drain_intents();
+        let focus_production = route_seek_intents(fixture, window, &focus_intents);
+        let focus_evidence = match focus_production {
+            Ok(routed) => {
+                if routed.update.is_some() {
+                    gui.update_view(window, fixture.visible_workspace_screen())?;
+                    gui.settle()?;
+                }
+                routed.evidence
+            }
+            Err(error) => {
+                let mut result = ScenarioOutcome::new(ScenarioVerdict::Fail);
+                result.observed = Some(json!({
+                    "ops": ops_json,
+                    "focus_production": { "oracle_error": error },
+                }));
+                result.detail =
+                    Some("real focus click did not reach the production seek session".to_string());
+                result.targets = vec![target];
+                return Ok(result);
+            }
+        };
 
         let key_outcome = gui.os_press_key(&target, OsKey::End)?;
         ops_json
@@ -683,8 +741,17 @@ fn keyboard_seek_case(
         gui.settle()?;
         let intents = gui.drain_intents();
         let after = gui.observe(&target, &seek)?;
+        let production = route_seek_intents(fixture, window, &intents);
+        let (production_ok, production_evidence, production_update) = match production {
+            Ok(routed) => (true, routed.evidence, routed.update),
+            Err(error) => (false, json!({ "oracle_error": error }), None),
+        };
+        if production_update.is_some() {
+            gui.update_view(window, fixture.visible_workspace_screen())?;
+            gui.settle()?;
+        }
         let normalized = after.committed.map(|v| v.normalized);
-        let ok = normalized.is_some_and(|n| n > 0.99);
+        let ok = normalized.is_some_and(|n| n > 0.99) && production_ok;
         let mut result = ScenarioOutcome::new(if ok {
             ScenarioVerdict::Pass
         } else {
@@ -693,16 +760,19 @@ fn keyboard_seek_case(
         result.expected = Some(json!({
             "key": "End",
             "committed_normalized_min": 0.99,
+            "production_viewport_payload": true,
         }));
         result.observed = Some(json!({
             "ops": ops_json,
             "committed": after.committed.map(|v| json!({"plain": v.plain, "normalized": v.normalized})),
-            "intents": intents.len(),
+            "focus_production": focus_evidence,
+            "key_production": production_evidence,
         }));
         result.targets = vec![target];
         if !ok {
-            result.detail =
-                Some("real End key did not move the focused seek to its maximum".to_string());
+            result.detail = Some(
+                "real End key did not move the production seek viewport to its maximum".to_string(),
+            );
         }
         Ok(result)
     })

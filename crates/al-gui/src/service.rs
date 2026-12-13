@@ -10,6 +10,7 @@ use al_service::dataset::{DatasetSession, FeatureQuery};
 use al_service::jobs::{JobService, RunControl, RunSpec};
 use al_service::{ServiceError, parse_input_spec, parse_stage};
 use ruviform_ui::VecDataSource;
+use ruviform_ui::behavior::CommandIntent;
 use ruviform_ui::ipc::{ErrorBody, codes};
 use ruviform_ui::service::{CallOutcome, JobSpec, OpInfo, Service, ServiceContext};
 use ruviform_viz::source::SpectrumSource;
@@ -245,8 +246,54 @@ impl AlGuiService {
         params: &Value,
         ctx: &mut ServiceContext<'_>,
     ) -> Result<CallOutcome, ErrorBody> {
-        let action = command::decode_action(params)
-            .ok_or_else(|| invalid("command must be an action intent"))?;
+        let intent = command::decode_intent(params)
+            .ok_or_else(|| invalid("command envelope lacks a valid command intent"))?;
+        match intent {
+            CommandIntent::Action {
+                target,
+                action,
+                params,
+                ..
+            } => self.command_action(
+                command::Action {
+                    target,
+                    action,
+                    params,
+                },
+                ctx,
+            ),
+            CommandIntent::Commit { target, value, .. } => {
+                if target != command::TIMELINE_SEEK_TARGET {
+                    return Err(invalid(format!("unknown commit target {target:?}")));
+                }
+                if !value.plain.is_finite() || value.plain < 0.0 {
+                    return Err(invalid(
+                        "timeline seek commit requires a finite nonnegative value",
+                    ));
+                }
+                Ok(CallOutcome::Result(
+                    json!({"status": "applied", "position_s": value.plain}),
+                ))
+            }
+            CommandIntent::Begin { target, .. }
+            | CommandIntent::Preview { target, .. }
+            | CommandIntent::Cancel { target, .. } => {
+                if target != command::TIMELINE_SEEK_TARGET {
+                    return Err(invalid(format!("unknown gesture target {target:?}")));
+                }
+                Ok(CallOutcome::Result(json!({
+                    "detail": "timeline gesture lifecycle accepted; only commit applies the viewport"
+                })))
+            }
+            _ => Err(invalid("unsupported command intent kind")),
+        }
+    }
+
+    fn command_action(
+        &mut self,
+        action: command::Action,
+        ctx: &mut ServiceContext<'_>,
+    ) -> Result<CallOutcome, ErrorBody> {
         match (action.target.as_str(), action.action.as_str()) {
             (command::JOB_TARGET, command::ACTION_SELECT) => {
                 let jobs = self
@@ -276,6 +323,22 @@ impl AlGuiService {
             }
             (command::WORKSPACE_TARGET, command::ACTION_TAB_SELECT) => {
                 Self::tab_select(&action.params, WORKSPACE_TAB_COUNT)
+            }
+            (command::TIMELINE_TARGET, command::ACTION_ZOOM_IN)
+            | (command::TIMELINE_TARGET, command::ACTION_ZOOM_OUT)
+            | (command::TIMELINE_TARGET, command::ACTION_ZOOM_RESET) => {
+                let duration_s = action
+                    .params
+                    .as_ref()
+                    .and_then(|p| p.get("duration_s"))
+                    .and_then(Value::as_f64)
+                    .filter(|v| v.is_finite() && *v > 0.0)
+                    .ok_or_else(|| invalid("timeline zoom requires positive finite duration_s"))?;
+                Ok(CallOutcome::Result(json!({
+                    "status": "applied",
+                    "action": action.action.clone(),
+                    "duration_s": duration_s,
+                })))
             }
             (target, other) => Err(invalid(format!("unknown command {target:?} {other:?}"))),
         }
@@ -609,7 +672,7 @@ impl AlGuiService {
                 let session = self.session(params)?;
                 let input_id = required_str(params, "input_id")?;
                 let channel = params.get("channel").and_then(Value::as_u64).unwrap_or(0) as usize;
-                // frame 指定が無ければ秒範囲から STFT hop で換算する
+                // frame 指定が無ければ秒範囲を FrameGrid の交差規則で換算する
                 // (frontend は時間軸しか知らない)。
                 let frames = if let (Some(fs), Some(fe)) = (
                     params.get("frame_start").and_then(Value::as_u64),
@@ -621,14 +684,18 @@ impl AlGuiService {
                         .spectrum(input_id, channel)
                         .map_err(Self::map_err)?
                         .info();
-                    let hop = info.grid.hop.max(1) as f64;
-                    let rate = info.sample_rate as f64;
                     let s0 = params.get("start_s").and_then(Value::as_f64).unwrap_or(0.0);
                     let s1 = params
                         .get("end_s")
                         .and_then(Value::as_f64)
                         .unwrap_or(f64::MAX / 2.0);
-                    ((s0.max(0.0) * rate / hop) as u64)..((s1 * rate / hop) as u64)
+                    al_service::timeline::spectrum_frames_in_seconds(
+                        &info.grid,
+                        info.sample_rate,
+                        info.frames,
+                        s0,
+                        s1,
+                    )
                 };
                 let rows = params.get("rows").and_then(Value::as_u64).unwrap_or(256) as usize;
                 let cols = params.get("cols").and_then(Value::as_u64).unwrap_or(1024) as usize;

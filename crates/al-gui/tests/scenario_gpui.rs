@@ -16,11 +16,12 @@ use std::collections::BTreeSet;
 
 use al_gui::command;
 use al_gui::view::run_screen::JOBS_KEY;
+use common::production::ProductionTimeline;
 use common::scenario::{
-    CASE_JOB_SELECT_RESUME, CASE_WORKSPACE_TABS, SCENARIO_DATASET_WORKSPACE, SCENARIO_DESKTOP_JOBS,
-    al_scenario_report, al_view, command_actions, dataset_workspace, dataset_workspace_cells,
-    dataset_workspace_scenario, desktop_jobs_scenario, desktop_spec, source_seek_scenario,
-    source_spec,
+    CASE_JOB_SELECT_RESUME, CASE_SEEK_COMMIT, CASE_WORKSPACE_TABS, SCENARIO_DATASET_WORKSPACE,
+    SCENARIO_DESKTOP_JOBS, SCENARIO_SOURCE_SEEK, al_scenario_report, al_view, command_actions,
+    dataset_workspace, dataset_workspace_cells, dataset_workspace_scenario, desktop_jobs_scenario,
+    desktop_spec, production_timeline_scenario, source_seek_scenario, source_spec,
 };
 use ruviform_ui::behavior::CommandIntent;
 use ruviform_ui::dock::ViewInstanceId;
@@ -119,6 +120,33 @@ fn gpui_desktop_jobs_scenario_passes_with_declared_capabilities() {
             "{absent:?} must not be claimed by the gpui-test adapter"
         );
     }
+}
+
+#[test]
+fn gpui_seek_commit_reprojects_the_same_production_viewport_as_fake() {
+    let mut fixture = ProductionTimeline::new(30);
+    let mut gui = GpuiGuiTest::new();
+    let window = mount_gpui(&mut gui, fixture.screen());
+
+    let (target, observed) = production_timeline_scenario(&mut gui, &mut fixture, window)
+        .unwrap_or_else(|error| panic!("production timeline scenario: {error}"));
+
+    let mut report = al_scenario_report(
+        &gui,
+        "run-gpui-production-timeline",
+        SCENARIO_SOURCE_SEEK,
+        CASE_SEEK_COMMIT,
+    );
+    report.targets = vec![target];
+    report.expected = Some(json!({
+        "viewport_s_after_seek": [10.0, 20.0],
+        "zoom_widths_s": [5.0, 2.5, 10.0, 20.0, 30.0, 30.0],
+        "final_zoom_reprojected": false,
+    }));
+    report.observed = Some(observed);
+    report.verdict = ScenarioVerdict::Pass;
+    assert_eq!(report.driver, ScenarioDriver::GpuiSimulated);
+    assert_eq!(report.verdict.lane_status(), "pass");
 }
 
 #[test]

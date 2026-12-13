@@ -168,7 +168,7 @@ fn bins_beyond_limit_are_rejected_before_reading() {
 }
 
 #[test]
-fn seek_gesture_commits_transport_intent_within_source_range() {
+fn seek_gesture_commits_timeline_intent_within_source_range() {
     let view = fixture_view();
     let spec = source_screen(&view, 0, 0.0, 0.1, 16).expect("spec");
     let mut host = host(spec);
@@ -185,7 +185,7 @@ fn seek_gesture_commits_transport_intent_within_source_range() {
             i,
             CommandIntent::Commit { target, .. } if target == SEEK_TARGET
         )),
-        "expected transport.seek commit, got {intents:?}"
+        "expected al.timeline.seek commit, got {intents:?}"
     );
     let snap = host
         .observe(&ComponentKey::from(SEEK_KEY))

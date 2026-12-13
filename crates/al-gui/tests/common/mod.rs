@@ -1,6 +1,7 @@
 //! Fake 層・GPUI 層で共有する Source fixture(AL-G3)と Job fixture(AL-G4)。
 #![allow(dead_code)]
 
+pub mod production;
 pub mod scenario;
 
 use std::path::Path;
@@ -19,7 +20,13 @@ pub const JOB_STAGES: usize = 3;
 
 /// 1 秒の capture `wav` から `base` 配下に完了済みの job を作る。
 pub fn make_job(base: &Path, wav: &Path) -> JobId {
-    let samples: Vec<i16> = (0..48_000).map(|i| (i % 400) as i16 - 200).collect();
+    make_job_seconds(base, wav, 1)
+}
+
+/// `seconds` 秒の capture `wav` から `base` 配下に完了済みの job を作る。
+pub fn make_job_seconds(base: &Path, wav: &Path, seconds: usize) -> JobId {
+    let frames = 48_000 * seconds;
+    let samples: Vec<i16> = (0..frames).map(|i| (i % 400) as i16 - 200).collect();
     std::fs::write(wav, wav_s16_bytes(1, 48_000, &samples)).unwrap();
     let spec = RunSpec {
         inputs: vec![parse_input_spec(&format!("capture_bug:{}", wav.display())).unwrap()],

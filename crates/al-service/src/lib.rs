@@ -12,6 +12,7 @@ pub mod error;
 pub mod jobs;
 pub mod pipeline;
 pub mod source;
+pub mod timeline;
 
 pub use dataset::{DatasetSession, FeatureQuery};
 pub use error::ServiceError;

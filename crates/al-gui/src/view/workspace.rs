@@ -22,26 +22,41 @@ use super::screen::{SPECTROGRAM_PANEL_KEY, source_screen, spectrogram_screen};
 use super::source::{SpectrumView, WaveformView};
 use super::{ViewError, panel, tabs, unavailable};
 use crate::command;
+use crate::timeline::TimelineNavigation;
 
 /// 画面全体(Tabs)の key。
 pub const WORKSPACE_KEY: &str = "workspace";
 /// workspace の Tabs の tab 数(Source・Spectrogram・Analysis)。`tab-select` の index 上限。
 pub const WORKSPACE_TAB_COUNT: usize = 3;
-/// Source 画面の表示 bin 数(全長を一度に表示する既定値)。
+/// Source 画面の表示 bin 数(viewport を一度に表示する既定値)。
 const SCREEN_BINS: usize = 1024;
 /// Spectrogram の出力解像度。`rows × cols` は `MAX_SPECTROGRAM_CELLS` 以下。
 const SPECTROGRAM_ROWS: usize = 128;
 const SPECTROGRAM_COLS: usize = 512;
-/// Spectrogram が読む STFT frame の上限(先頭から。全量の一括読み出しを避ける)。
-const SPECTROGRAM_MAX_FRAMES: u64 = 4096;
 
 /// `input_id` の Source を主画面とし、Spectrogram と Analysis を tab に加えた `ViewSpec`。
+/// timeline navigation は初期値を使う。
 ///
 /// # Errors
 /// Source の入力が開けない場合。Spectrogram と Analysis の失敗は各 tab に示す。
 pub fn workspace_screen(session: &DatasetSession, input_id: &str) -> Result<ViewSpec, ViewError> {
-    let source = source_panel(session, input_id)?;
-    let spectrogram = spectrogram_panel(session, input_id).unwrap_or_else(|e| {
+    workspace_screen_with_navigation(session, input_id, &TimelineNavigation::default())
+}
+
+/// timeline navigation が導く秒 viewport で Source と Spectrogram を射影する。
+///
+/// # Errors
+/// Source の入力が開けない場合。Spectrogram と Analysis の失敗は各 tab に示す。
+pub fn workspace_screen_with_navigation(
+    session: &DatasetSession,
+    input_id: &str,
+    navigation: &TimelineNavigation,
+) -> Result<ViewSpec, ViewError> {
+    let waveform = WaveformView::open(session, input_id)?;
+    let duration_s = waveform.frames as f64 / f64::from(waveform.sample_rate);
+    let viewport = navigation.viewport(duration_s);
+    let source = source_screen(&waveform, 0, viewport.start, viewport.end, SCREEN_BINS)?;
+    let spectrogram = spectrogram_panel(session, input_id, &viewport).unwrap_or_else(|e| {
         panel(
             SPECTROGRAM_PANEL_KEY,
             vec![unavailable(SPECTROGRAM_PANEL_KEY, &e)],
@@ -58,16 +73,21 @@ pub fn workspace_screen(session: &DatasetSession, input_id: &str) -> Result<View
     ))
 }
 
-fn source_panel(session: &DatasetSession, input_id: &str) -> Result<ViewSpec, ViewError> {
-    let view = WaveformView::open(session, input_id)?;
-    let duration_s = view.frames as f64 / f64::from(view.sample_rate);
-    source_screen(&view, 0, 0.0, duration_s, SCREEN_BINS)
-}
-
-fn spectrogram_panel(session: &DatasetSession, input_id: &str) -> Result<ViewSpec, ViewError> {
+fn spectrogram_panel(
+    session: &DatasetSession,
+    input_id: &str,
+    viewport: &Range<f64>,
+) -> Result<ViewSpec, ViewError> {
     let view = SpectrumView::open(session, input_id, 0)?;
-    let tile = view.tile(&TileRequest {
-        frames: 0..view.info.frames.min(SPECTROGRAM_MAX_FRAMES),
+    let frames = al_service::timeline::spectrum_frames_in_seconds(
+        &view.info.grid,
+        view.info.sample_rate,
+        view.info.frames,
+        viewport.start,
+        viewport.end,
+    );
+    let tile = view.tile_by_columns(&TileRequest {
+        frames,
         rows: RowSpec::uniform(view.info.bins, SPECTROGRAM_ROWS),
         cols: SPECTROGRAM_COLS,
         aggregate: Aggregate::Max,

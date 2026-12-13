@@ -4,9 +4,9 @@
 //!
 //! GPUI 側は consumer 観測 seam(`ruviform-ui-gpui` の `GpuiObserver`)
 //! だけを使い、GPUI 型は持たない。描画 plan は `GpuiObserver::drawn` で
-//! Meter・TimeAxis・Waveform・Spectrogram・Label・Table を観測し、mount した
-//! spec の payload から導いた Fake 層の期待値と照合する(`DrawnPlan` の
-//! Spectrogram・Label・Table は ruviform#442)。
+//! Meter・TimeAxis・Waveform・Spectrogram・Label・Table・Button を観測し、
+//! mount した spec の payload から導いた Fake 層の期待値と照合する
+//! (`DrawnPlan` の Spectrogram・Label・Table は ruviform#442)。
 
 #![cfg(feature = "gpui-test")]
 
@@ -21,7 +21,7 @@ use al_gui::view::job::{JobRow, RunOutcome};
 use al_gui::view::run_screen::{JOBS_KEY, RUN_STATUS_KEY, STAGES_KEY, job_list, run_screen};
 use al_gui::view::screen::{
     METER_KEY, RULER_KEY, SEEK_KEY, SEEK_TARGET, SPECTROGRAM_KEY, SPECTROGRAM_RANGE_KEY,
-    WAVEFORM_KEY, source_screen, spectrogram_screen,
+    WAVEFORM_KEY, ZOOM_IN_KEY, ZOOM_OUT_KEY, ZOOM_RESET_KEY, source_screen, spectrogram_screen,
 };
 use al_gui::view::workspace::WORKSPACE_KEY;
 use al_testkit::temp::TempDir;
@@ -215,10 +215,19 @@ impl Gpui {
 }
 
 fn expected_keys() -> BTreeSet<String> {
-    ["audio-view", "waveform", SEEK_KEY, RULER_KEY, "meter"]
-        .into_iter()
-        .map(str::to_string)
-        .collect()
+    [
+        "audio-view",
+        "waveform",
+        SEEK_KEY,
+        RULER_KEY,
+        "meter",
+        ZOOM_IN_KEY,
+        ZOOM_OUT_KEY,
+        ZOOM_RESET_KEY,
+    ]
+    .into_iter()
+    .map(str::to_string)
+    .collect()
 }
 
 #[test]
@@ -382,7 +391,18 @@ fn drawn_plans_match_fake_expectations_for_meter_ruler_and_waveform() {
     assert_eq!(drawn.window, gpui.window);
 
     let keys: Vec<&str> = drawn.components.iter().map(|c| c.key.0.as_str()).collect();
-    assert_eq!(keys, [WAVEFORM_KEY, RULER_KEY, METER_KEY], "paint order");
+    assert_eq!(
+        keys,
+        [
+            WAVEFORM_KEY,
+            RULER_KEY,
+            METER_KEY,
+            ZOOM_IN_KEY,
+            ZOOM_OUT_KEY,
+            ZOOM_RESET_KEY
+        ],
+        "paint order"
+    );
     for component in &drawn.components {
         match (&component.plan, child(&spec, &component.key.0)) {
             (DrawnPlan::Waveform { channels }, ComponentSpec::Waveform(w)) => {
@@ -390,6 +410,9 @@ fn drawn_plans_match_fake_expectations_for_meter_ruler_and_waveform() {
             }
             (DrawnPlan::TimeAxis { marks }, ComponentSpec::TimeAxis(t)) => assert_marks(marks, t),
             (DrawnPlan::Meter { bars }, ComponentSpec::Meter(m)) => assert_bars(bars, m),
+            (DrawnPlan::Button { label }, ComponentSpec::Button(button)) => {
+                assert_eq!(label, &button.label);
+            }
             (plan, other) => panic!("{plan:?} drawn for {}", other.kind()),
         }
     }

@@ -24,9 +24,12 @@ use ruviform_ui::view::{
     SpectrogramSpec, TimeAxisSpec, ViewSpec, WaveformBin, WaveformSpec,
 };
 use ruviform_viz::{Tile, ViewBin};
+use serde_json::json;
 
 use super::ViewError;
+use super::button;
 use super::source::WaveformView;
+use crate::command;
 
 /// 画面 Panel の key。
 pub const PANEL_KEY: &str = "audio-view";
@@ -39,7 +42,13 @@ pub const RULER_KEY: &str = "ruler";
 /// Meter component の key。
 pub const METER_KEY: &str = "meter";
 /// Seek が発行する command target(`CommandIntent::Commit` の target)。
-pub const SEEK_TARGET: &str = "transport.seek";
+pub const SEEK_TARGET: &str = command::TIMELINE_SEEK_TARGET;
+/// zoom-in Button の key。
+pub const ZOOM_IN_KEY: &str = "timeline-zoom-in";
+/// zoom-out Button の key。
+pub const ZOOM_OUT_KEY: &str = "timeline-zoom-out";
+/// zoom reset Button の key。
+pub const ZOOM_RESET_KEY: &str = "timeline-zoom-reset";
 /// Spectrogram 画面 Panel の key。
 pub const SPECTROGRAM_PANEL_KEY: &str = "spectrogram-view";
 /// Spectrogram component の key。
@@ -160,11 +169,33 @@ pub fn source_screen(
             ..A11ySpec::default()
         },
     });
+    let zoom_params = || Some(json!({ "duration_s": duration_s }));
+    let zoom_in = button(
+        ZOOM_IN_KEY,
+        "Zoom In",
+        command::TIMELINE_TARGET,
+        command::ACTION_ZOOM_IN,
+        zoom_params(),
+    );
+    let zoom_out = button(
+        ZOOM_OUT_KEY,
+        "Zoom Out",
+        command::TIMELINE_TARGET,
+        command::ACTION_ZOOM_OUT,
+        zoom_params(),
+    );
+    let zoom_reset = button(
+        ZOOM_RESET_KEY,
+        "Reset Zoom",
+        command::TIMELINE_TARGET,
+        command::ACTION_ZOOM_RESET,
+        zoom_params(),
+    );
     Ok(ViewSpec {
         root: ComponentSpec::Panel(PanelSpec {
             key: ComponentKey::from(PANEL_KEY),
             title: None,
-            children: vec![waveform, seek, ruler, meter],
+            children: vec![waveform, seek, ruler, meter, zoom_in, zoom_out, zoom_reset],
             visual: ComponentVisualState::default(),
             a11y: A11ySpec::default(),
         }),

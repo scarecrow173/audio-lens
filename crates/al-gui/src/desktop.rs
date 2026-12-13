@@ -36,15 +36,17 @@
 use std::collections::BTreeSet;
 
 use al_core::JobId;
+use ruviform_ui::behavior::CommandIntent;
 use ruviform_ui::ipc::{ErrorBody, JobState, codes};
 use ruviform_ui::{
     CloseDecision, DriverEvent, Event, Intent, RoutedEvent, UiRuntime, WindowDriver, WindowId,
     WindowLifecycle,
 };
 use ruviform_ui_theme::ResolvedTheme;
-use serde_json::json;
+use serde_json::{Value, json};
 
 use crate::command;
+use crate::timeline::TimelineNavigation;
 
 /// Window lifecycle の policy。既定値は Issue #166 の受入
 /// (window close/destroy が job を暗黙停止しない)を表現する。
@@ -96,6 +98,8 @@ pub struct DesktopSession {
     /// 画面の Jobs 選択の結果(起動引数または行選択で決まる job)。
     /// Run・Dataset tab の射影元で、行の index は持たない。
     selected_job: Option<JobId>,
+    /// Commit 済み timeline navigation。選択 job が変わると初期値へ戻す。
+    timeline: TimelineNavigation,
     /// 選択または job の終端で画面の射影が古くなったことを示す。
     /// composition root が [`take_projection_dirty`](Self::take_projection_dirty)
     /// で取り出して再射影する。
@@ -114,18 +118,27 @@ impl DesktopSession {
             exit_pending: false,
             exited: false,
             selected_job: None,
+            timeline: TimelineNavigation::default(),
             projection_dirty: false,
         }
     }
 
     /// 起動時の job 選択を設定する(`<job-id>` 引数)。
     pub fn set_selected_job(&mut self, job: Option<JobId>) {
+        if self.selected_job != job {
+            self.timeline = TimelineNavigation::default();
+        }
         self.selected_job = job;
     }
 
     /// 現在選択されている job。
     pub fn selected_job(&self) -> Option<&JobId> {
         self.selected_job.as_ref()
+    }
+
+    /// Commit 済み timeline navigation state。
+    pub fn timeline(&self) -> &TimelineNavigation {
+        &self.timeline
     }
 
     /// 射影が古くなっていたか。読み出すと降ろす。
@@ -227,6 +240,9 @@ impl DesktopSession {
             DriverEvent::Windowed { window, event } => match event {
                 WindowLifecycle::Action(intent) => {
                     let selecting = is_action(&intent, command::ACTION_SELECT);
+                    let command_intent = (intent.op == command::COMMAND_INTENT_OP)
+                        .then(|| command::decode_intent(&intent.params))
+                        .flatten();
                     let routed = if is_action(&intent, command::ACTION_CANCEL) {
                         self.cancel_window_job(window, intent.id)
                     } else {
@@ -234,6 +250,9 @@ impl DesktopSession {
                     };
                     if selecting {
                         self.adopt_selection(&routed);
+                    }
+                    if let Some(intent) = command_intent.as_ref() {
+                        self.adopt_timeline(intent, &routed);
                     }
                     deliver(routed, driver);
                 }
@@ -355,8 +374,47 @@ impl DesktopSession {
             && self.selected_job.as_ref() != Some(&job)
         {
             self.selected_job = Some(job);
+            self.timeline = TimelineNavigation::default();
             self.projection_dirty = true;
         }
+    }
+
+    /// timeline command の `applied` receipt だけを navigation state へ採用する。
+    /// Begin/Preview/Cancel と拒否 receipt は表示再射影の根拠にしない。
+    fn adopt_timeline(&mut self, intent: &CommandIntent, routed: &[RoutedEvent]) {
+        let Some(data) = applied_result(routed) else {
+            return;
+        };
+        let changed = match intent {
+            CommandIntent::Commit { target, value, .. } => {
+                target == command::TIMELINE_SEEK_TARGET && self.timeline.seek(value.plain)
+            }
+            CommandIntent::Action {
+                target,
+                action,
+                params,
+                ..
+            } if target == command::TIMELINE_TARGET => {
+                let duration_s = data
+                    .get("duration_s")
+                    .and_then(Value::as_f64)
+                    .or_else(|| {
+                        params
+                            .as_ref()
+                            .and_then(|p| p.get("duration_s"))
+                            .and_then(Value::as_f64)
+                    })
+                    .unwrap_or(0.0);
+                match action.as_str() {
+                    command::ACTION_ZOOM_IN => self.timeline.zoom_in(duration_s),
+                    command::ACTION_ZOOM_OUT => self.timeline.zoom_out(duration_s),
+                    command::ACTION_ZOOM_RESET => self.timeline.zoom_reset(duration_s),
+                    _ => false,
+                }
+            }
+            _ => false,
+        };
+        self.projection_dirty |= changed;
     }
 
     /// `Defer` で保留した close を再開する。job が全て終端へ
@@ -377,6 +435,17 @@ impl DesktopSession {
             }
         }
     }
+}
+
+fn applied_result(routed: &[RoutedEvent]) -> Option<&Value> {
+    routed.iter().find_map(|r| match &r.event {
+        Event::Result {
+            ok: true,
+            data: Some(data),
+            ..
+        } if data.get("status").and_then(Value::as_str) == Some("applied") => Some(data),
+        _ => None,
+    })
 }
 
 fn is_action(intent: &Intent, name: &str) -> bool {
