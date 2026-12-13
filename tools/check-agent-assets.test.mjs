@@ -82,3 +82,46 @@ test("missing, duplicate or empty rule section fails closed", (t) => {
     check(1, ["apm-generated"]);
   }
 });
+
+test("reject newly tracked plans and archives, not unrelated names, source or untracked notes", (t) => {
+  const { put, stage, check } = fixture(t);
+  stage("docs/tasks/issue-127-obs-noninterference.md");
+  stage("crates/al-job/src/plan/render.rs");
+  stage("ui/src/archive/index.ts");
+  stage("docs/adr/archive-format.md");
+  stage("tools/planner/index.mjs");
+  put("plans/private.md");
+  check(0, []);
+  const paths = [
+    "docs/tasks/next.md",
+    "docs/PlAnS/item.MD",
+    "docs/アーカイブ/old.md",
+    "ArChiVeS/2026/log.txt",
+    "notes/.planning/week 2/task.md",
+    "docs/archived/.gitkeep",
+    "crates/al-job/src/plan/readme.md",
+    "docs/implementation-plans/next.rst",
+  ];
+  for (const path of paths) stage(path);
+  check(1, paths);
+});
+
+test("rename and already committed entries cannot evade the index gate", (t) => {
+  const { git, put, stage, check } = fixture(t);
+  stage("notes/active.md");
+  put("docs/archive/.keep");
+  git("mv", "notes/active.md", "docs/archive/moved.md");
+  check(1, ["docs/archive/moved.md"]);
+  git(
+    "-c",
+    "user.name=Fixture",
+    "-c",
+    "user.email=test@example.invalid",
+    "commit",
+    "-qm",
+    "fixture",
+  );
+  check(1, ["docs/archive/moved.md"]);
+  git("rm", "--cached", "--quiet", "docs/archive/moved.md");
+  check(0, []);
+});

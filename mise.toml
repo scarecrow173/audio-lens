@@ -137,7 +137,7 @@ description = "tracker 系 workflow 構造契約の fail-closed 検査(node、CI
 run = "node tools/check-ci-tracker-workflows.mjs"
 
 [tasks.check-agent-assets]
-description = "Git index の APM 生成物混入とリポジトリ管理ファイルを検査し、境界事例をテストする"
+description = "Git index の計画・アーカイブ・APM 生成物とリポジトリ管理ファイルを検査し、境界事例をテストする"
 run = [
   "node tools/check-agent-assets.mjs",
   "node --test tools/check-agent-assets.test.mjs",
@@ -423,6 +423,7 @@ run = "node tools/measure-formal-cost.mjs --print-plan"
 [tasks.verify-full]
 description = "Workspace standard full verification: fmt, check-full, lint-full, test-full (profile selected by MISE_ENV)"
 run = [
+  "mise run check-agent-assets",
   "mise run fmt",
   "mise run check-full",
   "mise run lint-full",
