@@ -115,7 +115,7 @@ open draft PR #281 は main に統合されていないが、WAV-RANGE-008 の r
 
 ## main 統合済み proof slice 群の知見
 
-PR #282 以降、WAV range、chunk scan、PCM layout scalar validation、format signature、MP4 box/scan/table chunk-map/PCM declaration/PCM extraction scalar/stream-copy、AVI chunk/movi/stream/strf/wb/timing arithmetic の local proof が段階的に統合された。現行 registry は canonical harness 234 件（local proof 215 件、legacy inventory 19 件）である。`header_reads_valid_ranges_slice_exact` と `header_reads_invalid_ranges_error` は WAV-RANGE-008 の exact replacement へ置き換えられて退役した。
+PR #282 以降、WAV range、chunk scan、PCM layout scalar validation、format signature、MP4 box/scan/table chunk-map/PCM declaration/PCM extraction scalar/stream-copy、AVI chunk/movi/stream/strf/wb/timing arithmetic の local proof が段階的に統合された。現行 registry は canonical harness 240 件（local proof 221 件、legacy inventory 19 件）である。`header_reads_valid_ranges_slice_exact` と `header_reads_invalid_ranges_error` は WAV-RANGE-008 の exact replacement へ置き換えられて退役した。
 
 主な local proof の最新の非 mutation pass evidence は、概ね次の範囲にある。
 
@@ -219,7 +219,7 @@ mutation evidence が重要なのは、proof が単に何も検査していな�
 
 ## spike harness と正式 proof の分離
 
-`spike_` 12 件は runner registryの canonical 234 件に含まれない。spike は ablation、solver 実験、no-stub baseline、stub 組合せの比較に使う。正式 proof と同じ表に混ぜると、採用済み保証と実験結果の区別が失われる。
+`spike_` 12 件は runner registryの canonical 240 件に含まれない。spike は ablation、solver 実験、no-stub baseline、stub 組合せの比較に使う。正式 proof と同じ表に混ぜると、採用済み保証と実験結果の区別が失われる。
 
 分離の運用は次である。
 
@@ -651,6 +651,46 @@ stream・全 byte domain・symbolic layout field・error 経路 reason
 text・C1/C2 任意長 production connection・parser integration
 whole-call は引き続き未証明であり、MP4-PCM-EXTRACT-007 の overall
 verdict は NotRun のままである。
+
+続く slice では `wav-decode-shape-enum` が residual として残した
+WAV 側の同型領域を対象にし、新 group `wav-decode-shape-enum-wide`
+6 proof を追加した。対象は production `decode_samples` の wide
+shape 群 6 shape {(1,5)(5,1)(1,6)(6,1)(2,3)(3,2)}
+（channels×frames∈{5,6}）で、MP4 wide と同一の shape 集合を WAV
+seam へ適用する。oracle・layout-major 構造・8 値 alphabet・
+concrete fmt（sample_rate=48000、block_align=channels×width・
+byte_rate 整合導出、block_align≤48・byte_rate≤2,304,000）は
+slice19 と同一で、unwind は 24 を維持する（支配的 loop は f32
+widen oracle の 22 反復 bit loop）。storage は既存 32 byte が
+product≤4 の最大需要 f64×4=32 byte 向けのため、wide 専用に
+layout 0..=4（width≤4、最大需要 24 byte）用の 24 byte storage と
+layout 5（width8、最大需要 48 byte）用の 48 byte storage を
+明示要素展開で追加した（初期化 loop を持たず unwind 予算を
+消費しない。既存 proof の storage・domain・unwind は無変更）。
+helper は `assert_decode_samples_layout_shapes` の本体を storage
+引数を取る variant へ移し、既存 wrapper は 32 byte storage を
+渡す薄い委譲として残したため、既存 13 proof の harness 本体は
+無変更である。
+
+heaviest 3 proof（width32・float32・float64）の subset canary が
+全件 budget 内で Pass した後、full group canary・mutation・
+post-revert を実行した。post-revert canonical lane は 6 proof
+合計 738389 ms・max RSS 1474504 KiB（`width32`、4 GiB budget の
+約 35%）で、`decode_samples` の s16 dispatch byte order 反転
+mutation を `wav_decode_samples_shape_wide_width16_bounded_exact`
+が `assertion failed: samples[i].to_bits() == bits` で FAILED
+検出した（width8/24/32・float32/64 は当該 dispatch arm を
+通らないため Pass）。byte-for-byte revert は sha256 で確認済み。
+canonical harness 数は 234→240、canonical local は 215→221 に
+増えた。実測値と境界は
+[evidence](../../evidence/al274-wav-decode-shape-enum-wide/verification.md)
+を参照。channels×frames>6 の shape（channels≥7・frames≥7・
+product>6 内部形状 (2,4)(3,3)(4,2) 等を含む）・fmt 全 bit
+pattern・unsupported fmt の decode_samples 統合拒否・symbolic
+fmt field・symbolic data length・任意長 stream・全 byte domain・
+wide shape の mid-frame 拒否個別網羅・parser whole-call・
+writer/round-trip は引き続き未証明であり、WAV-PCM-CONV-007 の
+overall verdict は NotRun のままである。
 
 C1/C2/C5 prefix-transition proof では、harness 内の input generation loop 自体が unwinding assertion を
 失敗させた。固定長 input は loop で埋めるより明示的な配列要素へ展開した方が、unwind budget と solver costを

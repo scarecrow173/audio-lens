@@ -930,6 +930,90 @@ mod proofs {
         ]
     }
 
+    fn symbolic_wav_stream_storage_wide() -> [u8; 24] {
+        let selectors: [u8; 24] = kani::any();
+        [
+            wav_stream_byte(selectors[0]),
+            wav_stream_byte(selectors[1]),
+            wav_stream_byte(selectors[2]),
+            wav_stream_byte(selectors[3]),
+            wav_stream_byte(selectors[4]),
+            wav_stream_byte(selectors[5]),
+            wav_stream_byte(selectors[6]),
+            wav_stream_byte(selectors[7]),
+            wav_stream_byte(selectors[8]),
+            wav_stream_byte(selectors[9]),
+            wav_stream_byte(selectors[10]),
+            wav_stream_byte(selectors[11]),
+            wav_stream_byte(selectors[12]),
+            wav_stream_byte(selectors[13]),
+            wav_stream_byte(selectors[14]),
+            wav_stream_byte(selectors[15]),
+            wav_stream_byte(selectors[16]),
+            wav_stream_byte(selectors[17]),
+            wav_stream_byte(selectors[18]),
+            wav_stream_byte(selectors[19]),
+            wav_stream_byte(selectors[20]),
+            wav_stream_byte(selectors[21]),
+            wav_stream_byte(selectors[22]),
+            wav_stream_byte(selectors[23]),
+        ]
+    }
+
+    fn symbolic_wav_stream_storage_wide_f64() -> [u8; 48] {
+        let selectors: [u8; 48] = kani::any();
+        [
+            wav_stream_byte(selectors[0]),
+            wav_stream_byte(selectors[1]),
+            wav_stream_byte(selectors[2]),
+            wav_stream_byte(selectors[3]),
+            wav_stream_byte(selectors[4]),
+            wav_stream_byte(selectors[5]),
+            wav_stream_byte(selectors[6]),
+            wav_stream_byte(selectors[7]),
+            wav_stream_byte(selectors[8]),
+            wav_stream_byte(selectors[9]),
+            wav_stream_byte(selectors[10]),
+            wav_stream_byte(selectors[11]),
+            wav_stream_byte(selectors[12]),
+            wav_stream_byte(selectors[13]),
+            wav_stream_byte(selectors[14]),
+            wav_stream_byte(selectors[15]),
+            wav_stream_byte(selectors[16]),
+            wav_stream_byte(selectors[17]),
+            wav_stream_byte(selectors[18]),
+            wav_stream_byte(selectors[19]),
+            wav_stream_byte(selectors[20]),
+            wav_stream_byte(selectors[21]),
+            wav_stream_byte(selectors[22]),
+            wav_stream_byte(selectors[23]),
+            wav_stream_byte(selectors[24]),
+            wav_stream_byte(selectors[25]),
+            wav_stream_byte(selectors[26]),
+            wav_stream_byte(selectors[27]),
+            wav_stream_byte(selectors[28]),
+            wav_stream_byte(selectors[29]),
+            wav_stream_byte(selectors[30]),
+            wav_stream_byte(selectors[31]),
+            wav_stream_byte(selectors[32]),
+            wav_stream_byte(selectors[33]),
+            wav_stream_byte(selectors[34]),
+            wav_stream_byte(selectors[35]),
+            wav_stream_byte(selectors[36]),
+            wav_stream_byte(selectors[37]),
+            wav_stream_byte(selectors[38]),
+            wav_stream_byte(selectors[39]),
+            wav_stream_byte(selectors[40]),
+            wav_stream_byte(selectors[41]),
+            wav_stream_byte(selectors[42]),
+            wav_stream_byte(selectors[43]),
+            wav_stream_byte(selectors[44]),
+            wav_stream_byte(selectors[45]),
+            wav_stream_byte(selectors[46]),
+            wav_stream_byte(selectors[47]),
+        ]
+    }
+
     const WAV_STREAM_CHANNELS: u16 = 2;
     const WAV_STREAM_FRAMES: usize = 2;
     const WAV_STREAM_SAMPLES: usize = WAV_STREAM_CHANNELS as usize * WAV_STREAM_FRAMES;
@@ -1073,10 +1157,19 @@ mod proofs {
 
     const SHAPE_LE3: [(usize, usize); 5] = [(1, 1), (1, 2), (2, 1), (1, 3), (3, 1)];
     const SHAPE_EQ4: [(usize, usize); 2] = [(1, 4), (4, 1)];
+    const SHAPE_WIDE: [(usize, usize); 6] = [(1, 5), (5, 1), (1, 6), (6, 1), (2, 3), (3, 2)];
 
     fn assert_decode_samples_layout_shapes(layout_idx: usize, shapes: &[(usize, usize)]) {
-        let (format_tag, bits_per_sample, width) = SYMBOLIC_SUPPORTED_LAYOUTS[layout_idx];
         let storage = symbolic_wav_stream_storage();
+        assert_decode_samples_layout_shapes_in_storage(layout_idx, shapes, &storage);
+    }
+
+    fn assert_decode_samples_layout_shapes_in_storage(
+        layout_idx: usize,
+        shapes: &[(usize, usize)],
+        storage: &[u8],
+    ) {
+        let (format_tag, bits_per_sample, width) = SYMBOLIC_SUPPORTED_LAYOUTS[layout_idx];
         for &(channels, frames) in shapes {
             let block_align = (channels * width) as u16;
             let fmt = FmtChunk {
@@ -1262,6 +1355,48 @@ mod proofs {
                 other => panic!("expected mid-frame Malformed, got {other:?}"),
             }
         }
+    }
+
+    #[kani::proof]
+    #[kani::unwind(24)]
+    fn wav_decode_samples_shape_wide_width8_bounded_exact() {
+        let storage = symbolic_wav_stream_storage_wide();
+        assert_decode_samples_layout_shapes_in_storage(0, &SHAPE_WIDE, &storage);
+    }
+
+    #[kani::proof]
+    #[kani::unwind(24)]
+    fn wav_decode_samples_shape_wide_width16_bounded_exact() {
+        let storage = symbolic_wav_stream_storage_wide();
+        assert_decode_samples_layout_shapes_in_storage(1, &SHAPE_WIDE, &storage);
+    }
+
+    #[kani::proof]
+    #[kani::unwind(24)]
+    fn wav_decode_samples_shape_wide_width24_bounded_exact() {
+        let storage = symbolic_wav_stream_storage_wide();
+        assert_decode_samples_layout_shapes_in_storage(2, &SHAPE_WIDE, &storage);
+    }
+
+    #[kani::proof]
+    #[kani::unwind(24)]
+    fn wav_decode_samples_shape_wide_width32_bounded_exact() {
+        let storage = symbolic_wav_stream_storage_wide();
+        assert_decode_samples_layout_shapes_in_storage(3, &SHAPE_WIDE, &storage);
+    }
+
+    #[kani::proof]
+    #[kani::unwind(24)]
+    fn wav_decode_samples_shape_wide_float32_bounded_exact() {
+        let storage = symbolic_wav_stream_storage_wide();
+        assert_decode_samples_layout_shapes_in_storage(4, &SHAPE_WIDE, &storage);
+    }
+
+    #[kani::proof]
+    #[kani::unwind(24)]
+    fn wav_decode_samples_shape_wide_float64_bounded_exact() {
+        let storage = symbolic_wav_stream_storage_wide_f64();
+        assert_decode_samples_layout_shapes_in_storage(5, &SHAPE_WIDE, &storage);
     }
 
     #[kani::proof]
