@@ -237,6 +237,13 @@ run = "cargo run --locked -p al-gui --features gpui-real --bin al-gui-real-scena
 description = "al-gui-real-scenario blocked-probe(headless fail-closed 自己検証)"
 run = "cargo run --locked -p al-gui --features gpui-real --bin al-gui-real-scenario -- --blocked-probe --out evidence/al219/gui-real-headless.jsonl"
 
+[tasks.check-formal-registry]
+description = "Kani を実行せずに proof registry・matrix と MP4 tail-window の対応を検査する"
+run = [
+  "node evidence/al274-kani-coverage-matrix/validate-matrix.mjs",
+  "node --test tools/formal-registry.test.mjs",
+]
+
 # Issue #256 formal verification: al-media container/codecs の
 # property-based 検証 lane(proptest)。native で常時実行できる再実行
 # 入口。tests/formal_wav.rs(WAV codec)と
@@ -328,52 +335,8 @@ run = "cargo test --locked -p al-media --test formal_wav --test formal_container
 # `"mp4-pcm-first-selection-bounded-len12"` は MP4-PCM-EXTRACT-007 C6 bounded-length-12 tail-window (len 9..=12、positions 8..=11 symbolic、len8 との union で prefix 長 0..=12) first PCM selection の 1 proof、
 # `"mp4-pcm-first-selection-bounded-len16"` は MP4-PCM-EXTRACT-007 C6 bounded-length-16 tail-window (len 13..=16、positions 12..=15 symbolic、len8/len12-tail との union で prefix 長 0..=16) first PCM selection の 1 proof、
 # `"mp4-pcm-first-selection-bounded-len18"` は MP4-PCM-EXTRACT-007 C6 bounded-length-18 tail-window (len 17..=18、positions 16..=17 symbolic、len8/len12-tail/len16-tail との union で prefix 長 0..=18) first PCM selection の 1 proof、
-# `"mp4-pcm-first-selection-bounded-len19"` は MP4-PCM-EXTRACT-007 C6 bounded-length-19 tail-window (len 19、position 18 symbolic、union で prefix 長 0..=19) first PCM selection の 1 proof、
-# `"mp4-pcm-first-selection-bounded-len20"` は MP4-PCM-EXTRACT-007 C6 bounded-length-20 tail-window (len 20、position 19 symbolic、union で prefix 長 0..=20) first PCM selection の 1 proof、
-# `"mp4-pcm-first-selection-bounded-len21"` は MP4-PCM-EXTRACT-007 C6 bounded-length-21 tail-window (len 21、position 20 symbolic、union で prefix 長 0..=21) first PCM selection の 1 proof、
-# `"mp4-pcm-first-selection-bounded-len22"` は MP4-PCM-EXTRACT-007 C6 bounded-length-22 tail-window (len 22、position 21 symbolic、union で prefix 長 0..=22) first PCM selection の 1 proof、
-# `"mp4-pcm-first-selection-bounded-len23"` は MP4-PCM-EXTRACT-007 C6 bounded-length-23 tail-window (len 23、position 22 symbolic、union で prefix 長 0..=23) first PCM selection の 1 proof、
-# `"mp4-pcm-first-selection-bounded-len24"` は MP4-PCM-EXTRACT-007 C6 bounded-length-24 tail-window (len 24、position 23 symbolic、union で prefix 長 0..=24) first PCM selection の 1 proof、
-# `"mp4-pcm-first-selection-bounded-len25"` は MP4-PCM-EXTRACT-007 C6 bounded-length-25 tail-window (len 25、position 24 symbolic、union で prefix 長 0..=25) first PCM selection の 1 proof、
-# `"mp4-pcm-first-selection-bounded-len26"` は MP4-PCM-EXTRACT-007 C6 bounded-length-26 tail-window (len 26、position 25 symbolic、union で prefix 長 0..=26) first PCM selection の 1 proof、
-# `"mp4-pcm-first-selection-bounded-len27"` は MP4-PCM-EXTRACT-007 C6 bounded-length-27 tail-window (len 27、position 26 symbolic、union で prefix 長 0..=27) first PCM selection の 1 proof、
-# `"mp4-pcm-first-selection-bounded-len28"` は MP4-PCM-EXTRACT-007 C6 bounded-length-28 tail-window (len 28、position 27 symbolic、union で prefix 長 0..=28) first PCM selection の 1 proof、
-# `"mp4-pcm-first-selection-bounded-len29"` は MP4-PCM-EXTRACT-007 C6 bounded-length-29 tail-window (len 29、position 28 symbolic、union で prefix 長 0..=29) first PCM selection の 1 proof、
-# `"mp4-pcm-first-selection-bounded-len30"` は MP4-PCM-EXTRACT-007 C6 bounded-length-30 tail-window (len 30、position 29 symbolic、union で prefix 長 0..=30) first PCM selection の 1 proof、
-# `"mp4-pcm-first-selection-bounded-len31"` は MP4-PCM-EXTRACT-007 C6 bounded-length-31 tail-window (len 31、position 30 symbolic、union で prefix 長 0..=31) first PCM selection の 1 proof、
-# `"mp4-pcm-first-selection-bounded-len32"` は MP4-PCM-EXTRACT-007 C6 bounded-length-32 tail-window (len 32、position 31 symbolic、union で prefix 長 0..=32) first PCM selection の 1 proof、
-# `"mp4-pcm-first-selection-bounded-len33"` は MP4-PCM-EXTRACT-007 C6 bounded-length-33 tail-window (len 33、position 32 symbolic、union で prefix 長 0..=33) first PCM selection の 1 proof、
-# `"mp4-pcm-first-selection-bounded-len34"` は MP4-PCM-EXTRACT-007 C6 bounded-length-34 tail-window (len 34、position 33 symbolic、union で prefix 長 0..=34) first PCM selection の 1 proof、
-# `"mp4-pcm-first-selection-bounded-len35"` は MP4-PCM-EXTRACT-007 C6 bounded-length-35 tail-window (len 35、position 34 symbolic、union で prefix 長 0..=35) first PCM selection の 1 proof、
-# `"mp4-pcm-first-selection-bounded-len36"` は MP4-PCM-EXTRACT-007 C6 bounded-length-36 tail-window (len 36、position 35 symbolic、union で prefix 長 0..=36) first PCM selection の 1 proof、
-# `"mp4-pcm-first-selection-bounded-len37"` は MP4-PCM-EXTRACT-007 C6 bounded-length-37 tail-window (len 37、position 36 symbolic、union で prefix 長 0..=37) first PCM selection の 1 proof、
-# `"mp4-pcm-first-selection-bounded-len38"` は MP4-PCM-EXTRACT-007 C6 bounded-length-38 tail-window (len 38、position 37 symbolic、union で prefix 長 0..=38) first PCM selection の 1 proof、
-# `"mp4-pcm-first-selection-bounded-len39"` は MP4-PCM-EXTRACT-007 C6 bounded-length-39 tail-window (len 39、position 38 symbolic、union で prefix 長 0..=39) first PCM selection の 1 proof、
-# `"mp4-pcm-first-selection-bounded-len40"` は MP4-PCM-EXTRACT-007 C6 bounded-length-40 tail-window (len 40、position 39 symbolic、union で prefix 長 0..=40) first PCM selection の 1 proof、
-# `"mp4-pcm-first-selection-bounded-len41"` は MP4-PCM-EXTRACT-007 C6 bounded-length-41 tail-window (len 41、position 40 symbolic、union で prefix 長 0..=41) first PCM selection の 1 proof、
-# `"mp4-pcm-first-selection-bounded-len42"` は MP4-PCM-EXTRACT-007 C6 bounded-length-42 tail-window (len 42、position 41 symbolic、union で prefix 長 0..=42) first PCM selection の 1 proof、
-# `"mp4-pcm-first-selection-bounded-len43"` は MP4-PCM-EXTRACT-007 C6 bounded-length-43 tail-window (len 43、position 42 symbolic、union で prefix 長 0..=43) first PCM selection の 1 proof、
-# `"mp4-pcm-first-selection-bounded-len44"` は MP4-PCM-EXTRACT-007 C6 bounded-length-44 tail-window (len 44、position 43 symbolic、union で prefix 長 0..=44) first PCM selection の 1 proof、
-# `"mp4-pcm-first-selection-bounded-len45"` は MP4-PCM-EXTRACT-007 C6 bounded-length-45 tail-window (len 45、position 44 symbolic、union で prefix 長 0..=45) first PCM selection の 1 proof、
-# `"mp4-pcm-first-selection-bounded-len46"` は MP4-PCM-EXTRACT-007 C6 bounded-length-46 tail-window (len 46、position 45 symbolic、union で prefix 長 0..=46) first PCM selection の 1 proof、
-# `"mp4-pcm-first-selection-bounded-len47"` は MP4-PCM-EXTRACT-007 C6 bounded-length-47 tail-window (len 47、position 46 symbolic、union で prefix 長 0..=47) first PCM selection の 1 proof、
-# `"mp4-pcm-first-selection-bounded-len48"` は MP4-PCM-EXTRACT-007 C6 bounded-length-48 tail-window (len 48、position 47 symbolic、union で prefix 長 0..=48) first PCM selection の 1 proof、
-# `"mp4-pcm-first-selection-bounded-len49"` は MP4-PCM-EXTRACT-007 C6 bounded-length-49 tail-window (len 49、position 48 symbolic、union で prefix 長 0..=49) first PCM selection の 1 proof、
-# `"mp4-pcm-first-selection-bounded-len50"` は MP4-PCM-EXTRACT-007 C6 bounded-length-50 tail-window (len 50、position 49 symbolic、union で prefix 長 0..=50) first PCM selection の 1 proof、
-# `"mp4-pcm-first-selection-bounded-len51"` は MP4-PCM-EXTRACT-007 C6 bounded-length-51 tail-window (len 51、position 50 symbolic、union で prefix 長 0..=51) first PCM selection の 1 proof、
-# `"mp4-pcm-first-selection-bounded-len52"` は MP4-PCM-EXTRACT-007 C6 bounded-length-52 tail-window (len 52、position 51 symbolic、union で prefix 長 0..=52) first PCM selection の 1 proof、
-# `"mp4-pcm-first-selection-bounded-len53"` は MP4-PCM-EXTRACT-007 C6 bounded-length-53 tail-window (len 53、position 52 symbolic、union で prefix 長 0..=53) first PCM selection の 1 proof、
-# `"mp4-pcm-first-selection-bounded-len54"` は MP4-PCM-EXTRACT-007 C6 bounded-length-54 tail-window (len 54、position 53 symbolic、union で prefix 長 0..=54) first PCM selection の 1 proof、
-# `"mp4-pcm-first-selection-bounded-len55"` は MP4-PCM-EXTRACT-007 C6 bounded-length-55 tail-window (len 55、position 54 symbolic、union で prefix 長 0..=55) first PCM selection の 1 proof、
-# `"mp4-pcm-first-selection-bounded-len56"` は MP4-PCM-EXTRACT-007 C6 bounded-length-56 tail-window (len 56、position 55 symbolic、union で prefix 長 0..=56) first PCM selection の 1 proof、
-# `"mp4-pcm-first-selection-bounded-len57"` は MP4-PCM-EXTRACT-007 C6 bounded-length-57 tail-window (len 57、position 56 symbolic、union で prefix 長 0..=57) first PCM selection の 1 proof、
-# `"mp4-pcm-first-selection-bounded-len58"` は MP4-PCM-EXTRACT-007 C6 bounded-length-58 tail-window (len 58、position 57 symbolic、union で prefix 長 0..=58) first PCM selection の 1 proof、
-# `"mp4-pcm-first-selection-bounded-len59"` は MP4-PCM-EXTRACT-007 C6 bounded-length-59 tail-window (len 59、position 58 symbolic、union で prefix 長 0..=59) first PCM selection の 1 proof、
-# `"mp4-pcm-first-selection-bounded-len60"` は MP4-PCM-EXTRACT-007 C6 bounded-length-60 tail-window (len 60、position 59 symbolic、union で prefix 長 0..=60) first PCM selection の 1 proof、
-# `"mp4-pcm-first-selection-bounded-len61"` は MP4-PCM-EXTRACT-007 C6 bounded-length-61 tail-window (len 61、position 60 symbolic、union で prefix 長 0..=61) first PCM selection の 1 proof、
-# `"mp4-pcm-first-selection-bounded-len62"` は MP4-PCM-EXTRACT-007 C6 bounded-length-62 tail-window (len 62、position 61 symbolic、union で prefix 長 0..=62) first PCM selection の 1 proof、
-# `"mp4-pcm-first-selection-bounded-len63"` は MP4-PCM-EXTRACT-007 C6 bounded-length-63 tail-window (len 63、position 62 symbolic、union で prefix 長 0..=63) first PCM selection の 1 proof、
-# `"mp4-pcm-first-selection-bounded-len64"` は MP4-PCM-EXTRACT-007 C6 bounded-length-64 tail-window (len 64、position 63 symbolic、union で prefix 長 0..=64) first PCM selection の 1 proof、
+# N=19..64 の "mp4-pcm-first-selection-bounded-len<N>" は各1件。MP4-PCM-EXTRACT-007 C6
+# の長さ N、位置 N−1 のみ symbolic。先行 proof との union で prefix 長 0..=N を扱う。
 # `"mp4-pcm-track-inclusion"` は MP4-PCM-EXTRACT-007 C6 pcm_tracks filter の per-track predicate (first PCM declaration + capability supported の合成、prefix 長 0..=4) の 1 proof、
 # `"mp4-pcm-connection"` は MP4-PCM-EXTRACT-007 C1/C2/C5 prefix-transition connection の 4 proof、
 # `"mp4-c1-production-seam"` は C1 append finite-prefix production refinement の 1 proof、
