@@ -1,0 +1,124 @@
+{
+  "schema": "al274-next-boundary-ledger/v1",
+  "slice_type": "analysis-only",
+  "base_head_sha": "414d071aef1a00162a601381f11b9768d8f92fe5",
+  "base_note": "PR #442 merge commit; origin/main fetched and confirmed equal before branching",
+  "selected_next_slice": {
+    "name": "wav-decode-shape-enum-wider",
+    "name_status": "proposed (implementation slice may adjust)",
+    "status": "recommended-not-implemented",
+    "property": "WAV-PCM-CONV-007",
+    "domain": "decode_samples Ok path, channels×frames product 7..=8, shapes [(1,7),(7,1),(1,8),(8,1),(2,4),(4,2)], layout-major 6 proofs over all 6 supported layouts, concrete fmt, 8-value byte alphabet",
+    "post_slice_coverage": "channels×frames product≤8 complete = 20 pairs",
+    "estimates_not_measurements": {
+      "per_proof_elapsed_ms_range": [77000, 420000],
+      "total_elapsed_ms_range": [960000, 1250000],
+      "max_rss_gib_range": [1.9, 2.5],
+      "budget": "600000 ms per proof / 4194304 KiB per proof",
+      "basis": "PR #442 post-revert per-proof elapsed {89695,167149,246358,68030,57047,110110} ms and max RSS 1474504 KiB scaled by +35% samples/proof, +33% max samples/decode, +33% storage selectors"
+    },
+    "canary_plan": "AL_KANI_HARNESSES subset of heaviest 3 (width24 time, width32 RSS, float64 storage) before full lane; shrink domain and re-canary on budget breach"
+  },
+  "excluded_candidates": [
+    {
+      "candidate": "symbolic fmt fields",
+      "verdict": "excluded",
+      "reason": "slice19 measured 5 configs + 2 solver variants all over 600s budget; symbolic is_multiple_of(block_align) divisor; v3 shows symbolic channels/rate alone times out with concrete data_len"
+    },
+    {
+      "candidate": "unsupported fmt decode_samples integration rejection",
+      "verdict": "excluded",
+      "reason": "slice19 measured 2 configs over 600s / ~4.6GiB; into_media_error format! String reason is irreducible; accept判定 owned by wav_pcm_layout_validation_exact, reason text by native test"
+    },
+    {
+      "candidate": "full byte domain (256 values)",
+      "verdict": "excluded",
+      "reason": "scalar wav_pcm_*_sample_exact proofs already cover all bit patterns; alphabet^data_len selector growth vs thin marginal value"
+    },
+    {
+      "candidate": "parser whole-call integration",
+      "verdict": "excluded",
+      "reason": "legacy decode_wav_never_panics_* timed out 1265s/1500s; bounded whole-call is a new large harness, not minimal"
+    },
+    {
+      "candidate": "writer/round-trip residuals",
+      "verdict": "excluded",
+      "reason": "separate property WAV-ROUNDTRIP-010; f64 extension measured-infeasible; group max RSS already ~3.39GiB (~85% of budget); contains product contract gaps (PcmU8/PcmS8 writer, transparent transfer API) needing separate proposals"
+    }
+  ],
+  "deferred_candidates": [
+    {
+      "candidate": "arbitrary-length / symbolic data length (concrete fmt)",
+      "verdict": "deferred-next-candidate",
+      "reason": "not measured in isolation (slice19 timeouts conflated symbolic fmt); needs new harness pattern (symbolic-capacity Vec, symbolic-trip loops) and its own boundary analysis + canary"
+    }
+  ],
+  "separate_proposals_not_implemented": [
+    "decode_samples symbolic fmt/data-length generalization may require production structure changes (fmt validation vs decode split or verification-only wrapper) — contract change, outside this task",
+    "PcmU8/PcmS8 writer encode variants absent from WavEncoding — product decision",
+    "transparent (no-conversion) transfer API absent — product design + connection verification"
+  ],
+  "artifacts": [
+    "boundary-analysis.md",
+    "verification.md",
+    "actions.jsonl",
+    "environment.txt",
+    "cost-smoke.log",
+    "validate-matrix.log",
+    "pr-body.md",
+    "ledger.json"
+  ],
+  "checks": [
+    { "check": "mise run setup", "exit": 0, "result": "Pass" },
+    {
+      "check": "mise run measure-formal-cost-smoke",
+      "exit": 0,
+      "result": "Pass",
+      "detail": "print-plan only; 109 groups, errors:[]"
+    },
+    {
+      "check": "node evidence/al274-kani-coverage-matrix/validate-matrix.mjs",
+      "exit": 0,
+      "result": "Pass",
+      "detail": "canonical=240 local=221 legacy=19 spike_excluded=12 proptest=14 deterministic=23 properties=30 unchanged"
+    },
+    { "check": "git diff --check", "exit": 0, "result": "Pass" },
+    { "check": "prek run --files (new evidence)", "exit": 0, "result": "Pass" },
+    {
+      "check": "Kani lanes / Rust build/test",
+      "exit": null,
+      "result": "NotRun",
+      "reason": "docs/evidence-only slice; no production/test/proof/runner/matrix changes per verify-workspace"
+    }
+  ],
+  "referenced_pr442_evidence": {
+    "post_revert_total_ms": 738389,
+    "post_revert_max_rss_kb": 1474504,
+    "per_proof": {
+      "wav_decode_samples_shape_wide_width8_bounded_exact": {
+        "elapsed_ms": 89695,
+        "max_rss_kb": 795112
+      },
+      "wav_decode_samples_shape_wide_width16_bounded_exact": {
+        "elapsed_ms": 167149,
+        "max_rss_kb": 1124136
+      },
+      "wav_decode_samples_shape_wide_width24_bounded_exact": {
+        "elapsed_ms": 246358,
+        "max_rss_kb": 1381636
+      },
+      "wav_decode_samples_shape_wide_width32_bounded_exact": {
+        "elapsed_ms": 68030,
+        "max_rss_kb": 1474504
+      },
+      "wav_decode_samples_shape_wide_float32_bounded_exact": {
+        "elapsed_ms": 57047,
+        "max_rss_kb": 1086628
+      },
+      "wav_decode_samples_shape_wide_float64_bounded_exact": {
+        "elapsed_ms": 110110,
+        "max_rss_kb": 760908
+      }
+    }
+  }
+}
