@@ -1550,6 +1550,69 @@ mod proofs {
         assert_decode_samples_layout_shapes_in_storage(5, &SHAPE_WIDER, &storage);
     }
 
+    // Bounded reject check for one (layout, channels) pair. The reject path
+    // returns before any payload byte is read, so backing content stays
+    // concrete and only the slice length varies. len = frame_bytes + 1 is the
+    // smallest non-aligned length past a frame boundary.
+    fn check_decode_samples_len_reject_bounded(
+        channels: usize,
+        format_tag: u16,
+        bits_per_sample: u16,
+        width: usize,
+        data_storage: &[u8],
+    ) {
+        let frame_bytes = channels * width;
+        // frame_bytes == 1 admits no misaligned length: every length is a
+        // multiple of 1, so the non-alignment assume below would be false and
+        // kill the whole sequential path, leaving later cases unreachable.
+        if frame_bytes == 1 {
+            return;
+        }
+        let block_align = frame_bytes as u16;
+        let fmt = FmtChunk {
+            format_tag,
+            channels: channels as u16,
+            sample_rate: 48_000,
+            byte_rate: 48_000 * u32::from(block_align),
+            block_align,
+            bits_per_sample,
+        };
+        let len = frame_bytes + 1;
+        kani::assume(len % frame_bytes != 0);
+        let data = &data_storage[..len];
+        let err =
+            decode_samples(&fmt, data).expect_err("misaligned data must fail frame alignment");
+        match err {
+            MediaError::Malformed { reason } => {
+                assert_eq!(reason, "data chunk ends mid-frame");
+            }
+            other => panic!("expected mid-frame Malformed, got {other:?}"),
+        }
+    }
+
+    #[kani::proof]
+    #[kani::unwind(40)]
+    fn wav_decode_samples_len_reject_bounded_exact() {
+        let storage = [0u8; 48];
+        let storage_f64 = [0u8; 96];
+        for channels in 1..=3usize {
+            for &(format_tag, bits_per_sample, width) in SYMBOLIC_SUPPORTED_LAYOUTS.iter() {
+                let data_storage: &[u8] = if width > 4 {
+                    storage_f64.as_slice()
+                } else {
+                    storage.as_slice()
+                };
+                check_decode_samples_len_reject_bounded(
+                    channels,
+                    format_tag,
+                    bits_per_sample,
+                    width,
+                    data_storage,
+                );
+            }
+        }
+    }
+
     #[kani::proof]
     fn wav_riff_size_file_len_exact() {
         let riff_size: u32 = kani::any();
