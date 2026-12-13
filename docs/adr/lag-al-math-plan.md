@@ -17,8 +17,7 @@ relations:
     generated: []
   implements: []
   implemented-by: []
-  depends-on:
-    - "docs/specs/local-lag-overlap-corr-fft.md"
+  depends-on: []
   blocks: []
   supersedes: []
   superseded-by: []
@@ -26,8 +25,7 @@ relations:
     - "docs/adr/locate-plan-run-pool.md"
   refines: []
   refined-by: []
-  derives-from:
-    - "docs/specs/local-lag-overlap-corr-fft.md"
+  derives-from: []
   derived-by: []
   verifies: []
   verified-by: []
@@ -138,6 +136,6 @@ invariant が単純で、既存型の契約を侵さない。al-analysis は従�
 
 ## More Information
 
-* `docs/discovery/issue-53-local-lag-fft.md`
-* `docs/specs/local-lag-overlap-corr-fft.md`
+* [`docs/discovery/issue-53-local-lag-fft.md`](https://github.com/scarecrow173/audio-lens/blob/ed1623050f9515ed189237aec63fa3ebdf485324/docs/discovery/issue-53-local-lag-fft.md)
+* [`docs/specs/local-lag-overlap-corr-fft.md`](https://github.com/scarecrow173/audio-lens/blob/ed1623050f9515ed189237aec63fa3ebdf485324/docs/specs/local-lag-overlap-corr-fft.md)
 * `docs/adr/locate-plan-run-pool.md`(#40 の plan プール方式)

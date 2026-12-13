@@ -24,8 +24,7 @@ relations:
   related: []
   refines: []
   refined-by: []
-  derives-from:
-    - "../discovery/spectral-envelope-fft-size.md"
+  derives-from: []
   derived-by: []
   verifies: []
   verified-by: []
@@ -172,7 +171,7 @@ bins=0 でも fft_size 契約違反が隠れないようにする。`max()` 底�
 
 ## More Information
 
-* 調査の記録: `docs/discovery/spectral-envelope-fft-size.md`
+* 調査の記録: [`docs/discovery/spectral-envelope-fft-size.md`](https://github.com/scarecrow173/audio-lens/blob/ed1623050f9515ed189237aec63fa3ebdf485324/docs/discovery/spectral-envelope-fft-size.md)
   (問題分析・選択肢比較・既存呼出し監査)
-* 起点: `docs/designs/al-math-api-boundary.md` の Deferred
+* 起点: [`docs/designs/al-math-api-boundary.md`](https://github.com/scarecrow173/audio-lens/blob/ed1623050f9515ed189237aec63fa3ebdf485324/docs/designs/al-math-api-boundary.md) の Deferred
   Design Concerns で残課題として記録された事項の独立修正

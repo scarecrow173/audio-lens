@@ -17,21 +17,14 @@ relations:
     generated: []
   implements: []
   implemented-by: []
-  depends-on:
-    - "ruviform-migration-responsibility-map.md"
-    - "dataset-schema.md"
-    - "job-orchestration.md"
+  depends-on: []
   blocks: []
   supersedes: []
   superseded-by: []
-  related:
-    - "../specs/gui-app-mvp.md"
-  refines:
-    - "ruviform-migration-responsibility-map.md"
-  refined-by:
-    - "../specs/webview-host-api-migration.md"
-  derives-from:
-    - "../specs/gui-app-mvp.md"
+  related: []
+  refines: []
+  refined-by: []
+  derives-from: []
   derived-by: []
   verifies: []
   verified-by: []
@@ -43,7 +36,7 @@ relations:
 # GUI アプリアーキテクチャ(al-service / al-gui)
 
 Issue #105 の実装設計。責務マップ
-(`ruviform-migration-responsibility-map.md` §GUI 配置)で仮称だった
+([`ruviform-migration-responsibility-map.md`](https://github.com/scarecrow173/audio-lens/blob/ed1623050f9515ed189237aec63fa3ebdf485324/docs/designs/ruviform-migration-responsibility-map.md) §GUI 配置)で仮称だった
 `al-service` / `al-gui` の境界・op 契約・データ経路を確定する。
 
 ## Context

@@ -8,8 +8,7 @@ updated: "2026-10-12"
 owners:
   - "scarecrow173"
 relations:
-  source:
-    - "../discovery/al-math-simd-reduction.md"
+  source: []
   changes:
     added: []
     modified: []
@@ -26,13 +25,11 @@ relations:
   supersedes: []
   superseded-by: []
   related:
-    - "../specs/al-math-vec-primitives.md"
     - "simd-reduction-lane-fma.md"
     - "spectral-envelope-fft-size-assert.md"
   refines: []
   refined-by: []
-  derives-from:
-    - "../discovery/al-math-simd-reduction.md"
+  derives-from: []
   derived-by:
     - "../designs/al-math-vec-primitives.md"
   verifies: []
@@ -260,8 +257,8 @@ re-export、2入力は等長 assert で panic", because 既存 dsp
 ## More Information
 
 * 確定経緯・棚卸し表・代替案比較:
-  `docs/discovery/al-math-simd-reduction.md`
-* 実施スコープ・受入基準: `docs/specs/al-math-vec-primitives.md`
+  [`docs/discovery/al-math-simd-reduction.md`](https://github.com/scarecrow173/audio-lens/blob/ed1623050f9515ed189237aec63fa3ebdf485324/docs/discovery/al-math-simd-reduction.md)
+* 実施スコープ・受入基準: [`docs/specs/al-math-vec-primitives.md`](https://github.com/scarecrow173/audio-lens/blob/ed1623050f9515ed189237aec63fa3ebdf485324/docs/specs/al-math-vec-primitives.md)
 * 上位決定: `docs/adr/simd-arithmetic-pulp.md`(pulp は内部依存)、
   `docs/adr/al-math-api-fft-split-re-im.md`(公開面の
   バックエンド中立化)

@@ -40,14 +40,11 @@ relations:
     renamed: []
     moved: []
     generated: []
-  implements:
-    - "../specs/full-ci-ci-summary-issue-158.md"
+  implements: []
   implemented-by: []
-  depends-on:
-    - "../designs/audiolens-independent-ci.md"
+  depends-on: []
   blocks: []
-  supersedes:
-    - "../designs/impact-based-ci-issue-149.md"
+  supersedes: []
   superseded-by: []
   related:
     - "https://github.com/scarecrow173/ruviform/issues/365"
@@ -55,8 +52,7 @@ relations:
     - "https://github.com/scarecrow173/audio-lens/issues/147"
     - "https://github.com/scarecrow173/audio-lens/issues/159"
     - "https://github.com/scarecrow173/audio-lens/issues/142"
-  refines:
-    - "../designs/audiolens-independent-ci.md"
+  refines: []
   refined-by: []
   derives-from:
     - "https://github.com/scarecrow173/audio-lens/issues/158"

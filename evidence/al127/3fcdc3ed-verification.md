@@ -153,6 +153,6 @@ mise exec -- node tools/check-ruviform-rev.mjs --require-vendor
 
 ## 関連文書
 
-- [仕様](../../docs/specs/al127-ruviform-pin-3fcdc3ed.md)
-- [設計](../../docs/designs/al127-ruviform-pin-3fcdc3ed.md)
-- [検証仕様](../../docs/test-specs/al127-ruviform-pin-3fcdc3ed.md)
+- [仕様](https://github.com/scarecrow173/audio-lens/blob/ed1623050f9515ed189237aec63fa3ebdf485324/docs/specs/al127-ruviform-pin-3fcdc3ed.md)
+- [設計](https://github.com/scarecrow173/audio-lens/blob/ed1623050f9515ed189237aec63fa3ebdf485324/docs/designs/al127-ruviform-pin-3fcdc3ed.md)
+- [検証仕様](https://github.com/scarecrow173/audio-lens/blob/ed1623050f9515ed189237aec63fa3ebdf485324/docs/test-specs/al127-ruviform-pin-3fcdc3ed.md)

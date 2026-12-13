@@ -26,13 +26,10 @@ relations:
   related:
     - "simd-reduction-lane-fma.md"
     - "multi-method-locate-consensus.md"
-    - "../specs/locate-consensus-ambiguity-contract.md"
   refines: []
   refined-by: []
-  derives-from:
-    - "../discovery/locate-consensus-argmax-ambiguity-contract.md"
-  derived-by:
-    - "../designs/locate-consensus-argmax-ambiguity.md"
+  derives-from: []
+  derived-by: []
   verifies: []
   verified-by:
     - "../test-specs/locate-argmax-tie-eps-calibration.md"
@@ -329,11 +326,11 @@ variant を追加する際は同関数への明示アーム追加が必須であ
 
 ## More Information
 
-* 上流探索: `../discovery/locate-consensus-argmax-ambiguity-contract.md`
+* 上流探索: [`../discovery/locate-consensus-argmax-ambiguity-contract.md`](https://github.com/scarecrow173/audio-lens/blob/ed1623050f9515ed189237aec63fa3ebdf485324/docs/discovery/locate-consensus-argmax-ambiguity-contract.md)
   (DISC-034Fl0OeHprFoFHitMqBid) — 確認済みコード事実、選択肢
   マトリクス(A/B/C・B-1..B-3・D-1/D-2・E-1..E-3)、eps 較正と
   正当な複数出現の緊張に関する Open Questions
-* 上位整理: `../discovery/remaining-issues-roadmap.md` の #59 節
+* 上位整理: [`../discovery/remaining-issues-roadmap.md`](https://github.com/scarecrow173/audio-lens/blob/ed1623050f9515ed189237aec63fa3ebdf485324/docs/discovery/remaining-issues-roadmap.md) の #59 節
   (Option A/B/C、B 採用、Phase 0)
 * Issue: [#59 合議argmaxのFPノイズ依存を解消](https://github.com/scarecrow173/audio-lens/issues/59)
 * 証拠: [PR #49 — `dsp::corr0` 置換の意図的見送り](https://github.com/scarecrow173/audio-lens/pull/49)

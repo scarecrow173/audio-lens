@@ -21,12 +21,10 @@ relations:
   blocks: []
   supersedes: []
   superseded-by: []
-  related:
-    - "../specs/spec-residual-contract-finalization.md"
+  related: []
   refines: []
   refined-by: []
-  derives-from:
-    - "../discovery/spec-residual-contract-finalization.md"
+  derives-from: []
   derived-by: []
   verifies: []
   verified-by: []

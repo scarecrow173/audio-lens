@@ -155,7 +155,7 @@ C(\tau)=\sum_{b\in B_{\mathrm{active}}}\frac{\sum_{i=0}^{L-1}x_b[i]y_b[i+\tau]}{
 
 本章は、**プロジェクトが本来何を解くために設計されているか**と**実コードから確認できる計算構造**を個別に検討する。調査対象は従来の12 OSSにmadmom・Rubber Bandを加えた14 OSSである。手法の優劣は「音声ライブラリかどうか」ではなく、**AudioLensの測定契約とどこまで同じか**で判断する。
 
-対応するOSS単独の報告書：[`audiolens_issue71_oss_deep_dive.md`](audiolens_issue71_oss_deep_dive.md)（同日付）。
+対応するOSS単独の報告書：[`oss-deep-dive.md`](./oss-deep-dive.md)（同日付）。
 
 ### 3.1 OSSの位置付けと成熟・依存関係
 

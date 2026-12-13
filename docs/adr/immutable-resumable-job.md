@@ -15,8 +15,7 @@ relations:
     renamed: []
     moved: []
     generated: []
-  implements:
-    - "../specs/analysis-job-model.md"
+  implements: []
   implemented-by: []
   depends-on: []
   blocks: []
@@ -25,12 +24,9 @@ relations:
   related:
     - "analysis-dataset-storage.md"
     - "derived-visualization-dataset.md"
-    - "../specs/audiolens-overview.md"
-    - "../specs/analysis-job-model.md"
   refines: []
   refined-by: []
-  derives-from:
-    - "../discovery/initial-requirements-consolidation.md"
+  derives-from: []
   derived-by: []
   verifies: []
   verified-by: []
@@ -125,5 +121,5 @@ manifest から入力・アルゴリズム・バージョン・パラメータ�
 ## More Information
 
 入力ロール・ステージ選択・CLI 形状は
-`../specs/analysis-job-model.md`、データセット契約は
-`../specs/analysis-dataset.md` を参照。
+[`../specs/analysis-job-model.md`](https://github.com/scarecrow173/audio-lens/blob/ed1623050f9515ed189237aec63fa3ebdf485324/docs/specs/analysis-job-model.md)、データセット契約は
+[`../specs/analysis-dataset.md`](https://github.com/scarecrow173/audio-lens/blob/ed1623050f9515ed189237aec63fa3ebdf485324/docs/specs/analysis-dataset.md) を参照。

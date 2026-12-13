@@ -25,10 +25,8 @@ relations:
     renamed: []
     moved: []
     generated: []
-  implements:
-    - "../specs/ruviform-foundation-migration.md"
-  implemented-by:
-    - "../designs/ruviform-migration-responsibility-map.md"
+  implements: []
+  implemented-by: []
   depends-on:
     - "measurement-over-verdict.md"
     - "immutable-resumable-job.md"
@@ -67,10 +65,8 @@ relations:
     - "derived-visualization-dataset.md"
   refined-by: []
   derives-from:
-    - "../specs/ruviform-foundation-migration.md"
     - "https://github.com/scarecrow173/audio-lens/issues/95"
-  derived-by:
-    - "../designs/ruviform-migration-responsibility-map.md"
+  derived-by: []
   verifies: []
   verified-by: []
   references: []
@@ -100,7 +96,7 @@ AudioLens は `implementation-stack.md` の「Rust を採用しコア処理を
 アーキテクチャ決定として記録し、どの責務をどちらが所有するかの
 判定基準・精度/RT 契約・既存 ADR との整合を固定する。処理単位の
 責務マップと段階 DAG の正本は
-`../designs/ruviform-migration-responsibility-map.md` と
+[`../designs/ruviform-migration-responsibility-map.md`](https://github.com/scarecrow173/audio-lens/blob/ed1623050f9515ed189237aec63fa3ebdf485324/docs/designs/ruviform-migration-responsibility-map.md) と
 `../plans/ruviform-foundation-migration.md` が担う。
 
 ## Decision Drivers
@@ -266,10 +262,10 @@ RT/モジュール分割 ADR と矛盾を発見した場合は、AudioLens 内�
 ## Implementation Plan
 
 - Affected paths: `docs/adr/`(本 ADR と索引)、
-  `../designs/ruviform-migration-responsibility-map.md`(責務
+  [`../designs/ruviform-migration-responsibility-map.md`](https://github.com/scarecrow173/audio-lens/blob/ed1623050f9515ed189237aec63fa3ebdf485324/docs/designs/ruviform-migration-responsibility-map.md)(責務
   マップ正本)、`../plans/ruviform-foundation-migration.md`
   (段階 DAG・rollback・撤去条件)、
-  `../specs/ruviform-foundation-migration.md`(要求仕様)。
+  [`../specs/ruviform-foundation-migration.md`](https://github.com/scarecrow173/audio-lens/blob/ed1623050f9515ed189237aec63fa3ebdf485324/docs/specs/ruviform-foundation-migration.md)(要求仕様)。
   コード変更は本 ADR のスコープ外で、#98〜#106 /
   Ruviform #150〜#157 が実装を担当する。
 - Patterns to follow: 処理単位の所有判定は責務マップの行に従う。
@@ -340,6 +336,6 @@ RT/モジュール分割 ADR と矛盾を発見した場合は、AudioLens 内�
   #153(帯域/STFT)・#154(codec backend)・#155(CLI/headless)・
   #156(GUI host)・#157(表示 primitive)。設計ベースラインは
   Ruviform [#1](https://github.com/scarecrow173/ruviform/issues/1)。
-- 責務マップ正本: `../designs/ruviform-migration-responsibility-map.md`。
+- 責務マップ正本: [`../designs/ruviform-migration-responsibility-map.md`](https://github.com/scarecrow173/audio-lens/blob/ed1623050f9515ed189237aec63fa3ebdf485324/docs/designs/ruviform-migration-responsibility-map.md)。
 - 段階 DAG・rollback・撤去条件正本:
   `../plans/ruviform-foundation-migration.md`。

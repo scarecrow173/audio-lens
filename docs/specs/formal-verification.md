@@ -44,8 +44,6 @@ relations:
   superseded-by: []
   related:
     - "docs/specs/formal-verification-boundary.md"
-    - "docs/specs/media-ingest.md"
-    - "docs/specs/video-av-timing.md"
     - "docs/specs/validation-strategy.md"
     - ".agents/skills/verify-audio-lens/SKILL.md"
   refines: []
@@ -158,11 +156,11 @@ facts の round-trip を生成検査できる。
 
 | 対象 | Subject(コード) | 製品契約の参照先 | 主なリスク |
 | --- | --- | --- | --- |
-| WAV codec | `wav.rs`(`decode_wav`/`wav_frame_count`/`read_wav_range`/`WavWriter`/`wav_layout` 系 pure helper) | `docs/specs/media-ingest.md`、`docs/test-specs/ingest-wav-decode.md`、`wav.rs` の文書化契約 | 破損 WAV が誤った PCM・frame 数・範囲 slice を返す。往復契約の破れ |
-| MP4 container | `mp4.rs`(`decode_mp4`/`write_mp4` 出力 decode/sample table/PCM 抽出) | `docs/specs/media-ingest.md`、`docs/test-specs/mp4-ingest.md`、`docs/specs/video-av-timing.md`、`mp4.rs` の文書化契約 | box 走査・sample table の算術破れが timing/offset を狂わせる。partial ingest の誤分類 |
-| AVI container | `avi.rs`(`decode_avi`/`write_avi` 出力 decode/movi/timing/WAVEFORMATEX) | `docs/specs/media-ingest.md`、`docs/specs/video-av-timing.md`、`avi.rs` の文書化契約 | RIFF chunk/movi packet の境界・kind 判定・clock 累積の破れ |
-| 形式判定 | `format.rs`(`detect_format`) | `format.rs` の署名規則 doc、`media-ingest.md` | 署名誤判定による誤 decode 経路への誘導 |
-| 範囲計算・タイミング | WAV `WavDataLayout::range_plan`、MP4 sample table/`build_chunk_map`、AVI `avi_stream_clock_*`/`avi_tick_advance_*` | 各コードの文書化契約、`video-av-timing.md` | off-by-one・overflow・remainder 処理の破れが時刻軸を狂わせる |
+| WAV codec | `wav.rs`(`decode_wav`/`wav_frame_count`/`read_wav_range`/`WavWriter`/`wav_layout` 系 pure helper) | [`docs/specs/media-ingest.md`](https://github.com/scarecrow173/audio-lens/blob/ed1623050f9515ed189237aec63fa3ebdf485324/docs/specs/media-ingest.md)、[`docs/test-specs/ingest-wav-decode.md`](https://github.com/scarecrow173/audio-lens/blob/ed1623050f9515ed189237aec63fa3ebdf485324/docs/test-specs/ingest-wav-decode.md)、`wav.rs` の文書化契約 | 破損 WAV が誤った PCM・frame 数・範囲 slice を返す。往復契約の破れ |
+| MP4 container | `mp4.rs`(`decode_mp4`/`write_mp4` 出力 decode/sample table/PCM 抽出) | [`docs/specs/media-ingest.md`](https://github.com/scarecrow173/audio-lens/blob/ed1623050f9515ed189237aec63fa3ebdf485324/docs/specs/media-ingest.md)、[`docs/test-specs/mp4-ingest.md`](https://github.com/scarecrow173/audio-lens/blob/ed1623050f9515ed189237aec63fa3ebdf485324/docs/test-specs/mp4-ingest.md)、[`docs/specs/video-av-timing.md`](https://github.com/scarecrow173/audio-lens/blob/ed1623050f9515ed189237aec63fa3ebdf485324/docs/specs/video-av-timing.md)、`mp4.rs` の文書化契約 | box 走査・sample table の算術破れが timing/offset を狂わせる。partial ingest の誤分類 |
+| AVI container | `avi.rs`(`decode_avi`/`write_avi` 出力 decode/movi/timing/WAVEFORMATEX) | [`docs/specs/media-ingest.md`](https://github.com/scarecrow173/audio-lens/blob/ed1623050f9515ed189237aec63fa3ebdf485324/docs/specs/media-ingest.md)、[`docs/specs/video-av-timing.md`](https://github.com/scarecrow173/audio-lens/blob/ed1623050f9515ed189237aec63fa3ebdf485324/docs/specs/video-av-timing.md)、`avi.rs` の文書化契約 | RIFF chunk/movi packet の境界・kind 判定・clock 累積の破れ |
+| 形式判定 | `format.rs`(`detect_format`) | `format.rs` の署名規則 doc、[`media-ingest.md`](https://github.com/scarecrow173/audio-lens/blob/ed1623050f9515ed189237aec63fa3ebdf485324/docs/specs/media-ingest.md) | 署名誤判定による誤 decode 経路への誘導 |
+| 範囲計算・タイミング | WAV `WavDataLayout::range_plan`、MP4 sample table/`build_chunk_map`、AVI `avi_stream_clock_*`/`avi_tick_advance_*` | 各コードの文書化契約、[`video-av-timing.md`](https://github.com/scarecrow173/audio-lens/blob/ed1623050f9515ed189237aec63fa3ebdf485324/docs/specs/video-av-timing.md) | off-by-one・overflow・remainder 処理の破れが時刻軸を狂わせる |
 | PCM 変換 | WAV/MP4/AVI 共通の encode/decode pure helper | §4.5 の処理境界(正本は boundary spec) | sign/width/endian/NaN の取り違え。無変換転送の bit 不保存 |
 
 ### 将来候補(固定昇格路ではない)
@@ -693,11 +691,11 @@ verdict の詳細は上記 evidence が正本であり、本書は現行設計�
 
 ### 製品契約・関連文書への参照
 
-- 製品仕様: `docs/specs/media-ingest.md`(インジェスト契約)、
-  `docs/specs/video-av-timing.md`(A/V タイミング)、
+- 製品仕様: [`docs/specs/media-ingest.md`](https://github.com/scarecrow173/audio-lens/blob/ed1623050f9515ed189237aec63fa3ebdf485324/docs/specs/media-ingest.md)(インジェスト契約)、
+  [`docs/specs/video-av-timing.md`](https://github.com/scarecrow173/audio-lens/blob/ed1623050f9515ed189237aec63fa3ebdf485324/docs/specs/video-av-timing.md)(A/V タイミング)、
   `docs/specs/validation-strategy.md`(golden fixture 検証)。
-- テスト仕様: `docs/test-specs/ingest-wav-decode.md`、
-  `docs/test-specs/mp4-ingest.md`。
+- テスト仕様: [`docs/test-specs/ingest-wav-decode.md`](https://github.com/scarecrow173/audio-lens/blob/ed1623050f9515ed189237aec63fa3ebdf485324/docs/test-specs/ingest-wav-decode.md)、
+  [`docs/test-specs/mp4-ingest.md`](https://github.com/scarecrow173/audio-lens/blob/ed1623050f9515ed189237aec63fa3ebdf485324/docs/test-specs/mp4-ingest.md)。
 - 契約の即時の正本は各コードの文書化契約(`wav.rs` の
   `WavEncoding`/layout doc、`mp4.rs`/`avi.rs`/`format.rs` の
   decode 契約 doc)。

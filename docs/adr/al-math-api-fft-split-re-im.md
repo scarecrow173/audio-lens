@@ -25,8 +25,7 @@ relations:
   related: []
   refines: []
   refined-by: []
-  derives-from:
-    - "../discovery/al-math-api-fft.md"
+  derives-from: []
   derived-by: []
   verifies: []
   verified-by: []
@@ -45,7 +44,7 @@ metadata:
 ## Context and Problem Statement
 
 [pulp 採用 ADR](simd-arithmetic-pulp.md) と
-[SIMD 算術基盤設計](../designs/simd-dsp-foundation.md) により `al-math` の
+[SIMD 算術基盤設計](https://github.com/scarecrow173/audio-lens/blob/ed1623050f9515ed189237aec63fa3ebdf485324/docs/designs/simd-dsp-foundation.md) により `al-math` の
 カーネルは pulp dispatch で SIMD 化された。しかし公開 API には pulp 型が
 表れている: `lib.rs` が `pulp::{Simd, WithSimd, c64}` を再公開し、
 `F64s`/`C64s`/`dispatch` も公開、`Fft::transform` と `RealFft` 系の
@@ -178,8 +177,8 @@ shuffle を要さず AoS と同等以上で、境界が純データのままバ�
 
 ## More Information
 
-* 調査の記録: `docs/discovery/al-math-api-fft.md`
+* 調査の記録: [`docs/discovery/al-math-api-fft.md`](https://github.com/scarecrow173/audio-lens/blob/ed1623050f9515ed189237aec63fa3ebdf485324/docs/discovery/al-math-api-fft.md)
 * 上位の決定: `docs/adr/simd-arithmetic-pulp.md`(pulp 採用自体は
   維持。本 ADR はその公開面を制約する補強決定)
-* `docs/designs/simd-dsp-foundation.md`(「pulp の型・関連型の公開は
+* [`docs/designs/simd-dsp-foundation.md`](https://github.com/scarecrow173/audio-lens/blob/ed1623050f9515ed189237aec63fa3ebdf485324/docs/designs/simd-dsp-foundation.md)(「pulp の型・関連型の公開は
   このクレートに集約」を本 ADR で「公開しない」に引き締める)

@@ -26,8 +26,7 @@ relations:
     - "./bandfilter-inputcache.md"
   refines: []
   refined-by: []
-  derives-from:
-    - "../specs/adaptive-ncc-dispatch-issue-71-p3.md"
+  derives-from: []
   derived-by: []
   verifies: []
   verified-by: []
@@ -159,7 +158,7 @@ plan 構築が自然な選択点であり、workspace の FFT バッファ省略
 
 ## More Information
 
-- `../specs/adaptive-ncc-dispatch-issue-71-p3.md`(要件・ベンチ表)
-- `../discovery/reference-analysis-analyze-pair-band-gain.md`
+- [`../specs/adaptive-ncc-dispatch-issue-71-p3.md`](https://github.com/scarecrow173/audio-lens/blob/ed1623050f9515ed189237aec63fa3ebdf485324/docs/specs/adaptive-ncc-dispatch-issue-71-p3.md)(要件・ベンチ表)
+- [`../discovery/reference-analysis-analyze-pair-band-gain.md`](https://github.com/scarecrow173/audio-lens/blob/ed1623050f9515ed189237aec63fa3ebdf485324/docs/discovery/reference-analysis-analyze-pair-band-gain.md)
   (確定方針・P1/P2 実測)
 - `../research/issue-71-band-correlation/algorithm-research-report.md`

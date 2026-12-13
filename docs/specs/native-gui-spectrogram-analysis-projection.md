@@ -18,14 +18,11 @@ relations:
     generated: []
   implements: []
   implemented-by: []
-  depends-on:
-    - "native-gui-product-screen-mount.md"
+  depends-on: []
   blocks: []
   supersedes: []
   superseded-by: []
   related:
-    - "../designs/native-gui-spectrogram-analysis-projection.md"
-    - "../test-specs/native-gui-spectrogram-analysis-projection.md"
     - "https://github.com/scarecrow173/ruviform/issues/434"
     - "https://github.com/scarecrow173/ruviform/issues/435"
     - "https://github.com/scarecrow173/ruviform/issues/436"
@@ -33,12 +30,10 @@ relations:
     - "https://github.com/scarecrow173/ruviform/issues/443"
   refines: []
   refined-by: []
-  derives-from:
-    - "native-gui-product-screen-mount.md"
+  derives-from: []
   derived-by: []
   verifies: []
-  verified-by:
-    - "../test-specs/native-gui-spectrogram-analysis-projection.md"
+  verified-by: []
   references: []
   defers: []
   deferred-by: []

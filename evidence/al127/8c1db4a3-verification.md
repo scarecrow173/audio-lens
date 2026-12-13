@@ -5,7 +5,7 @@
 - 2026-12-02、Windows `10.0.26300.9974`、`x86_64-pc-windows-msvc`。mise `2026.11.2`、rustc `1.99.1`、Node `26.12.1`、npm `11.20.0`、prek `0.5.7`。
 - AudioLens: `git fetch origin main` 後の `8028f7e45fef6dbd72fe34d3408203888439e767` から `chore/al127-ruviform-rev-watch` を作成。候補検証時の実装はこの base、依存は以下の候補 lock。
 - Ruviform: `4ad7e1e1bbadbac4c018fdd01689bf765eb5b491` → `8c1db4a30af5190730aa67efac5379e19ffd167b`。`git ls-remote` で候補と上流 `main` の一致を確認。
-- [設計](../../docs/designs/ruviform-8c1db4a3-rev-watch.md)・[仕様](../../docs/specs/ruviform-8c1db4a3-rev-watch.md)・[検証仕様](../../docs/test-specs/ruviform-8c1db4a3-rev-watch.md)
+- [設計](https://github.com/scarecrow173/audio-lens/blob/ed1623050f9515ed189237aec63fa3ebdf485324/docs/designs/ruviform-8c1db4a3-rev-watch.md)・[仕様](https://github.com/scarecrow173/audio-lens/blob/ed1623050f9515ed189237aec63fa3ebdf485324/docs/specs/ruviform-8c1db4a3-rev-watch.md)・[検証仕様](https://github.com/scarecrow173/audio-lens/blob/ed1623050f9515ed189237aec63fa3ebdf485324/docs/test-specs/ruviform-8c1db4a3-rev-watch.md)
 
 ## 上流差分と AudioLens の利用範囲
 

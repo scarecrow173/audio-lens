@@ -57,8 +57,7 @@ relations:
   derives-from: []
   derived-by: []
   verifies: []
-  verified-by:
-    - "docs/test-specs/issue-219-gui-real-e2e.md"
+  verified-by: []
   references: []
   defers: []
   deferred-by: []

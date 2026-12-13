@@ -7,9 +7,7 @@ created: "2026-10-15"
 updated: "2026-10-15"
 owners: []
 relations:
-  source:
-    - "docs/discovery/symphonia-aac-lc-decoder-backend.md"
-    - "docs/specs/symphonia-aac-lc-audio-decode-in-mp4.md"
+  source: []
   changes:
     added: []
     modified: []
@@ -153,8 +151,8 @@ attempts/fallback/fallback_codec フィールドで複数 backend 試行を
 
 ## More Information
 
-- `docs/discovery/symphonia-aac-lc-decoder-backend.md`
-- `docs/specs/symphonia-aac-lc-audio-decode-in-mp4.md`
+- [`docs/discovery/symphonia-aac-lc-decoder-backend.md`](https://github.com/scarecrow173/audio-lens/blob/ed1623050f9515ed189237aec63fa3ebdf485324/docs/discovery/symphonia-aac-lc-decoder-backend.md)
+- [`docs/specs/symphonia-aac-lc-audio-decode-in-mp4.md`](https://github.com/scarecrow173/audio-lens/blob/ed1623050f9515ed189237aec63fa3ebdf485324/docs/specs/symphonia-aac-lc-audio-decode-in-mp4.md)
 - Issue #36
 
 Review notes (non-blocking): `metadata.json.audio` の

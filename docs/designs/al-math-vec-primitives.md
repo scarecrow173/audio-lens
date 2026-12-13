@@ -15,26 +15,20 @@ relations:
     renamed: []
     moved: []
     generated: []
-  implements:
-    - "../specs/al-math-vec-primitives.md"
+  implements: []
   implemented-by: []
-  depends-on:
-    - "./al-math-api-boundary.md"
-    - "./observability-foundation.md"
+  depends-on: []
   blocks: []
   supersedes: []
   superseded-by: []
   related:
-    - "./al-math-api-boundary.md"
     - "./caller-side-optimizations.md"
   refines: []
   refined-by: []
   derives-from:
-    - "../specs/al-math-vec-primitives.md"
     - "../adr/al-math-vec-primitives-slice-boundary.md"
     - "../adr/simd-reduction-lane-fma.md"
-  derived-by:
-    - "../test-specs/al-math-vec-primitives.md"
+  derived-by: []
   verifies: []
   verified-by: []
   references: []
@@ -46,13 +40,13 @@ relations:
 
 ## Context
 
-spec `../specs/al-math-vec-primitives.md`(approved)と 2 本の ADR
+spec [`../specs/al-math-vec-primitives.md`](https://github.com/scarecrow173/audio-lens/blob/ed1623050f9515ed189237aec63fa3ebdf485324/docs/specs/al-math-vec-primitives.md)(approved)と 2 本の ADR
 (`../adr/al-math-vec-primitives-slice-boundary.md` —
 公開境界・消費経路・長さ panic 契約、
 `../adr/simd-reduction-lane-fma.md` — reduction 順序・FMA・
 等価性 predicate)で確定した方針を、`al_math::vec` の実装可能な
 モジュール構造・カーネル記述・呼出し移行マップに具体化する。
-棚卸しの実測根拠は `../discovery/al-math-simd-reduction.md`。
+棚卸しの実測根拠は [`../discovery/al-math-simd-reduction.md`](https://github.com/scarecrow173/audio-lens/blob/ed1623050f9515ed189237aec63fa3ebdf485324/docs/discovery/al-math-simd-reduction.md)。
 
 契約文面の権威は ADR にある。本設計内の再掲(プリミティブ集合・
 panic 契約・ゼロ入力規則・等価性 predicate)が ADR と乖離した

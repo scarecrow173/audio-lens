@@ -27,12 +27,7 @@ relations:
   supersedes: []
   superseded-by: []
   related:
-    - "docs/evidence/gui-verification.md"
-    - "docs/discovery/issue-127-legacy-webview-inventory.md"
     - "docs/specs/issue-219-gui-real-e2e.md"
-    - "docs/specs/issue-127-dataset-scenario.md"
-    - "docs/specs/issue-127-rf628-consumer-oracle.md"
-    - "docs/specs/ci-os-l1-gpui-desktop.md"
   refines: []
   refined-by: []
   derives-from: []
@@ -54,9 +49,9 @@ Issue #189 AC2 の受入判定に使う、Native `al-desktop`（GPUI 製品 GUI�
 根拠となる test・lane・evidence への参照を持つ。
 
 本書は新規の検証実走を行わない。既存の lane 検証記録
-（`docs/evidence/gui-verification.md`）と slice 単位の検証仕様
-（`docs/test-specs/native-gui-*.md`・`docs/test-specs/issue-219-gui-real-e2e.md`・
-`docs/test-specs/issue-127-dataset-scenario.md`）を、一つの行列へ
+（[`docs/evidence/gui-verification.md`](https://github.com/scarecrow173/audio-lens/blob/ed1623050f9515ed189237aec63fa3ebdf485324/docs/evidence/gui-verification.md)）と slice 単位の検証仕様
+（`docs/test-specs/native-gui-*.md`・[`docs/test-specs/issue-219-gui-real-e2e.md`](https://github.com/scarecrow173/audio-lens/blob/ed1623050f9515ed189237aec63fa3ebdf485324/docs/test-specs/issue-219-gui-real-e2e.md)・
+[`docs/test-specs/issue-127-dataset-scenario.md`](https://github.com/scarecrow173/audio-lens/blob/ed1623050f9515ed189237aec63fa3ebdf485324/docs/test-specs/issue-127-dataset-scenario.md)）を、一つの行列へ
 集約し直したものである。
 
 ## 判定の語彙
@@ -85,7 +80,7 @@ macOS・Linux の GUI-L2 は `POLICIES.md` §2 の Deferred を維持する。
 実 OS input・実 pixel lane の `ScenarioReport` は `environment_kind` が
 `real-window` の場合だけ実 window の証拠と名乗れる。blocked/headless
 記録は `deterministic-backend` と `environment_blocked` を名乗り、
-実機を主張しない（`docs/test-specs/issue-219-gui-real-e2e.md` の
+実機を主張しない（[`docs/test-specs/issue-219-gui-real-e2e.md`](https://github.com/scarecrow173/audio-lens/blob/ed1623050f9515ed189237aec63fa3ebdf485324/docs/test-specs/issue-219-gui-real-e2e.md) の
 fail-closed 契約）。
 
 ## 機能 × lane 対応表
@@ -224,7 +219,7 @@ win32-printwindow backend。現行 catalog
   `capture-frame-source` が実 OS window の frame readback を取得し、
   `pixel_count > 0` を確認（同じく `evidence/al219` の 2026-12-09
   9-case 実走）。
-- component 別 paint: `docs/evidence/gui-verification.md`「実窓検証
+- component 別 paint: [`docs/evidence/gui-verification.md`](https://github.com/scarecrow173/audio-lens/blob/ed1623050f9515ed189237aec63fa3ebdf485324/docs/evidence/gui-verification.md)「実窓検証
   （AL#179/#180/RF#463）」の記録（pin `863a7a9d`）で、Waveform
   envelope・Meter bars・TimeAxis tick 9 本・Spectrogram 65,536 cell の
   非空 paint を確認。`tests/spectrogram_tab_paint.rs` は本番解像度の
@@ -235,12 +230,12 @@ win32-printwindow backend。現行 catalog
 ## 既知の NotRun・制約
 
 - 新規 run の起動（`al.job.run` の UI 接続）: `al-desktop` に入力 file
-  を選ぶ UI がなく未接続。`docs/specs/native-gui-interactive-job-run.md`
+  を選ぶ UI がなく未接続。[`docs/specs/native-gui-interactive-job-run.md`](https://github.com/scarecrow173/audio-lens/blob/ed1623050f9515ed189237aec63fa3ebdf485324/docs/specs/native-gui-interactive-job-run.md)
   の非スコープ節で明示済み。`bin/al-desktop.rs` の `update_view` による
   再射影の実行系にも自動 test がない。
 - `Cancelled` された resume job の終端 receipt: ruviform の receipt
   分類（`Cancelled` → `rejected`）に依存しており、AL 側の直接検証は
-  未実施（`docs/test-specs/native-gui-job-receipt-consumption.md`）。
+  未実施（[`docs/test-specs/native-gui-job-receipt-consumption.md`](https://github.com/scarecrow173/audio-lens/blob/ed1623050f9515ed189237aec63fa3ebdf485324/docs/test-specs/native-gui-job-receipt-consumption.md)）。
 - Dataset 内 Source・Spectrogram・Analysis tab への実 pointer 到達:
   workspace Tabs の非採用経路は P2 の既知残課題で、実 OS window での
   pointer 巡回は未検証（受入欠落ではなく非スコープ）。`select_tab`
@@ -266,7 +261,7 @@ Oracle」の運用）。
   `constant`・`periodic`・`noise`・`stereo_channels`、
   `rf628_long_scenario_non_regression`（約 85s の長尺）、
   `rf628_gap_nan_validity`）。Windows debug で 7/7 `Pass` の記録は
-  `docs/evidence/gui-verification.md`「consumer oracle（AL#127/RF#628）」
+  [`docs/evidence/gui-verification.md`](https://github.com/scarecrow173/audio-lens/blob/ed1623050f9515ed189237aec63fa3ebdf485324/docs/evidence/gui-verification.md)「consumer oracle（AL#127/RF#628）」
   節と `evidence/al127/` の各 `*-verification.md`。
 - CLI Golden: `crates/al-cli/tests/cli.rs::full_pipeline_reaches_export`
   が `export/analysis/golden/snapshot.json` まで到達することを検証。
@@ -280,7 +275,7 @@ Oracle」の運用）。
   `al.job.*` op 系。
 - PTS/AV timing: `crates/al-media/tests/mp4.rs`・`aac.rs`・`ingest.rs`、
   `crates/al-gui/tests/view.rs::real_avi_metadata_produces_stream_time_views`、
-  観測規範は `docs/test-specs/av-timing-observation.md`。
+  観測規範は [`docs/test-specs/av-timing-observation.md`](https://github.com/scarecrow173/audio-lens/blob/ed1623050f9515ed189237aec63fa3ebdf485324/docs/test-specs/av-timing-observation.md)。
 - headless 境界の guard: `mise run check-cli-headless`（GUI/GPU 依存の
   headless crate への混入を denylist 照合で検査。Issue #189 本文の
   `check-headless-deps` は stale 名で、現行 task 名は
@@ -293,12 +288,12 @@ Oracle」の運用）。
 ## 参照
 
 - Issue: `scarecrow173/audio-lens#189`（AC2・詳細 B 節）。
-- lane 検証記録: `docs/evidence/gui-verification.md`。
+- lane 検証記録: [`docs/evidence/gui-verification.md`](https://github.com/scarecrow173/audio-lens/blob/ed1623050f9515ed189237aec63fa3ebdf485324/docs/evidence/gui-verification.md)。
 - 実 OS lane 契約: `docs/specs/issue-219-gui-real-e2e.md`・
-  `docs/test-specs/issue-219-gui-real-e2e.md`・`evidence/al219/`。
-- dataset workspace scenario: `docs/specs/issue-127-dataset-scenario.md`・
-  `docs/test-specs/issue-127-dataset-scenario.md`。
-- consumer oracle 仕様: `docs/specs/issue-127-rf628-consumer-oracle.md`。
+  [`docs/test-specs/issue-219-gui-real-e2e.md`](https://github.com/scarecrow173/audio-lens/blob/ed1623050f9515ed189237aec63fa3ebdf485324/docs/test-specs/issue-219-gui-real-e2e.md)・`evidence/al219/`。
+- dataset workspace scenario: [`docs/specs/issue-127-dataset-scenario.md`](https://github.com/scarecrow173/audio-lens/blob/ed1623050f9515ed189237aec63fa3ebdf485324/docs/specs/issue-127-dataset-scenario.md)・
+  [`docs/test-specs/issue-127-dataset-scenario.md`](https://github.com/scarecrow173/audio-lens/blob/ed1623050f9515ed189237aec63fa3ebdf485324/docs/test-specs/issue-127-dataset-scenario.md)。
+- consumer oracle 仕様: [`docs/specs/issue-127-rf628-consumer-oracle.md`](https://github.com/scarecrow173/audio-lens/blob/ed1623050f9515ed189237aec63fa3ebdf485324/docs/specs/issue-127-rf628-consumer-oracle.md)。
 - slice 別検証仕様: `docs/test-specs/native-gui-*.md`（第3〜第10 slice）。
-- GPUI CI lane 接続: `docs/specs/ci-os-l1-gpui-desktop.md`（AL#206）。
-- 旧 WebView 棚卸し（AC1）: `docs/discovery/issue-127-legacy-webview-inventory.md`。
+- GPUI CI lane 接続: [`docs/specs/ci-os-l1-gpui-desktop.md`](https://github.com/scarecrow173/audio-lens/blob/ed1623050f9515ed189237aec63fa3ebdf485324/docs/specs/ci-os-l1-gpui-desktop.md)（AL#206）。
+- 旧 WebView 棚卸し（AC1）: [`docs/discovery/issue-127-legacy-webview-inventory.md`](https://github.com/scarecrow173/audio-lens/blob/ed1623050f9515ed189237aec63fa3ebdf485324/docs/discovery/issue-127-legacy-webview-inventory.md)。

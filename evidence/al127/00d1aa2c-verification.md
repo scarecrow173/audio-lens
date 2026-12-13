@@ -5,7 +5,7 @@
 - 2026-12-03、Windows `10.0.26300`、`x86_64-pc-windows-msvc`。mise `2026.11.2`、rustc/cargo `1.99.1`、Node `26.12.1`、npm `11.20.0`、prek `0.5.7`。
 - AudioLens base: `80e762724322f3d41969290650ba6df9de57830f`。pin 更新 commit は `fb220710da92864a4ad005ffa7b9197389fdd5ea`。
 - Ruviform: `a1dec6e1bcc9a30afa3c9137d803f598b9cf41db` → `00d1aa2c4f2b68f545fa8e0898a51d238964b1ef`。`Cargo.lock` resolved SHA も `00d1aa2c4f2b68f545fa8e0898a51d238964b1ef`。
-- [設計](../../docs/designs/ruviform-00d1aa2c-rev-watch.md)・[仕様](../../docs/specs/ruviform-00d1aa2c-rev-watch.md)・[検証仕様](../../docs/test-specs/ruviform-00d1aa2c-rev-watch.md)
+- [設計](https://github.com/scarecrow173/audio-lens/blob/ed1623050f9515ed189237aec63fa3ebdf485324/docs/designs/ruviform-00d1aa2c-rev-watch.md)・[仕様](https://github.com/scarecrow173/audio-lens/blob/ed1623050f9515ed189237aec63fa3ebdf485324/docs/specs/ruviform-00d1aa2c-rev-watch.md)・[検証仕様](https://github.com/scarecrow173/audio-lens/blob/ed1623050f9515ed189237aec63fa3ebdf485324/docs/test-specs/ruviform-00d1aa2c-rev-watch.md)
 
 ## upstream drift
 

@@ -22,11 +22,9 @@ relations:
   supersedes: []
   superseded-by: []
   related: []
-  refines:
-    - "audiolens-overview.md"
+  refines: []
   refined-by: []
-  derives-from:
-    - "../discovery/initial-requirements-consolidation.md"
+  derives-from: []
   derived-by: []
   verifies: []
   verified-by: []

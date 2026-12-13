@@ -21,13 +21,10 @@ relations:
   blocks: []
   supersedes: []
   superseded-by: []
-  related:
-    - "../designs/observability-foundation.md"
-    - "../specs/observability-foundation.md"
+  related: []
   refines: []
   refined-by: []
-  derives-from:
-    - "../specs/observability-foundation.md"
+  derives-from: []
   derived-by: []
   verifies: []
   verified-by: []

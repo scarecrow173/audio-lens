@@ -143,19 +143,19 @@ config は free-form の JSON で、job 作成時に manifest へ snapshot さ�
 
 | 文書 | 対象 |
 | --- | --- |
-| `media-ingest.md` | 入力モデル・コンテナ/コーデック取り扱い・SHA-256・タイミング観測 |
-| `locate-and-tracking.md` | 複数手法の合議・曖昧性検出・TimeMap/トラッキング |
-| `analysis-pipeline.md` | 解析 3 層ステージ・特徴ファミリ・validity/確度伝播・候補イベント・段階残差 |
-| `dataset-artifact-store.md` | Analysis Dataset の永続化スキーマ・追記プロトコル・PCM ビュー |
-| `job-orchestration.md` | 不変ジョブ・manifest・ステージランナーの防御設計 |
-| `gui-integration-headless.md` | ruviform controls/viz 統合・SemanticGuiTest・実 OS E2E |
-| `native-gui-desktop.md` | DesktopSession・テーマ・ViewSpec 射影の詳細 |
-| `viz-export.md` | dataset 由来の表示/export 製品・決定性・パッケージ |
-| `observability.md` | logging・stage 計時・span 計装・プロファイリング |
-| `dsp-math-kernels.md` | DSP/数学基盤(al-math・ベクトルプリミティブ・相関 plan) |
-| `performance-engineering.md` | 特性化・baseline・等価性ゲート・最適化方法論 |
-| `ci-architecture.md` | 独立 CI・fail-closed 集約・Ruviform アクセス |
-| `ruviform-collaboration.md` | Ruviform 依存解決・契約 API・消費者検証の運用 |
-| `docs-process.md` | 文書運用・status 規約・文書管理の教訓 |
+| [`media-ingest.md`](https://github.com/scarecrow173/audio-lens/blob/ed1623050f9515ed189237aec63fa3ebdf485324/docs/knowledge/media-ingest.md) | 入力モデル・コンテナ/コーデック取り扱い・SHA-256・タイミング観測 |
+| [`locate-and-tracking.md`](https://github.com/scarecrow173/audio-lens/blob/ed1623050f9515ed189237aec63fa3ebdf485324/docs/knowledge/locate-and-tracking.md) | 複数手法の合議・曖昧性検出・TimeMap/トラッキング |
+| [`analysis-pipeline.md`](https://github.com/scarecrow173/audio-lens/blob/ed1623050f9515ed189237aec63fa3ebdf485324/docs/knowledge/analysis-pipeline.md) | 解析 3 層ステージ・特徴ファミリ・validity/確度伝播・候補イベント・段階残差 |
+| [`dataset-artifact-store.md`](https://github.com/scarecrow173/audio-lens/blob/ed1623050f9515ed189237aec63fa3ebdf485324/docs/knowledge/dataset-artifact-store.md) | Analysis Dataset の永続化スキーマ・追記プロトコル・PCM ビュー |
+| [`job-orchestration.md`](https://github.com/scarecrow173/audio-lens/blob/ed1623050f9515ed189237aec63fa3ebdf485324/docs/knowledge/job-orchestration.md) | 不変ジョブ・manifest・ステージランナーの防御設計 |
+| [`gui-integration-headless.md`](https://github.com/scarecrow173/audio-lens/blob/ed1623050f9515ed189237aec63fa3ebdf485324/docs/knowledge/gui-integration-headless.md) | ruviform controls/viz 統合・SemanticGuiTest・実 OS E2E |
+| [`native-gui-desktop.md`](https://github.com/scarecrow173/audio-lens/blob/ed1623050f9515ed189237aec63fa3ebdf485324/docs/knowledge/native-gui-desktop.md) | DesktopSession・テーマ・ViewSpec 射影の詳細 |
+| [`viz-export.md`](https://github.com/scarecrow173/audio-lens/blob/ed1623050f9515ed189237aec63fa3ebdf485324/docs/knowledge/viz-export.md) | dataset 由来の表示/export 製品・決定性・パッケージ |
+| [`observability.md`](https://github.com/scarecrow173/audio-lens/blob/ed1623050f9515ed189237aec63fa3ebdf485324/docs/knowledge/observability.md) | logging・stage 計時・span 計装・プロファイリング |
+| [`dsp-math-kernels.md`](https://github.com/scarecrow173/audio-lens/blob/ed1623050f9515ed189237aec63fa3ebdf485324/docs/knowledge/dsp-math-kernels.md) | DSP/数学基盤(al-math・ベクトルプリミティブ・相関 plan) |
+| [`performance-engineering.md`](https://github.com/scarecrow173/audio-lens/blob/ed1623050f9515ed189237aec63fa3ebdf485324/docs/knowledge/performance-engineering.md) | 特性化・baseline・等価性ゲート・最適化方法論 |
+| [`ci-architecture.md`](https://github.com/scarecrow173/audio-lens/blob/ed1623050f9515ed189237aec63fa3ebdf485324/docs/knowledge/ci-architecture.md) | 独立 CI・fail-closed 集約・Ruviform アクセス |
+| [`ruviform-collaboration.md`](https://github.com/scarecrow173/audio-lens/blob/ed1623050f9515ed189237aec63fa3ebdf485324/docs/knowledge/ruviform-collaboration.md) | Ruviform 依存解決・契約 API・消費者検証の運用 |
+| [`docs-process.md`](https://github.com/scarecrow173/audio-lens/blob/ed1623050f9515ed189237aec63fa3ebdf485324/docs/knowledge/docs-process.md) | 文書運用・status 規約・文書管理の教訓 |
 
 関連 Issue/PR: #252(本文書)、#189(webview lane 撤去予定、ruviform#465 に blocked)、AL#131(`ui/` TS 統合層)。

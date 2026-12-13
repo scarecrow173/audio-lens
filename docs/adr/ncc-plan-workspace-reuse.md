@@ -8,14 +8,10 @@ updated: "2026-10-15"
 owners: ["scarecrow173"]
 relations:
   source: []
-  related:
-    - "../specs/ncc-plan-workspace-reuse.md"
-  derives-from:
-    - "../discovery/ncc-plan-workspace-reuse.md"
+  related: []
+  derives-from: []
   references:
     - "al-math-api-fft-split-re-im.md"
-    - "../specs/al-math-api-boundary.md"
-    - "../designs/al-math-api-boundary.md"
 metadata:
   adr:
     decision-makers: []

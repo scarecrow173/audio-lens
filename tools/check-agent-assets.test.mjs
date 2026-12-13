@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { devNull, tmpdir } from "node:os";
-import { dirname, join } from "node:path";
+import { dirname, join, posix } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
@@ -85,7 +85,6 @@ test("missing, duplicate or empty rule section fails closed", (t) => {
 
 test("reject newly tracked plans and archives, not unrelated names, source or untracked notes", (t) => {
   const { put, stage, check } = fixture(t);
-  stage("docs/tasks/issue-127-obs-noninterference.md");
   stage("crates/al-job/src/plan/render.rs");
   stage("ui/src/archive/index.ts");
   stage("docs/adr/archive-format.md");
@@ -93,6 +92,7 @@ test("reject newly tracked plans and archives, not unrelated names, source or un
   put("plans/private.md");
   check(0, []);
   const paths = [
+    "docs/tasks/issue-127-obs-noninterference.md",
     "docs/tasks/next.md",
     "docs/PlAnS/item.MD",
     "docs/アーカイブ/old.md",
@@ -124,4 +124,32 @@ test("rename and already committed entries cannot evade the index gate", (t) => 
   check(1, ["docs/archive/moved.md"]);
   git("rm", "--cached", "--quiet", "docs/archive/moved.md");
   check(0, []);
+});
+
+test("残した設計・運用資料とスキルに実際のリンクがある", () => {
+  const files = execFileSync("git", ["ls-files", "-z"], { encoding: "utf8" })
+    .split("\0")
+    .filter(Boolean);
+  const tracked = new Set(files);
+  const targets = new Set();
+  const routers = files.filter(
+    (path) =>
+      ["README.md", "AGENTS.md"].includes(path) ||
+      (path.startsWith("docs/") && path.endsWith("/README.md")) ||
+      (path.startsWith(".agents/skills/") && /\/(SKILL|README)\.md$/.test(path)),
+  );
+  for (const router of routers) {
+    const body = execFileSync("git", ["show", `:${router}`], { encoding: "utf8" });
+    for (const [, href] of body.matchAll(/\]\(([^\s)#]+\.md)(?:#[^)]*)?\)/g)) {
+      if (/^[a-z]+:/i.test(href)) continue;
+      const file = posix.join(posix.dirname(router), decodeURIComponent(href));
+      assert.ok(tracked.has(file), `${router}: missing ${file}`);
+      targets.add(file);
+    }
+  }
+  for (const path of files) {
+    if (/^(docs\/|\.agents\/skills\/).*\.md$/.test(path) || path === "POLICIES.md") {
+      assert.ok(targets.has(path), `no router link to ${path}`);
+    }
+  }
 });

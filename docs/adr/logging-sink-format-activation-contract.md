@@ -8,8 +8,7 @@ updated: "2026-10-11"
 owners:
   - "scarecrow173"
 relations:
-  source:
-    - "../discovery/observability-foundation-logging-and-profiling.md"
+  source: []
   changes:
     added: []
     modified: []
@@ -24,15 +23,12 @@ relations:
   supersedes: []
   superseded-by: []
   related:
-    - "../specs/observability-foundation.md"
     - "observability-dedicated-crate.md"
     - "stage-timing-manifest-persistence.md"
   refines: []
   refined-by: []
-  derives-from:
-    - "../discovery/observability-foundation-logging-and-profiling.md"
-  derived-by:
-    - "../designs/observability-foundation.md"
+  derives-from: []
+  derived-by: []
   verifies: []
   verified-by: []
   references: []
@@ -301,13 +297,13 @@ routing、各 sink 独立に text/JSON 切替・同時併用可、既定 OFF、
 
 ## More Information
 
-* 確定経緯: `docs/discovery/observability-foundation-logging-and-profiling.md`
+* 確定経緯: [`docs/discovery/observability-foundation-logging-and-profiling.md`](https://github.com/scarecrow173/audio-lens/blob/ed1623050f9515ed189237aec63fa3ebdf485324/docs/discovery/observability-foundation-logging-and-profiling.md)
   の D2(file sink の置き場)・D3(sink ごとの format)・
   D5(activation と既定状態)・D6(フィルタ粒度)・D11(redaction)
 * stdout 契約の根拠: `crates/al-cli/src/main.rs` の
   `inspect`/`run`/`resume` 出力形式(同 discovery の「確認済み」
   項目)
 * crate topology: `docs/adr/observability-dedicated-crate.md`
-* 実施スコープ: `docs/specs/observability-foundation.md`
+* 実施スコープ: [`docs/specs/observability-foundation.md`](https://github.com/scarecrow173/audio-lens/blob/ed1623050f9515ed189237aec63fa3ebdf485324/docs/specs/observability-foundation.md)
 * 参照実装(外部リポジトリ): `F:\repositry\cheaper` の
   `docs/adr/logging-output-and-activation-contract.md`

@@ -15,10 +15,8 @@ relations:
     renamed: []
     moved: []
     generated: []
-  implements:
-    - "../specs/locate-plan-cache.md"
-  implemented-by:
-    - "../designs/locate-plan.md"
+  implements: []
+  implemented-by: []
   depends-on:
     - "./ncc-plan-workspace-reuse.md"
   blocks: []
@@ -29,8 +27,7 @@ relations:
     - "./al-math-api-fft-split-re-im.md"
   refines: []
   refined-by: []
-  derives-from:
-    - "../discovery/issue-40-locate-pair-plan-cache.md"
+  derives-from: []
   derived-by: []
   verifies: []
   verified-by: []
@@ -166,9 +163,9 @@ evict する(具体規約は実装計測で決定)。
 
 ## More Information
 
-* `docs/discovery/issue-40-locate-pair-plan-cache.md`
-* `docs/specs/locate-plan-cache.md`
+* [`docs/discovery/issue-40-locate-pair-plan-cache.md`](https://github.com/scarecrow173/audio-lens/blob/ed1623050f9515ed189237aec63fa3ebdf485324/docs/discovery/issue-40-locate-pair-plan-cache.md)
+* [`docs/specs/locate-plan-cache.md`](https://github.com/scarecrow173/audio-lens/blob/ed1623050f9515ed189237aec63fa3ebdf485324/docs/specs/locate-plan-cache.md)
 * `docs/adr/ncc-plan-workspace-reuse.md`(#52 plan/workspace 分離)
-* `docs/discovery/fft-rebaseline-post-plan-workspace.md`(#42 plan
+* [`docs/discovery/fft-rebaseline-post-plan-workspace.md`](https://github.com/scarecrow173/audio-lens/blob/ed1623050f9515ed189237aec63fa3ebdf485324/docs/discovery/fft-rebaseline-post-plan-workspace.md)(#42 plan
   構築コスト計測)
 * `crates/al-locate/src/stage.rs::run_pool`(ワーカー並列の実態)

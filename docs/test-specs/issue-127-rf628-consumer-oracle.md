@@ -28,12 +28,9 @@ relations:
   related: []
   refines: []
   refined-by: []
-  derives-from:
-    - "docs/specs/issue-127-rf628-consumer-oracle.md"
-    - "docs/designs/issue-127-rf628-consumer-oracle.md"
+  derives-from: []
   derived-by: []
-  verifies:
-    - "docs/specs/issue-127-rf628-consumer-oracle.md"
+  verifies: []
   verified-by: []
   references: []
   defers: []
