@@ -197,8 +197,8 @@ mise run test-formal-kani   # Kani bounded proofs, environment-gated
   `~/.local/bin`. Without it the harness fails closed to `not_run`.
   The solver is proof technology only — it does not narrow the input
   domain, oracle, or boundary.
-- The runner's `HARNESSES` array is the registry: 246 harnesses
-  (227 local proofs + 19 legacy inventory). The consolidated Property/cost matrix is
+- The runner's `HARNESSES` array is the registry: 247 harnesses
+  (228 local proofs + 19 legacy inventory). The consolidated Property/cost matrix is
   `evidence/al274-kani-coverage-matrix/coverage-matrix.json`; local proof
   Pass applies only to the declared input domain/bound/boundary and must not
   be read as dynamic arbitrary length, parser integration, public API
@@ -239,6 +239,10 @@ mise run test-formal-kani   # Kani bounded proofs, environment-gated
   `AL_KANI_HARNESS_GROUP="wav-decode-shape-enum-wider"` selects the six Required
   WAV-PCM-CONV-007 decode shape enum wider domain proofs
   (`wav_decode_samples_shape_wider_{width8,width16,width24,width32,float32,float64}_bounded_exact`);
+  `AL_KANI_HARNESS_GROUP="wav-decode-bounded-length"` selects the Required
+  WAV-PCM-CONV-007 decode bounded-length reject-path proof
+  (`wav_decode_samples_len_reject_bounded_exact`; the mono Ok-path
+  proofs were measured-infeasible and excluded);
   `AL_KANI_HARNESS_GROUP="wav-writer-integer-encode"` selects the three Required
   WAV-PCM-CONV-007 writer integer scalar proofs
   (`wav_writer_integer_sample_width16/24/32_exact`);
@@ -563,7 +567,7 @@ mise run test-formal-kani   # Kani bounded proofs, environment-gated
   `crates/al-media/src/avi.rs`; the format signature proof is registered in
   `crates/al-media/src/format.rs`. The two selection variables are mutually
   exclusive; unregistered names or groups are fail-closed `not_run`,
-  and leaving both unset runs all 246. Treat the unset full lane as the
+  and leaving both unset runs all 247. Treat the unset full lane as the
   current operational registry run, not as the assurance-pack acceptance
   shape: legacy inventory is excluded from Required assurance accounting,
   while Required local proofs are rerun by the property-local groups above.
@@ -658,6 +662,31 @@ mise run test-formal-kani   # Kani bounded proofs, environment-gated
   `evidence/al274-wav-decode-shape-enum-proof/`,
   `evidence/al274-wav-decode-shape-enum-wide/`, and
   `evidence/al274-wav-decode-shape-enum-wider/` for boundary and mutation evidence.
+- For a change to WAV `decode_samples` data-length handling (frame
+  alignment guard, `is_multiple_of` check, or rejection of a
+  non-frame-aligned data chunk), run
+  `AL_KANI_HARNESS_GROUP=wav-decode-bounded-length AL_KANI_TIMEOUT_MS=600000 mise run test-formal-kani`.
+  Require a `pass` lane and `VERIFICATION:- SUCCESSFUL` from each raw log;
+  record elapsed time and peak RSS (each proof must stay under the
+  4 GiB peak-RSS budget). The proof covers channels{1,2,3}×6 supported
+  layouts (18 pairs; frame_bytes==1 is excluded because it admits no
+  misaligned length) at the concrete representative length
+  len = frame_bytes + 1 on concrete zero storage — the reject path
+  returns before reading payload bytes — and checks the exact
+  `Malformed` "data chunk ends mid-frame" reason for the 17
+  non-degenerate cases.
+  Symbolic bounded lengths were attempted and measured-infeasible
+  (symbolic slice offset cost exceeded 4 GiB), and the mono Ok-path
+  counterpart (symbolic bounded sample count 0..=12 decode) hit the
+  600 s timeout with peak RSS up to about 29 GB (per-width storage
+  still reached 26 GB at 4 min), so both are excluded from this
+  group. They do not cover Ok-path decode of symbolic data lengths,
+  arbitrary-length or symbolic-length rejection, the full byte
+  domain, symbolic fmt fields,
+  parser whole-call integration, writer encode, diagnostics, I/O,
+  allocation, or public API no-panic. See
+  `evidence/al274-wav-decode-bounded-length/` for boundary, canary, and
+  mutation evidence.
 - For a change to WAV S16/S24/S32 writer sample conversion, run
   `AL_KANI_HARNESS_GROUP=wav-writer-integer-encode AL_KANI_TIMEOUT_MS=600000 mise run test-formal-kani`.
   Require a `pass` lane and `VERIFICATION:- SUCCESSFUL` from each raw log;

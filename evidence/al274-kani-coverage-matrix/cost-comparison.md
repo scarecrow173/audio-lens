@@ -17,6 +17,7 @@
 | `wav-decode-shape-enum` | post-revert | pass | 13/13 | 438.642 s | 764776 KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |
 | `wav-decode-shape-enum-wide` | post-revert | pass | 6/6 | 738.389 s | 1474504 KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |
 | `wav-decode-shape-enum-wider` | post-revert | pass | 6/6 | 821.644 s | 1892828 KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |
+| `wav-decode-bounded-length` | post-revert | pass | 1/1 | 43.934 s | 677992 KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |
 | `wav-writer-integer-encode` | post-revert-canonical | pass | 3/3 | 37.871 s | 632612 KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |
 | `wav-writer-float-encode` | post-revert-canonical | pass | 2/2 | 56.483 s | 317640 KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |
 | `wav-writer-stream-order` | post-revert | pass | 5/5 | 292.635 s | 1942716 KiB | 対応Property変更時にこのgroupだけを選択再実行できる | comparable within same runner/environment/lane only |
