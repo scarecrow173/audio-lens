@@ -462,8 +462,8 @@ matrix(2026-12-11 生成、baseline `3d117baf`)の集計:
 
 | 系列 | 件数 | 意味 |
 | --- | --- | --- |
-| canonical harness | 246 | runner registry の現行全登録数 |
-| canonical local proof | 227 | Required assurance の計算対象。個別 verdict は matrix/evidence |
+| canonical harness | 247 | runner registry の現行全登録数 |
+| canonical local proof | 228 | Required assurance の計算対象。個別 verdict は matrix/evidence |
 | legacy inventory | 19 | 旧来 whole-call proof。Required assurance 計算から外す(§5.2) |
 | spike excluded | 12 | 実験用。canonical と別集計、registry 非混入 |
 | 正規 proptest | 14 | Property Tested の主保証 |
@@ -573,9 +573,9 @@ fmt stub の条件付き保証・局所 proof と公開 API no-panic の区別�
   stream-order・AVI stream clock accumulation・WAV writer stream-order・
   WAV round-trip の計 72 proof が selective lane で追加され、その後の
   slice で MP4 decode shape enum wide・WAV decode shape enum wide・
-  WAV decode shape enum wider 等が
+  WAV decode shape enum wider・WAV decode bounded length 等が
   加わり、現行 registry は
-  227 local proof である。227 member pack 全体の
+  228 local proof である。228 member pack 全体の
   controlled 再測定は NotRun であり、追加 member の selective 実測を
   合算して pack cost を推定・補間しない(matrix
   `cost_matrix.current_registry_extension`)。

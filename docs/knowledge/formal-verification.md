@@ -115,7 +115,7 @@ open draft PR #281 は main に統合されていないが、WAV-RANGE-008 の r
 
 ## main 統合済み proof slice 群の知見
 
-PR #282 以降、WAV range、chunk scan、PCM layout scalar validation、format signature、MP4 box/scan/table chunk-map/PCM declaration/PCM extraction scalar/stream-copy、AVI chunk/movi/stream/strf/wb/timing arithmetic の local proof が段階的に統合された。現行 registry は canonical harness 246 件（local proof 227 件、legacy inventory 19 件）である。`header_reads_valid_ranges_slice_exact` と `header_reads_invalid_ranges_error` は WAV-RANGE-008 の exact replacement へ置き換えられて退役した。
+PR #282 以降、WAV range、chunk scan、PCM layout scalar validation、format signature、MP4 box/scan/table chunk-map/PCM declaration/PCM extraction scalar/stream-copy、AVI chunk/movi/stream/strf/wb/timing arithmetic の local proof が段階的に統合された。現行 registry は canonical harness 247 件（local proof 228 件、legacy inventory 19 件）である。`header_reads_valid_ranges_slice_exact` と `header_reads_invalid_ranges_error` は WAV-RANGE-008 の exact replacement へ置き換えられて退役した。
 
 主な local proof の最新の非 mutation pass evidence は、概ね次の範囲にある。
 
@@ -219,7 +219,7 @@ mutation evidence が重要なのは、proof が単に何も検査していな�
 
 ## spike harness と正式 proof の分離
 
-`spike_` 12 件は runner registryの canonical 246 件に含まれない。spike は ablation、solver 実験、no-stub baseline、stub 組合せの比較に使う。正式 proof と同じ表に混ぜると、採用済み保証と実験結果の区別が失われる。
+`spike_` 12 件は runner registryの canonical 247 件に含まれない。spike は ablation、solver 実験、no-stub baseline、stub 組合せの比較に使う。正式 proof と同じ表に混ぜると、採用済み保証と実験結果の区別が失われる。
 
 分離の運用は次である。
 
@@ -732,6 +732,41 @@ decode_samples 統合拒否・symbolic fmt field・symbolic data
 length・任意長 stream・全 byte domain・wider shape の
 mid-frame 拒否個別網羅・parser whole-call・writer/round-trip
 は引き続き未証明であり、WAV-PCM-CONV-007 の overall verdict
+は NotRun のままである。
+
+さらに次の slice では `decode_samples` の bounded symbolic
+data length を対象にし、新 group `wav-decode-bounded-length`
+を追加した。固定仕様は mono concrete fmt × symbolic bounded
+sample count 0..=12 の Ok-path 6 proof（6 supported layout）
+と channels{1,2,3}×6 layout の非整列長 mid-frame reject-path
+1 proof の計 7 proof だったが、analysis §4.3 の shrink ladder
+に従い canary で実測縮小した。width24 Ok-path は K=12・K=10・
+K=9 のいずれも 600 秒 timeout に達し cbmc peak RSS は約
+22〜29 GB（4 GiB budget の約 5〜7 倍）を記録した。K=9 で
+per-width storage（width24 は 27 byte に縮小）へ変えても
+4 分時点で RSS 約 26 GB に達したため打ち切り、width8 の
+K=12 canary も 557 秒で未完了だった。symbolic count が
+Vec capacity・chunks_exact・oracle の trip count を全て
+symbolic にするため、storage 縮小では solver 負荷が下がら
+ないことが実測で確認できた。一方 reject-path は frame
+alignment guard の手前で early return するため decode loop
+を踏まず、`wav_decode_samples_len_reject_bounded_exact`
+1 proof は約 51 秒・peak RSS 約 941 MB で Pass した。
+
+この結果、group は reject-path のみの 1 proof に縮小した
+（mono Ok-path は measured-infeasible として除外）。
+mutation は frame alignment guard の除数を `frame_bytes`
+から `1` へ変異させる semantic mutation で、reject proof が
+VERIFICATION:- FAILED（`expect_err` が `Ok` を受け取り
+panic）を検出し、byte-for-byte revert 後に再 Pass した。
+canonical harness 数は 246→247、canonical local は 227→228
+に増えた。実測値と canary ladder の判断記録は
+[evidence](../../evidence/al274-wav-decode-bounded-length/verification.md)
+を参照。channels{1,2,3}×6 layout の非整列長 reject は
+Pass だが、symbolic data length の受理側 decode（mono
+sample 数 0..=12 の Ok-path）・channels≥2 の arbitrary
+length Ok-path・整列長側の symbolic bounded length は
+引き続き未証明であり、WAV-PCM-CONV-007 の overall verdict
 は NotRun のままである。
 
 C1/C2/C5 prefix-transition proof では、harness 内の input generation loop 自体が unwinding assertion を
