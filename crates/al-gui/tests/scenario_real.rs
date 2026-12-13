@@ -117,6 +117,31 @@ fn out_without_path_exits_2() {
 }
 
 #[test]
+fn out_requires_a_nonempty_path_not_a_flag() {
+    let dir = TempDir::new("al219-out-flag");
+    for value in ["--blocked-probe", "--out", "--bogus", "", "-file"] {
+        // Keep a separate leading probe flag so even a parser regression
+        // cannot start the live lane. Isolate any unintended file writes.
+        let run = Command::new(BIN)
+            .current_dir(&dir)
+            .args(["--blocked-probe", "--out", value])
+            .output()
+            .expect("run blocked probe");
+        assert_eq!(run.status.code(), Some(2), "value={value:?}");
+        assert_eq!(run.stdout, [] as [u8; 0]);
+    }
+    assert_eq!(std::fs::read_dir(&dir).unwrap().count(), 0);
+
+    let run = Command::new(BIN)
+        .current_dir(&dir)
+        .args(["--blocked-probe", "--out", "./-file"])
+        .output()
+        .expect("qualified output path");
+    assert!(run.status.success());
+    assert_eq!(jsonl(&dir.join("-file")).len(), EXPECTED_CASES + 1);
+}
+
+#[test]
 fn case_catalog_ids_are_stable() {
     // catalog drift 検出: 既知の scenario/case id を pinned する。
     // helper 定数由来の 3 件 + real-input/visual/window の 6 件。
