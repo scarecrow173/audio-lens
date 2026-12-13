@@ -5,7 +5,29 @@ function git(...args) {
   return execFileSync("git", args, { encoding: "utf8" });
 }
 
+// HEAD との差分だけでは checkout 後の検査が空になる。全 index を調べる。
+function isPlanningAsset(path) {
+  // 旧タスクは移行完了までこの1件だけ許可。親フォルダ自体は許可しない。
+  if (path === "docs/tasks/issue-127-obs-noninterference.md") return false;
+  // 製品のソースモジュール (archive/reader.rs 等) と資料を区別する。
+  if (/^crates\/[^/]+\/(src|tests|benches|examples)\/.+\.rs$/.test(path)) return false;
+  if (/^ui\/(src|tests?)\/.+\.[cm]?[jt]sx?$/.test(path)) return false;
+  const directories = path.toLowerCase().split("/").slice(0, -1);
+  return directories.some((dir) =>
+    /^[._-]?(?:(?:implementation|project|work|dev|agent|pr|task|old|docs?)[-_])?(?:plans?|planning|archives?|archived|tasks|roadmaps?|計画|作業計画|アーカイブ|過去計画)$/.test(
+      dir,
+    ),
+  );
+}
+
 function check() {
+  const planning = git("ls-files", "--cached", "-z").split("\0").filter(isPlanningAsset);
+  if (planning.length) {
+    throw new Error(
+      `tracked plan/archive; use the issue tracker or Git history: ${planning.map((p) => JSON.stringify(p)).join(", ")}`,
+    );
+  }
+
   const required = ["apm.yml", "apm.lock.yaml", "AGENTS.md"];
   const entries = git("ls-files", "--stage", "-z", "--", ...required).split("\0");
   for (const name of required) {
