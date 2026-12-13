@@ -21,6 +21,12 @@ repos:
       - id: check-illegal-windows-names
   - repo: local
     hooks:
+      - id: check-agent-assets
+        name: check-agent-assets (Git index)
+        entry: mise exec -- node tools/check-agent-assets.mjs
+        language: system
+        always_run: true
+        pass_filenames: false
       # local hook は mise 管理 tool を `mise exec --` 経由で呼ぶ
       # (mise shim が PATH に乗らない環境でも動くように。mise 自体は
       # システム install 前提)。

@@ -34,6 +34,7 @@ build/
 .mise/*
 !.mise/locks/
 
+# BEGIN apm-generated
 # APM dependencies
 apm_modules/
 
@@ -83,6 +84,7 @@ apm_modules/
 .windsurf/hooks.json
 .windsurf/rules/
 .windsurf/workflows/
+# END apm-generated
 
 # SDP generated artifacts (regenerate via skill-discovery-protocol)
 .sdp/
