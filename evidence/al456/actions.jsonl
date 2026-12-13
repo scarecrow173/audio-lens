@@ -1,0 +1,14 @@
+{"action":"fmt","command":"mise run fmt","exit_code":0,"observed":"cargo fmt --all -- --check passed"}
+{"action":"check-al-service","command":"CARGO_BUILD_JOBS=4 mise run check al-service","exit_code":0,"observed":"cargo check --locked --all-targets -p al-service passed"}
+{"action":"lint-al-service","command":"CARGO_BUILD_JOBS=4 mise run lint al-service","exit_code":0,"observed":"cargo clippy --locked --all-targets -p al-service -- -D warnings passed"}
+{"action":"test-al-service","command":"CARGO_BUILD_JOBS=4 mise run test al-service","exit_code":0,"observed":"18 passed / 0 failed (lib 6 + service integration 12); zero_sample_rate_spectrum_metadata_fails_closed passed"}
+{"action":"check-al-gui","command":"CARGO_BUILD_JOBS=4 mise run check al-gui","exit_code":0,"observed":"cargo check --locked --all-targets -p al-gui passed"}
+{"action":"lint-al-gui","command":"CARGO_BUILD_JOBS=4 mise run lint al-gui","exit_code":0,"observed":"cargo clippy --locked --all-targets -p al-gui -- -D warnings passed"}
+{"action":"test-al-gui","command":"CARGO_BUILD_JOBS=4 mise run test al-gui","exit_code":0,"observed":"113 passed / 0 failed; fake_seek_commit_reprojects_production_viewport_and_zoom_clamps passed"}
+{"action":"check-ui-gpui","command":"CARGO_BUILD_JOBS=4 mise run check-ui-gpui","exit_code":0,"observed":"cargo check -p al-gui --features gpui-test --all-targets passed"}
+{"action":"lint-ui-gpui","command":"CARGO_BUILD_JOBS=4 mise run lint-ui-gpui","exit_code":0,"observed":"cargo clippy -p al-gui --all-targets --features gpui-test -- -D warnings passed"}
+{"action":"test-ui-gpui","command":"CARGO_BUILD_JOBS=4 mise run test-ui-gpui","exit_code":0,"observed":"132 passed / 0 failed; gpui_seek_commit_reprojects_the_same_production_viewport_as_fake passed"}
+{"action":"build-ui-gpui","command":"CARGO_BUILD_JOBS=4 mise run build-ui-gpui","exit_code":0,"observed":"cargo build -p al-gui --features gpui --bin al-desktop passed"}
+{"action":"test-ui-gpui-real","command":"CARGO_BUILD_JOBS=4 mise run test-ui-gpui-real","exit_code":0,"observed":"real-window 9/9 pass at repo.sha 886fe6e3e28853041f0b7808fac5cb2ac8cc4b2f; raw ledger copied to evidence/al456/gui-real-scenario.jsonl"}
+{"action":"test-ui-gpui-real-headless","command":"CARGO_BUILD_JOBS=4 mise run test-ui-gpui-real-headless","exit_code":0,"observed":"deterministic-backend blocked probe recorded 9/9 not_run as expected; no result promoted to GUI pass; raw ledger copied to evidence/al456/gui-real-headless.jsonl"}
+{"action":"final-head-input-tree-check","command":"git diff --quiet 886fe6e3e28853041f0b7808fac5cb2ac8cc4b2f HEAD -- . ':(exclude)evidence/al456'","exit_code":0,"observed":"lane-input tree at the post-evidence HEAD is identical to the real-lane run tree outside evidence/al456"}
