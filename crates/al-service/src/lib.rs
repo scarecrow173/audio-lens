@@ -12,6 +12,7 @@ pub mod error;
 pub mod jobs;
 pub mod pipeline;
 pub mod source;
+pub mod spectrogram;
 pub mod timeline;
 
 pub use dataset::{DatasetSession, FeatureQuery};
@@ -21,3 +22,4 @@ pub use pipeline::{
     default_stage_kinds, make_stage, parse_input_spec, parse_stage, resolve_config,
 };
 pub use source::{DatasetSpectrum, DatasetWaveform};
+pub use spectrogram::tile_spectrogram_by_columns;

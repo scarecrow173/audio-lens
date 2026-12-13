@@ -13,6 +13,7 @@ use serde_json::{Value, json};
 
 use crate::error::ServiceError;
 use crate::source::{DatasetSpectrum, DatasetWaveform};
+use crate::spectrogram::tile_spectrogram_by_columns;
 
 /// features 検索条件。`None` は無制限。
 #[derive(Debug, Clone, Default)]
@@ -455,7 +456,9 @@ impl DatasetSession {
     }
 
     /// スペクトログラムタイルを `RVST` エンコードして返す。
-    /// `frames` は source frame 範囲、`rows`/`cols` は出力解像度。
+    /// 読み出しは output column chunk ごとに分割し、要求 frame span
+    /// 全体の one-shot materialize を避ける。`frames` は source frame
+    /// 範囲、`rows`/`cols` は出力解像度。
     /// 表示正規化(dB range)は `db_min`/`db_max` で指定し、
     /// `Quantization::F32` で magnitude をそのまま送る(フロントで
     /// colormap 適用)。
@@ -470,14 +473,16 @@ impl DatasetSession {
         let source = Arc::new(self.spectrum(input_id, channel)?);
         let info = source.info();
         let spec = ruviform_viz::Spectrogram::new(source.clone());
-        let tile = spec
-            .tile(&ruviform_viz::TileRequest {
+        let tile = tile_spectrogram_by_columns(
+            &spec,
+            &ruviform_viz::TileRequest {
                 frames,
                 rows: ruviform_viz::RowSpec::uniform(info.bins, rows),
                 cols: cols.max(1),
                 aggregate: ruviform_viz::Aggregate::Max,
-            })
-            .map_err(|e| ServiceError::invalid(e.to_string()))?;
+            },
+        )
+        .map_err(|e| ServiceError::invalid(e.to_string()))?;
         let bytes = ruviform_viz::encode_tile(&tile, ruviform_viz::Quantization::F32);
         let meta = json!({
             "input_id": input_id,

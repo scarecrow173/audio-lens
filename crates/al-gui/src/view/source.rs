@@ -11,7 +11,8 @@ use std::sync::Arc;
 use al_locate::LocateResult;
 use al_media::{StreamTiming, TimestampOrigin, TimingObservation};
 use al_service::dataset::DatasetSession;
-use ruviform_viz::source::{SpectrumSource, VecSpectrum};
+use al_service::tile_spectrogram_by_columns;
+use ruviform_viz::source::SpectrumSource;
 use ruviform_viz::{SampleTimebase, WaveformSource};
 use ruviform_viz::{Spectrogram, Tile, TileRequest, ViewBin, WaveformSeries};
 
@@ -143,117 +144,17 @@ impl SpectrumView {
         })
     }
 
-    /// `intermediate` tensor の tile を読む。
-    ///
-    /// # Errors
-    /// `req` が source 範囲を超える場合(source が clamp する)。
-    pub fn tile(&self, req: &TileRequest) -> Result<Tile, ViewError> {
-        self.spectrogram
-            .tile(req)
-            .map_err(|e| ViewError::Invalid(e.to_string()))
-    }
-
     /// `req` と同じ出力 cell を bounded な column chunk read で組み立てる。
-    /// ruviform `Spectrogram::tile` は要求 frame 全体を一度に読むため、
-    /// 広い viewport ではこちらを使って peak memory を viewport の
-    /// 一部へ抑える。1  output column ずつ storage read すると
-    /// chunked tensor の同じ物理 chunk を数百回読み直すため、
-    /// `TILE_READ_CHUNK_COLS` 分の出力列がカバーする frame 範囲を
-    /// 1 回だけ読み、列ごとの集計は ruviform `Spectrogram::tile`
-    /// (cols=1)へ委ねる。column 分割は `Tile::columns` と同じ規則で、
-    /// one-shot tile と値が一致する。
+    /// 実装は `al-service::tile_spectrogram_by_columns` に集約し、
+    /// `al.view.spectrogram` と同じ read/集計契約を native projection
+    /// へ適用する。
     ///
     /// # Errors
     /// `req` が不正、または source の読み出しに失敗した場合。
     pub fn tile_by_columns(&self, req: &TileRequest) -> Result<Tile, ViewError> {
-        if req.cols == 0 {
-            return Err(ViewError::Invalid("tile cols must be nonzero".into()));
-        }
-        let rows = req.rows.rows();
-        if rows == 0 {
-            return Err(ViewError::Invalid("tile rows must be nonzero".into()));
-        }
-        let f0 = req.frames.start.min(self.info.frames);
-        let f1 = req.frames.end.min(self.info.frames).max(f0);
-        let span = (f1 - f0).max(1);
-        let covered = req.rows.covered();
-        let b0 = covered.start.min(self.info.bins);
-        let b1 = covered.end.min(self.info.bins).max(b0);
-        let mut values = vec![f64::NAN; rows * req.cols];
-        if f0 == f1 || b0 == b1 {
-            return Ok(Tile {
-                frames: f0..f1,
-                cols: req.cols,
-                rows,
-                values,
-            });
-        }
-
-        let source = self.spectrogram.source();
-        for c0 in (0..req.cols).step_by(TILE_READ_CHUNK_COLS) {
-            let cend = (c0 + TILE_READ_CHUNK_COLS).min(req.cols);
-            let first = column_offsets(span, req.cols, c0);
-            let last = column_offsets(span, req.cols, cend - 1);
-            let read_frames = (f0 + first.start).min(f1)..(f0 + last.end).min(f1);
-            if read_frames.start >= read_frames.end {
-                continue;
-            }
-            let read = source
-                .read_tile(read_frames, b0..b1)
-                .map_err(|e| ViewError::Invalid(e.to_string()))?;
-            if read.frames == 0 || read.bins == 0 {
-                continue;
-            }
-            let frame_start = read.frame_start;
-            let bin_start = read.bin_start;
-            let mut info = self.info.clone();
-            info.frames = read.frames as u64;
-            info.bins = read.bins;
-            let chunked =
-                VecSpectrum::new(info, read.data).map_err(|e| ViewError::Invalid(e.to_string()))?;
-            let chunked = Spectrogram::new(Arc::new(chunked));
-
-            let mut local_rows = req.rows.clone();
-            for bins in &mut local_rows.bins {
-                bins.start = bins.start.saturating_sub(bin_start);
-                bins.end = bins.end.saturating_sub(bin_start);
-            }
-            for c in c0..cend {
-                let offsets = column_offsets(span, req.cols, c);
-                let af0 = (f0 + offsets.start).min(f1);
-                let af1 = (f0 + offsets.end).min(f1);
-                let mut column_req = req.clone();
-                column_req.frames =
-                    af0.saturating_sub(frame_start)..af1.saturating_sub(frame_start);
-                column_req.rows = local_rows.clone();
-                column_req.cols = 1;
-                let column = chunked
-                    .tile(&column_req)
-                    .map_err(|e| ViewError::Invalid(e.to_string()))?;
-                for r in 0..rows {
-                    values[r * req.cols + c] = column.values[r];
-                }
-            }
-        }
-        Ok(Tile {
-            frames: f0..f1,
-            cols: req.cols,
-            rows,
-            values,
-        })
+        tile_spectrogram_by_columns(&self.spectrogram, req)
+            .map_err(|e| ViewError::Invalid(e.to_string()))
     }
-}
-
-/// 1 回の storage read がカバーする output column 数。読み出し領域は
-/// viewport 比例のままだが、chunked tensor の物理 chunk 再読を避ける。
-const TILE_READ_CHUNK_COLS: usize = 32;
-
-/// ruviform `Spectrogram::tile` の time column 分割規則。
-fn column_offsets(span: u64, cols: usize, c: usize) -> Range<u64> {
-    let (c, cols) = (c as u64, cols as u64);
-    let cf0 = span * c / cols;
-    let cf1 = (span * (c + 1) / cols).max(cf0 + 1);
-    cf0..cf1
 }
 
 #[cfg(test)]
@@ -300,7 +201,7 @@ mod tests {
             };
             assert_eq!(
                 view.tile_by_columns(&req).expect("chunked"),
-                view.tile(&req).expect("one-shot"),
+                view.spectrogram.tile(&req).expect("one-shot"),
                 "cols={cols} aggregate={aggregate:?}"
             );
         }

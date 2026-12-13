@@ -190,6 +190,13 @@ fn run_to_dataset_then_query_features_and_range_reads() {
     let (lod2, _) = session.waveform_view(&input_id, 0, 0.0, 0.005, 32).unwrap();
     assert!(lod2.bytes.0.len() <= lod.bytes.0.len());
 
+    // spectrogram tile も RVST エンコード済みの bounded view として返る。
+    let (tile, tile_meta) = session.spectrogram_tile(&input_id, 0, 0..16, 8, 8).unwrap();
+    assert_eq!(&tile.0[..4], b"RVST");
+    assert_eq!(tile_meta["format"], "RVST-f32");
+    assert_eq!(tile_meta["rows"], 8);
+    assert_eq!(tile_meta["cols"], 8);
+
     std::fs::remove_dir_all(&dir).ok();
 }
 
