@@ -1,0 +1,11 @@
+--- a/crates/al-media/src/wav.rs
++++ b/crates/al-media/src/wav.rs
+@@ -276,7 +276,7 @@
+             // 8-bit PCM is unsigned offset binary; keep the decoded value
+             // as an exact (signed) integer, unscaled.
+             1 if fmt.format_tag == 1 => decode_wav_pcm_u8_sample(raw[0]),
+-            2 => decode_wav_pcm_s16_sample([raw[0], raw[1]]),
++            2 => decode_wav_pcm_s16_sample([raw[1], raw[0]]),
+             3 => decode_wav_pcm_s24_sample([raw[0], raw[1], raw[2]]),
+             4 if fmt.format_tag == 1 => decode_wav_pcm_s32_sample([raw[0], raw[1], raw[2], raw[3]]),
+             4 => decode_wav_pcm_f32_sample([raw[0], raw[1], raw[2], raw[3]]),
