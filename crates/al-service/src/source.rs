@@ -141,6 +141,12 @@ impl DatasetSpectrum {
         let (window, hop) = stft_grid(&reader);
         let bins = shape[1] as usize;
         let sample_rate = audio_sample_rate(&reader, input_id).unwrap_or(48_000);
+        if sample_rate == 0 {
+            return Err(std::io::Error::new(
+                std::io::ErrorKind::InvalidData,
+                format!("corrupt dataset: inputs/{input_id}.metadata.json has audio.sample_rate=0"),
+            ));
+        }
         Ok(Self {
             reader,
             prefix,

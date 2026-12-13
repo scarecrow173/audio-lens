@@ -194,6 +194,61 @@ fn run_to_dataset_then_query_features_and_range_reads() {
 }
 
 #[test]
+fn zero_sample_rate_spectrum_metadata_fails_closed() {
+    let dir = temp_dir("zero-rate");
+    let wav = wav_path(&dir, "cap.wav", 48_000);
+    let service = JobService::new(dir.join("jobs"));
+    let (job_id, _) = service
+        .run(
+            run_spec(
+                &wav,
+                Some(vec![
+                    StageKind::Ingest,
+                    StageKind::CheapAnalysis,
+                    StageKind::Dataset,
+                ]),
+            ),
+            &RunControl::default(),
+        )
+        .unwrap();
+    let session = service.open_dataset(&job_id).unwrap();
+    let timeline = session.timeline().unwrap();
+    let input_id = timeline["inputs"][0]["input_id"]
+        .as_str()
+        .unwrap()
+        .to_string();
+
+    let metadata_path = session
+        .root()
+        .join("inputs")
+        .join(format!("{input_id}.metadata.json"));
+    let mut metadata: serde_json::Value =
+        serde_json::from_slice(&std::fs::read(&metadata_path).unwrap()).unwrap();
+    let sample_rate = metadata
+        .pointer_mut("/audio/sample_rate")
+        .expect("dataset input metadata must contain audio.sample_rate");
+    *sample_rate = serde_json::json!(0);
+    std::fs::write(
+        &metadata_path,
+        serde_json::to_vec_pretty(&metadata).unwrap(),
+    )
+    .unwrap();
+
+    let err = match session.spectrogram_tile(&input_id, 0, 0..16, 8, 8) {
+        Ok(_) => panic!("zero sample_rate dataset must fail"),
+        Err(err) => err,
+    };
+    assert_eq!(err.code(), "io");
+    assert!(
+        err.message().contains("audio.sample_rate=0"),
+        "unexpected error: {}",
+        err.message()
+    );
+
+    std::fs::remove_dir_all(&dir).ok();
+}
+
+#[test]
 fn waveform_source_yields_samples_normalized_to_unit_range() {
     let dir = temp_dir("wave-norm");
     let wav = wav_path(&dir, "cap.wav", 4_800);
