@@ -1,0 +1,42 @@
+{
+  "lane": "test-formal-kani",
+  "verdict": "not_run",
+  "reason": "0/2 harness(es) verified; incomplete: wav_decode_samples_len_width8_bounded_exact(exit 1), wav_decode_samples_len_width24_bounded_exact(exit 1)",
+  "env": "Ubuntu",
+  "details": [
+    {
+      "harness": "wav_decode_samples_len_width8_bounded_exact",
+      "ok": false,
+      "bad": false,
+      "timedOut": false,
+      "status": 1,
+      "started_at": "2026-12-13T04:42:15.673Z",
+      "ended_at": "2026-12-13T04:51:32.555Z",
+      "elapsed_ms": 556886,
+      "max_rss_kb": null,
+      "peak_memory_measurement": "/usr/bin/time -v",
+      "tail": "   Compiling al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.31s\nwarning: the following packages contain code that will be rejected by a future version of Rust: al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)\nnote: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 25`\n   Compiling al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.23s\nwarning: the following packages contain code that will be rejected by a future version of Rust: al-media v0.1.0 (/home/akiyoshi/.cache/al-formal-kani/src/crates/al-media)\nnote: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 25`"
+    },
+    {
+      "harness": "wav_decode_samples_len_width24_bounded_exact",
+      "ok": false,
+      "bad": false,
+      "timedOut": false,
+      "status": 1,
+      "started_at": "2026-12-13T04:51:32.609Z",
+      "ended_at": "2026-12-13T04:54:36.741Z",
+      "elapsed_ms": 184133,
+      "max_rss_kb": null,
+      "peak_memory_measurement": "/usr/bin/time -v",
+      "tail": ""
+    }
+  ],
+  "cost_summary": {
+    "selected_proofs": 2,
+    "verified_proofs": 0,
+    "total_elapsed_ms": 741019,
+    "max_observed_rss_kb": null,
+    "rss_measured_proofs": 0,
+    "peak_memory_measurement": "/usr/bin/time -v"
+  }
+}
