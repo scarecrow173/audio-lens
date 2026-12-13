@@ -183,8 +183,8 @@ fn fake_seek_commit_reprojects_production_viewport_and_zoom_clamps() {
     report.targets = vec![target];
     report.expected = Some(json!({
         "viewport_s_after_seek": [10.0, 20.0],
-        "zoom_widths_s": [5.0, 2.5, 10.0, 20.0, 30.0, 30.0],
-        "final_zoom_reprojected": false,
+        "zoom_widths_s": [5.0, 2.5, 10.0, 20.0, 30.0, 30.0, 10.0],
+        "final_zoom_reprojected": true,
     }));
     report.observed = Some(observed);
     report.evidence = vec!["crates/al-gui/tests/scenario.rs".to_string()];
