@@ -1,0 +1,4 @@
+$ mise exec -- node --check evidence/al274-kani-coverage-matrix/build-matrix.mjs
+exit=0
+$ mise exec -- node --check evidence/al274-kani-coverage-matrix/validate-matrix.mjs
+exit=0

@@ -270,7 +270,7 @@ suite と `#[cfg(kani)]` bounded proof harness を同居させる。
 | writer parameter gate + 固定 44B header + finish/pad/backpatch | WAV-WRITER-009 | 全 5 encoding・全 u16 channels・全 u32 sample rate・全 u64 data length | whole-call symbolic proof・dynamic arbitrary length sample loop・PCM conversion/round-trip |
 | `decode_wav_pcm_{u8,s16,s24,s32,f32,f64}_sample` | WAV-PCM-CONV-007 | 幅別 fixed symbolic byte storage の全 bit pattern。f32 NaN は分類のみ | writer encode・frame interleaving・Vec decode・parser integration・Property 全体 |
 | `decode_samples`(PCM stream 合成) | WAV-PCM-CONV-007 | 固定 stereo 2 frame(4 samples)×6 layout の alphabet byte domain。samples[i] の wire 位置対応・sample_format/codec・mid-frame 拒否 | 任意 channel/frame 数・任意長 stream・alphabet 外 byte domain・fmt symbolic・chunk scan/parser integration・Property 全体 |
-| `decode_samples`(channel/frame shape enum) | WAV-PCM-CONV-007 | channels×frames≤8 の 20 shape × 全 6 supported layout concrete fmt。shape fault は 3ch 1 frame の奇数 block_align mid-frame edge | channels×frames>8 の追加列挙・任意 channel/frame 数・symbolic fmt field・Property 全体 |
+| `decode_samples`(channel/frame shape enum) | WAV-PCM-CONV-007 | channels×frames≤8 grid のうち (2,2) を除く 19 shape × 全 6 supported layout concrete fmt。(2,2) は固定 stereo stream-order proof が所有し、合わせて全 20 shape。shape fault は 3ch 1 frame の奇数 block_align mid-frame edge | channels×frames>8 の追加列挙・任意 channel/frame 数・symbolic fmt field・Property 全体 |
 | `decode_samples`(bounded data length reject) | WAV-PCM-CONV-007 | channels{1,2,3}×6 layout の非整列長 reject。concrete representative は len=frame_bytes+1 | symbolic bounded data length・mono/複数 channel の Ok-path symbolic count・整列長全域・Property 全体 |
 | `encode_pcm_{s16,s24,s32}` / `encode_pcm_{f32,f64}` | WAV-PCM-CONV-007 | native-scale `f64` 全 bit pattern、assume なし | writer parameter/header/backpatch(WAV-WRITER-009)・round-trip 合成 |
 | `WavWriter::write_samples` → `WavEncoding::encode_sample`/`encode_pcm_*`(writer stream 合成) | WAV-PCM-CONV-007 | 固定 stereo 2 frame(4 samples)×5 encoding の symbolic `f64` 全 bit domain。2 回の `write_samples` 呼出・44B header・per-position wire bytes・`data_len`/`riff_size` backpatch を独立 oracle と照合 | 任意 channel/frame 数・任意長 stream・error 経路・非 `Cursor` backend・Vec growth・round-trip 合成・parser integration・Property 全体 |
@@ -304,15 +304,17 @@ suite と `#[cfg(kani)]` bounded proof harness を同居させる。
   no-panic 契約と `read_wav_range` 経路で間接に覆う。
 
 WAV-PCM-CONV-007 / WAV-ROUNDTRIP-010 の assurance boundary closeout
-では、scalar、固定 stereo stream-order、channels×frames≤8 の shape enum、
-concrete representative bounded-length reject、writer stream-order、
+では、scalar、固定 stereo stream-order、channels×frames≤8 grid の shape enum
+19 shape（(2,2) は stream-order proof が所有）、concrete representative
+bounded-length reject、writer stream-order、
 fixed stereo round-trip を proven bounded local evidence とする。mono
 Ok-path symbolic count、symbolic bounded data length、symbolic fmt field、
 unsupported fmt integration、f64 stereo 2 frame round-trip は
-measured-infeasible と分類する。channels×frames>8 の追加列挙、任意長、
-dynamic Vec、parser whole-call、diagnostics、I/O、allocation、公開 API
-全体 no-panic、writer error/pad/backend 経路、reader 側任意 byte 列は
-Deferred とする。transparent same-format transfer API と PcmU8/PcmS8
+measured-infeasible と分類する。channels×frames>8 の追加列挙、concrete
+invalid-layout variant matrix（ZeroLayout/BlockAlignMismatch/ByteRateMismatch）
+の sample_layout/decode_samples 統合 propagation、任意長、dynamic Vec、
+parser whole-call、diagnostics、I/O、allocation、公開 API 全体 no-panic、
+writer error/pad/backend 経路、reader 側任意 byte 列は Deferred とする。transparent same-format transfer API と PcmU8/PcmS8
 writer variant の不在は product/contract gap、precision conversion の
 NaN sign/payload/quiet bit 変化は Accepted residual とする。両 Property
 の overall は Required/NotRun のままである。[closeout evidence](../../evidence/al274-wav-pcm-conv-assurance-boundary-closeout/closeout.md)

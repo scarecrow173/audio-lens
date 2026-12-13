@@ -498,11 +498,38 @@ if (matrix) {
       ])
         if (!closeout.proven_bounded_local?.some((item) => item.includes(token)))
           fail(`${id}: proven bounded local classification missing ${token}`);
+      const shapeEnum = closeout.proven_bounded_local?.find((item) =>
+        item.includes("bounded shape enum"),
+      );
+      if (
+        !shapeEnum?.includes("19 shape") ||
+        !shapeEnum?.includes("(2,2)") ||
+        shapeEnum.includes("20 shape ×")
+      )
+        fail(
+          `${id}: shape enum boundary must attribute 19 shapes plus fixed stereo (2,2) stream-order proofs`,
+        );
+      const mono = closeout.measured_infeasible?.find((item) =>
+        item.includes("mono Ok-path symbolic bounded sample count"),
+      );
+      if (!mono?.includes("width8") || !mono?.includes("K=9") || mono.includes("width8 K=12"))
+        fail(`${id}: width8 measured-infeasible evidence must use the K=9 per-width lane`);
+      if (
+        !closeout.deferred?.some(
+          (item) =>
+            item.includes("ZeroLayout") &&
+            item.includes("BlockAlignMismatch") &&
+            item.includes("ByteRateMismatch"),
+        )
+      )
+        fail(`${id}: invalid-layout decode_samples integration residual must be classified`);
     } else {
       if (!closeout.measured_infeasible?.some((item) => item.includes("f64 stereo 2 frame")))
         fail(`${id}: measured-infeasible f64 stereo 2 frame classification missing`);
       if (!closeout.proven_bounded_local?.some((item) => item.includes("fixed stereo round-trip")))
         fail(`${id}: proven bounded local round-trip classification missing`);
+      if (property.required_assurance !== "Property Tested primary + selective Bounded Exhaustive")
+        fail(`${id}: canonical required assurance vocabulary mismatch`);
     }
     const expectedUnproven = [
       ...(closeout.measured_infeasible ?? []).map((item) => `Measured-infeasible: ${item}`),

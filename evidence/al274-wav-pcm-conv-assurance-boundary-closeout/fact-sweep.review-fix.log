@@ -1,0 +1,12 @@
+files_scanned= 424
+width8 K=12 measurement propagation hits: []
+shape-enum all-20 misattribution hits: []
+source shape counts: {'SHAPE_LE3': 5, 'SHAPE_EQ4': 2, 'SHAPE_WIDE': 6, 'SHAPE_WIDER': 6} total= 19 contains_(2,2)= False stream_order_stereo_2x2= True
+matrix WAV-ROUNDTRIP-010 required assurance: Property Tested primary + selective Bounded Exhaustive
+matrix WAV-ROUNDTRIP-010 method: proptest primary + bounded Kani round-trip selective local
+matrix invalid-layout residual classified: True
+matrix shape enum 19+(2,2) boundary: True
+closeout canonical assurance statement: True
+spec canonical assurance row: True
+boundary canonical assurance row: True
+fact/consistency sweep: PASS

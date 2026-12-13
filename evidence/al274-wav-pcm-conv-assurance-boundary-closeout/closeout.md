@@ -19,13 +19,13 @@
 
 ## Proven bounded local evidence
 
-WAV-PCM-CONV-007 では、u8/s16/s24/s32/f32/f64 decode scalar helper の fixed byte storage 全 bit pattern、s16/s24/s32/f32/f64 writer scalar encode の native-scale f64 全 bit pattern、decode_samples の固定 stereo 2 frame × 6 layout stream-order（alphabet byte domain）と mid-frame reject、decode_samples の channels×frames≤8 の 20 shape × 全 6 supported layout concrete fmt と shape fault mid-frame edge、channels{1,2,3}×6 layout の concrete representative mid-frame reject（len=frame_bytes+1、frame_bytes=1 degenerate case を除く 17 case）、WavWriter の固定 stereo 2 frame × 5 encoding stream-order が Pass である。
+WAV-PCM-CONV-007 では、u8/s16/s24/s32/f32/f64 decode scalar helper の fixed byte storage 全 bit pattern、s16/s24/s32/f32/f64 writer scalar encode の native-scale f64 全 bit pattern、decode_samples の固定 stereo 2 frame × 6 layout stream-order（alphabet byte domain）と mid-frame reject、decode_samples の bounded shape enum groups（channels×frames≤8 grid のうち (2,2) を除く 19 shape × 全 6 supported layout concrete fmt と shape fault mid-frame edge）、channels{1,2,3}×6 layout の concrete representative mid-frame reject（len=frame_bytes+1、frame_bytes=1 degenerate case を除く 17 case）、WavWriter の固定 stereo 2 frame × 5 encoding stream-order が Pass である。固定 stereo (2,2) stream-order proof と shape enum groups を合わせると channels×frames≤8 の全 20 (channels,frames) shape をカバーする。
 
 WAV-ROUNDTRIP-010 では、WavWriter→decode_wav の fixed stereo round-trip が Pass である。対象は s16/s24/s32/f32 の 2 frame と f64 の 1 frame、5 encoding である。これらの Pass は宣言した bounded local domain に限る。任意長、任意 channel/frame 数、parser whole-call、公開 API 全体 no-panic へ拡張しない。
 
 ## Measured-infeasible
 
-- mono Ok-path symbolic bounded sample count decode（count∈[0,12]）: width24 K=12/10/9 canary は 600 秒 timeout、RSS 約 22〜29 GiB。per-width storage でも width8 K=12 は 556886 ミリ秒で未完了、約 26 GiB だった。
+- mono Ok-path symbolic bounded sample count decode（count∈[0,12]）: width24 K=12/10/9 canary は 600 秒 timeout、RSS 約 22〜29 GiB。K=9 per-width storage lane（`kani-canary-k9w`）でも width8 は 556886 ミリ秒・約 26 GiB で未完了 exit した。したがって width8 の K=12 目標は viable ではなかった。
 - symbolic bounded data length: symbolic slice offset cost が 4 GiB budget を超えた。reject-path は concrete representative（len=frame_bytes+1）に限定する。
 - symbolic fmt field の decode_samples 統合: `is_multiple_of(block_align)` の symbolic divisor が solver timeout だった。
 - unsupported fmt の decode_samples 統合拒否: `format!` reason の solver cost が 600 秒・約 4.6 GiB だった。
@@ -47,6 +47,7 @@ f32↔f64 precision conversion では、NaN sign/payload/quiet bit が変化し�
 ## Deferred
 
 - channels×frames>8 の追加 shape enumeration。product 9..=10 fallback を含む。production `decode_samples` は alignment divisor 以外で channel/frame shape に分岐せず、同じ decode path を繰り返す限界効用が低い。
+- concrete invalid-layout variant matrix（ZeroLayout/BlockAlignMismatch/ByteRateMismatch）の sample_layout/decode_samples 統合 propagation。`validate_wav_sample_layout` の scalar exact complement は WAV-PCM-LAYOUT-006、`sample_layout` の error mapping と zero sample_rate/block_align mismatch の parser-level malformed 例は native unit regression が所有する。decode_samples を通る formal proof/exact reason matrix は Deferred とする。
 - 任意 channel/frame 数、任意長 sample 列、任意長 stream。
 - stream 層の full byte domain（alphabet 外 byte 値、symbolic content）。
 - dynamic Vec growth/allocation 一般。
@@ -56,6 +57,10 @@ f32↔f64 precision conversion では、NaN sign/payload/quiet bit が変化し�
 - reader 方向の任意 byte 列入力。corruption、partial input、unknown chunk 順序を含む。
 
 任意長 production 対応は Property overall の Required/NotRun 接続として残る。それを whole-call symbolic proof で直接閉じる範囲は Deferred に分類する。product 9..=10 の shape band を実施しないことは measured-infeasible ではなく、限界効用に基づく Deferred である。product 11..=12 は RSS ceiling に近づく見込みだが、こちらも同じ decode path の反復であり closeout では実施しない。
+
+## Required assurance vocabulary
+
+WAV-ROUNDTRIP-010 の canonical required assurance は `Property Tested primary + selective Bounded Exhaustive` とする。実装手段は proptest primary + bounded Kani round-trip selective local + native fixed examples であり、matrix/spec/boundary はこの分担を同じ意味で記述する。
 
 ## Required/NotRun
 

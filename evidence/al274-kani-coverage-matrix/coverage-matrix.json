@@ -279,19 +279,20 @@
         "wav_writer_stream_order_float64_bounded_exact"
       ],
       "method_allocation": {
-        "kani_exhaustive_scope": "decode/encode scalar helper の全 bit pattern、decode_samples の固定 stereo 2 frame × 6 layout stream-order(alphabet byte domain)と mid-frame 拒否、decode_samples の bounded shape enum(channels×frames≤8 の 20 shape × 全 6 supported layout concrete fmt + shape fault mid-frame edge)、decode_samples の concrete representative bounded data length reject(channels{1,2,3}×6 layout・len=frame_bytes+1・frame_bytes=1 degenerate case を除く 17 case)、WavWriter の固定 stereo 2 frame × 5 encoding stream-order。writer→decode round-trip は WAV-ROUNDTRIP-010 が所有し、本 Property の接続証拠として参照する",
+        "kani_exhaustive_scope": "decode/encode scalar helper の全 bit pattern、decode_samples の固定 stereo 2 frame × 6 layout stream-order(alphabet byte domain)と mid-frame 拒否、decode_samples の bounded shape enum(channels×frames≤8 grid のうち (2,2) を除く 19 shape × 全 6 supported layout concrete fmt + shape fault mid-frame edge。(2,2) は固定 stereo stream-order proof が所有し、合わせて全 20 shape)、decode_samples の concrete representative bounded data length reject(channels{1,2,3}×6 layout・len=frame_bytes+1・frame_bytes=1 degenerate case を除く 17 case)、WavWriter の固定 stereo 2 frame × 5 encoding stream-order。writer→decode round-trip は WAV-ROUNDTRIP-010 が所有し、本 Property の接続証拠として参照する",
         "bounded_model_scope": "decode_samples・WavWriter::write_samples の sample loop/frame interleave は stereo 2 frame・channels×frames≤8・全 6 layout concrete fmt・channels≤3 の representative reject に固定。mono Ok-path symbolic count・symbolic bounded length・symbolic fmt・unsupported fmt integration は measured-infeasible であり、channels×frames>8 の追加列挙と任意長/whole-call 領域は Deferred と分類する",
         "proptest_integration_scope": "WavWriter→decode_wav round-trip と公開 reader/writer 接続の proptest・deterministic oracle が bounded domain 外を補完する",
         "lean_candidate_scope": "任意長 stream・任意 channel/frame 数の帰納証明は本 slice で導入しない",
-        "deferred_scope": "channels×frames>8 の追加 shape enumeration(product 9..=10 fallback を含む。production decode loop に channel/frame shape 分岐がなく限界効用が低い)、任意 channel/frame 数・任意長 sample 列・任意長 stream、stream 層の full byte domain(alphabet 外 byte 値・symbolic content)、dynamic Vec growth/allocation 一般、parser integration whole-call/chunk scan integration、diagnostics、I/O、allocation、公開 API 全体 no-panic、writer error/pad/backend 経路(write_samples length error・new parameter error・finish size limit・pad byte・Cursor 以外 backend・seek/write error)、reader 方向の任意 byte 列入力(corruption/partial/unknown chunk 順序)"
+        "deferred_scope": "channels×frames>8 の追加 shape enumeration(product 9..=10 fallback を含む。production decode loop に channel/frame shape 分岐がなく限界効用が低い)、concrete invalid-layout variant matrix(ZeroLayout/BlockAlignMismatch/ByteRateMismatch)の sample_layout/decode_samples 統合 propagation。validate_wav_sample_layout scalar exact complement、sample_layout error mapping、zero sample_rate/block_align mismatch の parser-level malformed 例は既存 native unit regression が所有するが、decode_samples を通る formal proof/exact reason matrix は未所有、任意 channel/frame 数・任意長 sample 列・任意長 stream、stream 層の full byte domain(alphabet 外 byte 値・symbolic content)、dynamic Vec growth/allocation 一般、parser integration whole-call/chunk scan integration、diagnostics、I/O、allocation、公開 API 全体 no-panic、writer error/pad/backend 経路(write_samples length error・new parameter error・finish size limit・pad byte・Cursor 以外 backend・seek/write error)、reader 方向の任意 byte 列入力(corruption/partial/unknown chunk 順序)"
       },
       "connection_conditions": "decode_samples の integer/float arm と、WavWriter::write_samples が使う WavEncoding::encode_sample の integer/float 分岐が、それぞれ同じ production scalar helper を呼ぶこと。decode_samples stream-order proof は同じ production seam を stereo 2 frame の bounded domain で呼び、samples[i] の wire 位置対応・sample_format/codec・mid-frame 拒否を照合する。shape enum proofs は同じ seam を channels{1,2,3,4}×frames{1,2,3,4}・channels×frames≤4 の 7 shape × 全 6 supported layout concrete fmt、および 3ch frames1 奇数 block_align の mid-frame fault の bounded domain で、shape enum wide proofs は同じ seam を channels×frames∈{5,6} の 6 shape × 全 6 supported layout concrete fmt の bounded domain で、shape enum wider proofs は同じ seam を channels×frames∈{7,8} の 6 shape × 全 6 supported layout concrete fmt の bounded domain で、bounded length proof は同じ seam を channels{1,2,3}×6 layout の非整列長 reject の bounded domain で呼び、error variant/reason を照合する（mono Ok-path の symbolic bounded count decode は measured-infeasible で除外）。writer stream-order proof は WavWriter::new/write_samples/finish の合成 seam を stereo 2 frame × 5 encoding の bounded domain で呼び、出力 byte 列の position i が sample i の期待 wire byte・header size field と一致することを照合する。round-trip proof は同じ出力を decode_wav の parser plumbing（wav_layout/parse_fmt/WavDataLayout/body slice/decode_samples/decoded）へ通し、DecodedAudio の metadata と samples[i] の f64 bit pattern が独立 oracle の期待復号値と一致することを照合する。layout/frame alignment、error kind/message、sample format/codec 名、writer output を変えないこと",
       "unproven_scope": [
-        "Measured-infeasible: mono Ok-path symbolic bounded sample count decode(count∈[0,12]): width24 K=12/10/9 canary は 600 s timeout・RSS 約22〜29 GiB、per-width storage でも width8 K=12 は 556886 ms 未完了・約26 GiB",
+        "Measured-infeasible: mono Ok-path symbolic bounded sample count decode(count∈[0,12]): width24 K=12/10/9 canary は 600 s timeout・RSS 約22〜29 GiB。K=9 per-width storage でも width8 は 556886 ms・約26 GiB で未完了 exit し、K=12 目標は viable でなかった",
         "Measured-infeasible: symbolic bounded data length: symbolic slice offset cost が 4 GiB budget を超えたため concrete representative reject(len=frame_bytes+1)に限定",
         "Measured-infeasible: symbolic fmt field の decode_samples 統合: is_multiple_of(block_align) の symbolic divisor が solver timeout",
         "Measured-infeasible: unsupported fmt の decode_samples 統合拒否: format! reason が 600 s・約4.6 GiB",
         "Deferred: channels×frames>8 の追加 shape enumeration(product 9..=10 fallback を含む。production decode loop に channel/frame shape 分岐がなく限界効用が低い)",
+        "Deferred: concrete invalid-layout variant matrix(ZeroLayout/BlockAlignMismatch/ByteRateMismatch)の sample_layout/decode_samples 統合 propagation。validate_wav_sample_layout scalar exact complement、sample_layout error mapping、zero sample_rate/block_align mismatch の parser-level malformed 例は既存 native unit regression が所有するが、decode_samples を通る formal proof/exact reason matrix は未所有",
         "Deferred: 任意 channel/frame 数・任意長 sample 列・任意長 stream",
         "Deferred: stream 層の full byte domain(alphabet 外 byte 値・symbolic content)",
         "Deferred: dynamic Vec growth/allocation 一般",
@@ -313,18 +314,19 @@
           "u8/s16/s24/s32/f32/f64 decode scalar helper: fixed byte storage 全 bit pattern",
           "s16/s24/s32/f32/f64 writer scalar encode: native-scale f64 全 bit pattern",
           "decode_samples 固定 stereo 2 frame × 6 layout stream-order(alphabet byte domain)と mid-frame reject",
-          "decode_samples bounded shape enum: channels×frames≤8 の 20 shape × 全 6 supported layout concrete fmt と shape fault mid-frame edge",
+          "decode_samples bounded shape enum: channels×frames≤8 grid のうち (2,2) を除く 19 shape × 全 6 supported layout concrete fmt と shape fault mid-frame edge。(2,2) は固定 stereo stream-order proof が所有し、合わせて全 20 shape",
           "decode_samples concrete representative mid-frame reject: channels{1,2,3}×6 layout、len=frame_bytes+1（frame_bytes=1 degenerate case を除く 17 case）",
           "WavWriter 固定 stereo 2 frame × 5 encoding stream-order"
         ],
         "measured_infeasible": [
-          "mono Ok-path symbolic bounded sample count decode(count∈[0,12]): width24 K=12/10/9 canary は 600 s timeout・RSS 約22〜29 GiB、per-width storage でも width8 K=12 は 556886 ms 未完了・約26 GiB",
+          "mono Ok-path symbolic bounded sample count decode(count∈[0,12]): width24 K=12/10/9 canary は 600 s timeout・RSS 約22〜29 GiB。K=9 per-width storage でも width8 は 556886 ms・約26 GiB で未完了 exit し、K=12 目標は viable でなかった",
           "symbolic bounded data length: symbolic slice offset cost が 4 GiB budget を超えたため concrete representative reject(len=frame_bytes+1)に限定",
           "symbolic fmt field の decode_samples 統合: is_multiple_of(block_align) の symbolic divisor が solver timeout",
           "unsupported fmt の decode_samples 統合拒否: format! reason が 600 s・約4.6 GiB"
         ],
         "deferred": [
           "channels×frames>8 の追加 shape enumeration(product 9..=10 fallback を含む。production decode loop に channel/frame shape 分岐がなく限界効用が低い)",
+          "concrete invalid-layout variant matrix(ZeroLayout/BlockAlignMismatch/ByteRateMismatch)の sample_layout/decode_samples 統合 propagation。validate_wav_sample_layout scalar exact complement、sample_layout error mapping、zero sample_rate/block_align mismatch の parser-level malformed 例は既存 native unit regression が所有するが、decode_samples を通る formal proof/exact reason matrix は未所有",
           "任意 channel/frame 数・任意長 sample 列・任意長 stream",
           "stream 層の full byte domain(alphabet 外 byte 値・symbolic content)",
           "dynamic Vec growth/allocation 一般",
@@ -414,7 +416,7 @@
       "property": "writer/reader round-trip",
       "requirement_state": "Required",
       "overall_verdict": "NotRun",
-      "required_assurance": "Property Tested primary",
+      "required_assurance": "Property Tested primary + selective Bounded Exhaustive",
       "method": "proptest primary + bounded Kani round-trip selective local",
       "granularity": "end-to-end codec integration",
       "boundary": "5 encoding・channels/rate/frame・分割 write。representable input",
@@ -4128,7 +4130,7 @@
       },
       "connection_conditions": "sample_layout/validate_wav_sample_layout の error 優先順位（supported→zero→align→rate→mid-frame）と MediaError variant/reason 写像、decode_wav/read_wav_range→decoded()→decode_samples の呼び出し経路が同じ production seam を使い、sample_format/codec・frame alignment・error kind/message を変えないこと",
       "unproven_scope": [
-        "mono Ok-path の symbolic bounded sample count decode（count∈[0,K]）— K=12/10/9 canary で width24 が 600s timeout（RSS 約 22〜29GB 実測）、per-width storage でも 26GB@4min、width8 も 557s 未完了。measured-infeasible",
+        "mono Ok-path の symbolic bounded sample count decode（count∈[0,K]）— K=12/10/9 canary で width24 が 600s timeout（RSS 約 22〜29GB 実測）、K=9 per-width storage でも width8 が 556886ms・約26GiB で未完了 exit。measured-infeasible",
         "channels≥2 の arbitrary length Ok-path（block_align≥2w の受理→decode 合成）",
         "channels×frames>8 の shape・channels≥9・frames≥9・product>8 内部形状への一般化（shape enum band の residual）",
         "fmt 全 bit pattern・unsupported fmt の decode_samples 統合拒否（format! 構築 reason が solver budget 超過を実測）・symbolic fmt field（is_multiple_of の symbolic block_align 除数で solver timeout を実測）",

@@ -626,7 +626,7 @@ const groupMeta = {
     ],
     "sample_layout/validate_wav_sample_layout の error 優先順位（supported→zero→align→rate→mid-frame）と MediaError variant/reason 写像、decode_wav/read_wav_range→decoded()→decode_samples の呼び出し経路が同じ production seam を使い、sample_format/codec・frame alignment・error kind/message を変えないこと",
     [
-      "mono Ok-path の symbolic bounded sample count decode（count∈[0,K]）— K=12/10/9 canary で width24 が 600s timeout（RSS 約 22〜29GB 実測）、per-width storage でも 26GB@4min、width8 も 557s 未完了。measured-infeasible",
+      "mono Ok-path の symbolic bounded sample count decode（count∈[0,K]）— K=12/10/9 canary で width24 が 600s timeout（RSS 約 22〜29GB 実測）、K=9 per-width storage でも width8 が 556886ms・約26GiB で未完了 exit。measured-infeasible",
       "channels≥2 の arbitrary length Ok-path（block_align≥2w の受理→decode 合成）",
       "channels×frames>8 の shape・channels≥9・frames≥9・product>8 内部形状への一般化（shape enum band の residual）",
       "fmt 全 bit pattern・unsupported fmt の decode_samples 統合拒否（format! 構築 reason が solver budget 超過を実測）・symbolic fmt field（is_multiple_of の symbolic block_align 除数で solver timeout を実測）",
@@ -3335,18 +3335,19 @@ const assuranceBoundaryCloseout = {
       "u8/s16/s24/s32/f32/f64 decode scalar helper: fixed byte storage 全 bit pattern",
       "s16/s24/s32/f32/f64 writer scalar encode: native-scale f64 全 bit pattern",
       "decode_samples 固定 stereo 2 frame × 6 layout stream-order(alphabet byte domain)と mid-frame reject",
-      "decode_samples bounded shape enum: channels×frames≤8 の 20 shape × 全 6 supported layout concrete fmt と shape fault mid-frame edge",
+      "decode_samples bounded shape enum: channels×frames≤8 grid のうち (2,2) を除く 19 shape × 全 6 supported layout concrete fmt と shape fault mid-frame edge。(2,2) は固定 stereo stream-order proof が所有し、合わせて全 20 shape",
       "decode_samples concrete representative mid-frame reject: channels{1,2,3}×6 layout、len=frame_bytes+1（frame_bytes=1 degenerate case を除く 17 case）",
       "WavWriter 固定 stereo 2 frame × 5 encoding stream-order",
     ],
     measured_infeasible: [
-      "mono Ok-path symbolic bounded sample count decode(count∈[0,12]): width24 K=12/10/9 canary は 600 s timeout・RSS 約22〜29 GiB、per-width storage でも width8 K=12 は 556886 ms 未完了・約26 GiB",
+      "mono Ok-path symbolic bounded sample count decode(count∈[0,12]): width24 K=12/10/9 canary は 600 s timeout・RSS 約22〜29 GiB。K=9 per-width storage でも width8 は 556886 ms・約26 GiB で未完了 exit し、K=12 目標は viable でなかった",
       "symbolic bounded data length: symbolic slice offset cost が 4 GiB budget を超えたため concrete representative reject(len=frame_bytes+1)に限定",
       "symbolic fmt field の decode_samples 統合: is_multiple_of(block_align) の symbolic divisor が solver timeout",
       "unsupported fmt の decode_samples 統合拒否: format! reason が 600 s・約4.6 GiB",
     ],
     deferred: [
       "channels×frames>8 の追加 shape enumeration(product 9..=10 fallback を含む。production decode loop に channel/frame shape 分岐がなく限界効用が低い)",
+      "concrete invalid-layout variant matrix(ZeroLayout/BlockAlignMismatch/ByteRateMismatch)の sample_layout/decode_samples 統合 propagation。validate_wav_sample_layout scalar exact complement、sample_layout error mapping、zero sample_rate/block_align mismatch の parser-level malformed 例は既存 native unit regression が所有するが、decode_samples を通る formal proof/exact reason matrix は未所有",
       ...wavSharedDeferredResiduals,
     ],
     accepted_residual: wavAcceptedNanResiduals,
@@ -3380,6 +3381,9 @@ const assuranceBoundaryCloseout = {
     ],
   },
 };
+const requiredAssuranceOverride = {
+  "WAV-ROUNDTRIP-010": "Property Tested primary + selective Bounded Exhaustive",
+};
 const methodOverride = {
   "WAV-PCM-CONV-007": "Kani bounded local conversion + proptest round-trip",
   "WAV-ROUNDTRIP-010": "proptest primary + bounded Kani round-trip selective local",
@@ -3409,7 +3413,7 @@ function allocationFor(id) {
     const closeout = assuranceBoundaryCloseout["WAV-PCM-CONV-007"];
     return {
       kani_exhaustive_scope:
-        "decode/encode scalar helper の全 bit pattern、decode_samples の固定 stereo 2 frame × 6 layout stream-order(alphabet byte domain)と mid-frame 拒否、decode_samples の bounded shape enum(channels×frames≤8 の 20 shape × 全 6 supported layout concrete fmt + shape fault mid-frame edge)、decode_samples の concrete representative bounded data length reject(channels{1,2,3}×6 layout・len=frame_bytes+1・frame_bytes=1 degenerate case を除く 17 case)、WavWriter の固定 stereo 2 frame × 5 encoding stream-order。writer→decode round-trip は WAV-ROUNDTRIP-010 が所有し、本 Property の接続証拠として参照する",
+        "decode/encode scalar helper の全 bit pattern、decode_samples の固定 stereo 2 frame × 6 layout stream-order(alphabet byte domain)と mid-frame 拒否、decode_samples の bounded shape enum(channels×frames≤8 grid のうち (2,2) を除く 19 shape × 全 6 supported layout concrete fmt + shape fault mid-frame edge。(2,2) は固定 stereo stream-order proof が所有し、合わせて全 20 shape)、decode_samples の concrete representative bounded data length reject(channels{1,2,3}×6 layout・len=frame_bytes+1・frame_bytes=1 degenerate case を除く 17 case)、WavWriter の固定 stereo 2 frame × 5 encoding stream-order。writer→decode round-trip は WAV-ROUNDTRIP-010 が所有し、本 Property の接続証拠として参照する",
       bounded_model_scope:
         "decode_samples・WavWriter::write_samples の sample loop/frame interleave は stereo 2 frame・channels×frames≤8・全 6 layout concrete fmt・channels≤3 の representative reject に固定。mono Ok-path symbolic count・symbolic bounded length・symbolic fmt・unsupported fmt integration は measured-infeasible であり、channels×frames>8 の追加列挙と任意長/whole-call 領域は Deferred と分類する",
       proptest_integration_scope:
@@ -3614,7 +3618,7 @@ const properties = classification.target_verification_structure.map((p) => ({
   property: p.property,
   requirement_state: p.requirement_state,
   overall_verdict: verdictOverride[p.id] ?? p.current_verdict,
-  required_assurance: p.required_assurance,
+  required_assurance: requiredAssuranceOverride[p.id] ?? p.required_assurance,
   method: methodOverride[p.id] ?? p.method,
   granularity: p.granularity,
   boundary: p.boundary,

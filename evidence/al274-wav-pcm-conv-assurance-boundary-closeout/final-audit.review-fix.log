@@ -1,0 +1,28 @@
+changed_files=
+  .agents/skills/verify-audio-lens/SKILL.md
+  docs/knowledge/formal-verification.md
+  docs/specs/formal-verification-boundary.md
+  docs/specs/formal-verification.md
+  evidence/al274-kani-coverage-matrix/build-matrix.mjs
+  evidence/al274-kani-coverage-matrix/coverage-matrix.json
+  evidence/al274-kani-coverage-matrix/coverage-matrix.md
+  evidence/al274-kani-coverage-matrix/validate-matrix.mjs
+  evidence/al274-wav-pcm-conv-assurance-boundary-closeout/actions.jsonl
+  evidence/al274-wav-pcm-conv-assurance-boundary-closeout/closeout.md
+  evidence/al274-wav-pcm-conv-assurance-boundary-closeout/ledger.json
+  evidence/al274-wav-pcm-conv-assurance-boundary-closeout/verification.md
+forbidden_path_changes= []
+harness_changes= [('wav_decode_samples_len_reject_bounded_exact', ['unproven_scope'])]
+counts= {'canonical_harnesses': 247, 'canonical_local': 228, 'legacy_inventory': 19, 'deferred_classification': 0, 'retired_candidate_classification': 0, 'spike_excluded': 12, 'proptest': 14, 'deterministic_regressions': 23, 'properties': 30}
+docs/matrix/evidence-only diff: PASS
+matrix harness count remains 247: PASS
+harness object delta limited to width8 attribution in bounded-length unproven_scope: PASS
+cost-smoke print-plan byte-identical to prior closeout/baseline output: PASS
+matrix canonical count 247: PASS
+matrix local count 228: PASS
+width8 attribution is K=9 and no width8 K=12 measurement: PASS
+shape enum ownership is 19 plus fixed stereo (2,2): PASS
+invalid-layout residual explicitly deferred: PASS
+roundtrip canonical assurance aligned: PASS
+overall remains NotRun: PASS
+review-fix final audit: PASS

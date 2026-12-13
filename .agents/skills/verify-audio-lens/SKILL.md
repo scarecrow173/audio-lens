@@ -659,8 +659,9 @@ mise run test-formal-kani   # Kani bounded proofs, environment-gated
   storage, layout 5 a 48-byte storage). The wider group adds six
   proofs covering the product 7..=8 shapes
   (1,7)(7,1)(1,8)(8,1)(2,4)(4,2) on the same alphabet (layouts 0..=4
-  use a 32-byte storage, layout 5 a 64-byte storage). Together they
-  cover the channels×frames≤8 grid (20 (channels,frames) pairs).
+  use a 32-byte storage, layout 5 a 64-byte storage). Together with the
+  fixed stereo (2,2) stream-order proofs, they cover the channels×frames≤8
+  grid (20 (channels,frames) pairs).
   They do not
   cover channels×frames>8 shapes, channels≥9, frames≥9, product>8
   interior shapes, the full fmt bit pattern domain, arbitrary-length
@@ -670,7 +671,11 @@ mise run test-formal-kani   # Kani bounded proofs, environment-gated
   fallback band was costed but is not recommended because it repeats the
   same decode path; channels×frames>8 enumeration remains Deferred.
   Symbolic fmt-field integration and unsupported-fmt `decode_samples`
-  integration rejection are measured-infeasible. See
+  integration rejection are measured-infeasible. Concrete invalid-layout
+  variant-matrix propagation through sample_layout/decode_samples
+  (ZeroLayout/BlockAlignMismatch/ByteRateMismatch) has Deferred formal/exact
+  integration coverage; scalar validation, sample_layout error mapping, and
+  fixed parser-level malformed examples are owned separately. See
   `evidence/al274-wav-decode-shape-enum-proof/`,
   `evidence/al274-wav-decode-shape-enum-wide/`, and
   `evidence/al274-wav-decode-shape-enum-wider/` for boundary and mutation evidence.
