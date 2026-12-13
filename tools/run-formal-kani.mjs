@@ -249,6 +249,14 @@ const WAV_DECODE_SHAPE_ENUM_WIDE_HARNESSES = [
   "wav_decode_samples_shape_wide_float32_bounded_exact",
   "wav_decode_samples_shape_wide_float64_bounded_exact",
 ];
+const WAV_DECODE_SHAPE_ENUM_WIDER_HARNESSES = [
+  "wav_decode_samples_shape_wider_width8_bounded_exact",
+  "wav_decode_samples_shape_wider_width16_bounded_exact",
+  "wav_decode_samples_shape_wider_width24_bounded_exact",
+  "wav_decode_samples_shape_wider_width32_bounded_exact",
+  "wav_decode_samples_shape_wider_float32_bounded_exact",
+  "wav_decode_samples_shape_wider_float64_bounded_exact",
+];
 const WAV_WRITER_INTEGER_ENCODE_HARNESSES = [
   "wav_writer_integer_sample_width16_exact",
   "wav_writer_integer_sample_width24_exact",
@@ -595,6 +603,7 @@ const HARNESS_GROUPS = {
   "wav-pcm-stream-order": WAV_PCM_STREAM_ORDER_HARNESSES,
   "wav-decode-shape-enum": WAV_DECODE_SHAPE_ENUM_HARNESSES,
   "wav-decode-shape-enum-wide": WAV_DECODE_SHAPE_ENUM_WIDE_HARNESSES,
+  "wav-decode-shape-enum-wider": WAV_DECODE_SHAPE_ENUM_WIDER_HARNESSES,
   "wav-writer-integer-encode": WAV_WRITER_INTEGER_ENCODE_HARNESSES,
   "wav-writer-float-encode": WAV_WRITER_FLOAT_ENCODE_HARNESSES,
   "wav-writer-stream-order": WAV_WRITER_STREAM_ORDER_HARNESSES,
@@ -723,6 +732,7 @@ const HARNESSES = [
   ...WAV_PCM_STREAM_ORDER_HARNESSES,
   ...WAV_DECODE_SHAPE_ENUM_HARNESSES,
   ...WAV_DECODE_SHAPE_ENUM_WIDE_HARNESSES,
+  ...WAV_DECODE_SHAPE_ENUM_WIDER_HARNESSES,
   ...WAV_WRITER_INTEGER_ENCODE_HARNESSES,
   ...WAV_WRITER_FLOAT_ENCODE_HARNESSES,
   ...WAV_WRITER_STREAM_ORDER_HARNESSES,
