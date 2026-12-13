@@ -1,0 +1,51 @@
+# final audit: wav-pcm-conv-assurance-boundary-closeout
+branch: scarecrow173/al274-pcm-conv-closeout
+HEAD: 4a1261dd21b77c55e5ee49bdd43edfc1afb98527
+origin/main: 4a1261dd21b77c55e5ee49bdd43edfc1afb98527
+PASS: branch is the closeout work branch
+PASS: pre-commit HEAD/origin/main are the PR #450 closeout baseline
+tracked diff files:
+  .agents/skills/verify-audio-lens/SKILL.md
+  docs/knowledge/formal-verification.md
+  docs/specs/formal-verification-boundary.md
+  docs/specs/formal-verification.md
+  evidence/al274-kani-coverage-matrix/README.md
+  evidence/al274-kani-coverage-matrix/build-matrix.mjs
+  evidence/al274-kani-coverage-matrix/coverage-matrix.json
+  evidence/al274-kani-coverage-matrix/coverage-matrix.md
+  evidence/al274-kani-coverage-matrix/validate-matrix.mjs
+PASS: tracked edits stay in analysis-approved docs/skill/matrix targets
+PASS: no production code, proof runner, mise task, Cargo manifest/lock, or workflow changed
+PASS: all non-ignored untracked files are inside the closeout evidence directory
+PASS: harness count remains 247
+PASS: all harness objects are unchanged; runner/cost grouping semantics unchanged
+counts: {'canonical_harnesses': 247, 'canonical_local': 228, 'legacy_inventory': 19, 'spike_excluded': 12, 'proptest': 14, 'deterministic_regressions': 23, 'properties': 30}
+PASS: matrix counts are not re-baselined
+changed property objects: ['WAV-PCM-CONV-007', 'WAV-ROUNDTRIP-010', 'MP4-PCM-EXTRACT-007']
+PASS: property diffs are the two WAV closeout rows plus disclosed MP4 NaN wording normalization
+PASS: WAV-PCM-CONV-007 overall verdict remains NotRun
+PASS: WAV-PCM-CONV-007 runtime_assurance_delta is none
+PASS: WAV-PCM-CONV-007 evidence path exists
+PASS: WAV-PCM-CONV-007 accepted residual is bit change/non-preservation
+PASS: WAV-ROUNDTRIP-010 overall verdict remains NotRun
+PASS: WAV-ROUNDTRIP-010 runtime_assurance_delta is none
+PASS: WAV-ROUNDTRIP-010 evidence path exists
+PASS: WAV-ROUNDTRIP-010 accepted residual is bit change/non-preservation
+PASS: bounded-length reject records the degenerate exclusion
+PASS: MP4-PCM-EXTRACT-007 diff is only NaN residual wording clarification
+PASS: MP4-PCM-EXTRACT-007 overall verdict unchanged
+PASS: post-change cost-smoke output is byte-identical to pre-change baseline
+PASS: cost smoke remains 111 groups / 228 selected members / 0 errors
+PASS: Cargo.lock untouched
+PASS: Cargo.toml untouched
+PASS: mise.toml untouched
+PASS: tools/run-formal-kani.mjs untouched
+PASS: temporary JS editor absent
+PASS: temporary Python editor absent
+PASS: obsolete NaN identity-as-residual wording absent: 同一性だけを Accepted residual
+PASS: obsolete NaN identity-as-residual wording absent: ビット同一性は現行契約外の Accepted residual
+PASS: obsolete NaN identity-as-residual wording absent: ビット同一性のような現行契約外の Accepted residual
+PASS: README does not misplace closeout as a harness-row field
+PASS: controlled pack measurement SHA and closeout baseline SHA are distinguished
+PASS: git diff --check passes
+final audit: PASS

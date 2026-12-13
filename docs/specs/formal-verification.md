@@ -206,10 +206,10 @@ Pass に読み替えない。
 | WAV-SCAN-004 | chunk scan の進行性・終了性・trailing byte 判定 | Bounded Exhaustive local/model | Kani local | Pass |
 | WAV-FMT-005 | fmt/data presence・duplicate・構造整合 | Property Tested primary + selective local | proptest primary + selective Kani | Pass |
 | WAV-PCM-LAYOUT-006 | format tag/bits/channels/rate/block_align/byte_rate 検証 | Bounded Exhaustive local | Kani local + proptest mutation | Pass |
-| WAV-PCM-CONV-007 | PCM byte→f64 変換と writer encode の clamp/round/cast | Bounded Exhaustive local + Property Tested | Kani symbolic conversion + proptest round-trip | NotRun |
+| WAV-PCM-CONV-007 | PCM byte→f64 変換と writer encode の clamp/round/cast | Bounded Exhaustive local + Property Tested | Kani bounded local conversion + proptest round-trip | NotRun |
 | WAV-RANGE-008 | frame count/range validation/byte offset/sample slice | Bounded Exhaustive local | Kani local + proptest integration | Pass |
 | WAV-WRITER-009 | writer parameter/header/backpatch/padding | Property Tested + selective Bounded Exhaustive | proptest primary + Kani local/concrete matrix | Pass |
-| WAV-ROUNDTRIP-010 | writer/reader round-trip | Property Tested primary | proptest primary、Kani selective concrete matrix は Deferred | NotRun |
+| WAV-ROUNDTRIP-010 | writer/reader round-trip | Property Tested primary + selective Bounded Exhaustive | proptest primary + bounded Kani round-trip selective local | NotRun |
 | WAV-CORRUPT-011 | 破損・切断入力で panic しない | Property Tested primary + optional bounded integration | proptest primary、Kani whole-call は Deferred | Property Tested Pass / formal Deferred |
 | MP4-SIG-001 | MP4 signature 判定 | Bounded Exhaustive local + Property Tested | Kani local + proptest | Pass |
 | MP4-BOX-002 | box header size32/size64/size0/overflow/limit の境界 | Bounded Exhaustive local | Kani local | Pass |
@@ -270,9 +270,11 @@ suite と `#[cfg(kani)]` bounded proof harness を同居させる。
 | writer parameter gate + 固定 44B header + finish/pad/backpatch | WAV-WRITER-009 | 全 5 encoding・全 u16 channels・全 u32 sample rate・全 u64 data length | whole-call symbolic proof・dynamic arbitrary length sample loop・PCM conversion/round-trip |
 | `decode_wav_pcm_{u8,s16,s24,s32,f32,f64}_sample` | WAV-PCM-CONV-007 | 幅別 fixed symbolic byte storage の全 bit pattern。f32 NaN は分類のみ | writer encode・frame interleaving・Vec decode・parser integration・Property 全体 |
 | `decode_samples`(PCM stream 合成) | WAV-PCM-CONV-007 | 固定 stereo 2 frame(4 samples)×6 layout の alphabet byte domain。samples[i] の wire 位置対応・sample_format/codec・mid-frame 拒否 | 任意 channel/frame 数・任意長 stream・alphabet 外 byte domain・fmt symbolic・chunk scan/parser integration・Property 全体 |
+| `decode_samples`(channel/frame shape enum) | WAV-PCM-CONV-007 | channels×frames≤8 の 20 shape × 全 6 supported layout concrete fmt。shape fault は 3ch 1 frame の奇数 block_align mid-frame edge | channels×frames>8 の追加列挙・任意 channel/frame 数・symbolic fmt field・Property 全体 |
+| `decode_samples`(bounded data length reject) | WAV-PCM-CONV-007 | channels{1,2,3}×6 layout の非整列長 reject。concrete representative は len=frame_bytes+1 | symbolic bounded data length・mono/複数 channel の Ok-path symbolic count・整列長全域・Property 全体 |
 | `encode_pcm_{s16,s24,s32}` / `encode_pcm_{f32,f64}` | WAV-PCM-CONV-007 | native-scale `f64` 全 bit pattern、assume なし | writer parameter/header/backpatch(WAV-WRITER-009)・round-trip 合成 |
 | `WavWriter::write_samples` → `WavEncoding::encode_sample`/`encode_pcm_*`(writer stream 合成) | WAV-PCM-CONV-007 | 固定 stereo 2 frame(4 samples)×5 encoding の symbolic `f64` 全 bit domain。2 回の `write_samples` 呼出・44B header・per-position wire bytes・`data_len`/`riff_size` backpatch を独立 oracle と照合 | 任意 channel/frame 数・任意長 stream・error 経路・非 `Cursor` backend・Vec growth・round-trip 合成・parser integration・Property 全体 |
-| `WavWriter` 出力 → `decode_wav`(round-trip 合成) | WAV-ROUNDTRIP-010 | 固定 stereo symbolic `f64`(s16/s24/s32/f32 は 2 frame・f64 は 1 frame、600 秒 budget 収束のため bound 縮小)。`DecodedAudio` metadata と encode→decode 合成後の per-sample `f64` bit を parser plumbing 越しに独立 oracle と照合。NaN 入力は分類のみ | 任意 channel/frame 数・任意長 stream・f64 stereo 2 frame domain・error 経路・reader 側任意 byte 列・Vec growth・公開無変換転送・parser whole-call・Property 全体 |
+| `WavWriter` 出力 → `decode_wav`(round-trip 合成) | WAV-ROUNDTRIP-010 | 固定 stereo symbolic `f64`(s16/s24/s32/f32 は 2 frame・f64 は 1 frame、600 秒 budget 収束のため bound 縮小)。`DecodedAudio` metadata と encode→decode 合成後の per-sample `f64` bit を parser plumbing 越しに独立 oracle と照合。NaN 入力は分類のみ | f64 stereo 2 frame domain は measured-infeasible。任意 channel/frame 数・任意長 stream・error/pad/backend 経路・reader 側任意 byte 列・Vec growth・parser whole-call は Deferred。公開無変換転送は product-contract gap を伴う Required/NotRun。Property 全体は NotRun |
 | 署名 predicate(§4.4 と共有) | WAV-SIG-001 | full `usize` length × symbolic 12B prefix | signature は decode capability を意味しない |
 
 共通の bound・assumptions:
@@ -297,8 +299,23 @@ suite と `#[cfg(kani)]` bounded proof harness を同居させる。
   しない。
 - **coverage の残り**: `WavEncoding` は PcmU8/PcmS8 を emit
   できない(decode-only)ため、writer 起点の round-trip は 5
-  encoding に限る。PcmU8 の decode は mutated/structured 入力側の
+  encoding に限る。これは proof 不足ではなく product/contract gap
+  である。PcmU8 の decode は mutated/structured 入力側の
   no-panic 契約と `read_wav_range` 経路で間接に覆う。
+
+WAV-PCM-CONV-007 / WAV-ROUNDTRIP-010 の assurance boundary closeout
+では、scalar、固定 stereo stream-order、channels×frames≤8 の shape enum、
+concrete representative bounded-length reject、writer stream-order、
+fixed stereo round-trip を proven bounded local evidence とする。mono
+Ok-path symbolic count、symbolic bounded data length、symbolic fmt field、
+unsupported fmt integration、f64 stereo 2 frame round-trip は
+measured-infeasible と分類する。channels×frames>8 の追加列挙、任意長、
+dynamic Vec、parser whole-call、diagnostics、I/O、allocation、公開 API
+全体 no-panic、writer error/pad/backend 経路、reader 側任意 byte 列は
+Deferred とする。transparent same-format transfer API と PcmU8/PcmS8
+writer variant の不在は product/contract gap、precision conversion の
+NaN sign/payload/quiet bit 変化は Accepted residual とする。両 Property
+の overall は Required/NotRun のままである。[closeout evidence](../../evidence/al274-wav-pcm-conv-assurance-boundary-closeout/closeout.md)
 
 ### 4.2 MP4 container(`mp4.rs`)
 
@@ -377,12 +394,15 @@ WAV・MP4・AVI に共通する処理契約の正本は boundary spec の
 ではサンプル語の全ビットを保存し、浮動小数点の精度変換では
 signaling/quiet 両方を NaN として扱い NaN → NaN と既存の非 NaN
 精度を要求する。精度変換での NaN 符号・payload・quiet bit の
-完全保存は Accepted residual、DSP・解析・再生の非有限値処理は
+変化は Accepted residual、DSP・解析・再生の非有限値処理は
 各製品境界で規定する。
 
-現行の公開 WAV/MP4/AVI PCM 経路は数値サンプルを返すため、公開
-無変換転送は設計・接続検証ともに Required/NotRun である。
-WAV-PCM-CONV-007 / WAV-ROUNDTRIP-010 の overall は Required/NotRun、
+現行の公開 WAV/MP4/AVI PCM 経路は数値サンプルを返し、公開
+transparent same-format transfer API は存在しない。この不在は proof
+不足ではなく product/contract gap である。導入後の設計と接続検証は
+Required/NotRun のまま残し、precision conversion の Accepted residual
+を無変換転送へ適用しない。WAV-PCM-CONV-007 / WAV-ROUNDTRIP-010 の
+overall は Required/NotRun、
 MP4 C2 の sample byte copy と AVI の first-audio `wb` 連結には
 内部の無変換転送契約を適用する。CBMC の固定 NaN 表現による bit
 一致は native の保証から除外する([native 反例](../../evidence/al274-wav-nan-bits-proof/verification.md)・
@@ -458,7 +478,7 @@ parser の first PCM selection(C6)の各接続について、前段の事後条�
 
 ### 5.1 現行 registry と保証の分布
 
-matrix(2026-12-11 生成、baseline `3d117baf`)の集計:
+matrix(2026-12-13 再生成、closeout baseline `4a1261dd`)の集計:
 
 | 系列 | 件数 | 意味 |
 | --- | --- | --- |
@@ -513,23 +533,34 @@ fmt stub の条件付き保証・局所 proof と公開 API no-panic の区別�
 
 ### 5.3 未証明領域と残留リスク
 
-- **Accepted residual**: f32 → f64 精度変換での NaN
-  sign/payload/quiet bit の同一性(§4.5)。公開無変換転送の設計と
-  接続検証は Required/NotRun。
+- **Accepted residual**: f32↔f64 precision conversion での NaN
+  sign/payload/quiet bit の変化(§4.5)。NaN 分類は維持し、
+  transparent same-format transfer へは適用しない。
+- **Product/contract gap**: 公開 transparent same-format transfer
+  API は現行 API にないため、その設計と接続検証は Required/NotRun。
+  `WavEncoding` に PcmU8/PcmS8 writer variant はない。いずれも
+  proof 不足ではなく API/契約の不在である。
+- **Measured-infeasible**: WAV mono Ok-path symbolic bounded count
+  decode、symbolic bounded data length、symbolic fmt field の
+  decode_samples 統合、unsupported fmt integration、f64 stereo 2
+  frame round-trip。実測値は closeout evidence と matrix の
+  `assurance_boundary_closeout` を参照する。
 - **Deferred**: 公開 API 全体 no-panic・diagnostics・I/O・
   allocation・formatter・深い walker・dynamic arbitrary length
-  Vec の symbolic whole-call proof。legacy whole-call proof が
+  Vec の symbolic whole-call proof。WAV では channels×frames>8 の
+  追加 shape enumeration、任意長 stream、stream 層の full byte
+  domain、parser integration whole-call、writer error/pad/backend
+  経路、reader 側任意 byte 列を含む。legacy whole-call proof が
   狙った範囲であり、形式的検証を直接適用しない/Deferred とする
   (boundary spec「形式的検証を適用しない範囲」)。
 - **NotRun**: MP4-PCM-EXTRACT-007 の C1/C2/C5 任意長 production
   接続・caller loop 全体・長さ 65 以降の scan・multi-chunk
-  whole-table。WAV-PCM-CONV-007・WAV-ROUNDTRIP-010 の overall。
-  AVI-MOVI-003/AVI-STREAM-002/AVI-TIME-004/AVI-PCM-005 の Property
-  overall(局所 proof は Pass)。
-- **生成器の残り**: WAV writer は PcmU8/PcmS8 を emit しない。
-  MP4 sample table は単一 chunk uniform 形のみ生成。AVI は先頭
-  `vids`/`auds` 各 1 本のみ生成。これらは生成範囲の限界として
-  記録し、製品契約の縮小ではない。
+  whole-table。WAV-PCM-CONV-007・WAV-ROUNDTRIP-010 の overall と
+  任意長 production 対応。AVI-MOVI-003/AVI-STREAM-002/AVI-TIME-004/
+  AVI-PCM-005 の Property overall(局所 proof は Pass)。
+- **生成器の残り**: MP4 sample table は単一 chunk uniform 形のみ
+  生成。AVI は先頭 `vids`/`auds` 各 1 本のみ生成。これらは生成範囲
+  の限界として記録し、製品契約の縮小ではない。
 - **未決定事項**: Lean 等の強い手法の採否、4 要素以上の
   scan/iteration・nested walker・任意長 copy の local model 拡張、
   runner の最終戦術は boundary spec Open decision に列挙され、
