@@ -159,7 +159,10 @@ fn main() -> ExitCode {
     while let Some(arg) = args.next() {
         match arg.as_str() {
             "--out" => {
-                let Some(path) = args.next() else {
+                // Never consume --blocked-probe as a filename and fall
+                // through to live_reports. Qualify dash names with ./.
+                let Some(path) = args.next().filter(|p| !p.is_empty() && !p.starts_with('-'))
+                else {
                     eprintln!("al-gui-real-scenario: --out requires a path");
                     return ExitCode::from(2);
                 };
