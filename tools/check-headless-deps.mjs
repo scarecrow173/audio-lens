@@ -61,6 +61,7 @@ const PREFIXES = [
   "egui-",
   "gdk-",
   "gpui-",
+  "gpui_",
   "gtk-",
   "iced-",
   "iced_",
@@ -79,33 +80,74 @@ function isGuiFramework(name) {
   return PREFIXES.some((p) => name.startsWith(p));
 }
 
-function tree(crate) {
-  return execFileSync(
-    "cargo",
-    ["tree", "-p", crate, "-e", "normal,build,dev", "--prefix", "none"],
-    { encoding: "utf8" },
-  );
+// cargo tree --prefix none の先頭は選択したパッケージ本体。
+// パス・(*) を含む後続部分は版トークンの外側。数値の先頭ゼロは build のみ許容。
+function validRoot(crate, line) {
+  const [name, version] = line.split(/\s+/, 2);
+  if (name !== crate || !version) return false;
+  const match =
+    /^v(\d+)\.(\d+)\.(\d+)(?:-([\da-zA-Z-]+(?:\.[\da-zA-Z-]+)*))?(?:\+[\da-zA-Z-]+(?:\.[\da-zA-Z-]+)*)?$/.exec(
+      version,
+    );
+  if (!match) return false;
+  const [, major, minor, patch, pre] = match;
+  return ![major, minor, patch, ...(pre?.split(".") ?? [])].some((part) => /^0\d+$/.test(part));
 }
 
-const violations = [];
-for (const crate of HEADLESS_CRATES) {
-  for (const line of tree(crate).split(/\r?\n/)) {
-    const m = line.match(/^([A-Za-z0-9_-]+)\s+v[\d.]+/);
-    if (m && isGuiFramework(m[1])) {
-      violations.push(`${crate}: ${line.trim()}`);
+export function checkHeadless(run = execFileSync) {
+  const errors = [];
+  const violations = [];
+  for (const crate of HEADLESS_CRATES) {
+    let lines;
+    try {
+      const output = run(
+        "cargo",
+        [
+          "tree",
+          "--locked",
+          "--color",
+          "never",
+          "-p",
+          crate,
+          "-e",
+          "normal,build,dev",
+          "--prefix",
+          "none",
+        ],
+        { encoding: "utf8" },
+      );
+      lines = output.trim().split(/\r?\n/);
+    } catch (error) {
+      errors.push(`${crate}: ${error.message}`);
+      continue;
+    }
+    if (!validRoot(crate, lines[0])) {
+      errors.push(`${crate}: missing or invalid cargo tree root`);
+      continue;
+    }
+    for (const line of lines) {
+      const m = line.match(/^\s*([A-Za-z0-9_-]+)\s+v[\d.]+/);
+      if (m && isGuiFramework(m[1])) violations.push(`${crate}: ${line.trim()}`);
     }
   }
+  return { errors, violations };
 }
 
-if (violations.length > 0) {
-  process.stderr.write(
-    "check-cli-headless: GUI framework dependencies found in headless crates:\n",
-  );
-  for (const v of violations) {
-    process.stderr.write(`  ${v}\n`);
+// import.meta.main のない旧 Node でも元の CLI を無条件にスキップしない。
+if (import.meta.main !== false) {
+  const { errors, violations } = checkHeadless();
+  for (const error of errors) process.stderr.write(`check-cli-headless: ${error}\n`);
+  if (violations.length) {
+    process.stderr.write(
+      "check-cli-headless: GUI framework dependencies found in headless crates:\n",
+    );
+    for (const violation of violations) process.stderr.write(`  ${violation}\n`);
   }
-  process.exit(1);
+  if (errors.length || violations.length) {
+    process.exitCode = 1;
+  } else {
+    process.stdout.write(
+      `check-cli-headless: no GUI framework deps in ${HEADLESS_CRATES.length} headless crates\n`,
+    );
+  }
 }
-process.stdout.write(
-  `check-cli-headless: no GUI framework deps in ${HEADLESS_CRATES.length} headless crates\n`,
-);
