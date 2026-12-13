@@ -1,0 +1,88 @@
+[setup] $ apm install
+[>] Installing dependencies from apm.yml...
+WARNING apm_cli.policy.discovery Policy repo scarecrow173/.github-private not found (or [REDACTED] private-repo read scope). If your org publishes policy in .github-private, ensure the token has Contents:read permission on that repo.
+[i] Targets: claude, codex, copilot, cursor, windsurf  (source: apm.yml)
+  [+] github.com/scarecrow173/apm-packages/packages/basic-dev-foundation#main
+#main @56adaf3c (cached)
+  [+] github.com/scarecrow173/apm-packages/packages/github-automation#main
+#main @56adaf3c (cached)
+  [+] github.com/scarecrow173/apm-packages/packages/japanese-tech-writing#main
+#main @56adaf3c (cached)
+  [+] github.com/scarecrow173/apm-packages/packages/pstack-devin#main #main
+@56adaf3c (cached)
+  [+]
+github.com/scarecrow173/apm-packages/packages/steer-enterprise-web-research#mai
+n #main @56adaf3c (cached)
+  [+] github.com/scarecrow173/apm-packages/packages/token-compression#main
+#main @56adaf3c (cached)
+  [+] github.com/addyosmani/agent-skills/skills/ci-cd-and-automation @57d90c8b
+(cached)
+  [+]
+github.com/cursor/plugins/cursor-team-kit/skills/control-cli#ecaecf2a4bcdf75d2e
+0ebfcd3a20dcdbcb2320a8 #ecaecf2a4bcdf75d2e0ebfcd3a20dcdbcb2320a8 @ecaecf2a
+(cached)
+  [+]
+github.com/cursor/plugins/cursor-team-kit/skills/control-ui#ecaecf2a4bcdf75d2e0
+ebfcd3a20dcdbcb2320a8 #ecaecf2a4bcdf75d2e0ebfcd3a20dcdbcb2320a8 @ecaecf2a
+(cached)
+  [+]
+github.com/cursor/plugins/cursor-team-kit/skills/deslop#ecaecf2a4bcdf75d2e0ebfc
+d3a20dcdbcb2320a8 #ecaecf2a4bcdf75d2e0ebfcd3a20dcdbcb2320a8 @ecaecf2a (cached)
+  [+] k16shikano/fd287c3133457c4fd8f5601d34aa817d @8f2d5761 (cached)
+  [+] github.com/github/awesome-copilot/skills/commit-message-storyteller#main
+#main @661f6a79 (cached)
+  [+] github.com/github/awesome-copilot/skills/conventional-branch#main #main
+@661f6a79 (cached)
+  [+] github.com/github/awesome-copilot/skills/dependabot @661f6a79 (cached)
+  [+] github.com/github/awesome-copilot/skills/editorconfig#main #main
+@661f6a79 (cached)
+  [+] github.com/github/awesome-copilot/skills/git-commit#main #main @661f6a79
+(cached)
+  [+] github.com/github/awesome-copilot/skills/github-actions-efficiency
+@661f6a79 (cached)
+  [+] github.com/github/awesome-copilot/skills/pr-dashboard @661f6a79 (cached)
+  [+] github.com/github/awesome-copilot/skills/repo-story-time#main #main
+@661f6a79 (cached)
+  [+] github.com/microsoft/apm/packages/apm-guide#main #main @61c047f8 (cached)
+  |-- (files unchanged)
+  |-- (files unchanged)
+  |-- (files unchanged)
+  |-- 1 skill(s) integrated -> .agents/skills/, .claude/skills/
+  |-- 1 skill(s) integrated -> .agents/skills/, .claude/skills/
+  |-- 1 skill(s) integrated -> .agents/skills/, .claude/skills/
+  |-- (files unchanged)
+  |-- (files unchanged)
+  |-- (files unchanged)
+  |-- (files unchanged)
+  |-- (files unchanged)
+  |-- (files unchanged)
+  |-- (files unchanged)
+  |-- (files unchanged)
+  |-- (files unchanged)
+  |-- (files unchanged)
+  |-- (files unchanged)
+  |-- (files unchanged)
+  |-- (files unchanged)
+  |-- 4 agents integrated -> 4 targets
+  |-- 1 skill(s) integrated -> .agents/skills/, .claude/skills/
+WARNING apm_cli.policy.discovery Policy repo scarecrow173/.github-private not found (or [REDACTED] private-repo read scope). If your org publishes policy in .github-private, ensure the token has Contents:read permission on that repo.
++- MCP Servers (2)
+[i] Targeting declared targets from apm.yml: copilot, codex, claude, cursor,
+windsurf
+|  [+] serena (already configured)
+|  [+] mise (already configured)
+[*] All servers up to date
+  [!] 5 dependencies unpinned: addyosmani/agent-skills,
+k16shikano/fd287c3133457c4fd8f5601d34aa817d, github/awesome-copilot -- add #tag
+or #sha to prevent drift
+  [i] Skipped inactive experimental resolver for target 'copilot-cowork' during
+lockfile reconciliation.
+  [i] Skipped inactive experimental resolver for target 'copilot-app' during
+lockfile reconciliation.
+[*] Installed 4 APM dependencies in 13.0s.
+[setup] $ prek install
+Installed Git hook at `G:/repositry/audio-products/audio-lens/.git/hooks\pre-commit`
+[setup] $ git-lfs install --local
+Updated Git hooks.
+Git LFS initialized.
+[setup] $ git-lfs pull
