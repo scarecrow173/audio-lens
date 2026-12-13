@@ -1014,6 +1014,114 @@ mod proofs {
         ]
     }
 
+    fn symbolic_wav_stream_storage_wider() -> [u8; 32] {
+        let selectors: [u8; 32] = kani::any();
+        [
+            wav_stream_byte(selectors[0]),
+            wav_stream_byte(selectors[1]),
+            wav_stream_byte(selectors[2]),
+            wav_stream_byte(selectors[3]),
+            wav_stream_byte(selectors[4]),
+            wav_stream_byte(selectors[5]),
+            wav_stream_byte(selectors[6]),
+            wav_stream_byte(selectors[7]),
+            wav_stream_byte(selectors[8]),
+            wav_stream_byte(selectors[9]),
+            wav_stream_byte(selectors[10]),
+            wav_stream_byte(selectors[11]),
+            wav_stream_byte(selectors[12]),
+            wav_stream_byte(selectors[13]),
+            wav_stream_byte(selectors[14]),
+            wav_stream_byte(selectors[15]),
+            wav_stream_byte(selectors[16]),
+            wav_stream_byte(selectors[17]),
+            wav_stream_byte(selectors[18]),
+            wav_stream_byte(selectors[19]),
+            wav_stream_byte(selectors[20]),
+            wav_stream_byte(selectors[21]),
+            wav_stream_byte(selectors[22]),
+            wav_stream_byte(selectors[23]),
+            wav_stream_byte(selectors[24]),
+            wav_stream_byte(selectors[25]),
+            wav_stream_byte(selectors[26]),
+            wav_stream_byte(selectors[27]),
+            wav_stream_byte(selectors[28]),
+            wav_stream_byte(selectors[29]),
+            wav_stream_byte(selectors[30]),
+            wav_stream_byte(selectors[31]),
+        ]
+    }
+
+    fn symbolic_wav_stream_storage_wider_f64() -> [u8; 64] {
+        let selectors: [u8; 64] = kani::any();
+        [
+            wav_stream_byte(selectors[0]),
+            wav_stream_byte(selectors[1]),
+            wav_stream_byte(selectors[2]),
+            wav_stream_byte(selectors[3]),
+            wav_stream_byte(selectors[4]),
+            wav_stream_byte(selectors[5]),
+            wav_stream_byte(selectors[6]),
+            wav_stream_byte(selectors[7]),
+            wav_stream_byte(selectors[8]),
+            wav_stream_byte(selectors[9]),
+            wav_stream_byte(selectors[10]),
+            wav_stream_byte(selectors[11]),
+            wav_stream_byte(selectors[12]),
+            wav_stream_byte(selectors[13]),
+            wav_stream_byte(selectors[14]),
+            wav_stream_byte(selectors[15]),
+            wav_stream_byte(selectors[16]),
+            wav_stream_byte(selectors[17]),
+            wav_stream_byte(selectors[18]),
+            wav_stream_byte(selectors[19]),
+            wav_stream_byte(selectors[20]),
+            wav_stream_byte(selectors[21]),
+            wav_stream_byte(selectors[22]),
+            wav_stream_byte(selectors[23]),
+            wav_stream_byte(selectors[24]),
+            wav_stream_byte(selectors[25]),
+            wav_stream_byte(selectors[26]),
+            wav_stream_byte(selectors[27]),
+            wav_stream_byte(selectors[28]),
+            wav_stream_byte(selectors[29]),
+            wav_stream_byte(selectors[30]),
+            wav_stream_byte(selectors[31]),
+            wav_stream_byte(selectors[32]),
+            wav_stream_byte(selectors[33]),
+            wav_stream_byte(selectors[34]),
+            wav_stream_byte(selectors[35]),
+            wav_stream_byte(selectors[36]),
+            wav_stream_byte(selectors[37]),
+            wav_stream_byte(selectors[38]),
+            wav_stream_byte(selectors[39]),
+            wav_stream_byte(selectors[40]),
+            wav_stream_byte(selectors[41]),
+            wav_stream_byte(selectors[42]),
+            wav_stream_byte(selectors[43]),
+            wav_stream_byte(selectors[44]),
+            wav_stream_byte(selectors[45]),
+            wav_stream_byte(selectors[46]),
+            wav_stream_byte(selectors[47]),
+            wav_stream_byte(selectors[48]),
+            wav_stream_byte(selectors[49]),
+            wav_stream_byte(selectors[50]),
+            wav_stream_byte(selectors[51]),
+            wav_stream_byte(selectors[52]),
+            wav_stream_byte(selectors[53]),
+            wav_stream_byte(selectors[54]),
+            wav_stream_byte(selectors[55]),
+            wav_stream_byte(selectors[56]),
+            wav_stream_byte(selectors[57]),
+            wav_stream_byte(selectors[58]),
+            wav_stream_byte(selectors[59]),
+            wav_stream_byte(selectors[60]),
+            wav_stream_byte(selectors[61]),
+            wav_stream_byte(selectors[62]),
+            wav_stream_byte(selectors[63]),
+        ]
+    }
+
     const WAV_STREAM_CHANNELS: u16 = 2;
     const WAV_STREAM_FRAMES: usize = 2;
     const WAV_STREAM_SAMPLES: usize = WAV_STREAM_CHANNELS as usize * WAV_STREAM_FRAMES;
@@ -1158,6 +1266,7 @@ mod proofs {
     const SHAPE_LE3: [(usize, usize); 5] = [(1, 1), (1, 2), (2, 1), (1, 3), (3, 1)];
     const SHAPE_EQ4: [(usize, usize); 2] = [(1, 4), (4, 1)];
     const SHAPE_WIDE: [(usize, usize); 6] = [(1, 5), (5, 1), (1, 6), (6, 1), (2, 3), (3, 2)];
+    const SHAPE_WIDER: [(usize, usize); 6] = [(1, 7), (7, 1), (1, 8), (8, 1), (2, 4), (4, 2)];
 
     fn assert_decode_samples_layout_shapes(layout_idx: usize, shapes: &[(usize, usize)]) {
         let storage = symbolic_wav_stream_storage();
@@ -1397,6 +1506,48 @@ mod proofs {
     fn wav_decode_samples_shape_wide_float64_bounded_exact() {
         let storage = symbolic_wav_stream_storage_wide_f64();
         assert_decode_samples_layout_shapes_in_storage(5, &SHAPE_WIDE, &storage);
+    }
+
+    #[kani::proof]
+    #[kani::unwind(24)]
+    fn wav_decode_samples_shape_wider_width8_bounded_exact() {
+        let storage = symbolic_wav_stream_storage_wider();
+        assert_decode_samples_layout_shapes_in_storage(0, &SHAPE_WIDER, &storage);
+    }
+
+    #[kani::proof]
+    #[kani::unwind(24)]
+    fn wav_decode_samples_shape_wider_width16_bounded_exact() {
+        let storage = symbolic_wav_stream_storage_wider();
+        assert_decode_samples_layout_shapes_in_storage(1, &SHAPE_WIDER, &storage);
+    }
+
+    #[kani::proof]
+    #[kani::unwind(24)]
+    fn wav_decode_samples_shape_wider_width24_bounded_exact() {
+        let storage = symbolic_wav_stream_storage_wider();
+        assert_decode_samples_layout_shapes_in_storage(2, &SHAPE_WIDER, &storage);
+    }
+
+    #[kani::proof]
+    #[kani::unwind(24)]
+    fn wav_decode_samples_shape_wider_width32_bounded_exact() {
+        let storage = symbolic_wav_stream_storage_wider();
+        assert_decode_samples_layout_shapes_in_storage(3, &SHAPE_WIDER, &storage);
+    }
+
+    #[kani::proof]
+    #[kani::unwind(24)]
+    fn wav_decode_samples_shape_wider_float32_bounded_exact() {
+        let storage = symbolic_wav_stream_storage_wider();
+        assert_decode_samples_layout_shapes_in_storage(4, &SHAPE_WIDER, &storage);
+    }
+
+    #[kani::proof]
+    #[kani::unwind(24)]
+    fn wav_decode_samples_shape_wider_float64_bounded_exact() {
+        let storage = symbolic_wav_stream_storage_wider_f64();
+        assert_decode_samples_layout_shapes_in_storage(5, &SHAPE_WIDER, &storage);
     }
 
     #[kani::proof]

@@ -36,8 +36,8 @@
     ]
   },
   "counts": {
-    "canonical_harnesses": 240,
-    "canonical_local": 221,
+    "canonical_harnesses": 246,
+    "canonical_local": 227,
     "legacy_inventory": 19,
     "deferred_classification": 0,
     "retired_candidate_classification": 0,
@@ -51,7 +51,7 @@
     "selection": "AL_KANI_HARNESS_GROUPまたはAL_KANI_HARNESSES。unknownはfail-closed not_run。groupとsubsetは排他",
     "assurance_pack_shape": "Required local proofをgroupで選択再実行し、legacy inventoryはRequired assurance計算から外す。全件laneはlegacy timeoutを含む運用確認であって assurance pack Passの同義語ではない",
     "daily_aggregation": "Daily Full CIへ集約する設計契約を文書化するだけで、CI/workflowやrunner semanticsはこの sliceで変更しない",
-    "full_lane_note": "未指定全件実行は240件を逐次実行する現行runner semantics。本matrixはそのregistry coverageを照合するが、legacy timeoutを完了コストにしない"
+    "full_lane_note": "未指定全件実行は246件を逐次実行する現行runner semantics。本matrixはそのregistry coverageを照合するが、legacy timeoutを完了コストにしない"
   },
   "properties": [
     {
@@ -252,6 +252,12 @@
         "wav_decode_samples_shape_wide_width32_bounded_exact",
         "wav_decode_samples_shape_wide_float32_bounded_exact",
         "wav_decode_samples_shape_wide_float64_bounded_exact",
+        "wav_decode_samples_shape_wider_width8_bounded_exact",
+        "wav_decode_samples_shape_wider_width16_bounded_exact",
+        "wav_decode_samples_shape_wider_width24_bounded_exact",
+        "wav_decode_samples_shape_wider_width32_bounded_exact",
+        "wav_decode_samples_shape_wider_float32_bounded_exact",
+        "wav_decode_samples_shape_wider_float64_bounded_exact",
         "wav_writer_integer_sample_width16_exact",
         "wav_writer_integer_sample_width24_exact",
         "wav_writer_integer_sample_width32_exact",
@@ -264,21 +270,21 @@
         "wav_writer_stream_order_float64_bounded_exact"
       ],
       "method_allocation": {
-        "kani_exhaustive_scope": "decode/encode scalar helper の全 bit pattern に加え、decode_samples の固定 stereo 2 frame × 6 layout stream-order（alphabet byte domain）と mid-frame 拒否、decode_samples の bounded shape enum（channels×frames≤6 の bounded grid を 6 supported layout × shape 群 {channels×frames≤3・channels×frames=4・channels×frames∈{5,6}} の concrete fmt で decode + 3ch frames1 奇数 block_align の mid-frame fault）、WavWriter の固定 stereo 2 frame × 5 encoding encode stream-order（全 f64 bit pattern domain）、および WavWriter→decode_wav の固定 stereo round-trip（s16/s24/s32/f32 は 2 frame・f64 は 1 frame）× 5 encoding（全 f64 bit pattern domain）",
-        "bounded_model_scope": "decode_samples・WavWriter::write_samples・decode_wav の sample loop/frame interleave/chunk walk は stereo 2-4 samples の固定小 stream と bounded shape enum の channels×frames≤6・全 6 layout concrete fmt（round-trip の f64 は 1 frame）に固定。parameter error・pad・任意長・channels×frames>6・symbolic fmt field・symbolic data length は含まない",
+        "kani_exhaustive_scope": "decode/encode scalar helper の全 bit pattern に加え、decode_samples の固定 stereo 2 frame × 6 layout stream-order（alphabet byte domain）と mid-frame 拒否、decode_samples の bounded shape enum（channels×frames≤8 の bounded grid を 6 supported layout × shape 群 {channels×frames≤3・channels×frames=4・channels×frames∈{5,6}・channels×frames∈{7,8}} の concrete fmt で decode + 3ch frames1 奇数 block_align の mid-frame fault）、WavWriter の固定 stereo 2 frame × 5 encoding encode stream-order（全 f64 bit pattern domain）、および WavWriter→decode_wav の固定 stereo round-trip（s16/s24/s32/f32 は 2 frame・f64 は 1 frame）× 5 encoding（全 f64 bit pattern domain）",
+        "bounded_model_scope": "decode_samples・WavWriter::write_samples・decode_wav の sample loop/frame interleave/chunk walk は stereo 2-4 samples の固定小 stream と bounded shape enum の channels×frames≤8・全 6 layout concrete fmt（round-trip の f64 は 1 frame）に固定。parameter error・pad・任意長・channels×frames>8・symbolic fmt field・symbolic data length は含まない",
         "proptest_integration_scope": "WavWriter→decode_wav round-trip と公開 reader/writer 接続の proptest・deterministic oracle が bounded domain 外を補完する",
         "lean_candidate_scope": "任意長 stream・任意 channel/frame 数の帰納証明は本 slice で導入しない",
-        "deferred_scope": "任意 channel/frame 数・任意長 stream への一般化、data byte の全 256 値 domain（alphabet 8 値に限定）、fmt field の symbolic 化・不正 layout、chunk scan/parser integration whole-call、writer encode/round-trip、diagnostics/I/O/allocation、公開 API 全体 no-panic、fmt 全 bit pattern・unsupported fmt の decode_samples 統合拒否（format! 構築 reason が solver budget 超過を実測）・channels×frames>4 の shape・channels≥5・frames≥5・任意長 stream・symbolic fmt field への一般化、decode_wav/read_wav_range の parser whole-call integration、dynamic Vec growth/allocation 一般・I/O・diagnostics、f32 NaN の符号・payload・quiet bit 同一性、channels×frames>6 の shape・channels≥7・frames≥7・product>6 内部形状（(2,4)(3,3)(4,2) 等）への一般化、fmt 全 bit pattern・unsupported fmt の decode_samples 統合拒否（format! 構築 reason が solver budget 超過を実測）・symbolic fmt field（is_multiple_of の symbolic block_align 除数で solver timeout を実測）・symbolic data length への一般化、wide shape における mid-frame/truncate 拒否の個別網羅（fault proof は 3ch frames1 奇数 block_align の 1 byte truncate のみを所有）、任意 channel/frame 数・任意長 sample 列・任意長 stream への一般化、write_samples の is_multiple_of error 経路・WavWriter::new parameter error・finish の size limit error・pad byte 経路、W: Write+Seek の Cursor 以外の backend・seek/write error 伝播、writer/reader round-trip 合成・parser integration whole-call、f64 の stereo 2 frame（4 samples）domain（256 symbolic bit が 600 秒 budget を超過。stereo 1 frame は Pass）、reader 方向の任意 byte 列入力（corruption/partial/unknown chunk 順序）、公開無変換転送 API（transparent same-format transfer）の存在と接続、parser integration whole-call・公開 API 全体 no-panic、f32/f64 NaN の符号・payload・quiet bit 同一性（NaN 入力は分類のみ断言）、PcmU8/PcmS8 writer"
+        "deferred_scope": "任意 channel/frame 数・任意長 stream への一般化、data byte の全 256 値 domain（alphabet 8 値に限定）、fmt field の symbolic 化・不正 layout、chunk scan/parser integration whole-call、writer encode/round-trip、diagnostics/I/O/allocation、公開 API 全体 no-panic、fmt 全 bit pattern・unsupported fmt の decode_samples 統合拒否（format! 構築 reason が solver budget 超過を実測）・channels×frames>4 の shape・channels≥5・frames≥5・任意長 stream・symbolic fmt field への一般化、decode_wav/read_wav_range の parser whole-call integration、dynamic Vec growth/allocation 一般・I/O・diagnostics、f32 NaN の符号・payload・quiet bit 同一性、channels×frames>6 の shape・channels≥7・frames≥7・product>6 内部形状（(2,4)(3,3)(4,2) 等）への一般化、fmt 全 bit pattern・unsupported fmt の decode_samples 統合拒否（format! 構築 reason が solver budget 超過を実測）・symbolic fmt field（is_multiple_of の symbolic block_align 除数で solver timeout を実測）・symbolic data length への一般化、wide shape における mid-frame/truncate 拒否の個別網羅（fault proof は 3ch frames1 奇数 block_align の 1 byte truncate のみを所有）、channels×frames>8 の shape・channels≥9・frames≥9・product>8 内部形状（(3,3)(2,5)(5,2)(2,6)(6,2)(3,4)(4,3) 等）への一般化、wider shape における mid-frame/truncate 拒否の個別網羅（fault proof は 3ch frames1 奇数 block_align の 1 byte truncate のみを所有）、任意 channel/frame 数・任意長 sample 列・任意長 stream への一般化、write_samples の is_multiple_of error 経路・WavWriter::new parameter error・finish の size limit error・pad byte 経路、W: Write+Seek の Cursor 以外の backend・seek/write error 伝播、writer/reader round-trip 合成・parser integration whole-call、f64 の stereo 2 frame（4 samples）domain（256 symbolic bit が 600 秒 budget を超過。stereo 1 frame は Pass）、reader 方向の任意 byte 列入力（corruption/partial/unknown chunk 順序）、公開無変換転送 API（transparent same-format transfer）の存在と接続、parser integration whole-call・公開 API 全体 no-panic、f32/f64 NaN の符号・payload・quiet bit 同一性（NaN 入力は分類のみ断言）、PcmU8/PcmS8 writer"
       },
-      "connection_conditions": "decode_samples の integer/float arm と、WavWriter::write_samples が使う WavEncoding::encode_sample の integer/float 分岐が、それぞれ同じ production scalar helper を呼ぶこと。decode_samples stream-order proof は同じ production seam を stereo 2 frame の bounded domain で呼び、samples[i] の wire 位置対応・sample_format/codec・mid-frame 拒否を照合する。shape enum proofs は同じ seam を channels{1,2,3,4}×frames{1,2,3,4}・channels×frames≤4 の 7 shape × 全 6 supported layout concrete fmt、および 3ch frames1 奇数 block_align の mid-frame fault の bounded domain で、shape enum wide proofs は同じ seam を channels×frames∈{5,6} の 6 shape × 全 6 supported layout concrete fmt の bounded domain で呼び、受理・拒否・per-sample bit・error variant/reason を照合する。writer stream-order proof は WavWriter::new/write_samples/finish の合成 seam を stereo 2 frame × 5 encoding の bounded domain で呼び、出力 byte 列の position i が sample i の期待 wire byte・header size field と一致することを照合する。round-trip proof は同じ出力を decode_wav の parser plumbing（wav_layout/parse_fmt/WavDataLayout/body slice/decode_samples/decoded）へ通し、DecodedAudio の metadata と samples[i] の f64 bit pattern が独立 oracle の期待復号値と一致することを照合する。layout/frame alignment、error kind/message、sample format/codec 名、writer output を変えないこと",
+      "connection_conditions": "decode_samples の integer/float arm と、WavWriter::write_samples が使う WavEncoding::encode_sample の integer/float 分岐が、それぞれ同じ production scalar helper を呼ぶこと。decode_samples stream-order proof は同じ production seam を stereo 2 frame の bounded domain で呼び、samples[i] の wire 位置対応・sample_format/codec・mid-frame 拒否を照合する。shape enum proofs は同じ seam を channels{1,2,3,4}×frames{1,2,3,4}・channels×frames≤4 の 7 shape × 全 6 supported layout concrete fmt、および 3ch frames1 奇数 block_align の mid-frame fault の bounded domain で、shape enum wide proofs は同じ seam を channels×frames∈{5,6} の 6 shape × 全 6 supported layout concrete fmt の bounded domain で、shape enum wider proofs は同じ seam を channels×frames∈{7,8} の 6 shape × 全 6 supported layout concrete fmt の bounded domain で呼び、受理・拒否・per-sample bit・error variant/reason を照合する。writer stream-order proof は WavWriter::new/write_samples/finish の合成 seam を stereo 2 frame × 5 encoding の bounded domain で呼び、出力 byte 列の position i が sample i の期待 wire byte・header size field と一致することを照合する。round-trip proof は同じ出力を decode_wav の parser plumbing（wav_layout/parse_fmt/WavDataLayout/body slice/decode_samples/decoded）へ通し、DecodedAudio の metadata と samples[i] の f64 bit pattern が独立 oracle の期待復号値と一致することを照合する。layout/frame alignment、error kind/message、sample format/codec 名、writer output を変えないこと",
       "unproven_scope": [
         "公開数値経路の固定 Float32 入力は Example Tested Pass。任意入力の合成は未証明",
         "公開無変換転送 API の設計・接続検証は Required/NotRun",
         "WAV-WRITER-009 parameter/header/backpatch/padding",
         "writer/reader round-trip の任意長・任意 channel/frame 数・全 byte domain への一般化（固定 stereo round-trip は s16/s24/s32/f32 が 2 frame・f64 が 1 frame の bounded で Pass）",
         "data length/frame alignment の任意長・任意 shape への一般化（固定 stereo 2 frame の mid-frame 拒否と shape enum fault の奇数 block_align mid-frame edge は Pass）",
-        "frame interleaving/sample loop ordering の任意 channel/frame 数・任意長 stream・alphabet 外 byte domain への一般化（decode 側は固定 stereo 2 frame × 6 layout と shape enum の channels×frames≤6 × 全 6 layout concrete fmt、encode 側は固定 stereo 2 frame × 5 encoding が Pass）",
-        "fmt declaration の decode_samples 統合の全 bit pattern 化（shape enum は channels≤6・frames≤6・channels×frames≤6 の 14 shape（product≤4 の 8 shape は wav-decode-shape-enum、product 5..=6 の 6 shape は wav-decode-shape-enum-wide）× 全 6 supported layout + fault の bounded で Pass。受理判定単体は wav_pcm_layout_validation_exact が全域を所有するが、decode_samples 統合の全域・channels×frames>6・product>6 内部形状・symbolic fmt field（is_multiple_of の symbolic block_align 除数で solver timeout を実測）・symbolic data length は未証明）",
+        "frame interleaving/sample loop ordering の任意 channel/frame 数・任意長 stream・alphabet 外 byte domain への一般化（decode 側は固定 stereo 2 frame × 6 layout と shape enum の channels×frames≤8 × 全 6 layout concrete fmt、encode 側は固定 stereo 2 frame × 5 encoding が Pass）",
+        "fmt declaration の decode_samples 統合の全 bit pattern 化（shape enum は channels×frames≤8 の 20 shape（product≤4 の 8 shape は wav-decode-shape-enum、product 5..=6 の 6 shape は wav-decode-shape-enum-wide、product 7..=8 の 6 shape は wav-decode-shape-enum-wider）× 全 6 supported layout + fault の bounded で Pass。受理判定単体は wav_pcm_layout_validation_exact が全域を所有するが、decode_samples 統合の全域・channels×frames>8・product>8 内部形状・symbolic fmt field（is_multiple_of の symbolic block_align 除数で solver timeout を実測）・symbolic data length は未証明）",
         "dynamic Vec decode/任意長 stream",
         "chunk scan/parser integration",
         "diagnostics",
@@ -3665,6 +3671,336 @@
         "note": "同じ WSL/Kani/CBMC/ runner 条件の group内では比較できる。旧 whole-call timeoutや異なる cache 条件との速度比は計算しない"
       },
       "evidence_note": "evidence/al274-wav-decode-shape-enum-wide/ の boundary-analysis/verification/ledger に照合"
+    },
+    {
+      "harness": "wav_decode_samples_shape_wider_width8_bounded_exact",
+      "property_ids": [
+        "WAV-PCM-CONV-007"
+      ],
+      "production_subject": "decode_samples / sample_layout / validate_wav_sample_layout / decode_wav_pcm_*_sample",
+      "canonical_classification": "canonical local",
+      "requirement_state": "Required",
+      "verdict": "Pass",
+      "assurance_kind": "Bounded Exhaustive",
+      "assurance_target": "implementation",
+      "input_state_domain": "channels×frames∈{7,8} の bounded shape 列挙 wider 群 6 shape {(1,7)(7,1)(1,8)(8,1)(2,4)(4,2)} を layout-major に 6 proof（6 supported layout × 同一 wider shape 群、各々 concrete fmt で decode）。fmt は全て concrete（tag/bits/channels/frames/sample_rate=48000）、block_align=channels×width・byte_rate=48000×block_align を整合導出（block_align≤64・byte_rate≤3,072,000 で u16/u32 に収まる）。data は 8 値 alphabet の symbolic byte 列で、layout 0..=4（width≤4）は 32 byte storage・layout 5（width8）は 64 byte storage を channels×frames×width（最大 32/64 byte）で slice",
+      "bound": "decode_samples の sample_layout→is_multiple_of(block_align)→chunks_exact→width/tag dispatch→Vec 組立。shape proof は 1 proof あたり 1 layout の concrete decode を wider 6 shape ごとに直列に呼び、per-sample bit・sample_format/codec・samples.len()=channels×frames を照合。unwind は proof ごとに 24（支配的 loop は f32 widen oracle の 22 反復 bit loop、shape 反復 6・sample 反復 ≤8 より深くない）。channels×frames>8 の shape・channels≥9・frames≥9・product>8 内部形状・任意長 stream・symbolic fmt field・全 byte domain・mid-frame 拒否の任意 shape 網羅を含まない。既存 shape enum group と同じく symbolic fmt field は is_multiple_of の symbolic block_align 除数により 600 秒 budget 超過を実測済み、unsupported fmt の decode_samples 統合拒否は format!-構築 String reason が solver budget 超過を実測済みのため concrete supported shape 列挙に限定する",
+      "assume_stub": "assume・stub・proof-only production 置換なし。unwinding assertions 有効",
+      "boundary_split": {
+        "Harness": "decode_samples shape enum wider 群の 6 harness",
+        "Input Domain": "shape proof は 6 layout × wider 6 shape（channels×frames∈{7,8}）の受理と per-sample bit・sample_format/codec を照合。product≤4 の shape は wav-decode-shape-enum（(2,2) は wav-pcm-stream-order）、product 5..=6 の shape は wav-decode-shape-enum-wide が所有し、合併で channels×frames≤8 の全 20 (channels,frames) 組を網羅する（product≤6 の 14 組 + product 7..=8 の 6 組）",
+        "Boundary": "production decode_samples 合成 seam。scalar per-sample 変換は wav-pcm-conversion/wav-pcm-float-conversion、stereo 2 frame の stream-order は wav-pcm-stream-order、mid-frame fault は wav-decode-shape-enum が所有"
+      },
+      "connection_conditions": "sample_layout/validate_wav_sample_layout の error 優先順位（supported→zero→align→rate→mid-frame）と MediaError variant/reason 写像、decode_wav/read_wav_range→decoded()→decode_samples の呼び出し経路が同じ production seam を使い、sample_format/codec・frame alignment・error kind/message を変えないこと",
+      "unproven_scope": [
+        "channels×frames>8 の shape・channels≥9・frames≥9・product>8 内部形状（(3,3)(2,5)(5,2)(2,6)(6,2)(3,4)(4,3) 等）への一般化",
+        "fmt 全 bit pattern・unsupported fmt の decode_samples 統合拒否（format! 構築 reason が solver budget 超過を実測）・symbolic fmt field（is_multiple_of の symbolic block_align 除数で solver timeout を実測）・symbolic data length への一般化",
+        "data byte の全 256 値 domain（alphabet 8 値に限定）",
+        "wider shape における mid-frame/truncate 拒否の個別網羅（fault proof は 3ch frames1 奇数 block_align の 1 byte truncate のみを所有）",
+        "decode_wav/read_wav_range の parser whole-call integration",
+        "writer encode/round-trip",
+        "dynamic Vec growth/allocation 一般・I/O・diagnostics",
+        "f32 NaN の符号・payload・quiet bit 同一性",
+        "公開 API 全体 no-panic"
+      ],
+      "mutation_evidence": {
+        "status": "Pass",
+        "summary": "decode_samples の s16 dispatch byte order を [raw[0], raw[1]] から [raw[1], raw[0]] へ反転する production mutation を wider domain（channels×frames∈{7,8}・最大 8 sample）の width16 proof が VERIFICATION:- FAILED（s16 sample の bit 不一致）で検出。width8/24/32・float32/64 の 5 proof は当該 dispatch arm を通らないため Pass のまま。byte-for-byte revert 後に 6/6 が再 Pass。",
+        "evidence_path": "evidence/al274-wav-decode-shape-enum-wider/"
+      },
+      "rerun_group": "wav-decode-shape-enum-wider",
+      "evidence_path": "evidence/al274-wav-decode-shape-enum-wider/kani-post-revert/verdict.json",
+      "cost": {
+        "comparability": "comparable-within-group",
+        "proof_elapsed_ms": 60601,
+        "proof_max_rss_kb": 961724,
+        "raw_result": "VERIFICATION:- SUCCESSFUL",
+        "timed_out": false,
+        "rerun_cost": {
+          "group": "wav-decode-shape-enum-wider",
+          "selected_proofs": 6,
+          "verified_proofs": 6,
+          "total_elapsed_ms": 821644,
+          "max_observed_rss_kb": 1892828
+        },
+        "note": "同じ WSL/Kani/CBMC/ runner 条件の group内では比較できる。旧 whole-call timeoutや異なる cache 条件との速度比は計算しない"
+      },
+      "evidence_note": "evidence/al274-wav-decode-shape-enum-wider/ の boundary-analysis/verification/ledger に照合"
+    },
+    {
+      "harness": "wav_decode_samples_shape_wider_width16_bounded_exact",
+      "property_ids": [
+        "WAV-PCM-CONV-007"
+      ],
+      "production_subject": "decode_samples / sample_layout / validate_wav_sample_layout / decode_wav_pcm_*_sample",
+      "canonical_classification": "canonical local",
+      "requirement_state": "Required",
+      "verdict": "Pass",
+      "assurance_kind": "Bounded Exhaustive",
+      "assurance_target": "implementation",
+      "input_state_domain": "channels×frames∈{7,8} の bounded shape 列挙 wider 群 6 shape {(1,7)(7,1)(1,8)(8,1)(2,4)(4,2)} を layout-major に 6 proof（6 supported layout × 同一 wider shape 群、各々 concrete fmt で decode）。fmt は全て concrete（tag/bits/channels/frames/sample_rate=48000）、block_align=channels×width・byte_rate=48000×block_align を整合導出（block_align≤64・byte_rate≤3,072,000 で u16/u32 に収まる）。data は 8 値 alphabet の symbolic byte 列で、layout 0..=4（width≤4）は 32 byte storage・layout 5（width8）は 64 byte storage を channels×frames×width（最大 32/64 byte）で slice",
+      "bound": "decode_samples の sample_layout→is_multiple_of(block_align)→chunks_exact→width/tag dispatch→Vec 組立。shape proof は 1 proof あたり 1 layout の concrete decode を wider 6 shape ごとに直列に呼び、per-sample bit・sample_format/codec・samples.len()=channels×frames を照合。unwind は proof ごとに 24（支配的 loop は f32 widen oracle の 22 反復 bit loop、shape 反復 6・sample 反復 ≤8 より深くない）。channels×frames>8 の shape・channels≥9・frames≥9・product>8 内部形状・任意長 stream・symbolic fmt field・全 byte domain・mid-frame 拒否の任意 shape 網羅を含まない。既存 shape enum group と同じく symbolic fmt field は is_multiple_of の symbolic block_align 除数により 600 秒 budget 超過を実測済み、unsupported fmt の decode_samples 統合拒否は format!-構築 String reason が solver budget 超過を実測済みのため concrete supported shape 列挙に限定する",
+      "assume_stub": "assume・stub・proof-only production 置換なし。unwinding assertions 有効",
+      "boundary_split": {
+        "Harness": "decode_samples shape enum wider 群の 6 harness",
+        "Input Domain": "shape proof は 6 layout × wider 6 shape（channels×frames∈{7,8}）の受理と per-sample bit・sample_format/codec を照合。product≤4 の shape は wav-decode-shape-enum（(2,2) は wav-pcm-stream-order）、product 5..=6 の shape は wav-decode-shape-enum-wide が所有し、合併で channels×frames≤8 の全 20 (channels,frames) 組を網羅する（product≤6 の 14 組 + product 7..=8 の 6 組）",
+        "Boundary": "production decode_samples 合成 seam。scalar per-sample 変換は wav-pcm-conversion/wav-pcm-float-conversion、stereo 2 frame の stream-order は wav-pcm-stream-order、mid-frame fault は wav-decode-shape-enum が所有"
+      },
+      "connection_conditions": "sample_layout/validate_wav_sample_layout の error 優先順位（supported→zero→align→rate→mid-frame）と MediaError variant/reason 写像、decode_wav/read_wav_range→decoded()→decode_samples の呼び出し経路が同じ production seam を使い、sample_format/codec・frame alignment・error kind/message を変えないこと",
+      "unproven_scope": [
+        "channels×frames>8 の shape・channels≥9・frames≥9・product>8 内部形状（(3,3)(2,5)(5,2)(2,6)(6,2)(3,4)(4,3) 等）への一般化",
+        "fmt 全 bit pattern・unsupported fmt の decode_samples 統合拒否（format! 構築 reason が solver budget 超過を実測）・symbolic fmt field（is_multiple_of の symbolic block_align 除数で solver timeout を実測）・symbolic data length への一般化",
+        "data byte の全 256 値 domain（alphabet 8 値に限定）",
+        "wider shape における mid-frame/truncate 拒否の個別網羅（fault proof は 3ch frames1 奇数 block_align の 1 byte truncate のみを所有）",
+        "decode_wav/read_wav_range の parser whole-call integration",
+        "writer encode/round-trip",
+        "dynamic Vec growth/allocation 一般・I/O・diagnostics",
+        "f32 NaN の符号・payload・quiet bit 同一性",
+        "公開 API 全体 no-panic"
+      ],
+      "mutation_evidence": {
+        "status": "Pass",
+        "summary": "decode_samples の s16 dispatch byte order を [raw[0], raw[1]] から [raw[1], raw[0]] へ反転する production mutation を wider domain（channels×frames∈{7,8}・最大 8 sample）の width16 proof が VERIFICATION:- FAILED（s16 sample の bit 不一致）で検出。width8/24/32・float32/64 の 5 proof は当該 dispatch arm を通らないため Pass のまま。byte-for-byte revert 後に 6/6 が再 Pass。",
+        "evidence_path": "evidence/al274-wav-decode-shape-enum-wider/"
+      },
+      "rerun_group": "wav-decode-shape-enum-wider",
+      "evidence_path": "evidence/al274-wav-decode-shape-enum-wider/kani-post-revert/verdict.json",
+      "cost": {
+        "comparability": "comparable-within-group",
+        "proof_elapsed_ms": 67816,
+        "proof_max_rss_kb": 1440200,
+        "raw_result": "VERIFICATION:- SUCCESSFUL",
+        "timed_out": false,
+        "rerun_cost": {
+          "group": "wav-decode-shape-enum-wider",
+          "selected_proofs": 6,
+          "verified_proofs": 6,
+          "total_elapsed_ms": 821644,
+          "max_observed_rss_kb": 1892828
+        },
+        "note": "同じ WSL/Kani/CBMC/ runner 条件の group内では比較できる。旧 whole-call timeoutや異なる cache 条件との速度比は計算しない"
+      },
+      "evidence_note": "evidence/al274-wav-decode-shape-enum-wider/ の boundary-analysis/verification/ledger に照合"
+    },
+    {
+      "harness": "wav_decode_samples_shape_wider_width24_bounded_exact",
+      "property_ids": [
+        "WAV-PCM-CONV-007"
+      ],
+      "production_subject": "decode_samples / sample_layout / validate_wav_sample_layout / decode_wav_pcm_*_sample",
+      "canonical_classification": "canonical local",
+      "requirement_state": "Required",
+      "verdict": "Pass",
+      "assurance_kind": "Bounded Exhaustive",
+      "assurance_target": "implementation",
+      "input_state_domain": "channels×frames∈{7,8} の bounded shape 列挙 wider 群 6 shape {(1,7)(7,1)(1,8)(8,1)(2,4)(4,2)} を layout-major に 6 proof（6 supported layout × 同一 wider shape 群、各々 concrete fmt で decode）。fmt は全て concrete（tag/bits/channels/frames/sample_rate=48000）、block_align=channels×width・byte_rate=48000×block_align を整合導出（block_align≤64・byte_rate≤3,072,000 で u16/u32 に収まる）。data は 8 値 alphabet の symbolic byte 列で、layout 0..=4（width≤4）は 32 byte storage・layout 5（width8）は 64 byte storage を channels×frames×width（最大 32/64 byte）で slice",
+      "bound": "decode_samples の sample_layout→is_multiple_of(block_align)→chunks_exact→width/tag dispatch→Vec 組立。shape proof は 1 proof あたり 1 layout の concrete decode を wider 6 shape ごとに直列に呼び、per-sample bit・sample_format/codec・samples.len()=channels×frames を照合。unwind は proof ごとに 24（支配的 loop は f32 widen oracle の 22 反復 bit loop、shape 反復 6・sample 反復 ≤8 より深くない）。channels×frames>8 の shape・channels≥9・frames≥9・product>8 内部形状・任意長 stream・symbolic fmt field・全 byte domain・mid-frame 拒否の任意 shape 網羅を含まない。既存 shape enum group と同じく symbolic fmt field は is_multiple_of の symbolic block_align 除数により 600 秒 budget 超過を実測済み、unsupported fmt の decode_samples 統合拒否は format!-構築 String reason が solver budget 超過を実測済みのため concrete supported shape 列挙に限定する",
+      "assume_stub": "assume・stub・proof-only production 置換なし。unwinding assertions 有効",
+      "boundary_split": {
+        "Harness": "decode_samples shape enum wider 群の 6 harness",
+        "Input Domain": "shape proof は 6 layout × wider 6 shape（channels×frames∈{7,8}）の受理と per-sample bit・sample_format/codec を照合。product≤4 の shape は wav-decode-shape-enum（(2,2) は wav-pcm-stream-order）、product 5..=6 の shape は wav-decode-shape-enum-wide が所有し、合併で channels×frames≤8 の全 20 (channels,frames) 組を網羅する（product≤6 の 14 組 + product 7..=8 の 6 組）",
+        "Boundary": "production decode_samples 合成 seam。scalar per-sample 変換は wav-pcm-conversion/wav-pcm-float-conversion、stereo 2 frame の stream-order は wav-pcm-stream-order、mid-frame fault は wav-decode-shape-enum が所有"
+      },
+      "connection_conditions": "sample_layout/validate_wav_sample_layout の error 優先順位（supported→zero→align→rate→mid-frame）と MediaError variant/reason 写像、decode_wav/read_wav_range→decoded()→decode_samples の呼び出し経路が同じ production seam を使い、sample_format/codec・frame alignment・error kind/message を変えないこと",
+      "unproven_scope": [
+        "channels×frames>8 の shape・channels≥9・frames≥9・product>8 内部形状（(3,3)(2,5)(5,2)(2,6)(6,2)(3,4)(4,3) 等）への一般化",
+        "fmt 全 bit pattern・unsupported fmt の decode_samples 統合拒否（format! 構築 reason が solver budget 超過を実測）・symbolic fmt field（is_multiple_of の symbolic block_align 除数で solver timeout を実測）・symbolic data length への一般化",
+        "data byte の全 256 値 domain（alphabet 8 値に限定）",
+        "wider shape における mid-frame/truncate 拒否の個別網羅（fault proof は 3ch frames1 奇数 block_align の 1 byte truncate のみを所有）",
+        "decode_wav/read_wav_range の parser whole-call integration",
+        "writer encode/round-trip",
+        "dynamic Vec growth/allocation 一般・I/O・diagnostics",
+        "f32 NaN の符号・payload・quiet bit 同一性",
+        "公開 API 全体 no-panic"
+      ],
+      "mutation_evidence": {
+        "status": "Pass",
+        "summary": "decode_samples の s16 dispatch byte order を [raw[0], raw[1]] から [raw[1], raw[0]] へ反転する production mutation を wider domain（channels×frames∈{7,8}・最大 8 sample）の width16 proof が VERIFICATION:- FAILED（s16 sample の bit 不一致）で検出。width8/24/32・float32/64 の 5 proof は当該 dispatch arm を通らないため Pass のまま。byte-for-byte revert 後に 6/6 が再 Pass。",
+        "evidence_path": "evidence/al274-wav-decode-shape-enum-wider/"
+      },
+      "rerun_group": "wav-decode-shape-enum-wider",
+      "evidence_path": "evidence/al274-wav-decode-shape-enum-wider/kani-post-revert/verdict.json",
+      "cost": {
+        "comparability": "comparable-within-group",
+        "proof_elapsed_ms": 81499,
+        "proof_max_rss_kb": 1811216,
+        "raw_result": "VERIFICATION:- SUCCESSFUL",
+        "timed_out": false,
+        "rerun_cost": {
+          "group": "wav-decode-shape-enum-wider",
+          "selected_proofs": 6,
+          "verified_proofs": 6,
+          "total_elapsed_ms": 821644,
+          "max_observed_rss_kb": 1892828
+        },
+        "note": "同じ WSL/Kani/CBMC/ runner 条件の group内では比較できる。旧 whole-call timeoutや異なる cache 条件との速度比は計算しない"
+      },
+      "evidence_note": "evidence/al274-wav-decode-shape-enum-wider/ の boundary-analysis/verification/ledger に照合"
+    },
+    {
+      "harness": "wav_decode_samples_shape_wider_width32_bounded_exact",
+      "property_ids": [
+        "WAV-PCM-CONV-007"
+      ],
+      "production_subject": "decode_samples / sample_layout / validate_wav_sample_layout / decode_wav_pcm_*_sample",
+      "canonical_classification": "canonical local",
+      "requirement_state": "Required",
+      "verdict": "Pass",
+      "assurance_kind": "Bounded Exhaustive",
+      "assurance_target": "implementation",
+      "input_state_domain": "channels×frames∈{7,8} の bounded shape 列挙 wider 群 6 shape {(1,7)(7,1)(1,8)(8,1)(2,4)(4,2)} を layout-major に 6 proof（6 supported layout × 同一 wider shape 群、各々 concrete fmt で decode）。fmt は全て concrete（tag/bits/channels/frames/sample_rate=48000）、block_align=channels×width・byte_rate=48000×block_align を整合導出（block_align≤64・byte_rate≤3,072,000 で u16/u32 に収まる）。data は 8 値 alphabet の symbolic byte 列で、layout 0..=4（width≤4）は 32 byte storage・layout 5（width8）は 64 byte storage を channels×frames×width（最大 32/64 byte）で slice",
+      "bound": "decode_samples の sample_layout→is_multiple_of(block_align)→chunks_exact→width/tag dispatch→Vec 組立。shape proof は 1 proof あたり 1 layout の concrete decode を wider 6 shape ごとに直列に呼び、per-sample bit・sample_format/codec・samples.len()=channels×frames を照合。unwind は proof ごとに 24（支配的 loop は f32 widen oracle の 22 反復 bit loop、shape 反復 6・sample 反復 ≤8 より深くない）。channels×frames>8 の shape・channels≥9・frames≥9・product>8 内部形状・任意長 stream・symbolic fmt field・全 byte domain・mid-frame 拒否の任意 shape 網羅を含まない。既存 shape enum group と同じく symbolic fmt field は is_multiple_of の symbolic block_align 除数により 600 秒 budget 超過を実測済み、unsupported fmt の decode_samples 統合拒否は format!-構築 String reason が solver budget 超過を実測済みのため concrete supported shape 列挙に限定する",
+      "assume_stub": "assume・stub・proof-only production 置換なし。unwinding assertions 有効",
+      "boundary_split": {
+        "Harness": "decode_samples shape enum wider 群の 6 harness",
+        "Input Domain": "shape proof は 6 layout × wider 6 shape（channels×frames∈{7,8}）の受理と per-sample bit・sample_format/codec を照合。product≤4 の shape は wav-decode-shape-enum（(2,2) は wav-pcm-stream-order）、product 5..=6 の shape は wav-decode-shape-enum-wide が所有し、合併で channels×frames≤8 の全 20 (channels,frames) 組を網羅する（product≤6 の 14 組 + product 7..=8 の 6 組）",
+        "Boundary": "production decode_samples 合成 seam。scalar per-sample 変換は wav-pcm-conversion/wav-pcm-float-conversion、stereo 2 frame の stream-order は wav-pcm-stream-order、mid-frame fault は wav-decode-shape-enum が所有"
+      },
+      "connection_conditions": "sample_layout/validate_wav_sample_layout の error 優先順位（supported→zero→align→rate→mid-frame）と MediaError variant/reason 写像、decode_wav/read_wav_range→decoded()→decode_samples の呼び出し経路が同じ production seam を使い、sample_format/codec・frame alignment・error kind/message を変えないこと",
+      "unproven_scope": [
+        "channels×frames>8 の shape・channels≥9・frames≥9・product>8 内部形状（(3,3)(2,5)(5,2)(2,6)(6,2)(3,4)(4,3) 等）への一般化",
+        "fmt 全 bit pattern・unsupported fmt の decode_samples 統合拒否（format! 構築 reason が solver budget 超過を実測）・symbolic fmt field（is_multiple_of の symbolic block_align 除数で solver timeout を実測）・symbolic data length への一般化",
+        "data byte の全 256 値 domain（alphabet 8 値に限定）",
+        "wider shape における mid-frame/truncate 拒否の個別網羅（fault proof は 3ch frames1 奇数 block_align の 1 byte truncate のみを所有）",
+        "decode_wav/read_wav_range の parser whole-call integration",
+        "writer encode/round-trip",
+        "dynamic Vec growth/allocation 一般・I/O・diagnostics",
+        "f32 NaN の符号・payload・quiet bit 同一性",
+        "公開 API 全体 no-panic"
+      ],
+      "mutation_evidence": {
+        "status": "Pass",
+        "summary": "decode_samples の s16 dispatch byte order を [raw[0], raw[1]] から [raw[1], raw[0]] へ反転する production mutation を wider domain（channels×frames∈{7,8}・最大 8 sample）の width16 proof が VERIFICATION:- FAILED（s16 sample の bit 不一致）で検出。width8/24/32・float32/64 の 5 proof は当該 dispatch arm を通らないため Pass のまま。byte-for-byte revert 後に 6/6 が再 Pass。",
+        "evidence_path": "evidence/al274-wav-decode-shape-enum-wider/"
+      },
+      "rerun_group": "wav-decode-shape-enum-wider",
+      "evidence_path": "evidence/al274-wav-decode-shape-enum-wider/kani-post-revert/verdict.json",
+      "cost": {
+        "comparability": "comparable-within-group",
+        "proof_elapsed_ms": 150513,
+        "proof_max_rss_kb": 1892828,
+        "raw_result": "VERIFICATION:- SUCCESSFUL",
+        "timed_out": false,
+        "rerun_cost": {
+          "group": "wav-decode-shape-enum-wider",
+          "selected_proofs": 6,
+          "verified_proofs": 6,
+          "total_elapsed_ms": 821644,
+          "max_observed_rss_kb": 1892828
+        },
+        "note": "同じ WSL/Kani/CBMC/ runner 条件の group内では比較できる。旧 whole-call timeoutや異なる cache 条件との速度比は計算しない"
+      },
+      "evidence_note": "evidence/al274-wav-decode-shape-enum-wider/ の boundary-analysis/verification/ledger に照合"
+    },
+    {
+      "harness": "wav_decode_samples_shape_wider_float32_bounded_exact",
+      "property_ids": [
+        "WAV-PCM-CONV-007"
+      ],
+      "production_subject": "decode_samples / sample_layout / validate_wav_sample_layout / decode_wav_pcm_*_sample",
+      "canonical_classification": "canonical local",
+      "requirement_state": "Required",
+      "verdict": "Pass",
+      "assurance_kind": "Bounded Exhaustive",
+      "assurance_target": "implementation",
+      "input_state_domain": "channels×frames∈{7,8} の bounded shape 列挙 wider 群 6 shape {(1,7)(7,1)(1,8)(8,1)(2,4)(4,2)} を layout-major に 6 proof（6 supported layout × 同一 wider shape 群、各々 concrete fmt で decode）。fmt は全て concrete（tag/bits/channels/frames/sample_rate=48000）、block_align=channels×width・byte_rate=48000×block_align を整合導出（block_align≤64・byte_rate≤3,072,000 で u16/u32 に収まる）。data は 8 値 alphabet の symbolic byte 列で、layout 0..=4（width≤4）は 32 byte storage・layout 5（width8）は 64 byte storage を channels×frames×width（最大 32/64 byte）で slice",
+      "bound": "decode_samples の sample_layout→is_multiple_of(block_align)→chunks_exact→width/tag dispatch→Vec 組立。shape proof は 1 proof あたり 1 layout の concrete decode を wider 6 shape ごとに直列に呼び、per-sample bit・sample_format/codec・samples.len()=channels×frames を照合。unwind は proof ごとに 24（支配的 loop は f32 widen oracle の 22 反復 bit loop、shape 反復 6・sample 反復 ≤8 より深くない）。channels×frames>8 の shape・channels≥9・frames≥9・product>8 内部形状・任意長 stream・symbolic fmt field・全 byte domain・mid-frame 拒否の任意 shape 網羅を含まない。既存 shape enum group と同じく symbolic fmt field は is_multiple_of の symbolic block_align 除数により 600 秒 budget 超過を実測済み、unsupported fmt の decode_samples 統合拒否は format!-構築 String reason が solver budget 超過を実測済みのため concrete supported shape 列挙に限定する",
+      "assume_stub": "assume・stub・proof-only production 置換なし。unwinding assertions 有効",
+      "boundary_split": {
+        "Harness": "decode_samples shape enum wider 群の 6 harness",
+        "Input Domain": "shape proof は 6 layout × wider 6 shape（channels×frames∈{7,8}）の受理と per-sample bit・sample_format/codec を照合。product≤4 の shape は wav-decode-shape-enum（(2,2) は wav-pcm-stream-order）、product 5..=6 の shape は wav-decode-shape-enum-wide が所有し、合併で channels×frames≤8 の全 20 (channels,frames) 組を網羅する（product≤6 の 14 組 + product 7..=8 の 6 組）",
+        "Boundary": "production decode_samples 合成 seam。scalar per-sample 変換は wav-pcm-conversion/wav-pcm-float-conversion、stereo 2 frame の stream-order は wav-pcm-stream-order、mid-frame fault は wav-decode-shape-enum が所有"
+      },
+      "connection_conditions": "sample_layout/validate_wav_sample_layout の error 優先順位（supported→zero→align→rate→mid-frame）と MediaError variant/reason 写像、decode_wav/read_wav_range→decoded()→decode_samples の呼び出し経路が同じ production seam を使い、sample_format/codec・frame alignment・error kind/message を変えないこと",
+      "unproven_scope": [
+        "channels×frames>8 の shape・channels≥9・frames≥9・product>8 内部形状（(3,3)(2,5)(5,2)(2,6)(6,2)(3,4)(4,3) 等）への一般化",
+        "fmt 全 bit pattern・unsupported fmt の decode_samples 統合拒否（format! 構築 reason が solver budget 超過を実測）・symbolic fmt field（is_multiple_of の symbolic block_align 除数で solver timeout を実測）・symbolic data length への一般化",
+        "data byte の全 256 値 domain（alphabet 8 値に限定）",
+        "wider shape における mid-frame/truncate 拒否の個別網羅（fault proof は 3ch frames1 奇数 block_align の 1 byte truncate のみを所有）",
+        "decode_wav/read_wav_range の parser whole-call integration",
+        "writer encode/round-trip",
+        "dynamic Vec growth/allocation 一般・I/O・diagnostics",
+        "f32 NaN の符号・payload・quiet bit 同一性",
+        "公開 API 全体 no-panic"
+      ],
+      "mutation_evidence": {
+        "status": "Pass",
+        "summary": "decode_samples の s16 dispatch byte order を [raw[0], raw[1]] から [raw[1], raw[0]] へ反転する production mutation を wider domain（channels×frames∈{7,8}・最大 8 sample）の width16 proof が VERIFICATION:- FAILED（s16 sample の bit 不一致）で検出。width8/24/32・float32/64 の 5 proof は当該 dispatch arm を通らないため Pass のまま。byte-for-byte revert 後に 6/6 が再 Pass。",
+        "evidence_path": "evidence/al274-wav-decode-shape-enum-wider/"
+      },
+      "rerun_group": "wav-decode-shape-enum-wider",
+      "evidence_path": "evidence/al274-wav-decode-shape-enum-wider/kani-post-revert/verdict.json",
+      "cost": {
+        "comparability": "comparable-within-group",
+        "proof_elapsed_ms": 270551,
+        "proof_max_rss_kb": 1311316,
+        "raw_result": "VERIFICATION:- SUCCESSFUL",
+        "timed_out": false,
+        "rerun_cost": {
+          "group": "wav-decode-shape-enum-wider",
+          "selected_proofs": 6,
+          "verified_proofs": 6,
+          "total_elapsed_ms": 821644,
+          "max_observed_rss_kb": 1892828
+        },
+        "note": "同じ WSL/Kani/CBMC/ runner 条件の group内では比較できる。旧 whole-call timeoutや異なる cache 条件との速度比は計算しない"
+      },
+      "evidence_note": "evidence/al274-wav-decode-shape-enum-wider/ の boundary-analysis/verification/ledger に照合"
+    },
+    {
+      "harness": "wav_decode_samples_shape_wider_float64_bounded_exact",
+      "property_ids": [
+        "WAV-PCM-CONV-007"
+      ],
+      "production_subject": "decode_samples / sample_layout / validate_wav_sample_layout / decode_wav_pcm_*_sample",
+      "canonical_classification": "canonical local",
+      "requirement_state": "Required",
+      "verdict": "Pass",
+      "assurance_kind": "Bounded Exhaustive",
+      "assurance_target": "implementation",
+      "input_state_domain": "channels×frames∈{7,8} の bounded shape 列挙 wider 群 6 shape {(1,7)(7,1)(1,8)(8,1)(2,4)(4,2)} を layout-major に 6 proof（6 supported layout × 同一 wider shape 群、各々 concrete fmt で decode）。fmt は全て concrete（tag/bits/channels/frames/sample_rate=48000）、block_align=channels×width・byte_rate=48000×block_align を整合導出（block_align≤64・byte_rate≤3,072,000 で u16/u32 に収まる）。data は 8 値 alphabet の symbolic byte 列で、layout 0..=4（width≤4）は 32 byte storage・layout 5（width8）は 64 byte storage を channels×frames×width（最大 32/64 byte）で slice",
+      "bound": "decode_samples の sample_layout→is_multiple_of(block_align)→chunks_exact→width/tag dispatch→Vec 組立。shape proof は 1 proof あたり 1 layout の concrete decode を wider 6 shape ごとに直列に呼び、per-sample bit・sample_format/codec・samples.len()=channels×frames を照合。unwind は proof ごとに 24（支配的 loop は f32 widen oracle の 22 反復 bit loop、shape 反復 6・sample 反復 ≤8 より深くない）。channels×frames>8 の shape・channels≥9・frames≥9・product>8 内部形状・任意長 stream・symbolic fmt field・全 byte domain・mid-frame 拒否の任意 shape 網羅を含まない。既存 shape enum group と同じく symbolic fmt field は is_multiple_of の symbolic block_align 除数により 600 秒 budget 超過を実測済み、unsupported fmt の decode_samples 統合拒否は format!-構築 String reason が solver budget 超過を実測済みのため concrete supported shape 列挙に限定する",
+      "assume_stub": "assume・stub・proof-only production 置換なし。unwinding assertions 有効",
+      "boundary_split": {
+        "Harness": "decode_samples shape enum wider 群の 6 harness",
+        "Input Domain": "shape proof は 6 layout × wider 6 shape（channels×frames∈{7,8}）の受理と per-sample bit・sample_format/codec を照合。product≤4 の shape は wav-decode-shape-enum（(2,2) は wav-pcm-stream-order）、product 5..=6 の shape は wav-decode-shape-enum-wide が所有し、合併で channels×frames≤8 の全 20 (channels,frames) 組を網羅する（product≤6 の 14 組 + product 7..=8 の 6 組）",
+        "Boundary": "production decode_samples 合成 seam。scalar per-sample 変換は wav-pcm-conversion/wav-pcm-float-conversion、stereo 2 frame の stream-order は wav-pcm-stream-order、mid-frame fault は wav-decode-shape-enum が所有"
+      },
+      "connection_conditions": "sample_layout/validate_wav_sample_layout の error 優先順位（supported→zero→align→rate→mid-frame）と MediaError variant/reason 写像、decode_wav/read_wav_range→decoded()→decode_samples の呼び出し経路が同じ production seam を使い、sample_format/codec・frame alignment・error kind/message を変えないこと",
+      "unproven_scope": [
+        "channels×frames>8 の shape・channels≥9・frames≥9・product>8 内部形状（(3,3)(2,5)(5,2)(2,6)(6,2)(3,4)(4,3) 等）への一般化",
+        "fmt 全 bit pattern・unsupported fmt の decode_samples 統合拒否（format! 構築 reason が solver budget 超過を実測）・symbolic fmt field（is_multiple_of の symbolic block_align 除数で solver timeout を実測）・symbolic data length への一般化",
+        "data byte の全 256 値 domain（alphabet 8 値に限定）",
+        "wider shape における mid-frame/truncate 拒否の個別網羅（fault proof は 3ch frames1 奇数 block_align の 1 byte truncate のみを所有）",
+        "decode_wav/read_wav_range の parser whole-call integration",
+        "writer encode/round-trip",
+        "dynamic Vec growth/allocation 一般・I/O・diagnostics",
+        "f32 NaN の符号・payload・quiet bit 同一性",
+        "公開 API 全体 no-panic"
+      ],
+      "mutation_evidence": {
+        "status": "Pass",
+        "summary": "decode_samples の s16 dispatch byte order を [raw[0], raw[1]] から [raw[1], raw[0]] へ反転する production mutation を wider domain（channels×frames∈{7,8}・最大 8 sample）の width16 proof が VERIFICATION:- FAILED（s16 sample の bit 不一致）で検出。width8/24/32・float32/64 の 5 proof は当該 dispatch arm を通らないため Pass のまま。byte-for-byte revert 後に 6/6 が再 Pass。",
+        "evidence_path": "evidence/al274-wav-decode-shape-enum-wider/"
+      },
+      "rerun_group": "wav-decode-shape-enum-wider",
+      "evidence_path": "evidence/al274-wav-decode-shape-enum-wider/kani-post-revert/verdict.json",
+      "cost": {
+        "comparability": "comparable-within-group",
+        "proof_elapsed_ms": 190664,
+        "proof_max_rss_kb": 938684,
+        "raw_result": "VERIFICATION:- SUCCESSFUL",
+        "timed_out": false,
+        "rerun_cost": {
+          "group": "wav-decode-shape-enum-wider",
+          "selected_proofs": 6,
+          "verified_proofs": 6,
+          "total_elapsed_ms": 821644,
+          "max_observed_rss_kb": 1892828
+        },
+        "note": "同じ WSL/Kani/CBMC/ runner 条件の group内では比較できる。旧 whole-call timeoutや異なる cache 条件との速度比は計算しない"
+      },
+      "evidence_note": "evidence/al274-wav-decode-shape-enum-wider/ の boundary-analysis/verification/ledger に照合"
     },
     {
       "harness": "wav_writer_integer_sample_width16_exact",
@@ -14347,6 +14683,16 @@
       "evidence_path": "evidence/al274-wav-decode-shape-enum-wide/kani-post-revert/verdict.json",
       "lane": "post-revert"
     },
+    "wav-decode-shape-enum-wider": {
+      "verdict": "pass",
+      "selected_proofs": 6,
+      "verified_proofs": 6,
+      "total_elapsed_ms": 821644,
+      "max_observed_rss_kb": 1892828,
+      "rss_measured_proofs": 6,
+      "evidence_path": "evidence/al274-wav-decode-shape-enum-wider/kani-post-revert/verdict.json",
+      "lane": "post-revert"
+    },
     "wav-writer-integer-encode": {
       "verdict": "pass",
       "selected_proofs": 3,
@@ -17003,6 +17349,12 @@
         "wav_decode_samples_shape_wide_width32_bounded_exact",
         "wav_decode_samples_shape_wide_float32_bounded_exact",
         "wav_decode_samples_shape_wide_float64_bounded_exact",
+        "wav_decode_samples_shape_wider_width8_bounded_exact",
+        "wav_decode_samples_shape_wider_width16_bounded_exact",
+        "wav_decode_samples_shape_wider_width24_bounded_exact",
+        "wav_decode_samples_shape_wider_width32_bounded_exact",
+        "wav_decode_samples_shape_wider_float32_bounded_exact",
+        "wav_decode_samples_shape_wider_float64_bounded_exact",
         "wav_writer_stream_order_s16_bounded_exact",
         "wav_writer_stream_order_s24_bounded_exact",
         "wav_writer_stream_order_s32_bounded_exact",
@@ -17094,7 +17446,7 @@
         "avi_stream_clock_step_sampled_remainder_domain_exact",
         "avi_stream_clock_two_packet_unsampled_exact"
       ],
-      "current_member_count": 221,
+      "current_member_count": 227,
       "controlled_pack_verdict": "NotRun",
       "controlled_pack_elapsed_ms": null,
       "reason": "既存 controlled pack は measurement evidence に記録された当時の member 集合の実測。追加 member は別 selective lane の cost で、現行 controlled pack の wall time は未測定。合算して補間しない",
@@ -17102,6 +17454,7 @@
         "evidence/al274-wav-pcm-stream-order-proof/kani-post-revert/verdict.json",
         "evidence/al274-wav-decode-shape-enum-proof/kani-post-revert/verdict.json",
         "evidence/al274-wav-decode-shape-enum-wide/kani-post-revert/verdict.json",
+        "evidence/al274-wav-decode-shape-enum-wider/kani-post-revert/verdict.json",
         "evidence/al274-wav-writer-stream-order-proof/kani-post-revert/verdict.json",
         "evidence/al274-wav-roundtrip-proof/kani-post-revert/verdict.json",
         "evidence/al274-mp4-pcm-first-selection-len3/kani-post-revert/verdict.json",

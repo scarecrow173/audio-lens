@@ -1,0 +1,120 @@
+{
+  "schema": "al274-wav-decode-shape-enum-wider-audit/v1",
+  "implementation_head_sha": "2b2f88af6415df4ab44a5e932d46dfa681a23130",
+  "evidence_completion_parent_head_sha": "1bdd03010f4921dc403635276c48730fc8706a9f",
+  "base_head_sha": "9000f9ecdc6aa6f75dfbe9cab55aa401f7912ef6",
+  "hash_encoding": {
+    "algorithm": "SHA-256",
+    "digest_format": "lowercase hex without prefix, escape marker, whitespace, or path separator",
+    "digest_pattern": "^[0-9a-f]{64}$",
+    "input_bytes": "committed Git blob bytes",
+    "path_format": "repo-relative UTF-8 path with forward slashes"
+  },
+  "evidence_scope": "The implementation, Kani harness domain, mutation evidence, and proof boundary are unchanged from implementation_head_sha. This audit schema records canonical committed blob bytes for the evidence artifacts. A commit cannot contain its own commit id; the exact final PR head is recorded in the PR body after push, while this manifest pins artifact bytes and the implementation/proof head.",
+  "command_results": {
+    "mise run fmt": {
+      "exit": 0,
+      "artifact": "normal-verification.log"
+    },
+    "mise run check al-media": {
+      "exit": 0,
+      "artifact": "normal-verification.log"
+    },
+    "mise run lint al-media": {
+      "exit": 0,
+      "artifact": "normal-verification.log"
+    },
+    "mise run test al-media": {
+      "exit": 0,
+      "artifact": "normal-verification.log"
+    },
+    "mise run test-formal": {
+      "exit": 0,
+      "artifact": "normal-verification.log"
+    },
+    "matrix build": {
+      "exit": 0,
+      "artifact": "build-matrix.log"
+    },
+    "matrix validator": {
+      "exit": 0,
+      "artifact": "validate-matrix.log"
+    },
+    "mise run measure-formal-cost-smoke": {
+      "exit": 0,
+      "artifact": "cost-smoke.log"
+    },
+    "mise exec -- prek run --all-files": {
+      "exit": 0,
+      "artifact": "prek.log"
+    },
+    "mise exec -- node --check tools/run-formal-kani.mjs": {
+      "exit": 0,
+      "artifact": "nodecheck-runner.log"
+    },
+    "AL_KANI_HARNESS_GROUP=wav-decode-shape-enum-wider (canary subset width24+width32+float64)": {
+      "exit": 0,
+      "artifact": "kani-canary-subset/verdict.json",
+      "note": "feasibility spot check of the three heaviest proofs before the full-group canary; an earlier full-canary attempt killed by a provider interruption was re-run cleanly"
+    },
+    "AL_KANI_HARNESS_GROUP=wav-decode-shape-enum-wider (canary)": {
+      "exit": 0,
+      "artifact": "kani-canary/verdict.json"
+    },
+    "AL_KANI_HARNESS_GROUP=wav-decode-shape-enum-wider (mutation)": {
+      "exit": 1,
+      "artifact": "kani-mutation/verdict.json"
+    },
+    "AL_KANI_HARNESS_GROUP=wav-decode-shape-enum-wider (post-revert)": {
+      "exit": 0,
+      "artifact": "kani-post-revert/verdict.json"
+    },
+    "node evidence/al274-wav-selective-closure/mutation-check.mjs (wav.rs re-baseline)": {
+      "exit": 0,
+      "artifact": "evidence/al274-wav-selective-closure/mutation-ledger.json",
+      "note": "re-ran the five selective-closure mutations against the new wav.rs bytes; all detected with byte-for-byte revert so the matrix validator stays consistent"
+    },
+    "mise run fmt|check|lint|test|test-formal (wav-selective-closure native re-baseline)": {
+      "exit": 0,
+      "artifact": "evidence/al274-wav-selective-closure/native-checks.json",
+      "note": "re-ran the five native tasks on the new wav.rs bytes; logs refreshed under evidence/al274-wav-selective-closure/native-*.txt"
+    }
+  },
+  "artifacts": {
+    "normal-verification.log": {
+      "path": "evidence/al274-wav-decode-shape-enum-wider/normal-verification.log",
+      "sha256": "3c495aff2a952680698d34ebc5a5b55663f45ba2ce2e81c80cc792bce255240f",
+      "bytes": 82307
+    },
+    "build-matrix.log": {
+      "path": "evidence/al274-wav-decode-shape-enum-wider/build-matrix.log",
+      "sha256": "a587f7a4dd26755dea15c67cf74e1a51ffed9d8cb8b4b66d02b1f33d622a3618",
+      "bytes": 73
+    },
+    "validate-matrix.log": {
+      "path": "evidence/al274-wav-decode-shape-enum-wider/validate-matrix.log",
+      "sha256": "5bf62f394c99e5433b6cb3245a74184c653b04bab1a210d8e88b645cfd9dd3c1",
+      "bytes": 117
+    },
+    "cost-smoke.log": {
+      "path": "evidence/al274-wav-decode-shape-enum-wider/cost-smoke.log",
+      "sha256": "8da1755b5ef3843e9e62c255b81b58a28db5601cbbe4136ee4b5ef09abe245e6",
+      "bytes": 52735
+    },
+    "prek.log": {
+      "path": "evidence/al274-wav-decode-shape-enum-wider/prek.log",
+      "sha256": "a45d09cf7bc686c313c9c462b38eae0dc7fb3844d28d0fd80cc71ccb11ed9a0e",
+      "bytes": 960
+    },
+    "tested-source-sha256.txt": {
+      "path": "evidence/al274-wav-decode-shape-enum-wider/tested-source-sha256.txt",
+      "sha256": "56516e7aa54031684737983e9989bd62adef7680084908fa8c24f7d6ec5f9e2f",
+      "bytes": 923
+    },
+    "nodecheck-runner.log": {
+      "path": "evidence/al274-wav-decode-shape-enum-wider/nodecheck-runner.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    }
+  }
+}
