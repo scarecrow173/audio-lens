@@ -4,7 +4,7 @@ type: "design"
 status: "draft"
 title: "Native GUI timeline navigation viewport と Seek/Zoom 適用の設計"
 created: "2026-12-13"
-updated: "2026-12-13"
+updated: "2026-12-14"
 owners: []
 relations:
   source:
@@ -160,13 +160,18 @@ workspace の両方が使う。これにより op の旧式 `s * rate / hop` と
 
 ruviform `Spectrogram::tile` は要求 frame 全体を一度に読んでから
 出力 cells へ集計するため、広い viewport で peak memory が大きい。
-そこで `SpectrumView` は出力 column ごとに ruviform と同じ
-`column_offsets(span, cols, c)` の frame 区間を求め、各 column を
-`cols = 1` の tile として読み、cell を連結する。column ごとの集計は
-独立なので one-shot tile と値は一致し、read peak は
-`ceil(span / cols) × bins` 比例へ bounded される。total 集計コストは
-viewport に含まれる frame 数に比例する。これは全量固定 read ではなく、
-zoom で viewport が狭まれば縮小する。
+`al.view.spectrogram` は GUI 固有の内部実装ではなく、CLI/headless
+client からも長尺 frame range を指定できる製品 API なので、native
+workspace projection と同じ bounded-memory 契約の対象と判断する。
+そこで `al-service::tile_spectrogram_by_columns` を唯一の実装とし、
+`DatasetSession::spectrogram_tile` と `SpectrumView::tile_by_columns`
+の両方が使う。32 output column ずつ、その column 群がカバーする
+frame 範囲だけを storage から読み、各 column を `cols = 1` の tile
+として集計して連結する。column ごとの集計は独立なので one-shot tile
+と値は一致し、read peak は要求 span 全体ではなく chunk がカバーする
+frame span × bins 比例へ抑えられる。total 集計コストは viewport に
+含まれる frame 数に比例する。これは全量固定 read ではなく、zoom で
+viewport が狭まれば縮小する。
 
 ## D5: real-OS scenario は production service/session bridge を通す
 
@@ -187,6 +192,10 @@ oracle は次を合取する。
 3. 再射影 spec の waveform/ruler/meter viewport が navigation state
    から導いた audio frame range と一致すること。
 4. Spectrogram frame range が FrameGrid 交差規則と一致すること。
+5. 入力前の viewport が source 全幅より狭いことを前提に、Commit 前後で
+   waveform viewport と Spectrogram frame range が実際に変わること。
+   zoom clamp の検証後は reset で狭い viewport へ戻し、real OS input
+   case が全幅 viewport の同一 payload を見て pass しないようにする。
 
 adapter から component payload を直接読む公開 API は無いため、payload
 照合は update へ投入した spec の独立検査で行い、mount/update 生存は

@@ -4,7 +4,7 @@ type: "evidence"
 status: "approved"
 title: "検証記録: GUI — headless・parity・実 OS lane・consumer oracle"
 created: "2026-11-19"
-updated: "2026-12-09"
+updated: "2026-12-14"
 owners: []
 relations:
   source: []
@@ -61,6 +61,13 @@ relations:
 - `test-ui-gpui-real-headless` exit 0: 現行 9 case catalog で `not_run`+`environment_blocked`、`environment_kind=deterministic-backend`。
 - `test-ui-gpui-real` exit 0: 2026-12-09 の interactive Windows session で現行 9 case catalog すべて `pass`、`environment_kind=real-window`、repo SHA `0dd5d1b4b8e480d790c099fbb7c3345c8ee93d8d`(証拠 `evidence/al219/gui-real-scenario.jsonl`/`gui-real-headless.jsonl`)。pointer は win32-SendInput、capture は win32-printwindow backend。
 - `issue-219-gui-real-e2e-exp.jsonl`(7 行): in-process mount 採用・`#[path]` 取込み・verdict 写像 gate の decision と headless/live 両 lane の validation を時系列記録。
+
+## real lane の final-head stamp 規律
+
+- `al-gui-real-scenario` の JSONL `repo.sha` は `GITHUB_SHA` または `git rev-parse HEAD` 由来で、uncommitted diff を表せない。実 lane の pass を PR 証拠に使うときは、製品・test・docs など lane 入力を commit した後に実行する。
+- 実行直前は tracked working tree が clean であることを `git diff --quiet && git diff --cached --quiet` で確認し、`evidence/al<N>/` 以外の untracked file が無いことを確認する。`repo.sha` はその実行 HEAD として記録する。
+- `evidence/al<N>/` は lane 結果を記録する対象なので、結果ファイル自身を含む git tree では固定点を作れない。そこで最終 PR head との同一性は lane 入力 tree について検証する: `git diff --quiet <run_sha> <final_pr_sha> -- . ':(exclude)evidence/al<N>'` が成功することを verification evidence に記録する。差分があれば実 lane pass は最終 head の証拠にせず再実行する。
+- deterministic/headless backend の blocked probe はこの規律の対象外だが、いかなる repo SHA でも GUI pass へ昇格しない。
 
 ## consumer oracle(AL#127/RF#628)
 
