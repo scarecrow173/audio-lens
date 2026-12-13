@@ -1,0 +1,208 @@
+{
+  "schema": "al274-next-boundary-ledger/v1",
+  "slice_type": "analysis-only",
+  "round": 3,
+  "base_head_sha": "af730105b3fd830e8a30a87c85a3815a91d19741",
+  "base_note": "origin/main immediately after PR #449 merge; fetched and confirmed equal before analysis",
+  "prior_chain": [
+    {
+      "pr": 448,
+      "evidence_dir": "evidence/al274-next-boundary2/",
+      "selected_slice": "wav-decode-bounded-length",
+      "outcome": "implemented by PR #449 as reject-path-only after Ok-path and symbolic-length were measured infeasible"
+    },
+    {
+      "pr": 449,
+      "evidence_dir": "evidence/al274-wav-decode-bounded-length/",
+      "implemented_slice": "wav-decode-bounded-length",
+      "outcome": "1 proof Pass, canonical post-revert 43934 ms / max RSS 677992 KiB; canonical 247, local 228"
+    }
+  ],
+  "selected_next_slice": {
+    "name": "wav-pcm-conv-assurance-boundary-closeout",
+    "name_status": "proposed (implementation slice may adjust)",
+    "status": "recommended-not-implemented",
+    "type": "docs/matrix assurance-boundary closeout, not a proof-harness slice",
+    "properties": ["WAV-PCM-CONV-007", "WAV-ROUNDTRIP-010"],
+    "required_guarantee": "make coverage matrix, formal-verification spec, boundary spec, and NaN processing contract describe the same proof inventory, measured-infeasible scope, Deferred scope, Accepted residual, and product contract gaps",
+    "boundary": "normalize matrix/spec residuals without changing production behavior, proof harnesses, runner, mise tasks, matrix counts, Cargo.lock, or ruviform rev",
+    "harness_split": "none; no new harness or runner group",
+    "cost_rss_feasibility": "no new Kani cost; verification is matrix validation, cost-smoke print-plan, JSON/Markdown/reference consistency, and lightweight hooks",
+    "implementation_notes": [
+      "classify residuals as proven bounded local, measured-infeasible, Deferred, Accepted residual, or product/contract gap",
+      "remove stale shape-band residuals such as product>4/>6 duplication while preserving the current product>8 residual",
+      "reflect shape enum wide/wider and bounded-length reject proof in the WAV spec tables",
+      "separate precision-conversion NaN residual from transparent same-format transfer API absence",
+      "record transparent transfer, arbitrary-length production correspondence, production restructuring, PcmU8/PcmS8 writer variants, and controlled 228-member pack remeasurement as separate decisions/proposals"
+    ]
+  },
+  "no_more_kani_expansion_conclusion": {
+    "verdict": "further concrete/enumerative Kani expansion of WAV decode is not cost-effective under the current production structure",
+    "reasons": [
+      "decode_samples is channel-agnostic after layout validation; additional shape grids repeat the same linear chunks_exact decode with a different alignment divisor",
+      "mono Ok-path symbolic bounded count timed out at K=12/10/9 and reached roughly 22-29 GiB RSS; per-width storage still reached roughly 26 GiB before completion",
+      "symbolic bounded length even on the reject path made slice offsets symbolic and moved toward/over the 4 GiB ceiling",
+      "the next feasible product 9..=10 band does not reduce the closeout blockers: transparent transfer API absence, arbitrary-length production correspondence, parser/dynamic Vec/I/O residuals, or cross-container theorem gaps"
+    ],
+    "boundary_implication": "candidates whose symbolic length drives slice offsets, Vec capacity, loop trip counts, oracle loops, parser state, or writer/round-trip stream length require production restructuring, a theorem/model plus production correspondence, or an assurance-boundary decision; adding harnesses alone is not enough"
+  },
+  "fallback_candidate": {
+    "candidate": "product 9..=10 shape band (wav-decode-shape-enum-widest)",
+    "verdict": "fallback-not-recommended",
+    "harness_split": "6 layout-major proofs, one per supported layout; 7 shapes per proof",
+    "shapes": ["(1,9)", "(9,1)", "(3,3)", "(1,10)", "(10,1)", "(2,5)", "(5,2)"],
+    "samples_per_group": 67,
+    "max_samples_per_decode": 10,
+    "storage_bytes": "40 for layouts 0-4 / 80 for f64",
+    "cost_estimate_not_measurement": {
+      "basis": "wider post-revert 46 samples/group, total 821644 ms, max RSS 1892828 KiB",
+      "sample_ratio": 1.4565,
+      "max_rss_linear_kib": 2756945,
+      "max_rss_linear_gib": 2.63,
+      "max_rss_conservative_kib": 3032640,
+      "max_rss_conservative_gib": 2.89,
+      "total_elapsed_scaled_ms": 1196742,
+      "total_elapsed_scaled_minutes": 19.9,
+      "noise_note": "wider float32 was 270551 ms post-revert but 91982 ms in canary; elapsed extrapolation is noisy, RSS ceiling and marginal value dominate the decision"
+    },
+    "why_not_recommended": "feasible by extrapolation but asymptotic, no new production branch, weak marginal assurance, and the next product 11..=12 band approaches or exceeds the 4 GiB ceiling"
+  },
+  "excluded_candidates": [
+    {
+      "candidate": "concrete length/residue extension of bounded-length reject path",
+      "verdict": "excluded",
+      "reason": "reject guard uses only zero versus nonzero modulo and does not read payload; concrete len=frame_bytes+1 already demonstrates the branch for frame_bytes w/2w/3w, and frame_bytes=1 admits no misaligned length"
+    },
+    {
+      "candidate": "symbolic fmt fields",
+      "verdict": "excluded",
+      "reason": "slice19 measured 5 configurations plus 2 solver variants over budget; symbolic block_align divisor is the blocker"
+    },
+    {
+      "candidate": "unsupported fmt decode_samples integration rejection",
+      "verdict": "excluded",
+      "reason": "into_media_error format! reason measured over 600 s / about 4.6 GiB; acceptance matrix and reason text already have separate owners"
+    },
+    {
+      "candidate": "full byte domain at stream level",
+      "verdict": "excluded",
+      "reason": "scalar proofs cover all bit patterns; stream-level alphabet expansion grows selectors with thin marginal assurance"
+    },
+    {
+      "candidate": "parser whole-call integration",
+      "verdict": "excluded",
+      "reason": "legacy whole-call proofs timed out at 1265/1500 s; bounded whole-call is a new large harness including parser, dynamic Vec, I/O, and diagnostics"
+    },
+    {
+      "candidate": "writer/round-trip Kani expansion",
+      "verdict": "excluded",
+      "reason": "roundtrip max RSS is 3556668 KiB (about 3.39 GiB), f64 stereo 2-frame timed out, arbitrary lengths hit the same symbolic-length wall, and remaining items are Deferred or product gaps"
+    },
+    {
+      "candidate": "independent arithmetic/model theorem alone",
+      "verdict": "separate-proposal-not-selected",
+      "reason": "a cheap model can prove index/window arithmetic but does not close Rust loop, Vec, caller, or production correspondence; MP4 C5 shows that model Pass alone leaves Required/NotRun"
+    }
+  ],
+  "closeout_residuals": [
+    "WAV transparent same-format transfer API design and connection remain Required/NotRun",
+    "WAV/MP4/AVI arbitrary-length production correspondence remains NotRun where applicable",
+    "MP4 C1/C2 arbitrary-length composition and C5 Rust caller connection remain NotRun",
+    "MP4 C6 len65+ scan exceeded the 4 GiB budget and remains unproven",
+    "AVI arbitrary walker/body/accumulation/parser integration remains open; sampled two-packet accumulation timed out in multiple variants",
+    "current 228-member controlled assurance pack re-measurement is NotRun",
+    "WAV docs/matrix drift must be normalized before closeout decisions"
+  ],
+  "separate_proposals_not_implemented": [
+    "transparent same-format transfer API design preserving sample words and order bit-for-bit",
+    "arbitrary-length theorem/model plus machine-checked Rust production correspondence",
+    "production restructuring for symbolic fmt/data-length verification, such as splitting fmt validation and decode or exposing verification steps",
+    "PcmU8/PcmS8 writer product variants",
+    "current 228-member controlled assurance pack re-measurement or an explicit cost/re-run boundary decision"
+  ],
+  "measured_reference_points": {
+    "wav_decode_shape_wider_post_revert_total_ms": 821644,
+    "wav_decode_shape_wider_post_revert_max_rss_kb": 1892828,
+    "wav_decode_bounded_len_reject_post_revert_ms": 43934,
+    "wav_decode_bounded_len_reject_post_revert_rss_kb": 677992,
+    "wav_roundtrip_post_revert_max_rss_kb": 3556668,
+    "wav_writer_stream_order_post_revert_max_rss_kb": 1942716,
+    "wav_okpath_canary_k12_ms": 600154,
+    "wav_okpath_canary_rss_note": "about 22-29 GiB cbmc RSS",
+    "mp4_first_selection_len16_ms": 246519,
+    "mp4_first_selection_len16_rss_kb": 3944700,
+    "mp4_decode_error_wide_max_rss_kb": 4037336
+  },
+  "current_matrix_baseline": {
+    "canonical": 247,
+    "local": 228,
+    "legacy": 19,
+    "spike_excluded": 12,
+    "proptest": 14,
+    "deterministic": 23,
+    "properties": 30
+  },
+  "cost_smoke_baseline": {
+    "groups": 111,
+    "members": 228,
+    "errors": 0
+  },
+  "artifacts": [
+    "boundary-analysis.md",
+    "verification.md",
+    "actions.jsonl",
+    "environment.txt",
+    "cost-smoke.log",
+    "validate-matrix.log",
+    "cost-estimate.txt",
+    "setup.log",
+    "pr-body.md",
+    "ledger.json",
+    "artifact-consistency.log",
+    "prek.log"
+  ],
+  "checks": [
+    {
+      "check": "mise run setup",
+      "exit": 0,
+      "result": "Pass",
+      "detail": "setup.log; policy repository warning only, dependencies cached/installed and hooks/LFS initialized"
+    },
+    {
+      "check": "mise run measure-formal-cost-smoke",
+      "exit": 0,
+      "result": "Pass",
+      "detail": "print-plan only; 111 groups, 228 members, errors 0"
+    },
+    {
+      "check": "node evidence/al274-kani-coverage-matrix/validate-matrix.mjs",
+      "exit": 0,
+      "result": "Pass",
+      "detail": "canonical=247 local=228 legacy=19 spike_excluded=12 proptest=14 deterministic=23 properties=30 unchanged"
+    },
+    {
+      "check": "artifact consistency",
+      "exit": 0,
+      "result": "Pass",
+      "detail": "artifact-consistency.log; required artifacts/references exist, JSON parse ok, cost-smoke counts match"
+    },
+    {
+      "check": "git diff --cached --check",
+      "exit": 0,
+      "result": "Pass",
+      "detail": "staged diff; setup.log trailing whitespace normalized before check"
+    },
+    {
+      "check": "prek run --files evidence artifacts",
+      "exit": 0,
+      "result": "Pass",
+      "detail": "prek.log; unignored evidence artifacts passed"
+    },
+    {
+      "check": "Kani lanes / Rust build/test",
+      "exit": null,
+      "result": "NotRun",
+      "reason": "docs/evidence-only slice; no production/test/proof/runner/matrix changes"
+    }
+  ]
+}
