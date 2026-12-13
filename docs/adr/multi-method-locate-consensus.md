@@ -15,23 +15,17 @@ relations:
     renamed: []
     moved: []
     generated: []
-  implements:
-    - "../specs/source-localization.md"
+  implements: []
   implemented-by: []
   depends-on: []
   blocks: []
   supersedes: []
   superseded-by: []
   related:
-    - "../specs/locate-tracking.md"
-    - "../specs/audiolens-overview.md"
-    - "../specs/source-localization.md"
     - "locate-argmax-ambiguity-representation.md"
-    - "../designs/locate-consensus-argmax-ambiguity.md"
   refines: []
   refined-by: []
-  derives-from:
-    - "../discovery/initial-requirements-consolidation.md"
+  derives-from: []
   derived-by: []
   verifies: []
   verified-by: []
@@ -121,5 +115,5 @@ locate 結果に手法ごとの証拠・一致数・位置ばらつき・棄却�
 
 ## More Information
 
-基礎手法と既知失敗モードは `../specs/source-localization.md`、
-ループ / 長尺への拡張は `../specs/locate-tracking.md` を参照。
+基礎手法と既知失敗モードは [`../specs/source-localization.md`](https://github.com/scarecrow173/audio-lens/blob/ed1623050f9515ed189237aec63fa3ebdf485324/docs/specs/source-localization.md)、
+ループ / 長尺への拡張は [`../specs/locate-tracking.md`](https://github.com/scarecrow173/audio-lens/blob/ed1623050f9515ed189237aec63fa3ebdf485324/docs/specs/locate-tracking.md) を参照。

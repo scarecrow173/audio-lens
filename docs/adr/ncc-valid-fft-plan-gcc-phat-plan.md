@@ -8,7 +8,6 @@ updated: "2026-10-17"
 owners: []
 relations:
   source:
-    - "../specs/valid-fft-ncc-plan-issue-71-p1.md"
     - "https://github.com/scarecrow173/audio-lens/issues/71"
   changes:
     added: []
@@ -17,21 +16,17 @@ relations:
     renamed: []
     moved: []
     generated: []
-  implements:
-    - "../specs/valid-fft-ncc-plan-issue-71-p1.md"
+  implements: []
   implemented-by: []
   depends-on: []
   blocks: []
   supersedes: []
   superseded-by: []
   related:
-    - "../discovery/issue-40-locate-pair-plan-cache.md"
-    - "../discovery/issue-53-local-lag-fft.md"
     - "./bandfilter-inputcache.md"
   refines: []
   refined-by: []
-  derives-from:
-    - "../specs/valid-fft-ncc-plan-issue-71-p1.md"
+  derives-from: []
   derived-by: []
   verifies: []
   verified-by: []
@@ -154,4 +149,4 @@ FFT 実行・正規化・workspace 構造の大半を共有しており、実行
 * 数学的根拠・OSS 先例(STUMPY 型 valid FFT、GCC-PHAT の FFT 長依存):
   `docs/research/issue-71-band-correlation/algorithm-research-report.md`
 * 確定方針・計測内訳:
-  `docs/discovery/reference-analysis-analyze-pair-band-gain.md`
+  [`docs/discovery/reference-analysis-analyze-pair-band-gain.md`](https://github.com/scarecrow173/audio-lens/blob/ed1623050f9515ed189237aec63fa3ebdf485324/docs/discovery/reference-analysis-analyze-pair-band-gain.md)

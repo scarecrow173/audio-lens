@@ -15,21 +15,16 @@ relations:
     renamed: []
     moved: []
     generated: []
-  implements:
-    - "../specs/audiolens-overview.md"
+  implements: []
   implemented-by: []
   depends-on: []
   blocks: []
   supersedes: []
   superseded-by: []
-  related:
-    - "../specs/candidate-event-model.md"
-    - "../specs/analysis-export.md"
-    - "../specs/audiolens-overview.md"
+  related: []
   refines: []
   refined-by: []
-  derives-from:
-    - "../discovery/initial-requirements-consolidation.md"
+  derives-from: []
   derived-by: []
   verifies: []
   verified-by: []
@@ -128,6 +123,6 @@ severity / 合否 / 総合類似度 / 原因推定フィールドが存在しな
 ## More Information
 
 イベントは「確認済みバグ」ではなく「興味深い計測挙動」であり、
-`strength` を用いる規範は `../specs/candidate-event-model.md` を
+`strength` を用いる規範は [`../specs/candidate-event-model.md`](https://github.com/scarecrow173/audio-lens/blob/ed1623050f9515ed189237aec63fa3ebdf485324/docs/specs/candidate-event-model.md) を
 参照。エクスポートサマリーの非推定要件は
-`../specs/analysis-export.md` を参照。
+[`../specs/analysis-export.md`](https://github.com/scarecrow173/audio-lens/blob/ed1623050f9515ed189237aec63fa3ebdf485324/docs/specs/analysis-export.md) を参照。

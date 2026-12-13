@@ -15,9 +15,7 @@ relations:
     renamed: []
     moved: []
     generated: []
-  implements:
-    - "../designs/media-format-analysis-extensions.md"
-    - "../specs/media-ingest.md"
+  implements: []
   implemented-by: []
   depends-on:
     - "implementation-stack.md"
@@ -29,13 +27,10 @@ relations:
     - "mp4-demux-decode.md"
   refined-by:
     - "ruviform-foundation-migration.md"
-  derives-from:
-    - "../designs/media-format-analysis-extensions.md"
-    - "../specs/media-ingest.md"
+  derives-from: []
   derived-by: []
   verifies: []
-  verified-by:
-    - "../test-specs/media-format-analysis-extensions.md"
+  verified-by: []
   references: []
   defers: []
   deferred-by: []
@@ -63,9 +58,9 @@ codec 対応拡大、外部依存導入、ROI 機能追加、リサンプル実�
 
 ## Decision Drivers
 
-* [media-ingest spec](../specs/media-ingest.md)の元 PCM、channel、独立 clock、
+* [media-ingest spec](https://github.com/scarecrow173/audio-lens/blob/ed1623050f9515ed189237aec63fa3ebdf485324/docs/specs/media-ingest.md)の元 PCM、channel、独立 clock、
   decode provenance と explicit failure を保持する。
-* [approved design](../designs/media-format-analysis-extensions.md)の native 優先、
+* [approved design](https://github.com/scarecrow173/audio-lens/blob/ed1623050f9515ed189237aec63fa3ebdf485324/docs/designs/media-format-analysis-extensions.md)の native 優先、
   能力不足だけの fallback、部分観測保持を一つの境界で実現する。
 * 既存の ingest/golden を維持し、新規依存・配布要件をフェーズ1に持ち込まない。
 * backend ごとの demux 差や scale 差を下流 caller の分岐で補償しない。

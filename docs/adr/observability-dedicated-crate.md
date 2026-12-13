@@ -8,8 +8,7 @@ updated: "2026-10-11"
 owners:
   - "scarecrow173"
 relations:
-  source:
-    - "../discovery/observability-foundation-logging-and-profiling.md"
+  source: []
   changes:
     added: []
     modified: []
@@ -24,15 +23,12 @@ relations:
   supersedes: []
   superseded-by: []
   related:
-    - "../specs/observability-foundation.md"
     - "logging-sink-format-activation-contract.md"
     - "stage-timing-manifest-persistence.md"
   refines: []
   refined-by: []
-  derives-from:
-    - "../discovery/observability-foundation-logging-and-profiling.md"
-  derived-by:
-    - "../designs/observability-foundation.md"
+  derives-from: []
+  derived-by: []
   verifies: []
   verified-by: []
   references: []
@@ -210,9 +206,9 @@ activation 方針の単一所有境界ができることで backend 切替・sin
 
 ## More Information
 
-* 確定経緯: `docs/discovery/observability-foundation-logging-and-profiling.md`
+* 確定経緯: [`docs/discovery/observability-foundation-logging-and-profiling.md`](https://github.com/scarecrow173/audio-lens/blob/ed1623050f9515ed189237aec63fa3ebdf485324/docs/discovery/observability-foundation-logging-and-profiling.md)
   の D1(全体構成規模)・D10(crate topology の詳細)
 * 契約面の詳細: `docs/adr/logging-sink-format-activation-contract.md`
-* 実施スコープ: `docs/specs/observability-foundation.md`
+* 実施スコープ: [`docs/specs/observability-foundation.md`](https://github.com/scarecrow173/audio-lens/blob/ed1623050f9515ed189237aec63fa3ebdf485324/docs/specs/observability-foundation.md)
 * 参照実装(外部リポジトリ): `F:\repositry\cheaper` の
   `docs/adr/consolidate-observability-behind-a-dedicated-crate.md`

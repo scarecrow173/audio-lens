@@ -16,22 +16,17 @@ relations:
     renamed: []
     moved: []
     generated: []
-  implements:
-    - "../specs/native-gui-tabs-selection.md"
+  implements: []
   implemented-by: []
   depends-on:
-    - "../designs/native-gui-job-receipt-consumption.md"
     - "https://github.com/scarecrow173/ruviform/pull/458"
   blocks: []
   supersedes: []
   superseded-by: []
-  related:
-    - "../test-specs/native-gui-tabs-selection.md"
-  refines:
-    - "../designs/native-gui-job-receipt-consumption.md"
+  related: []
+  refines: []
   refined-by: []
-  derives-from:
-    - "../specs/native-gui-tabs-selection.md"
+  derives-from: []
   derived-by: []
   verifies: []
   verified-by: []
@@ -126,6 +121,6 @@ Desktop Tabs header 押下 (GPUI の mouse listener)
 
 ## 8. 既存設計との関係
 
-- 第8 slice の設計（`native-gui-job-receipt-consumption.md`）の §3 と §5 の「Tabs の pointer 切替は非スコープ」は、
+- 第8 slice の設計（[`native-gui-job-receipt-consumption.md`](https://github.com/scarecrow173/audio-lens/blob/ed1623050f9515ed189237aec63fa3ebdf485324/docs/designs/native-gui-job-receipt-consumption.md)）の §3 と §5 の「Tabs の pointer 切替は非スコープ」は、
   本 slice で refines される。その時点の判断は当時の根拠（`selection` 未採用）として残す。
 - 第7 slice の設計（`native-gui-interactive-job-run.md`）の job 選択・Resume の契約は変更しない。

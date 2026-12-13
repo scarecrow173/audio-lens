@@ -20,14 +20,11 @@ relations:
   blocks: []
   supersedes: []
   superseded-by: []
-  related:
-    - "docs/specs/residual-compliance.md"
+  related: []
   refines: []
   refined-by: []
   derives-from: []
-  derived-by:
-    - "docs/specs/residual-compliance.md"
-    - "docs/designs/residual-fixes.md"
+  derived-by: []
   verifies: []
   verified-by: []
   references: []
@@ -109,7 +106,7 @@ coordinator は task の事前質問に対し、候補検出の fused 実行を�
 分解能は解析対象 PCM のレートを保存し、旧成果物は再生成する。
 独立実装修正は分解能のみのため task 分割が不要であることも承認された。
 この承認は #33 の方式判断に限り、本 ADR 全体の status は変更しない。
-[選択肢・理由・再検討条件・証拠](../specs/residual-compliance.md) を参照。
+[選択肢・理由・再検討条件・証拠](https://github.com/scarecrow173/audio-lens/blob/ed1623050f9515ed189237aec63fa3ebdf485324/docs/specs/residual-compliance.md) を参照。
 
 ## #33 現在の正式契約 (2026-10-14)
 
@@ -118,5 +115,5 @@ coordinator は task の事前質問に対し、候補検出の fused 実行を�
 fused 実行と独立 events/candidates、空保存、manifest/resume 境界、Float64 PCM と来歴、
 Resolution.sample_rate の既存契約を維持する。入力 decode と出力 encode は独立。
 将来の圧縮は容量・保存時間・I/O の実測と PCM 精度保持を条件に別 Issue で検討する。
-今回の承認/適用/検証は [今回spec](../specs/spec-residual-contract-finalization.md) に記録する。
+今回の承認/適用/検証は [今回spec](https://github.com/scarecrow173/audio-lens/blob/ed1623050f9515ed189237aec63fa3ebdf485324/docs/specs/spec-residual-contract-finalization.md) に記録する。
 旧taskのdoneは今回検証を意味しない。

@@ -25,8 +25,7 @@ relations:
   refines: []
   refined-by:
     - "ruviform-foundation-migration.md"
-  derives-from:
-    - "../discovery/initial-requirements-consolidation.md"
+  derives-from: []
   derived-by: []
   verifies: []
   verified-by: []

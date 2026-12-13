@@ -27,8 +27,7 @@ relations:
   derives-from:
     - "docs/designs/caller-side-optimizations.md"
   derived-by: []
-  verifies:
-    - "docs/specs/caller-side-optimizations.md"
+  verifies: []
   verified-by: []
   references: []
   defers: []
@@ -39,7 +38,7 @@ relations:
 
 ## Purpose
 
-`docs/specs/caller-side-optimizations.md` の Acceptance Criteria を
+[`docs/specs/caller-side-optimizations.md`](https://github.com/scarecrow173/audio-lens/blob/ed1623050f9515ed189237aec63fa3ebdf485324/docs/specs/caller-side-optimizations.md) の Acceptance Criteria を
 検証可能な形に分解した検証仕様。caller 側最適化チェーン(A1
 `fir_model` 畳み込み FFT 化・A3 STFT plan 再利用・A4 LeastSquares
 列指向)が「characterization テスト先行 + bench baseline/事後計測 +

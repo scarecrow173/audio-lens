@@ -8,8 +8,7 @@ updated: "2026-10-13"
 owners:
   - "scarecrow173"
 relations:
-  source:
-    - "../discovery/caller-side-optimizations.md"
+  source: []
   changes:
     added: []
     modified: []
@@ -27,12 +26,10 @@ relations:
   supersedes: []
   superseded-by: []
   related:
-    - "../specs/caller-side-optimizations.md"
     - "spectral-envelope-fft-size-assert.md"
   refines: []
   refined-by: []
-  derives-from:
-    - "../discovery/caller-side-optimizations.md"
+  derives-from: []
   derived-by:
     - "../designs/caller-side-optimizations.md"
   verifies: []
@@ -54,7 +51,7 @@ metadata:
 
 caller 側最適化チェーン(discovery
 DISC-034EHtcL712sw3rAvtFX5g、実施スコープは
-`docs/specs/caller-side-optimizations.md`)の3施策を実装するに
+[`docs/specs/caller-side-optimizations.md`](https://github.com/scarecrow173/audio-lens/blob/ed1623050f9515ed189237aec63fa3ebdf485324/docs/specs/caller-side-optimizations.md))の3施策を実装するに
 あたり、以下の API・構造決定が必要。
 
 1. **A4 — LeastSquares の列指向エントリ**: `fit_mix` は各 sample
@@ -391,9 +388,9 @@ overlap-save を dsp 側関数として実装、A3 = dsp 側に plan 公開
 ## More Information
 
 * 確定経緯・finding(file:line)・選択肢比較:
-  `docs/discovery/caller-side-optimizations.md`
+  [`docs/discovery/caller-side-optimizations.md`](https://github.com/scarecrow173/audio-lens/blob/ed1623050f9515ed189237aec63fa3ebdf485324/docs/discovery/caller-side-optimizations.md)
 * 実施スコープ・受入基準・プロセス契約:
-  `docs/specs/caller-side-optimizations.md`
+  [`docs/specs/caller-side-optimizations.md`](https://github.com/scarecrow173/audio-lens/blob/ed1623050f9515ed189237aec63fa3ebdf485324/docs/specs/caller-side-optimizations.md)
 * 数値ポリシーの権威: `docs/adr/simd-reduction-lane-fma.md`
   (ADR-034EoHxzsvsHp9BOdCK2Cn)。A1/A4 の許容誤差はその
   recomposition tolerance 述語を適用する。数値ポリシー専用の

@@ -25,15 +25,12 @@ relations:
   blocks: []
   supersedes: []
   superseded-by: []
-  related:
-    - "../test-specs/full-ci-ci-summary-issue-158.md"
+  related: []
   refines: []
   refined-by: []
   derives-from: []
   derived-by: []
-  verifies:
-    - "../specs/ci-tracker-reconcile-issue-159.md"
-    - "../designs/ci-tracker-reconcile-issue-159.md"
+  verifies: []
   verified-by: []
   references:
     - "https://github.com/scarecrow173/ruviform/blob/eed590e0a3837e61c943d9de1d3efcfd7df32cb0/docs/specs/issue-368-tracker-reconcile.md"

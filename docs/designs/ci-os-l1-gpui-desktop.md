@@ -27,22 +27,17 @@ relations:
     renamed: []
     moved: []
     generated: []
-  implements:
-    - "../specs/ci-os-l1-gpui-desktop.md"
+  implements: []
   implemented-by: []
   depends-on:
     - "../designs/full-ci-ci-summary-issue-158.md"
-    - "../designs/sccache-compile-cache-issue-148.md"
   blocks: []
   supersedes: []
   superseded-by: []
-  related:
-    - "../specs/ci-os-l1-gpui-desktop.md"
-    - "../test-specs/ci-os-l1-gpui-desktop.md"
+  related: []
   refines: []
   refined-by: []
   derives-from:
-    - "docs/specs/ci-os-l1-gpui-desktop.md"
     - "docs/designs/full-ci-ci-summary-issue-158.md"
   derived-by: []
   verifies: []

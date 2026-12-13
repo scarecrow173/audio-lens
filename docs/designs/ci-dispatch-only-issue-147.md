@@ -20,13 +20,10 @@ relations:
     renamed: []
     moved: []
     generated: []
-  implements:
-    - "../specs/ci-dispatch-only-issue-147.md"
+  implements: []
   implemented-by: []
   depends-on:
-    - "../designs/audiolens-independent-ci.md"
     - "../designs/full-ci-ci-summary-issue-158.md"
-    - "../designs/ci-tracker-reconcile-issue-159.md"
   blocks: []
   supersedes: []
   superseded-by: []
@@ -36,12 +33,10 @@ relations:
     - "https://github.com/scarecrow173/audio-lens/issues/159"
   refines: []
   refined-by: []
-  derives-from:
-    - "../specs/ci-dispatch-only-issue-147.md"
+  derives-from: []
   derived-by: []
   verifies: []
-  verified-by:
-    - "../test-specs/ci-dispatch-only-issue-147.md"
+  verified-by: []
   references: []
   defers: []
   deferred-by: []

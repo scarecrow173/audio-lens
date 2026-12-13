@@ -21,16 +21,12 @@ relations:
   implemented-by: []
   depends-on:
     - "../specs/issue-452-timeline-navigation.md"
-    - "native-gui-waveform-seek-screen.md"
-    - "native-gui-spectrogram-analysis-projection.md"
   blocks: []
   supersedes: []
   superseded-by: []
   related:
     - "../specs/issue-452-timeline-navigation.md"
-  refines:
-    - "native-gui-waveform-seek-screen.md"
-    - "native-gui-spectrogram-analysis-projection.md"
+  refines: []
   refined-by: []
   derives-from:
     - "../specs/issue-452-timeline-navigation.md"

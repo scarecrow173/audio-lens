@@ -24,12 +24,9 @@ relations:
   related: []
   refines: []
   refined-by: []
-  derives-from:
-    - "docs/designs/locate-consensus-argmax-ambiguity.md"
+  derives-from: []
   derived-by: []
   verifies:
-    - "docs/specs/locate-consensus-ambiguity-contract.md"
-    - "docs/designs/locate-consensus-argmax-ambiguity.md"
     - "docs/adr/locate-argmax-ambiguity-representation.md"
   verified-by: []
   references: []
@@ -41,8 +38,8 @@ relations:
 
 ## Purpose
 
-`docs/specs/locate-consensus-ambiguity-contract.md` Req 6-7 と
-`docs/designs/locate-consensus-argmax-ambiguity.md` §7 が要求する
+[`docs/specs/locate-consensus-ambiguity-contract.md`](https://github.com/scarecrow173/audio-lens/blob/ed1623050f9515ed189237aec63fa3ebdf485324/docs/specs/locate-consensus-ambiguity-contract.md) Req 6-7 と
+[`docs/designs/locate-consensus-argmax-ambiguity.md`](https://github.com/scarecrow173/audio-lens/blob/ed1623050f9515ed189237aec63fa3ebdf485324/docs/designs/locate-consensus-argmax-ambiguity.md) §7 が要求する
 「実装に先行する特性計測」の検証仕様。`TIE_REL_EPS`/`TIE_ABS_FLOOR`
 の実現可能レンジを**実測**で確定し、曖昧性検出が CPU dispatch
 (scalar / SIMD)に対して不変となるよう eps を較正する根拠を
@@ -179,7 +176,7 @@ epsilon 窓の存在を実証し、`TIE_REL_EPS`/`TIE_ABS_FLOOR` を確定
 - al-math への dispatch override seam 新設(`pub(crate)` 境界を
   越える到達手段の追加はスコープ外)
 - golden 判定意味・受理結果の検証 — 契約の行動保証は
-  `locate-argmax-ambiguity.md` の責務
+  [`locate-argmax-ambiguity.md`](https://github.com/scarecrow173/audio-lens/blob/ed1623050f9515ed189237aec63fa3ebdf485324/docs/test-specs/locate-argmax-ambiguity.md) の責務
 - eps の一意な「正解」の証明 — 保証するのは窓の存在と確定値の
   記録であり、窓内の選択は実装判断
 

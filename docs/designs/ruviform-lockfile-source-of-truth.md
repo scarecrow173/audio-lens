@@ -16,8 +16,7 @@ relations:
     renamed: []
     moved: []
     generated: []
-  implements:
-    - "../specs/ruviform-lockfile-source-of-truth.md"
+  implements: []
   implemented-by: []
   depends-on:
     - "./ruviform-dependency-ci.md"
@@ -32,7 +31,6 @@ relations:
     - "./ruviform-dependency-ci.md"
   refined-by: []
   derives-from:
-    - "../specs/ruviform-lockfile-source-of-truth.md"
     - "./ruviform-dependency-ci.md"
   derived-by: []
   verifies: []
@@ -49,7 +47,7 @@ relations:
 ## Context
 
 Issue [#140](https://github.com/scarecrow173/audio-lens/issues/140)
-([spec](../specs/ruviform-lockfile-source-of-truth.md))。
+([spec](https://github.com/scarecrow173/audio-lens/blob/ed1623050f9515ed189237aec63fa3ebdf485324/docs/specs/ruviform-lockfile-source-of-truth.md))。
 main の現状(AL#137 適用後):
 
 - `Cargo.toml` `[workspace.dependencies]` の Ruviform 直接 Git

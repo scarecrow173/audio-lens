@@ -16,29 +16,22 @@ relations:
     renamed: []
     moved: []
     generated: []
-  implements:
-    - "../specs/native-desktop-initial-slices.md"
+  implements: []
   implemented-by: []
   depends-on:
-    - "../discovery/native-desktop-initial-slices.md"
-    - "../specs/native-desktop-initial-slices.md"
     - "gui-app-architecture.md"
   blocks: []
   supersedes: []
   superseded-by: []
   related:
-    - "../specs/native-desktop-initial-slices.md"
     - "gui-app-architecture.md"
   refines:
     - "gui-app-architecture.md"
   refined-by: []
-  derives-from:
-    - "../specs/native-desktop-initial-slices.md"
-    - "../discovery/native-desktop-initial-slices.md"
+  derives-from: []
   derived-by: []
   verifies: []
-  verified-by:
-    - "../test-specs/native-desktop-initial-slices.md"
+  verified-by: []
   references:
     - "https://github.com/scarecrow173/ruviform/issues/384"
     - "https://github.com/scarecrow173/ruviform/issues/385"
@@ -53,7 +46,7 @@ relations:
 
 ## Context
 
-[discovery](../discovery/native-desktop-initial-slices.md) の
+[discovery](https://github.com/scarecrow173/audio-lens/blob/ed1623050f9515ed189237aec63fa3ebdf485324/docs/discovery/native-desktop-initial-slices.md) の
 棚卸しどおり、Ruviform `e8adcc09` には driver-neutral な
 `WindowDriver`/`FakeDriver`/`GpuiDriver`/`ruviform-ui-theme` が
 揃っている一方、RF #387 の Component/View renderer は未提供。

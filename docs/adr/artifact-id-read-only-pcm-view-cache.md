@@ -21,18 +21,15 @@ relations:
   blocks: []
   supersedes: []
   superseded-by: []
-  related:
-    - "../specs/decoded-pcm-artifact-view.md"
+  related: []
   refines: []
   refined-by: []
-  derives-from:
-    - "../discovery/decoded-pcm-artifact-view.md"
+  derives-from: []
   derived-by: []
   verifies: []
   verified-by: []
   references:
     - "analysis-dataset-storage.md"
-    - "../specs/analysis-dataset.md"
   defers: []
   deferred-by: []
 metadata:

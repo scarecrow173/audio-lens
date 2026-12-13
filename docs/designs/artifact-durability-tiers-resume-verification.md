@@ -8,7 +8,6 @@ updated: "2026-11-04"
 owners: []
 relations:
   source:
-    - "../specs/durability-tiered-artifact-writes.md"
     - "../adr/artifact-durability-tiers-relaxed-bulk-writes.md"
   changes:
     added: []
@@ -18,7 +17,6 @@ relations:
     moved: []
     generated: []
   implements:
-    - "../specs/durability-tiered-artifact-writes.md"
     - "../adr/artifact-durability-tiers-relaxed-bulk-writes.md"
   implemented-by: []
   depends-on: []
@@ -31,8 +29,7 @@ relations:
   derives-from: []
   derived-by: []
   verifies: []
-  verified-by:
-    - "../test-specs/durability-tiers-resume-verification.md"
+  verified-by: []
   references: []
   defers: []
   deferred-by: []
@@ -55,7 +52,7 @@ ArtifactRecord に記録する。
 `rename_atomic`)として実装されたが、AL-IO-02([#143](https://github.com/scarecrow173/audio-lens/issues/143)、
 PR #154)で汎用 staging/publish が `ruviform-io-file` へ移管され、
 等級割当と resume 検証の設計意図は本書のとおり維持された。
-移行一覧と差異の記録は [ruviform-io-migration-issue-139.md](./ruviform-io-migration-issue-139.md)
+移行一覧と差異の記録は [ruviform-io-migration-issue-139.md](https://github.com/scarecrow173/audio-lens/blob/ed1623050f9515ed189237aec63fa3ebdf485324/docs/designs/ruviform-io-migration-issue-139.md)
 を参照。
 
 ## Structure
@@ -204,8 +201,8 @@ ArtifactRecord.params(自由 JSON、schema 変更なし)に:
 
 ## Sources and Relations
 
-- `docs/specs/durability-tiered-artifact-writes.md`(要求)
+- [`docs/specs/durability-tiered-artifact-writes.md`](https://github.com/scarecrow173/audio-lens/blob/ed1623050f9515ed189237aec63fa3ebdf485324/docs/specs/durability-tiered-artifact-writes.md)(要求)
 - `docs/adr/artifact-durability-tiers-relaxed-bulk-writes.md`(決定)
-- `docs/discovery/durability-tiers-artifact-fsync.md`(調査)
-- `docs/designs/ruviform-io-migration-issue-139.md`(StagedFile 移行
+- [`docs/discovery/durability-tiers-artifact-fsync.md`](https://github.com/scarecrow173/audio-lens/blob/ed1623050f9515ed189237aec63fa3ebdf485324/docs/discovery/durability-tiers-artifact-fsync.md)(調査)
+- [`docs/designs/ruviform-io-migration-issue-139.md`](https://github.com/scarecrow173/audio-lens/blob/ed1623050f9515ed189237aec63fa3ebdf485324/docs/designs/ruviform-io-migration-issue-139.md)(StagedFile 移行
   記録・残存分類)

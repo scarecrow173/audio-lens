@@ -20,21 +20,16 @@ relations:
     generated: []
   implements: []
   implemented-by: []
-  depends-on:
-    - "native-gui-job-run-mount.md"
+  depends-on: []
   blocks: []
   supersedes: []
   superseded-by: []
   related:
-    - "../specs/native-gui-interactive-job-run.md"
-    - "../test-specs/native-gui-interactive-job-run.md"
     - "https://github.com/scarecrow173/ruviform/issues/448"
     - "https://github.com/scarecrow173/ruviform/issues/456"
-  refines:
-    - "native-gui-job-run-mount.md"
+  refines: []
   refined-by: []
-  derives-from:
-    - "../specs/native-gui-interactive-job-run.md"
+  derives-from: []
   derived-by: []
   verifies: []
   verified-by: []
@@ -156,5 +151,5 @@ headless 側は同じ値を `command` に持ち、gpui-test の parity で一致
 
 ## 8. 既存設計の更新
 
-`native-gui-job-run-mount.md` の §3（Job 選択の判断）と §6（Job 操作の範囲）は、RF#448 完了後の状態に合わせて
+[`native-gui-job-run-mount.md`](https://github.com/scarecrow173/audio-lens/blob/ed1623050f9515ed189237aec63fa3ebdf485324/docs/designs/native-gui-job-run-mount.md) の §3（Job 選択の判断）と §6（Job 操作の範囲）は、RF#448 完了後の状態に合わせて
 本 slice で更新する。§8 の ruviform#448 は closed、ruviform#456 を追記する。

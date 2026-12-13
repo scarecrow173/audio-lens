@@ -8,7 +8,6 @@ updated: "2026-10-15"
 owners: []
 relations:
   source:
-    - "../discovery/durability-tiers-artifact-fsync.md"
     - "https://github.com/scarecrow173/audio-lens/issues/55"
   changes:
     added: []
@@ -24,12 +23,10 @@ relations:
   blocks: []
   supersedes: []
   superseded-by: []
-  related:
-    - "../specs/durability-tiered-artifact-writes.md"
+  related: []
   refines: []
   refined-by: []
-  derives-from:
-    - "../discovery/durability-tiers-artifact-fsync.md"
+  derives-from: []
   derived-by: []
   verifies: []
   verified-by: []
@@ -170,8 +167,8 @@ resume すると stage が再実行されるテスト。等級割当: bulk 書�
 
 ## More Information
 
-* `docs/discovery/durability-tiers-artifact-fsync.md` — 呼出点
+* [`docs/discovery/durability-tiers-artifact-fsync.md`](https://github.com/scarecrow173/audio-lens/blob/ed1623050f9515ed189237aec63fa3ebdf485324/docs/discovery/durability-tiers-artifact-fsync.md) — 呼出点
   棚卸しと resume 無検証の確認
-* `docs/specs/durability-tiered-artifact-writes.md` — 要求仕様
-* `docs/discovery/remaining-issues-roadmap.md` — #55 確定決定
+* [`docs/specs/durability-tiered-artifact-writes.md`](https://github.com/scarecrow173/audio-lens/blob/ed1623050f9515ed189237aec63fa3ebdf485324/docs/specs/durability-tiered-artifact-writes.md) — 要求仕様
+* [`docs/discovery/remaining-issues-roadmap.md`](https://github.com/scarecrow173/audio-lens/blob/ed1623050f9515ed189237aec63fa3ebdf485324/docs/discovery/remaining-issues-roadmap.md) — #55 確定決定
   (無条件緩和 + manifest 順序規約)

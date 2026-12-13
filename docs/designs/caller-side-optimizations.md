@@ -15,12 +15,10 @@ relations:
     renamed: []
     moved: []
     generated: []
-  implements:
-    - "../specs/caller-side-optimizations.md"
+  implements: []
   implemented-by: []
   depends-on:
     - "./al-math-vec-primitives.md"
-    - "./observability-foundation.md"
     - "../adr/al-math-vec-primitives-slice-boundary.md"
     - "../adr/simd-reduction-lane-fma.md"
     - "../adr/al-math-api-fft-split-re-im.md"
@@ -29,13 +27,10 @@ relations:
   superseded-by: []
   related:
     - "./al-math-vec-primitives.md"
-    - "./mechanical-caller-cleanup.md"
   refines: []
   refined-by: []
   derives-from:
-    - "../specs/caller-side-optimizations.md"
     - "../adr/caller-side-optimizations-structure.md"
-    - "../discovery/caller-side-optimizations.md"
   derived-by:
     - "../test-specs/caller-side-optimizations.md"
   verifies: []
@@ -49,12 +44,12 @@ relations:
 
 ## Context
 
-spec `../specs/caller-side-optimizations.md`(approved)と ADR
+spec [`../specs/caller-side-optimizations.md`](https://github.com/scarecrow173/audio-lens/blob/ed1623050f9515ed189237aec63fa3ebdf485324/docs/specs/caller-side-optimizations.md)(approved)と ADR
 `../adr/caller-side-optimizations-structure.md`(accepted)で確定した
 3施策(A1 fir_model 畳み込み FFT 化・A3 STFT plan 再利用・A4
 LeastSquares 列指向)を、実装可能な関数名・シグネチャ・ファイル
 マップ・テスト/ベンチ計画に具体化する。棚卸し根拠は
-`../discovery/caller-side-optimizations.md`。
+[`../discovery/caller-side-optimizations.md`](https://github.com/scarecrow173/audio-lens/blob/ed1623050f9515ed189237aec63fa3ebdf485324/docs/discovery/caller-side-optimizations.md)。
 
 契約の権威は上流にある。本設計内の再掲(数値 predicate・
 `from_columns` 契約・plan 所有境界・RSS 非 ridge 契約)が

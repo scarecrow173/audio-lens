@@ -19,7 +19,6 @@ relations:
   implements: []
   implemented-by: []
   depends-on:
-    - "native-gui-waveform-seek-screen.md"
     - "native-gui-spectrogram-analysis-projection.md"
   blocks: []
   supersedes: []
@@ -29,7 +28,6 @@ relations:
   refines: []
   refined-by: []
   derives-from:
-    - "native-gui-waveform-seek-screen.md"
     - "native-gui-spectrogram-analysis-projection.md"
   derived-by: []
   verifies: []

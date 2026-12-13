@@ -16,8 +16,7 @@ relations:
     renamed: []
     moved: []
     generated: []
-  implements:
-    - "../specs/streaming-bandpass-issue-71-p2.md"
+  implements: []
   implemented-by: []
   depends-on: []
   blocks: []
@@ -28,8 +27,7 @@ relations:
     - "./ncc-plan-time-dispatch-issue-71-p3.md"
   refines: []
   refined-by: []
-  derives-from:
-    - "../specs/streaming-bandpass-issue-71-p2.md"
+  derives-from: []
   derived-by: []
   verifies: []
   verified-by: []
@@ -149,6 +147,6 @@ PreparedChannel の契約拡張(遅延評価・内部可変性・スペクトル
 
 ## More Information
 
-* 確定方針: `docs/discovery/reference-analysis-analyze-pair-band-gain.md`
+* 確定方針: [`docs/discovery/reference-analysis-analyze-pair-band-gain.md`](https://github.com/scarecrow173/audio-lens/blob/ed1623050f9515ed189237aec63fa3ebdf485324/docs/discovery/reference-analysis-analyze-pair-band-gain.md)
   (P2 Streaming Bandpass)
 * 調査: `docs/research/issue-71-band-correlation/algorithm-research-report.md`

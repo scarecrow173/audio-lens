@@ -7,8 +7,6 @@ function git(...args) {
 
 // HEAD との差分だけでは checkout 後の検査が空になる。全 index を調べる。
 function isPlanningAsset(path) {
-  // 旧タスクは移行完了までこの1件だけ許可。親フォルダ自体は許可しない。
-  if (path === "docs/tasks/issue-127-obs-noninterference.md") return false;
   // 製品のソースモジュール (archive/reader.rs 等) と資料を区別する。
   if (/^crates\/[^/]+\/(src|tests|benches|examples)\/.+\.rs$/.test(path)) return false;
   if (/^ui\/(src|tests?)\/.+\.[cm]?[jt]sx?$/.test(path)) return false;

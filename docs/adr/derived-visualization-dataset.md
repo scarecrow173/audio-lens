@@ -15,8 +15,7 @@ relations:
     renamed: []
     moved: []
     generated: []
-  implements:
-    - "../specs/visualization-dataset.md"
+  implements: []
   implemented-by: []
   depends-on: []
   blocks: []
@@ -24,15 +23,11 @@ relations:
   superseded-by: []
   related:
     - "analysis-dataset-storage.md"
-    - "../specs/analysis-export.md"
-    - "../specs/audiolens-overview.md"
-    - "../specs/visualization-dataset.md"
     - "immutable-resumable-job.md"
   refines: []
   refined-by:
     - "ruviform-foundation-migration.md"
-  derives-from:
-    - "../discovery/initial-requirements-consolidation.md"
+  derives-from: []
   derived-by: []
   verifies: []
   verified-by: []
@@ -52,7 +47,7 @@ metadata:
 > `al-gui` + `ruviform-viz` が担う(Ruviform #156/#157)。可搬 export
 > は表示責務から分離され `al-dataset::export` が所有する。移行判断
 > の記録は
-> [`viz-export-verification.md`](../evidence/viz-export-verification.md)
+> [`viz-export-verification.md`](https://github.com/scarecrow173/audio-lens/blob/ed1623050f9515ed189237aec63fa3ebdf485324/docs/evidence/viz-export-verification.md)
 > を参照。以下は歴史的記録として残す。
 
 # 可視化を派生データセットとして分離する
@@ -134,6 +129,6 @@ visualization builder が保存済み Analysis Dataset だけから再現
 
 ## More Information
 
-可視化データの要件は `../specs/visualization-dataset.md`、
-派生元のデータセット契約は `../specs/analysis-dataset.md`、
-可搬性は `../specs/analysis-export.md` を参照。
+可視化データの要件は [`../specs/visualization-dataset.md`](https://github.com/scarecrow173/audio-lens/blob/ed1623050f9515ed189237aec63fa3ebdf485324/docs/specs/visualization-dataset.md)、
+派生元のデータセット契約は [`../specs/analysis-dataset.md`](https://github.com/scarecrow173/audio-lens/blob/ed1623050f9515ed189237aec63fa3ebdf485324/docs/specs/analysis-dataset.md)、
+可搬性は [`../specs/analysis-export.md`](https://github.com/scarecrow173/audio-lens/blob/ed1623050f9515ed189237aec63fa3ebdf485324/docs/specs/analysis-export.md) を参照。

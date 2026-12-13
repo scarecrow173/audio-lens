@@ -16,21 +16,18 @@ relations:
     renamed: []
     moved: []
     generated: []
-  implements:
-    - "../specs/native-gui-workspace-tabs-selection.md"
+  implements: []
   implemented-by: []
   depends-on:
     - "../designs/native-gui-tabs-selection.md"
   blocks: []
   supersedes: []
   superseded-by: []
-  related:
-    - "../test-specs/native-gui-workspace-tabs-selection.md"
+  related: []
   refines:
     - "../designs/native-gui-tabs-selection.md"
   refined-by: []
-  derives-from:
-    - "../specs/native-gui-workspace-tabs-selection.md"
+  derives-from: []
   derived-by: []
   verifies: []
   verified-by: []

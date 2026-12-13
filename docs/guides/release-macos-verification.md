@@ -24,7 +24,6 @@ relations:
   superseded-by: []
   related:
     - "../designs/full-ci-ci-summary-issue-158.md"
-    - "../designs/audiolens-independent-ci.md"
   refines: []
   refined-by: []
   derives-from: []

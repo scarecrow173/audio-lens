@@ -8,8 +8,7 @@ updated: "2026-10-11"
 owners:
   - "scarecrow173"
 relations:
-  source:
-    - "../discovery/observability-foundation-logging-and-profiling.md"
+  source: []
   changes:
     added: []
     modified: []
@@ -24,15 +23,12 @@ relations:
   supersedes: []
   superseded-by: []
   related:
-    - "../specs/observability-foundation.md"
     - "observability-dedicated-crate.md"
     - "logging-sink-format-activation-contract.md"
   refines: []
   refined-by: []
-  derives-from:
-    - "../discovery/observability-foundation-logging-and-profiling.md"
-  derived-by:
-    - "../designs/observability-foundation.md"
+  derives-from: []
+  derived-by: []
   verifies: []
   verified-by: []
   references: []
@@ -207,11 +203,11 @@ Chosen option: "manifest 永続化 + tracing event 両方", because
 
 ## More Information
 
-* 確定経緯: `docs/discovery/observability-foundation-logging-and-profiling.md`
+* 確定経緯: [`docs/discovery/observability-foundation-logging-and-profiling.md`](https://github.com/scarecrow173/audio-lens/blob/ed1623050f9515ed189237aec63fa3ebdf485324/docs/discovery/observability-foundation-logging-and-profiling.md)
   の D7(L2 計時の出力先)と「確認済み(構造化永続先)」
 * 計時注入点: `crates/al-job/src/runner.rs` の
   `StageRunner::execute`
 * manifest スキーマ: `crates/al-job/src/manifest.rs` の
   `StageRecord`
 * export package の同梱境界: `crates/al-viz/src/package.rs`
-* 実施スコープ: `docs/specs/observability-foundation.md`
+* 実施スコープ: [`docs/specs/observability-foundation.md`](https://github.com/scarecrow173/audio-lens/blob/ed1623050f9515ed189237aec63fa3ebdf485324/docs/specs/observability-foundation.md)

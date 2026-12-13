@@ -8,7 +8,6 @@ updated: "2026-10-04"
 owners: []
 relations:
   source:
-    - "../discovery/video-av-feature-gaps.md"
     - "../adr/implementation-stack.md"
 
   changes:
@@ -29,7 +28,6 @@ relations:
   refined-by:
     - "ruviform-foundation-migration.md"
   derives-from:
-    - "../discovery/video-av-feature-gaps.md"
     - "../adr/implementation-stack.md"
 
   derived-by: []
@@ -118,5 +116,5 @@ because 外部依存なしに決定的な映像特徴を実装でき、既存の
 ## More Information
 
 * GitHub issue #11
-* `docs/discovery/video-av-feature-gaps.md`
+* [`docs/discovery/video-av-feature-gaps.md`](https://github.com/scarecrow173/audio-lens/blob/ed1623050f9515ed189237aec63fa3ebdf485324/docs/discovery/video-av-feature-gaps.md)
 * `crates/al-media/src/avi.rs`

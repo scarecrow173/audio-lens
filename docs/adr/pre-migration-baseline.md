@@ -10,7 +10,6 @@ owners:
 relations:
   source:
     - "https://github.com/scarecrow173/audio-lens/issues/98"
-    - "../discovery/pre-migration-baseline-issue-98.md"
   changes:
     added: []
     modified: []
@@ -25,14 +24,12 @@ relations:
   supersedes: []
   superseded-by: []
   related:
-    - "../specs/pre-migration-baseline-golden.md"
     - "../specs/validation-strategy.md"
     - "stage-timing-manifest-persistence.md"
     - "measurement-over-verdict.md"
   refines: []
   refined-by: []
-  derives-from:
-    - "../discovery/pre-migration-baseline-issue-98.md"
+  derives-from: []
   derived-by: []
   verifies: []
   verified-by: []
@@ -432,8 +429,8 @@ Visualization Dataset・export HTML は #105/#106 で廃止予定の
 
 ## More Information
 
-* spec: `docs/specs/pre-migration-baseline-golden.md`
-* 調査: `docs/discovery/pre-migration-baseline-issue-98.md`
+* spec: [`docs/specs/pre-migration-baseline-golden.md`](https://github.com/scarecrow173/audio-lens/blob/ed1623050f9515ed189237aec63fa3ebdf485324/docs/specs/pre-migration-baseline-golden.md)
+* 調査: [`docs/discovery/pre-migration-baseline-issue-98.md`](https://github.com/scarecrow173/audio-lens/blob/ed1623050f9515ed189237aec63fa3ebdf485324/docs/discovery/pre-migration-baseline-issue-98.md)
 * 関連 ADR: `docs/adr/stage-timing-manifest-persistence.md`
   (stage 計時の記録面)、`docs/adr/measurement-over-verdict.md`
   (判定ではなく観測を残す方針)

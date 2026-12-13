@@ -119,3 +119,9 @@ mise run setup          # APM 依存の復元(apm install)
 
 Coding Agent を使う場合は `AGENTS.md`(agent 向け指示)も参照
 してください。
+
+## 判断・運用・検証の参照先
+
+[運用](docs/guides/README.md) · [判断記録](docs/adr/README.md) · [設計境界](docs/designs/README.md) · [受入条件](docs/specs/README.md) · [再検証](docs/test-specs/README.md) · [検証の注意点](docs/knowledge/README.md) · [開発方針](POLICIES.md)
+
+外部ライセンスと性能上の判断：[帯域相関の比較](docs/research/issue-71-band-correlation/algorithm-research-report.md) · [OSS の制約](docs/research/issue-71-band-correlation/oss-deep-dive.md) · [SIMD 選定](docs/research/simd-arithmetic-crates/final-report.md)

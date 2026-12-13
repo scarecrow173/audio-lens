@@ -8,8 +8,7 @@ updated: "2026-10-12"
 owners:
   - "scarecrow173"
 relations:
-  source:
-    - "../discovery/al-math-simd-reduction.md"
+  source: []
   changes:
     added: []
     modified: []
@@ -25,14 +24,12 @@ relations:
   supersedes: []
   superseded-by: []
   related:
-    - "../specs/al-math-vec-primitives.md"
     - "al-math-vec-primitives-slice-boundary.md"
     - "al-math-api-fft-split-re-im.md"
     - "locate-argmax-ambiguity-representation.md"
   refines: []
   refined-by: []
-  derives-from:
-    - "../discovery/al-math-simd-reduction.md"
+  derives-from: []
   derived-by:
     - "../designs/al-math-vec-primitives.md"
   verifies: []
@@ -54,7 +51,7 @@ metadata:
 
 `al_math::vec` のベクトルプリミティブを SIMD 化するにあたり、
 reduction(Σx²、Σa·b 等の総和)の加算順序ポリシーを決める必要が
-ある。これは `docs/specs/al-math-api-boundary.md` の Deferred
+ある。これは [`docs/specs/al-math-api-boundary.md`](https://github.com/scarecrow173/audio-lens/blob/ed1623050f9515ed189237aec63fa3ebdf485324/docs/specs/al-math-api-boundary.md) の Deferred
 Design Concerns で「reduction 順序ポリシー(lane 単位 reduce の
 許容)を決定する必要がある」と未決のまま明示された論点。
 
@@ -212,8 +209,8 @@ Chosen option: "案A", because レーン並列+積和融合で最大の性能が
 ## More Information
 
 * 確定経緯・数値影響の確認(ulp 級差、golden は位置比較、
-  ゲート閾値との桁差): `docs/discovery/al-math-simd-reduction.md`
-* 実施スコープ・受入基準: `docs/specs/al-math-vec-primitives.md`
+  ゲート閾値との桁差): [`docs/discovery/al-math-simd-reduction.md`](https://github.com/scarecrow173/audio-lens/blob/ed1623050f9515ed189237aec63fa3ebdf485324/docs/discovery/al-math-simd-reduction.md)
+* 実施スコープ・受入基準: [`docs/specs/al-math-vec-primitives.md`](https://github.com/scarecrow173/audio-lens/blob/ed1623050f9515ed189237aec63fa3ebdf485324/docs/specs/al-math-vec-primitives.md)
 * 公開境界・消費経路:
   `docs/adr/al-math-vec-primitives-slice-boundary.md`
 * 上位決定: `docs/adr/simd-arithmetic-pulp.md`(pulp の dispatch

@@ -8,7 +8,6 @@ updated: "2026-10-04"
 owners: []
 relations:
   source:
-    - "../discovery/container-coverage-gaps.md"
     - "../adr/implementation-stack.md"
 
   changes:
@@ -29,7 +28,6 @@ relations:
   refined-by:
     - "ruviform-foundation-migration.md"
   derives-from:
-    - "../discovery/container-coverage-gaps.md"
     - "../adr/implementation-stack.md"
 
   derived-by: []
@@ -117,5 +115,5 @@ MP4 fixture でトラック/タイミング観測が記録され、コーデッ�
 ## More Information
 
 * GitHub issue #3
-* `docs/discovery/container-coverage-gaps.md`
+* [`docs/discovery/container-coverage-gaps.md`](https://github.com/scarecrow173/audio-lens/blob/ed1623050f9515ed189237aec63fa3ebdf485324/docs/discovery/container-coverage-gaps.md)
 * `crates/al-media/src/format.rs`
