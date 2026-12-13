@@ -1,0 +1,155 @@
+{
+  "schema": "al274-next-boundary-ledger/v1",
+  "slice_type": "analysis-only",
+  "round": 2,
+  "base_head_sha": "cb618eadbac79079a7017c35d0765a5e41cd4606",
+  "base_note": "PR #446 merge commit; origin/main fetched and confirmed equal before branching",
+  "prior_analysis": {
+    "pr": 444,
+    "evidence_dir": "evidence/al274-next-boundary/",
+    "selected_slice": "wav-decode-shape-enum-wider",
+    "implemented_by_pr": 446,
+    "outcome": "channels×frames product≤8 grid complete (20 pairs), 6 proofs Pass, post-revert 821644ms / max RSS 1892828KiB"
+  },
+  "selected_next_slice": {
+    "name": "wav-decode-bounded-length",
+    "name_status": "proposed (implementation slice may adjust)",
+    "status": "recommended-not-implemented",
+    "property": "WAV-PCM-CONV-007",
+    "domain": "decode_samples Ok path, mono fmt (channels=1, block_align=width), symbolic bounded sample count 0..=K (K=12 proposed) via exact reparameterization, 8-value byte alphabet; plus reject-path mid-frame rejection for symbolic non-aligned length across frame_bytes {w,2w,3w}",
+    "harness_split": "6 layout-major Ok proofs + 1 reject proof = 7 proofs, 1 group",
+    "post_slice_coverage": "arbitrary bounded sample count for mono block_align=w + arbitrary-length mid-frame rejection for block_align {w,2w,3w}; channels>=2 Ok-path and product>8 multi-channel shapes remain residual",
+    "estimates_not_measurements": {
+      "feasibility": "unmeasured new pattern (symbolic-capacity Vec, symbolic-trip chunks_exact/oracle loops); canary-first mandatory",
+      "reference_points": {
+        "wav_decode_shape_wider_post_revert_total_ms": 821644,
+        "wav_decode_shape_wider_post_revert_max_rss_kb": 1892828,
+        "mp4_c6_bounded_len16_ms": 246519,
+        "mp4_c6_bounded_len16_rss_kb": 3944700
+      },
+      "budget": "600000 ms per proof / 4194304 KiB per proof",
+      "canary_plan": "AL_KANI_HARNESSES subset of heaviest 3 (float64 storage, float32 oracle, width16/24) before full lane; shrink ladder K=12->10->9 then reject-only + measured-infeasible; fallback to product 9..=10 band if Ok-path infeasible"
+    }
+  },
+  "band_continuation_assessment": {
+    "question": "product>8 band continuation feasibility",
+    "verdict": "feasible for ~1 more band but not recommended",
+    "product_9_10_band": {
+      "shapes": 7,
+      "samples_per_group": 67,
+      "storage_bytes": "40 (layouts 0-4) / 80 (f64)",
+      "est_max_rss_gib": "2.6-2.9",
+      "est_feasibility": "within budget, headroom ~30-40%"
+    },
+    "product_11_12_band": {
+      "shapes": 8,
+      "samples_per_group": 94,
+      "est_max_rss_gib": "3.7-3.9",
+      "est_feasibility": "at/over 4GiB budget - likely last"
+    },
+    "rationale": "asymptotic grid never completes; diminishing returns (channels>=9 unrealistic, decode path shape-agnostic); RSS ceiling within 1-2 bands"
+  },
+  "excluded_candidates": [
+    {
+      "candidate": "symbolic fmt fields",
+      "verdict": "excluded",
+      "reason": "slice19 measured 5 configs + 2 solver variants all over 600s budget; symbolic is_multiple_of(block_align) divisor; no new evidence since"
+    },
+    {
+      "candidate": "unsupported fmt decode_samples integration rejection",
+      "verdict": "excluded",
+      "reason": "slice19 measured 2 configs over 600s / ~4.6GiB; into_media_error format! String reason is irreducible; accept判定 owned by wav_pcm_layout_validation_exact, reason text by native test"
+    },
+    {
+      "candidate": "full byte domain (256 values)",
+      "verdict": "excluded",
+      "reason": "scalar wav_pcm_*_sample_exact proofs already cover all bit patterns; alphabet^data_len selector growth vs thin marginal value"
+    },
+    {
+      "candidate": "parser whole-call integration",
+      "verdict": "excluded",
+      "reason": "legacy decode_wav_never_panics_* timed out 1265s/1500s; bounded whole-call is a new large harness, not minimal"
+    },
+    {
+      "candidate": "writer/round-trip residuals",
+      "verdict": "excluded",
+      "reason": "separate property WAV-ROUNDTRIP-010; f64 extension measured-infeasible; group max RSS already ~3.39GiB (~85% of budget); contains product contract gaps (PcmU8/PcmS8 writer, transparent transfer API) needing separate proposals"
+    }
+  ],
+  "deferred_candidates": [],
+  "fallback_candidates": [
+    {
+      "candidate": "product 9..=10 shape band (wav-decode-shape-enum-widest)",
+      "verdict": "fallback-not-recommended",
+      "reason": "feasible by extrapolation (~2.6-2.9GiB est RSS) but asymptotic grid, diminishing returns, RSS ceiling within 1-2 bands; use only if bounded-length canary fails"
+    }
+  ],
+  "separate_proposals_not_implemented": [
+    "decode_samples symbolic fmt/data-length generalization may require production structure changes (fmt validation vs decode split or verification-only wrapper) - contract change, outside this task (carried from PR #444)",
+    "PcmU8/PcmS8 writer encode variants absent from WavEncoding - product decision",
+    "transparent (no-conversion) transfer API absent - product design + connection verification"
+  ],
+  "artifacts": [
+    "boundary-analysis.md",
+    "verification.md",
+    "actions.jsonl",
+    "environment.txt",
+    "cost-smoke.log",
+    "validate-matrix.log",
+    "pr-body.md",
+    "ledger.json"
+  ],
+  "checks": [
+    { "check": "mise run setup", "exit": 0, "result": "Pass" },
+    {
+      "check": "mise run measure-formal-cost-smoke",
+      "exit": 0,
+      "result": "Pass",
+      "detail": "print-plan only; 110 groups, 227 members, errors:[]"
+    },
+    {
+      "check": "node evidence/al274-kani-coverage-matrix/validate-matrix.mjs",
+      "exit": 0,
+      "result": "Pass",
+      "detail": "canonical=246 local=227 legacy=19 spike_excluded=12 proptest=14 deterministic=23 properties=30 unchanged"
+    },
+    { "check": "git diff --check", "exit": 0, "result": "Pass" },
+    { "check": "prek run --files (new evidence)", "exit": 0, "result": "Pass" },
+    {
+      "check": "Kani lanes / Rust build/test",
+      "exit": null,
+      "result": "NotRun",
+      "reason": "docs/evidence-only slice; no production/test/proof/runner/matrix changes per verify-workspace"
+    }
+  ],
+  "referenced_pr446_evidence": {
+    "post_revert_total_ms": 821644,
+    "post_revert_max_rss_kb": 1892828,
+    "per_proof": {
+      "wav_decode_samples_shape_wider_width8_bounded_exact": {
+        "elapsed_ms": 60601,
+        "max_rss_kb": 961724
+      },
+      "wav_decode_samples_shape_wider_width16_bounded_exact": {
+        "elapsed_ms": 67816,
+        "max_rss_kb": 1440200
+      },
+      "wav_decode_samples_shape_wider_width24_bounded_exact": {
+        "elapsed_ms": 81499,
+        "max_rss_kb": 1811216
+      },
+      "wav_decode_samples_shape_wider_width32_bounded_exact": {
+        "elapsed_ms": 150513,
+        "max_rss_kb": 1892828
+      },
+      "wav_decode_samples_shape_wider_float32_bounded_exact": {
+        "elapsed_ms": 270551,
+        "max_rss_kb": 1311316
+      },
+      "wav_decode_samples_shape_wider_float64_bounded_exact": {
+        "elapsed_ms": 190664,
+        "max_rss_kb": 938684
+      }
+    }
+  }
+}
