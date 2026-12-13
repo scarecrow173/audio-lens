@@ -14,6 +14,7 @@
 
 pub mod command;
 pub mod desktop;
+pub mod job_create_draft;
 pub mod preferences;
 pub mod service;
 pub mod theme;

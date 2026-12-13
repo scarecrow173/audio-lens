@@ -8,7 +8,7 @@ mod common;
 use std::path::PathBuf;
 use std::time::Duration;
 
-use al_core::JobId;
+use al_core::{InputId, JobId};
 use al_gui::AlGuiService;
 use al_gui::command;
 use al_gui::view::desktop::TAB_COUNT;
@@ -227,18 +227,40 @@ fn job_cancel_op_is_routed() {
 }
 
 fn command_params(target: &str, action: &str, params: Value) -> Value {
+    command_params_with_control(target, "job-table", action, params)
+}
+
+fn command_params_with_control(
+    target: &str,
+    control_id: &str,
+    action: &str,
+    params: Value,
+) -> Value {
     json!({
         "command_id": "c",
         "expect_receipt": true,
         "intent": {
             "kind": "action",
             "target": target,
-            "control_id": "job-table",
+            "control_id": control_id,
             "sequence": 1,
             "action": action,
             "params": params,
         },
     })
+}
+
+fn form_input_command(row: usize, field: &str, value: &str) -> Value {
+    command_params_with_control(
+        command::JOB_CREATE_TARGET,
+        &command::job_create_input_key(row, field),
+        command::ACTION_JOB_CREATE_SET_FIELD,
+        json!({"value": value}),
+    )
+}
+
+fn form_command(control_id: &str, action: &str, params: Value) -> Value {
+    command_params_with_control(command::JOB_CREATE_TARGET, control_id, action, params)
 }
 
 fn gesture_params(kind: &str, target: &str, plain: f64) -> Value {
@@ -323,6 +345,182 @@ fn command_resume_starts_the_job_and_replies_accepted() {
     let (_, state, data, error) = wait_job(&mut rt);
     assert_eq!(state, JobState::Finished, "resume failed: {error:?}");
     assert_eq!(data.unwrap()["job_id"], job_id.as_str());
+}
+
+#[test]
+fn command_job_create_fields_accumulate_a_draft_and_run() {
+    let dir = temp_dir("command-job-create-run");
+    let base = dir.join("jobs");
+    let wav = wav_path(&dir);
+    let second_wav = dir.join("second.wav");
+    std::fs::copy(&wav, &second_wav).unwrap();
+    let config = dir.join("config.json");
+    std::fs::write(&config, r#"{"form_marker": true}"#).unwrap();
+    let input_id = InputId::new();
+    let mut rt = service_runtime(&base);
+
+    let added = call_ok(
+        &mut rt,
+        "f-add",
+        command::COMMAND_INTENT_OP,
+        form_command(
+            command::JOB_CREATE_ADD_INPUT_KEY,
+            command::ACTION_JOB_CREATE_ADD_INPUT,
+            json!(null),
+        ),
+    );
+    assert_eq!(added["status"], "applied");
+    assert_eq!(added["input_count"], 2);
+
+    for (id, command_params) in [
+        (
+            "f-path0",
+            form_input_command(0, "path", &wav.display().to_string()),
+        ),
+        ("f-role0", form_input_command(0, "role", "capture_bug")),
+        (
+            "f-id0",
+            form_input_command(0, "input_id", input_id.as_str()),
+        ),
+        (
+            "f-path1",
+            form_input_command(1, "path", &second_wav.display().to_string()),
+        ),
+        ("f-role1", form_input_command(1, "role", "source_asset")),
+        (
+            "f-stages",
+            form_command(
+                command::JOB_CREATE_STAGES_KEY,
+                command::ACTION_JOB_CREATE_SET_FIELD,
+                json!({"value": "ingest"}),
+            ),
+        ),
+        (
+            "f-config",
+            form_command(
+                command::JOB_CREATE_CONFIG_KEY,
+                command::ACTION_JOB_CREATE_SET_FIELD,
+                json!({"value": config.display().to_string()}),
+            ),
+        ),
+    ] {
+        let data = call_ok(&mut rt, id, command::COMMAND_INTENT_OP, command_params);
+        assert_eq!(data["status"], "applied", "{id}");
+    }
+
+    let spawn = call_ok(
+        &mut rt,
+        "f-run",
+        command::COMMAND_INTENT_OP,
+        form_command(
+            command::JOB_CREATE_RUN_KEY,
+            command::ACTION_JOB_CREATE_RUN,
+            json!(null),
+        ),
+    );
+    assert!(spawn.get("job").and_then(Value::as_u64).is_some());
+    assert!(spawn.get("status").is_none(), "run ack carries no status");
+    let (_, state, data, error) = wait_job(&mut rt);
+    assert_eq!(
+        state,
+        JobState::Finished,
+        "job create run failed: {error:?}"
+    );
+    let job_id = data.unwrap()["job_id"].as_str().unwrap().to_string();
+
+    let inspected = call_ok(
+        &mut rt,
+        "f-inspect",
+        "al.job.inspect",
+        json!({"job_id": job_id}),
+    );
+    let manifest = &inspected["manifest"];
+    assert_eq!(manifest["inputs"].as_array().unwrap().len(), 2);
+    assert_eq!(manifest["inputs"][0]["input_id"], input_id.as_str());
+    assert_eq!(manifest["inputs"][0]["role"], "capture_bug");
+    assert_eq!(manifest["inputs"][1]["role"], "source_asset");
+    let stages = manifest["stages"].as_array().unwrap();
+    assert_eq!(stages.len(), 1);
+    assert_eq!(stages[0]["stage"], "ingest");
+    assert_eq!(stages[0]["status"], "completed");
+    assert_eq!(manifest["config"]["form_marker"], true);
+
+    std::fs::remove_dir_all(&dir).ok();
+}
+
+#[test]
+fn command_job_create_rejects_invalid_role_stage_input_id_and_incomplete_draft() {
+    let dir = temp_dir("command-job-create-invalid");
+    let base = dir.join("jobs");
+    let wav = wav_path(&dir);
+    let mut rt = service_runtime(&base);
+
+    let err = call_err(
+        &mut rt,
+        "i-run-empty",
+        command::COMMAND_INTENT_OP,
+        form_command(
+            command::JOB_CREATE_RUN_KEY,
+            command::ACTION_JOB_CREATE_RUN,
+            json!(null),
+        ),
+    );
+    assert_eq!(err.code, codes::INVALID_PARAMS);
+    assert!(err.message.contains("path is required"), "{}", err.message);
+
+    let data = call_ok(
+        &mut rt,
+        "i-path",
+        command::COMMAND_INTENT_OP,
+        form_input_command(0, "path", &wav.display().to_string()),
+    );
+    assert_eq!(data["status"], "applied");
+
+    for (id, command_params, expected) in [
+        (
+            "i-role",
+            form_input_command(0, "role", "source_reference"),
+            "unknown input role",
+        ),
+        (
+            "i-id",
+            form_input_command(0, "input_id", "not-an-input-id"),
+            "invalid input_id",
+        ),
+        (
+            "i-row",
+            form_input_command(7, "path", &wav.display().to_string()),
+            "outside 1 rows",
+        ),
+        (
+            "i-stages",
+            form_command(
+                command::JOB_CREATE_STAGES_KEY,
+                command::ACTION_JOB_CREATE_SET_FIELD,
+                json!({"value": "ingest,nope"}),
+            ),
+            "unknown stage",
+        ),
+    ] {
+        let err = call_err(&mut rt, id, command::COMMAND_INTENT_OP, command_params);
+        assert_eq!(err.code, codes::INVALID_PARAMS, "{id}");
+        assert!(err.message.contains(expected), "{id}: {}", err.message);
+    }
+
+    // 不正 role は draft を書き換えないため、run は role 不足を正直に返す。
+    let err = call_err(
+        &mut rt,
+        "i-run-invalid",
+        command::COMMAND_INTENT_OP,
+        form_command(
+            command::JOB_CREATE_RUN_KEY,
+            command::ACTION_JOB_CREATE_RUN,
+            json!(null),
+        ),
+    );
+    assert!(err.message.contains("role is required"), "{}", err.message);
+
+    std::fs::remove_dir_all(&dir).ok();
 }
 
 #[test]

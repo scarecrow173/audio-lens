@@ -12,6 +12,7 @@ pub mod analysis_screen;
 pub mod dataset;
 pub mod desktop;
 pub mod job;
+pub mod job_create;
 pub mod run_screen;
 pub mod screen;
 pub mod source;
@@ -20,9 +21,9 @@ pub mod workspace;
 use std::fmt;
 
 use ruviform_ui::view::{
-    A11ySpec, ButtonSpec, CellValue, ComponentKey, ComponentSpec, ComponentVisualState, LabelSpec,
-    MAX_TABLE_ROWS, PanelSpec, TabSpec, TableSelectionSpec, TableSpec, TabsSelectionSpec, TabsSpec,
-    ViewSpec,
+    A11ySpec, ButtonSpec, CellValue, ComponentKey, ComponentSpec, ComponentVisualState, InputSpec,
+    InputValueSpec, LabelSpec, MAX_TABLE_ROWS, PanelSpec, TabSpec, TableSelectionSpec, TableSpec,
+    TabsSelectionSpec, TabsSpec, ViewSpec,
 };
 
 /// view model の写像/開放エラー。
@@ -171,6 +172,26 @@ pub(crate) fn button(
         target: target.to_string(),
         action: action.to_string(),
         params,
+        visual: ComponentVisualState::default(),
+        a11y: A11ySpec::default(),
+    })
+}
+
+/// Text input component。submit 時に `param` 名で入力文字列を送る。
+pub(crate) fn input(
+    key: &str,
+    label: &str,
+    target: &str,
+    action: &str,
+    param: &str,
+) -> ComponentSpec {
+    ComponentSpec::Input(InputSpec {
+        key: ComponentKey::from(key),
+        label: label.to_string(),
+        target: target.to_string(),
+        action: action.to_string(),
+        param: param.to_string(),
+        value: InputValueSpec::Text,
         visual: ComponentVisualState::default(),
         a11y: A11ySpec::default(),
     })

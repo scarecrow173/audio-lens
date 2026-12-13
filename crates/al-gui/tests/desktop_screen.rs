@@ -1,15 +1,16 @@
-//! AL-G4: al-desktop の root 画面(Jobs・Run・Dataset の Tabs)の射影を実 job で
-//! 検証する。`JobService::run` で作った job を base_dir に置き、Fake 層
-//! (`ViewHost`)へ mount して tab の構造・Job 一覧・Run 結果・Dataset 画面を確かめる。
+//! AL-G4: al-desktop の root 画面(Jobs・Run・Dataset・新規ジョブの Tabs)の射影を
+//! 実 job で検証する。`JobService::run` で作った job を base_dir に置き、Fake 層
+//! (`ViewHost`)へ mount して tab の構造・Job 一覧・Run 結果・Dataset 画面・Job 作成 form を確かめる。
 
 mod common;
 
 use al_core::{JobId, StageKind};
 use al_gui::command;
 use al_gui::view::desktop::{
-    CANCEL_KEY, DATASET_TAB_KEY, DESKTOP_KEY, JOBS_TAB_KEY, RESUME_KEY, RUN_TAB_KEY, TAB_COUNT,
-    desktop_screen,
+    CANCEL_KEY, DATASET_TAB_KEY, DESKTOP_KEY, JOB_CREATE_TAB_KEY, JOBS_TAB_KEY, RESUME_KEY,
+    RUN_TAB_KEY, TAB_COUNT, desktop_screen, desktop_screen_with_form,
 };
+use al_gui::view::job_create::{JOB_CREATE_PANEL_KEY, JobCreateProjection};
 use al_gui::view::run_screen::{JOBS_KEY, RUN_STATUS_KEY, STAGES_KEY};
 use al_gui::view::screen::SPECTROGRAM_KEY;
 use al_gui::view::workspace::{WORKSPACE_KEY, WORKSPACE_TAB_COUNT};
@@ -19,8 +20,8 @@ use al_testkit::temp::TempDir;
 use common::{JOB_STAGES, make_job};
 use ruviform_ui::dock::ViewInstanceId;
 use ruviform_ui::view::{
-    AttachEpochAllocator, CellValue, ComponentKey, ComponentSpec, TabsSpec, ViewEvent, ViewHost,
-    ViewSpec,
+    A11ySpec, AttachEpochAllocator, CellValue, ComponentKey, ComponentSpec, ComponentVisualState,
+    InputSpec, InputValueSpec, PanelSpec, TabsSpec, ViewEvent, ViewHost, ViewSpec,
 };
 use serde_json::json;
 
@@ -76,14 +77,22 @@ fn setup() -> (TempDir, std::path::PathBuf, JobId) {
 }
 
 #[test]
-fn desktop_mounts_jobs_run_and_dataset_tabs_for_the_selected_job() {
+fn desktop_mounts_jobs_run_dataset_and_job_create_tabs_for_the_selected_job() {
     let (_dir, base, job_id) = setup();
     let view = desktop_screen(Some(&base), Some(&job_id));
 
     let tabs = root_tabs(&view);
     assert_eq!(tabs.key, ComponentKey::from(DESKTOP_KEY));
     let keys: Vec<&str> = tabs.tabs.iter().map(|t| t.key.0.as_str()).collect();
-    assert_eq!(keys, [JOBS_TAB_KEY, RUN_TAB_KEY, DATASET_TAB_KEY]);
+    assert_eq!(
+        keys,
+        [
+            JOBS_TAB_KEY,
+            RUN_TAB_KEY,
+            DATASET_TAB_KEY,
+            JOB_CREATE_TAB_KEY
+        ]
+    );
 
     let host = mount(&view);
     for key in keys {
@@ -174,6 +183,155 @@ fn without_base_dir_every_tab_reports_the_missing_base() {
         );
     }
     mount(&view);
+}
+
+#[test]
+fn job_create_tab_mounts_inputs_validation_label_and_run_controls_without_base_dir() {
+    let view = desktop_screen(None, None);
+    let tabs = root_tabs(&view);
+    let form = tab(tabs, JOB_CREATE_TAB_KEY);
+    let ComponentSpec::Panel(panel) = form else {
+        panic!("job create must be a panel");
+    };
+    assert_eq!(panel.key, ComponentKey::from(JOB_CREATE_PANEL_KEY));
+    assert_eq!(
+        label_text(child(form, command::JOB_CREATE_VALIDATION_KEY)),
+        ""
+    );
+
+    for key in [
+        command::job_create_input_key(0, "path"),
+        command::job_create_input_key(0, "role"),
+        command::job_create_input_key(0, "input_id"),
+        command::JOB_CREATE_STAGES_KEY.to_string(),
+        command::JOB_CREATE_CONFIG_KEY.to_string(),
+    ] {
+        assert!(
+            matches!(child(form, &key), ComponentSpec::Input(input) if input.target == command::JOB_CREATE_TARGET && input.action == command::ACTION_JOB_CREATE_SET_FIELD),
+            "{key}"
+        );
+    }
+    let ComponentSpec::Button(add) = child(form, command::JOB_CREATE_ADD_INPUT_KEY) else {
+        panic!("add input must be a button");
+    };
+    assert_eq!(add.target, command::JOB_CREATE_TARGET);
+    assert_eq!(add.action, command::ACTION_JOB_CREATE_ADD_INPUT);
+    let ComponentSpec::Button(run) = child(form, command::JOB_CREATE_RUN_KEY) else {
+        panic!("run must be a button");
+    };
+    assert_eq!(run.target, command::JOB_CREATE_TARGET);
+    assert_eq!(run.action, command::ACTION_JOB_CREATE_RUN);
+
+    let host = mount(&view);
+    for key in [
+        command::job_create_input_key(0, "path"),
+        command::JOB_CREATE_STAGES_KEY.to_string(),
+        command::JOB_CREATE_RUN_KEY.to_string(),
+        command::JOB_CREATE_VALIDATION_KEY.to_string(),
+    ] {
+        assert!(
+            host.observe(&ComponentKey::from(key.as_str()))
+                .expect("form component")
+                .mounted,
+            "{key}"
+        );
+    }
+}
+
+#[test]
+fn job_create_projection_controls_row_count_and_validation_text() {
+    let form = JobCreateProjection {
+        input_count: 2,
+        validation: "unknown input role".to_string(),
+    };
+    let view = desktop_screen_with_form(None, None, &al_gui::TimelineNavigation::default(), &form);
+    let tabs = root_tabs(&view);
+    let form_tab = tab(tabs, JOB_CREATE_TAB_KEY);
+    assert_eq!(
+        label_text(child(form_tab, command::JOB_CREATE_VALIDATION_KEY)),
+        "unknown input role"
+    );
+    assert!(matches!(
+        child(form_tab, &command::job_create_input_key(1, "path")),
+        ComponentSpec::Input(_)
+    ));
+    let ComponentSpec::Panel(panel) = form_tab else {
+        panic!("job create must be a panel");
+    };
+    assert!(
+        !panel
+            .children
+            .iter()
+            .any(|c| c.key()
+                == &ComponentKey::from(command::job_create_input_key(2, "path").as_str())),
+        "projection input_count=2 must not mount a third row"
+    );
+}
+
+#[test]
+fn job_create_input_submission_emits_the_service_field_command() {
+    let view = desktop_screen(None, None);
+    let mut host = mount(&view);
+    host.drain_events();
+    let key_string = command::job_create_input_key(0, "role");
+    let key = ComponentKey::from(key_string.as_str());
+    host.submit_input(host.generation(), &key, "capture_bug")
+        .expect("submit role");
+
+    let intents: Vec<serde_json::Value> = host
+        .drain_events()
+        .into_iter()
+        .filter_map(|e| match e {
+            ViewEvent::Intent { intent, .. } => Some(serde_json::to_value(intent).expect("json")),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(intents.len(), 1);
+    assert_eq!(intents[0]["target"], command::JOB_CREATE_TARGET);
+    assert_eq!(intents[0]["control_id"], key_string);
+    assert_eq!(intents[0]["action"], command::ACTION_JOB_CREATE_SET_FIELD);
+    assert_eq!(intents[0]["params"], json!({ "value": "capture_bug" }));
+}
+
+#[test]
+fn viewhost_submit_input_parse_rejection_emits_no_command() {
+    let numeric_probe = ViewSpec {
+        root: ComponentSpec::Panel(PanelSpec {
+            key: ComponentKey::from("numeric-probe-panel"),
+            title: None,
+            children: vec![ComponentSpec::Input(InputSpec {
+                key: ComponentKey::from("numeric-probe"),
+                label: "numeric probe".to_string(),
+                target: "test.numeric".to_string(),
+                action: "set".to_string(),
+                param: "value".to_string(),
+                value: InputValueSpec::Number {
+                    min: Some(0.0),
+                    max: Some(1.0),
+                },
+                visual: ComponentVisualState::default(),
+                a11y: A11ySpec::default(),
+            })],
+            visual: ComponentVisualState::default(),
+            a11y: A11ySpec::default(),
+        }),
+    };
+    let mut host = mount(&numeric_probe);
+    host.drain_events();
+    let key = ComponentKey::from("numeric-probe");
+    let err = host
+        .submit_input(host.generation(), &key, "not-a-number")
+        .expect_err("unparseable number must be rejected");
+    assert!(
+        matches!(err, ruviform_ui::view::ViewError::InvalidInput { .. }),
+        "{err:?}"
+    );
+    assert!(
+        host.drain_events()
+            .into_iter()
+            .all(|e| !matches!(e, ViewEvent::Intent { .. })),
+        "a rejected submit must not emit a command intent"
+    );
 }
 
 fn copy_dir(src: &std::path::Path, dst: &std::path::Path) {

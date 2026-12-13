@@ -39,7 +39,7 @@ use al_core::JobId;
 use ruviform_ui::behavior::CommandIntent;
 use ruviform_ui::ipc::{ErrorBody, JobState, codes};
 use ruviform_ui::{
-    CloseDecision, DriverEvent, Event, Intent, RoutedEvent, UiRuntime, WindowDriver, WindowId,
+    CloseDecision, DriverEvent, Event, RoutedEvent, UiRuntime, WindowDriver, WindowId,
     WindowLifecycle,
 };
 use ruviform_ui_theme::ResolvedTheme;
@@ -47,6 +47,7 @@ use serde_json::{Value, json};
 
 use crate::command;
 use crate::timeline::TimelineNavigation;
+use crate::view::job_create::JobCreateProjection;
 
 /// Window lifecycle の policy。既定値は Issue #166 の受入
 /// (window close/destroy が job を暗黙停止しない)を表現する。
@@ -100,6 +101,12 @@ pub struct DesktopSession {
     selected_job: Option<JobId>,
     /// Commit 済み timeline navigation。選択 job が変わると初期値へ戻す。
     timeline: TimelineNavigation,
+    /// Job 作成フォームの射影状態。draft 本文は service が持ち、
+    /// ここは行数と validation 表示だけを持つ。
+    job_create: JobCreateProjection,
+    /// 実行した form run command id 群。terminal job event で job_id を
+    /// adopt するための相関。runtime job 番号とは別の永続 JobId。
+    job_create_run_commands: BTreeSet<String>,
     /// 選択または job の終端で画面の射影が古くなったことを示す。
     /// composition root が [`take_projection_dirty`](Self::take_projection_dirty)
     /// で取り出して再射影する。
@@ -119,6 +126,8 @@ impl DesktopSession {
             exited: false,
             selected_job: None,
             timeline: TimelineNavigation::default(),
+            job_create: JobCreateProjection::default(),
+            job_create_run_commands: BTreeSet::new(),
             projection_dirty: false,
         }
     }
@@ -139,6 +148,11 @@ impl DesktopSession {
     /// Commit 済み timeline navigation state。
     pub fn timeline(&self) -> &TimelineNavigation {
         &self.timeline
+    }
+
+    /// Job 作成フォームの射影状態。
+    pub fn job_create_projection(&self) -> &JobCreateProjection {
+        &self.job_create
     }
 
     /// 射影が古くなっていたか。読み出すと降ろす。
@@ -228,6 +242,7 @@ impl DesktopSession {
         match ev {
             DriverEvent::Tick => {
                 let routed = self.runtime.drain_jobs_routed();
+                self.adopt_job_create_run(&routed);
                 self.projection_dirty |= routed.iter().any(|r| is_job_end(&r.event));
                 deliver(routed, driver);
                 // job が全て終端へ達したなら `Defer` で保留した
@@ -239,17 +254,31 @@ impl DesktopSession {
             }
             DriverEvent::Windowed { window, event } => match event {
                 WindowLifecycle::Action(intent) => {
-                    let selecting = is_action(&intent, command::ACTION_SELECT);
+                    let command_id = intent.id.clone();
+                    let action = (intent.op == command::COMMAND_INTENT_OP)
+                        .then(|| command::decode_action(&intent.params))
+                        .flatten();
+                    let selecting = action.as_ref().is_some_and(|a| {
+                        a.target == command::JOB_TARGET && a.action == command::ACTION_SELECT
+                    });
+                    let cancelling = action.as_ref().is_some_and(|a| {
+                        a.target == command::JOB_TARGET && a.action == command::ACTION_CANCEL
+                    });
                     let command_intent = (intent.op == command::COMMAND_INTENT_OP)
                         .then(|| command::decode_intent(&intent.params))
                         .flatten();
-                    let routed = if is_action(&intent, command::ACTION_CANCEL) {
+                    let routed = if cancelling {
                         self.cancel_window_job(window, intent.id)
                     } else {
                         self.runtime.dispatch_window_intent(window, intent)
                     };
                     if selecting {
                         self.adopt_selection(&routed);
+                    }
+                    if let Some(action) = action.as_ref()
+                        && action.target == command::JOB_CREATE_TARGET
+                    {
+                        self.adopt_job_create_feedback(action, &routed, &command_id);
                     }
                     if let Some(intent) = command_intent.as_ref() {
                         self.adopt_timeline(intent, &routed);
@@ -357,6 +386,14 @@ impl DesktopSession {
         }]
     }
 
+    fn adopt_job(&mut self, job: JobId) {
+        if self.selected_job.as_ref() != Some(&job) {
+            self.selected_job = Some(job);
+            self.timeline = TimelineNavigation::default();
+            self.projection_dirty = true;
+        }
+    }
+
     /// 選択 intent の receipt(`applied`)が返した job を選択として採用する。
     fn adopt_selection(&mut self, routed: &[RoutedEvent]) {
         let job = routed.iter().find_map(|r| match &r.event {
@@ -370,12 +407,129 @@ impl DesktopSession {
                 .and_then(|s| JobId::parse(s).ok()),
             _ => None,
         });
-        if let Some(job) = job
-            && self.selected_job.as_ref() != Some(&job)
+        if let Some(job) = job {
+            self.adopt_job(job);
+        }
+    }
+
+    /// Job 作成 form command の receipt を射影状態へ写す。draft 本文は
+    /// service に残し、ここは行数と validation メッセージだけを保持する。
+    fn adopt_job_create_feedback(
+        &mut self,
+        action: &command::Action,
+        routed: &[RoutedEvent],
+        command_id: &str,
+    ) {
+        let error = routed.iter().find_map(|r| match &r.event {
+            Event::Result {
+                id,
+                error: Some(error),
+                ..
+            } if id.as_str() == command_id => Some(error.message.clone()),
+            _ => None,
+        });
+        let accepted = routed.iter().any(
+            |r| matches!(&r.event, Event::Result { id, ok: true, .. } if id.as_str() == command_id),
+        );
+        let applied = routed.iter().find_map(|r| match &r.event {
+            Event::Result {
+                id,
+                ok: true,
+                data: Some(data),
+                ..
+            } if id.as_str() == command_id
+                && data.get("status").and_then(Value::as_str) == Some("applied") =>
+            {
+                Some(data.clone())
+            }
+            _ => None,
+        });
+        let mut input_count = None;
+        let mut validation = None;
+        match action.action.as_str() {
+            command::ACTION_JOB_CREATE_SET_FIELD | command::ACTION_JOB_CREATE_ADD_INPUT => {
+                if let Some(error) = error {
+                    validation = Some(error);
+                } else if let Some(data) = applied {
+                    input_count = data
+                        .get("input_count")
+                        .and_then(Value::as_u64)
+                        .and_then(|n| usize::try_from(n).ok());
+                    validation = Some(String::new());
+                }
+            }
+            command::ACTION_JOB_CREATE_RUN => {
+                if let Some(error) = error {
+                    validation = Some(error);
+                    self.job_create_run_commands.remove(command_id);
+                } else if accepted {
+                    validation = Some(String::new());
+                    self.job_create_run_commands.insert(command_id.to_string());
+                }
+            }
+            _ => {}
+        }
+        let mut changed = false;
+        if let Some(count) = input_count
+            && self.job_create.input_count != count
         {
-            self.selected_job = Some(job);
-            self.timeline = TimelineNavigation::default();
-            self.projection_dirty = true;
+            self.job_create.input_count = count;
+            changed = true;
+        }
+        if let Some(message) = validation
+            && self.job_create.validation != message
+        {
+            self.job_create.validation = message;
+            changed = true;
+        }
+        self.projection_dirty |= changed;
+    }
+
+    /// form run の terminal receipt と同じ drain 内の finished job event を
+    /// 相関し、作成された永続 JobId を選択へ adopt する。複数 run が
+    /// 同じ drain で終端へ達した場合は event 順に adopt され、最後の完了が残る。
+    fn adopt_job_create_run(&mut self, routed: &[RoutedEvent]) {
+        if self.job_create_run_commands.is_empty() {
+            return;
+        }
+        let mut completed = Vec::new();
+        for r in routed {
+            let Event::Result { id, ok, data, .. } = &r.event else {
+                continue;
+            };
+            if !self.job_create_run_commands.contains(id) {
+                continue;
+            }
+            if !ok {
+                self.job_create_run_commands.remove(id);
+                continue;
+            }
+            let terminal_job = data.as_ref().and_then(|data| {
+                (data.get("status").and_then(Value::as_str) == Some("applied"))
+                    .then(|| data.get("job").and_then(Value::as_u64))
+                    .flatten()
+            });
+            self.job_create_run_commands.remove(id);
+            if let Some(runtime_job) = terminal_job {
+                completed.push(runtime_job);
+            }
+        }
+        for runtime_job in completed {
+            let job = routed.iter().find_map(|r| match &r.event {
+                Event::Job {
+                    job,
+                    state: JobState::Finished,
+                    data: Some(data),
+                    ..
+                } if *job == runtime_job => data
+                    .get("job_id")?
+                    .as_str()
+                    .and_then(|s| JobId::parse(s).ok()),
+                _ => None,
+            });
+            if let Some(job) = job {
+                self.adopt_job(job);
+            }
         }
     }
 
@@ -446,11 +600,6 @@ fn applied_result(routed: &[RoutedEvent]) -> Option<&Value> {
         } if data.get("status").and_then(Value::as_str) == Some("applied") => Some(data),
         _ => None,
     })
-}
-
-fn is_action(intent: &Intent, name: &str) -> bool {
-    intent.op == command::COMMAND_INTENT_OP
-        && command::decode_action(&intent.params).is_some_and(|a| a.action == name)
 }
 
 fn is_job_end(event: &Event) -> bool {

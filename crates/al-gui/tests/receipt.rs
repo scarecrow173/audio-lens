@@ -12,7 +12,9 @@ use al_core::JobId;
 use al_gui::command;
 use al_gui::desktop::DesktopSession;
 use al_gui::service::AlGuiService;
-use al_gui::view::desktop::{DESKTOP_KEY, RESUME_KEY, desktop_screen};
+use al_gui::view::desktop::{
+    DESKTOP_KEY, RESUME_KEY, TAB_COUNT, desktop_screen, desktop_screen_with_form,
+};
 use al_gui::view::workspace::WORKSPACE_KEY;
 use al_testkit::temp::TempDir;
 use ruviform_ui::behavior::{CommandPhase, CommandReceipt, ReceiptStatus};
@@ -114,6 +116,16 @@ impl Harness {
         self.flush_intents();
     }
 
+    /// text input の Enter 相当: `ViewHost::submit_input` で intent を発行し、
+    /// service の receipt まで適用する。
+    fn submit_text(&mut self, key: &str, text: &str) {
+        let generation = self.host.generation();
+        self.host
+            .submit_input(generation, &ComponentKey::from(key), text)
+            .expect("submit input");
+        self.flush_intents();
+    }
+
     /// ViewHost が発行した command intent を window へ届け、session を進める。
     fn flush_intents(&mut self) {
         for event in self.host.drain_events() {
@@ -205,6 +217,100 @@ fn resume_receipt_moves_the_run_button_from_pending_to_applied() {
         "the pointer-selected Run tab survives a re-projection whose active tab is unchanged"
     );
     assert_eq!(h.phase(RESUME_KEY), CommandPhase::Applied);
+}
+
+#[test]
+fn job_create_field_receipts_reject_invalid_input_and_accept_the_correction() {
+    let dir = TempDir::new("al-gui-receipt-job-create-field");
+    let base = dir.join("jobs");
+    let job_id = common::make_job(&base, &dir.join("cap.wav"));
+    let mut h = Harness::new(&base, &job_id);
+    h.press_tab(DESKTOP_KEY, TAB_COUNT - 1);
+
+    let role_key = command::job_create_input_key(0, "role");
+    h.submit_text(&role_key, "source_reference");
+    assert_eq!(h.phase(&role_key), CommandPhase::Rejected);
+    assert!(
+        h.session
+            .job_create_projection()
+            .validation
+            .contains("unknown input role"),
+        "invalid role is projected: {:?}",
+        h.session.job_create_projection().validation
+    );
+
+    h.submit_text(&role_key, "capture_reference");
+    assert_eq!(h.phase(&role_key), CommandPhase::Applied);
+    assert!(
+        h.session.job_create_projection().validation.is_empty(),
+        "the valid correction clears the transient validation error"
+    );
+}
+
+#[test]
+fn job_create_run_receipt_moves_the_run_button_to_applied_and_adopts_the_job() {
+    let dir = TempDir::new("al-gui-receipt-job-create-applied");
+    let base = dir.join("jobs");
+    let original_job = common::make_job(&base, &dir.join("cap.wav"));
+    let wav = dir.join("cap.wav");
+    let mut h = Harness::new(&base, &original_job);
+    h.press_tab(DESKTOP_KEY, TAB_COUNT - 1);
+    assert_eq!(h.selected(DESKTOP_KEY), Some(TAB_COUNT - 1));
+
+    let path_key = command::job_create_input_key(0, "path");
+    h.submit_text(&path_key, &wav.display().to_string());
+    assert_eq!(h.phase(&path_key), CommandPhase::Applied);
+    let role_key = command::job_create_input_key(0, "role");
+    h.submit_text(&role_key, "capture_bug");
+    assert_eq!(h.phase(&role_key), CommandPhase::Applied);
+    h.submit_text(command::JOB_CREATE_STAGES_KEY, "ingest");
+    assert_eq!(
+        h.phase(command::JOB_CREATE_STAGES_KEY),
+        CommandPhase::Applied
+    );
+
+    h.host
+        .invoke(
+            h.host.generation(),
+            &ComponentKey::from(command::JOB_CREATE_RUN_KEY),
+        )
+        .expect("invoke job create run");
+    assert_eq!(h.phase(command::JOB_CREATE_RUN_KEY), CommandPhase::Pending);
+
+    h.flush_intents();
+    assert_eq!(
+        h.phase(command::JOB_CREATE_RUN_KEY),
+        CommandPhase::Accepted,
+        "run spawn ack"
+    );
+    assert!(h.session.selected_job().is_none());
+
+    h.drive_until_idle();
+    assert_eq!(
+        h.phase(command::JOB_CREATE_RUN_KEY),
+        CommandPhase::Applied,
+        "terminal receipt"
+    );
+    let adopted = h
+        .session
+        .selected_job()
+        .expect("the created job must be adopted")
+        .clone();
+    assert_ne!(adopted, original_job);
+    assert!(h.session.take_projection_dirty());
+
+    h.reproject(desktop_screen_with_form(
+        Some(&base),
+        Some(&adopted),
+        h.session.timeline(),
+        h.session.job_create_projection(),
+    ));
+    assert_eq!(
+        h.selected(DESKTOP_KEY),
+        Some(TAB_COUNT - 1),
+        "the pointer-selected job-create tab survives re-projection"
+    );
+    assert_eq!(h.phase(command::JOB_CREATE_RUN_KEY), CommandPhase::Applied);
 }
 
 #[test]
