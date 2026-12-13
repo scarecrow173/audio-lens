@@ -136,6 +136,13 @@ run = "node tools/check-ci-workflow.mjs"
 description = "tracker 系 workflow 構造契約の fail-closed 検査(node、CI/ローカル共通)"
 run = "node tools/check-ci-tracker-workflows.mjs"
 
+[tasks.check-agent-assets]
+description = "Git index の APM 生成物混入とリポジトリ管理ファイルを検査し、境界事例をテストする"
+run = [
+  "node tools/check-agent-assets.mjs",
+  "node --test tools/check-agent-assets.test.mjs",
+]
+
 [tasks.check-cli-headless]
 description = "al-cli 等 headless crate の依存木に GUI/GPU/WebView framework crate が無いことを検証(node、3 OS 共通)"
 run = "node tools/check-headless-deps.mjs"

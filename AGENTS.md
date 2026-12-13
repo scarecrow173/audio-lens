@@ -98,13 +98,6 @@ SOLID・YAGNI・DRY・KISS に従い、現在の要件に必要な範囲で設�
   1コミットにまとめず、1コミットが1つの論理的な変更を表す
   ようにする
 
-## APM / 生成物
-
-- commit 対象: `apm.yml`, `apm.lock.yaml`, `AGENTS.md`
-- commit しない: `apm_modules/` と `apm install` / `apm compile` による未追跡のagent向け配布生成物。`.github/workflows/` 等の追跡済みファイルとは区別し、実際の管理対象は `.gitignore` と `git ls-files` で確認する
-- clone / 生成資産のないfresh worktreeでは `mise run setup` で依存を復元する。
-  資産を継承したworktreeでは依存定義の変更時など必要な場合に再実行する。
-
 ## 境界
 
 - **Ask first**: 依存の追加・変更、破壊的な Git 操作(ブランチ
