@@ -125,3 +125,74 @@ describe("decodeRvst", () => {
     assert.throws(() => decodeRvst(new Uint8Array(8)), /header|magic/);
   });
 });
+
+describe("wire u64 and bounded views", () => {
+  const limit = BigInt(Number.MAX_SAFE_INTEGER);
+  const unsafe = [limit + 1n, limit + 2n, 0xffff_ffff_ffff_ffffn];
+  for (const [field, offset] of [
+    ["start", 0],
+    ["end", 8],
+    ["count", 40],
+  ] as const) {
+    it(`checks ${field} in every bin before converting to number`, () => {
+      const bin = { start: 1, end: 2, min: 0, max: 0, rms: 0, count: 1 };
+      const encoded = encodeRvbw([bin, bin]);
+      const bytes = Buffer.alloc(encoded.length + 8, 0xff).subarray(3, 3 + encoded.length);
+      bytes.set(encoded);
+      const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+      const position = 16 + 48 + offset;
+      view.setBigUint64(position, limit, true);
+      assert.equal(decodeRvbw(bytes).bins[1]?.[field], Number.MAX_SAFE_INTEGER);
+      for (const value of unsafe) {
+        view.setBigUint64(position, value, true);
+        assert.throws(() => decodeRvbw(bytes), new RegExp(`RVBW/RVST decode: .*${field}`));
+      }
+    });
+  }
+
+  it("checks frameStart before converting to number", () => {
+    const bytes = encodeRvstF32(1, 1, Number.MAX_SAFE_INTEGER, [1]);
+    assert.equal(decodeRvst(bytes).frameStart, Number.MAX_SAFE_INTEGER);
+    for (const value of unsafe) {
+      new DataView(bytes.buffer).setBigUint64(16, value, true);
+      assert.throws(() => decodeRvst(bytes), /RVBW\/RVST decode: .*frameStart/);
+    }
+  });
+
+  for (const [dtype, width] of [
+    [0, 8],
+    [1, 4],
+    [2, 1],
+  ] as const) {
+    it(`RVST dtype ${dtype}: preserves exact bytes; copies only unaligned values`, () => {
+      const size = 24 + 2 * width;
+      for (let offset = 1; offset <= 8; offset++) {
+        for (const backing of [Buffer.alloc(size + 16), new Uint8Array(size + 16)]) {
+          backing.fill(0x55);
+          const bytes = backing.subarray(offset, offset + size);
+          bytes.set(encodeRvstF32(1, 2, 12, [0, 0]).subarray(0, 24));
+          const view = new DataView(bytes.buffer, bytes.byteOffset, size);
+          view.setUint16(6, dtype, true);
+          if (dtype === 0) {
+            view.setFloat64(24, -0.5, true);
+            view.setBigUint64(32, 0x7ff8_0000_0000_0111n, true);
+          } else if (dtype === 1) {
+            view.setFloat32(24, -0.5, true);
+            view.setUint32(28, 0x7fc0_0111, true);
+          } else {
+            bytes.set([7, 255], 24);
+          }
+          const { values } = decodeRvst(bytes);
+          assert.equal(values.length, 2);
+          assert.equal(values[0], dtype === 2 ? 7 : -0.5);
+          assert.equal(values[1], dtype === 2 ? 255 : Number.NaN);
+          const aligned = (bytes.byteOffset + 24) % width === 0;
+          assert.equal(values.buffer === bytes.buffer, aligned);
+          if (aligned) assert.equal(values.byteOffset, bytes.byteOffset + 24);
+          const raw = new Uint8Array(values.buffer, values.byteOffset, values.byteLength);
+          assert.deepEqual([...raw], [...bytes.subarray(24)]);
+        }
+      }
+    });
+  }
+});

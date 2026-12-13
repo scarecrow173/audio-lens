@@ -40,6 +40,18 @@ function fail(msg: string): never {
   throw new Error(`RVBW/RVST decode: ${msg}`);
 }
 
+const MAX_SAFE_U64 = BigInt(Number.MAX_SAFE_INTEGER);
+
+function readSafeU64(
+  view: DataView,
+  offset: number,
+  field: "start" | "end" | "count" | "frameStart",
+): number {
+  const value = view.getBigUint64(offset, true);
+  if (value > MAX_SAFE_U64) fail(`${field} exceeds Number.MAX_SAFE_INTEGER`);
+  return Number(value);
+}
+
 /**
  * `RVBW` payload を strict に復号する。
  * 全 bin が `{start,end,min,max,rms,count}` を持つ — bin の
@@ -63,12 +75,12 @@ export function decodeRvbw(bytes: Uint8Array): RvbwView {
   for (let i = 0; i < n; i++) {
     const o = RVBW_HEADER + i * RVBW_BIN_BYTES;
     bins[i] = {
-      start: Number(view.getBigUint64(o, true)),
-      end: Number(view.getBigUint64(o + 8, true)),
+      start: readSafeU64(view, o, "start"),
+      end: readSafeU64(view, o + 8, "end"),
       min: view.getFloat64(o + 16, true),
       max: view.getFloat64(o + 24, true),
       rms: view.getFloat64(o + 32, true),
-      count: Number(view.getBigUint64(o + 40, true)),
+      count: readSafeU64(view, o + 40, "count"),
     };
   }
   return { bins };
@@ -97,7 +109,7 @@ const DTYPE_BYTES: Record<RvstDtype, number> = { 0: 8, 1: 4, 2: 1 };
 
 /**
  * `RVST` payload を strict に復号する。値領域は payload 内の
- * little-endian buffer への view(zero-copy)を返す — `f32`/`f64` の
+ * little-endian buffer が整列している場合は zero-copy — `f32`/`f64` の
  * NaN payload はそのまま透過する。
  */
 export function decodeRvst(bytes: Uint8Array): RvstTile {
@@ -115,19 +127,20 @@ export function decodeRvst(bytes: Uint8Array): RvstTile {
   const dtype = dtypeRaw as RvstDtype;
   const cols = view.getUint32(8, true);
   const rows = view.getUint32(12, true);
-  const frameStart = Number(view.getBigUint64(16, true));
+  const frameStart = readSafeU64(view, 16, "frameStart");
   const dsize = DTYPE_BYTES[dtype];
   const expected = RVST_HEADER + cols * rows * dsize;
   if (bytes.length !== expected) {
     fail(`length ${bytes.length}B !== ${expected}B (${rows}x${cols}@f${dsize * 8})`);
   }
-  const region =
-    (bytes.byteOffset + RVST_HEADER) % dsize === 0
-      ? bytes.subarray(RVST_HEADER)
-      : // subarray の byteOffset が dtype 境界に揃わない場合は
-        // TypedArray view を作れないため、先に aligned copy を取る
-        // (pull 経路は offset 0 だが decoder 単体利用を壊さない)。
-        bytes.slice(RVST_HEADER);
+  // Buffer.slice() はコピーではない。入力ビューの値領域に限定し、
+  // 非整列時だけ通常の Uint8Array にバイト単位でコピーする。
+  const payload = new Uint8Array(
+    bytes.buffer,
+    bytes.byteOffset + RVST_HEADER,
+    bytes.byteLength - RVST_HEADER,
+  );
+  const region = payload.byteOffset % dsize === 0 ? payload : new Uint8Array(payload);
   const values =
     dtype === 0
       ? new Float64Array(region.buffer, region.byteOffset, cols * rows)
