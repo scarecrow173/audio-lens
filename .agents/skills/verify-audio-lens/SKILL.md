@@ -669,16 +669,20 @@ mise run test-formal-kani   # Kani bounded proofs, environment-gated
   Require a `pass` lane and `VERIFICATION:- SUCCESSFUL` from each raw log;
   record elapsed time and peak RSS (each proof must stay under the
   4 GiB peak-RSS budget). The proof covers channels{1,2,3}×6 supported
-  layouts of symbolic non-frame-aligned data lengths up to the storage
-  bound (48 bytes for layouts 0..=4, 96 bytes for layout 5, exact
-  reparameterization of a u8 modulo) on the 8-value byte alphabet and
-  checks the `Malformed` "data chunk ends mid-frame" reason.
-  The mono Ok-path counterpart (symbolic bounded sample count
-  0..=12 decode) was attempted at K=12/10/9 and hit the 600 s timeout
-  with peak RSS up to about 29 GB (per-width storage still reached
-  26 GB at 4 min), so it is measured-infeasible and excluded from this
+  layouts (18 pairs; frame_bytes==1 is excluded because it admits no
+  misaligned length) at the concrete representative length
+  len = frame_bytes + 1 on concrete zero storage — the reject path
+  returns before reading payload bytes — and checks the exact
+  `Malformed` "data chunk ends mid-frame" reason for the 17
+  non-degenerate cases.
+  Symbolic bounded lengths were attempted and measured-infeasible
+  (symbolic slice offset cost exceeded 4 GiB), and the mono Ok-path
+  counterpart (symbolic bounded sample count 0..=12 decode) hit the
+  600 s timeout with peak RSS up to about 29 GB (per-width storage
+  still reached 26 GB at 4 min), so both are excluded from this
   group. They do not cover Ok-path decode of symbolic data lengths,
-  arbitrary-length streams, the full byte domain, symbolic fmt fields,
+  arbitrary-length or symbolic-length rejection, the full byte
+  domain, symbolic fmt fields,
   parser whole-call integration, writer encode, diagnostics, I/O,
   allocation, or public API no-panic. See
   `evidence/al274-wav-decode-bounded-length/` for boundary, canary, and

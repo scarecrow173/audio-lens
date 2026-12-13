@@ -621,7 +621,7 @@ const groupMeta = {
     "assume は len%frame_bytes!=0 のみ（拒否 domain への限定・concrete 値では定数畳み込み）。stub・proof-only production 置換なし。unwinding assertions 有効",
     [
       "wav-decode-bounded-length group の 1 harness（reject-path）",
-      "reject-path は channels{1,2,3}×6 layout で frame_bytes∈{w,2w,3w} の非整列長（len=frame_bytes+1 の concrete 代表値）が mid-frame Malformed を返すことを照合し、shape enum fault proof の 1 byte truncate 1 case を任意長拒否へ一般化する。Ok-path 側の coverage は shape enum（channels×frames≤8）と stream-order（stereo 2 frame）が所有",
+      "reject-path は channels{1,2,3}×6 layout で frame_bytes∈{w,2w,3w} の非整列長（len=frame_bytes+1 の concrete 代表値・frame_bytes=1 は拒否長を持たず除外）が mid-frame Malformed を返すことを照合する。shape enum fault proof の 1 byte truncate 1 case を concrete 代表長の 17 case へ拡張するが、任意長・symbolic len 全域は measured-infeasible で未証明。Ok-path 側の coverage は shape enum（channels×frames≤8）と stream-order（stereo 2 frame）が所有",
       "production decode_samples 合成 seam。scalar per-sample 変換は wav-pcm-conversion/wav-pcm-float-conversion、stream-order は wav-pcm-stream-order、bounded shape 列挙は wav-decode-shape-enum/wide/wider が所有",
     ],
     "sample_layout/validate_wav_sample_layout の error 優先順位（supported→zero→align→rate→mid-frame）と MediaError variant/reason 写像、decode_wav/read_wav_range→decoded()→decode_samples の呼び出し経路が同じ production seam を使い、sample_format/codec・frame alignment・error kind/message を変えないこと",
@@ -631,7 +631,7 @@ const groupMeta = {
       "channels×frames>8 の shape・channels≥9・frames≥9・product>8 内部形状への一般化（shape enum band の residual）",
       "fmt 全 bit pattern・unsupported fmt の decode_samples 統合拒否（format! 構築 reason が solver budget 超過を実測）・symbolic fmt field（is_multiple_of の symbolic block_align 除数で solver timeout を実測）",
       "reject-path の symbolic bounded length 全域（len∈[0,storage.len()] の任意非整列長）— symbolic slice offset の solver cost で 4GiB 超過を実測し、concrete 代表長（frame_bytes+1）へ縮退。frame_bytes=1 は拒否長を存在しないため対象外",
-      "data byte の全 256 値 domain（alphabet 8 値に限定）",
+      "data byte の内容 domain 全般（proof は concrete zero storage を使い、reject path は payload byte を読まないため内容は検証対象外。任意 byte 値・symbolic content は未証明）",
       "decode_wav/read_wav_range の parser whole-call integration",
       "writer encode/round-trip",
       "dynamic Vec growth/allocation 一般・I/O・diagnostics",
@@ -3324,7 +3324,7 @@ function allocationFor(id) {
   if (id === "WAV-PCM-CONV-007") {
     return {
       kani_exhaustive_scope:
-        "decode/encode scalar helper の全 bit pattern に加え、decode_samples の固定 stereo 2 frame × 6 layout stream-order（alphabet byte domain）と mid-frame 拒否、decode_samples の bounded shape enum（channels×frames≤8 の bounded grid を 6 supported layout × shape 群 {channels×frames≤3・channels×frames=4・channels×frames∈{5,6}・channels×frames∈{7,8}} の concrete fmt で decode + 3ch frames1 奇数 block_align の mid-frame fault）、decode_samples の bounded symbolic data length（channels{1,2,3}×6 layout の非整列長 mid-frame reject。mono Ok-path は measured-infeasible で除外）、WavWriter の固定 stereo 2 frame × 5 encoding encode stream-order（全 f64 bit pattern domain）、および WavWriter→decode_wav の固定 stereo round-trip（s16/s24/s32/f32 は 2 frame・f64 は 1 frame）× 5 encoding（全 f64 bit pattern domain）",
+        "decode/encode scalar helper の全 bit pattern に加え、decode_samples の固定 stereo 2 frame × 6 layout stream-order（alphabet byte domain）と mid-frame 拒否、decode_samples の bounded shape enum（channels×frames≤8 の bounded grid を 6 supported layout × shape 群 {channels×frames≤3・channels×frames=4・channels×frames∈{5,6}・channels×frames∈{7,8}} の concrete fmt で decode + 3ch frames1 奇数 block_align の mid-frame fault）、decode_samples の bounded data length（channels{1,2,3}×6 layout の非整列長 mid-frame reject・concrete 代表長 len=frame_bytes+1。mono Ok-path・symbolic bounded len は measured-infeasible で除外）、WavWriter の固定 stereo 2 frame × 5 encoding encode stream-order（全 f64 bit pattern domain）、および WavWriter→decode_wav の固定 stereo round-trip（s16/s24/s32/f32 は 2 frame・f64 は 1 frame）× 5 encoding（全 f64 bit pattern domain）",
       bounded_model_scope:
         "decode_samples・WavWriter::write_samples・decode_wav の sample loop/frame interleave/chunk walk は stereo 2-4 samples の固定小 stream と bounded shape enum の channels×frames≤8・全 6 layout concrete fmt、bounded data length の reject の channels≤3・frame_bytes≤24 に固定（round-trip の f64 は 1 frame）。parameter error・pad・任意長・channels×frames>8・channels≥2 の arbitrary length・symbolic fmt field・symbolic data length の受理側 decode（mono count 0..=12 の Ok-path は K=12/10/9 canary で 600s timeout・RSS 約 22〜29GB・per-width storage でも 26GB@4min を実測し measured-infeasible）・mono sample 数>8 の Ok-path は含まない",
       proptest_integration_scope:

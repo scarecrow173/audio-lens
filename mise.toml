@@ -297,8 +297,9 @@ run = "cargo test --locked -p al-media --test formal_wav --test formal_container
 # `"wav-decode-shape-enum-wider"` は同 Property の decode_samples
 # shape enum wider domain subboundary の 6 proof、
 # `"wav-decode-bounded-length"` は同 Property の decode_samples
-# bounded symbolic data length reject-path subboundary の 1 proof
-# (mono Ok-path は measured-infeasible のため reject のみ)、
+# bounded-length reject-path subboundary の 1 proof
+# (mono Ok-path・symbolic bounded len は measured-infeasible のため
+#  concrete 代表長の reject のみ)、
 # `"wav-writer-integer-encode"` は
 # 同 Property の writer integer encode scalar subboundary の 3 proof、
 # `"wav-writer-float-encode"` は同 Property の writer float encode scalar
