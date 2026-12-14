@@ -514,3 +514,60 @@ fn command_rejects_unknown_targets_and_actions() {
     );
     assert_eq!(err.code, codes::INVALID_PARAMS);
 }
+
+#[test]
+fn spectrogram_rejects_invalid_sample_rate_before_viewport_conversion() {
+    let dir = al_testkit::temp::TempDir::new("al-spectrogram-rate");
+    let jobs = al_service::JobService::new(dir.join("jobs"));
+    let id = common::make_job(&dir.join("jobs"), &dir.join("cap.wav"));
+    let root = jobs.dataset_dir(&id);
+    let input = jobs.inspect(&id).unwrap().manifest.inputs[0]
+        .input_id
+        .as_str()
+        .to_owned();
+    let session = al_service::DatasetSession::open(&root).unwrap();
+    let mut rt = runtime();
+    let opened = call_ok(&mut rt, "open", "al.ds.open", json!({"root":root}));
+    let seconds = json!({"session":opened["session"],"input_id":input,
+        "start_s":0.0, "end_s":0.03, "rows":4, "cols":4});
+    let frames = json!({"session":opened["session"],"input_id":input,
+        "frame_start":0, "frame_end":2, "rows":4, "cols":4});
+    let op = "al.view.spectrogram";
+    let rate = call_ok(&mut rt, "good", op, seconds.clone());
+    assert_eq!(rate["meta"]["sample_rate"], 48_000);
+    let path = root.join("inputs").join(format!("{input}.metadata.json"));
+    let original = std::fs::read(&path).unwrap();
+    let mut metadata: Value = serde_json::from_slice(&original).unwrap();
+    for invalid in [
+        json!(0),
+        json!(u64::from(u32::MAX) + 1),
+        json!(u64::from(u32::MAX) + 2),
+        json!(-1),
+        json!(44_100.5),
+        json!("48000"),
+        Value::Null,
+    ] {
+        metadata["audio"]["sample_rate"] = invalid;
+        std::fs::write(&path, serde_json::to_vec(&metadata).unwrap()).unwrap();
+        for params in [&seconds, &frames] {
+            let err = call_err(&mut rt, "bad-rate", op, params.clone());
+            assert_eq!(err.code, "io");
+            assert!(err.message.contains("sample_rate"));
+        }
+        let err = al_service::DatasetSpectrum::open(session.reader().clone(), &input, 0)
+            .err()
+            .expect("invalid spectrum metadata");
+        assert_eq!(err.kind(), std::io::ErrorKind::InvalidData);
+    }
+    metadata["audio"]
+        .as_object_mut()
+        .unwrap()
+        .remove("sample_rate");
+    std::fs::write(&path, serde_json::to_vec(&metadata).unwrap()).unwrap();
+    assert_eq!(call_err(&mut rt, "missing", op, seconds).code, "io");
+    std::fs::write(&path, original).unwrap();
+    assert_eq!(
+        call_ok(&mut rt, "recovered", op, frames)["meta"]["sample_rate"],
+        48_000
+    );
+}
