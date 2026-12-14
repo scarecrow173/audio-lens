@@ -13,7 +13,7 @@ UV_EXCLUDE_NEWER = "1 week"
 # ruviform の pin に揃える。残りは apm install / serena MCP 用の
 # 開発ツール構成。
 [tools]
-rust = { version = "1.99.0", components = "rustfmt,clippy" }
+rust = { version = "1.100.0", components = "rustfmt,clippy" }
 # python は toolchain に含めない — pipx: バックエンドは uv 経由で uv 管理の
 # cpython に venv を作るため、mise python を参照しない。直接 python を呼ぶ
 # 用途ができた場合のみ追加する。

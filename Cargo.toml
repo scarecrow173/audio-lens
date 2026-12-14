@@ -17,6 +17,7 @@ members = [
 [workspace.package]
 version = "0.1.0"
 edition = "2024"
+rust-version = "1.100"
 license = "MIT OR Apache-2.0"
 # git 依存(private repo)を含むため crates.io 公開は不可。
 # 公開方針確定前の暫定として ruviform と同じ publish = false に
@@ -31,7 +32,6 @@ al-dataset = { path = "crates/al-dataset" }
 al-locate = { path = "crates/al-locate" }
 al-analysis = { path = "crates/al-analysis" }
 al-service = { path = "crates/al-service" }
-al-gui = { path = "crates/al-gui" }
 al-testkit = { path = "crates/al-testkit" }
 al-observability = { path = "crates/al-observability" }
 serde = { version = "1", features = ["derive"] }
