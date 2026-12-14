@@ -35,6 +35,8 @@ AI ベースの診断は、export されたデータの consumer として後か
   `capture_reference` / `source_asset` などの role で扱う。
   正常系 capture も特別扱いせず reference の一種として扱う
 
+[設計で迷ったとき](docs/design-principles.md)
+
 ## Pipeline
 
 ```text
@@ -53,10 +55,8 @@ Candidate Detection
 Expensive Analysis (candidate/manual/always-run)
   ↓
 Analysis Dataset
-  ↓
-Visualization Builder
-  ↓
-Visualization Dataset
+  ├─ GUI（範囲読み）
+  └─ Export（可搬パッケージ）
 ```
 
 ## Analysis stages
@@ -72,7 +72,7 @@ Visualization Dataset
 
 - 表形式・時系列 feature: Parquet 相当の columnar 形式
 - 大きな N 次元 tensor: chunked な Zarr 系 storage
-- 音声の中間データ・residual: WAV / FLAC
+- 中間音声・残差の出力: WAV
 - metadata / schema / provenance: JSON
 - 複素 STFT と、後から別解析を導出できる十分な基礎量を保持する
 - algorithm version・パラメータ・sample rate・window/hop・
