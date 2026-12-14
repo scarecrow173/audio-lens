@@ -1,7 +1,7 @@
 {
   "note": "Issue #98 pre-migration baseline の実行定義。各 run の入力・役割・固定 input-ids・stage 指定を記録する。",
   "miseTools": {
-    "rust": "1.99.0",
+    "rust": "1.100.0",
     "node": "26.12.1",
     "biome": "2.6.2",
     "prek": "0.5.7",
