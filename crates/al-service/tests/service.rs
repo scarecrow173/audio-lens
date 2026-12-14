@@ -173,6 +173,34 @@ fn run_to_dataset_then_query_features_and_range_reads() {
         assert!(r.get("validity").is_some(), "record missing validity: {r}");
     }
 
+    // 上限に達しただけでは「後続あり」にはならない。0 も最大件数。
+    let fetch = |prefix: Option<&str>, limit: usize| {
+        session
+            .features(&FeatureQuery {
+                roles: Some(vec!["features/cheap".to_owned()]),
+                feature_id_prefix: prefix.map(str::to_owned),
+                limit: Some(limit),
+                ..FeatureQuery::default()
+            })
+            .unwrap()
+    };
+    let n = records.len();
+    assert!(n > 1 && n < 500);
+    for limit in [0, 1, n - 1, n, n + 1, usize::MAX] {
+        let page = fetch(None, limit);
+        assert_eq!(
+            page["records"].as_array().unwrap(),
+            &records[..n.min(limit)]
+        );
+        assert_eq!(page["truncated"], n > limit);
+    }
+    let none = fetch(Some("missing."), 0);
+    assert_eq!(none["records"], serde_json::json!([]));
+    assert_eq!(none["truncated"], false);
+    let only = fetch(Some("level.rms_dbfs"), 1);
+    assert_eq!(only["records"].as_array().unwrap().len(), 1);
+    assert_eq!(only["truncated"], false);
+
     // artifacts 列挙と詳細。
     let artifacts = session.artifacts(None);
     assert!(!artifacts.is_empty());

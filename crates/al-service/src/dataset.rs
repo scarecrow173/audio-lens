@@ -241,12 +241,12 @@ impl DatasetSession {
                         continue;
                     }
                 }
-                record["_artifact"] = json!(artifact.path);
-                records.push(record);
-                if records.len() >= limit {
+                if records.len() == limit {
                     truncated = true;
                     break 'outer;
                 }
+                record["_artifact"] = json!(artifact.path);
+                records.push(record);
             }
         }
         Ok(json!({
