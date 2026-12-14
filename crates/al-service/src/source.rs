@@ -140,7 +140,7 @@ impl DatasetSpectrum {
         }
         let (window, hop) = stft_grid(&reader);
         let bins = shape[1] as usize;
-        let sample_rate = audio_sample_rate(&reader, input_id).unwrap_or(48_000);
+        let sample_rate = audio_sample_rate(&reader, input_id)?;
         Ok(Self {
             reader,
             prefix,
@@ -211,9 +211,16 @@ fn stft_grid(reader: &DatasetReader) -> (u64, u64) {
 }
 
 /// `inputs/<id>.metadata.json` の `audio.sample_rate` を読む。
-fn audio_sample_rate(reader: &DatasetReader, input_id: &str) -> Option<u32> {
-    let meta = reader
-        .read_json("inputs", &format!("{input_id}.metadata"))
-        .ok()?;
-    meta["audio"]["sample_rate"].as_u64().map(|v| v as u32)
+fn audio_sample_rate(reader: &DatasetReader, input_id: &str) -> std::io::Result<u32> {
+    let meta = reader.read_json("inputs", &format!("{input_id}.metadata"))?;
+    meta["audio"]["sample_rate"]
+        .as_u64()
+        .and_then(|rate| u32::try_from(rate).ok())
+        .filter(|&rate| rate != 0)
+        .ok_or_else(|| {
+            std::io::Error::new(
+                std::io::ErrorKind::InvalidData,
+                format!("invalid or missing audio.sample_rate for {input_id}"),
+            )
+        })
 }
