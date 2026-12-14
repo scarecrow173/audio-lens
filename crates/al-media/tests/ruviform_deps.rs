@@ -1,6 +1,5 @@
 //! Ruviform Git 依存(AL#100 で消費するメディア I/O 境界)の import
-//! smoke-test。基礎型の構築とリンクのみを検証する
-//! (docs/designs/ruviform-dependency-ci.md §1)。
+//! smoke-test。基礎型の構築とリンクのみを検証する。
 use ruviform_audio_core::{AudioBuffer, BufferSpec, ChannelLayout, SampleRate};
 use ruviform_media_core::{MediaTime, TimeBase};
 use ruviform_media_io::{CodecDescriptor, CodecFormat, CodecId};

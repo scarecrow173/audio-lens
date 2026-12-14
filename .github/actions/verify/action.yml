@@ -40,7 +40,7 @@ runs:
       if: inputs.access_mode == 'unavailable'
       shell: bash
       run: |
-        echo "::error::ruviform dependency is unreachable (anonymous HTTPS failed and RUVIFORM_DEPLOY_KEY unset) — see docs/guides/ruviform-private-access-ci.md"
+        echo "::error::ruviform dependency is unreachable (anonymous HTTPS failed and RUVIFORM_DEPLOY_KEY unset) — check repository visibility and read-only RUVIFORM_DEPLOY_KEY access"
         exit 1
 
     - name: Set up mise

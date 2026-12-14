@@ -2,8 +2,7 @@
 //! model (AL-G3)。
 //!
 //! ここにある型は `al-service`/`al-dataset`/`al-locate`/`al-media` の
-//! typed 契約の**写し**であり、f64/DSP/解析を GUI 側で再計算しない
-//! (設計: `docs/designs/native-desktop-initial-slices.md`)。
+//! typed 契約の**写し**であり、f64/DSP/解析を GUI 側で再計算しない。
 //! RF#387 Component/View renderer の消費対象として、表示意味だけを
 //! 保持する。
 

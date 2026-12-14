@@ -3,7 +3,6 @@
 // agree with it, and that the vendored ui tree (ui/vendor/ruviform/REV)
 // matches. Works in both dependency modes:
 //   - manifest-pinned: ruviform-* workspace deps carry rev = "<sha>"
-//     (current; docs/designs/ruviform-dependency-ci.md §2)
 //   - lockfile-primary (#140): manifest carries no rev; the resolved
 //     SHA lives only in Cargo.lock `git+...#<sha>` source fragments
 // Fail-closed: zero ruviform lockfile sources, divergent SHAs, a

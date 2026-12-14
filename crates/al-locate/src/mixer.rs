@@ -131,8 +131,7 @@ mod tests {
         assert_eq!(est.condition_number, f64::INFINITY);
     }
 
-    // ==== A4 characterization (caller-side optimizations,
-    // docs/test-specs/caller-side-optimizations.md Rule D) ====
+    // ==== A4 characterization (caller-side optimizations, Rule D) ====
     //
     // `fit_mix` output (`matrix` / `fit_quality`) must match a
     // self-contained row-based normal-equations oracle (same shape

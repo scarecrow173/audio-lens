@@ -1,7 +1,7 @@
 // Verify that rustc/cargo resolve to the mise-pinned Rust toolchain and
 // that the rustfmt/clippy components are installed. Invoked via
-// `mise run verify-toolchain` (see docs/designs/ruviform-dependency-ci.md
-// §5). Portable across Windows/macOS/Linux (no POSIX text tools).
+// `mise run verify-toolchain`.
+// Portable across Windows/macOS/Linux (no POSIX text tools).
 import { execFileSync } from "node:child_process";
 
 function run(cmd, args) {

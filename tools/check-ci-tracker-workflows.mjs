@@ -4,7 +4,6 @@
 // mode・event 入口の trigger 不変」を、check-ci-workflow.mjs と同じく
 // 依存ゼロの YAML indentation 構造検査で照合する。
 //
-// 契約(正本は docs/test-specs/ci-tracker-reconcile-issue-159.md):
 // - 共有 pin: 3 ファイルの `repository: scarecrow173/ruviform`
 //   checkout `ref:` が SHARED_CI_REF(正本)と一致する。
 // - reconcile 入口: trigger は schedule + workflow_dispatch のみ

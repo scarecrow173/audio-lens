@@ -10,8 +10,8 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const MATRIX_PATH = "evidence/al274-kani-coverage-matrix/coverage-matrix.json";
-const DEFAULT_OUT = "evidence/al274-cost-matrix-completion";
+const MATRIX_PATH = "tools/formal/coverage-matrix.json";
+const DEFAULT_OUT = "target/formal-cost";
 const ASSURANCE_PACK_GROUP = "assurance-pack";
 const RUNNER_PATH = "tools/run-formal-kani.mjs";
 const MEASURE_PATH = "tools/measure-formal-cost.mjs";
@@ -26,6 +26,7 @@ function usage() {
     "",
     "--print-plan validates the assurance-pack measurement unit without running Kani.",
     "--reaggregate rebuilds Aggregate/Comparison from recorded attempts without running Kani.",
+    "Both modes write a candidate coverage-matrix.json under --out; the checked-in matrix is not overwritten.",
   ].join("\n");
 }
 
@@ -307,20 +308,6 @@ function maxNumeric(values) {
   return measured.length > 0 ? Math.max(...measured) : null;
 }
 
-function replaceManagedSection(file, marker, section) {
-  const start = `<!-- ${marker}:start -->`;
-  const end = `<!-- ${marker}:end -->`;
-  const block = `${start}\n${section.trim()}\n${end}\n`;
-  const current = fs.existsSync(file) ? fs.readFileSync(file, "utf8") : "";
-  const pattern = new RegExp(
-    `${start.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}[\\s\\S]*?${end.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\n?`,
-  );
-  const next = pattern.test(current)
-    ? current.replace(pattern, block)
-    : `${current.trimEnd()}\n\n${block}`;
-  fs.writeFileSync(file, next);
-}
-
 function aggregateCostMatrix({ plan, run, attempts, lane }) {
   const attemptByHarness = new Map();
   const duplicateAttemptMembers = [];
@@ -543,43 +530,19 @@ function measurementMarkdown(costMatrix) {
   return `# AL#274 controlled assurance-pack cost measurement\n\nRun: \`${costMatrix.run.run_id}\`。正本は [cost-measurement.json](cost-measurement.json) と coverage matrix の \`cost_matrix\` である。\n\n## Lane summary\n\n| item | value |\n| --- | --- |\n| selection | \`${pack.selection}\` |\n| members | ${pack.recorded_attempt_count}/${pack.selected_member_count} |\n| verdict breakdown | \`${JSON.stringify(pack.verdict_breakdown)}\` |\n| lane wall time | ${msToSeconds(pack.lane_wall_time_ms)} |\n| observed attempt elapsed | ${msToSeconds(pack.observed_attempt_elapsed_ms)} |\n| completed proof cost | ${msToSeconds(pack.completed_proof_cost_ms)} |\n| max observed proof RSS | ${pack.max_observed_rss_kb ?? "unmeasured"} KiB |\n| lane process-tree peak RSS | unmeasured |\n| cache | ${esc(costMatrix.run.cache.dependency_build_cache)} |\n\nlane process-tree peak RSS は未計測である。proof ごとの \`/usr/bin/time -v\` max RSS を lane 全体の peak へ転用しない。timeout/abort が発生した場合は observed attempt cost として残し、completed proof cost に入れない。\n\n## Property aggregate\n\n| Property | selected members | recorded attempts | verdict breakdown | observed elapsed | max RSS | Property overall verdict |\n| --- | ---: | ---: | --- | ---: | ---: | --- |\n${rows}\n\nProperty overall verdict は coverage matrix の値を写しただけであり、controlled lane の member Pass を Property Pass へ転用していない。proptest、接続条件、Deferred、未証明領域の cost はこの Kani aggregate に含めない。\n\n## Rerun scenario\n\n| scenario | impacted Property | members | expected observed elapsed | max RSS | 根拠 |\n| --- | --- | ---: | ---: | ---: | --- |\n| \`${costMatrix.rerun_scenarios[0].scenario_id}\` | ${costMatrix.rerun_scenarios[0].impacted_properties.join(", ")} | ${costMatrix.rerun_scenarios[0].selected_member_count ?? costMatrix.rerun_scenarios[0].selected_members.length} | ${msToSeconds(costMatrix.rerun_scenarios[0].expected_cost.observed_attempt_elapsed_ms)} | ${costMatrix.rerun_scenarios[0].expected_cost.max_observed_rss_kb ?? "unmeasured"} KiB | controlled lane の同 member 実測。lane wall は未実施なので null |\n\n## Comparison classification\n\n| comparison | classification | reason |\n| --- | --- | --- |\n${costMatrix.comparisons.map((c) => `| \`${c.comparison_id}\` | ${c.classification} | ${esc(c.reason)} |`).join("\n")}\n`;
 }
 
-function coverageMatrixSection(costMatrix) {
-  const pack = costMatrix.assurance_pack;
-  return `## Controlled assurance-pack measurement\n\nRun \`${costMatrix.run.run_id}\` は legacy inventory を除く canonical local proof ${pack.selected_member_count} 件を \`${pack.selection}\` alias で 1 lane 実行した記録である。詳細は [controlled measurement](../al274-cost-matrix-completion/cost-measurement.md) と [machine-readable evidence](../al274-cost-matrix-completion/cost-measurement.json) を参照。\n\n| metric | value |\n| --- | ---: |\n| recorded attempts | ${pack.recorded_attempt_count}/${pack.selected_member_count} |\n| verdict breakdown | \`${JSON.stringify(pack.verdict_breakdown)}\` |\n| lane wall time | ${msToSeconds(pack.lane_wall_time_ms)} |\n| observed attempt elapsed | ${msToSeconds(pack.observed_attempt_elapsed_ms)} |\n| completed proof cost | ${msToSeconds(pack.completed_proof_cost_ms)} |\n| max observed proof RSS | ${pack.max_observed_rss_kb ?? "unmeasured"} KiB |\n| lane process-tree peak RSS | unmeasured |\n\n重複計上の扱い: pack は member_id で dedupe する。Property aggregate は Property ごとの view なので、複数 Property に対応する proof は各 Property に現れる。Property 同士の elapsed を合計して全体 cost にしない。全体 cost は pack aggregate だけを使う。\n\n### Rerun scenarios\n\n| scenario | 変更対象 | impacted Property | selected members | expected observed elapsed | 未計測 |\n| --- | --- | --- | ---: | ---: | --- |\n${costMatrix.rerun_scenarios.map((s) => `| \`${s.scenario_id}\` | ${esc(s.trigger_change.production_subject)} | ${s.impacted_properties.join("<br>")} | ${s.selected_member_count ?? s.selected_members.length} | ${msToSeconds(s.expected_cost.observed_attempt_elapsed_ms)} | lane wall time は未実施 |`).join("\n")}\n`;
-}
-
-function costComparisonSection(costMatrix) {
-  const comparisonRows = costMatrix.comparisons
-    .map((c) => `| \`${c.comparison_id}\` | ${c.classification} | ${esc(c.reason)} |`)
-    .join("\n");
-  const pack = costMatrix.assurance_pack;
-  return `## Controlled assurance-pack measurement\n\n| lane | verdict breakdown | proofs | lane wall | observed attempt elapsed | max proof RSS | comparability |\n| --- | --- | ---: | ---: | ---: | ---: | --- |\n| \`${costMatrix.run.run_id}\` | \`${JSON.stringify(pack.verdict_breakdown)}\` | ${pack.recorded_attempt_count}/${pack.selected_member_count} | ${msToSeconds(pack.lane_wall_time_ms)} | ${msToSeconds(pack.observed_attempt_elapsed_ms)} | ${pack.max_observed_rss_kb ?? "unmeasured"} KiB | pack内の同一条件集計。外部 lane との厳密比較は行わない |\n\ncontrolled lane の measured member cost は rerun scenario の予想 cost に使う。一方で lane process tree peak RSS は unmeasured、cache reuse は unknown、proptest/接続条件/legacy whole-call は lane 外である。\n\n### Updated comparison classification\n\n| comparison | classification | reason |\n| --- | --- | --- |\n${comparisonRows}\n\n厳密な旧新比較ができない理由は変わらない。旧 whole-call proof は大半が timeout/NotRun で完了時間と完了時 peak RSS がなく、保証範囲も公開 API whole-call と narrow local seam で異なる。timeout/abort を完了時間へ転記せず、速度比やメモリ削減率を保証同等の根拠にしない。\n`;
-}
-
 function writeMarkdownEvidence(outDir, costMatrix) {
   fs.writeFileSync(
     path.join(outDir, "cost-measurement.md"),
     `${measurementMarkdown(costMatrix)}\n`,
   );
-  replaceManagedSection(
-    path.join(REPO, "evidence/al274-kani-coverage-matrix/coverage-matrix.md"),
-    "al274-cost-matrix-completion",
-    coverageMatrixSection(costMatrix),
-  );
-  replaceManagedSection(
-    path.join(REPO, "evidence/al274-kani-coverage-matrix/cost-comparison.md"),
-    "al274-cost-matrix-completion",
-    costComparisonSection(costMatrix),
-  );
 }
 
-function updateCoverageMatrix(costMatrix) {
+function writeCandidate(outDir, costMatrix) {
   const matrixFile = path.join(REPO, MATRIX_PATH);
   const matrix = JSON.parse(fs.readFileSync(matrixFile, "utf8"));
   matrix.cost_matrix = costMatrix;
   matrix.cost_matrix_design = {
     ...(matrix.cost_matrix_design ?? {}),
-    evidence_path: "evidence/al274-kani-coverage-matrix/cost-matrix-design.md",
     comparability: ["comparable", "partial", "not-comparable"],
     property_measurements: {
       status: "measured",
@@ -600,7 +563,10 @@ function updateCoverageMatrix(costMatrix) {
     missing_reason:
       "controlled Kani member/pack は実測済み。残る欠測は lane process tree peak RSS、cache reuse の確定、proptest/接続条件/legacy whole-call の同 lane cost、rerun scenario lane wall time",
   };
-  fs.writeFileSync(matrixFile, `${JSON.stringify(matrix, null, 2)}\n`);
+  fs.writeFileSync(
+    path.join(outDir, "coverage-matrix.json"),
+    `${JSON.stringify(matrix, null, 2)}\n`,
+  );
 }
 
 function executeMeasurement(args, plan) {
@@ -750,7 +716,7 @@ function executeMeasurement(args, plan) {
   };
   writeJson(path.join(outDir, "cost-measurement.json"), evidence);
   writeMarkdownEvidence(outDir, costMatrix);
-  updateCoverageMatrix(costMatrix);
+  writeCandidate(outDir, costMatrix);
   console.log(
     `measure-formal-cost: run=${runId} verdict=${run.runner_verdict} attempts=${attempts.length}/${plan.selected_member_count} lane_wall_ms=${wallTimeMs} exit=${result.status}`,
   );
@@ -767,6 +733,11 @@ function reaggregateEvidence(args, plan) {
   const evidence = JSON.parse(fs.readFileSync(evidencePath, "utf8"));
   if (evidence.schema !== "al274-cost-matrix-completion/v1")
     throw new Error(`measurement evidence schema mismatch: ${evidence.schema}`);
+  if (!sameSet(evidence.plan?.selected_members ?? [], plan.selected_members)) {
+    throw new Error(
+      "recorded pack differs from current registry; replay it at its original revision",
+    );
+  }
   const verdictPath = path.join(outDir, "kani", "verdict.json");
   const runnerVerdict = fs.existsSync(verdictPath)
     ? JSON.parse(fs.readFileSync(verdictPath, "utf8"))
@@ -803,7 +774,7 @@ function reaggregateEvidence(args, plan) {
   };
   writeJson(evidencePath, evidence);
   writeMarkdownEvidence(outDir, costMatrix);
-  updateCoverageMatrix(costMatrix);
+  writeCandidate(outDir, costMatrix);
   console.log(
     `measure-formal-cost: reaggregated run=${evidence.run?.run_id} attempts=${(evidence.attempts ?? []).length}/${plan.selected_member_count}`,
   );

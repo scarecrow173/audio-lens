@@ -1,2 +1,0 @@
-[fmt] $ cargo fmt --all -- --check
-__EXIT:0

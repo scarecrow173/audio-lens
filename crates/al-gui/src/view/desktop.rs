@@ -5,11 +5,11 @@
 //! Source・Spectrogram・Analysis の画面へ写す。各 tab は独立に読み、読めない tab は
 //! 理由を示す Label に置き換えて画面全体は開く(`workspace` と同じ規則)。
 //! Jobs の行は選択可能な Table で、選択は `command::JOB_TARGET` の intent として
-//! 発行する。起動引数の `job` は初期選択(設計: `docs/designs/native-gui-interactive-job-run.md`)。
+//! 発行する。起動引数の `job` は初期選択。
 //! 画面の root Tabs は pointer で選択でき、選択は `command::DESKTOP_TARGET` の
-//! `tab-select` intent として発行する(設計: `docs/designs/native-gui-tabs-selection.md`)。
+//! `tab-select` intent として発行する。
 //! Dataset tab の内側の workspace Tabs も同様に `command::WORKSPACE_TARGET` で
-//! 選択できる(設計: `docs/designs/native-gui-workspace-tabs-selection.md`)。
+//! 選択できる。
 
 use std::path::Path;
 

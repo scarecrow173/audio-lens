@@ -1,8 +1,0 @@
-os=windows
-arch=x86_64
-rustc=rustc 1.99.0 (b940084d7 2026-09-28)
-cargo=cargo 1.99.0 (5f94df478 2026-08-27)
-mise=2026.11.2 windows-x64 (2026-11-05)
-node=v26.12.1
-repo_sha=905e93d9870a0578152b03312cd8d82838ee770a
-ruviform_sha=60519d022002566c737d53eb7994baef61b3cd4f

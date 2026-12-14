@@ -4,8 +4,6 @@
 //! (run/resume/inspect/list/cancel)と永続 Analysis Dataset への
 //! range query port を提供する。GUI・WebView・ウィンドウ系への
 //! 依存を持たない(チェック: `mise run check-cli-headless`)。
-//!
-//! 設計: `docs/designs/gui-app-architecture.md`。
 
 pub mod dataset;
 pub mod error;

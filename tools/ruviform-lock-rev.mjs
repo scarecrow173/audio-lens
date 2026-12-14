@@ -1,6 +1,6 @@
 // Single authoritative contract for reading the Ruviform resolved git
-// revision: the workspace `Cargo.lock` is the source of truth
-// (docs/designs/ruviform-lockfile-source-of-truth.md §2). The manifest
+// revision: the workspace `Cargo.lock` is the source of truth.
+// The manifest
 // declares only `git`/`features`; the commit SHA lives in each git
 // `[[package]].source` fragment `git+<url>[?<query>]#<sha>`.
 //

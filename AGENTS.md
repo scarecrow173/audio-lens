@@ -12,6 +12,6 @@
   Conventional Commits を論理単位で。PR 本文は完了なら `Closes #N`、部分なら `Refs #N`。
 - 初回・生成物欠落・APM 変更時は `mise install` → `mise run setup`。
   [mise.toml](mise.toml) の `check-agent-assets` は未追跡ファイルでなく index を検査する。
-  `check-cli-headless` は dev/build も対象。参照更新は [Cargo.lock の手順](docs/guides/ruviform-lockfile-update.md)。
+  `check-cli-headless` は dev/build も対象。参照更新は [update-ruviform-rev.mjs](tools/update-ruviform-rev.mjs)。
 - [実動作の確認](.agents/skills/verify-audio-lens/SKILL.md)：headless の成功は実 Window の成功ではない。
-  [判断の理由](docs/adr/README.md)・[運用](docs/guides/README.md)・[検証境界](docs/specs/README.md)。
+  [保証の境界を決めるとき](docs/specs/formal-verification.md)。

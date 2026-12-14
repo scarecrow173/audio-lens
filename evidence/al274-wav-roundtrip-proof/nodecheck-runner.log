@@ -1,2 +1,0 @@
-=== node --check tools/run-formal-kani.mjs ===
-nodecheck_exit=0

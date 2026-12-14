@@ -27,5 +27,5 @@
   },
   "build_profile": "release (debug=true)",
   "node": "v26.12.1",
-  "commit_note": "issue #133 ruviform pin 更新(9d267fd→258df5a、mixed-radix FFT 採用)に伴う baseline 再生成。canonical/small/aa/resume/variant-desync を post-pin で再 capture。差分は変換長・計算経路由来の浮動小数・整数候補差と rev スタンプ更新に限定され、構造差・最終決定差は 0(詳細: docs/impl/ir/ruviform-mixed-radix-pin-golden-regen-issue-133.md)"
+  "commit_note": "issue #133 ruviform pin 更新(9d267fd→258df5a、mixed-radix FFT 採用)に伴う baseline 再生成。canonical/small/aa/resume/variant-desync を post-pin で再 capture。差分は変換長・計算経路由来の浮動小数・整数候補差と rev スタンプ更新に限定され、構造差・最終決定差は 0"
 }

@@ -1,5 +1,0 @@
-pre-mutation  sha256: 9ae73eaf02a958ab289e0c2fcee072a1bdd5af5f6e4c9234f056c56f21854c73
-mutated      sha256: 051ee132bed421725b69420d448deac3a6d20fbc469abde46a0c11530b55c802
-post-revert  sha256: 9ae73eaf02a958ab289e0c2fcee072a1bdd5af5f6e4c9234f056c56f21854c73
-cmp(wav.rs, wav.rs.pre-mutation-final) exit: 0
-mutation diff: evidence/al274-wav-decode-bounded-length/mutation-frame-align-guard.diff
