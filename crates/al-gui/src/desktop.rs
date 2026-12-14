@@ -3,7 +3,7 @@
 //! `UiRuntime` を内包し、[`WindowDriver`] trait object 経由で
 //! [`DriverEvent`] を消費する。GPUI/OS 型は一切持たず、backend 固有の
 //! コードは composition root (`bin/al-desktop.rs`, feature `gpui`)に
-//! 閉じる(設計: `docs/designs/native-desktop-initial-slices.md`)。
+//! 閉じる。
 //!
 //! イベント配線は ruviform-ui の canonical mapping:
 //! `Action(Intent)` → `dispatch_window_intent`、`Tick` →

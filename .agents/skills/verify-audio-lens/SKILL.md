@@ -1,6 +1,6 @@
 ---
 name: verify-audio-lens
-description: Drive and verify AudioLens — the `al` job-runner CLI, the `al-desktop` GPUI app, and the `al-ctl` control CLI — the way a user does, with evidence in `evidence/al<N>/`. Use for /verify-audio-lens, runtime verification of a change against the real binaries, or when a task needs a proof that exercises the real user path.
+description: Drive and verify AudioLens — the `al` job-runner CLI, the `al-desktop` GPUI app, and the `al-ctl` control CLI — the way a user does, with local output in `evidence/al<N>/`. Use for /verify-audio-lens, runtime verification of a change against the real binaries, or when a task needs a proof that exercises the real user path.
 ---
 
 # Verify AudioLens
@@ -13,7 +13,7 @@ Use [POLICIES.md](../../../POLICIES.md) for acceptance and the [feature traps](f
 
 ## Media contracts
 
-Use the [property catalog](../../../docs/specs/formal-verification.md) and [boundaries](../../../docs/specs/formal-verification-boundary.md). Resolve a production change to the affected `property_ids`, `production_subject`, `rerun_group` and `harness` in the [matrix](../../../evidence/al274-kani-coverage-matrix/coverage-matrix.json). `mise run check-formal-registry` checks the mapping, not the proofs.
+Use the [assurance criteria](../../../docs/specs/formal-verification.md). Resolve a production change to the affected `property_ids`, `production_subject`, `rerun_group` and `harness` in the [matrix](../../../tools/formal/coverage-matrix.json). `mise run check-formal-registry` checks the mapping, not the proofs. To audit pinned observations against Git history, run `node tools/formal/validate-matrix.mjs --verify-source` in a full clone.
 
 Run `mise run test-formal` for native properties. For `mise run test-formal-kani`, use either `AL_KANI_HARNESS_GROUP` or `AL_KANI_HARNESSES` (comma-separated), never both. A changed shared boundary needs the wider lane. See the [runner](../../../tools/run-formal-kani.mjs) for the live group definitions and provider checks. Environment absence can exit zero: inspect the JSON verdict. Windows uses WSL2; the sampled division proofs require Bitwuzla. Provision tools separately from evaluation.
 
@@ -21,4 +21,4 @@ Do not reuse an old Pass until the inputs, assumptions, stubs, bounds and indepe
 
 ## Performance
 
-Use [the frozen benchmark contract](../../../docs/test-specs/issue-257-frozen-bench.md) and `mise run bench-frozen --selftest`. A smoke run is not an acceptance measurement. A generated baseline is a candidate, never an automatic promotion.
+Use [the frozen benchmark contract](../../../crates/al-service/benches/frozen_pipeline.rs) and `mise run bench-frozen --selftest`. A smoke run is not an acceptance measurement. A generated baseline is a candidate, never an automatic promotion.

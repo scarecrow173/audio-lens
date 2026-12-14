@@ -1,6 +1,5 @@
 //! Ruviform Git 依存(AL#101 で消費する解析/STFT・帯域カーネル)の
-//! import smoke-test。基礎型の構築とリンクのみを検証する
-//! (docs/designs/ruviform-dependency-ci.md §1)。
+//! import smoke-test。基礎型の構築とリンクのみを検証する。
 //! カーネル呼出の実切替は AL#101 のスコープ。
 use ruviform_audio_analysis::{ChannelLevel, LevelMeter};
 use ruviform_dsp::Window;

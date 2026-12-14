@@ -1071,8 +1071,7 @@ fn cmd_drive(args: &[String], trailing: &[String]) -> ExitCode {
 // evidence
 // ------------------------------------------------------------------
 
-/// `evidence/al<N>/verification.md` の scaffold 雛形。台帳規約は
-/// `evidence/al219/README.md`・`evidence/al255/verification.md` の先例 —
+/// `evidence/al<N>/verification.md` のローカル記録用の雛形。
 /// 生成するのは最小の骨格で、実測の記録は台帳の owner が書く。
 const VERIFICATION_SKELETON: &str = "\
 # Issue #{ISSUE} — verification evidence

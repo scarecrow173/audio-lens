@@ -14,8 +14,7 @@ al-locate.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 tracing.workspace = true
-# Ruviform 解析/STFT・帯域カーネルの段階導入(AL#101 で消費。
-# docs/designs/ruviform-dependency-ci.md §1)
+# Ruviform 解析/STFT・帯域カーネルの段階導入(AL#101 で消費)。
 ruviform-audio-analysis.workspace = true
 ruviform-dsp.workspace = true
 # 汎用 f64 数値カーネル(旧 al-math 相当、AL#101 で移行済)
@@ -29,7 +28,7 @@ ruviform-audio-test.workspace = true
 # `PcmFixture::new` が要求する SampleRate 型の構築用。
 ruviform-audio-core.workspace = true
 # criterion 0.8.2 — same pin as al-math (bench baseline for the
-# caller-side optimization chain, docs/designs/caller-side-optimizations.md).
+# caller-side optimization chain).
 criterion = "=0.8.2"
 
 [[bench]]

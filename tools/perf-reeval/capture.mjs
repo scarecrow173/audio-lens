@@ -2,7 +2,7 @@
 // perf Issue #76/#71/#54/#60 移行後再評価の計測ドライバ。
 // baseline/config.json の run 定義を使って `al run` を JSON ログ付きで
 // 実行し、manifest stage 時間・tracing span close(busy)・計時イベントを
-// 集計して docs/impl/ir/perf-reeval-2026-10/<run>.json に保存する。
+// 集計して target/perf-reeval/<run>.json に保存する。
 //
 // 使い方:
 //   node tools/perf-reeval/capture.mjs --run <name> [--keep-job]
@@ -14,7 +14,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
-const OUT_BASE = path.join(ROOT, "docs", "impl", "ir", "perf-reeval-2026-10");
+const OUT_BASE = path.join(ROOT, "target", "perf-reeval");
 const RUNS_BASE = path.join(ROOT, "samples", "_runs", "perf-reeval");
 const BINARY = path.join(ROOT, "target", "release", "al");
 const LOG_DIRECTIVE = "al_locate=info,al_analysis=info,al_job=info";

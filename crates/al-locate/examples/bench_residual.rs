@@ -1,6 +1,6 @@
 //! Targeted Instant measurement for the residual subtraction loop
 //! (`residual.rs` `subtract_fit`), per the T4 conditional-reorganization
-//! protocol (design docs/designs/al-math-vec-primitives.md).
+//! protocol.
 //!
 //! Measures both loop variants on the same representative fixture in one
 //! process — the current transposed-access `*v -= Σ_s m·s[t]` gather, and

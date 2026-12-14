@@ -5,7 +5,7 @@
 //! dataset に無いことが普通に起こりうるため、読めない場合はその tab に
 //! 理由を示す Label を置き、画面全体は開く。
 //! Tabs は pointer で選択でき、選択は `command::WORKSPACE_TARGET` の
-//! `tab-select` intent として発行する(設計: `docs/designs/native-gui-workspace-tabs-selection.md`)。
+//! `tab-select` intent として発行する。
 
 use std::ops::Range;
 

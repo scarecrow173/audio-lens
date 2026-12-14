@@ -408,12 +408,12 @@ jobs:
           {
             echo "## Owner 切り分け"
             echo ""
-            echo "- expected-sha 失敗 → dispatch の判定 SHA と checkout revision の不一致(ref が判定後に更新された)。最新 SHA で dispatch し直す。設計: docs/designs/full-ci-ci-summary-issue-158.md"
+            echo "- expected-sha 失敗 → dispatch の判定 SHA と checkout revision の不一致(ref が判定後に更新された)。最新 SHA で dispatch し直す。"
             echo "- Rust check/lint/test/Golden/Export 失敗 → まず Consumer(AudioLens)側の回帰として切り分ける。Ruviform pin 更新直後のみの失敗は Ruviform 側の可能性として cross-consumer 再実測を [ruviform #294](https://github.com/scarecrow173/ruviform/issues/294) へ報告"
             echo "- al-cli Export 系の失敗 → 既知 Issue [#141](https://github.com/scarecrow173/audio-lens/issues/141) を参照(本 CI は修正を担わない)"
-            echo "- dep access/fetch 失敗 → repo visibility / Deploy Key 登録を [guide](https://github.com/scarecrow173/audio-lens/blob/main/docs/guides/ruviform-private-access-ci.md) に従い確認"
+            echo "- dep access/fetch 失敗 → repo visibility / read-only Deploy Key (RUVIFORM_DEPLOY_KEY) の登録を確認"
             echo "- ui-verify で REV 不一致 → sync-ui-deps 未実行または pin ずれ(Consumer 側)"
-            echo "- macOS leg の失敗/滞留 → Full CI 全体の失敗/未完了。macOS 対応のリリース受入条件は docs/guides/release-macos-verification.md を参照"
+            echo "- macOS leg の失敗/滞留 → Full CI 全体の失敗/未完了。候補 SHA で macOS 各ジョブと ci-summary が成功するまで、macOS 対応を表明しない"
             echo "- gpui-verify 失敗 → al-gui gpui-test feature または al-desktop bin の OS-L1 回帰(Consumer 側)。Linux のみ deps 不足なら action の apt 群を確認"
           } >> "$GITHUB_STEP_SUMMARY"
 

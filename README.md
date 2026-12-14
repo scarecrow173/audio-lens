@@ -94,20 +94,6 @@ spectrogram は永続化済みの複素 STFT テンソルを tile 単位で読�
 - 単一の総合類似度スコア
 - AI 生成 diagnosis を解析成功の要件にすること
 
-## Project status
-
-設計フェーズ。全体アーキテクチャ・スコープ・各 stage の要件は
-GitHub issues で管理しています。
-
-- [#1](https://github.com/scarecrow173/audio-lens/issues/1)
-  全体アーキテクチャとプロジェクトスコープ(正本)
-- #2〜#14: Core / Ingest / Locate / Data / Analyze / Video /
-  Visualization / Validation / Export の各 stage issue
-
-実装順序の提案も issue #1 に記載されています。言語 stack は
-未定であり、決定次第 toolchain と検証 task を `mise.toml` へ
-追加します。
-
 ## Development
 
 開発環境の正規インターフェースは mise task です。
@@ -120,8 +106,4 @@ mise run setup          # APM 依存の復元(apm install)
 Coding Agent を使う場合は `AGENTS.md`(agent 向け指示)も参照
 してください。
 
-## 判断・運用・検証の参照先
-
-[運用](docs/guides/README.md) · [判断記録](docs/adr/README.md) · [設計境界](docs/designs/README.md) · [受入条件](docs/specs/README.md) · [再検証](docs/test-specs/README.md) · [検証の注意点](docs/knowledge/README.md) · [開発方針](POLICIES.md)
-
-外部ライセンスと性能上の判断：[帯域相関の比較](docs/research/issue-71-band-correlation/algorithm-research-report.md) · [OSS の制約](docs/research/issue-71-band-correlation/oss-deep-dive.md) · [SIMD 選定](docs/research/simd-arithmetic-crates/final-report.md)
+[開発方針](POLICIES.md) · [保証の境界を決めるとき](docs/specs/formal-verification.md) · [進行中の作業](https://github.com/scarecrow173/audio-lens/issues)

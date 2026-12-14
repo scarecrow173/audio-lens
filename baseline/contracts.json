@@ -1,5 +1,5 @@
 {
-  "note": "pre-migration baseline の比較契約。docs/adr/pre-migration-baseline.md の機械可読版。",
+  "note": "pre-migration baseline の比較契約。",
   "defaultTolerance": {
     "rel": 1e-9,
     "abs": 1e-12

@@ -1,3 +1,0 @@
-command=mise run bench-frozen
-exit=1
-wall_seconds=321

@@ -45,7 +45,6 @@
 //!
 //! pinned baseline は `benches/frozen/baseline.al257.json`。昇格は手作業:
 //! candidate を pin path に複写し `approval` を記入する。
-//! 設計・契約: `docs/test-specs/issue-257-frozen-bench.md`。
 
 use std::collections::BTreeMap;
 use std::fs;

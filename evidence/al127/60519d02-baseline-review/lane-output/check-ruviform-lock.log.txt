@@ -1,2 +1,0 @@
-[check-ruviform-lock] $ node tools/ruviform-lock-rev.mjs
-ruviform lockfile rev: 60519d022002566c737d53eb7994baef61b3cd4f (25 packages, https://github.com/scarecrow173/ruviform.git)

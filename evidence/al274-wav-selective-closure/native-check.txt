@@ -1,3 +1,0 @@
-[check] $ cargo check --locked --all-targets -p al-media
-    Checking al-media v0.1.0 (G:\orca\workspaces\audio-lens\al274-wav-bounded-length\crates\al-media)
-    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.42s

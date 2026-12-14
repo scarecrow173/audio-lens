@@ -1,5 +1,0 @@
-command=mise run bench-frozen --write-baseline G:/orca/workspaces/audio-lens/al-frozen-fingerprint/evidence/al127/60519d02-baseline-review/baseline-candidate-clean.json
-exit_code=0
-start_utc=2026-12-13T13:53:50Z
-end_utc=2026-12-13T14:05:01Z
-wall_ms=670520

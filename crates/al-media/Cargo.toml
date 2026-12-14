@@ -11,8 +11,7 @@ al-job.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 tracing.workspace = true
-# Ruviform メディア I/O 境界の段階導入(AL#100 で消費。
-# docs/designs/ruviform-dependency-ci.md §1)
+# Ruviform メディア I/O 境界の段階導入(AL#100 で消費)。
 ruviform-media-core.workspace = true
 ruviform-audio-core.workspace = true
 ruviform-video-core.workspace = true

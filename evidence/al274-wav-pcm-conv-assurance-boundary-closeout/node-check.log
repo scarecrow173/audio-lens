@@ -1,2 +1,0 @@
-build-matrix node --check exit=0
-validate-matrix node --check exit=0

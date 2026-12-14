@@ -2,8 +2,8 @@
 // ui/binding, ui/viz — Issues #258/#259/#260/#261) into `ui/vendor/ruviform/`
 // at the same commit SHA the Cargo workspace resolved.
 //
-// Ruviform is consumed via git dependencies
-// (docs/designs/ruviform-lockfile-source-of-truth.md): the `ui/*` packages
+// Ruviform is consumed via git dependencies:
+// the `ui/*` packages
 // are `private` npm packages that ship as TS source, so there is no
 // registry/git-subdir npm dependency mechanism. Materializing them here
 // mirrors cargo's git checkout: the resolved SHA in `Cargo.lock` is the

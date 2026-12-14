@@ -2,7 +2,7 @@
 //! per-frame features persisted as the `video_features` ingest
 //! artifact.
 //!
-//! Scope per `docs/adr/avi.md`: only uncompressed DIB payloads
+//! Only uncompressed DIB payloads
 //! (`biCompression == BI_RGB`, 24/32bpp) are decoded. Anything else —
 //! compressed codec fourccs, other bit depths, truncated frame bodies —
 //! becomes an explicit `unavailable` artifact record rather than a

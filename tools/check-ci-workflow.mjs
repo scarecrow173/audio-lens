@@ -4,11 +4,6 @@
 // 構造に基づいて静的に照合する(ruviform-lock-rev.mjs と同じく
 // 依存ゼロ・構造検査・任意の文字列 grep ではない)。
 //
-// 契約(正本は docs/designs/full-ci-ci-summary-issue-158.md +
-// docs/designs/ci-dispatch-only-issue-147.md +
-// docs/designs/ci-os-l1-gpui-desktop.md(Issue #206 で gpui lane
-// 追加・job 集合 14 へ拡張)、Issue #189 で旧 WebView lane 撤去・
-// job 集合 12 へ)):
 // - trigger: workflow_dispatch のみ(Issue #147/#158 最終段階で
 //   pull_request/push を撤去。schedule/workflow_run 等他 trigger も
 //   持たない)。dispatch は inputs.expected_sha を required で持つ。

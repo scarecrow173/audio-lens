@@ -1,6 +1,6 @@
 //! `AlGuiService`: `rvf.ipc.v1` 上の AudioLens op 実装。
 //! op → `al-service` 呼出の薄い adapter で、永続・解析・view 計算の
-//! ロジックは持たない(設計: `docs/designs/gui-app-architecture.md`)。
+//! ロジックは持たない。
 
 use std::collections::HashMap;
 use std::path::PathBuf;

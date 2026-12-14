@@ -1,7 +1,0 @@
-OS: Windows x64 / MINGW64 (host), Ubuntu 24.04.4 LTS / WSL2 (kani lane)
-rustc: rustc 1.99.0 (b940084d7 2026-09-28)  # host + WSL both measured this slice
-mise: 2026.11.2 windows-x64 (2026-11-05)
-node: v26.12.1
-kani: Kani Rust Verifier 0.68.0 (cargo plugin)  # WSL, cargo-kani --version measured
-cbmc: CBMC 6.11.0  # carried from al274-wav-decode-shape-enum-wide environment.txt; Kani lane not executed this slice
-note: 本 slice は analysis-only で Kani lane を実行していない。rustc/mise/node/kani は本 slice で実測、cbmc は toolchain 不変のため前 slice の記録を転記。

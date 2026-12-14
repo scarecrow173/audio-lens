@@ -30,7 +30,7 @@ runs:
       if: inputs.access_mode == 'unavailable'
       shell: bash
       run: |
-        echo "::error::ruviform dependency is unreachable — see docs/guides/ruviform-private-access-ci.md"
+        echo "::error::ruviform dependency is unreachable — check repository visibility and read-only RUVIFORM_DEPLOY_KEY access"
         exit 1
 
     # ui/ の headless TS lane。vendor tree は gitignore 済み生成物

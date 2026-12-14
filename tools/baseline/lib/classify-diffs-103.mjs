@@ -1,13 +1,13 @@
 // issue-103 golden 差分の機械分類:
-//   各 run の新規差分(docs/impl/ir/issue-103-baseline/<run>-vs-golden98.json)を
+//   各 run の新規差分(target/issue-103-baseline/<run>-vs-golden98.json)を
 //   (a) issue-101-baseline/<run>-diff.json に同一 surface/path/kind が存在 → #101 既知クラス
 //   (b) パスが decoder provenance (…/params/decoder/… or decoder/…) → #100 既知クラス
 //   (c) それ以外 → 未説明(要調査)
 // に分類する。
 import { readdirSync, readFileSync } from "node:fs";
 
-const DIR103 = "docs/impl/ir/issue-103-baseline";
-const DIR101 = "docs/impl/ir/issue-101-baseline";
+const DIR103 = "target/issue-103-baseline";
+const DIR101 = "target/issue-101-baseline";
 
 const isDecoderProv = (d) =>
   /(^|\/)decoder(\/|$)/.test(d.path) || /(^|\/)decoder(\/|$)/.test(d.surface);

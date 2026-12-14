@@ -1,6 +1,5 @@
 //! Ruviform Git 依存(AL#54 の OfflineDriver 適合性評価)の import
-//! smoke-test。基礎型の構築とリンクのみを検証する
-//! (docs/designs/ruviform-dependency-ci.md §1)。
+//! smoke-test。基礎型の構築とリンクのみを検証する。
 //! ruviform-exec は採否未定のため dev-dep としてのみ参照する。
 use ruviform_exec::{CancellationToken, OfflineConfig, Progress};
 

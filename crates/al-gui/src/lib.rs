@@ -3,7 +3,7 @@
 //! thin presentation 層。`ruviform_ui::Service` 実装
 //! ([`service::AlGuiService`])が IPC op を `al-service` の
 //! Job/Dataset サービスへ橋渡しする。永続・解析ロジックは
-//! ここに置かない(設計: `docs/designs/gui-app-architecture.md`)。
+//! ここに置かない。
 //!
 //! デフォルト feature は headless(lib + op 層のみ)。`gpui`
 //! feature で `ruviform-ui-gpui` の GPUI composition root

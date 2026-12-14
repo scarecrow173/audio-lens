@@ -1,5 +1,5 @@
 // issue-117 golden 差分の機械分類:
-//   各 run の新規差分(docs/impl/ir/issue-117-baseline/<run>-vs-golden98.json)を
+//   各 run の新規差分(target/issue-117-baseline/<run>-vs-golden98.json)を
 //   (a) issue-101-baseline/<run>-diff.json に同一 surface/path/kind が存在 → #101 既知クラス
 //   (b) decoder version 系差分の a 側(新 capture)が Cargo.lock 導出 rev と
 //       一致 → #104 期待変更(RUVIFORM_REV の Cargo.lock 導出化 + 今回の rev bump)
@@ -26,8 +26,8 @@
 // decoder rev の存在・値検証を行う。
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 
-const DIR117 = "docs/impl/ir/issue-117-baseline";
-const DIR101 = "docs/impl/ir/issue-101-baseline";
+const DIR117 = "target/issue-117-baseline";
+const DIR101 = "target/issue-101-baseline";
 const RUNS = "baseline/runs";
 
 // Cargo.lock から ruviform git source の解決済み rev を導出する。

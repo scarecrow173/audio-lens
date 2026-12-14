@@ -1,5 +1,5 @@
 // Guard: headless crates must not depend on GUI/WebView/GPU/windowing
-// framework crates (docs/designs/ruviform-dependency-ci.md §7). Invoked
+// framework crates. Invoked
 // via `mise run check-cli-headless`. Portable across
 // Windows/macOS/Linux (no POSIX text tools).
 import { execFileSync } from "node:child_process";

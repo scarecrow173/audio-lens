@@ -13,8 +13,7 @@
 //! job stores, `Durability::FileAndDirectorySync` for the commit
 //! records resume trusts (manifests, store markers, metadata JSON),
 //! and `Durability::BestEffort` for regenerable bulk payloads the
-//! resume-time artifact verification re-creates on loss
-//! (docs/designs/artifact-durability-tiers-resume-verification.md).
+//! resume-time artifact verification re-creates on loss.
 
 use std::fmt;
 use std::fs;

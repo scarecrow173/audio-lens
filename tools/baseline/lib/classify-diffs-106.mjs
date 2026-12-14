@@ -1,5 +1,5 @@
 // issue-106 golden 差分の機械分類:
-//   各 run の新規差分(docs/impl/ir/issue-106-baseline/<run>-vs-golden98.json)を
+//   各 run の新規差分(target/issue-106-baseline/<run>-vs-golden98.json)を
 //   (a) issue-101-baseline/<run>-diff.json に同一 surface/path/kind が存在 → #101 既知クラス
 //   (b) パスが decoder provenance (…/params/decoder/… or decoder/…) → #100 既知クラス
 //   (c) #106 撤去由来: visualization/ 成果物消滅・report.html/report.data.js
@@ -13,8 +13,8 @@
 // 確認する(位置ずれ diff の機械分類では拾えない意味回帰を塞ぐ)。
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 
-const DIR106 = "docs/impl/ir/issue-106-baseline";
-const DIR101 = "docs/impl/ir/issue-101-baseline";
+const DIR106 = "target/issue-106-baseline";
+const DIR101 = "target/issue-101-baseline";
 const RUNS = "baseline/runs";
 
 const isDecoderProv = (d) =>

@@ -1,9 +1,0 @@
-base_head_sha: af730105b3fd830e8a30a87c85a3815a91d19741
-branch: feature/al274-next-boundary3
-origin_main: af730105b3fd830e8a30a87c85a3815a91d19741
-OS: MINGW64_NT-10.0-26300 DESKTOP-NH00KUI 3.6.7-fb42d713.x86_64 2026-03-29 11:44 UTC x86_64 Msys
-mise: 2026.11.2 windows-x64 (2026-11-05)
-node: v26.12.1
-rustc: rustc 1.99.0 (b940084d7 2026-09-28)
-kani: Kani Rust Verifier 0.68.0 (cargo plugin)  # WSL, 前 slice の environment.txt から転記（本 slice は Kani lane 非実行）
-cbmc: CBMC 6.11.0  # 前 slice の environment.txt から転記（toolchain 不変）

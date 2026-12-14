@@ -1,6 +1,5 @@
 //! Ruviform Git 依存(AL#101 で消費する DSP/数値カーネル)の import
-//! smoke-test。基礎型の構築とリンクのみを検証する
-//! (docs/designs/ruviform-dependency-ci.md §1)。
+//! smoke-test。基礎型の構築とリンクのみを検証する。
 //! カーネル呼出の実切替は AL#101 のスコープ。
 use ruviform_dsp::{Fft, Window};
 use ruviform_math::dsp::SimdToken;

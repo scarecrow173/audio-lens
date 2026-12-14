@@ -1,7 +1,0 @@
-build_exit=0
-wrote matrix: harnesses=247, local=228, legacy=19, spike=12, proptest=14
-json_before=95711373dddfd4ba2301e1b986e9c4c24dfcb7ade01443612822a9b500489507
-json_after=95711373dddfd4ba2301e1b986e9c4c24dfcb7ade01443612822a9b500489507
-markdown_before=6649fd9067c0788611633be1aeb97396e95d5a11bc959f65ad3f69d6a8362d50
-markdown_after=6649fd9067c0788611633be1aeb97396e95d5a11bc959f65ad3f69d6a8362d50
-matrix regeneration determinism: PASS

@@ -15,7 +15,7 @@
 //!
 //! AL-4(clock drift)は live clock consumer 不在で Deferred、
 //! AL-5(device/pipeline/midi legs)は device boundary 非消費で
-//! NotApplicable。詳細は docs/test-specs/issue-127-rf628-consumer-oracle.md。
+//! NotApplicable。
 
 use std::fs;
 use std::path::{Path, PathBuf};

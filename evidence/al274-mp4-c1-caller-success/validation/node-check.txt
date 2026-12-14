@@ -1,3 +1,0 @@
-run-formal-kani syntax ok
-build-matrix syntax ok
-validate-matrix syntax ok

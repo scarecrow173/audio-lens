@@ -6,7 +6,6 @@ lockfile = true
 [env]
 UV_EXCLUDE_NEWER = "1 week"
 
-# 実装言語は Rust(docs/adr/implementation-stack.md)。
 # rust toolchain は開発・CI 共通でここに pin する(Issue #435 —
 # ambient toolchain の drift が検証 lane を壊したため、通常開発も
 # mise 管理の固定 version を使う)。rustup default profile は環境
@@ -223,11 +222,12 @@ run = "cargo build -p al-gui --features gpui --bin al-desktop"
 # CI Required gate ではない(POLICIES §2.1/§4)。headless host では
 # 全 case が `NotRun` + `observed.environment_blocked` で
 # fail-closed 記録され、それが正しい結果(lane 失敗ではない)。
-# 実走 Pass 証拠はこの lane の interactive 実行が前提 — Issue #219
-# は実走証拠が揃うまで Open を維持する。
 [tasks.test-ui-gpui-real]
 description = "al-gui-real-scenario 実 OS window E2E lane(interactive desktop session 前提の opt-in)"
-run = "cargo run --locked -p al-gui --features gpui-real --bin al-gui-real-scenario -- --out evidence/al219/gui-real-scenario.jsonl"
+run = [
+  "node -e \"require('node:fs').mkdirSync('evidence/al219', { recursive: true })\"",
+  "cargo run --locked -p al-gui --features gpui-real --bin al-gui-real-scenario -- --out evidence/al219/gui-real-scenario.jsonl",
+]
 
 # `test-ui-gpui-real` と同じ bin の deterministic headless 自己検証:
 # window を開かず catalog 全 case が `NotRun` +
@@ -235,12 +235,15 @@ run = "cargo run --locked -p al-gui --features gpui-real --bin al-gui-real-scena
 # `real-window` を主張しないことを bin 内で検査する(exit 0 = 合格)。
 [tasks.test-ui-gpui-real-headless]
 description = "al-gui-real-scenario blocked-probe(headless fail-closed 自己検証)"
-run = "cargo run --locked -p al-gui --features gpui-real --bin al-gui-real-scenario -- --blocked-probe --out evidence/al219/gui-real-headless.jsonl"
+run = [
+  "node -e \"require('node:fs').mkdirSync('evidence/al219', { recursive: true })\"",
+  "cargo run --locked -p al-gui --features gpui-real --bin al-gui-real-scenario -- --blocked-probe --out evidence/al219/gui-real-headless.jsonl",
+]
 
 [tasks.check-formal-registry]
 description = "Kani を実行せずに proof registry・matrix と MP4 tail-window の対応を検査する"
 run = [
-  "node evidence/al274-kani-coverage-matrix/validate-matrix.mjs",
+  "node tools/formal/validate-matrix.mjs",
   "node --test tools/formal-registry.test.mjs",
 ]
 
@@ -385,8 +388,8 @@ run = "cargo test --locked -p al-media --test formal_wav --test formal_container
 # kani が失敗し fail-closed の not_run になる。solver は証明技術の
 # 選択であって入力領域・oracle・境界の縮小ではない。
 # group と subset 指定は排他。
-# 2026-11-30 の Property/cost matrix は
-# evidence/al274-kani-coverage-matrix/coverage-matrix.json が正本で、
+# Property/cost matrix は
+# tools/formal/coverage-matrix.json が正本で、
 # 上記 group は Required local proof の選択再実行単位として使う。
 # 19 件の legacy inventory は Required assurance 計算に含めず、
 # spike_ harness は canonical registry/coverage に混ぜない。
@@ -409,8 +412,8 @@ run = "node tools/run-formal-kani.mjs"
 # `assurance-pack` alias は legacy inventory を除く現行の canonical local proof を
 # 1 lane で逐次実行する。member 数の正本は coverage matrix であり、過去の
 # 部分集合の測定を現行 pack の cost と混同しない。measure-formal-cost は
-# Run/Attempt/Aggregate/Comparison を evidence/al274-cost-matrix-completion/
-# に記録し、coverage matrix を更新する。smoke は選択単位の static validation
+# Run/Attempt/Aggregate/Comparison を target/formal-cost/
+# に記録し、更新候補を同じ場所に出力する。smoke は選択単位の static validation
 # のみで Kani を実行しない。
 [tasks.measure-formal-cost]
 description = "Run controlled al-media canonical-local Kani assurance-pack cost measurement (long manual lane)"
@@ -440,7 +443,6 @@ run = "node tools/baseline/capture.mjs"
 # と比較する。fail-closed、manual/opt-in — CI 組込みは行わない
 # (本 repo の CI bench lane は存在しない)。`--test` smoke、
 # `--selftest` gate-fail 実証、`--write-baseline <path>` candidate 出力。
-# 契約: docs/test-specs/issue-257-frozen-bench.md。
 [tasks.bench-frozen]
 description = "Run the Issue #257 frozen kernel/pipeline benchmark + ratio gate with `cargo bench -p al-service --bench frozen_pipeline -- <args>` (bench profile; vs pinned baseline crates/al-service/benches/frozen/baseline.al257.json, fail-closed; manual/opt-in lane — not in CI; pass `--test` for 1-rep smoke, `--selftest` to prove gate failure, `--write-baseline <path>` to emit an un-promoted baseline candidate; writes only target/ + temp)"
 raw_args = true

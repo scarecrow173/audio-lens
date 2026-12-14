@@ -2,8 +2,7 @@
 # 取得を system git に委譲する(組み込み libgit2 転送は Git
 # credential helper を使わず private HTTPS repo を認証できない)。
 # ローカルでは Git Credential Manager、CI では Deploy Key +
-# url.insteadOf 書換え( docs/designs/ruviform-dependency-ci.md §4、
-# docs/guides/ruviform-private-access-ci.md )が効く。
+# url.insteadOf 書換えが効く。
 [net]
 git-fetch-with-cli = true
 

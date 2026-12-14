@@ -1,5 +1,5 @@
 // Explicit follow-up operation for the Cargo.lock source-of-truth
-// contract (docs/designs/ruviform-lockfile-source-of-truth.md §5):
+// contract:
 // move every ruviform crate to a candidate Ruviform commit SHA by
 // updating ONLY Cargo.lock.
 //

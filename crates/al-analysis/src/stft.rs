@@ -250,8 +250,7 @@ mod tests {
         assert!(bands.last().unwrap().1 > 16_000.0);
     }
 
-    // ==== A3 characterization (caller-side optimizations,
-    // docs/test-specs/caller-side-optimizations.md Rule B) ====
+    // ==== A3 characterization (caller-side optimizations, Rule B) ====
     //
     // `stft` output must be bit-exact (`f64::to_bits`) against the
     // reference that windows each frame and transforms it via the
