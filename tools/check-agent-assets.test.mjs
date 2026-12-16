@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { devNull, tmpdir } from "node:os";
+import { tmpdir } from "node:os";
 import { dirname, join, posix } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
@@ -15,7 +15,8 @@ function fixture(t) {
   // hook から実行しても親の index / worktree に触れない。
   const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^GIT_/i.test(k)));
   env.GIT_CONFIG_NOSYSTEM = "1";
-  env.GIT_CONFIG_GLOBAL = devNull;
+  env.GIT_CONFIG_GLOBAL = join(cwd, "empty-global.gitconfig");
+  writeFileSync(env.GIT_CONFIG_GLOBAL, "");
   const opts = { cwd, env, encoding: "utf8" };
   const git = (...args) => execFileSync("git", args, opts);
   const put = (path, body = "fixture\n") => {
