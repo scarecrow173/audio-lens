@@ -14,7 +14,7 @@
 //   timeout-minutes: 15。
 // - checkout: 自 repo は default branch 式 pin、共有実装は
 //   RUVIFORM_DEPLOY_KEY + persist-credentials: false。
-// - mode 分離: 実行は `tracker.mjs --reconcile` 明示、非コメント行に
+// - mode 分離: 実行は `tools/ci/tracker.mjs --reconcile` 明示、非コメント行に
 //   `TRACKER_EVENT_PATH:` env key を持たない。self-test が実行より前。
 // - event 入口 `ci-issue-tracker.yml`: trigger は workflow_run のみ
 //   (schedule/workflow_dispatch/pull_request/push 不在 — cron を
@@ -240,8 +240,8 @@ if (rec) {
     );
 
     const selfIdx = rb.findIndex((l) => l.includes("node --test .ci-shared/ruviform/ci/tracker/"));
-    const runIdx = rb.findIndex((l) => l.includes("tracker.mjs --reconcile"));
-    check(runIdx !== -1, `${RECONCILE}: tracker.mjs --reconcile 実行が無い`);
+    const runIdx = rb.findIndex((l) => l.includes("tools/ci/tracker.mjs --reconcile"));
+    check(runIdx !== -1, `${RECONCILE}: tools/ci/tracker.mjs --reconcile 実行が無い`);
     check(
       selfIdx !== -1 && runIdx !== -1 && selfIdx < runIdx,
       `${RECONCILE}: self-test(node --test ci/tracker)が実行 step より前に無い`,
@@ -287,7 +287,8 @@ if (evt) {
     `${EVENT}: concurrency.group が ${TRACKER_GROUP} でない`,
   );
   check(
-    evt.text.includes("TRACKER_EVENT_PATH:") && !evt.text.includes("tracker.mjs --reconcile"),
+    evt.text.includes("TRACKER_EVENT_PATH:") &&
+      !evt.text.includes("tools/ci/tracker.mjs --reconcile"),
     `${EVENT}: event モード入口契約が崩れている(TRACKER_EVENT_PATH 必須・--reconcile 非使用)`,
   );
 }
