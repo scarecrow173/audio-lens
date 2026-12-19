@@ -60,15 +60,26 @@ test("each checkout gate uses the fixed shared action and strict proof inputs", 
   assert.equal(run(workflow).status, 0);
   const replacements = [
     [/@5ba588fb775872704349a9bc9fa64fa353f0e487/, "@main"],
-    [/expected-required: 'true'/, "expected-required: 'false'"],
+    [/expected-required: 'false'/, "expected-required: 'true'"],
     [/expected-sha: \$\{\{ inputs\.expected_sha \}\}/, "expected-sha: ''"],
     [/event-sha: \$\{\{ github\.sha \}\}/, "event-sha: ''"],
-    [/expected-required: 'true'/, "expected-required: 'true'\n        if: false"],
+    [/expected-required: 'false'/, "expected-required: 'false'\n        if: false"],
   ];
   for (const [pattern, replacement] of replacements) {
     const result = run(workflow.replace(pattern, replacement));
     assert.equal(result.status, 1);
     assert.match(result.stderr, /unconditional SHA proof/);
+  }
+  for (const [before, after] of [
+    ["required: false", "required: true"],
+    ["type: string", "type: boolean"],
+    ["type: string", "type: string\n        default: main"],
+    ["required: false", "required: true\n      other_input:\n        required: false"],
+    ["      expected_sha:", "      other_input:"],
+  ]) {
+    const result = run(workflow.replace(before, after));
+    assert.equal(result.status, 1);
+    assert.match(result.stderr, /expected_sha must be an optional string/);
   }
 });
 

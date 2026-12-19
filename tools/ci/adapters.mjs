@@ -10,6 +10,9 @@ export function withDailyProof(client, { read, decide, cfg, observations }) {
       return sha;
     },
     async dispatch(args) {
+      // Manual dispatch may omit expected_sha; the scheduler never may.
+      if (!/^[0-9a-f]{40}$/.test(sha ?? "") || args.inputs?.expected_sha !== sha)
+        throw new Error("Daily dispatch requires the last observed branch SHA as expected_sha");
       await client.dispatch(args);
       dispatched = true;
     },
