@@ -5,6 +5,7 @@
 use std::collections::HashMap;
 use std::path::PathBuf;
 use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
 
 use al_service::dataset::{DatasetSession, FeatureQuery};
 use al_service::jobs::{JobService, RunControl, RunSpec};
@@ -17,6 +18,7 @@ use ruviform_viz::source::SpectrumSource;
 use serde_json::{Value, json};
 
 use crate::command;
+use crate::job_create_draft::JobCreateDraft;
 use crate::view::desktop::TAB_COUNT;
 use crate::view::workspace::WORKSPACE_TAB_COUNT;
 
@@ -95,9 +97,19 @@ const OPS: &[OpInfo] = &[
     },
     OpInfo {
         name: command::COMMAND_INTENT_OP,
-        summary: "view の command intent(job 選択・再開・tab 選択)を解釈する",
+        summary: "view の command intent(job 選択・再開・tab 選択・job 作成 form)を解釈する",
     },
 ];
+
+/// form run の worker 所有権。`JobSpec` が実行されずに drop された場合も、
+/// 実行完了・panic・cancel のいずれでも drop 時に claim を解放する。
+struct JobCreateRunCompletion(Arc<AtomicBool>);
+
+impl Drop for JobCreateRunCompletion {
+    fn drop(&mut self) {
+        self.0.store(false, Ordering::SeqCst);
+    }
+}
 
 /// AudioLens GUI サービス。`al-service` の JobService/DatasetSession
 /// を op 経路へ橋渡しする。dataset session は `ds.open` が発行する
@@ -109,6 +121,12 @@ pub struct AlGuiService {
     sessions: HashMap<u64, DatasetSession>,
     next_session: u64,
     next_payload: u64,
+    /// single-window MVP の Job 作成 draft。renderer 内の文字列は
+    /// ephemeral な表示状態であり、run 可能かの正本はこちら。
+    job_create: JobCreateDraft,
+    /// form から起動した run の claim。service 直接呼出しでも
+    /// 連続起動を拒否し、worker drop で解放する。
+    job_create_run_active: Arc<AtomicBool>,
 }
 
 impl AlGuiService {
@@ -120,6 +138,8 @@ impl AlGuiService {
             sessions: HashMap::new(),
             next_session: 0,
             next_payload: 0,
+            job_create: JobCreateDraft::default(),
+            job_create_run_active: Arc::new(AtomicBool::new(false)),
         }
     }
 
@@ -251,12 +271,14 @@ impl AlGuiService {
         match intent {
             CommandIntent::Action {
                 target,
+                control_id,
                 action,
                 params,
                 ..
             } => self.command_action(
                 command::Action {
                     target,
+                    control_id,
                     action,
                     params,
                 },
@@ -287,6 +309,143 @@ impl AlGuiService {
             }
             _ => Err(invalid("unsupported command intent kind")),
         }
+    }
+
+    fn input_row_control(control_id: &str) -> Option<(usize, &'static str)> {
+        let rest = control_id.strip_prefix(command::JOB_CREATE_INPUT_KEY_PREFIX)?;
+        let rest = rest.strip_prefix('-')?;
+        let (row, field) = rest.split_once('-')?;
+        let row = row.parse().ok()?;
+        let field = match field {
+            "path" => "path",
+            "role" => "role",
+            "input_id" => "input_id",
+            _ => return None,
+        };
+        Some((row, field))
+    }
+
+    /// form field の送信先を control key 優先・params fallback で解釈する。
+    fn job_create_field_target(
+        action: &command::Action,
+    ) -> Result<(Option<usize>, String), ErrorBody> {
+        if action.control_id == command::JOB_CREATE_STAGES_KEY {
+            return Ok((None, "stages".to_string()));
+        }
+        if action.control_id == command::JOB_CREATE_CONFIG_KEY {
+            return Ok((None, "config".to_string()));
+        }
+        if let Some((row, field)) = Self::input_row_control(&action.control_id) {
+            return Ok((Some(row), field.to_string()));
+        }
+        let params = action
+            .params
+            .as_ref()
+            .ok_or_else(|| invalid("set-field requires params"))?;
+        let field = params
+            .get("field")
+            .and_then(Value::as_str)
+            .ok_or_else(|| invalid("set-field requires field"))?;
+        match field {
+            "stages" | "config" => Ok((None, field.to_string())),
+            "path" | "role" | "input_id" => {
+                let row = params
+                    .get("row")
+                    .and_then(Value::as_u64)
+                    .and_then(|r| usize::try_from(r).ok())
+                    .ok_or_else(|| invalid("input set-field requires row (u64)"))?;
+                Ok((Some(row), field.to_string()))
+            }
+            _ => Err(invalid(format!("unknown job-create field {field:?}"))),
+        }
+    }
+
+    fn job_create_set_field(&mut self, action: &command::Action) -> Result<CallOutcome, ErrorBody> {
+        let value = action
+            .params
+            .as_ref()
+            .and_then(|p| p.get("value"))
+            .and_then(Value::as_str)
+            .ok_or_else(|| invalid("set-field requires value (string)"))?
+            .to_string();
+        let (row, field) = Self::job_create_field_target(action)?;
+        match (row, field.as_str()) {
+            (Some(row), "path") => self.job_create.set_path(row, value),
+            (Some(row), "role") => self.job_create.set_role(row, value),
+            (Some(row), "input_id") => self.job_create.set_input_id(row, value),
+            (None, "stages") => self.job_create.set_stages(value),
+            (None, "config") => {
+                self.job_create.set_config_path(value);
+                Ok(())
+            }
+            _ => Err("unknown job-create field".to_string()),
+        }
+        .map_err(invalid)?;
+        Ok(CallOutcome::Result(json!({
+            "status": "applied",
+            "field": field,
+            "row": row,
+            "input_count": self.job_create.input_count(),
+        })))
+    }
+
+    fn job_create_add_input(&mut self) -> CallOutcome {
+        self.job_create.add_input();
+        CallOutcome::Result(json!({
+            "status": "applied",
+            "input_count": self.job_create.input_count(),
+        }))
+    }
+
+    /// `al.job.run` の worker を組み立てる。form からの起動だけ
+    /// completion claim を worker へ移し、CLI と同じ RunSpec/parser/JobService
+    /// 実行本体を共有する。
+    fn run_job_spec(
+        service: JobService,
+        spec: RunSpec,
+        completion: Option<JobCreateRunCompletion>,
+    ) -> JobSpec {
+        JobSpec::new("al.job.run", move |ctx| {
+            let _completion = completion;
+            let cancelled = || ctx.is_cancelled();
+            let on_stage = |ev: al_job::StageEvent| {
+                let done = match ev.kind {
+                    al_job::StageEventKind::Started => ev.index as u64,
+                    al_job::StageEventKind::Completed { .. }
+                    | al_job::StageEventKind::Reused
+                    | al_job::StageEventKind::Failed => ev.index as u64 + 1,
+                };
+                ctx.progress(done, ev.total as u64);
+            };
+            let ctl = RunControl {
+                is_cancelled: Some(&cancelled),
+                on_stage: Some(&on_stage),
+            };
+            service
+                .run(spec, &ctl)
+                .map(|(job_id, manifest)| {
+                    json!({
+                        "job_id": job_id.as_str(),
+                        "stages": stage_statuses(&manifest),
+                    })
+                })
+                .map_err(AlGuiService::map_err)
+        })
+    }
+
+    fn job_create_run(&mut self) -> Result<CallOutcome, ErrorBody> {
+        let params = self.job_create.run_params().map_err(invalid)?;
+        let service = self.job_service(&params)?;
+        let spec = Self::run_spec(&params)?;
+        if self.job_create_run_active.swap(true, Ordering::SeqCst) {
+            return Err(invalid("a job create run is already running"));
+        }
+        let completion = JobCreateRunCompletion(self.job_create_run_active.clone());
+        Ok(CallOutcome::Job(Self::run_job_spec(
+            service,
+            spec,
+            Some(completion),
+        )))
     }
 
     fn command_action(
@@ -324,6 +483,13 @@ impl AlGuiService {
             (command::WORKSPACE_TARGET, command::ACTION_TAB_SELECT) => {
                 Self::tab_select(&action.params, WORKSPACE_TAB_COUNT)
             }
+            (command::JOB_CREATE_TARGET, command::ACTION_JOB_CREATE_SET_FIELD) => {
+                self.job_create_set_field(&action)
+            }
+            (command::JOB_CREATE_TARGET, command::ACTION_JOB_CREATE_ADD_INPUT) => {
+                Ok(self.job_create_add_input())
+            }
+            (command::JOB_CREATE_TARGET, command::ACTION_JOB_CREATE_RUN) => self.job_create_run(),
             (command::TIMELINE_TARGET, command::ACTION_ZOOM_IN)
             | (command::TIMELINE_TARGET, command::ACTION_ZOOM_OUT)
             | (command::TIMELINE_TARGET, command::ACTION_ZOOM_RESET) => {
@@ -419,31 +585,7 @@ impl AlGuiService {
             "al.job.run" => {
                 let service = self.job_service(params)?;
                 let spec = Self::run_spec(params)?;
-                Ok(CallOutcome::Job(JobSpec::new("al.job.run", move |ctx| {
-                    let cancelled = || ctx.is_cancelled();
-                    let on_stage = |ev: al_job::StageEvent| {
-                        let done = match ev.kind {
-                            al_job::StageEventKind::Started => ev.index as u64,
-                            al_job::StageEventKind::Completed { .. }
-                            | al_job::StageEventKind::Reused
-                            | al_job::StageEventKind::Failed => ev.index as u64 + 1,
-                        };
-                        ctx.progress(done, ev.total as u64);
-                    };
-                    let ctl = RunControl {
-                        is_cancelled: Some(&cancelled),
-                        on_stage: Some(&on_stage),
-                    };
-                    service
-                        .run(spec, &ctl)
-                        .map(|(job_id, manifest)| {
-                            json!({
-                                "job_id": job_id.as_str(),
-                                "stages": stage_statuses(&manifest),
-                            })
-                        })
-                        .map_err(AlGuiService::map_err)
-                })))
+                Ok(CallOutcome::Job(Self::run_job_spec(service, spec, None)))
             }
             "al.job.resume" => {
                 let service = self.job_service(params)?;

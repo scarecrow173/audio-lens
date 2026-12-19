@@ -606,6 +606,16 @@ fn command_intent(id: &str, action: &str, params: serde_json::Value) -> Intent {
 }
 
 fn command_intent_on(target: &str, id: &str, action: &str, params: serde_json::Value) -> Intent {
+    command_intent_with_control(target, "job-table", id, action, params)
+}
+
+fn command_intent_with_control(
+    target: &str,
+    control_id: &str,
+    id: &str,
+    action: &str,
+    params: serde_json::Value,
+) -> Intent {
     Intent::new(
         id,
         command::COMMAND_INTENT_OP,
@@ -615,12 +625,32 @@ fn command_intent_on(target: &str, id: &str, action: &str, params: serde_json::V
             "intent": {
                 "kind": "action",
                 "target": target,
-                "control_id": "job-table",
+                "control_id": control_id,
                 "sequence": 1,
                 "action": action,
                 "params": params,
             },
         }),
+    )
+}
+
+fn form_input_intent(row: usize, field: &str, id: &str, value: &str) -> Intent {
+    command_intent_with_control(
+        command::JOB_CREATE_TARGET,
+        &command::job_create_input_key(row, field),
+        id,
+        command::ACTION_JOB_CREATE_SET_FIELD,
+        json!({"value": value}),
+    )
+}
+
+fn form_command_intent(control_id: &str, id: &str, action: &str) -> Intent {
+    command_intent_with_control(
+        command::JOB_CREATE_TARGET,
+        control_id,
+        id,
+        action,
+        json!(null),
     )
 }
 
@@ -1065,6 +1095,166 @@ fn resume_of_a_missing_job_ends_with_a_rejected_receipt() {
     assert!(receipts[0].0, "the spawn is acknowledged");
     assert!(!receipts[1].0, "a failed job ends rejected");
     assert!(receipts[1].1.is_none());
+}
+
+#[test]
+fn job_create_run_adopts_the_created_job_after_the_terminal_receipt() {
+    let dir = TempDir::new("al-gui-desktop-job-create-run");
+    let base = dir.join("jobs");
+    let wav = dir.join("cap.wav");
+    let samples: Vec<i16> = (0..4_800).map(|i| (i % 400) as i16 - 200).collect();
+    std::fs::write(&wav, al_testkit::media::wav_s16_bytes(1, 48_000, &samples)).unwrap();
+    let mut rt = UiRuntime::new(DataRegistry::new());
+    rt.register_service(AlGuiService::with_base_dir(&base))
+        .expect("al-gui service");
+    let mut session = DesktopSession::new(rt);
+    let mut driver = FakeDriver::new();
+    let w = ready_window(&mut session, &mut driver);
+
+    for intent in [
+        form_input_intent(0, "path", "fc-path", &wav.display().to_string()),
+        form_input_intent(0, "role", "fc-role", "capture_bug"),
+        command_intent_with_control(
+            command::JOB_CREATE_TARGET,
+            command::JOB_CREATE_STAGES_KEY,
+            "fc-stages",
+            command::ACTION_JOB_CREATE_SET_FIELD,
+            json!({"value": "ingest"}),
+        ),
+        form_command_intent(
+            command::JOB_CREATE_RUN_KEY,
+            "fc-run",
+            command::ACTION_JOB_CREATE_RUN,
+        ),
+    ] {
+        driver.inject(action_on(w, intent));
+    }
+    pump(&mut session, &mut driver);
+
+    let ack = results(&driver, w, "fc-run");
+    assert_eq!(ack.len(), 1, "only the spawn ack before the job ends");
+    assert!(ack[0].0);
+    assert!(ack[0].1.as_ref().and_then(|d| d.get("status")).is_none());
+    assert_eq!(session.selected_job(), None);
+
+    drive_until_idle(&mut session, &mut driver);
+    let receipts = results(&driver, w, "fc-run");
+    assert_eq!(receipts.len(), 2, "ack, then the terminal receipt");
+    assert!(receipts[1].0);
+    assert_eq!(
+        receipts[1].1.as_ref().and_then(|d| d["status"].as_str()),
+        Some("applied")
+    );
+
+    let job_id = session
+        .selected_job()
+        .expect("the created job must be adopted")
+        .as_str()
+        .to_string();
+    assert!(
+        base.join(&job_id).join("manifest.json").is_file(),
+        "the adopted id must be the persisted job id"
+    );
+    assert!(
+        session.take_projection_dirty(),
+        "job end and selection adoption must re-project the screen"
+    );
+}
+
+#[test]
+fn job_create_second_run_is_rejected_at_the_session_boundary() {
+    let dir = TempDir::new("al-gui-desktop-job-create-double-run");
+    let base = dir.join("jobs");
+    let wav = dir.join("cap.wav");
+    let samples: Vec<i16> = (0..4_800).map(|i| (i % 400) as i16 - 200).collect();
+    std::fs::write(&wav, al_testkit::media::wav_s16_bytes(1, 48_000, &samples)).unwrap();
+    let mut rt = UiRuntime::new(DataRegistry::new());
+    rt.register_service(AlGuiService::with_base_dir(&base))
+        .expect("al-gui service");
+    let mut session = DesktopSession::new(rt);
+    let mut driver = FakeDriver::new();
+    let w = ready_window(&mut session, &mut driver);
+
+    for intent in [
+        form_input_intent(0, "path", "fd-path", &wav.display().to_string()),
+        form_input_intent(0, "role", "fd-role", "capture_bug"),
+        command_intent_with_control(
+            command::JOB_CREATE_TARGET,
+            command::JOB_CREATE_STAGES_KEY,
+            "fd-stages",
+            command::ACTION_JOB_CREATE_SET_FIELD,
+            json!({"value": "ingest"}),
+        ),
+        form_command_intent(
+            command::JOB_CREATE_RUN_KEY,
+            "fd-run-1",
+            command::ACTION_JOB_CREATE_RUN,
+        ),
+        form_command_intent(
+            command::JOB_CREATE_RUN_KEY,
+            "fd-run-2",
+            command::ACTION_JOB_CREATE_RUN,
+        ),
+    ] {
+        driver.inject(action_on(w, intent));
+    }
+    pump(&mut session, &mut driver);
+
+    assert_eq!(reply(&driver, w, "fd-run-1").map(|(ok, _)| ok), Some(true));
+    assert_eq!(reply(&driver, w, "fd-run-2").map(|(ok, _)| ok), Some(false));
+    assert!(
+        session
+            .job_create_projection()
+            .validation
+            .contains("already running"),
+        "{}",
+        session.job_create_projection().validation
+    );
+
+    drive_until_idle(&mut session, &mut driver);
+    let jobs = al_service::jobs::JobService::new(&base).list().unwrap();
+    assert_eq!(
+        jobs.len(),
+        1,
+        "the rejected second run must not create a job"
+    );
+}
+
+#[test]
+fn job_create_field_receipts_update_the_form_validation_projection() {
+    let dir = TempDir::new("al-gui-desktop-job-create-validation");
+    let base = dir.join("jobs");
+    let mut rt = UiRuntime::new(DataRegistry::new());
+    rt.register_service(AlGuiService::with_base_dir(&base))
+        .expect("al-gui service");
+    let mut session = DesktopSession::new(rt);
+    let mut driver = FakeDriver::new();
+    let w = ready_window(&mut session, &mut driver);
+
+    driver.inject(action_on(
+        w,
+        form_input_intent(0, "role", "fv-bad", "source_reference"),
+    ));
+    pump(&mut session, &mut driver);
+    assert!(
+        session
+            .job_create_projection()
+            .validation
+            .contains("unknown input role"),
+        "{}",
+        session.job_create_projection().validation
+    );
+    assert!(session.take_projection_dirty());
+    assert_eq!(reply(&driver, w, "fv-bad").map(|(ok, _)| ok), Some(false));
+
+    driver.inject(action_on(
+        w,
+        form_input_intent(0, "role", "fv-good", "capture_bug"),
+    ));
+    pump(&mut session, &mut driver);
+    assert_eq!(session.job_create_projection().validation, "");
+    assert!(session.take_projection_dirty());
+    assert_eq!(reply(&driver, w, "fv-good").map(|(ok, _)| ok), Some(true));
 }
 
 fn ready_window(session: &mut DesktopSession, driver: &mut FakeDriver) -> WindowId {
