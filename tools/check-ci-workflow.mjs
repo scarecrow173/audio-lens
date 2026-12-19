@@ -339,12 +339,31 @@ if (path === WORKFLOW) {
     ],
   ];
 
+  const versionAtLeast = (version, minimum) => {
+    for (let i = 0; i < minimum.length; i++) {
+      if (version[i] !== minimum[i]) return version[i] > minimum[i];
+    }
+    return true;
+  };
+  const sccacheVersion = (body) => {
+    const setup = actionStep(body, "Set up sccache");
+    const match = setup.match(/version:\s*["']v?(\d+)\.(\d+)\.(\d+)["']/);
+    return match ? match.slice(1).map(Number) : null;
+  };
+  const minimumSccache = [0, 20, 1];
+
   for (const [file, lintLabel] of specs) {
     const body = readFileSync(resolve(file), "utf8");
     const lint = actionStep(body, lintLabel);
     check(
       lint.includes("if: inputs.os == 'ubuntu-latest'"),
       `${file}: Clippy must run only in the canonical Linux lane`,
+    );
+
+    const sccache = sccacheVersion(body);
+    check(
+      !!sccache && versionAtLeast(sccache, minimumSccache),
+      `${file}: sccache must be v0.20.1 or newer so Windows rustc response-file spawns work`,
     );
 
     if (file.includes("/verify/")) {
