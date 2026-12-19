@@ -257,24 +257,29 @@ if (jobs) {
     const block = jobs.get(name);
     if (!block) continue;
     const b = blockText(block);
-    const proof = b.split("\n").filter((l) => l.includes(`- name: ${CHECKOUT_STEP}`));
+    const proofHeader = `      - name: ${CHECKOUT_STEP}`;
+    const proofIndex = block.indexOf(proofHeader);
+    const stepBody = [];
+    for (let i = proofIndex + 1; proofIndex >= 0 && /^ {8,}\S/.test(block[i] ?? ""); i++) {
+      stepBody.push(block[i]);
+    }
     check(
-      proof.length === 1 &&
-        b.includes(`          ref: \${{ github.sha }}`) &&
-        b.includes(
-          "      - name: " +
-            CHECKOUT_STEP +
-            "\n        shell: bash\n        run: bash tools/ci/check-checkout.sh\n",
-        ) &&
+      proofIndex >= 0 &&
+        block.filter((line) => line === proofHeader).length === 1 &&
+        block.indexOf(`          ref: \${{ github.sha }}`) >= 0 &&
+        block.indexOf(`          ref: \${{ github.sha }}`) < proofIndex &&
+        stepBody.join("\n") ===
+          [
+            "        uses: scarecrow173/actions/actions/verify-checkout@5ba588fb775872704349a9bc9fa64fa353f0e487",
+            "        with:",
+            `          event-sha: \${{ github.sha }}`,
+            `          expected-sha: \${{ inputs.expected_sha }}`,
+            "          expected-required: 'true'",
+          ].join("\n") &&
         !/continue-on-error/.test(b),
       `job ${name}: exact checkout + unconditional SHA proof must precede validation`,
     );
   }
-  check(
-    codeText.includes(`  CI_EVENT_SHA: \${{ github.sha }}`) &&
-      codeText.includes(`  CI_EXPECTED_SHA: \${{ inputs.expected_sha }}`),
-    "checkout proof: exact input wiring is missing",
-  );
 
   // hygiene: expected-sha を needs(prek --all-files は既存維持)
   const hy = jobs.get("hygiene");
