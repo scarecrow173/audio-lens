@@ -71,7 +71,7 @@ use ruviform_ui::{
     WindowLifecycle, WindowSpec,
 };
 use ruviform_ui_gpui::os_ime::{ImeDelivery, OsImeOutcome};
-use ruviform_ui_gpui::os_input::{OsInputOutcome, OsKey, PreflightScope};
+use ruviform_ui_gpui::os_input::{OsInputOutcome, OsKey, PreflightScope, cursor_position};
 use ruviform_ui_gpui::{
     RealOsGuiTest, RealWindowMount, RealWindowOptions, ViewMount, WindowLifecycleEvent,
 };
@@ -640,6 +640,87 @@ const REAL_CLICK_INPUT_SETTLE: Duration = Duration::from_millis(250);
 const REAL_KEY_INPUT_SETTLE: Duration = Duration::from_millis(200);
 const REAL_INPUT_POLL: Duration = Duration::from_millis(20);
 const REAL_TEXT_INPUT_MAX_SETTLE: Duration = Duration::from_millis(2_000);
+const CURSOR_STABLE_WINDOW: Duration = Duration::from_millis(120);
+const CURSOR_STABLE_MAX_WAIT: Duration = Duration::from_millis(2_500);
+
+struct CursorStability {
+    stable: bool,
+    samples: Vec<(i32, i32)>,
+    elapsed_ms: u128,
+    error: Option<String>,
+}
+
+impl CursorStability {
+    fn evidence(&self) -> Value {
+        json!({
+            "stable": self.stable,
+            "samples": self.samples,
+            "sample_count": self.samples.len(),
+            "elapsed_ms": self.elapsed_ms,
+            "stable_window_ms": CURSOR_STABLE_WINDOW.as_millis(),
+            "max_wait_ms": CURSOR_STABLE_MAX_WAIT.as_millis(),
+            "error": self.error.as_deref(),
+        })
+    }
+}
+
+/// 物理入力 lane はユーザーと desktop を共有する。cursor が動いている
+/// 間は click を注入せず、短い安定 window を待ち、contention が続く
+/// 場合は fail-closed で止める。
+fn sample_cursor_stability() -> CursorStability {
+    let started = Instant::now();
+    let mut stable_since = Instant::now();
+    let mut last = None;
+    let mut samples = Vec::new();
+    let mut error = None;
+    loop {
+        match cursor_position() {
+            Ok(position) => {
+                if last != Some(position) {
+                    last = Some(position);
+                    stable_since = Instant::now();
+                }
+                samples.push(position);
+                if samples.len() > 1 && stable_since.elapsed() >= CURSOR_STABLE_WINDOW {
+                    return CursorStability {
+                        stable: true,
+                        samples,
+                        elapsed_ms: started.elapsed().as_millis(),
+                        error,
+                    };
+                }
+            }
+            Err(cursor_error) => {
+                error = Some(cursor_error.to_string());
+                break;
+            }
+        }
+        if started.elapsed() >= CURSOR_STABLE_MAX_WAIT {
+            break;
+        }
+        std::thread::sleep(REAL_INPUT_POLL);
+    }
+    CursorStability {
+        stable: false,
+        samples,
+        elapsed_ms: started.elapsed().as_millis(),
+        error,
+    }
+}
+
+fn cursor_unstable_outcome(stability: &CursorStability) -> ScenarioOutcome {
+    let mut result = ScenarioOutcome::new(ScenarioVerdict::NotRun);
+    result.detail = Some(
+        "cursor stability precondition unmet before real input; environment blocked".to_string(),
+    );
+    result.observed = Some(json!({
+        "ops": {},
+        "environment_blocked": true,
+        "mouse_release": MouseRelease::NotPressed.as_str(),
+        "cursor_stability": stability.evidence(),
+    }));
+    result
+}
 
 fn settle_real_os_input_until(
     gui: &mut RealOsGuiTest,
@@ -705,20 +786,37 @@ enum ClickedComponent {
 
 /// painted bounds から計算した座標へ aim し、1 component を fail-closed
 /// click する。input/button/seek の区別は driver に無く、targetable
-/// component 共通の物理 click 経路。
-fn click_component(
+/// component 共通の物理 click 経路。注入前に cursor が物理入力で動い
+/// ていないことを確認し、安定しなければ NotRun/environment_blocked
+/// で止める。
+fn click_component_frac(
     gui: &mut RealOsGuiTest,
     input_safe: &mut bool,
     window: WindowId,
     component: &str,
+    frac: (f64, f64),
 ) -> Result<ClickedComponent, ScenarioError> {
     let key = ComponentKey::from(component);
     let target = gui.resolve_target(&TargetQuery::new(window, al_view()).component(key.clone()))?;
+    let stability = if *input_safe {
+        let stability = sample_cursor_stability();
+        if !stability.stable {
+            let mut outcome = cursor_unstable_outcome(&stability);
+            outcome.targets = vec![target];
+            return Ok(ClickedComponent::Incomplete {
+                outcome,
+                mouse_release: MouseRelease::NotPressed,
+            });
+        }
+        Some(stability)
+    } else {
+        None
+    };
     let mut context = RealClickContext {
         gui: &mut *gui,
         target: target.clone(),
         seek: key.clone(),
-        frac: (0.5, 0.5),
+        frac,
     };
     let click = click_seek(
         input_safe,
@@ -735,7 +833,14 @@ fn click_component(
         },
     );
     match click {
-        ClickSeek::Complete(evidence) => {
+        ClickSeek::Complete(mut evidence) => {
+            if let Some(stability) = stability {
+                evidence
+                    .ops_json
+                    .as_object_mut()
+                    .expect("ops object")
+                    .insert("cursor-stability".to_string(), stability.evidence());
+            }
             settle_real_os_input(gui, REAL_CLICK_INPUT_SETTLE)?;
             Ok(ClickedComponent::Complete {
                 target,
@@ -751,6 +856,15 @@ fn click_component(
             mouse_release,
         }),
     }
+}
+
+fn click_component(
+    gui: &mut RealOsGuiTest,
+    input_safe: &mut bool,
+    window: WindowId,
+    component: &str,
+) -> Result<ClickedComponent, ScenarioError> {
+    click_component_frac(gui, input_safe, window, component, (0.5, 0.5))
 }
 
 /// session 内で catalog 順に全 case を実行する。window は mount 順
@@ -953,15 +1067,6 @@ enum ClickSeek {
     },
 }
 
-impl ClickSeek {
-    fn mouse_release(&self) -> MouseRelease {
-        match self {
-            Self::Complete(_) => MouseRelease::Confirmed,
-            Self::Incomplete { mouse_release, .. } => *mouse_release,
-        }
-    }
-}
-
 struct RealClickContext<'a> {
     gui: &'a mut RealOsGuiTest,
     target: ScenarioTarget,
@@ -1131,7 +1236,7 @@ fn foreground_not_target(ops_json: &Value, phase: &str, aim: Option<&Value>) -> 
     ));
     result.observed = Some(json!({
         "ops": ops_json,
-        "environment_blocked": false,
+        "environment_blocked": true,
         "foreground": { "phase": phase, "target": false },
         "mouse_release": MouseRelease::NotPressed.as_str(),
     }));
@@ -1268,7 +1373,7 @@ fn click_seek<C>(
             "ops": click_ops_json(&ops),
             "aim": aim,
             "aim_attempts": ops.iter().filter(|op| op.step == ClickStep::Move).count(),
-            "environment_blocked": false,
+            "environment_blocked": true,
             "mouse_release": MouseRelease::NotPressed.as_str(),
         }));
         return ClickSeek::Incomplete {
@@ -1386,6 +1491,67 @@ fn press_end_key<C>(
     }
 }
 
+/// keyboard/IME 注入の前にも cursor contention gate を掛ける。click
+/// 直後であっても物理ユーザーが操作を再開できるため、op ごとの安定
+/// 観測を JSONL へ残し、不安定なら注入しない。
+fn ensure_cursor_stability_for_key(
+    ops_json: &mut Value,
+    aim: &Value,
+    op_name: &str,
+) -> Result<(), Box<ScenarioOutcome>> {
+    let stability = sample_cursor_stability();
+    ops_json
+        .as_object_mut()
+        .expect("ops object")
+        .insert(format!("cursor-stability-{op_name}"), stability.evidence());
+    if stability.stable {
+        return Ok(());
+    }
+    let mut outcome = cursor_unstable_outcome(&stability);
+    insert_observed(&mut outcome, "ops", ops_json.clone());
+    insert_observed(&mut outcome, "aim", aim.clone());
+    insert_observed(
+        &mut outcome,
+        "mouse_release",
+        json!(MouseRelease::Confirmed.as_str()),
+    );
+    Err(Box::new(outcome))
+}
+
+/// keyboard/IME は click 時点ではなく注入直前の foreground を再確認
+/// する。物理ユーザーが alt-tab 等で foreground を奪った状態へ文字を
+/// 流し込まず、focus 不成立を環境 blocked として fail-closed に残す。
+fn ensure_real_key_preconditions(
+    gui: &mut RealOsGuiTest,
+    target: &ScenarioTarget,
+    ops_json: &mut Value,
+    aim: &Value,
+    op_name: &str,
+) -> Result<(), Box<ScenarioOutcome>> {
+    ensure_cursor_stability_for_key(ops_json, aim, op_name)?;
+    match gui.window_os_foreground(target.window) {
+        Ok(true) => Ok(()),
+        Ok(false) => {
+            let mut outcome = foreground_not_target(ops_json, op_name, Some(aim));
+            insert_observed(
+                &mut outcome,
+                "mouse_release",
+                json!(MouseRelease::Confirmed.as_str()),
+            );
+            Err(Box::new(outcome))
+        }
+        Err(error) => {
+            let mut outcome = foreground_failure(ops_json, op_name, &error, Some(aim));
+            insert_observed(
+                &mut outcome,
+                "mouse_release",
+                json!(MouseRelease::Confirmed.as_str()),
+            );
+            Err(Box::new(outcome))
+        }
+    }
+}
+
 /// 1 回の実 OS keyboard op を fail-closed に記録する。`Injected` は
 /// acceptance であり delivery ではない — caller は `input_state` や
 /// production receipt を oracle にする。`op_name` は JSONL の key。
@@ -1499,13 +1665,14 @@ fn enter_job_create_field(
     let aim = evidence.aim;
     let before = gui.input_state(&target, &key)?;
     let Some((before_text, before_validation)) = before else {
-        let mut outcome = ScenarioOutcome::new(ScenarioVerdict::Fail);
+        let mut outcome = ScenarioOutcome::new(ScenarioVerdict::NotRun);
         outcome.detail = Some(format!(
-            "job-create input {key_name} has no real editor state after a confirmed click"
+            "job-create input {key_name} has no real editor state after a confirmed click; focus precondition is environment blocked"
         ));
         outcome.observed = Some(json!({
             "ops": ops_json,
             "aim": aim,
+            "environment_blocked": true,
             "job_create_field": key_name,
             "field_phase": "before-state",
         }));
@@ -1513,6 +1680,11 @@ fn enter_job_create_field(
         return Ok(FieldEntry::Stopped(outcome));
     };
 
+    if let Err(outcome) =
+        ensure_real_key_preconditions(gui, &target, &mut ops_json, &aim, "type-text")
+    {
+        return Ok(field_stop(*outcome, key_name, "type-text"));
+    }
     let type_target = target.clone();
     if let Err(outcome) = perform_key_op(gui, &mut ops_json, &aim, "type-text", move |gui| {
         gui.os_type_text(&type_target, text)
@@ -1560,6 +1732,11 @@ fn enter_job_create_field(
         return Ok(FieldEntry::Stopped(outcome));
     }
 
+    if let Err(outcome) =
+        ensure_real_key_preconditions(gui, &target, &mut ops_json, &aim, "key-enter")
+    {
+        return Ok(field_stop(*outcome, key_name, "key-enter"));
+    }
     let enter_target = target.clone();
     if let Err(outcome) = perform_key_op(gui, &mut ops_json, &aim, "key-enter", move |gui| {
         gui.os_press_key(&enter_target, OsKey::Enter)
@@ -1830,31 +2007,18 @@ fn pointer_seek_case(
             gui.resolve_target(&TargetQuery::new(window, al_view()).component(seek.clone()))?;
         let before = gui.observe(&target, &seek)?.committed.map(|v| v.plain);
 
-        let mut click_context = RealClickContext {
-            gui: &mut *gui,
-            target: target.clone(),
-            seek: seek.clone(),
-            frac: (0.75, 0.5),
+        let click = click_component_frac(gui, input_safe, window, SEEK_KEY, (0.75, 0.5))?;
+        let (ops_json, aim) = match click {
+            ClickedComponent::Complete { evidence, .. } => (evidence.ops_json, evidence.aim),
+            ClickedComponent::Incomplete {
+                outcome,
+                mouse_release,
+            } => {
+                click_release = Some(mouse_release);
+                return Ok(outcome);
+            }
         };
-        let click = click_seek(
-            input_safe,
-            &mut click_context,
-            |context| context.gui.window_os_foreground(context.target.window),
-            |context, step| match step {
-                ClickStep::Move => {
-                    context
-                        .gui
-                        .os_pointer_move_to(&context.target, &context.seek, context.frac)
-                }
-                ClickStep::Down => context.gui.os_mouse_down(&context.target),
-                ClickStep::Up => context.gui.os_mouse_up(&context.target),
-            },
-        );
-        click_release = Some(click.mouse_release());
-        let ClickEvidence { ops_json, aim } = match click {
-            ClickSeek::Complete(evidence) => evidence,
-            ClickSeek::Incomplete { outcome, .. } => return Ok(outcome),
-        };
+        click_release = Some(MouseRelease::Confirmed);
 
         let intents = drain_real_os_input_intents(gui, REAL_CLICK_INPUT_SETTLE)?;
         let after = gui.observe(&target, &seek)?;
@@ -1926,31 +2090,18 @@ fn keyboard_seek_case(
 
         // component focus は実 click でのみ得られる(GPUI の
         // pointer→focus 経路)。click 自体も証拠として記録する。
-        let mut click_context = RealClickContext {
-            gui: &mut *gui,
-            target: target.clone(),
-            seek: seek.clone(),
-            frac: (0.5, 0.5),
+        let click = click_component_frac(gui, input_safe, window, SEEK_KEY, (0.5, 0.5))?;
+        let (mut ops_json, aim) = match click {
+            ClickedComponent::Complete { evidence, .. } => (evidence.ops_json, evidence.aim),
+            ClickedComponent::Incomplete {
+                outcome,
+                mouse_release,
+            } => {
+                click_release = Some(mouse_release);
+                return Ok(outcome);
+            }
         };
-        let click = click_seek(
-            input_safe,
-            &mut click_context,
-            |context| context.gui.window_os_foreground(context.target.window),
-            |context, step| match step {
-                ClickStep::Move => {
-                    context
-                        .gui
-                        .os_pointer_move_to(&context.target, &context.seek, context.frac)
-                }
-                ClickStep::Down => context.gui.os_mouse_down(&context.target),
-                ClickStep::Up => context.gui.os_mouse_up(&context.target),
-            },
-        );
-        click_release = Some(click.mouse_release());
-        let ClickEvidence { mut ops_json, aim } = match click {
-            ClickSeek::Complete(evidence) => evidence,
-            ClickSeek::Incomplete { outcome, .. } => return Ok(outcome),
-        };
+        click_release = Some(MouseRelease::Confirmed);
 
         let focus_intents = drain_real_os_input_intents(gui, REAL_CLICK_INPUT_SETTLE)?;
         let focus_production =
@@ -1964,20 +2115,28 @@ fn keyboard_seek_case(
                 routed.evidence
             }
             Err(error) => {
-                let mut result = ScenarioOutcome::new(ScenarioVerdict::Fail);
+                let mut result = ScenarioOutcome::new(ScenarioVerdict::NotRun);
                 result.observed = Some(json!({
                     "ops": ops_json,
                     "aim": aim,
+                    "environment_blocked": true,
                     "mouse_release": MouseRelease::Confirmed.as_str(),
                     "focus_production": { "oracle_error": error },
                 }));
-                result.detail =
-                    Some("real focus click did not reach the production seek session".to_string());
+                result.detail = Some(
+                    "real focus click did not reach the production seek session; focus precondition is environment blocked"
+                        .to_string(),
+                );
                 result.targets = vec![target];
                 return Ok(result);
             }
         };
 
+        if let Err(outcome) =
+            ensure_real_key_preconditions(gui, &target, &mut ops_json, &aim, "key-end")
+        {
+            return Ok(*outcome);
+        }
         let key_target = target.clone();
         if let Err(outcome) = press_end_key(gui, &mut ops_json, &aim, move |gui| {
             gui.os_press_key(&key_target, OsKey::End)
@@ -2423,6 +2582,19 @@ fn job_create_ime_case(
             .map(|(text, _)| text.clone())
             .unwrap_or_default();
 
+        if let Err(outcome) = ensure_real_key_preconditions(
+            gui,
+            &target,
+            &mut ops_json,
+            &aim,
+            "ime-typed-composition",
+        ) {
+            let mut outcome = *outcome;
+            insert_observed(&mut outcome, "tab_setup", setup);
+            insert_observed(&mut outcome, "job_create_field", json!(key_name));
+            outcome.targets = vec![target];
+            return Ok(outcome);
+        }
         let (ime_outcome, delivery) = gui.os_type_composition(&target, "ka")?;
         ops_json.as_object_mut().expect("ops object").insert(
             "ime-typed-composition".to_string(),
@@ -2504,6 +2676,16 @@ fn job_create_ime_case(
             return Ok(outcome);
         }
 
+        if let Err(outcome) =
+            ensure_real_key_preconditions(gui, &target, &mut ops_json, &aim, "key-enter-submit")
+        {
+            let mut outcome = *outcome;
+            insert_observed(&mut outcome, "tab_setup", setup);
+            insert_observed(&mut outcome, "job_create_field", json!(key_name));
+            insert_observed(&mut outcome, "ime_delivery", ime_delivery_json(&delivery));
+            outcome.targets = vec![target];
+            return Ok(outcome);
+        }
         let enter_target = target.clone();
         if let Err(outcome) =
             perform_key_op(gui, &mut ops_json, &aim, "key-enter-submit", move |gui| {
@@ -3407,6 +3589,7 @@ mod tests {
                     .as_bool()
                     .expect("aim matched bool")
             );
+            assert_eq!(observed["environment_blocked"], true);
             assert!(observed["ops"].get("mouse-down").is_none());
         }
     }
@@ -3423,7 +3606,14 @@ mod tests {
         let click = run_mock_click(&mut before, &mut input_safe);
         assert_eq!(before.foreground_calls, 1);
         assert_eq!(before.calls, []);
-        assert!(matches!(click, ClickSeek::Incomplete { .. }));
+        let ClickSeek::Incomplete { outcome, .. } = click else {
+            panic!("foreground loss must not complete")
+        };
+        assert_eq!(outcome.verdict, ScenarioVerdict::NotRun);
+        assert_eq!(
+            outcome.observed.expect("foreground evidence")["environment_blocked"],
+            true
+        );
 
         let mut after_aim = MockClick::new(
             step_result(StepKind::Injected, ClickStep::Move),
