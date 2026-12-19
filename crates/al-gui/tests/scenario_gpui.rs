@@ -35,7 +35,7 @@ use ruviform_ui::behavior::CommandIntent;
 use ruviform_ui::dock::ViewInstanceId;
 use ruviform_ui::view::{AttachEpochAllocator, ComponentKey, ViewHost, ViewSpec};
 use ruviform_ui::{LogicalSize, WindowId, WindowSpec};
-use ruviform_ui_gpui::{AppearanceThemes, GpuiGuiTest};
+use ruviform_ui_gpui::{AppearanceThemes, GpuiGuiTest, ViewDrawn};
 use ruviform_ui_test::golden::{BaselineStore, GoldenKey, GoldenVerdict};
 use ruviform_ui_test::{
     FakeGuiTest, GuiAction, ScenarioCapability, ScenarioDriver, ScenarioError, ScenarioTarget,
@@ -275,18 +275,103 @@ fn without_variable_job_ids(actions: &[CommandAction]) -> Vec<CommandAction> {
         .collect()
 }
 
+/// `ViewDrawn` の安定 projection。paint 順の (component key, plan) を
+/// 並べ、fixture 可変値(job id / input id / tempdir path)だけを
+/// placeholder へ正規化する。window id・epoch は plan に現れず、
+/// 数値 payload・固定テキスト・plan kind はそのまま比較対象に残す。
+/// redactions は長い文字列から先に適用する(部分一致の潰し合い防止)。
+type DrawnProjection = Vec<(String, String)>;
+
+fn drawn_plan_projection(drawn: &ViewDrawn, redactions: &[(String, String)]) -> DrawnProjection {
+    let mut ordered: Vec<&(String, String)> = redactions.iter().collect();
+    ordered.sort_by_key(|(variable, _)| std::cmp::Reverse(variable.len()));
+    drawn
+        .components
+        .iter()
+        .map(|component| {
+            let mut plan = format!("{:?}", component.plan);
+            for (variable, placeholder) in &ordered {
+                plan = plan.replace(variable.as_str(), placeholder.as_str());
+            }
+            (component.key.0.clone(), plan)
+        })
+        .collect()
+}
+
+fn capture_drawn_projection(
+    gui: &GpuiGuiTest,
+    window: WindowId,
+    redactions: &[(String, String)],
+    fixture: ThemeFixture,
+) -> DrawnProjection {
+    let drawn = gui
+        .observer()
+        .drawn(window)
+        .expect("drawn view after scenario");
+    let projection = drawn_plan_projection(&drawn, redactions);
+    assert!(
+        !projection.is_empty(),
+        "drawn plan projection must not be empty for {fixture:?}"
+    );
+    for (variable, _) in redactions {
+        assert!(
+            !projection.iter().any(|(_, plan)| plan.contains(variable)),
+            "unredacted fixture value remains in projection for {fixture:?}: {variable}"
+        );
+    }
+    projection
+}
+
+/// `Some("<数字のみ>")` cell を `Some("<variable-number>")` へ正規化する。
+/// stage の duration_ms のような壁時計依存の値は fixture 間で再現しない
+/// 可変値なので、描画計画の比較対象から外す。frame 番号など fixture に
+/// deterministic な数値を含む view には適用しない。
+fn normalize_digit_cells(plan: &str) -> String {
+    const OPEN: &str = "Some(\"";
+    const CLOSE: &str = "\")";
+    let mut out = String::with_capacity(plan.len());
+    let mut rest = plan;
+    while let Some(start) = rest.find(OPEN) {
+        out.push_str(&rest[..start]);
+        let after = &rest[start + OPEN.len()..];
+        let Some(end) = after.find(CLOSE) else {
+            out.push_str(&rest[start..]);
+            rest = "";
+            break;
+        };
+        let inner = &after[..end];
+        if !inner.is_empty() && inner.bytes().all(|b| b.is_ascii_digit()) {
+            out.push_str("Some(\"<variable-number>\")");
+        } else {
+            out.push_str(&rest[start..start + OPEN.len() + end + CLOSE.len()]);
+        }
+        rest = &after[end + CLOSE.len()..];
+    }
+    out.push_str(rest);
+    out
+}
+
 struct DesktopJobsThemedRun {
     theme: ProductThemeEvidence,
     selected: Option<usize>,
     actions: Vec<CommandAction>,
+    drawn: DrawnProjection,
 }
 
 fn run_desktop_jobs_with_theme(fixture: ThemeFixture) -> DesktopJobsThemedRun {
-    let (_dir, spec, job_id) = desktop_spec();
+    let (dir, spec, job_id) = desktop_spec();
     let mut gui = GpuiGuiTest::new();
     let (window, mount_evidence) = mount_gpui_with_theme(&mut gui, spec, fixture);
     let outcome = desktop_jobs_scenario(&mut gui, window).expect("desktop jobs scenario");
     let actions = command_actions(&outcome.intents);
+    let redactions = [
+        (dir.display().to_string(), "<fixture-dir>".to_string()),
+        (job_id.as_str().to_string(), "<fixture-job-id>".to_string()),
+    ];
+    let mut drawn = capture_drawn_projection(&gui, window, &redactions, fixture);
+    for (_, plan) in &mut drawn {
+        *plan = normalize_digit_cells(plan);
+    }
 
     assert_eq!(outcome.jobs_selected, Some(0));
     assert_eq!(
@@ -315,6 +400,7 @@ fn run_desktop_jobs_with_theme(fixture: ThemeFixture) -> DesktopJobsThemedRun {
         theme: mount_evidence.product().clone(),
         selected: outcome.jobs_selected,
         actions,
+        drawn,
     }
 }
 
@@ -329,6 +415,36 @@ fn gpui_desktop_jobs_match_across_product_light_and_dark() {
         without_variable_job_ids(&light.actions),
         without_variable_job_ids(&dark.actions),
         "theme must not change target/action/params outside the fixture job id"
+    );
+    assert_eq!(
+        light.drawn, dark.drawn,
+        "theme must not change the desktop jobs drawn plan"
+    );
+}
+
+#[test]
+fn gpui_desktop_jobs_drawn_projection_detects_plan_mutation() {
+    let light = run_desktop_jobs_with_theme(ThemeFixture::Light);
+    let mut mutated = light.drawn.clone();
+    let (_, plan) = mutated
+        .iter_mut()
+        .find(|(_, plan)| plan.contains("Table"))
+        .expect("desktop jobs drawn plan must include the stages table");
+    *plan = plan.replacen("completed", "failed", 1);
+    assert_ne!(
+        light.drawn, mutated,
+        "a substituted stage status must fail the cross-mode comparison"
+    );
+
+    let redacted = light
+        .drawn
+        .iter()
+        .map(|(_, plan)| plan.as_str())
+        .collect::<Vec<_>>()
+        .join(" ");
+    assert!(
+        redacted.contains("<fixture-job-id>"),
+        "the drawn plan must carry the redacted job id: {redacted}"
     );
 }
 
@@ -373,6 +489,7 @@ struct WorkspaceThemedRun {
     mounted: Vec<(&'static str, bool)>,
     actions: Vec<CommandAction>,
     cell_checks: Vec<(String, bool)>,
+    drawn: DrawnProjection,
 }
 
 fn workspace_cell_checks(cells: &Value) -> Vec<(String, bool)> {
@@ -404,6 +521,25 @@ fn run_workspace_with_theme(fixture: ThemeFixture) -> WorkspaceThemedRun {
         mount_gpui_with_theme(&mut gui, fixture_data.spec.clone(), fixture);
     let outcome = dataset_workspace_scenario(&mut gui, window).expect("dataset workspace scenario");
     let actions = command_actions(&outcome.intents);
+    let redactions = [
+        (
+            fixture_data.dir.display().to_string(),
+            "<fixture-dir>".to_string(),
+        ),
+        (
+            fixture_data.job_id.as_str().to_string(),
+            "<fixture-job-id>".to_string(),
+        ),
+        (
+            fixture_data.capture_input_id.clone(),
+            "<fixture-capture-input-id>".to_string(),
+        ),
+        (
+            fixture_data.source_input_id.clone(),
+            "<fixture-source-input-id>".to_string(),
+        ),
+    ];
+    let drawn = capture_drawn_projection(&gui, window, &redactions, fixture);
 
     assert_eq!(
         actions,
@@ -444,6 +580,7 @@ fn run_workspace_with_theme(fixture: ThemeFixture) -> WorkspaceThemedRun {
         mounted: outcome.mounted,
         actions,
         cell_checks: workspace_cell_checks(&cells),
+        drawn,
     }
 }
 
@@ -459,6 +596,25 @@ fn gpui_dataset_workspace_matches_across_product_light_and_dark() {
     assert_eq!(
         light.cell_checks, dark.cell_checks,
         "independent typed-cell oracle outcomes must agree"
+    );
+    assert_eq!(
+        light.drawn, dark.drawn,
+        "theme must not change the workspace drawn plan"
+    );
+}
+
+#[test]
+fn gpui_workspace_drawn_projection_detects_plan_mutation() {
+    let light = run_workspace_with_theme(ThemeFixture::Light);
+    let mut mutated = light.drawn.clone();
+    let (_, plan) = mutated
+        .iter_mut()
+        .find(|(_, plan)| plan.contains("Waveform"))
+        .expect("workspace drawn plan must include a waveform");
+    *plan = plan.replacen("0..24", "0..25", 1);
+    assert_ne!(
+        light.drawn, mutated,
+        "a shifted waveform bin must fail the cross-mode comparison"
     );
 }
 
