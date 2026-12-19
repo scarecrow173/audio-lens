@@ -11,47 +11,32 @@
 //!   sink/format 閉集合語彙・エラー文字列は製品契約として保持
 //! - `init`: 解釈済みの [`LogConfig`] を受けて global subscriber
 //!   を構築し、writer の flush/drain を保証する [`LogGuard`] を
-//!   返す。stderr sink は ruviform `build_logging_layers` の
-//!   bounded writer、file sink は暫定 local 構築(後述)
+//!   返す。stderr/file 両 sink とも ruviform `build_logging_layers`
+//!   の bounded writer を使う
 //!
 //! leaf crate は本 crate に依存せず、`tracing` 標準 API で emit のみ
 //! を行う。既定は OFF(subscriber 未設定)で、activation 未指定では
 //! `init` は呼ばれない。
 //!
-//! # 暫定 file sink(ruviform#334 解消条件付き)
-//!
-//! file sink の命名契約 `al.YYYY-MM-DD.log` は
-//! `tracing_appender` の `filename_suffix` が必要だが、ruviform
-//! `SinkDestination::RollingFile` が suffix を公開していない
-//! ([ruviform#334](https://github.com/scarecrow173/ruviform/issues/334))。
-//! そのため file sink は従来どおり `RollingFileAppender` を直接
-//! 構築する local 実装を維持する。#334 解消後は
-//! `SinkDestination::RollingFile` へ移して本ブロックを撤去する。
-//!
 //! # span lifecycle event
 //!
-//! stderr sink は `SinkConfig::span_events` に `SpanEvents::CLOSE`
-//! を設定し、span close record(span 自身の field +
-//! `time.busy`/`time.idle`)を出力する — migration 前に両 layer
-//! が持っていた `FmtSpan::CLOSE` 挙動の復旧
+//! stderr/file 両 sink は `SinkConfig::span_events` に
+//! `SpanEvents::CLOSE` を設定し、span close record(span 自身の
+//! field + `time.busy`/`time.idle`)を出力する — migration 前に両
+//! layer が持っていた `FmtSpan::CLOSE` 挙動の復旧
 //! ([ruviform#335](https://github.com/scarecrow173/ruviform/issues/335)
-//! で提供、解消済み)。file JSONL sink は local layer の
-//! `FmtSpan::CLOSE` で同 record を維持し、集計用途の leaf
-//! span 観測を両 sink で保持する。
+//! で提供、解消済み)。集計用途の leaf span 観測を両 sink で保持する。
 
 use std::fmt;
-use std::io;
-use std::path::{Path, PathBuf};
+use std::num::NonZeroUsize;
+use std::path::PathBuf;
 
 use ruviform_observability::logging::{
-    LoggingBuildError, LoggingConfig, SinkConfig, SinkDestination, SinkFailureMode, SpanEvents,
+    LoggingBuildError, LoggingConfig, RotationPeriod, SinkConfig, SinkDestination, SinkFailureMode,
+    SinkKind as RfSinkKind, SpanEvents,
 };
-use tracing_appender::non_blocking::WorkerGuard;
-use tracing_appender::rolling::{self, Rotation};
 use tracing_subscriber::EnvFilter;
-use tracing_subscriber::fmt::format::FmtSpan;
-use tracing_subscriber::layer::{Layer, SubscriberExt};
-use tracing_subscriber::registry::Registry;
+use tracing_subscriber::layer::SubscriberExt;
 use tracing_subscriber::util::SubscriberInitExt;
 
 /// logging の出力先。sink 語彙は `{stderr, file}` の閉集合で、
@@ -178,15 +163,14 @@ impl std::error::Error for InitError {
     }
 }
 
-/// 返却 guard。ruviform `WriterGuard` と file sink の
-/// `WorkerGuard` を保持し、Drop で drain/flush を保証する。
-/// 呼出し側は `cmd_*` のスコープ終了まで保持する。
+/// 返却 guard。ruviform `WriterGuard` を保持し、Drop で
+/// drain/flush を保証する。呼出し側は `cmd_*` のスコープ終了まで
+/// 保持する。
 #[derive(Debug)]
 pub struct LogGuard {
     // 保持のみで読み取らない。Drop 時に各 worker が drain+flush
     // される(ruviform WriterGuard は bounded timeout 付き join)。
     _guards: Vec<ruviform_observability::logging::WriterGuard>,
-    _file_guard: Option<WorkerGuard>,
 }
 
 /// env/flag の生値から [`Activation`] を解釈する純粋関数。
@@ -250,62 +234,77 @@ pub fn resolve_activation(
 /// 返す。プロセス内で1回だけ呼ぶ(2回目は
 /// [`InitError::AlreadyInitialized`])。
 ///
-/// stderr sink は ruviform `build_logging_layers` が生成する
+/// stderr/file 両 sink は ruviform `build_logging_layers` が生成する
 /// bounded-writer layer(bounded queue + drain guard、per-sink
-/// `EnvFilter`)を使う。file sink は `filename_suffix("log")` の
-/// 命名契約を維持するため暫定で local 構築する(module doc 参照)。
+/// `EnvFilter`)を使う。file sink は `filename_prefix("al")` +
+/// `filename_suffix("log")` + daily rotation + 最大7ファイル + queue
+/// 128000 行の [`SinkDestination::RollingFile`] として構築する。
 /// 両 sink に同一 directive を per-sink filter として適用する
 /// (従来の global filter と等価)。
 ///
 /// `file_dir` が `Some` で file sink の構築に失敗した場合、
-/// stderr に warn 行を出して stderr-only に degrade し `Ok` を
+/// stderr に warn 行を一度出して stderr-only に degrade し `Ok` を
 /// 返す — 「log 機構は job を壊さない」不変条件。
 pub fn init(config: LogConfig) -> Result<LogGuard, InitError> {
-    // stderr sink は ruviform logging adapter に委譲する。
-    let built = ruviform_observability::logging::build_logging_layers(&LoggingConfig {
-        sinks: vec![SinkConfig {
-            destination: SinkDestination::Stderr,
-            format: map_log_format(config.stderr_format),
-            // migration 前に stderr layer が持っていた
-            // `FmtSpan::CLOSE` 相当 — leaf span の close record
-            // を復旧する(ruviform#335 解消で提供)。
-            span_events: SpanEvents::CLOSE,
-            // `resolve_activation` で parse 済みの directive と同じ
-            // ものを per-sink filter として適用する。
-            filter: config.filter.to_string(),
-            // stderr は常に利用可能な sink であり、init 失敗時は
-            // 明示エラーで呼出し側の `fail()` に委ねる。
-            failure_mode: SinkFailureMode::Required,
-        }],
-    })
-    .map_err(InitError::Build)?;
-    let mut layers = built.layers;
-    let guards = built.guards;
-
-    let mut file_guard = None;
+    let filter = config.filter.to_string();
+    let mut sinks = vec![SinkConfig {
+        destination: SinkDestination::Stderr,
+        format: map_log_format(config.stderr_format),
+        // migration 前に stderr layer が持っていた
+        // `FmtSpan::CLOSE` 相当 — leaf span の close record
+        // を復旧する(ruviform#335 解消で提供)。
+        span_events: SpanEvents::CLOSE,
+        // `resolve_activation` で parse 済みの directive と同じ
+        // ものを per-sink filter として適用する。
+        filter: filter.clone(),
+        // stderr は常に利用可能な sink であり、init 失敗時は
+        // 明示エラーで呼出し側の `fail()` に委ねる。
+        failure_mode: SinkFailureMode::Required,
+    }];
     if let Some(dir) = &config.file_dir {
-        match build_file_sink(dir, config.file_format, config.filter.clone()) {
-            Ok((layer, guard)) => {
-                layers.push(layer);
-                file_guard = Some(guard);
-            }
-            Err(e) => {
-                // 「log 機構は job を壊さない」: file sink 構築の失敗は
-                // warn + stderr-only degrade とする。
-                eprintln!(
-                    "warn: cannot initialize file log sink at {}: {e}",
-                    dir.display()
-                );
-            }
-        }
+        sinks.push(SinkConfig {
+            destination: SinkDestination::RollingFile {
+                directory: dir.clone(),
+                filename_prefix: "al".to_owned(),
+                filename_suffix: Some("log".to_owned()),
+                rotation: RotationPeriod::Daily,
+                max_files: NonZeroUsize::new(7).expect("nonzero literal"),
+                // 従来の tracing_appender::non_blocking 既定
+                // (DEFAULT_BUFFERED_LINES_LIMIT) と同じ上限。
+                queue_capacity: NonZeroUsize::new(128_000).expect("nonzero literal"),
+            },
+            format: map_log_format(config.file_format),
+            span_events: SpanEvents::CLOSE,
+            filter,
+            // file は BestEffort: 初期化失敗を degraded として
+            // 受け取り、stderr sink を維持する。
+            failure_mode: SinkFailureMode::BestEffort,
+        });
     }
+
+    let built = ruviform_observability::logging::build_logging_layers(&LoggingConfig { sinks })
+        .map_err(InitError::Build)?;
+    if let Some(dir) = &config.file_dir
+        && let Some(degraded) = built
+            .degraded
+            .iter()
+            .find(|degraded| matches!(degraded.kind, RfSinkKind::RollingFile))
+    {
+        // 「log 機構は job を壊さない」: file sink 構築の失敗は
+        // 1回の warn + stderr-only degrade とする。
+        eprintln!(
+            "warn: cannot initialize file log sink at {}: {}",
+            dir.display(),
+            degraded.reason
+        );
+    }
+
     tracing_subscriber::registry()
-        .with(layers)
+        .with(built.layers)
         .try_init()
         .map_err(|_| InitError::AlreadyInitialized)?;
     Ok(LogGuard {
-        _guards: guards,
-        _file_guard: file_guard,
+        _guards: built.guards,
     })
 }
 
@@ -316,44 +315,6 @@ fn map_log_format(format: LogFormat) -> ruviform_observability::logging::LogForm
         LogFormat::Text => ruviform_observability::logging::LogFormat::Text,
         LogFormat::Json => ruviform_observability::logging::LogFormat::JsonLines,
     }
-}
-
-/// 暫定 local file sink(ruviform#334 解消条件付き)。
-///
-/// `filename_prefix("al")` + `filename_suffix("log")` +
-/// `Rotation::DAILY` + `max_log_files(7)` の rolling file を
-/// `non_blocking` writer に包み、`FmtSpan::CLOSE` + per-sink
-/// `EnvFilter` を設定した fmt layer と `WorkerGuard` を返す。
-///
-/// `RollingFileAppender` runs `prune_old_logs` before creating
-/// the log directory and prints a stray stderr error when the
-/// read fails; create the directory up front so a fresh
-/// `<base_dir>/logs` stays quiet. If creation fails, `build`
-/// fails too and the caller degrades to stderr-only.
-fn build_file_sink(
-    dir: &Path,
-    format: LogFormat,
-    filter: EnvFilter,
-) -> io::Result<(Box<dyn Layer<Registry> + Send + Sync>, WorkerGuard)> {
-    let _ = std::fs::create_dir_all(dir);
-    let appender = rolling::Builder::new()
-        .rotation(Rotation::DAILY)
-        .filename_prefix("al")
-        .filename_suffix("log")
-        .max_log_files(7)
-        .build(dir)
-        .map_err(io::Error::other)?;
-    let (writer, guard) = tracing_appender::non_blocking(appender);
-    let layer = tracing_subscriber::fmt::Layer::default()
-        .with_writer(writer)
-        .with_ansi(false)
-        .with_span_events(FmtSpan::CLOSE);
-    let layer = match format {
-        LogFormat::Text => layer.boxed(),
-        LogFormat::Json => layer.json().boxed(),
-    };
-    // per-sink EnvFilter(ruviform stderr sink と同じ directive)。
-    Ok((layer.with_filter(filter).boxed(), guard))
 }
 
 /// env 値の正規化: unset または空文字は未指定(`None`)扱い。

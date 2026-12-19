@@ -130,6 +130,11 @@ fn log_flag_enables_stderr_and_file_sinks() {
         .first()
         .and_then(|path| std::fs::read_to_string(path).ok())
         .unwrap_or_default();
+    let invalid_json_lines = body
+        .lines()
+        .filter(|line| !line.trim().is_empty())
+        .filter(|line| serde_json::from_str::<serde_json::Value>(line).is_err())
+        .count();
 
     assert_observability_case(
         "log-flag-enables-stderr-and-file-sinks",
@@ -141,6 +146,7 @@ fn log_flag_enables_stderr_and_file_sinks() {
             "file_count": 1,
             "file_has_stage_json": true,
             "file_has_duration_ms": true,
+            "invalid_json_line_count": 0,
         }),
         serde_json::json!({
             "exit_success": out.status.success(),
@@ -149,6 +155,7 @@ fn log_flag_enables_stderr_and_file_sinks() {
             "file_count": files.len(),
             "file_has_stage_json": body.contains("\"stage\":\"ingest\""),
             "file_has_duration_ms": body.contains("duration_ms"),
+            "invalid_json_line_count": invalid_json_lines,
         }),
     );
 
@@ -200,6 +207,7 @@ fn logging_off_creates_no_log_files() {
 
     let default_out = run_ingest(&jobs, &wav, &[]);
     let stdout = String::from_utf8_lossy(&default_out.stdout);
+    let stderr = String::from_utf8_lossy(&default_out.stderr);
 
     // `--log-format` alone does not activate logging.
     let format_out = run_ingest(&jobs, &wav, &["--log-format", "stderr=json"]);
@@ -211,6 +219,7 @@ fn logging_off_creates_no_log_files() {
             "default_exit_success": true,
             "default_has_job_id_line": true,
             "default_has_job_dir_line": true,
+            "default_stderr_has_tracing_output": false,
             "logs_created_by_default_or_format_only": false,
             "format_only_exit_success": true,
         }),
@@ -218,6 +227,7 @@ fn logging_off_creates_no_log_files() {
             "default_exit_success": default_out.status.success(),
             "default_has_job_id_line": stdout.lines().any(|line| line.starts_with("job_id=")),
             "default_has_job_dir_line": stdout.lines().any(|line| line.starts_with("job_dir=")),
+            "default_stderr_has_tracing_output": stderr.contains("stage completed"),
             "logs_created_by_default_or_format_only": jobs.join("logs").exists(),
             "format_only_exit_success": format_out.status.success(),
         }),
@@ -335,12 +345,12 @@ fn file_sink_init_failure_degrades_to_stderr() {
         Some(wav_fixture_version()),
         serde_json::json!({
             "exit_success": true,
-            "degrade_warning_present": true,
+            "degrade_warning_count": 1,
             "stderr_has_stage_completed": true,
         }),
         serde_json::json!({
             "exit_success": out.status.success(),
-            "degrade_warning_present": stderr.contains("warn: cannot initialize file log sink"),
+            "degrade_warning_count": stderr.matches("warn: cannot initialize file log sink").count(),
             "stderr_has_stage_completed": stderr.contains("stage completed"),
         }),
     );
