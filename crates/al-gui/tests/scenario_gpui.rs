@@ -18,6 +18,10 @@ use al_gui::command;
 use al_gui::theme;
 use al_gui::view::desktop::{RESUME_KEY, desktop_screen};
 use al_gui::view::run_screen::JOBS_KEY;
+use common::gpui_theme::{
+    ProductThemeEvidence, ThemeFixture, ThemeMountEvidence, themed_view_mount,
+    validate_light_dark_pair, validate_view_mount_theme,
+};
 use common::production::ProductionTimeline;
 use common::scenario::{
     CASE_JOB_SELECT_RESUME, CASE_RESUME_REFERENCE, CASE_SEEK_COMMIT, CASE_WORKSPACE_TABS,
@@ -31,35 +35,54 @@ use ruviform_ui::behavior::CommandIntent;
 use ruviform_ui::dock::ViewInstanceId;
 use ruviform_ui::view::{AttachEpochAllocator, ComponentKey, ViewHost, ViewSpec};
 use ruviform_ui::{LogicalSize, WindowId, WindowSpec};
-use ruviform_ui_gpui::{AppearanceThemes, GpuiGuiTest, ViewMount};
+use ruviform_ui_gpui::{AppearanceThemes, GpuiGuiTest};
 use ruviform_ui_test::golden::{BaselineStore, GoldenKey, GoldenVerdict};
 use ruviform_ui_test::{
     FakeGuiTest, GuiAction, ScenarioCapability, ScenarioDriver, ScenarioError, ScenarioTarget,
     ScenarioVerdict, SemanticGuiTest, TargetQuery, VisualGuiTest,
 };
-use serde_json::json;
+use serde_json::{Value, json};
 
-/// AL の desktop 画面 spec を GPUI window に mount する
+/// AL の desktop 画面 spec を明示 fallback の GPUI window に mount する
 /// (production の `mount_host` + `create_view_window` と同じ形)。
 fn mount_gpui(gui: &mut GpuiGuiTest, spec: ViewSpec) -> WindowId {
-    mount_gpui_with_window_spec(gui, spec, WindowSpec::default())
+    mount_gpui_with_window_spec_and_theme(
+        gui,
+        spec,
+        WindowSpec::default(),
+        ThemeFixture::ExplicitFallback,
+    )
+    .0
 }
 
-fn mount_gpui_with_window_spec(
+/// fixture で指定した製品 theme を注入して mount する。
+/// 戻り値は window と mount 直前に検査した theme 証拠。
+fn mount_gpui_with_theme(
+    gui: &mut GpuiGuiTest,
+    spec: ViewSpec,
+    fixture: ThemeFixture,
+) -> (WindowId, ThemeMountEvidence) {
+    mount_gpui_with_window_spec_and_theme(gui, spec, WindowSpec::default(), fixture)
+}
+
+fn mount_gpui_with_window_spec_and_theme(
     gui: &mut GpuiGuiTest,
     spec: ViewSpec,
     window_spec: WindowSpec,
-) -> WindowId {
+    fixture: ThemeFixture,
+) -> (WindowId, ThemeMountEvidence) {
     let mut host = ViewHost::new(al_view(), AttachEpochAllocator::new().mint());
     host.mount(spec).expect("mount");
     host.drain_events();
+    let mount = themed_view_mount(host, fixture);
+    let evidence = validate_view_mount_theme(&mount, fixture).expect("theme mount oracle");
     let window = gui
         .observer_mut()
         .driver_mut()
-        .create_view_window(&window_spec, ViewMount { host, theme: None })
+        .create_view_window(&window_spec, mount)
         .expect("create_view_window");
     gui.settle().expect("settle mount");
-    window
+    (window, evidence)
 }
 
 /// isolated Resume を固定した論理 viewport 320×200 の GPUI test window
@@ -71,7 +94,7 @@ fn mount_gpui_isolated_resume(gui: &mut GpuiGuiTest, spec: ViewSpec) -> WindowId
         logical_size: LogicalSize::new(320, 200),
         ..WindowSpec::default()
     };
-    mount_gpui_with_window_spec(gui, spec, window_spec)
+    mount_gpui_with_window_spec_and_theme(gui, spec, window_spec, ThemeFixture::ExplicitFallback).0
 }
 
 #[test]
@@ -229,6 +252,213 @@ fn gpui_resume_reference_rejects_stale_target_after_detach() {
     assert!(
         gui.drain_intents().is_empty(),
         "stale target must not start a resume intent"
+    );
+}
+
+type CommandAction = (String, String, Option<Value>);
+
+fn without_variable_job_ids(actions: &[CommandAction]) -> Vec<CommandAction> {
+    actions
+        .iter()
+        .map(|(target, action, params)| {
+            let params = params.as_ref().map(|value| {
+                let mut value = value.clone();
+                if action == command::ACTION_RESUME
+                    && let Some(object) = value.as_object_mut()
+                {
+                    object.insert("job_id".to_string(), json!("<fixture-job-id>"));
+                }
+                value
+            });
+            (target.clone(), action.clone(), params)
+        })
+        .collect()
+}
+
+struct DesktopJobsThemedRun {
+    theme: ProductThemeEvidence,
+    selected: Option<usize>,
+    actions: Vec<CommandAction>,
+}
+
+fn run_desktop_jobs_with_theme(fixture: ThemeFixture) -> DesktopJobsThemedRun {
+    let (_dir, spec, job_id) = desktop_spec();
+    let mut gui = GpuiGuiTest::new();
+    let (window, mount_evidence) = mount_gpui_with_theme(&mut gui, spec, fixture);
+    let outcome = desktop_jobs_scenario(&mut gui, window).expect("desktop jobs scenario");
+    let actions = command_actions(&outcome.intents);
+
+    assert_eq!(outcome.jobs_selected, Some(0));
+    assert_eq!(
+        actions,
+        vec![
+            (
+                command::JOB_TARGET.to_string(),
+                command::ACTION_SELECT.to_string(),
+                Some(json!({ "row": 0 })),
+            ),
+            (
+                command::DESKTOP_TARGET.to_string(),
+                command::ACTION_TAB_SELECT.to_string(),
+                Some(json!({ "index": 1 })),
+            ),
+            (
+                command::JOB_TARGET.to_string(),
+                command::ACTION_RESUME.to_string(),
+                Some(json!({ "job_id": job_id.as_str() })),
+            ),
+        ],
+        "select → tab-select → resume intents for {fixture:?}"
+    );
+
+    DesktopJobsThemedRun {
+        theme: mount_evidence.product().clone(),
+        selected: outcome.jobs_selected,
+        actions,
+    }
+}
+
+#[test]
+fn gpui_desktop_jobs_match_across_product_light_and_dark() {
+    let light = run_desktop_jobs_with_theme(ThemeFixture::Light);
+    let dark = run_desktop_jobs_with_theme(ThemeFixture::Dark);
+
+    validate_light_dark_pair(&light.theme, &dark.theme).expect("light/dark theme oracle");
+    assert_eq!(light.selected, dark.selected);
+    assert_eq!(
+        without_variable_job_ids(&light.actions),
+        without_variable_job_ids(&dark.actions),
+        "theme must not change target/action/params outside the fixture job id"
+    );
+}
+
+#[test]
+fn gpui_product_theme_mount_validation_rejects_fallback_substitution() {
+    let mut host = ViewHost::new(al_view(), AttachEpochAllocator::new().mint());
+    host.mount(source_spec()).expect("mount");
+    host.drain_events();
+    let mut mount = themed_view_mount(host, ThemeFixture::Light);
+    validate_view_mount_theme(&mount, ThemeFixture::Light).expect("valid product mount");
+
+    mount.theme = None;
+    let error = validate_view_mount_theme(&mount, ThemeFixture::Light)
+        .expect_err("None must not pass as a product theme");
+    assert!(
+        error.contains("missing its product theme"),
+        "unexpected error: {error}"
+    );
+}
+
+#[test]
+fn gpui_product_theme_pair_rejects_same_mode_substitution() {
+    let mut host = ViewHost::new(al_view(), AttachEpochAllocator::new().mint());
+    host.mount(source_spec()).expect("mount");
+    host.drain_events();
+    let mount = themed_view_mount(host, ThemeFixture::Dark);
+    let dark = validate_view_mount_theme(&mount, ThemeFixture::Dark)
+        .expect("valid product mount")
+        .product()
+        .clone();
+    let error = validate_light_dark_pair(&dark, &dark)
+        .expect_err("dark/dark must not pass as a light/dark pair");
+    assert!(
+        error.contains("expected light/dark evidence"),
+        "unexpected error: {error}"
+    );
+}
+
+struct WorkspaceThemedRun {
+    theme: ProductThemeEvidence,
+    selected: Vec<Option<usize>>,
+    mounted: Vec<(&'static str, bool)>,
+    actions: Vec<CommandAction>,
+    cell_checks: Vec<(String, bool)>,
+}
+
+fn workspace_cell_checks(cells: &Value) -> Vec<(String, bool)> {
+    cells
+        .get("checks")
+        .and_then(Value::as_array)
+        .expect("workspace cell evidence checks")
+        .iter()
+        .map(|check| {
+            (
+                check
+                    .get("name")
+                    .and_then(Value::as_str)
+                    .expect("check name")
+                    .to_string(),
+                check
+                    .get("pass")
+                    .and_then(Value::as_bool)
+                    .expect("check pass"),
+            )
+        })
+        .collect()
+}
+
+fn run_workspace_with_theme(fixture: ThemeFixture) -> WorkspaceThemedRun {
+    let fixture_data = dataset_workspace();
+    let mut gui = GpuiGuiTest::new();
+    let (window, mount_evidence) =
+        mount_gpui_with_theme(&mut gui, fixture_data.spec.clone(), fixture);
+    let outcome = dataset_workspace_scenario(&mut gui, window).expect("dataset workspace scenario");
+    let actions = command_actions(&outcome.intents);
+
+    assert_eq!(
+        actions,
+        vec![
+            (
+                command::WORKSPACE_TARGET.to_string(),
+                command::ACTION_TAB_SELECT.to_string(),
+                Some(json!({ "index": 1 })),
+            ),
+            (
+                command::WORKSPACE_TARGET.to_string(),
+                command::ACTION_TAB_SELECT.to_string(),
+                Some(json!({ "index": 2 })),
+            ),
+            (
+                command::WORKSPACE_TARGET.to_string(),
+                command::ACTION_TAB_SELECT.to_string(),
+                Some(json!({ "index": 0 })),
+            ),
+        ],
+        "workspace tab-select intents for {fixture:?}"
+    );
+    assert_eq!(outcome.selected, vec![Some(1), Some(2), Some(0)]);
+    assert!(
+        outcome.mounted.iter().all(|(_, mounted)| *mounted),
+        "all workspace tab components mounted for {fixture:?}: {:?}",
+        outcome.mounted
+    );
+    let (cells_ok, cells) = dataset_workspace_cells(&fixture_data);
+    assert!(
+        cells_ok,
+        "dataset workspace cell oracle failed for {fixture:?}: {cells}"
+    );
+
+    WorkspaceThemedRun {
+        theme: mount_evidence.product().clone(),
+        selected: outcome.selected,
+        mounted: outcome.mounted,
+        actions,
+        cell_checks: workspace_cell_checks(&cells),
+    }
+}
+
+#[test]
+fn gpui_dataset_workspace_matches_across_product_light_and_dark() {
+    let light = run_workspace_with_theme(ThemeFixture::Light);
+    let dark = run_workspace_with_theme(ThemeFixture::Dark);
+
+    validate_light_dark_pair(&light.theme, &dark.theme).expect("light/dark theme oracle");
+    assert_eq!(light.actions, dark.actions);
+    assert_eq!(light.selected, dark.selected);
+    assert_eq!(light.mounted, dark.mounted);
+    assert_eq!(
+        light.cell_checks, dark.cell_checks,
+        "independent typed-cell oracle outcomes must agree"
     );
 }
 

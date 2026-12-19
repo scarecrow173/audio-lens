@@ -1,6 +1,8 @@
 //! Fake 層・GPUI 層で共有する Source fixture(AL-G3)と Job fixture(AL-G4)。
 #![allow(dead_code)]
 
+#[cfg(feature = "gpui-test")]
+pub mod gpui_theme;
 pub mod production;
 pub mod scenario;
 
