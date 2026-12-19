@@ -1,8 +1,10 @@
 //! AL-G2: product theme/preferences の検証。
 
+use std::cell::RefCell;
+
 use al_gui::preferences::{GuiPreferences, ThemeMode, WindowPrefs};
-use al_gui::theme::{self, FALLBACK_MODE, MODES};
-use ruviform_ui_theme::{ColorSpace, LengthUnit, ResolvedColor, ResolvedValue};
+use al_gui::theme::{self, FALLBACK_MODE, MODES, ThemeSelection};
+use ruviform_ui_theme::{ColorSpace, LengthUnit, ResolvedColor, ResolvedTheme, ResolvedValue};
 
 fn srgb(hex: &str) -> ResolvedColor {
     let channel = |range: std::ops::Range<usize>| {
@@ -134,6 +136,108 @@ fn resolved_mode_matrix() {
     };
     assert_eq!(light.resolved_mode(None), "light");
     assert_eq!(light.resolved_mode(Some("dark")), "light");
+}
+
+fn injected_resolver<'a>(
+    calls: &'a RefCell<Vec<&'static str>>,
+    light: Result<ResolvedTheme, &'static str>,
+    dark: Result<ResolvedTheme, &'static str>,
+) -> impl FnMut(&'static str) -> Result<ResolvedTheme, &'static str> + 'a {
+    move |mode| {
+        calls.borrow_mut().push(mode);
+        match mode {
+            "light" => light.clone(),
+            "dark" => dark.clone(),
+            other => panic!("unexpected resolver mode {other}"),
+        }
+    }
+}
+
+#[test]
+fn choose_fixed_resolves_only_the_requested_mode_once() {
+    for (theme_mode, requested) in [(ThemeMode::Light, "light"), (ThemeMode::Dark, "dark")] {
+        let calls = RefCell::new(Vec::new());
+        let choice = theme::choose(
+            theme_mode,
+            injected_resolver(
+                &calls,
+                theme::resolve("light").map_err(|_| "light failed"),
+                theme::resolve("dark").map_err(|_| "dark failed"),
+            ),
+        );
+        assert_eq!(choice.requested, requested);
+        assert_eq!(calls.borrow().as_slice(), [requested]);
+        assert!(choice.diagnostics.is_empty());
+        match choice.selection {
+            ThemeSelection::Fixed(Some(theme)) => assert_eq!(theme.mode(), requested),
+            other => panic!("fixed success expected, got {other:?}"),
+        }
+    }
+}
+
+#[test]
+fn choose_fixed_failure_resolves_once_and_uses_the_literal_fallback() {
+    for (theme_mode, requested) in [(ThemeMode::Light, "light"), (ThemeMode::Dark, "dark")] {
+        let calls = RefCell::new(Vec::new());
+        let choice = theme::choose(
+            theme_mode,
+            injected_resolver(&calls, Err("light failed"), Err("dark failed")),
+        );
+        assert_eq!(calls.borrow().as_slice(), [requested]);
+        assert_eq!(choice.diagnostics.len(), 1);
+        assert_eq!(choice.diagnostics[0].mode, requested);
+        assert!(
+            matches!(choice.selection, ThemeSelection::Fixed(None)),
+            "fixed failure must keep the literal fallback"
+        );
+    }
+}
+
+#[test]
+fn choose_system_resolves_light_and_dark_once_for_every_success_count() {
+    for (light, dark) in [
+        (
+            theme::resolve("light").map_err(|_| "light failed"),
+            theme::resolve("dark").map_err(|_| "dark failed"),
+        ),
+        (
+            theme::resolve("light").map_err(|_| "light failed"),
+            Err("dark failed"),
+        ),
+        (
+            Err("light failed"),
+            theme::resolve("dark").map_err(|_| "dark failed"),
+        ),
+        (Err("light failed"), Err("dark failed")),
+    ] {
+        let successes = usize::from(light.is_ok()) + usize::from(dark.is_ok());
+        let calls = RefCell::new(Vec::new());
+        let choice = theme::choose(ThemeMode::System, injected_resolver(&calls, light, dark));
+        assert_eq!(choice.requested, "system");
+        assert_eq!(calls.borrow().as_slice(), ["light", "dark"]);
+        match (successes, choice.selection) {
+            (2, ThemeSelection::Follow { light, dark }) => {
+                assert_eq!(light.mode(), "light");
+                assert_eq!(dark.mode(), "dark");
+                assert!(choice.diagnostics.is_empty());
+            }
+            (1, ThemeSelection::Fixed(Some(theme))) => {
+                assert_eq!(choice.diagnostics.len(), 1);
+                assert_ne!(theme.mode(), choice.diagnostics[0].mode);
+            }
+            (0, ThemeSelection::Fixed(None)) => {
+                assert_eq!(
+                    choice
+                        .diagnostics
+                        .iter()
+                        .map(|diagnostic| diagnostic.mode)
+                        .collect::<Vec<_>>(),
+                    ["light", "dark"]
+                );
+            }
+            (successes, other) => panic!("unexpected system outcome {successes}: {other:?}"),
+        }
+    }
 }
 
 #[test]

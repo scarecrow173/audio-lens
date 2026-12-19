@@ -17,7 +17,7 @@ use al_core::JobId;
 use al_gui::desktop::DesktopSession;
 use al_gui::preferences::{GuiPreferences, default_path};
 use al_gui::service::AlGuiService;
-use al_gui::theme;
+use al_gui::theme::{self, ThemeSelection};
 use al_gui::view::desktop::desktop_screen_with_form;
 use ruviform_ui::dock::ViewInstanceId;
 use ruviform_ui::view::{AttachEpochAllocator, ViewHost, ViewSpec};
@@ -53,16 +53,17 @@ fn main() -> ExitCode {
         .map(PathBuf::from)
         .or_else(|| prefs.base_dir.clone());
 
-    // AL-G2: product theme を RF#385 resolver で解決。mode は
-    // preferences 由来(OS 通知は未接続 → `resolved_mode(None)`)。
-    let mode = prefs.resolved_mode(None);
-    let theme = match theme::resolve(mode) {
-        Ok(t) => Some(t),
-        Err(e) => {
-            eprintln!("[al-desktop] theme resolve failed ({mode}): {e:?} — fallback palette");
-            None
-        }
-    };
+    let choice = theme::choose(prefs.theme_mode, theme::resolve);
+    for diagnostic in &choice.diagnostics {
+        eprintln!("[al-desktop] {diagnostic}");
+    }
+    let requested = choice.requested;
+    let reason = choice
+        .diagnostics
+        .iter()
+        .map(ToString::to_string)
+        .collect::<Vec<_>>()
+        .join("; ");
 
     let mut runtime = UiRuntime::new(DataRegistry::new());
     let service = match &base_dir {
@@ -89,23 +90,44 @@ fn main() -> ExitCode {
 
     let mut session = DesktopSession::new(runtime);
     session.set_selected_job(job.clone());
-    if let Some(t) = theme {
-        session.set_theme(t);
-    }
 
-    let mount = ViewMount {
-        host,
-        theme: session.theme().cloned(),
-    };
     let mut driver = ruviform_ui_gpui::GpuiDriver::new();
-    let window = match driver.create_view_window(&prefs.window_spec("AudioLens"), mount) {
+    let created = match choice.selection {
+        ThemeSelection::Fixed(theme) => {
+            let adopted = theme
+                .as_ref()
+                .map(|theme| theme.mode().to_string())
+                .unwrap_or_else(|| "fallback".to_string());
+            session.set_fixed_theme(theme.clone());
+            driver
+                .create_view_window(&prefs.window_spec("AudioLens"), ViewMount { host, theme })
+                .map(|window| (window, adopted))
+        }
+        ThemeSelection::Follow { light, dark } => {
+            session.set_appearance_themes(light.clone(), dark.clone());
+            driver
+                .create_appearance_view_window(
+                    &prefs.window_spec("AudioLens"),
+                    host,
+                    ruviform_ui_gpui::AppearanceThemes { light, dark },
+                )
+                .map(|window| (window, "system".to_string()))
+        }
+    };
+    let (window, adopted) = match created {
         Ok(w) => w,
         Err(e) => {
-            eprintln!("[al-desktop] create_view_window failed: {e}");
+            eprintln!("[al-desktop] create view window failed: {e}");
             return ExitCode::from(2);
         }
     };
-    eprintln!("[al-desktop] window {window} (mode={mode})");
+    if reason.is_empty() {
+        eprintln!("[al-desktop] window {window} (mode={requested})");
+    } else {
+        eprintln!(
+            "[al-desktop] window {window} (mode={requested}, adopted={adopted}, reason={reason})"
+        );
+    }
 
     let view = driver.clone();
     match driver.run(Some(TICK), move |ev, drv| {

@@ -46,6 +46,7 @@ use ruviform_ui_theme::ResolvedTheme;
 use serde_json::{Value, json};
 
 use crate::command;
+use crate::theme::ThemeSelection;
 use crate::timeline::TimelineNavigation;
 use crate::view::job_create::JobCreateProjection;
 
@@ -246,7 +247,7 @@ pub struct DesktopSession {
     deferred_close: BTreeSet<WindowId>,
     /// composition root が注入する product theme。renderer
     /// (RF#387 系)への受け渡し点。
-    theme: Option<ResolvedTheme>,
+    theme: ThemeSelection,
     /// app 終了が要求されたが実行中 job の終端待ちで保留中。
     /// `request_exit`(明示 quit)か last-window `Destroyed` で立ち、
     /// `maybe_exit` が条件成立時に降ろす。
@@ -278,7 +279,7 @@ impl DesktopSession {
             policy,
             vetoes: BTreeSet::new(),
             deferred_close: BTreeSet::new(),
-            theme: None,
+            theme: ThemeSelection::default(),
             exit_pending: false,
             exited: false,
             selected_job: None,
@@ -345,12 +346,34 @@ impl DesktopSession {
     /// composition root が注入する product theme
     /// (AL-G2 の `theme::resolve` 結果)。
     pub fn set_theme(&mut self, theme: ResolvedTheme) {
-        self.theme = Some(theme);
+        self.set_fixed_theme(Some(theme));
     }
 
-    /// 注入済み product theme。
+    /// 固定 mode 用の theme を保持する。`None` は renderer の
+    /// literal fallback を意味し、追従用ペアを残さない。
+    pub fn set_fixed_theme(&mut self, theme: Option<ResolvedTheme>) {
+        self.theme = ThemeSelection::Fixed(theme);
+    }
+
+    /// OS 外観追従用の light/dark ペアを保持する。固定 theme を残さない。
+    pub fn set_appearance_themes(&mut self, light: ResolvedTheme, dark: ResolvedTheme) {
+        self.theme = ThemeSelection::Follow { light, dark };
+    }
+
+    /// 注入済み固定 product theme。外観追従では現在色を推測せず `None`。
     pub fn theme(&self) -> Option<&ResolvedTheme> {
-        self.theme.as_ref()
+        match &self.theme {
+            ThemeSelection::Fixed(theme) => theme.as_ref(),
+            ThemeSelection::Follow { .. } => None,
+        }
+    }
+
+    /// 注入済みの外観追従ペア。
+    pub fn appearance_themes(&self) -> Option<(&ResolvedTheme, &ResolvedTheme)> {
+        match &self.theme {
+            ThemeSelection::Follow { light, dark } => Some((light, dark)),
+            ThemeSelection::Fixed(_) => None,
+        }
     }
 
     /// app 終了要求が保留中か(実行中 job の終端待ち)。
