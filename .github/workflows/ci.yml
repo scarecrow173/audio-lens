@@ -59,8 +59,6 @@ env:
   # MISE_ENV=ci は Cargo ci Profile / CARGO_INCREMENTAL=0 の選択に使う。
   MISE_ENV: ci
   CARGO_INCREMENTAL: "0"
-  CI_EVENT_SHA: ${{ github.sha }}
-  CI_EXPECTED_SHA: ${{ inputs.expected_sha }}
 
 jobs:
   # SHA が違う run は下流の実行前に失敗させる。
@@ -74,8 +72,11 @@ jobs:
           ref: ${{ github.sha }}
 
       - name: Verify actual checkout SHA (v2)
-        shell: bash
-        run: bash tools/ci/check-checkout.sh
+        uses: scarecrow173/actions/actions/verify-checkout@5ba588fb775872704349a9bc9fa64fa353f0e487
+        with:
+          event-sha: ${{ github.sha }}
+          expected-sha: ${{ inputs.expected_sha }}
+          expected-required: 'true'
 
   # secret は job `if:` で参照できないため、preflight job で access
   # mode を解決して output 経由で下流へ渡す(consumer-verify と同型)。
@@ -117,8 +118,11 @@ jobs:
           ref: ${{ github.sha }}
 
       - name: Verify actual checkout SHA (v2)
-        shell: bash
-        run: bash tools/ci/check-checkout.sh
+        uses: scarecrow173/actions/actions/verify-checkout@5ba588fb775872704349a9bc9fa64fa353f0e487
+        with:
+          event-sha: ${{ github.sha }}
+          expected-sha: ${{ inputs.expected_sha }}
+          expected-required: 'true'
 
       - name: Set up mise
         uses: jdx/mise-action@v5.2.0
@@ -160,8 +164,11 @@ jobs:
           lfs: true
 
       - name: Verify actual checkout SHA (v2)
-        shell: bash
-        run: bash tools/ci/check-checkout.sh
+        uses: scarecrow173/actions/actions/verify-checkout@5ba588fb775872704349a9bc9fa64fa353f0e487
+        with:
+          event-sha: ${{ github.sha }}
+          expected-sha: ${{ inputs.expected_sha }}
+          expected-required: 'true'
 
       - name: verify lane
         id: lane
@@ -188,8 +195,11 @@ jobs:
           lfs: true
 
       - name: Verify actual checkout SHA (v2)
-        shell: bash
-        run: bash tools/ci/check-checkout.sh
+        uses: scarecrow173/actions/actions/verify-checkout@5ba588fb775872704349a9bc9fa64fa353f0e487
+        with:
+          event-sha: ${{ github.sha }}
+          expected-sha: ${{ inputs.expected_sha }}
+          expected-required: 'true'
 
       - name: verify lane
         id: lane
@@ -222,8 +232,11 @@ jobs:
           ref: ${{ github.sha }}
 
       - name: Verify actual checkout SHA (v2)
-        shell: bash
-        run: bash tools/ci/check-checkout.sh
+        uses: scarecrow173/actions/actions/verify-checkout@5ba588fb775872704349a9bc9fa64fa353f0e487
+        with:
+          event-sha: ${{ github.sha }}
+          expected-sha: ${{ inputs.expected_sha }}
+          expected-required: 'true'
 
       - name: ui-verify lane
         id: lane
@@ -248,8 +261,11 @@ jobs:
           ref: ${{ github.sha }}
 
       - name: Verify actual checkout SHA (v2)
-        shell: bash
-        run: bash tools/ci/check-checkout.sh
+        uses: scarecrow173/actions/actions/verify-checkout@5ba588fb775872704349a9bc9fa64fa353f0e487
+        with:
+          event-sha: ${{ github.sha }}
+          expected-sha: ${{ inputs.expected_sha }}
+          expected-required: 'true'
 
       - name: ui-verify lane
         id: lane
@@ -285,8 +301,11 @@ jobs:
           ref: ${{ github.sha }}
 
       - name: Verify actual checkout SHA (v2)
-        shell: bash
-        run: bash tools/ci/check-checkout.sh
+        uses: scarecrow173/actions/actions/verify-checkout@5ba588fb775872704349a9bc9fa64fa353f0e487
+        with:
+          event-sha: ${{ github.sha }}
+          expected-sha: ${{ inputs.expected_sha }}
+          expected-required: 'true'
 
       - name: gpui-verify lane
         id: lane
@@ -312,8 +331,11 @@ jobs:
           ref: ${{ github.sha }}
 
       - name: Verify actual checkout SHA (v2)
-        shell: bash
-        run: bash tools/ci/check-checkout.sh
+        uses: scarecrow173/actions/actions/verify-checkout@5ba588fb775872704349a9bc9fa64fa353f0e487
+        with:
+          event-sha: ${{ github.sha }}
+          expected-sha: ${{ inputs.expected_sha }}
+          expected-required: 'true'
 
       - name: gpui-verify lane
         id: lane
