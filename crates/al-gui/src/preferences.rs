@@ -16,7 +16,7 @@ use crate::theme::FALLBACK_MODE;
 /// (test・portable 運用用)。
 pub const PREFERENCES_ENV: &str = "AL_GUI_PREFERENCES";
 
-/// theme mode。`System` は OS 通知値または `FALLBACK_MODE` に解決する。
+/// theme mode。`System` は OS の外観設定への追従を選ぶ。
 #[non_exhaustive]
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -95,9 +95,10 @@ impl GuiPreferences {
         Self::load(path).unwrap_or_default()
     }
 
-    /// `theme_mode` を resolver が受け付ける mode 名へ解決する。
+    /// `theme_mode` を resolver が受け付ける単一 mode 名へ解決する。
     /// `System` 時は OS 通知値 `system` が `MODES` にあればそれを、
-    /// 無ければ `FALLBACK_MODE` を返す。
+    /// 無ければ `FALLBACK_MODE` を返す。起動時の Fixed/Follow 選択は
+    /// この変換ではなく `theme::choose` が担う。
     #[must_use]
     pub fn resolved_mode(&self, system: Option<&str>) -> &'static str {
         match self.theme_mode {

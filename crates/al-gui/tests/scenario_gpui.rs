@@ -15,7 +15,8 @@ mod common;
 use std::collections::BTreeSet;
 
 use al_gui::command;
-use al_gui::view::desktop::RESUME_KEY;
+use al_gui::theme;
+use al_gui::view::desktop::{RESUME_KEY, desktop_screen};
 use al_gui::view::run_screen::JOBS_KEY;
 use common::production::ProductionTimeline;
 use common::scenario::{
@@ -30,7 +31,7 @@ use ruviform_ui::behavior::CommandIntent;
 use ruviform_ui::dock::ViewInstanceId;
 use ruviform_ui::view::{AttachEpochAllocator, ComponentKey, ViewHost, ViewSpec};
 use ruviform_ui::{LogicalSize, WindowId, WindowSpec};
-use ruviform_ui_gpui::{GpuiGuiTest, ViewMount};
+use ruviform_ui_gpui::{AppearanceThemes, GpuiGuiTest, ViewMount};
 use ruviform_ui_test::golden::{BaselineStore, GoldenKey, GoldenVerdict};
 use ruviform_ui_test::{
     FakeGuiTest, GuiAction, ScenarioCapability, ScenarioDriver, ScenarioError, ScenarioTarget,
@@ -71,6 +72,47 @@ fn mount_gpui_isolated_resume(gui: &mut GpuiGuiTest, spec: ViewSpec) -> WindowId
         ..WindowSpec::default()
     };
     mount_gpui_with_window_spec(gui, spec, window_spec)
+}
+
+#[test]
+fn gpui_appearance_mount_product_update_keeps_window_and_host_identity() {
+    let (_dir, spec, _job_id) = desktop_spec();
+    let mut gui = GpuiGuiTest::new();
+    let mut host = ViewHost::new(al_view(), AttachEpochAllocator::new().mint());
+    host.mount(spec).expect("mount");
+    host.drain_events();
+    let window = gui
+        .observer_mut()
+        .driver_mut()
+        .create_appearance_view_window(
+            &WindowSpec::default(),
+            host,
+            AppearanceThemes {
+                light: theme::resolve("light").expect("light theme"),
+                dark: theme::resolve("dark").expect("dark theme"),
+            },
+        )
+        .expect("create appearance window");
+    gui.settle().expect("settle appearance mount");
+    let before = gui
+        .observer()
+        .observe(window)
+        .expect("appearance mount observation");
+
+    gui.observer_mut()
+        .driver_mut()
+        .update_view(window, desktop_screen(None, None))
+        .expect("product update");
+    gui.settle().expect("settle product update");
+    let after = gui
+        .observer()
+        .observe(window)
+        .expect("updated appearance observation");
+
+    assert_eq!(after.window, window);
+    assert_eq!(after.view, before.view);
+    assert_eq!(after.attach_epoch, before.attach_epoch);
+    assert_eq!(after.generation, before.generation);
 }
 
 #[test]

@@ -10,6 +10,7 @@ use std::time::Duration;
 use al_gui::command;
 use al_gui::desktop::{DesktopPolicy, DesktopSession};
 use al_gui::service::AlGuiService;
+use al_gui::theme;
 use al_testkit::temp::TempDir;
 use ruviform_ui::ipc::{ErrorBody, Intent, JobState, codes};
 use ruviform_ui::{
@@ -38,6 +39,27 @@ fn pump(session: &mut DesktopSession, driver: &mut FakeDriver) {
         .pump(&mut |ev, drv| session.handle(ev, drv))
         .into_iter()
         .for_each(|_| {});
+}
+
+#[test]
+fn fixed_and_follow_theme_settings_do_not_coexist() {
+    let mut session = session();
+    let light = theme::resolve("light").unwrap();
+    let dark = theme::resolve("dark").unwrap();
+
+    session.set_fixed_theme(Some(light.clone()));
+    assert_eq!(session.theme().map(|theme| theme.mode()), Some("light"));
+    assert!(session.appearance_themes().is_none());
+
+    session.set_appearance_themes(light, dark);
+    assert!(session.theme().is_none());
+    let (follow_light, follow_dark) = session.appearance_themes().expect("follow pair");
+    assert_eq!(follow_light.mode(), "light");
+    assert_eq!(follow_dark.mode(), "dark");
+
+    session.set_fixed_theme(None);
+    assert!(session.theme().is_none());
+    assert!(session.appearance_themes().is_none());
 }
 
 // ---- deterministic job fixture ----
@@ -1159,6 +1181,97 @@ fn job_create_run_adopts_the_created_job_after_the_terminal_receipt() {
         session.take_projection_dirty(),
         "job end and selection adoption must re-project the screen"
     );
+}
+
+#[test]
+fn theme_replacement_preserves_state_and_pending_job_create_run() {
+    let dir = TempDir::new("al-gui-desktop-theme-preservation");
+    let base = dir.join("jobs");
+    let wav = dir.join("cap.wav");
+    let existing_job = common::make_job(&base, &wav);
+    let mut rt = UiRuntime::new(DataRegistry::new());
+    rt.register_service(AlGuiService::with_base_dir(&base))
+        .expect("al-gui service");
+    let mut session = DesktopSession::new(rt);
+    let mut driver = FakeDriver::new();
+    let w = ready_window(&mut session, &mut driver);
+
+    driver.inject(action_on(
+        w,
+        command_intent("tp-select", command::ACTION_SELECT, json!({"row": 0})),
+    ));
+    driver.inject(action_on(w, gesture_intent("commit", "tp-seek", 15.0)));
+    driver.inject(action_on(
+        w,
+        form_input_intent(0, "path", "tp-path", &wav.display().to_string()),
+    ));
+    pump(&mut session, &mut driver);
+    assert_eq!(session.selected_job(), Some(&existing_job));
+    assert_eq!(session.timeline().seek_position_s(), 15.0);
+    assert_eq!(reply(&driver, w, "tp-path").map(|(ok, _)| ok), Some(true));
+    assert!(session.take_projection_dirty());
+    assert!(!session.take_projection_dirty());
+
+    let light = theme::resolve("light").unwrap();
+    let dark = theme::resolve("dark").unwrap();
+    session.set_appearance_themes(light.clone(), dark.clone());
+    assert_eq!(session.selected_job(), Some(&existing_job));
+    assert_eq!(session.timeline().seek_position_s(), 15.0);
+    assert_eq!(session.job_create_projection().validation, "");
+    assert!(driver.windows().contains(&w));
+    assert_eq!(driver.windows().len(), 1);
+    assert!(!session.take_projection_dirty());
+
+    for intent in [
+        form_input_intent(0, "role", "tp-role", "capture_bug"),
+        command_intent_with_control(
+            command::JOB_CREATE_TARGET,
+            command::JOB_CREATE_STAGES_KEY,
+            "tp-stages",
+            command::ACTION_JOB_CREATE_SET_FIELD,
+            json!({"value": "ingest"}),
+        ),
+        form_command_intent(
+            command::JOB_CREATE_RUN_KEY,
+            "tp-run",
+            command::ACTION_JOB_CREATE_RUN,
+        ),
+    ] {
+        driver.inject(action_on(w, intent));
+    }
+    pump(&mut session, &mut driver);
+    let ack = results(&driver, w, "tp-run");
+    assert_eq!(ack.len(), 1, "only the spawn ack before the job ends");
+    assert!(ack[0].0);
+
+    session.set_fixed_theme(Some(dark.clone()));
+    assert_eq!(session.theme().map(|theme| theme.mode()), Some("dark"));
+    assert!(session.appearance_themes().is_none());
+    session.set_appearance_themes(light, dark);
+    assert!(session.theme().is_none());
+    assert!(session.appearance_themes().is_some());
+    assert_eq!(session.selected_job(), Some(&existing_job));
+    assert_eq!(session.timeline().seek_position_s(), 15.0);
+    assert!(driver.windows().contains(&w));
+    assert_eq!(driver.windows().len(), 1);
+    assert!(!session.take_projection_dirty());
+
+    drive_until_idle(&mut session, &mut driver);
+    let receipts = results(&driver, w, "tp-run");
+    assert_eq!(receipts.len(), 2, "ack, then exactly one terminal receipt");
+    assert!(receipts[1].0);
+    assert_eq!(
+        receipts[1].1.as_ref().and_then(|d| d["status"].as_str()),
+        Some("applied")
+    );
+    let created = session
+        .selected_job()
+        .expect("the pending run proof must survive and adopt the created job")
+        .clone();
+    assert_ne!(created, existing_job);
+    assert!(base.join(created.as_str()).join("manifest.json").is_file());
+    assert!(driver.windows().contains(&w));
+    assert_eq!(driver.windows().len(), 1);
 }
 
 #[test]
