@@ -1,6 +1,6 @@
 // Issue #158 (安全な第一段階) ci.yml の Full CI 構造契約を fail-closed
 // で検査する。actionlint の文法検査では担保できない「job 集合・
-// needs・集約分離・選択実行機構の不在」を、YAML の indentation
+// needs・checkout 照合・選択実行機構の不在」を、YAML の indentation
 // 構造に基づいて静的に照合する(ruviform-lock-rev.mjs と同じく
 // 依存ゼロ・構造検査・任意の文字列 grep ではない)。
 //
@@ -9,23 +9,16 @@
 //   持たない)。dispatch は inputs.expected_sha を required で持つ。
 // - job 集合は固定: expected-sha, ruviform-access, hygiene,
 //   verify, verify-macos, ui-verify, ui-verify-macos,
-//   gpui-verify, gpui-verify-macos, gui-real,
-//   summary(追加・削除・rename は契約違反)。
+//   gpui-verify, gpui-verify-macos, gui-real。集約ジョブは追加しない。
 // - lane jobs は needs: [ruviform-access, expected-sha] で
 //   両 preflight の success を `if:` に課す(常時実行)。
 // - expected-sha job は全 run で expected_sha を無条件照合する
 //   (github.event_name を参照する if: を持たない)。
 // - 実際に checkout する各 job は Full CI SHA 証明 step を実行する。
-// - summary は macOS legs を含まない needs + `if: always()` —
-//   Ruleset Required context `summary` の互換 gate(#157 の
-//   macOS 非含有 scope 維持。gpui-verify は非 macOS lane と
-//   して含み、gpui-verify-macos は含まない)。
 // - 選択実行機構の残滓(impact job/classify-impact/
 //   CI_IMPACT_SELECTIVE/期待集合 not_applicable/macos-summary)は
 //   存在してはならない。
-// - workflow_dispatch inputs(未検証ユーザー入力)は run 本文へ式
-//   展開しない(always() な集約 job は入力拒否後も実行されるため、
-//   env/if など値としてのみ評価される文脈で扱う)。
+// - 未検証の workflow_dispatch inputs を run 本文へ展開しない。
 //
 // Usage:
 //   node tools/check-ci-workflow.mjs            ci.yml を検査
@@ -158,10 +151,7 @@ for (const token of [
 }
 
 // --- 未検証入力の run 本文への式展開禁止 -----------------------------------
-// summary は `if: always()` のため expected-sha job が dispatch
-// input を拒否しても実行される。github.event.inputs.* を run 本文へ
-// 式展開すると、引用符等を含む入力が shell コードとして解釈され得る
-// (env 値として渡せば shell にはデータとしてのみ到達する)。
+// 未検証入力を shell ソースへ埋め込まず、env 値として渡す。
 // run: のブロック/インライン本文だけを抽出して検査する — env: 値や
 // if: 式への入力式の使用は許可される境界であり違反ではない。
 // ブロック内の行末 `#` 以降も GitHub 式展開は先に走るため、run 本文
@@ -214,7 +204,6 @@ const EXPECTED_JOBS = [
   "gpui-verify",
   "gpui-verify-macos",
   "gui-real",
-  "summary",
 ];
 
 if (jobs) {
@@ -236,6 +225,16 @@ if (jobs) {
   for (const lane of LANES) {
     const block = jobs.get(lane);
     if (!block) continue;
+    const isMac = lane.endsWith("-macos");
+    const job = blockText(block);
+    const title = lane.replace(/-macos$/, "");
+    const os = isMac ? "macos-latest" : `\${{ matrix.os }}`;
+    check(
+      job.includes(`name: ${title} (${os})`) &&
+        job.includes(`runs-on: ${os}`) &&
+        (isMac || /^ {8}os: \[ubuntu-latest, windows-latest\]$/m.test(job)),
+      `job ${lane}: OS-L1 実行 OS または Jobs API 名が契約と一致しない`,
+    );
     const needs = jobNeeds(block);
     check(
       !!needs &&
@@ -298,36 +297,6 @@ if (jobs) {
       blockText(gr).includes(`- name: ${GUI_NOT_RUN_STEP}`) &&
         blockText(gr).includes("status=not_run"),
       "job gui-real: not_run 証跡出力が無い",
-    );
-  }
-
-  // summary: macOS 非含有 needs + always() + check 名 `summary`
-  const SUMMARY_NEEDS = [
-    "expected-sha",
-    "ruviform-access",
-    "hygiene",
-    "verify",
-    "ui-verify",
-    "gpui-verify",
-    "gui-real",
-  ];
-  const su = jobs.get("summary");
-  if (su) {
-    const needs = jobNeeds(su);
-    check(
-      !!needs &&
-        needs.length === SUMMARY_NEEDS.length &&
-        SUMMARY_NEEDS.every((n) => needs.includes(n)),
-      `job summary: needs が Required context scope と一致しない(actual: ${needs ? needs.join(",") : "none"})`,
-    );
-    check(
-      !needs?.some((n) => n.endsWith("-macos")),
-      "job summary: needs に macOS leg が含まれている(#157 の Required 非含有 scope を破壊)",
-    );
-    check(/^\s*if:\s*always\(\)\s*$/m.test(blockText(su)), "job summary: `if: always()` が無い");
-    check(
-      /^\s*name:\s*summary\s*$/m.test(blockText(su)),
-      "job summary: `name: summary` が無い(Required context が死ぬ)",
     );
   }
 }

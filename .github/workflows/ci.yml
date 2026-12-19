@@ -11,7 +11,6 @@ name: ci
 #
 # Full CI の判定に別の集約ジョブは使わない。Daily/Tracker は Jobs API
 # で対象 SHA・試行・全 OS-L1 ジョブと checkout 証明を確認する。
-# `summary` は既存の macOS 非含有互換コンテキストのまま。
 # `gui-real` は実 Window を動かさないため、常に NotRun の証跡のみ。
 # workflow_dispatch には inputs.expected_sha (必須、40 hex) を与える。
 # checkout した各ジョブが実 HEAD・event SHA・expected_sha を照合する。
@@ -74,7 +73,7 @@ jobs:
         with:
           ref: ${{ github.sha }}
 
-      - name: Verify actual checkout SHA (v1)
+      - name: Verify actual checkout SHA (v2)
         shell: bash
         run: bash tools/ci/check-checkout.sh
 
@@ -117,7 +116,7 @@ jobs:
         with:
           ref: ${{ github.sha }}
 
-      - name: Verify actual checkout SHA (v1)
+      - name: Verify actual checkout SHA (v2)
         shell: bash
         run: bash tools/ci/check-checkout.sh
 
@@ -160,7 +159,7 @@ jobs:
           ref: ${{ github.sha }}
           lfs: true
 
-      - name: Verify actual checkout SHA (v1)
+      - name: Verify actual checkout SHA (v2)
         shell: bash
         run: bash tools/ci/check-checkout.sh
 
@@ -173,10 +172,7 @@ jobs:
           deploy_key: ${{ secrets.RUVIFORM_DEPLOY_KEY }}
           sccache_disable: ${{ vars.CI_SCCACHE_DISABLE }}
 
-  # verify の macOS leg(verify と同一 step 本体を macos-latest で
-  # 実行)。Required `summary` の needs には含めない — macOS runner
-  # 逼迫時も Required gate は本 job を待たない(#157 の性質維持)。
-  # Full CI の macOS OS-L1 に必要。
+  # verify の macOS leg。ほかの OS と同じ composite を実行する。
   verify-macos:
     name: verify (macos-latest)
     needs: [ruviform-access, expected-sha]
@@ -191,7 +187,7 @@ jobs:
           ref: ${{ github.sha }}
           lfs: true
 
-      - name: Verify actual checkout SHA (v1)
+      - name: Verify actual checkout SHA (v2)
         shell: bash
         run: bash tools/ci/check-checkout.sh
 
@@ -225,7 +221,7 @@ jobs:
         with:
           ref: ${{ github.sha }}
 
-      - name: Verify actual checkout SHA (v1)
+      - name: Verify actual checkout SHA (v2)
         shell: bash
         run: bash tools/ci/check-checkout.sh
 
@@ -237,8 +233,7 @@ jobs:
           access_mode: ${{ needs.ruviform-access.outputs.mode }}
           deploy_key: ${{ secrets.RUVIFORM_DEPLOY_KEY }}
 
-  # ui-verify の macOS leg(verify-macos と同構造 — Required
-  # `summary` の scope には含めないが Full CI の OS-L1 に必要)。
+  # ui-verify の macOS OS-L1 leg。
   ui-verify-macos:
     name: ui-verify (macos-latest)
     needs: [ruviform-access, expected-sha]
@@ -252,7 +247,7 @@ jobs:
         with:
           ref: ${{ github.sha }}
 
-      - name: Verify actual checkout SHA (v1)
+      - name: Verify actual checkout SHA (v2)
         shell: bash
         run: bash tools/ci/check-checkout.sh
 
@@ -289,7 +284,7 @@ jobs:
         with:
           ref: ${{ github.sha }}
 
-      - name: Verify actual checkout SHA (v1)
+      - name: Verify actual checkout SHA (v2)
         shell: bash
         run: bash tools/ci/check-checkout.sh
 
@@ -302,8 +297,7 @@ jobs:
           deploy_key: ${{ secrets.RUVIFORM_DEPLOY_KEY }}
           sccache_disable: ${{ vars.CI_SCCACHE_DISABLE }}
 
-  # gpui-verify の macOS leg(verify-macos と同構造 — Required
-  # `summary` の scope には含めないが Full CI の OS-L1 に必要)。
+  # gpui-verify の macOS OS-L1 leg。
   gpui-verify-macos:
     name: gpui-verify (macos-latest)
     needs: [ruviform-access, expected-sha]
@@ -317,7 +311,7 @@ jobs:
         with:
           ref: ${{ github.sha }}
 
-      - name: Verify actual checkout SHA (v1)
+      - name: Verify actual checkout SHA (v2)
         shell: bash
         run: bash tools/ci/check-checkout.sh
 
@@ -356,58 +350,3 @@ jobs:
             echo "| gui-real | - | 実 Window/OS 自動試験 | - | not run | runner は pin cbcc8343 で接続済み。opt-in/interactive session 実走待ち(<code>mise run test-ui-gpui-real</code>)。macOS/Linux は Deferred |"
           } >> "$GITHUB_STEP_SUMMARY"
           echo "status=not_run" >> "$GITHUB_OUTPUT"
-
-  # 既存の互換コンテキスト。Full CI の判定・証跡には使わない。
-  summary:
-    name: summary
-    needs: [expected-sha, ruviform-access, hygiene, verify, ui-verify, gpui-verify, gui-real]
-    if: always()
-    runs-on: ubuntu-latest
-    steps:
-      - name: Aggregate required-gate evidence
-        shell: bash
-        run: |
-          set -uo pipefail
-          {
-            echo "# Required gate evidence — ${{ github.ref_name }} @ ${{ github.sha }}"
-            echo ""
-            echo "- 既存互換コンテキストのみ。macOS を含む確認は Jobs 一覧と Daily/Tracker の結果を参照"
-            echo "- access mode: ${{ needs.ruviform-access.outputs.mode || 'unknown' }}"
-            echo "- ruviform resolved SHA: ${{ needs.verify.outputs.resolved_sha || needs.ui-verify.outputs.resolved_sha || needs.gpui-verify.outputs.resolved_sha || 'unresolved' }}"
-            echo "- run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
-            echo ""
-            echo "| lane | OS | 結果 |"
-            echo "|---|---|---|"
-            echo "| expected-sha | ubuntu-latest | ${{ needs.expected-sha.result }} |"
-            echo "| ruviform-access | ubuntu-latest | ${{ needs.ruviform-access.result }} |"
-            echo "| hygiene | ubuntu-latest | ${{ needs.hygiene.result }} |"
-            echo "| verify | ubuntu-latest / windows-latest | ${{ needs.verify.result }} |"
-            echo "| ui-verify | ubuntu-latest / windows-latest | ${{ needs.ui-verify.result }} |"
-            echo "| gpui-verify | ubuntu-latest / windows-latest | ${{ needs.gpui-verify.result }} |"
-            echo "| gui-real | ubuntu-latest | ${{ needs.gui-real.result }} (status=${{ needs.gui-real.outputs.status || 'not_run' }}) |"
-            echo "| verify / ui-verify / gpui-verify | macos-latest | 判定対象外 | Full CI 側の Jobs 一覧を参照 |"
-          } >> "$GITHUB_STEP_SUMMARY"
-
-      - name: Enforce required-gate
-        shell: bash
-        run: |
-          set -uo pipefail
-          fail=0
-          for pair in \
-            "expected-sha:${{ needs.expected-sha.result }}" \
-            "ruviform-access:${{ needs.ruviform-access.result }}" \
-            "hygiene:${{ needs.hygiene.result }}" \
-            "verify:${{ needs.verify.result }}" \
-            "ui-verify:${{ needs.ui-verify.result }}" \
-            "gpui-verify:${{ needs.gpui-verify.result }}" \
-            "gui-real:${{ needs.gui-real.result }}"; do
-            lane="${pair%%:*}"; res="${pair##*:}"
-            if [ "$res" != "success" ]; then
-              echo "::error::job $lane result=$res — Required gate は全必要 job の success のみを Pass とする"
-              fail=1
-            fi
-          done
-          if [ "$fail" = "1" ]; then
-            exit 1
-          fi
-          echo "summary: required-gate scope の全 job success — pass (compatibility scope; not a Full CI verdict)"

@@ -38,6 +38,7 @@ export function withDailyProof(client, { read, decide, cfg, observations }) {
             observations.set(run.id, {
               attempt: run.run_attempt,
               outcome: result.outcome,
+              schema: result.schema,
               reasons: result.reasons,
               realGui: result.realGui,
             });
@@ -107,6 +108,7 @@ export async function prepareTracker({
     observations.set(row.id, {
       attempt: row.run_attempt,
       outcome: result.outcome,
+      schema: result.schema,
       reasons: result.reasons,
       realGui: result.realGui,
     });
@@ -179,6 +181,7 @@ export async function prepareTracker({
         observations.set(row.id, {
           attempt: row.run_attempt,
           outcome: result.outcome,
+          schema: result.schema,
           reasons: result.reasons,
           realGui: result.realGui,
         });
