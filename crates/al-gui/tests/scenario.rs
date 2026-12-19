@@ -385,6 +385,7 @@ fn fake_desktop_jobs_scenario_passes_with_honest_report() {
         report.capabilities,
         BTreeSet::from([
             ScenarioCapability::SemanticAction,
+            ScenarioCapability::SemanticTextEntry,
             ScenarioCapability::MultiWindow,
         ])
     );
