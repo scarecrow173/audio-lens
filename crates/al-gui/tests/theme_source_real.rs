@@ -29,10 +29,14 @@ use ruviform_ui_test::{
     CaptureOutcome, CaseId, RunId, ScenarioCapability, ScenarioDriver, ScenarioId, ScenarioReport,
     ScenarioVerdict, SemanticGuiTest, TargetQuery, VisualGuiTest, record_golden_step,
 };
+use serde::Deserialize;
 use serde_json::json;
 
 const LIVE_ENV: &str = "AL_THEME_SOURCE_LIVE";
 const MODE_ENV: &str = "AL_THEME_SOURCE_MODE";
+const APPROVE_ENV: &str = "AL_THEME_SOURCE_APPROVE";
+const APPROVED_BY_ENV: &str = "AL_THEME_SOURCE_APPROVED_BY";
+const APPROVAL_NOTE_ENV: &str = "AL_THEME_SOURCE_APPROVAL_NOTE";
 const STORY_ID: &str = "al.source.theme";
 const CASE_ID: &str = "theme-source-real";
 const SCENARIO_ID: &str = "al.source.theme";
@@ -171,7 +175,7 @@ fn environment(meta: FrameFacts) -> EnvironmentMeta {
         font_set: None,
         capture: CapturePath::RealWindow,
         ruviform_revision: ruviform_lock_revision(),
-        tool_revision: None,
+        tool_revision: repo_sha(),
     }
 }
 
@@ -367,6 +371,133 @@ fn stage_candidate(
     Ok(BaselineStore::new(&root).paths(key).0)
 }
 
+#[derive(Deserialize)]
+struct CandidateKeySidecar {
+    key: GoldenKey,
+}
+
+fn discover_staged_candidate_key(
+    candidate_mode_root: &Path,
+    mode: ThemeMode,
+) -> Result<GoldenKey, String> {
+    let dir = candidate_mode_root
+        .join(STORY_ID)
+        .join(mode.theme_name())
+        .join("idle");
+    let entries = std::fs::read_dir(&dir)
+        .map_err(|error| format!("staged candidate directory {}: {error}", dir.display()))?;
+    let mut sidecars = Vec::new();
+    for entry in entries {
+        let path = entry
+            .map_err(|error| format!("read staged candidate directory {}: {error}", dir.display()))?
+            .path();
+        if path
+            .extension()
+            .is_some_and(|extension| extension == "json")
+        {
+            sidecars.push(path);
+        }
+    }
+    sidecars.sort();
+    if sidecars.len() != 1 {
+        return Err(format!(
+            "staged candidate must be exactly one sidecar for {}, found {}",
+            mode.as_str(),
+            sidecars.len()
+        ));
+    }
+    let path = &sidecars[0];
+    let bytes = std::fs::read(path)
+        .map_err(|error| format!("read candidate sidecar {}: {error}", path.display()))?;
+    let parsed: CandidateKeySidecar = serde_json::from_slice(&bytes)
+        .map_err(|error| format!("parse candidate sidecar {}: {error}", path.display()))?;
+    let key = parsed.key;
+    if !key.scale_factor.is_finite() || key.scale_factor <= 0.0 {
+        return Err(format!(
+            "candidate key scale is invalid: {}",
+            key.scale_factor
+        ));
+    }
+    let expected = key_for_mode(mode, key.scale_factor);
+    if key.canonical() != expected.canonical() {
+        return Err(format!(
+            "candidate key mismatch: expected {}, found {}",
+            expected.canonical(),
+            key.canonical()
+        ));
+    }
+    Ok(key)
+}
+
+fn validate_candidate_for_approval(
+    candidate: &golden::Baseline,
+    expected_repo_sha: &str,
+) -> Result<(), String> {
+    if candidate.sidecar.approval.is_some() {
+        return Err("staged candidate already carries an approval record".to_string());
+    }
+    if candidate.sidecar.policy != strict_policy() {
+        return Err("staged candidate policy is not the strict zero-tolerance policy".to_string());
+    }
+    let environment = candidate
+        .sidecar
+        .environment
+        .as_ref()
+        .ok_or_else(|| "staged candidate lacks capture environment metadata".to_string())?;
+    if environment.backend != PRINTWINDOW_BACKEND || environment.capture != CapturePath::RealWindow
+    {
+        return Err(format!(
+            "staged candidate capture path is not validated printwindow real-window capture: {}",
+            environment.backend
+        ));
+    }
+    let candidate_sha = environment
+        .tool_revision
+        .as_deref()
+        .ok_or_else(|| "staged candidate lacks the capture checkout repo_sha".to_string())?;
+    if candidate_sha != expected_repo_sha {
+        return Err(format!(
+            "stale staged candidate repo_sha: candidate {candidate_sha}, current {expected_repo_sha}"
+        ));
+    }
+    Ok(())
+}
+
+fn promote_staged_candidate(
+    candidate_mode_root: &Path,
+    baseline_root: &Path,
+    mode: ThemeMode,
+    approval: BaselineApproval,
+    expected_repo_sha: &str,
+) -> Result<PathBuf, String> {
+    if approval.approved_by.trim().is_empty() {
+        return Err(format!("{APPROVED_BY_ENV} must not be empty"));
+    }
+    if expected_repo_sha.trim().is_empty() {
+        return Err("current checkout repo_sha is required".to_string());
+    }
+    let key = discover_staged_candidate_key(candidate_mode_root, mode)?;
+    let candidate_store = BaselineStore::new(candidate_mode_root);
+    let candidate = candidate_store
+        .read(&key)
+        .map_err(|error| format!("validate staged candidate through the store: {error}"))?
+        .ok_or_else(|| "staged candidate disappeared before promotion".to_string())?;
+    validate_candidate_for_approval(&candidate, expected_repo_sha)?;
+
+    let baseline_store = BaselineStore::new(baseline_root);
+    baseline_store
+        .promote(candidate_mode_root, &key, &approval)
+        .map_err(|error| format!("promote staged candidate through the store: {error}"))?;
+    let persisted = baseline_store
+        .read(&key)
+        .map_err(|error| format!("validate promoted baseline through the store: {error}"))?
+        .ok_or_else(|| "promoted baseline is missing after promotion".to_string())?;
+    if persisted.sidecar.approval.as_ref() != Some(&approval) {
+        return Err("promoted baseline approval metadata does not match the request".to_string());
+    }
+    Ok(baseline_store.paths(&key).0)
+}
+
 fn capture_live_report(gui: &mut RealOsGuiTest, mode: ThemeMode) -> ScenarioReport {
     let mut report = al_scenario_report(
         gui,
@@ -504,16 +635,36 @@ fn write_live_report(report: &ScenarioReport, mode: ThemeMode) -> PathBuf {
     path
 }
 
+fn strict_mode() -> ThemeMode {
+    let raw = std::env::var(MODE_ENV)
+        .unwrap_or_else(|_| panic!("set {MODE_ENV}=light or {MODE_ENV}=dark explicitly"));
+    ThemeMode::parse(&raw)
+        .unwrap_or_else(|| panic!("{MODE_ENV} must be exactly 'light' or 'dark', got {raw:?}"))
+}
+
 fn strict_live_mode() -> ThemeMode {
     assert_eq!(
         std::env::var(LIVE_ENV).as_deref(),
         Ok("1"),
         "set {LIVE_ENV}=1 explicitly for the interactive Windows lane"
     );
-    let raw = std::env::var(MODE_ENV)
-        .unwrap_or_else(|_| panic!("set {MODE_ENV}=light or {MODE_ENV}=dark explicitly"));
-    ThemeMode::parse(&raw)
-        .unwrap_or_else(|| panic!("{MODE_ENV} must be exactly 'light' or 'dark', got {raw:?}"))
+    strict_mode()
+}
+
+fn approval_from_env() -> BaselineApproval {
+    let approved_by = std::env::var(APPROVED_BY_ENV)
+        .unwrap_or_else(|_| panic!("set {APPROVED_BY_ENV} to the operator identity"))
+        .trim()
+        .to_string();
+    assert!(
+        !approved_by.is_empty(),
+        "{APPROVED_BY_ENV} must not be empty"
+    );
+    let note = std::env::var(APPROVAL_NOTE_ENV)
+        .ok()
+        .map(|note| note.trim().to_string())
+        .filter(|note| !note.is_empty());
+    BaselineApproval { approved_by, note }
 }
 
 #[test]
@@ -528,6 +679,31 @@ fn theme_source_real_comparison() {
         "theme source real comparison failed; report: {}",
         path.display()
     );
+}
+
+#[test]
+#[ignore = "interactive Windows desktop only"]
+fn theme_source_real_approval() {
+    match std::env::var(APPROVE_ENV).as_deref() {
+        Ok("1") => {}
+        Ok(raw) => panic!("{APPROVE_ENV} must be exactly '1', got {raw:?}"),
+        Err(_) => {
+            eprintln!("skipping approval lane: set {APPROVE_ENV}=1 explicitly to promote");
+            return;
+        }
+    }
+    let mode = strict_mode();
+    let approval = approval_from_env();
+    let expected_repo_sha = repo_sha().expect("approval requires the current checkout repo_sha");
+    let path = promote_staged_candidate(
+        &evidence_root().join("candidates").join(mode.as_str()),
+        &baseline_root(),
+        mode,
+        approval,
+        &expected_repo_sha,
+    )
+    .unwrap_or_else(|error| panic!("approve {} candidate: {error}", mode.as_str()));
+    eprintln!("approved {} baseline: {}", mode.as_str(), path.display());
 }
 
 #[cfg(test)]
@@ -755,6 +931,143 @@ mod pure {
         assert!(
             !dir.join("store").exists(),
             "rejected backends must not write baselines"
+        );
+    }
+
+    fn write_approval_candidate(
+        staging: &Path,
+        baseline_root: &Path,
+        key: &GoldenKey,
+        tool_revision: Option<&str>,
+        policy: &DiffPolicy,
+    ) {
+        let mut capture_environment = environment(facts(4, 3));
+        capture_environment.tool_revision = tool_revision.map(str::to_string);
+        BaselineStore::new(baseline_root)
+            .write_candidate(staging, key, &image(), Some(&capture_environment), policy)
+            .expect("write approval fixture candidate");
+    }
+
+    #[test]
+    fn approval_lane_promotes_store_valid_current_candidate_with_operator_metadata() {
+        let dir = TempDir::new("al464-approval-success");
+        let staging = TempDir::new("al464-approval-success-staging");
+        let baseline_root = dir.join("baseline");
+        let key = key_for_mode(ThemeMode::Light, 1.0);
+        write_approval_candidate(
+            staging.as_ref(),
+            &baseline_root,
+            &key,
+            Some("current-sha"),
+            &strict_policy(),
+        );
+        let approval = BaselineApproval {
+            approved_by: "operator-name".to_string(),
+            note: Some("visual review reference".to_string()),
+        };
+
+        let baseline_png = promote_staged_candidate(
+            staging.as_ref(),
+            &baseline_root,
+            ThemeMode::Light,
+            approval.clone(),
+            "current-sha",
+        )
+        .expect("promote current candidate");
+        assert!(baseline_png.exists());
+        let persisted = BaselineStore::new(&baseline_root)
+            .read(&key)
+            .expect("read promoted baseline")
+            .expect("promoted baseline exists");
+        assert_eq!(persisted.sidecar.approval, Some(approval));
+        assert_eq!(persisted.sidecar.policy, strict_policy());
+        assert_eq!(persisted.image.pixels(), image().pixels());
+    }
+
+    #[test]
+    fn approval_lane_rejects_missing_or_stale_repo_sha_without_promoting() {
+        for (tool_revision, expected) in [
+            (None, "lacks the capture checkout repo_sha"),
+            (Some("old-sha"), "stale staged candidate repo_sha"),
+        ] {
+            let dir = TempDir::new("al464-approval-stale");
+            let staging = TempDir::new("al464-approval-stale-staging");
+            let baseline_root = dir.join("baseline");
+            let key = key_for_mode(ThemeMode::Dark, 1.0);
+            write_approval_candidate(
+                staging.as_ref(),
+                &baseline_root,
+                &key,
+                tool_revision,
+                &strict_policy(),
+            );
+            let error = promote_staged_candidate(
+                staging.as_ref(),
+                &baseline_root,
+                ThemeMode::Dark,
+                BaselineApproval {
+                    approved_by: "operator-name".to_string(),
+                    note: None,
+                },
+                "current-sha",
+            )
+            .expect_err("missing or stale repo_sha must be rejected");
+            assert!(
+                error.contains(expected),
+                "expected {expected:?}, got {error:?}"
+            );
+            assert!(
+                !BaselineStore::new(&baseline_root).paths(&key).0.exists(),
+                "rejected candidate must not become a baseline"
+            );
+        }
+    }
+
+    #[test]
+    fn approval_lane_rejects_relaxed_policy_and_empty_operator() {
+        let dir = TempDir::new("al464-approval-policy");
+        let staging = TempDir::new("al464-approval-policy-staging");
+        let baseline_root = dir.join("baseline");
+        let key = key_for_mode(ThemeMode::Light, 1.0);
+        let relaxed = DiffPolicy {
+            channel_tolerance: ChannelTolerance::uniform(1),
+            mask: Vec::new(),
+        };
+        write_approval_candidate(
+            staging.as_ref(),
+            &baseline_root,
+            &key,
+            Some("current-sha"),
+            &relaxed,
+        );
+        let error = promote_staged_candidate(
+            staging.as_ref(),
+            &baseline_root,
+            ThemeMode::Light,
+            BaselineApproval {
+                approved_by: "operator-name".to_string(),
+                note: None,
+            },
+            "current-sha",
+        )
+        .expect_err("relaxed policy must be rejected");
+        assert!(error.contains("strict zero-tolerance policy"));
+
+        let error = promote_staged_candidate(
+            staging.as_ref(),
+            &baseline_root,
+            ThemeMode::Light,
+            BaselineApproval {
+                approved_by: "  ".to_string(),
+                note: None,
+            },
+            "current-sha",
+        )
+        .expect_err("empty operator identity must be rejected");
+        assert!(error.contains(APPROVED_BY_ENV));
+        assert!(
+            !BaselineStore::new(&baseline_root).paths(&key).0.exists(),
+            "rejected candidates must not become baselines"
         );
     }
 }
