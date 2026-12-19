@@ -42,32 +42,43 @@ compile_error!(
 #[path = "../../tests/common/mod.rs"]
 mod common;
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::env;
 use std::io::Write;
 use std::path::PathBuf;
 use std::process::{Command, ExitCode};
 
+use al_core::{InputRole, JobId, StageKind, StageStatus};
 use al_gui::command;
-use al_gui::view::desktop::DESKTOP_KEY;
+use al_gui::view::desktop::{DESKTOP_KEY, desktop_screen_with_form};
 use al_gui::view::screen::{SEEK_KEY, SEEK_TARGET};
+use al_gui::{AlGuiService, DesktopSession};
+use al_service::jobs::JobService;
+use al_testkit::temp::TempDir;
 use common::production::{ProductionTimeline, route_seek_intents_with_receipts};
 use common::scenario::{
     CASE_JOB_SELECT_RESUME, CASE_SEEK_COMMIT, CASE_WORKSPACE_TABS, DatasetWorkspace,
     SCENARIO_DATASET_WORKSPACE, SCENARIO_DESKTOP_JOBS, SCENARIO_SOURCE_SEEK, al_view,
     command_actions, dataset_workspace, dataset_workspace_cells, dataset_workspace_scenario,
-    desktop_jobs_scenario, desktop_spec, production_timeline_scenario,
+    desktop_jobs_scenario, production_timeline_scenario,
 };
+use ruviform_ui::behavior::CommandIntent;
+use ruviform_ui::ipc::JobState;
 use ruviform_ui::view::{AttachEpochAllocator, ComponentKey, ViewHost, ViewSpec};
-use ruviform_ui::{CloseDecision, WindowId, WindowSpec};
+use ruviform_ui::{
+    CloseDecision, DataRegistry, DriverEvent, Event, Intent, UiRuntime, WindowDriver, WindowId,
+    WindowLifecycle, WindowSpec,
+};
+use ruviform_ui_gpui::os_ime::{ImeDelivery, OsImeOutcome};
 use ruviform_ui_gpui::os_input::{OsInputOutcome, OsKey, PreflightScope};
 use ruviform_ui_gpui::{
     RealOsGuiTest, RealWindowMount, RealWindowOptions, ViewMount, WindowLifecycleEvent,
 };
 use ruviform_ui_test::{
-    CaptureOutcome, CaseId, RunId, ScenarioCapability, ScenarioDriver, ScenarioError, ScenarioId,
-    ScenarioOutcome, ScenarioReport, ScenarioSpec, ScenarioTarget, ScenarioVerdict,
-    SemanticGuiTest, TargetQuery, VisualGuiTest, run_scenario, settle_until,
+    CaptureOutcome, CaseId, FakeDriver, GuiAction, MintedIntent, RunId, ScenarioCapability,
+    ScenarioDriver, ScenarioError, ScenarioId, ScenarioOutcome, ScenarioReport, ScenarioSpec,
+    ScenarioTarget, ScenarioVerdict, SemanticGuiTest, TargetQuery, VisualGuiTest, run_scenario,
+    settle_until,
 };
 use serde_json::{Map, Value, json};
 
@@ -117,6 +128,19 @@ const CASE_KEYBOARD_SEEK: LaneCase = LaneCase {
     case: "seek-key-end",
     required: &[ScenarioCapability::RealOsPointerOrKeyboard],
 };
+const CASE_JOB_CREATE_TEXT: LaneCase = LaneCase {
+    scenario: "al.real-os.job_create",
+    case: "text-entry-run",
+    required: &[ScenarioCapability::RealOsPointerOrKeyboard],
+};
+const CASE_JOB_CREATE_IME: LaneCase = LaneCase {
+    scenario: "al.real-os.job_create",
+    case: "ime-typed-composition",
+    required: &[
+        ScenarioCapability::RealOsPointerOrKeyboard,
+        ScenarioCapability::Ime,
+    ],
+};
 const CASE_CAPTURE_DESKTOP: LaneCase = LaneCase {
     scenario: "al.real-os.visual",
     case: "capture-frame-desktop",
@@ -147,6 +171,8 @@ const CASES: &[&LaneCase] = &[
     &CASE_PREFLIGHT,
     &CASE_POINTER_SEEK,
     &CASE_KEYBOARD_SEEK,
+    &CASE_JOB_CREATE_TEXT,
+    &CASE_JOB_CREATE_IME,
     &CASE_CAPTURE_DESKTOP,
     &CASE_CAPTURE_SOURCE,
     &CASE_WINDOW_CLOSE,
@@ -235,10 +261,14 @@ fn main() -> ExitCode {
 /// は全 case `NotRun` + `environment_blocked` の fail-closed 記録へ
 /// 写す — 実行していないものを Pass にしない。
 fn live_reports(repo_sha: &Option<String>) -> Vec<ScenarioReport> {
-    // `TempDir` は desktop spec の dataset session 基底 dir を保持
-    // するため、session 終了まで生存させる。dataset workspace fixture
-    // も同様に `DatasetWorkspace.dir` で job/dataset 基底を保持する。
-    let (_desktop_dir, desktop_view, job_id) = desktop_spec();
+    // job create real-input case が使う production service/session と
+    // 同じ base の desktop spec を mount する。fixture の `TempDir` は
+    // session 終了まで `JobCreateFixture` 内で生存する。dataset
+    // workspace fixture も同様に `DatasetWorkspace.dir` で job/dataset
+    // 基底を保持する。
+    let mut job_create_fixture = JobCreateFixture::new();
+    let job_id = job_create_fixture.initial_job_id.clone();
+    let desktop_view = job_create_fixture.screen();
     // source window には長尺 production fixture の desktop projection を
     // mount する。semantic/OS input から発行された intent は scene 内の
     // static spec に留めず、同じ fixture の production service/session へ
@@ -269,6 +299,7 @@ fn live_reports(repo_sha: &Option<String>) -> Vec<ScenarioReport> {
             &job_id,
             &dataset_fixture,
             &mut timeline_fixture,
+            &mut job_create_fixture,
             repo_sha,
         )
     });
@@ -307,6 +338,358 @@ fn view_mount(spec: ViewSpec) -> ViewMount {
     ViewMount { host, theme: None }
 }
 
+// ---------------------------------------------------------------------
+// job-create production fixture
+// ---------------------------------------------------------------------
+
+/// job-create real-input case が使う production `DesktopSession`。
+/// visible real window とは別に、session が配送したい event を capture-only
+/// `FakeDriver` で回収し、case が同じ event を visible view へ `post_event`
+/// する。入力注入は semantic shortcut ではなく real OS path だけを使う。
+struct JobCreateFixture {
+    /// job/input fixture の tempdir。session 終了まで保持する。
+    #[expect(dead_code)]
+    dir: TempDir,
+    /// job base dir。
+    base: PathBuf,
+    /// form へ type する synthetic wav input。
+    wav: PathBuf,
+    /// desktop の初期選択 job(fixture 画面の既存行)。
+    initial_job_id: JobId,
+    /// production reducer/validation/run tracker を持つ session。
+    session: DesktopSession,
+    /// session delivery の capture-only driver。real window ではない。
+    driver: FakeDriver,
+}
+
+impl JobCreateFixture {
+    fn new() -> Self {
+        let dir = TempDir::new("al-real-job-create");
+        let base = dir.join("jobs");
+        let wav = dir.join("cap.wav");
+        let initial_job_id = common::make_job_seconds(&base, &wav, 1);
+        let mut runtime = UiRuntime::new(DataRegistry::new());
+        runtime
+            .register_service(AlGuiService::with_base_dir(&base))
+            .expect("job-create service registers");
+        let mut session = DesktopSession::new(runtime);
+        session.set_selected_job(Some(initial_job_id.clone()));
+        Self {
+            dir,
+            base,
+            wav,
+            initial_job_id,
+            session,
+            driver: FakeDriver::new(),
+        }
+    }
+
+    /// production composition root と同じ射影入力で desktop を再射影する。
+    fn screen(&self) -> ViewSpec {
+        desktop_screen_with_form(
+            Some(&self.base),
+            self.session.selected_job(),
+            self.session.timeline(),
+            self.session.job_create_projection(),
+        )
+    }
+
+    /// binding-minted intent を production session へ送り、session が
+    /// delivery した event と再射影 spec を返す。
+    fn route_minted(
+        &mut self,
+        window: WindowId,
+        minted: &[MintedIntent],
+    ) -> (Vec<Event>, Option<ViewSpec>) {
+        self.ensure_window(window);
+        let mut events = Vec::new();
+        for minted in minted {
+            let intent = Intent::new(
+                minted.command_id.clone(),
+                command::COMMAND_INTENT_OP,
+                json!({
+                    "command_id": minted.command_id,
+                    "expect_receipt": minted.expect_receipt,
+                    "intent": serde_json::to_value(&minted.intent).expect("command intent serializes"),
+                }),
+            );
+            let before = self.driver.delivered().len();
+            self.session.handle(
+                DriverEvent::Windowed {
+                    window,
+                    event: WindowLifecycle::Action(intent),
+                },
+                &mut self.driver,
+            );
+            events.extend(
+                self.driver.delivered()[before..]
+                    .iter()
+                    .filter(|(w, _)| *w == window)
+                    .map(|(_, event)| event.clone()),
+            );
+        }
+        let update = self.session.take_projection_dirty().then(|| self.screen());
+        (events, update)
+    }
+
+    /// runtime job mailbox を 1 tick drain し、delivery event と再射影
+    /// spec を返す。worker thread の完了を待つ polling は case 側が行う。
+    fn pump_jobs(&mut self, window: WindowId) -> (Vec<Event>, Option<ViewSpec>) {
+        self.ensure_window(window);
+        let before = self.driver.delivered().len();
+        self.session.handle(DriverEvent::Tick, &mut self.driver);
+        let events = self.driver.delivered()[before..]
+            .iter()
+            .filter(|(w, _)| *w == window)
+            .map(|(_, event)| event.clone())
+            .collect();
+        let update = self.session.take_projection_dirty().then(|| self.screen());
+        (events, update)
+    }
+
+    fn has_running_jobs(&self) -> bool {
+        self.session.runtime().has_running_jobs()
+    }
+
+    fn ensure_window(&mut self, window: WindowId) {
+        while self
+            .driver
+            .windows()
+            .iter()
+            .map(|w| w.get())
+            .max()
+            .unwrap_or(0)
+            < window.get()
+        {
+            self.driver
+                .create_window(&WindowSpec::default())
+                .expect("capture window creates");
+        }
+        if !self.driver.ready(window) {
+            self.driver.inject(DriverEvent::Windowed {
+                window,
+                event: WindowLifecycle::Ready,
+            });
+            self.driver.pump(&mut |_, _| {});
+        }
+    }
+}
+
+fn event_jsons(events: &[Event]) -> Vec<Value> {
+    events
+        .iter()
+        .map(|event| serde_json::to_value(event).unwrap_or_else(|_| json!({"serialize": "error"})))
+        .collect()
+}
+
+/// production session が返した event を visible view の receipt inbox へ
+/// 返し、reducer が dirty にした projection は同じ window へ再適用する。
+/// `update_view` は generation を進めない(既存 seek case と同じ契約)。
+fn route_job_create_intents(
+    gui: &mut RealOsGuiTest,
+    fixture: &mut JobCreateFixture,
+    window: WindowId,
+    target: &ScenarioTarget,
+    minted: &[MintedIntent],
+) -> Result<(Vec<Event>, bool), ScenarioError> {
+    let (events, update) = fixture.route_minted(window, minted);
+    for event in &events {
+        gui.post_event(target, event)?;
+    }
+    let reprojected = update.is_some();
+    if let Some(spec) = update {
+        gui.update_view(window, spec)?;
+    }
+    gui.settle()?;
+    Ok((events, reprojected))
+}
+
+fn pump_job_create_jobs(
+    gui: &mut RealOsGuiTest,
+    fixture: &mut JobCreateFixture,
+    window: WindowId,
+    target: &ScenarioTarget,
+) -> Result<(Vec<Event>, bool), ScenarioError> {
+    let (events, update) = fixture.pump_jobs(window);
+    for event in &events {
+        gui.post_event(target, event)?;
+    }
+    let reprojected = update.is_some();
+    if let Some(spec) = update {
+        gui.update_view(window, spec)?;
+    }
+    gui.settle()?;
+    Ok((events, reprojected))
+}
+
+fn applied_receipt(events: &[Event], command_id: &str) -> bool {
+    events.iter().any(|event| {
+        matches!(
+            event,
+            Event::Result {
+                id,
+                ok: true,
+                data: Some(data),
+                ..
+            } if id.as_str() == command_id
+                && data.get("status").and_then(Value::as_str) == Some("applied")
+        )
+    })
+}
+
+fn error_receipt(events: &[Event], command_id: &str) -> Option<String> {
+    events.iter().find_map(|event| match event {
+        Event::Result {
+            id,
+            error: Some(error),
+            ..
+        } if id.as_str() == command_id => Some(error.message.clone()),
+        _ => None,
+    })
+}
+
+fn terminal_receipt(events: &[Event], command_id: &str) -> Option<u64> {
+    events.iter().find_map(|event| match event {
+        Event::Result {
+            id,
+            ok: true,
+            data: Some(data),
+            ..
+        } if id.as_str() == command_id
+            && data.get("status").and_then(Value::as_str) == Some("applied") =>
+        {
+            data.get("job").and_then(Value::as_u64)
+        }
+        _ => None,
+    })
+}
+
+fn finished_job(events: &[Event]) -> Option<(u64, String)> {
+    events.iter().find_map(|event| match event {
+        Event::Job {
+            job,
+            state: JobState::Finished,
+            data: Some(data),
+            ..
+        } => data
+            .get("job_id")
+            .and_then(Value::as_str)
+            .map(|job_id| (*job, job_id.to_string())),
+        _ => None,
+    })
+}
+
+fn action_is(intent: &CommandIntent, target: &str, action: &str) -> bool {
+    matches!(
+        intent,
+        CommandIntent::Action {
+            target: actual_target,
+            action: actual_action,
+            ..
+        } if actual_target == target && actual_action == action
+    )
+}
+
+fn field_action_value(intent: &CommandIntent, expected: &str) -> bool {
+    matches!(
+        intent,
+        CommandIntent::Action {
+            action,
+            params: Some(params),
+            ..
+        } if action == command::ACTION_JOB_CREATE_SET_FIELD
+            && params.get("value").and_then(Value::as_str) == Some(expected)
+    )
+}
+
+/// semantic tab 選択は画面配置の setup にだけ使い、real input の証拠へ
+/// 昇格しない。発行された intent は production session へ流し、receipt
+/// は visible view へ返す。
+fn show_job_create_tab(
+    gui: &mut RealOsGuiTest,
+    fixture: &mut JobCreateFixture,
+    window: WindowId,
+) -> Result<Value, ScenarioError> {
+    let desktop = ComponentKey::from(DESKTOP_KEY);
+    let target =
+        gui.resolve_target(&TargetQuery::new(window, al_view()).component(desktop.clone()))?;
+    gui.perform(
+        &target,
+        GuiAction::SelectTab {
+            key: desktop,
+            index: 3,
+        },
+    )?;
+    gui.settle()?;
+    let minted = gui.drain_intents();
+    let (events, reprojected) = route_job_create_intents(gui, fixture, window, &target, &minted)?;
+    Ok(json!({
+        "setup": "semantic-tab-select-not-real-input-evidence",
+        "intent_count": minted.len(),
+        "events": event_jsons(&events),
+        "reprojected": reprojected,
+    }))
+}
+
+enum ClickedComponent {
+    Complete {
+        target: ScenarioTarget,
+        key: ComponentKey,
+        evidence: ClickEvidence,
+    },
+    Incomplete {
+        outcome: ScenarioOutcome,
+        mouse_release: MouseRelease,
+    },
+}
+
+/// painted bounds から計算した座標へ aim し、1 component を fail-closed
+/// click する。input/button/seek の区別は driver に無く、targetable
+/// component 共通の物理 click 経路。
+fn click_component(
+    gui: &mut RealOsGuiTest,
+    input_safe: &mut bool,
+    window: WindowId,
+    component: &str,
+) -> Result<ClickedComponent, ScenarioError> {
+    let key = ComponentKey::from(component);
+    let target = gui.resolve_target(&TargetQuery::new(window, al_view()).component(key.clone()))?;
+    let mut context = RealClickContext {
+        gui: &mut *gui,
+        target: target.clone(),
+        seek: key.clone(),
+        frac: (0.5, 0.5),
+    };
+    let click = click_seek(
+        input_safe,
+        &mut context,
+        |context| context.gui.window_os_foreground(context.target.window),
+        |context, step| match step {
+            ClickStep::Move => {
+                context
+                    .gui
+                    .os_pointer_move_to(&context.target, &context.seek, context.frac)
+            }
+            ClickStep::Down => context.gui.os_mouse_down(&context.target),
+            ClickStep::Up => context.gui.os_mouse_up(&context.target),
+        },
+    );
+    match click {
+        ClickSeek::Complete(evidence) => Ok(ClickedComponent::Complete {
+            target,
+            key,
+            evidence,
+        }),
+        ClickSeek::Incomplete {
+            outcome,
+            mouse_release,
+        } => Ok(ClickedComponent::Incomplete {
+            outcome,
+            mouse_release,
+        }),
+    }
+}
+
 /// session 内で catalog 順に全 case を実行する。window は mount 順
 /// (= `WindowId` 昇順、driver の `BTreeMap`)に desktop → source。
 fn run_live_cases(
@@ -315,6 +698,7 @@ fn run_live_cases(
     job_id: &al_core::JobId,
     dataset_fixture: &DatasetWorkspace,
     timeline_fixture: &mut ProductionTimeline,
+    job_create_fixture: &mut JobCreateFixture,
     repo_sha: &Option<String>,
 ) -> Vec<ScenarioReport> {
     let windows = gui.windows();
@@ -358,10 +742,15 @@ fn run_live_cases(
     reports.push(preflight_case(gui, &spec_for(&CASE_PREFLIGHT, environment)));
 
     // OS 入力 case の前提: source window を OS foreground にする。
+    // 内部 activation ではなく GetForegroundWindow 観測を待つ。
     // 要求失敗時も続行し、`os_*` op が `NotRun`/`EnvironmentBlocked`
     // を正直に返すのに任せる(focus は case の被検査対象ではない)。
     let _ = gui.request_focus(source_window, true);
-    let _ = settle_until(gui, |g| g.window_focused(source_window), 20);
+    let _ = settle_until(
+        gui,
+        |g| g.window_os_foreground(source_window).unwrap_or(false),
+        120,
+    );
 
     let mut input_safe = true;
     reports.push(pointer_seek_case(
@@ -371,11 +760,42 @@ fn run_live_cases(
         timeline_fixture,
         &mut input_safe,
     ));
+    let _ = gui.request_focus(source_window, true);
+    let _ = settle_until(
+        gui,
+        |g| g.window_os_foreground(source_window).unwrap_or(false),
+        120,
+    );
     reports.push(keyboard_seek_case(
         gui,
         source_window,
         &spec_for(&CASE_KEYBOARD_SEEK, environment),
         timeline_fixture,
+        &mut input_safe,
+    ));
+
+    // job-create form は desktop window 側にある。OS foreground を
+    // desktop へ戻してから、pointer focus → keyboard entry → production
+    // receipt/run → typed IME composition を同じ physical-input session
+    // で直列に検証する。
+    let _ = gui.request_focus(desktop_window, true);
+    let _ = settle_until(
+        gui,
+        |g| g.window_os_foreground(desktop_window).unwrap_or(false),
+        120,
+    );
+    reports.push(job_create_text_case(
+        gui,
+        desktop_window,
+        &spec_for(&CASE_JOB_CREATE_TEXT, environment),
+        job_create_fixture,
+        &mut input_safe,
+    ));
+    reports.push(job_create_ime_case(
+        gui,
+        desktop_window,
+        &spec_for(&CASE_JOB_CREATE_IME, environment),
+        job_create_fixture,
         &mut input_safe,
     ));
     reports.push(capture_case(
@@ -504,40 +924,75 @@ fn perform_click_step<C>(
 }
 
 fn click_ops_json(ops: &[ClickOpRecord]) -> Value {
-    ops.iter()
-        .map(|op| {
-            let value = match &op.result {
-                Ok(outcome) => op_json(outcome),
-                Err(error) => json!({ "tag": "error", "detail": error }),
-            };
-            (op.step.op_name().to_string(), value)
-        })
-        .collect::<Map<String, Value>>()
-        .into()
+    let mut grouped = Map::new();
+    for op in ops {
+        let value = match &op.result {
+            Ok(outcome) => op_json(outcome),
+            Err(error) => json!({ "tag": "error", "detail": error }),
+        };
+        let name = op.step.op_name();
+        match grouped.get_mut(name) {
+            Some(Value::Array(values)) => values.push(value),
+            Some(single) => {
+                let first = std::mem::take(single);
+                *single = json!([first, value]);
+            }
+            None => {
+                grouped.insert(name.to_string(), value);
+            }
+        }
+    }
+    grouped.into()
+}
+
+/// absolute `SendInput` normalized-coordinate quantization and the
+/// upstream real-window lane use a small physical-px tolerance. Exact
+/// equality stays visible in evidence, but is not the attribution gate.
+const OS_AIM_TOLERANCE_PX: i32 = 2;
+
+fn aim_positions(outcome: &OsInputOutcome) -> Option<((i32, i32), (i32, i32))> {
+    match outcome {
+        OsInputOutcome::Injected {
+            commanded: Some(commanded),
+            cursor: Some(cursor),
+            ..
+        } => Some((*commanded, *cursor)),
+        _ => None,
+    }
+}
+
+fn aim_within_tolerance(positions: ((i32, i32), (i32, i32))) -> bool {
+    let (commanded, cursor) = positions;
+    (commanded.0 - cursor.0).abs() <= OS_AIM_TOLERANCE_PX
+        && (commanded.1 - cursor.1).abs() <= OS_AIM_TOLERANCE_PX
 }
 
 fn aim_json(outcome: &OsInputOutcome) -> Value {
     match outcome {
         OsInputOutcome::Injected {
             commanded, cursor, ..
-        } => json!({
-            "commanded": commanded,
-            "cursor": cursor,
-            "matched": matches!((commanded, cursor), (Some(c), Some(r)) if c == r),
-        }),
+        } => {
+            let positions = aim_positions(outcome);
+            let exact = positions.is_some_and(|(commanded, cursor)| commanded == cursor);
+            let within_tolerance = positions.is_some_and(aim_within_tolerance);
+            json!({
+                "commanded": commanded,
+                "cursor": cursor,
+                "delta_px": positions.map(|(commanded, cursor)| [
+                    commanded.0 - cursor.0,
+                    commanded.1 - cursor.1,
+                ]),
+                "tolerance_px": OS_AIM_TOLERANCE_PX,
+                "exact_match": exact,
+                "matched": within_tolerance,
+            })
+        }
         _ => Value::Null,
     }
 }
 
 fn aim_confirmed(outcome: &OsInputOutcome) -> bool {
-    matches!(
-        outcome,
-        OsInputOutcome::Injected {
-            commanded: Some(commanded),
-            cursor: Some(cursor),
-            ..
-        } if commanded == cursor
-    )
+    aim_positions(outcome).is_some_and(aim_within_tolerance)
 }
 
 fn insert_observed(result: &mut ScenarioOutcome, key: &str, value: Value) {
@@ -691,43 +1146,58 @@ fn click_seek<C>(
         Ok(true) => {}
     }
 
-    let move_result = perform_click_step(context, ClickStep::Move, &mut perform, &mut ops);
-    let move_outcome = match move_result {
-        Err(error) => {
+    // Verify-and-retry aim, matching the upstream real-window lane.
+    // Absolute normalized moves have quantization noise and external
+    // pointer motion can race one read-back; persistent divergence stays
+    // transport `NotRun`, never a product failure.
+    const MAX_AIM_ATTEMPTS: usize = 3;
+    let mut move_outcome = None;
+    for _ in 0..MAX_AIM_ATTEMPTS {
+        let move_result = perform_click_step(context, ClickStep::Move, &mut perform, &mut ops);
+        let outcome = match move_result {
+            Err(error) => {
+                return ClickSeek::Incomplete {
+                    outcome: click_step_failure(
+                        &click_ops_json(&ops),
+                        ClickStep::Move,
+                        &error.to_string(),
+                        None,
+                        MouseRelease::NotPressed,
+                    ),
+                    mouse_release: MouseRelease::NotPressed,
+                };
+            }
+            Ok(outcome) => outcome,
+        };
+        if !matches!(outcome, OsInputOutcome::Injected { .. }) {
             return ClickSeek::Incomplete {
-                outcome: click_step_failure(
+                outcome: click_gate_outcome(
                     &click_ops_json(&ops),
-                    ClickStep::Move,
-                    &error.to_string(),
+                    &outcome,
                     None,
                     MouseRelease::NotPressed,
                 ),
                 mouse_release: MouseRelease::NotPressed,
             };
         }
-        Ok(outcome) => outcome,
-    };
-    if !matches!(move_outcome, OsInputOutcome::Injected { .. }) {
-        return ClickSeek::Incomplete {
-            outcome: click_gate_outcome(
-                &click_ops_json(&ops),
-                &move_outcome,
-                None,
-                MouseRelease::NotPressed,
-            ),
-            mouse_release: MouseRelease::NotPressed,
-        };
+        let confirmed = aim_confirmed(&outcome);
+        move_outcome = Some(outcome);
+        if confirmed {
+            break;
+        }
     }
+    let move_outcome = move_outcome.expect("one aim attempt always runs");
 
     let aim = aim_json(&move_outcome);
     if !aim_confirmed(&move_outcome) {
         let mut outcome = ScenarioOutcome::new(ScenarioVerdict::NotRun);
         outcome.detail = Some(
-            "aim not confirmed: pointer-move commanded/cursor was missing or unequal".to_string(),
+            "aim not confirmed: pointer-move commanded/cursor diverged after retries".to_string(),
         );
         outcome.observed = Some(json!({
             "ops": click_ops_json(&ops),
             "aim": aim,
+            "aim_attempts": ops.iter().filter(|op| op.step == ClickStep::Move).count(),
             "environment_blocked": false,
             "mouse_release": MouseRelease::NotPressed.as_str(),
         }));
@@ -766,8 +1236,15 @@ fn click_seek<C>(
         };
     }
 
-    // A confirmed down is immediately followed by exactly one up. No
-    // settle, observation, oracle, or early return belongs between them.
+    // A confirmed down is followed by exactly one up. The short hold is
+    // part of the physical click itself: the app thread must be able to
+    // consume the down before the up arrives, as in upstream's real OS
+    // lane. No observation, oracle, or early return belongs between them.
+    #[cfg(test)]
+    const CLICK_HOLD: std::time::Duration = std::time::Duration::ZERO;
+    #[cfg(not(test))]
+    const CLICK_HOLD: std::time::Duration = std::time::Duration::from_millis(50);
+    std::thread::sleep(CLICK_HOLD);
     let up_result = perform_click_step(context, ClickStep::Up, &mut perform, &mut ops);
     let up_outcome = match up_result {
         Err(error) => {
@@ -839,6 +1316,50 @@ fn press_end_key<C>(
     }
 }
 
+/// 1 回の実 OS keyboard op を fail-closed に記録する。`Injected` は
+/// acceptance であり delivery ではない — caller は `input_state` や
+/// production receipt を oracle にする。`op_name` は JSONL の key。
+fn perform_key_op<C>(
+    context: &mut C,
+    ops_json: &mut Value,
+    aim: &Value,
+    op_name: &'static str,
+    perform: impl FnOnce(&mut C) -> Result<OsInputOutcome, ScenarioError>,
+) -> Result<OsInputOutcome, Box<ScenarioOutcome>> {
+    let key_result = perform(context);
+    let key_json = match &key_result {
+        Ok(outcome) => op_json(outcome),
+        Err(error) => json!({ "tag": "error", "detail": error.to_string() }),
+    };
+    ops_json
+        .as_object_mut()
+        .expect("ops object")
+        .insert(op_name.to_string(), key_json);
+    match key_result {
+        Ok(outcome) if matches!(outcome, OsInputOutcome::Injected { .. }) => Ok(outcome),
+        Ok(outcome) => {
+            let mut gated = gate_outcome(ops_json, &outcome);
+            insert_observed(&mut gated, "aim", aim.clone());
+            insert_observed(
+                &mut gated,
+                "mouse_release",
+                json!(MouseRelease::Confirmed.as_str()),
+            );
+            Err(Box::new(gated))
+        }
+        Err(error) => {
+            let mut failed = input_step_failure(ops_json, op_name, &error.to_string());
+            insert_observed(&mut failed, "aim", aim.clone());
+            insert_observed(
+                &mut failed,
+                "mouse_release",
+                json!(MouseRelease::Confirmed.as_str()),
+            );
+            Err(Box::new(failed))
+        }
+    }
+}
+
 fn cleanup_insert(report: &mut ScenarioReport, key: &str, value: Value) {
     if report.cleanup.is_none() {
         report.cleanup = Some(json!({}));
@@ -850,6 +1371,159 @@ fn cleanup_insert(report: &mut ScenarioReport, key: &str, value: Value) {
 
 fn attach_mouse_release(report: &mut ScenarioReport, mouse_release: MouseRelease) {
     cleanup_insert(report, "mouse_release", json!(mouse_release.as_str()));
+}
+
+// ---------------------------------------------------------------------
+// job-create real input helpers
+// ---------------------------------------------------------------------
+
+enum FieldEntry {
+    Complete {
+        evidence: Value,
+        target: ScenarioTarget,
+    },
+    Stopped(ScenarioOutcome),
+}
+
+fn input_state_json(
+    gui: &RealOsGuiTest,
+    target: &ScenarioTarget,
+    key: &ComponentKey,
+) -> Result<Value, ScenarioError> {
+    let state = gui.input_state(target, key)?;
+    Ok(state.map_or(
+        Value::Null,
+        |(text, validation)| json!({ "text": text, "validation": validation }),
+    ))
+}
+
+fn field_stop(mut outcome: ScenarioOutcome, key_name: &str, phase: &str) -> FieldEntry {
+    insert_observed(&mut outcome, "job_create_field", json!(key_name));
+    insert_observed(&mut outcome, "field_phase", json!(phase));
+    FieldEntry::Stopped(outcome)
+}
+
+/// real pointer click で input へ focus を置き、real keyboard text と
+/// Enter submit を 1 field 分実行する。text delivery が intended field
+/// へ届かなかった場合は Enter を送らず Fail で止める(正しくない draft
+/// を production service へ送らない)。
+fn enter_job_create_field(
+    gui: &mut RealOsGuiTest,
+    fixture: &mut JobCreateFixture,
+    window: WindowId,
+    input_safe: &mut bool,
+    key_name: &str,
+    text: &str,
+) -> Result<FieldEntry, ScenarioError> {
+    let (target, key, evidence) = match click_component(gui, input_safe, window, key_name)? {
+        ClickedComponent::Complete {
+            target,
+            key,
+            evidence,
+        } => (target, key, evidence),
+        ClickedComponent::Incomplete { outcome, .. } => {
+            return Ok(field_stop(outcome, key_name, "click"));
+        }
+    };
+    let mut ops_json = evidence.ops_json;
+    let aim = evidence.aim;
+    let before = gui.input_state(&target, &key)?;
+    let Some((before_text, before_validation)) = before else {
+        let mut outcome = ScenarioOutcome::new(ScenarioVerdict::Fail);
+        outcome.detail = Some(format!(
+            "job-create input {key_name} has no real editor state after a confirmed click"
+        ));
+        outcome.observed = Some(json!({
+            "ops": ops_json,
+            "aim": aim,
+            "job_create_field": key_name,
+            "field_phase": "before-state",
+        }));
+        outcome.targets = vec![target];
+        return Ok(FieldEntry::Stopped(outcome));
+    };
+
+    let type_target = target.clone();
+    if let Err(outcome) = perform_key_op(gui, &mut ops_json, &aim, "type-text", move |gui| {
+        gui.os_type_text(&type_target, text)
+    }) {
+        return Ok(field_stop(*outcome, key_name, "type-text"));
+    }
+    gui.settle()?;
+    let after_type = gui.input_state(&target, &key)?;
+    let expected_text = format!("{before_text}{text}");
+    let typed_ok = after_type
+        .as_ref()
+        .is_some_and(|(after, _)| *after == expected_text);
+    if !typed_ok {
+        let mut outcome = ScenarioOutcome::new(ScenarioVerdict::Fail);
+        outcome.detail = Some(
+            "real keyboard text did not land in the intended job-create input; Enter was not sent"
+                .to_string(),
+        );
+        outcome.observed = Some(json!({
+            "ops": ops_json,
+            "aim": aim,
+            "job_create_field": key_name,
+            "field_phase": "typed-delivery-oracle",
+            "before": { "text": before_text, "validation": before_validation },
+            "after_type": after_type.map(|(text, validation)| json!({
+                "text": text,
+                "validation": validation,
+            })),
+            "expected_text": expected_text,
+        }));
+        outcome.targets = vec![target];
+        return Ok(FieldEntry::Stopped(outcome));
+    }
+
+    let enter_target = target.clone();
+    if let Err(outcome) = perform_key_op(gui, &mut ops_json, &aim, "key-enter", move |gui| {
+        gui.os_press_key(&enter_target, OsKey::Enter)
+    }) {
+        return Ok(field_stop(*outcome, key_name, "key-enter"));
+    }
+    gui.settle()?;
+    let minted = gui.drain_intents();
+    let intent_ok = minted.len() == 1
+        && minted
+            .first()
+            .is_some_and(|minted| field_action_value(&minted.intent, &expected_text));
+    let command_id = minted.first().map(|minted| minted.command_id.clone());
+    let (events, reprojected) = route_job_create_intents(gui, fixture, window, &target, &minted)?;
+    let receipt_applied = command_id
+        .as_deref()
+        .is_some_and(|id| applied_receipt(&events, id));
+    let receipt_error = command_id
+        .as_deref()
+        .and_then(|id| error_receipt(&events, id));
+    let after_submit = gui.input_state(&target, &key)?;
+
+    let evidence = json!({
+        "key": key_name,
+        "typed_text": text,
+        "focus_evidence": {
+            "kind": "target-only-real-text-delivery-after-aimed-pointer-click",
+            "aim": aim,
+            "intended_key": key_name,
+            "before_text": before_text,
+            "after_type_text": after_type.as_ref().map(|(text, _)| text),
+        },
+        "ops": ops_json,
+        "action_receipt_visible": {
+            "action_intent_value_matches_delivery": intent_ok,
+            "action_intent_count": minted.len(),
+            "receipt_applied": receipt_applied,
+            "receipt_error": receipt_error,
+            "receipt_events": event_jsons(&events),
+            "visible_input_after_submit": after_submit.map(|(text, validation)| json!({
+                "text": text,
+                "validation": validation,
+            })),
+            "reprojected": reprojected,
+        },
+    });
+    Ok(FieldEntry::Complete { evidence, target })
 }
 
 // ---------------------------------------------------------------------
@@ -1263,6 +1937,565 @@ fn keyboard_seek_case(
         if !ok {
             result.detail = Some(
                 "real End key did not move the production seek viewport to its maximum".to_string(),
+            );
+        }
+        Ok(result)
+    });
+    if let Some(mouse_release) = click_release {
+        attach_mouse_release(&mut report, mouse_release);
+    }
+    report
+}
+
+/// `al.real-os.job_create`/`text-entry-run`: 実 pointer click で
+/// job-create field へ focus を置き、実 keyboard ASCII text を role/path/
+/// stages へ入れ、実 click の Run intent を production `DesktopSession`/
+/// `AlGuiService` へ route する。type-text の OS acceptance は証拠にせず、
+/// intended field の text・binding intent・applied receipt・terminal
+/// receipt・persisted manifest を oracle にする。
+fn job_create_text_case(
+    gui: &mut RealOsGuiTest,
+    window: WindowId,
+    spec: &ScenarioSpec,
+    fixture: &mut JobCreateFixture,
+    input_safe: &mut bool,
+) -> ScenarioReport {
+    let mut click_release = None;
+    let mut report = run_scenario(gui, spec, |gui| {
+        let setup = show_job_create_tab(gui, fixture, window)?;
+        let path_key = command::job_create_input_key(0, "path");
+        let role_key = command::job_create_input_key(0, "role");
+        let path_text = fixture.wav.display().to_string();
+        let mut fields = Map::new();
+        let mut field_targets = BTreeMap::new();
+        let mut targets = Vec::new();
+
+        for (name, key, text) in [
+            ("path", path_key.as_str(), path_text.as_str()),
+            ("role", role_key.as_str(), "capture_bug"),
+            ("stages", command::JOB_CREATE_STAGES_KEY, "ingest"),
+        ] {
+            match enter_job_create_field(gui, fixture, window, input_safe, key, text)? {
+                FieldEntry::Complete { evidence, target } => {
+                    fields.insert(name.to_string(), evidence);
+                    field_targets.insert(name.to_string(), target.clone());
+                    targets.push(target);
+                }
+                FieldEntry::Stopped(mut outcome) => {
+                    insert_observed(
+                        &mut outcome,
+                        "completed_fields",
+                        Value::Object(fields.clone()),
+                    );
+                    insert_observed(&mut outcome, "tab_setup", setup);
+                    return Ok(outcome);
+                }
+            }
+        }
+
+        let field_oracle = |name: &str| {
+            fields.get(name).is_some_and(|field| {
+                field["action_receipt_visible"]["action_intent_value_matches_delivery"].as_bool()
+                    == Some(true)
+                    && field["action_receipt_visible"]["receipt_applied"].as_bool() == Some(true)
+            })
+        };
+        let path_ok = field_oracle("path");
+        let role_ok = field_oracle("role");
+        let stages_ok = field_oracle("stages");
+
+        let (run_target, _run_key, run_click) =
+            match click_component(gui, input_safe, window, command::JOB_CREATE_RUN_KEY)? {
+                ClickedComponent::Complete {
+                    target,
+                    key,
+                    evidence,
+                } => (target, key, evidence),
+                ClickedComponent::Incomplete {
+                    outcome,
+                    mouse_release,
+                } => {
+                    click_release = Some(mouse_release);
+                    let mut outcome = outcome;
+                    insert_observed(
+                        &mut outcome,
+                        "completed_fields",
+                        Value::Object(fields.clone()),
+                    );
+                    insert_observed(&mut outcome, "tab_setup", setup);
+                    return Ok(outcome);
+                }
+            };
+        click_release = Some(MouseRelease::Confirmed);
+        targets.push(run_target.clone());
+        let run_ops = run_click.ops_json;
+        let run_aim = run_click.aim;
+
+        gui.settle()?;
+        let minted = gui.drain_intents();
+        let run_action_correct = minted.len() == 1
+            && minted.first().is_some_and(|minted| {
+                action_is(
+                    &minted.intent,
+                    command::JOB_CREATE_TARGET,
+                    command::ACTION_JOB_CREATE_RUN,
+                )
+            });
+        let run_command_id = minted.first().map(|minted| minted.command_id.clone());
+        let (events, mut run_reprojected) =
+            route_job_create_intents(gui, fixture, window, &run_target, &minted)?;
+        let mut all_events = events;
+        let ack_ticket = all_events.iter().find_map(|event| match event {
+            Event::Result {
+                ok: true,
+                data: Some(data),
+                ..
+            } if data.get("status").is_none() => data.get("job").and_then(Value::as_u64),
+            _ => None,
+        });
+
+        let started = std::time::Instant::now();
+        let mut pump_count = 0usize;
+        while ack_ticket.is_some() && started.elapsed() < std::time::Duration::from_secs(15) {
+            if run_command_id.as_deref().is_some_and(|id| {
+                terminal_receipt(&all_events, id).is_some() && finished_job(&all_events).is_some()
+            }) {
+                break;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(20));
+            let (events, reprojected) = pump_job_create_jobs(gui, fixture, window, &run_target)?;
+            pump_count += 1;
+            run_reprojected |= reprojected;
+            all_events.extend(events);
+            if !fixture.has_running_jobs()
+                && pump_count > 0
+                && run_command_id
+                    .as_deref()
+                    .and_then(|id| terminal_receipt(&all_events, id))
+                    .is_none()
+            {
+                break;
+            }
+        }
+
+        let finished = finished_job(&all_events);
+        let terminal_ticket = run_command_id
+            .as_deref()
+            .and_then(|id| terminal_receipt(&all_events, id));
+        let receipt_pair_ok = match (&finished, terminal_ticket) {
+            (Some((finished_ticket, _)), Some(terminal)) => finished_ticket == &terminal,
+            _ => false,
+        };
+        let adopted = finished.as_ref().is_some_and(|(_, raw_job_id)| {
+            JobId::parse(raw_job_id)
+                .ok()
+                .is_some_and(|job| fixture.session.selected_job() == Some(&job))
+        });
+
+        let mut manifest_ok = false;
+        let mut manifest_evidence = Value::Null;
+        if let Some((_, raw_job_id)) = &finished
+            && let Ok(job) = JobId::parse(raw_job_id)
+        {
+            match JobService::new(&fixture.base).inspect(&job) {
+                Ok(inspection) => {
+                    let expected_path =
+                        std::path::absolute(&fixture.wav).unwrap_or_else(|_| fixture.wav.clone());
+                    let input = inspection.manifest.inputs.first();
+                    let input_ok = input.is_some_and(|input| {
+                        input.role == InputRole::CaptureBug && input.path == expected_path
+                    });
+                    let stage_rows = inspection
+                        .manifest
+                        .stages
+                        .iter()
+                        .map(|stage| {
+                            json!({
+                                "stage": stage.stage,
+                                "status": stage.status,
+                            })
+                        })
+                        .collect::<Vec<_>>();
+                    let stages_manifest_ok = inspection.manifest.stages.len() == 1
+                        && inspection.manifest.stages[0].stage == StageKind::Ingest
+                        && inspection.manifest.stages[0].status == StageStatus::Completed;
+                    manifest_ok = input_ok && stages_manifest_ok;
+                    manifest_evidence = json!({
+                        "job_id": raw_job_id,
+                        "input_role": input.map(|input| input.role),
+                        "input_path": input.map(|input| input.path.display().to_string()),
+                        "expected_input_role": InputRole::CaptureBug,
+                        "expected_input_path": expected_path.display().to_string(),
+                        "input_ok": input_ok,
+                        "stages": stage_rows,
+                        "stages_ok": stages_manifest_ok,
+                    });
+                }
+                Err(error) => {
+                    manifest_evidence = json!({ "inspect_error": error.to_string() });
+                }
+            }
+        }
+
+        let path_component = ComponentKey::from(path_key.as_str());
+        let role_component = ComponentKey::from(role_key.as_str());
+        let stages_component = ComponentKey::from(command::JOB_CREATE_STAGES_KEY);
+        let visible_after_run = json!({
+            "path": input_state_json(
+                gui,
+                field_targets.get("path").expect("completed path target"),
+                &path_component,
+            )?,
+            "role": input_state_json(
+                gui,
+                field_targets.get("role").expect("completed role target"),
+                &role_component,
+            )?,
+            "stages": input_state_json(
+                gui,
+                field_targets.get("stages").expect("completed stages target"),
+                &stages_component,
+            )?,
+        });
+
+        let ok = path_ok
+            && role_ok
+            && stages_ok
+            && run_action_correct
+            && ack_ticket.is_some()
+            && receipt_pair_ok
+            && adopted
+            && manifest_ok;
+        let mut result = ScenarioOutcome::new(if ok {
+            ScenarioVerdict::Pass
+        } else {
+            ScenarioVerdict::Fail
+        });
+        result.expected = Some(json!({
+            "focus": "real pointer click into path/role/stages inputs and Run button",
+            "ascii_text": {
+                "role": "capture_bug",
+                "path": path_text,
+                "stages": "ingest",
+            },
+            "receipts": "set-field applied, run ack + finished job event + terminal applied receipt",
+            "manifest": {
+                "input_role": "capture_bug",
+                "input_path": path_text,
+                "stages": [{ "stage": "ingest", "status": "completed" }],
+            },
+        }));
+        result.observed = Some(json!({
+            "tab_setup": setup,
+            "fields": Value::Object(fields),
+            "run": {
+                "ops": run_ops,
+                "aim": run_aim,
+                "mouse_release": MouseRelease::Confirmed.as_str(),
+                "action_intent_correct": run_action_correct,
+                "action_intent_count": minted.len(),
+                "ack_ticket": ack_ticket,
+                "finished_job": finished,
+                "terminal_ticket": terminal_ticket,
+                "receipt_pair_ok": receipt_pair_ok,
+                "adopted_by_desktop_session": adopted,
+                "reprojected": run_reprojected,
+                "events": event_jsons(&all_events),
+                "production_validation": fixture.session.job_create_projection().validation,
+            },
+            "manifest": manifest_evidence,
+            "visible_after_run": visible_after_run,
+        }));
+        result.targets = targets;
+        if !ok {
+            result.detail = Some(
+                "real job-create text entry/run did not reach the production draft, receipt, or persisted manifest"
+                    .to_string(),
+            );
+        }
+        Ok(result)
+    });
+    if let Some(mouse_release) = click_release {
+        attach_mouse_release(&mut report, mouse_release);
+    }
+    report
+}
+
+fn ime_outcome_json(outcome: &OsImeOutcome) -> Value {
+    match outcome {
+        OsImeOutcome::Injected { action, detail } => json!({
+            "tag": "injected",
+            "action": action,
+            "detail": detail,
+        }),
+        OsImeOutcome::Unsupported { reason } => json!({
+            "tag": "unsupported",
+            "detail": reason,
+        }),
+        OsImeOutcome::EnvironmentBlocked { detail } => json!({
+            "tag": "environment_blocked",
+            "detail": detail,
+        }),
+        OsImeOutcome::NotRun { reason } => json!({
+            "tag": "not_run",
+            "detail": reason,
+        }),
+        _ => json!({ "tag": "unknown" }),
+    }
+}
+
+fn ime_delivery_json(delivery: &ImeDelivery) -> Value {
+    json!({
+        "observed": delivery.observed,
+        "start_composition": delivery.start_composition,
+        "result_composition": delivery.result_composition,
+        "end_composition": delivery.end_composition,
+        "committed_chars": delivery.committed_chars,
+        "committed_text": delivery.committed_text,
+        "result_text": delivery.result_text,
+        "composition_text": delivery.composition_text,
+        "commit_confirmed": delivery.commit_confirmed(),
+        "messages": delivery.messages.iter().map(|message| json!({
+            "message": message.message,
+            "wparam": message.wparam,
+            "lparam": message.lparam,
+            "text": message.text,
+            "comp_str": message.comp_str,
+            "result_str": message.result_str,
+        })).collect::<Vec<_>>(),
+    })
+}
+
+fn ime_gate_outcome(ops: &Value, outcome: &OsImeOutcome) -> ScenarioOutcome {
+    let mut result = match outcome {
+        OsImeOutcome::Unsupported { reason } => {
+            let mut result = ScenarioOutcome::new(ScenarioVerdict::Unsupported);
+            result.detail = Some(format!("os ime unsupported: {reason}"));
+            result
+        }
+        OsImeOutcome::EnvironmentBlocked { detail } => {
+            let mut result = ScenarioOutcome::new(ScenarioVerdict::NotRun);
+            result.detail = Some(format!("os ime environment blocked: {detail}"));
+            result
+        }
+        OsImeOutcome::NotRun { reason } => {
+            let mut result = ScenarioOutcome::new(ScenarioVerdict::NotRun);
+            result.detail = Some(format!("os ime precondition unmet: {reason}"));
+            result
+        }
+        _ => {
+            let mut result = ScenarioOutcome::new(ScenarioVerdict::NotRun);
+            result.detail = Some("unrecognized OsImeOutcome variant".to_string());
+            result
+        }
+    };
+    let blocked = matches!(outcome, OsImeOutcome::EnvironmentBlocked { .. });
+    result.observed = Some(json!({
+        "ops": ops,
+        "environment_blocked": blocked,
+        "ime_outcome": ime_outcome_json(outcome),
+    }));
+    result
+}
+
+/// `al.real-os.job_create`/`ime-typed-composition`: ruviform
+/// `eed97aae` の typed IME drive を consumer の job-create input へ
+/// 結び付ける。composition 中文字列は WndProc tap の `GCS_COMPSTR`、
+/// commit 後文字列は `GCS_RESULTSTR`/delivered chars、consumer visible
+/// state は `input_state`、service 側到達は invalid input_id の reject
+/// receipt で区別して記録する。programmatic `ImmSetCompositionString`
+/// の成功や semantic text entry は使わない。
+fn job_create_ime_case(
+    gui: &mut RealOsGuiTest,
+    window: WindowId,
+    spec: &ScenarioSpec,
+    fixture: &mut JobCreateFixture,
+    input_safe: &mut bool,
+) -> ScenarioReport {
+    let mut click_release = None;
+    let mut report = run_scenario(gui, spec, |gui| {
+        let setup = show_job_create_tab(gui, fixture, window)?;
+        let key_name = command::job_create_input_key(0, "input_id");
+        let (target, key, click) = match click_component(gui, input_safe, window, &key_name)? {
+            ClickedComponent::Complete {
+                target,
+                key,
+                evidence,
+            } => (target, key, evidence),
+            ClickedComponent::Incomplete {
+                outcome,
+                mouse_release,
+            } => {
+                click_release = Some(mouse_release);
+                let mut outcome = outcome;
+                insert_observed(&mut outcome, "tab_setup", setup);
+                return Ok(outcome);
+            }
+        };
+        click_release = Some(MouseRelease::Confirmed);
+        let mut ops_json = click.ops_json;
+        let aim = click.aim;
+        let before = gui.input_state(&target, &key)?;
+        let before_text = before
+            .as_ref()
+            .map(|(text, _)| text.clone())
+            .unwrap_or_default();
+
+        let (ime_outcome, delivery) = gui.os_type_composition(&target, "ka")?;
+        ops_json.as_object_mut().expect("ops object").insert(
+            "ime-typed-composition".to_string(),
+            ime_outcome_json(&ime_outcome),
+        );
+        if !matches!(ime_outcome, OsImeOutcome::Injected { .. }) {
+            let mut outcome = ime_gate_outcome(&ops_json, &ime_outcome);
+            insert_observed(&mut outcome, "aim", aim);
+            insert_observed(&mut outcome, "tab_setup", setup);
+            insert_observed(&mut outcome, "job_create_field", json!(key_name));
+            outcome.targets = vec![target];
+            return Ok(outcome);
+        }
+        gui.settle()?;
+
+        if !delivery.observed {
+            let mut outcome = ScenarioOutcome::new(ScenarioVerdict::NotRun);
+            outcome.detail = Some(
+                "typed IME drive was accepted but the WndProc delivery oracle did not run"
+                    .to_string(),
+            );
+            outcome.observed = Some(json!({
+                "ops": ops_json,
+                "aim": aim,
+                "tab_setup": setup,
+                "job_create_field": key_name,
+                "ime_delivery": ime_delivery_json(&delivery),
+            }));
+            outcome.targets = vec![target];
+            return Ok(outcome);
+        }
+
+        let committed_text = delivery
+            .result_text
+            .clone()
+            .or_else(|| delivery.committed_text.clone())
+            .unwrap_or_default();
+        let after_composition = gui.input_state(&target, &key)?;
+        let after_text = after_composition
+            .as_ref()
+            .map(|(text, _)| text.clone())
+            .unwrap_or_default();
+        let expected_after = format!("{before_text}{committed_text}");
+        let composition_in_progress = delivery
+            .composition_text
+            .as_deref()
+            .is_some_and(|text| !text.is_empty());
+        let post_commit = !committed_text.is_empty();
+        let visible_matches_commit = !committed_text.is_empty() && after_text == expected_after;
+        let delivery_ok = delivery.commit_confirmed()
+            && composition_in_progress
+            && post_commit
+            && visible_matches_commit;
+        if !delivery_ok {
+            let mut outcome = ScenarioOutcome::new(ScenarioVerdict::Fail);
+            outcome.detail = Some(
+                "typed IME composition/commit delivery did not reach the intended job-create input"
+                    .to_string(),
+            );
+            outcome.expected = Some(json!({
+                "composition_text": "non-empty GCS_COMPSTR",
+                "committed_text": "non-empty GCS_RESULTSTR or delivered chars",
+                "visible_input_matches_commit": true,
+            }));
+            outcome.observed = Some(json!({
+                "ops": ops_json,
+                "aim": aim,
+                "tab_setup": setup,
+                "job_create_field": key_name,
+                "before_text": before_text,
+                "after_composition": after_composition,
+                "expected_after": expected_after,
+                "composition_in_progress_observed": composition_in_progress,
+                "post_commit_observed": post_commit,
+                "visible_matches_commit": visible_matches_commit,
+                "ime_delivery": ime_delivery_json(&delivery),
+            }));
+            outcome.targets = vec![target];
+            return Ok(outcome);
+        }
+
+        let enter_target = target.clone();
+        if let Err(outcome) =
+            perform_key_op(gui, &mut ops_json, &aim, "key-enter-submit", move |gui| {
+                gui.os_press_key(&enter_target, OsKey::Enter)
+            })
+        {
+            let mut outcome = *outcome;
+            insert_observed(&mut outcome, "tab_setup", setup);
+            insert_observed(&mut outcome, "job_create_field", json!(key_name));
+            insert_observed(&mut outcome, "ime_delivery", ime_delivery_json(&delivery));
+            return Ok(outcome);
+        }
+        gui.settle()?;
+        let minted = gui.drain_intents();
+        let committed_intent_count = minted
+            .iter()
+            .filter(|minted| field_action_value(&minted.intent, &expected_after))
+            .count();
+        let (events, reprojected) =
+            route_job_create_intents(gui, fixture, window, &target, &minted)?;
+        let receipt_errors = minted
+            .iter()
+            .filter_map(|minted| error_receipt(&events, &minted.command_id))
+            .collect::<Vec<_>>();
+        let projection_validation = fixture.session.job_create_projection().validation.clone();
+        let receipt_reflects_commit = !receipt_errors.is_empty();
+
+        let ok = composition_in_progress
+            && post_commit
+            && visible_matches_commit
+            && committed_intent_count > 0
+            && receipt_reflects_commit
+            && !projection_validation.is_empty();
+        let mut result = ScenarioOutcome::new(if ok {
+            ScenarioVerdict::Pass
+        } else {
+            ScenarioVerdict::Fail
+        });
+        result.expected = Some(json!({
+            "composition_text": "non-empty in-progress string from real typed IME composition",
+            "committed_text": "non-empty post-commit string visible in the intended input",
+            "service_receipt": "committed input_id reaches the production service and is rejected by validation",
+        }));
+        result.observed = Some(json!({
+            "tab_setup": setup,
+            "job_create_field": key_name,
+            "focus_evidence": {
+                "kind": "target-only-ime-delivery-after-aimed-pointer-click",
+                "aim": aim,
+                "intended_key": key_name,
+                "before_text": before_text,
+                "after_composition_text": after_text,
+            },
+            "ops": ops_json,
+            "ime_outcome": ime_outcome_json(&ime_outcome),
+            "ime_delivery": ime_delivery_json(&delivery),
+            "composition_in_progress_observed": composition_in_progress,
+            "post_commit_observed": post_commit,
+            "visible_matches_commit": visible_matches_commit,
+            "action_receipt_visible": {
+                "committed_action_intent_count": committed_intent_count,
+                "action_intent_count": minted.len(),
+                "receipt_errors": receipt_errors,
+                "receipt_events": event_jsons(&events),
+                "projection_validation": projection_validation,
+                "reprojected": reprojected,
+                "visible_input_after_submit": after_composition,
+            },
+        }));
+        result.targets = vec![target];
+        if !ok {
+            result.detail = Some(
+                "typed IME composition did not produce both composition-phase and committed consumer evidence"
+                    .to_string(),
             );
         }
         Ok(result)
@@ -1854,7 +3087,7 @@ mod tests {
             MoveKind::Injected => step_result(StepKind::Injected, ClickStep::Move),
             MoveKind::InjectedMissingAim => Ok(injected("pointer-move", None, Some((10, 11)))),
             MoveKind::InjectedMismatchedAim => {
-                Ok(injected("pointer-move", Some((10, 11)), Some((10, 12))))
+                Ok(injected("pointer-move", Some((10, 11)), Some((10, 14))))
             }
             MoveKind::NotRun => step_result(StepKind::NotRun, ClickStep::Move),
             MoveKind::Unsupported => step_result(StepKind::Unsupported, ClickStep::Move),
@@ -1948,7 +3181,12 @@ mod tests {
                     let move_injected = move_kind == MoveKind::Injected;
                     let down_injected = down_kind == StepKind::Injected;
                     let up_injected = up_kind == StepKind::Injected;
-                    let mut expected_calls = vec![ClickStep::Move];
+                    let unconfirmed_aim = matches!(
+                        move_kind,
+                        MoveKind::InjectedMissingAim | MoveKind::InjectedMismatchedAim
+                    );
+                    let mut expected_calls =
+                        vec![ClickStep::Move; if unconfirmed_aim { 3 } else { 1 }];
                     if move_injected {
                         expected_calls.push(ClickStep::Down);
                         if down_injected {
@@ -1970,7 +3208,10 @@ mod tests {
                     assert_eq!(!input_safe, must_stop);
 
                     let ops = click_ops(&click).as_object().expect("ops object");
-                    assert_eq!(ops.len(), expected_calls.len());
+                    let expected_key_count = usize::from(expected_calls.contains(&ClickStep::Move))
+                        + usize::from(expected_calls.contains(&ClickStep::Down))
+                        + usize::from(expected_calls.contains(&ClickStep::Up));
+                    assert_eq!(ops.len(), expected_key_count);
                     for step in &expected_calls {
                         assert!(ops.contains_key(step.op_name()));
                     }
@@ -2009,6 +3250,50 @@ mod tests {
     }
 
     #[test]
+    fn aim_retry_can_recover_before_down() {
+        let mut context = MockClick::new(
+            step_result(StepKind::Injected, ClickStep::Move),
+            step_result(StepKind::Injected, ClickStep::Down),
+            step_result(StepKind::Injected, ClickStep::Up),
+        );
+        let mut input_safe = true;
+        let click = click_seek(
+            &mut input_safe,
+            &mut context,
+            mock_foreground,
+            |context, step| {
+                if step != ClickStep::Move {
+                    return mock_perform(context, step);
+                }
+                context.calls.push(step);
+                if context
+                    .calls
+                    .iter()
+                    .filter(|seen| **seen == ClickStep::Move)
+                    .count()
+                    == 1
+                {
+                    move_result(MoveKind::InjectedMismatchedAim)
+                } else {
+                    context.move_result.clone()
+                }
+            },
+        );
+        assert_eq!(
+            context.calls,
+            [
+                ClickStep::Move,
+                ClickStep::Move,
+                ClickStep::Down,
+                ClickStep::Up,
+            ]
+        );
+        assert!(matches!(click, ClickSeek::Complete(_)));
+        let ops = click_ops(&click);
+        assert_eq!(ops["pointer-move"].as_array().map(Vec::len), Some(2));
+    }
+
+    #[test]
     fn aim_mismatch_and_missing_readback_stop_before_down() {
         for move_kind in [
             MoveKind::InjectedMissingAim,
@@ -2021,7 +3306,10 @@ mod tests {
             );
             let mut input_safe = true;
             let click = run_mock_click(&mut context, &mut input_safe);
-            assert_eq!(context.calls, [ClickStep::Move]);
+            assert_eq!(
+                context.calls,
+                [ClickStep::Move, ClickStep::Move, ClickStep::Move]
+            );
             let ClickSeek::Incomplete { outcome, .. } = click else {
                 panic!("unconfirmed aim must not complete")
             };
