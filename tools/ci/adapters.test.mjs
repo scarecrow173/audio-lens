@@ -64,6 +64,37 @@ test("actual Daily execute only skips an attested successful candidate", async (
   }
 });
 
+test("Daily sends the last rechecked SHA even when main moves before dispatch", async () => {
+  const selected = "c".repeat(40);
+  for (const refReads of [[selected], [sha, selected, selected]]) {
+    const client = daily.createFixtureClient({ refReads, runs: [] });
+    const cfg = {
+      mainRef: "main",
+      workflow: "ci.yml",
+      maxAutoDispatches: 2,
+      maxPages: 10,
+      maxRechecks: 2,
+      confirmTimeoutMs: 1,
+      confirmIntervalMs: 1,
+      dryRun: false,
+      repo,
+      now: () => "2026-05-01T10:02:00Z",
+      sleep: async () => {},
+    };
+    const guarded = withDailyProof(client, { cfg, decide: daily.decide, observations: new Map() });
+    const result = await daily.execute({ ...cfg, client: guarded });
+    assert.equal(result.outcome, "dispatched-unconfirmed"); // fixture does not start a real run
+    assert.equal(result.report.decisionSha, selected);
+    assert.deepEqual(client.calls.dispatches, [
+      { ref: "main", inputs: { expected_sha: selected } },
+    ]);
+    for (const inputs of [undefined, {}, { expected_sha: "" }, { expected_sha: sha }]) {
+      await assert.rejects(guarded.dispatch({ ref: "main", inputs }), /last observed branch SHA/);
+    }
+    assert.equal(client.calls.dispatches.length, 1);
+  }
+});
+
 function trackerClient(raw, opened = []) {
   const calls = [];
   return {
