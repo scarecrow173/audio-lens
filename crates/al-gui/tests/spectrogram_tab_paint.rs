@@ -15,16 +15,22 @@
 
 #![cfg(feature = "gpui-test")]
 
+mod common;
+
 use std::sync::Arc;
 
 use al_gui::view::screen::{SPECTROGRAM_KEY, spectrogram_screen};
+use common::gpui_theme::{
+    ProductThemeEvidence, ThemeFixture, ThemeMountEvidence, themed_view_mount,
+    validate_light_dark_pair, validate_view_mount_theme,
+};
 use ruviform_ui::dock::ViewInstanceId;
 use ruviform_ui::view::{
     A11ySpec, AttachEpochAllocator, ComponentKey, ComponentSpec, ComponentVisualState, PanelSpec,
     TabSpec, TabsSelectionSpec, TabsSpec, ViewHost, ViewSpec,
 };
 use ruviform_ui::{WindowId, WindowSpec};
-use ruviform_ui_gpui::{GpuiObserver, ViewMount};
+use ruviform_ui_gpui::{DrawnCell, GpuiObserver};
 use ruviform_viz::{
     Aggregate, BinAxis, FrameGrid, RowSpec, Spectrogram, SpectrumData, SpectrumInfo, TileRequest,
     VecSpectrum,
@@ -117,48 +123,135 @@ fn workspace_like_spec() -> ViewSpec {
     }
 }
 
-fn mount(spec: ViewSpec) -> (GpuiObserver, WindowId) {
+fn mount(spec: ViewSpec, fixture: ThemeFixture) -> (GpuiObserver, WindowId, ThemeMountEvidence) {
     let epoch = AttachEpochAllocator::new().mint();
     let mut host = ViewHost::new(ViewInstanceId::new(7).expect("nonzero"), epoch);
     host.mount(spec).expect("mount");
     host.drain_events();
+    let mount = themed_view_mount(host, fixture);
+    let evidence = validate_view_mount_theme(&mount, fixture).expect("theme mount oracle");
     let mut observer = GpuiObserver::new();
     let window = observer
         .driver_mut()
-        .create_view_window(&WindowSpec::default(), ViewMount { host, theme: None })
+        .create_view_window(&WindowSpec::default(), mount)
         .expect("create_view_window");
-    (observer, window)
+    (observer, window, evidence)
 }
 
-/// Spectrogram tab を選択しても `settle` が戻り、spectrogram が
-/// paint 対象へ遷移すること。pin 退行時は settle が hang する。
-#[test]
-fn select_spectrogram_tab_paint_completes() {
-    let (mut observer, window) = mount(workspace_like_spec());
-    observer.settle(|_, _| {});
-
-    observer
-        .select_tab(window, &ComponentKey::from(WORKSPACE_KEY), SPECTROGRAM_TAB)
-        .expect("select_tab");
-    observer.settle(|_, _| {});
-
+fn drawn_spectrogram_cells(observer: &GpuiObserver, window: WindowId) -> Vec<DrawnCell> {
     let drawn = observer.drawn(window).expect("drawn view");
     let keys: Vec<&str> = drawn.components.iter().map(|c| c.key.0.as_str()).collect();
     assert!(
         keys.contains(&SPECTROGRAM_KEY),
         "spectrogram must be painted after tab selection: {keys:?}"
     );
-    let cells = drawn
+    drawn
         .components
         .iter()
         .find_map(|c| match &c.plan {
-            ruviform_ui_gpui::DrawnPlan::Spectrogram { cells } => Some(cells.len()),
+            ruviform_ui_gpui::DrawnPlan::Spectrogram { cells } => Some(cells.clone()),
             _ => None,
         })
-        .expect("spectrogram drawn plan");
-    assert_eq!(
+        .expect("spectrogram drawn plan")
+}
+
+fn select_and_draw_cells(mut observer: GpuiObserver, window: WindowId) -> Vec<DrawnCell> {
+    observer.settle(|_, _| {});
+    observer
+        .select_tab(window, &ComponentKey::from(WORKSPACE_KEY), SPECTROGRAM_TAB)
+        .expect("select_tab");
+    observer.settle(|_, _| {});
+    drawn_spectrogram_cells(&observer, window)
+}
+
+fn near(actual: f64, expected: f64) -> bool {
+    (actual - expected).abs() < 1e-6
+}
+
+fn inspect_production_cells(cells: &[DrawnCell]) -> Result<(), String> {
+    const COLS: usize = 512;
+    const ROWS: usize = 128;
+    if cells.len() != COLS * ROWS {
+        return Err(format!(
+            "cell count must be {}, got {}",
+            COLS * ROWS,
+            cells.len()
+        ));
+    }
+    for column in 0..COLS {
+        for row in 0..ROWS {
+            let index = column * ROWS + row;
+            let cell = cells[index];
+            let expected_x0 = column as f64 / COLS as f64;
+            let expected_x1 = (column + 1) as f64 / COLS as f64;
+            let expected_y0 = 1.0 - (row + 1) as f64 / ROWS as f64;
+            let expected_y1 = 1.0 - row as f64 / ROWS as f64;
+            if !near(cell.x0, expected_x0)
+                || !near(cell.x1, expected_x1)
+                || !near(cell.y0, expected_y0)
+                || !near(cell.y1, expected_y1)
+            {
+                return Err(format!(
+                    "cell {index} (column {column}, row {row}) normalized coordinates mismatch: {cell:?}"
+                ));
+            }
+            if !(0.0..=1.0).contains(&cell.intensity) {
+                return Err(format!(
+                    "cell {index} intensity must be normalized, got {}",
+                    cell.intensity
+                ));
+            }
+        }
+    }
+    Ok(())
+}
+
+/// Spectrogram tab を選択しても `settle` が戻り、spectrogram が
+/// paint 対象へ遷移すること。pin 退行時は settle が hang する。
+/// この既存 case は literal fallback の対照群。
+#[test]
+fn select_spectrogram_tab_paint_completes() {
+    let (observer, window, evidence) = mount(workspace_like_spec(), ThemeFixture::ExplicitFallback);
+    assert_eq!(evidence, ThemeMountEvidence::ExplicitFallback);
+    let cells = select_and_draw_cells(observer, window);
+    inspect_production_cells(&cells).expect("production spectrogram cell oracle");
+}
+
+struct ThemedSpectrogramRun {
+    theme: ProductThemeEvidence,
+    cells: Vec<DrawnCell>,
+}
+
+fn run_spectrogram_with_theme(fixture: ThemeFixture) -> ThemedSpectrogramRun {
+    let (observer, window, evidence) = mount(workspace_like_spec(), fixture);
+    let cells = select_and_draw_cells(observer, window);
+    inspect_production_cells(&cells).expect("production spectrogram cell oracle");
+    ThemedSpectrogramRun {
+        theme: evidence.product().clone(),
         cells,
-        512 * 128,
-        "production resolution must be fully painted"
+    }
+}
+
+/// Source → Spectrogram 選択後の `ViewDrawn` は色付き最終画素ではなく
+/// `GpuiSimulated` の描画計画。light/dark で cell payload・順序・
+/// 正規化座標・intensity が変わらないことを固定する。
+#[test]
+fn product_light_dark_spectrogram_draw_plans_match() {
+    let light = run_spectrogram_with_theme(ThemeFixture::Light);
+    let dark = run_spectrogram_with_theme(ThemeFixture::Dark);
+
+    validate_light_dark_pair(&light.theme, &dark.theme).expect("light/dark theme oracle");
+    assert_eq!(
+        light.cells, dark.cells,
+        "theme must not change the spectrogram draw plan"
     );
+}
+
+#[test]
+fn production_cell_oracle_rejects_a_missing_last_column() {
+    let mut cells = run_spectrogram_with_theme(ThemeFixture::Light).cells;
+    cells.truncate(cells.len() - 128);
+    let error =
+        inspect_production_cells(&cells).expect_err("a plan missing its last column must fail");
+    assert!(error.contains("cell count"), "unexpected error: {error}");
 }

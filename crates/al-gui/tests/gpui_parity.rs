@@ -26,6 +26,7 @@ use al_gui::view::screen::{
 };
 use al_gui::view::workspace::WORKSPACE_KEY;
 use al_testkit::temp::TempDir;
+use common::gpui_theme::{ThemeFixture, themed_view_mount, validate_view_mount_theme};
 use common::{GAP, fixture_view, make_job};
 use ruviform_ui::behavior::{CommandPhase, ControlInput, InputSource, ValueInput};
 use ruviform_ui::dock::ViewInstanceId;
@@ -36,7 +37,7 @@ use ruviform_ui::view::{
 };
 use ruviform_ui::{WindowId, WindowSpec};
 use ruviform_ui_gpui::{
-    DrawnBar, DrawnCell, DrawnMark, DrawnPlan, DrawnWaveformChannel, GpuiObserver, ViewMount,
+    DrawnBar, DrawnCell, DrawnMark, DrawnPlan, DrawnWaveformChannel, GpuiObserver,
 };
 use ruviform_viz::{
     Aggregate, BinAxis, FrameGrid, RowSpec, Spectrogram, SpectrumData, SpectrumInfo, TileRequest,
@@ -164,9 +165,13 @@ impl Gpui {
         host.mount(spec).expect("mount");
         host.drain_events();
         let mut observer = GpuiObserver::new();
+        // 製品 theme を載せない literal fallback の対照群。
+        let mount = themed_view_mount(host, ThemeFixture::ExplicitFallback);
+        validate_view_mount_theme(&mount, ThemeFixture::ExplicitFallback)
+            .expect("explicit fallback mount");
         let window = observer
             .driver_mut()
-            .create_view_window(&WindowSpec::default(), ViewMount { host, theme: None })
+            .create_view_window(&WindowSpec::default(), mount)
             .expect("create_view_window");
         observer.settle(|_, _| {});
         Self { observer, window }
