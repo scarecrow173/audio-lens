@@ -1,5 +1,6 @@
 // This is used by the existing Daily and Tracker, not a new Actions job.
-export const CHECKOUT_STEP = "Verify actual checkout SHA (v1)";
+export const CHECKOUT_STEP = "Verify actual checkout SHA (v2)";
+export const PREVIOUS_CHECKOUT_STEP = "Verify actual checkout SHA (v1)";
 export const GUI_NOT_RUN_STEP = "Record real-GUI gate as not run";
 const OPERATING_SYSTEMS = ["ubuntu-latest", "windows-latest", "macos-latest"];
 export const CHECKOUT_JOBS = [
@@ -9,7 +10,23 @@ export const CHECKOUT_JOBS = [
     OPERATING_SYSTEMS.map((os) => `${lane} (${os})`),
   ),
 ];
-export const FULL_CI_JOBS = [...CHECKOUT_JOBS, "ruviform-access", "gui-real", "summary"];
+export const FULL_CI_JOBS = [...CHECKOUT_JOBS, "ruviform-access", "gui-real"];
+const V1_JOBS = [...FULL_CI_JOBS, "summary"];
+const V0_JOBS = [...V1_JOBS, "ci-summary"];
+const SCHEMAS = {
+  v0: { jobs: V0_JOBS, checkout: null },
+  v1: { jobs: V1_JOBS, checkout: PREVIOUS_CHECKOUT_STEP },
+  v2: { jobs: FULL_CI_JOBS, checkout: CHECKOUT_STEP },
+};
+
+function schemaOf(jobs) {
+  const steps = new Set(jobs.flatMap((job) => job.steps.map((step) => step?.name)));
+  const v0 = jobs.some((job) => job.name === "ci-summary");
+  const v1 = steps.has(PREVIOUS_CHECKOUT_STEP);
+  const v2 = steps.has(CHECKOUT_STEP);
+  if ([v0, v1, v2].filter(Boolean).length > 1) return "mixed";
+  return v2 ? "v2" : v1 ? "v1" : v0 ? "v0" : "unknown";
+}
 
 const SHA_RE = /^[0-9a-f]{40}$/;
 const PER_PAGE = 100;
@@ -99,7 +116,8 @@ export async function readFullCiAttempt(requestPage, repo, run) {
   verifyScope(exact, run, true);
   if (!exact.length) throw new Error("Full CI attempt has no visible jobs");
   let result = exact;
-  if (run.attempt > 1 && !FULL_CI_JOBS.every((name) => exact.some((j) => j.name === name))) {
+  const exactJobs = SCHEMAS[schemaOf(exact)]?.jobs;
+  if (run.attempt > 1 && !exactJobs?.every((name) => exact.some((j) => j.name === name))) {
     const all = await readJobs(requestPage, `${path}/jobs?filter=all`);
     verifyScope(all, run, false);
     const current = new Map(
@@ -140,9 +158,11 @@ export function assessFullCiRun(run, rows) {
     if (prior == null || job.run_attempt > prior.run_attempt) latest.set(job.name, job);
   }
   const jobs = [...latest.values()];
-  const legacy =
-    latest.has("ci-summary") && !jobs.some((j) => j.steps.some((s) => s?.name === CHECKOUT_STEP));
-  if (legacy && run.conclusion === "success") {
+  // A run's workflow SHA cannot change between attempts. Inspect all
+  // admitted attempts so a newer leg cannot hide a mixed-version record.
+  const schema = schemaOf(rows);
+  const { jobs: required, checkout } = SCHEMAS[schema] ?? SCHEMAS.v2;
+  if (schema === "v0" && run.conclusion === "success") {
     const oldSummary = latest.get("ci-summary");
     const oldExpected = latest.get("expected-sha");
     const historical =
@@ -150,15 +170,18 @@ export function assessFullCiRun(run, rows) {
       stepPassed(oldSummary, "Enforce fail-closed gate") &&
       oldExpected?.conclusion === "success" &&
       stepPassed(oldExpected, "Verify checked-out revision matches expected_sha") &&
-      FULL_CI_JOBS.every((name) => latest.get(name)?.conclusion === "success");
+      required.every((name) => latest.get(name)?.conclusion === "success") &&
+      jobs.length === required.length;
     return {
       outcome: historical ? "legacy" : "legacy-unverified",
+      schema,
       reasons: ["Legacy run has no per-lane checkout proof"],
       jobs,
     };
   }
   const reasons = [];
-  for (const name of FULL_CI_JOBS) {
+  if (schema === "mixed" || schema === "unknown") reasons.push(`Full CI proof schema: ${schema}`);
+  for (const name of required) {
     const job = latest.get(name);
     if (!job) reasons.push(`${name}: required job missing`);
     else if (job.conclusion !== "success") reasons.push(`${name}: ${job.conclusion}`);
@@ -166,19 +189,25 @@ export function assessFullCiRun(run, rows) {
       job.steps.some((s) => ["failure", "timed_out", "startup_failure"].includes(s?.conclusion))
     ) {
       reasons.push(`${name}: recorded step failure`);
-    } else if (CHECKOUT_JOBS.includes(name) && !stepPassed(job, CHECKOUT_STEP)) {
+    } else if (checkout && CHECKOUT_JOBS.includes(name) && !stepPassed(job, checkout)) {
       reasons.push(`${name}: actual checkout proof missing`);
     } else if (name === "gui-real" && !stepPassed(job, GUI_NOT_RUN_STEP)) {
       reasons.push(`${name}: NotRun marker missing`);
     }
   }
   for (const job of jobs) {
-    if (!FULL_CI_JOBS.includes(job.name) && !(legacy && job.name === "ci-summary")) {
+    if (!required.includes(job.name)) {
       reasons.push(`${job.name}: unexpected job`);
     }
   }
   if (run.conclusion !== "success") reasons.push(`Workflow conclusion: ${run.conclusion}`);
-  return { outcome: reasons.length ? "failure" : "verified", reasons, jobs, realGui: "not_run" };
+  return {
+    outcome: reasons.length ? "failure" : "verified",
+    schema,
+    reasons,
+    jobs,
+    realGui: "not_run",
+  };
 }
 
 export function createJobReader({ repo, request }) {

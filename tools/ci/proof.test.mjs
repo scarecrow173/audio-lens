@@ -11,14 +11,15 @@ import {
   CHECKOUT_STEP,
   FULL_CI_JOBS,
   GUI_NOT_RUN_STEP,
+  PREVIOUS_CHECKOUT_STEP,
   readFullCiAttempt,
 } from "./proof.mjs";
 
 const SHA = "a".repeat(40);
 const RUN = { id: 100, attempt: 1, branch: "main", sha: SHA, conclusion: "success" };
 const step = (name) => ({ name, status: "completed", conclusion: "success", number: 1 });
-const jobRows = (run = RUN) =>
-  FULL_CI_JOBS.map((name, n) => ({
+const jobRows = (run = RUN, schema = "v2") =>
+  (schema === "v2" ? FULL_CI_JOBS : [...FULL_CI_JOBS, "summary"]).map((name, n) => ({
     name,
     id: 1000 * run.attempt + n + 1,
     run_id: run.id,
@@ -27,7 +28,7 @@ const jobRows = (run = RUN) =>
     status: "completed",
     conclusion: "success",
     steps: CHECKOUT_JOBS.includes(name)
-      ? [step(CHECKOUT_STEP)]
+      ? [step(schema === "v2" ? CHECKOUT_STEP : PREVIOUS_CHECKOUT_STEP)]
       : name === "gui-real"
         ? [step(GUI_NOT_RUN_STEP)]
         : [],
@@ -82,7 +83,7 @@ test("actual git HEAD matches mandatory event and expected SHAs", (t) => {
 
 test("Full CI is proof for three OS, not real GUI; compatibility aggregate alone never verifies", () => {
   const jobs = jobRows();
-  assert.equal(FULL_CI_JOBS.length, 14);
+  assert.equal(FULL_CI_JOBS.length, 13);
   assert.equal(assessFullCiRun(RUN, jobs).outcome, "verified");
   assert.equal(assessFullCiRun(RUN, jobs).realGui, "not_run");
   for (const conclusion of ["failure", "skipped", "cancelled", "abandoned"]) {
@@ -101,7 +102,7 @@ test("Full CI is proof for three OS, not real GUI; compatibility aggregate alone
   }
   jobs.find((j) => j.name === required).steps[0].conclusion = "skipped";
   assert.equal(assessFullCiRun(RUN, jobs).outcome, "failure");
-  const legacy = jobRows().map((j) => ({ ...j, steps: [] }));
+  const legacy = jobRows(RUN, "v1").map((j) => ({ ...j, steps: [] }));
   legacy.push({ name: "ci-summary", conclusion: "success", steps: [] });
   assert.equal(assessFullCiRun(RUN, legacy).outcome, "legacy-unverified");
   legacy.at(-1).steps = [step("Enforce fail-closed gate")];
@@ -109,6 +110,14 @@ test("Full CI is proof for three OS, not real GUI; compatibility aggregate alone
     step("Verify checked-out revision matches expected_sha"),
   ];
   assert.equal(assessFullCiRun(RUN, legacy).outcome, "legacy");
+  assert.equal(assessFullCiRun(RUN, legacy).schema, "v0");
+  assert.equal(
+    assessFullCiRun(
+      RUN,
+      legacy.filter((j) => j.name !== "summary"),
+    ).outcome,
+    "legacy-unverified",
+  );
   legacy.find((j) => j.name === required).conclusion = "cancelled";
   assert.equal(assessFullCiRun(RUN, legacy).outcome, "legacy-unverified");
 });
@@ -161,4 +170,66 @@ test("incomplete, wrong-SHA, wrong-attempt, changed-run and failed API evidence 
     ),
     /429/,
   );
+});
+
+test("v1 and v2 remain distinct; mixed steps, resurrected summaries and superficial green are rejected", () => {
+  const v1 = jobRows(RUN, "v1");
+  const v2 = jobRows();
+  assert.equal(assessFullCiRun(RUN, v1).outcome, "verified");
+  assert.equal(assessFullCiRun(RUN, v1).schema, "v1");
+  assert.equal(assessFullCiRun(RUN, v2).schema, "v2");
+  assert.match(
+    assessFullCiRun(
+      RUN,
+      v1.filter((j) => j.name !== "summary"),
+    ).reasons.join(";"),
+    /summary: required job missing/,
+  );
+  const compat = v1.find((j) => j.name === "summary");
+  assert.match(assessFullCiRun(RUN, [...v2, compat]).reasons.join(";"), /summary: unexpected job/);
+  assert.equal(assessFullCiRun(RUN, [...v2, { ...compat, name: "ci-summary" }]).outcome, "failure");
+  v2.find((j) => j.name === required).steps = [step(PREVIOUS_CHECKOUT_STEP)];
+  assert.equal(assessFullCiRun(RUN, v2).schema, "mixed");
+  assert.equal(assessFullCiRun(RUN, v2).outcome, "failure");
+  const allSkipped = jobRows().map((j) => ({ ...j, steps: [], conclusion: "skipped" }));
+  assert.equal(assessFullCiRun(RUN, allSkipped).outcome, "failure");
+  const fakeGreen = jobRows().map((j) => ({ ...j, steps: [] }));
+  assert.equal(assessFullCiRun(RUN, fakeGreen).outcome, "failure");
+});
+
+test("v2 complete rerun does not look for the removed job; v1 partial rerun waits for its historical summary", async () => {
+  const run = { ...RUN, attempt: 2 };
+  const queried = [];
+  const exact = jobRows(run);
+  const observed = await readFullCiAttempt(
+    async (path) => {
+      queried.push(path);
+      if (path.includes("filter=all")) throw new Error("stale all-attempt data");
+      return path.endsWith("/100") ? apiRun(run) : page(exact);
+    },
+    "test/repo",
+    run,
+  );
+  assert.equal(queried.length, 2);
+  assert.equal(assessFullCiRun(run, observed).outcome, "verified");
+
+  const old = jobRows(RUN, "v1");
+  const oldExact = jobRows(run, "v1").filter((j) => j.name !== "summary");
+  const readRerun = (prior) =>
+    readFullCiAttempt(
+      async (path) =>
+        path.endsWith("/100")
+          ? apiRun(run)
+          : page(path.includes("filter=all") ? [...prior, ...oldExact] : oldExact),
+      "test/repo",
+      run,
+    );
+  const historic = assessFullCiRun(run, await readRerun(old));
+  assert.equal(historic.schema, "v1");
+  assert.equal(historic.outcome, "verified");
+  assert.equal(
+    assessFullCiRun(run, await readRerun(old.filter((j) => j.name !== "summary"))).outcome,
+    "failure",
+  );
+  assert.equal(assessFullCiRun(run, await readRerun(jobRows())).schema, "mixed");
 });
