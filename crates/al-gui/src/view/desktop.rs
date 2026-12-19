@@ -1,6 +1,6 @@
-//! al-desktop の root 画面(Jobs・Run・Dataset の Tabs)の `ViewSpec` 射影 (AL-G4)。
+//! al-desktop の root 画面(Jobs・Run・Dataset・新規ジョブの Tabs)の `ViewSpec` 射影 (AL-G4)。
 //!
-//! 入力は job の置き場 `base_dir` と、選択中の job の 2 つだけ。
+//! 入力は job の置き場 `base_dir`、選択中の job、Job 作成フォームの射影状態。
 //! Dataset tab は job の `analysis/` を開き、先頭 input を
 //! Source・Spectrogram・Analysis の画面へ写す。各 tab は独立に読み、読めない tab は
 //! 理由を示す Label に置き換えて画面全体は開く(`workspace` と同じ規則)。
@@ -19,6 +19,7 @@ use ruviform_ui::view::ViewSpec;
 use serde_json::json;
 
 use super::job::{JobRow, RunOutcome};
+use super::job_create::{JobCreateProjection, job_create_panel};
 use super::run_screen::{RUN_PANEL_KEY, job_list, run_screen};
 use super::workspace::workspace_screen_with_navigation;
 use super::{ViewError, button, panel, tabs, unavailable};
@@ -33,17 +34,20 @@ pub const JOBS_TAB_KEY: &str = "tab-jobs";
 pub const RUN_TAB_KEY: &str = "tab-run";
 /// Dataset tab の key。
 pub const DATASET_TAB_KEY: &str = "tab-dataset";
+/// 新規ジョブ tab の key。
+pub const JOB_CREATE_TAB_KEY: &str = "tab-job-create";
 const JOBS_PANEL_KEY: &str = "jobs-view";
 const DATASET_PANEL_KEY: &str = "dataset-view";
 /// Run tab の再開 Button の key。
 pub const RESUME_KEY: &str = "run-resume";
 /// Run tab の取消 Button の key。
 pub const CANCEL_KEY: &str = "run-cancel";
-/// 画面の root Tabs の tab 数(Jobs・Run・Dataset)。`tab-select` の index 上限。
-pub const TAB_COUNT: usize = 3;
+/// 画面の root Tabs の tab 数(Jobs・Run・Dataset・新規ジョブ)。`tab-select` の index 上限。
+pub const TAB_COUNT: usize = 4;
 
-/// `base_dir` 配下の job 一覧(Jobs)と、`job` の Run 結果(Run)・dataset(Dataset)を
-/// 3 つの tab に写した `ViewSpec`。`base_dir` が無い場合は全 tab が理由を示す。
+/// `base_dir` 配下の job 一覧(Jobs)と、`job` の Run 結果(Run)・dataset(Dataset)、
+/// Job 作成フォームを 4 つの tab に写した `ViewSpec`。`base_dir` が無い場合は
+/// job 永続層を読む 3 tab が理由を示し、Job 作成フォームは入力を受け付ける。
 /// timeline navigation は初期値を使う。
 #[must_use]
 pub fn desktop_screen(base_dir: Option<&Path>, job: Option<&JobId>) -> ViewSpec {
@@ -56,6 +60,17 @@ pub fn desktop_screen_with_navigation(
     base_dir: Option<&Path>,
     job: Option<&JobId>,
     navigation: &TimelineNavigation,
+) -> ViewSpec {
+    desktop_screen_with_form(base_dir, job, navigation, &JobCreateProjection::default())
+}
+
+/// Job 作成フォームの射影状態を含めて desktop 画面を射影する。
+#[must_use]
+pub fn desktop_screen_with_form(
+    base_dir: Option<&Path>,
+    job: Option<&JobId>,
+    navigation: &TimelineNavigation,
+    form: &JobCreateProjection,
 ) -> ViewSpec {
     let service = base_dir.map(JobService::new);
     let s = service.as_ref();
@@ -77,6 +92,11 @@ pub fn desktop_screen_with_navigation(
                 DATASET_TAB_KEY,
                 "Dataset",
                 or_unavailable(DATASET_PANEL_KEY, dataset_panel(s, job, navigation)),
+            ),
+            (
+                JOB_CREATE_TAB_KEY,
+                "新規ジョブ",
+                job_create_panel(form.input_count, &form.validation),
             ),
         ],
     )

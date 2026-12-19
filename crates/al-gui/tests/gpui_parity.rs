@@ -16,7 +16,8 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::ops::Range;
 use std::sync::Arc;
 
-use al_gui::view::desktop::{DESKTOP_KEY, RESUME_KEY, desktop_screen};
+use al_gui::command::{JOB_CREATE_CONFIG_KEY, JOB_CREATE_STAGES_KEY, job_create_input_key};
+use al_gui::view::desktop::{DESKTOP_KEY, RESUME_KEY, TAB_COUNT, desktop_screen};
 use al_gui::view::job::{JobRow, RunOutcome};
 use al_gui::view::run_screen::{JOBS_KEY, RUN_STATUS_KEY, STAGES_KEY, job_list, run_screen};
 use al_gui::view::screen::{
@@ -576,6 +577,11 @@ fn assert_drawn_matches(view: &ViewSpec) -> Vec<String> {
                 assert_eq!(header, &t.columns);
                 assert_eq!(rows, &expected_grid(t));
             }
+            (DrawnPlan::Input { label, text, error }, ComponentSpec::Input(input)) => {
+                assert_eq!(label, &input.label);
+                assert!(text.is_empty(), "a freshly mounted input has no draft text");
+                assert_eq!(error, &input.visual.error);
+            }
             (plan, other) => panic!("{plan:?} drawn for {}", other.kind()),
         }
     }
@@ -618,6 +624,45 @@ fn drawn_desktop_jobs_tab_matches_fake_expectations() {
     let job_id = make_job(&base, &dir.join("cap.wav"));
     let view = desktop_screen(Some(&base), Some(&job_id));
     assert_eq!(assert_drawn_matches(&view), [JOBS_KEY]);
+}
+
+#[test]
+fn drawn_job_create_inputs_match_the_form_spec() {
+    let dir = TempDir::new("al-gui-parity-job-create");
+    let base = dir.join("jobs");
+    let job_id = make_job(&base, &dir.join("cap.wav"));
+    let view = desktop_screen(Some(&base), Some(&job_id));
+    let tabs = ComponentKey::from(DESKTOP_KEY);
+    let input_keys = [
+        job_create_input_key(0, "path"),
+        job_create_input_key(0, "role"),
+        job_create_input_key(0, "input_id"),
+        JOB_CREATE_STAGES_KEY.to_string(),
+        JOB_CREATE_CONFIG_KEY.to_string(),
+    ];
+
+    let mut gpui = Gpui::new(view.clone());
+    gpui.observer
+        .select_tab(gpui.window, &tabs, TAB_COUNT - 1)
+        .expect("gpui select the job-create tab");
+    gpui.observer.settle(|_, _| {});
+    let drawn = gpui.observer.drawn(gpui.window).expect("drawn view");
+
+    for key in input_keys {
+        let component = drawn
+            .components
+            .iter()
+            .find(|c| c.key.0 == key)
+            .unwrap_or_else(|| panic!("{key} must be drawn on the form tab"));
+        let (DrawnPlan::Input { label, text, error }, ComponentSpec::Input(input)) =
+            (&component.plan, child(&view, &key))
+        else {
+            panic!("{key} must be a drawn Input");
+        };
+        assert_eq!(label, &input.label);
+        assert!(text.is_empty(), "a freshly mounted input has no draft text");
+        assert_eq!(error, &input.visual.error);
+    }
 }
 
 fn drain_intents(host: &mut ViewHost) -> Vec<Value> {

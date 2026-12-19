@@ -5,7 +5,7 @@
 //! driver-neutral であり、`GpuiDriver` はここで組み立てる。
 //! 使い方: `cargo run -p al-gui --features gpui --bin al-desktop -- [<base-dir> [<job-id>]]`
 //! `base-dir` を省略すると preferences の base_dir を使い、`job-id` は初期選択
-//! (省略時は job を選ばない)。Jobs の行選択で Run・Dataset を切り替える。実 OS window が開く。
+//! (省略時は job を選ばない)。Jobs の行選択で Run・Dataset を切り替え、新規ジョブ tab で job を作る。実 OS window が開く。
 //! CI では `check-ui-gpui`/`lint-ui-gpui`/`test-ui-gpui` で compile/lint/headless
 //! test のみ検証)。
 
@@ -18,7 +18,7 @@ use al_gui::desktop::DesktopSession;
 use al_gui::preferences::{GuiPreferences, default_path};
 use al_gui::service::AlGuiService;
 use al_gui::theme;
-use al_gui::view::desktop::desktop_screen_with_navigation;
+use al_gui::view::desktop::desktop_screen_with_form;
 use ruviform_ui::dock::ViewInstanceId;
 use ruviform_ui::view::{AttachEpochAllocator, ViewHost, ViewSpec};
 use ruviform_ui::{DataRegistry, UiRuntime};
@@ -74,10 +74,11 @@ fn main() -> ExitCode {
         return ExitCode::from(2);
     }
 
-    let host = match mount_host(desktop_screen_with_navigation(
+    let host = match mount_host(desktop_screen_with_form(
         base_dir.as_deref(),
         job.as_ref(),
         &al_gui::TimelineNavigation::default(),
+        &al_gui::view::job_create::JobCreateProjection::default(),
     )) {
         Ok(h) => h,
         Err(e) => {
@@ -110,10 +111,11 @@ fn main() -> ExitCode {
     match driver.run(Some(TICK), move |ev, drv| {
         session.handle(ev, drv);
         if session.take_projection_dirty() {
-            let screen = desktop_screen_with_navigation(
+            let screen = desktop_screen_with_form(
                 base_dir.as_deref(),
                 session.selected_job(),
                 session.timeline(),
+                session.job_create_projection(),
             );
             if let Err(e) = view.update_view(window, screen) {
                 eprintln!("[al-desktop] view update failed: {e}");

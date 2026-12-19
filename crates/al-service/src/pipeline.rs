@@ -34,6 +34,19 @@ pub fn parse_input_spec(value: &str) -> Result<JobInput, String> {
     Ok(input(role, path))
 }
 
+/// 構造化された role・path から `JobInput` を組み立てる。role は serde
+/// vocabulary で検証し、path は delimiter 解釈をせずそのまま引き渡す。
+/// `<role>:<path>` 文字列構文(CLI の `parse_input_spec`)と違い `:` は
+/// delimiter として現れないため、`:` を含む role 文字列は role 検証で
+/// 拒否され、drive-letter を含む Windows path も変化しない。構造化された
+/// 入力を持つ呼出し側(GUI form 等)はこちらを使い、文字列への連結で
+/// delimiter injection を起こさないこと。
+pub fn parse_input_parts(role: &str, path: &str) -> Result<JobInput, String> {
+    let role: InputRole = serde_json::from_value(serde_json::Value::String(role.to_owned()))
+        .map_err(|_| format!("unknown input role {role:?}"))?;
+    Ok(input(role, path))
+}
+
 /// Snapshot the external dictionary into the job config.
 ///
 /// `config.dictionary` names a file; at `run` time its content is copied

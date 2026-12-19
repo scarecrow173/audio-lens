@@ -33,13 +33,13 @@
 //! windowless 待機が起こり得る — 既知の残余リスクとして spec /
 //! IR に記録する(暗黙 kill より劣位と判断)。
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 use al_core::JobId;
 use ruviform_ui::behavior::CommandIntent;
 use ruviform_ui::ipc::{ErrorBody, JobState, codes};
 use ruviform_ui::{
-    CloseDecision, DriverEvent, Event, Intent, RoutedEvent, UiRuntime, WindowDriver, WindowId,
+    CloseDecision, DriverEvent, Event, RoutedEvent, UiRuntime, WindowDriver, WindowId,
     WindowLifecycle,
 };
 use ruviform_ui_theme::ResolvedTheme;
@@ -47,6 +47,7 @@ use serde_json::{Value, json};
 
 use crate::command;
 use crate::timeline::TimelineNavigation;
+use crate::view::job_create::JobCreateProjection;
 
 /// Window lifecycle の policy。既定値は Issue #166 の受入
 /// (window close/destroy が job を暗黙停止しない)を表現する。
@@ -68,6 +69,164 @@ impl Default for DesktopPolicy {
         Self {
             exit_on_last_window: true,
             cancel_jobs_on_destroy: false,
+        }
+    }
+}
+
+/// form run の完了証明。runtime は finished job event を先に、
+/// terminal receipt を後に出す。逆順の receipt は証明として採用しない。
+#[derive(Debug, Clone, PartialEq, Eq)]
+enum JobCreateRunProof {
+    /// ACK 済みで、runtime ticket に対応する finished job event 待ち。
+    AwaitingFinished,
+    /// finished job event から永続 JobId を退避し、terminal receipt 待ち。
+    AwaitingTerminal {
+        /// finished job event の data が証明した永続 JobId。
+        job_id: JobId,
+    },
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+struct PendingJobCreateRun {
+    owner: WindowId,
+    ticket: u64,
+    proof: JobCreateRunProof,
+}
+
+#[derive(Debug, PartialEq, Eq)]
+enum JobCreateRunEffect {
+    Adopt(JobId),
+    ConsistencyError(String),
+}
+
+/// form run の ACK・finished job event・terminal receipt を drain を
+/// またいで相関する reducer。選択 adopt に必要な証明は 3 つとも
+/// owner window・command id・runtime ticket が一致したものだけ。
+#[derive(Debug, Default)]
+struct JobCreateRunTracker {
+    pending: BTreeMap<String, PendingJobCreateRun>,
+}
+
+impl JobCreateRunTracker {
+    fn accept(&mut self, command_id: String, owner: WindowId, ticket: u64) {
+        self.pending.insert(
+            command_id,
+            PendingJobCreateRun {
+                owner,
+                ticket,
+                proof: JobCreateRunProof::AwaitingFinished,
+            },
+        );
+    }
+
+    fn has_pending(&self) -> bool {
+        !self.pending.is_empty()
+    }
+
+    fn remove_owner(&mut self, owner: WindowId) {
+        self.pending.retain(|_, run| run.owner != owner);
+    }
+
+    fn observe(&mut self, routed: &RoutedEvent) -> Option<JobCreateRunEffect> {
+        match &routed.event {
+            Event::Job {
+                job, state, data, ..
+            } => self.observe_job(routed.window, *job, *state, data.as_ref()),
+            Event::Result { id, ok, data, .. } => {
+                self.observe_result(routed.window, id, *ok, data.as_ref())
+            }
+            _ => None,
+        }
+    }
+
+    fn observe_job(
+        &mut self,
+        window: Option<WindowId>,
+        ticket: u64,
+        state: JobState,
+        data: Option<&Value>,
+    ) -> Option<JobCreateRunEffect> {
+        let command_id = self.pending.iter().find_map(|(id, run)| {
+            (run.ticket == ticket && window == Some(run.owner)).then(|| id.clone())
+        })?;
+        let mut pending = self
+            .pending
+            .remove(&command_id)
+            .expect("pending run selected above");
+        match state {
+            JobState::Finished => {
+                let finished_job = data
+                    .and_then(|data| data.get("job_id"))
+                    .and_then(Value::as_str)
+                    .and_then(|raw| JobId::parse(raw).ok());
+                match (pending.proof.clone(), finished_job) {
+                    (JobCreateRunProof::AwaitingFinished, Some(job_id)) => {
+                        pending.proof = JobCreateRunProof::AwaitingTerminal { job_id };
+                        self.pending.insert(command_id, pending);
+                        None
+                    }
+                    (JobCreateRunProof::AwaitingTerminal { job_id }, Some(again))
+                        if job_id == again =>
+                    {
+                        self.pending.insert(command_id, pending);
+                        None
+                    }
+                    _ => Some(JobCreateRunEffect::ConsistencyError(
+                        "job create run completion did not include a valid persisted job id"
+                            .to_string(),
+                    )),
+                }
+            }
+            JobState::Failed | JobState::Cancelled => None,
+            _ => {
+                self.pending.insert(command_id, pending);
+                None
+            }
+        }
+    }
+
+    fn observe_result(
+        &mut self,
+        window: Option<WindowId>,
+        command_id: &str,
+        ok: bool,
+        data: Option<&Value>,
+    ) -> Option<JobCreateRunEffect> {
+        let pending = match self.pending.get(command_id) {
+            Some(run) if window == Some(run.owner) => self
+                .pending
+                .remove(command_id)
+                .expect("pending run selected above"),
+            _ => return None,
+        };
+        if !ok {
+            return None;
+        }
+        if data
+            .and_then(|data| data.get("status"))
+            .and_then(Value::as_str)
+            != Some("applied")
+        {
+            self.pending.insert(command_id.to_string(), pending);
+            return None;
+        }
+        let terminal_ticket = data
+            .and_then(|data| data.get("job"))
+            .and_then(Value::as_u64);
+        if terminal_ticket != Some(pending.ticket) {
+            return Some(JobCreateRunEffect::ConsistencyError(
+                "job create run terminal receipt does not match the accepted runtime job"
+                    .to_string(),
+            ));
+        }
+        match pending.proof {
+            JobCreateRunProof::AwaitingTerminal { job_id } => {
+                Some(JobCreateRunEffect::Adopt(job_id))
+            }
+            JobCreateRunProof::AwaitingFinished => Some(JobCreateRunEffect::ConsistencyError(
+                "job create run terminal receipt arrived before the job completion event"
+                    .to_string(),
+            )),
         }
     }
 }
@@ -100,6 +259,11 @@ pub struct DesktopSession {
     selected_job: Option<JobId>,
     /// Commit 済み timeline navigation。選択 job が変わると初期値へ戻す。
     timeline: TimelineNavigation,
+    /// Job 作成フォームの射影状態。draft 本文は service が持ち、
+    /// ここは行数と validation 表示だけを持つ。
+    job_create: JobCreateProjection,
+    /// ACK 済み form run の完了証明を drain をまたいで相関する tracker。
+    job_create_runs: JobCreateRunTracker,
     /// 選択または job の終端で画面の射影が古くなったことを示す。
     /// composition root が [`take_projection_dirty`](Self::take_projection_dirty)
     /// で取り出して再射影する。
@@ -119,6 +283,8 @@ impl DesktopSession {
             exited: false,
             selected_job: None,
             timeline: TimelineNavigation::default(),
+            job_create: JobCreateProjection::default(),
+            job_create_runs: JobCreateRunTracker::default(),
             projection_dirty: false,
         }
     }
@@ -139,6 +305,11 @@ impl DesktopSession {
     /// Commit 済み timeline navigation state。
     pub fn timeline(&self) -> &TimelineNavigation {
         &self.timeline
+    }
+
+    /// Job 作成フォームの射影状態。
+    pub fn job_create_projection(&self) -> &JobCreateProjection {
+        &self.job_create
     }
 
     /// 射影が古くなっていたか。読み出すと降ろす。
@@ -228,6 +399,7 @@ impl DesktopSession {
         match ev {
             DriverEvent::Tick => {
                 let routed = self.runtime.drain_jobs_routed();
+                self.adopt_job_create_run(&routed);
                 self.projection_dirty |= routed.iter().any(|r| is_job_end(&r.event));
                 deliver(routed, driver);
                 // job が全て終端へ達したなら `Defer` で保留した
@@ -239,17 +411,48 @@ impl DesktopSession {
             }
             DriverEvent::Windowed { window, event } => match event {
                 WindowLifecycle::Action(intent) => {
-                    let selecting = is_action(&intent, command::ACTION_SELECT);
+                    let command_id = intent.id.clone();
+                    let action = (intent.op == command::COMMAND_INTENT_OP)
+                        .then(|| command::decode_action(&intent.params))
+                        .flatten();
+                    let selecting = action.as_ref().is_some_and(|a| {
+                        a.target == command::JOB_TARGET && a.action == command::ACTION_SELECT
+                    });
+                    let cancelling = action.as_ref().is_some_and(|a| {
+                        a.target == command::JOB_TARGET && a.action == command::ACTION_CANCEL
+                    });
                     let command_intent = (intent.op == command::COMMAND_INTENT_OP)
                         .then(|| command::decode_intent(&intent.params))
                         .flatten();
-                    let routed = if is_action(&intent, command::ACTION_CANCEL) {
+                    let starting_form_run = action.as_ref().is_some_and(|a| {
+                        a.target == command::JOB_CREATE_TARGET
+                            && a.action == command::ACTION_JOB_CREATE_RUN
+                    });
+                    let rejecting_form_run =
+                        starting_form_run && self.job_create_runs.has_pending();
+                    let routed = if cancelling {
                         self.cancel_window_job(window, intent.id)
+                    } else if rejecting_form_run {
+                        vec![RoutedEvent {
+                            window: Some(window),
+                            event: Event::result_err(
+                                command_id.clone(),
+                                ErrorBody::new(
+                                    codes::INVALID_PARAMS,
+                                    "a job create run is already running",
+                                ),
+                            ),
+                        }]
                     } else {
                         self.runtime.dispatch_window_intent(window, intent)
                     };
                     if selecting {
                         self.adopt_selection(&routed);
+                    }
+                    if let Some(action) = action.as_ref()
+                        && action.target == command::JOB_CREATE_TARGET
+                    {
+                        self.adopt_job_create_feedback(action, &routed, &command_id, window);
                     }
                     if let Some(intent) = command_intent.as_ref() {
                         self.adopt_timeline(intent, &routed);
@@ -293,6 +496,7 @@ impl DesktopSession {
                 WindowLifecycle::Destroyed => {
                     self.vetoes.remove(&window);
                     self.deferred_close.remove(&window);
+                    self.job_create_runs.remove_owner(window);
                     if self.policy.cancel_jobs_on_destroy {
                         self.runtime.cancel_window_jobs(window);
                     }
@@ -357,6 +561,14 @@ impl DesktopSession {
         }]
     }
 
+    fn adopt_job(&mut self, job: JobId) {
+        if self.selected_job.as_ref() != Some(&job) {
+            self.selected_job = Some(job);
+            self.timeline = TimelineNavigation::default();
+            self.projection_dirty = true;
+        }
+    }
+
     /// 選択 intent の receipt(`applied`)が返した job を選択として採用する。
     fn adopt_selection(&mut self, routed: &[RoutedEvent]) {
         let job = routed.iter().find_map(|r| match &r.event {
@@ -370,12 +582,127 @@ impl DesktopSession {
                 .and_then(|s| JobId::parse(s).ok()),
             _ => None,
         });
-        if let Some(job) = job
-            && self.selected_job.as_ref() != Some(&job)
+        if let Some(job) = job {
+            self.adopt_job(job);
+        }
+    }
+
+    /// Job 作成 form command の receipt を射影状態へ写す。draft 本文は
+    /// service に残し、ここは行数と validation メッセージだけを保持する。
+    fn adopt_job_create_feedback(
+        &mut self,
+        action: &command::Action,
+        routed: &[RoutedEvent],
+        command_id: &str,
+        window: WindowId,
+    ) {
+        let error = routed.iter().find_map(|r| match &r.event {
+            Event::Result {
+                id,
+                error: Some(error),
+                ..
+            } if id.as_str() == command_id && r.window == Some(window) => {
+                Some(error.message.clone())
+            }
+            _ => None,
+        });
+        let accepted = routed.iter().any(
+            |r| matches!(&r.event, Event::Result { id, ok: true, .. } if id.as_str() == command_id && r.window == Some(window)),
+        );
+        let ack_ticket = routed.iter().find_map(|r| match &r.event {
+            Event::Result {
+                id,
+                ok: true,
+                data: Some(data),
+                ..
+            } if id.as_str() == command_id
+                && r.window == Some(window)
+                && data.get("status").is_none() =>
+            {
+                data.get("job").and_then(Value::as_u64)
+            }
+            _ => None,
+        });
+        let applied = routed.iter().find_map(|r| match &r.event {
+            Event::Result {
+                id,
+                ok: true,
+                data: Some(data),
+                ..
+            } if id.as_str() == command_id
+                && r.window == Some(window)
+                && data.get("status").and_then(Value::as_str) == Some("applied") =>
+            {
+                Some(data.clone())
+            }
+            _ => None,
+        });
+        let mut input_count = None;
+        let mut validation = None;
+        match action.action.as_str() {
+            command::ACTION_JOB_CREATE_SET_FIELD | command::ACTION_JOB_CREATE_ADD_INPUT => {
+                if let Some(error) = error {
+                    validation = Some(error);
+                } else if let Some(data) = applied {
+                    input_count = data
+                        .get("input_count")
+                        .and_then(Value::as_u64)
+                        .and_then(|n| usize::try_from(n).ok());
+                    validation = Some(String::new());
+                }
+            }
+            command::ACTION_JOB_CREATE_RUN => {
+                if let Some(error) = error {
+                    validation = Some(error);
+                } else if let Some(ticket) = ack_ticket {
+                    validation = Some(String::new());
+                    self.job_create_runs
+                        .accept(command_id.to_string(), window, ticket);
+                } else if accepted {
+                    validation =
+                        Some("job create run ack did not include a runtime job ticket".to_string());
+                }
+            }
+            _ => {}
+        }
+        let mut changed = false;
+        if let Some(count) = input_count
+            && self.job_create.input_count != count
         {
-            self.selected_job = Some(job);
-            self.timeline = TimelineNavigation::default();
-            self.projection_dirty = true;
+            self.job_create.input_count = count;
+            changed = true;
+        }
+        if let Some(message) = validation
+            && self.job_create.validation != message
+        {
+            self.job_create.validation = message;
+            changed = true;
+        }
+        self.projection_dirty |= changed;
+    }
+
+    /// finished job event が永続 JobId、terminal receipt が command id と
+    /// runtime ticket を証明した組だけを選択へ adopt する。証明は drain を
+    /// またいで保持し、逆順 receipt・別 window・別 ticket・別 command・
+    /// failure/cancel/reject は採用しない。
+    fn adopt_job_create_run(&mut self, routed: &[RoutedEvent]) {
+        if !self.job_create_runs.has_pending() {
+            return;
+        }
+        let effects: Vec<_> = routed
+            .iter()
+            .filter_map(|r| self.job_create_runs.observe(r))
+            .collect();
+        for effect in effects {
+            match effect {
+                JobCreateRunEffect::Adopt(job) => self.adopt_job(job),
+                JobCreateRunEffect::ConsistencyError(message) => {
+                    if self.job_create.validation != message {
+                        self.job_create.validation = message;
+                        self.projection_dirty = true;
+                    }
+                }
+            }
         }
     }
 
@@ -448,11 +775,6 @@ fn applied_result(routed: &[RoutedEvent]) -> Option<&Value> {
     })
 }
 
-fn is_action(intent: &Intent, name: &str) -> bool {
-    intent.op == command::COMMAND_INTENT_OP
-        && command::decode_action(&intent.params).is_some_and(|a| a.action == name)
-}
-
 fn is_job_end(event: &Event) -> bool {
     matches!(
         event,
@@ -498,5 +820,220 @@ fn map_lifecycle(ev: WindowLifecycle) -> Option<ruviform_ui::HostEvent> {
             Some(HostEvent::ScaleFactorChanged { factor })
         }
         _ => None,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+
+    fn window(raw: u64) -> WindowId {
+        WindowId::new(raw).expect("nonzero window id")
+    }
+
+    fn routed(window: WindowId, event: Event) -> RoutedEvent {
+        RoutedEvent {
+            window: Some(window),
+            event,
+        }
+    }
+
+    fn finished(window: WindowId, ticket: u64, job_id: &JobId) -> RoutedEvent {
+        routed(
+            window,
+            Event::job_finished(ticket, json!({"job_id": job_id.as_str()})),
+        )
+    }
+
+    fn applied(window: WindowId, command_id: &str, ticket: u64) -> RoutedEvent {
+        routed(
+            window,
+            Event::result_ok(command_id, json!({"status": "applied", "job": ticket})),
+        )
+    }
+
+    fn failed_job(window: WindowId, ticket: u64) -> RoutedEvent {
+        routed(
+            window,
+            Event::job_failed(ticket, ErrorBody::new(codes::SERVICE_ERROR, "failed")),
+        )
+    }
+
+    fn rejected_terminal(window: WindowId, command_id: &str) -> RoutedEvent {
+        routed(
+            window,
+            Event::result_err(command_id, ErrorBody::new(codes::SERVICE_ERROR, "rejected")),
+        )
+    }
+
+    fn observe(
+        tracker: &mut JobCreateRunTracker,
+        events: &[RoutedEvent],
+    ) -> Vec<JobCreateRunEffect> {
+        events
+            .iter()
+            .filter_map(|event| tracker.observe(event))
+            .collect()
+    }
+
+    fn accepted_tracker(command_id: &str, owner: WindowId, ticket: u64) -> JobCreateRunTracker {
+        let mut tracker = JobCreateRunTracker::default();
+        tracker.accept(command_id.to_string(), owner, ticket);
+        tracker
+    }
+
+    #[test]
+    fn job_create_run_adoption_accepts_proof_across_drains() {
+        let owner = window(1);
+        let job_id = JobId::new();
+        let mut tracker = accepted_tracker("run", owner, 7);
+
+        assert!(observe(&mut tracker, &[finished(owner, 7, &job_id)]).is_empty());
+        assert_eq!(
+            observe(&mut tracker, &[applied(owner, "run", 7)]),
+            vec![JobCreateRunEffect::Adopt(job_id)]
+        );
+    }
+
+    #[test]
+    fn job_create_run_terminal_retransmission_adopts_only_once() {
+        let owner = window(1);
+        let job_id = JobId::new();
+        let mut tracker = accepted_tracker("run", owner, 7);
+
+        assert!(observe(&mut tracker, &[finished(owner, 7, &job_id)]).is_empty());
+        assert_eq!(
+            observe(&mut tracker, &[applied(owner, "run", 7)]).len(),
+            1,
+            "the first terminal receipt adopts"
+        );
+        assert!(
+            observe(&mut tracker, &[applied(owner, "run", 7)]).is_empty(),
+            "a retransmitted terminal receipt has no pending run to consume"
+        );
+    }
+
+    #[test]
+    fn job_create_run_negative_matrix_never_adopts_unproven_pairs() {
+        let owner = window(1);
+        let other = window(2);
+        let job_id = JobId::new();
+
+        // ACK 欠落: finished + terminal が揃っても pending がない。
+        let mut tracker = JobCreateRunTracker::default();
+        assert!(
+            observe(
+                &mut tracker,
+                &[finished(owner, 7, &job_id), applied(owner, "run", 7)],
+            )
+            .is_empty(),
+            "missing ack"
+        );
+
+        // terminal 欠落: finished だけでは command との対応が証明できない。
+        let mut tracker = accepted_tracker("run", owner, 7);
+        assert!(
+            observe(&mut tracker, &[finished(owner, 7, &job_id)]).is_empty(),
+            "missing terminal"
+        );
+
+        // finished 欠落: terminal だけでは永続 JobId が証明できない。
+        let mut tracker = accepted_tracker("run", owner, 7);
+        assert!(
+            observe(&mut tracker, &[applied(owner, "run", 7)])
+                .iter()
+                .all(|effect| !matches!(effect, JobCreateRunEffect::Adopt(_))),
+            "missing finished job event"
+        );
+
+        // 順序逆転: terminal → finished は証明順序を満たさない。
+        let mut tracker = accepted_tracker("run", owner, 7);
+        assert!(
+            observe(
+                &mut tracker,
+                &[applied(owner, "run", 7), finished(owner, 7, &job_id)],
+            )
+            .iter()
+            .all(|effect| !matches!(effect, JobCreateRunEffect::Adopt(_))),
+            "reversed completion order"
+        );
+
+        // 別 window: owner が一致しない event は証明に使えない。
+        let mut tracker = accepted_tracker("run", owner, 7);
+        assert!(
+            observe(
+                &mut tracker,
+                &[finished(other, 7, &job_id), applied(other, "run", 7)],
+            )
+            .is_empty(),
+            "different window"
+        );
+
+        // 別 ticket の finished は candidate にならない。
+        let mut tracker = accepted_tracker("run", owner, 7);
+        assert!(
+            observe(
+                &mut tracker,
+                &[finished(owner, 8, &job_id), applied(owner, "run", 7)],
+            )
+            .iter()
+            .all(|effect| !matches!(effect, JobCreateRunEffect::Adopt(_))),
+            "different ticket"
+        );
+
+        // 別 command の terminal は pending command を完了できない。
+        let mut tracker = accepted_tracker("run", owner, 7);
+        assert!(
+            observe(
+                &mut tracker,
+                &[finished(owner, 7, &job_id), applied(owner, "other-run", 7)],
+            )
+            .is_empty(),
+            "different command"
+        );
+
+        // 不正な永続 JobId は採用しない。
+        let invalid_finished = routed(
+            owner,
+            Event::job_finished(7, json!({"job_id": "not-a-job-id"})),
+        );
+        let mut tracker = accepted_tracker("run", owner, 7);
+        assert!(
+            observe(&mut tracker, &[invalid_finished, applied(owner, "run", 7)])
+                .iter()
+                .all(|effect| !matches!(effect, JobCreateRunEffect::Adopt(_))),
+            "invalid persisted job id"
+        );
+
+        // cancel / reject / failure は pending を終わらせ、後続証拠を採用しない。
+        for terminal in [
+            routed(owner, Event::job_cancelled(7)),
+            rejected_terminal(owner, "run"),
+            failed_job(owner, 7),
+        ] {
+            let mut tracker = accepted_tracker("run", owner, 7);
+            assert!(observe(&mut tracker, &[terminal]).is_empty());
+            assert!(
+                observe(
+                    &mut tracker,
+                    &[finished(owner, 7, &job_id), applied(owner, "run", 7)],
+                )
+                .is_empty(),
+                "cancel/reject/failure must consume the pending run"
+            );
+        }
+
+        // window 破棄: owner に紐づく pending は破棄する。
+        let mut tracker = accepted_tracker("run", owner, 7);
+        tracker.remove_owner(owner);
+        assert!(
+            observe(
+                &mut tracker,
+                &[finished(owner, 7, &job_id), applied(owner, "run", 7)],
+            )
+            .is_empty(),
+            "destroyed owner window"
+        );
     }
 }
