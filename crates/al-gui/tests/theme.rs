@@ -169,38 +169,38 @@ fn desktop_palette_binds_all_renderer_roles_in_both_modes() {
         let actual = theme::resolve(mode).unwrap();
         let expected: [(&str, &str, &str); 15] = match *mode {
             "light" => [
-                ("surface.bg", "color.neutral.50", "#f8fafc"),
-                ("surface.raised", "color.neutral.100", "#e2e8f0"),
+                ("surface.bg", "color.bg", "#f8fafc"),
+                ("surface.raised", "color.surface", "#e2e8f0"),
                 ("surface.border", "color.neutral.300", "#94a3b8"),
-                ("text.primary", "color.neutral.900", "#0f172a"),
-                ("text.dim", "color.neutral.600", "#475569"),
-                ("accent.primary", "color.brand", "#0ea5e9"),
-                ("state.error", "color.danger", "#dc2626"),
+                ("text.primary", "color.fg", "#0f172a"),
+                ("text.dim", "color.muted", "#475569"),
+                ("accent.primary", "color.accent", "#0ea5e9"),
+                ("state.error", "color.bad", "#dc2626"),
                 ("state.disabled", "color.neutral.300", "#94a3b8"),
                 ("control.track", "color.neutral.300", "#94a3b8"),
-                ("control.fill", "color.brand", "#0ea5e9"),
-                ("control.thumb", "color.neutral.900", "#0f172a"),
-                ("viz.waveform", "color.brand", "#0ea5e9"),
+                ("control.fill", "color.accent", "#0ea5e9"),
+                ("control.thumb", "color.fg", "#0f172a"),
+                ("viz.waveform", "color.waveform", "#0ea5e9"),
                 ("viz.waveform_rms", "color.neutral.600", "#475569"),
                 ("viz.baseline", "color.neutral.300", "#94a3b8"),
-                ("viz.cursor", "color.neutral.900", "#0f172a"),
+                ("viz.cursor", "color.fg", "#0f172a"),
             ],
             "dark" => [
-                ("surface.bg", "color.neutral.900", "#0f172a"),
-                ("surface.raised", "color.neutral.800", "#1e293b"),
+                ("surface.bg", "color.bg", "#0f172a"),
+                ("surface.raised", "color.surface", "#1e293b"),
                 ("surface.border", "color.neutral.600", "#475569"),
-                ("text.primary", "color.neutral.50", "#f8fafc"),
+                ("text.primary", "color.fg", "#f8fafc"),
                 ("text.dim", "color.neutral.300", "#94a3b8"),
-                ("accent.primary", "color.brand", "#38bdf8"),
-                ("state.error", "color.danger", "#f87171"),
+                ("accent.primary", "color.accent", "#38bdf8"),
+                ("state.error", "color.bad", "#f87171"),
                 ("state.disabled", "color.neutral.600", "#475569"),
                 ("control.track", "color.neutral.600", "#475569"),
-                ("control.fill", "color.brand", "#38bdf8"),
-                ("control.thumb", "color.neutral.50", "#f8fafc"),
-                ("viz.waveform", "color.brand", "#38bdf8"),
+                ("control.fill", "color.accent", "#38bdf8"),
+                ("control.thumb", "color.fg", "#f8fafc"),
+                ("viz.waveform", "color.waveform", "#38bdf8"),
                 ("viz.waveform_rms", "color.neutral.300", "#94a3b8"),
                 ("viz.baseline", "color.neutral.600", "#475569"),
-                ("viz.cursor", "color.neutral.50", "#f8fafc"),
+                ("viz.cursor", "color.fg", "#f8fafc"),
             ],
             other => panic!("unexpected mode {other}"),
         };
@@ -208,10 +208,15 @@ fn desktop_palette_binds_all_renderer_roles_in_both_modes() {
             let expected_color = srgb(hex);
             let source_color = actual
                 .color(source)
-                .unwrap_or_else(|| panic!("{mode} lacks final source {source}"));
+                .unwrap_or_else(|| panic!("{mode} lacks source {source}"));
             assert_eq!(
                 source_color, expected_color,
-                "{mode}: final source {source} for {role}"
+                "{mode}: source {source} for {role}"
+            );
+            assert_eq!(
+                actual.color(role),
+                Some(source_color),
+                "{mode}: renderer role {role} follows {source}"
             );
             assert_eq!(
                 actual.color(role),
