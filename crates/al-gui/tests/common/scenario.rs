@@ -109,22 +109,23 @@ pub fn desktop_jobs_scenario(
     let mut intents = gui.drain_intents();
     let jobs_selected = gui.observe(&target, &jobs)?.selected;
 
+    let desktop = ComponentKey::from(DESKTOP_KEY);
+    let desktop_target =
+        gui.resolve_target(&TargetQuery::new(window, al_view()).component(desktop.clone()))?;
     gui.perform(
-        &target,
+        &desktop_target,
         GuiAction::SelectTab {
-            key: ComponentKey::from(DESKTOP_KEY),
+            key: desktop,
             index: 1,
         },
     )?;
     gui.settle()?;
     intents.extend(gui.drain_intents());
 
-    gui.perform(
-        &target,
-        GuiAction::Invoke {
-            key: ComponentKey::from(RESUME_KEY),
-        },
-    )?;
+    let resume = ComponentKey::from(RESUME_KEY);
+    let resume_target =
+        gui.resolve_target(&TargetQuery::new(window, al_view()).component(resume.clone()))?;
+    gui.perform(&resume_target, GuiAction::Invoke { key: resume })?;
     gui.settle()?;
     intents.extend(gui.drain_intents());
 
@@ -453,6 +454,7 @@ pub fn dataset_workspace_scenario(
     window: WindowId,
 ) -> Result<DatasetWorkspaceOutcome, ScenarioError> {
     let workspace = ComponentKey::from(WORKSPACE_KEY);
+    let view_target = gui.resolve_target(&TargetQuery::new(window, al_view()))?;
     let target =
         gui.resolve_target(&TargetQuery::new(window, al_view()).component(workspace.clone()))?;
     gui.require_capabilities(&BTreeSet::from([ScenarioCapability::SemanticAction]))?;
@@ -476,7 +478,7 @@ pub fn dataset_workspace_scenario(
     for key in WORKSPACE_COMPONENT_KEYS {
         mounted.push((
             key,
-            observe_mounted(gui, &target, &ComponentKey::from(key))?,
+            observe_mounted(gui, &view_target, &ComponentKey::from(key))?,
         ));
     }
 
