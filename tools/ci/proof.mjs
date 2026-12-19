@@ -1,0 +1,170 @@
+// This is used by the existing Daily and Tracker, not a new Actions job.
+export const CHECKOUT_STEP = "Verify actual checkout SHA (v1)";
+export const GUI_NOT_RUN_STEP = "Record real-GUI gate as not run";
+const OPERATING_SYSTEMS = ["ubuntu-latest", "windows-latest", "macos-latest"];
+export const CHECKOUT_JOBS = [
+  "expected-sha", "hygiene",
+  ...["verify", "ui-verify", "gpui-verify"].flatMap((lane) =>
+    OPERATING_SYSTEMS.map((os) => `${lane} (${os})`)),
+];
+export const FULL_CI_JOBS = [
+  ...CHECKOUT_JOBS, "ruviform-access", "gui-real", "summary",
+];
+
+const SHA_RE = /^[0-9a-f]{40}$/;
+const PER_PAGE = 100;
+
+function validId(id) {
+  return Number.isSafeInteger(id) && id > 0;
+}
+
+function jobKey(job) {
+  return job.run_attempt + ":" + job.name;
+}
+
+// Compare the same attempt via the attempt endpoint and the all-attempt
+// list before accepting earlier, unaffected jobs of a partial rerun.
+function sameJob(a, b) {
+  const steps = (job) => job.steps.map((s) => [s?.name, s?.status, s?.conclusion, s?.number]);
+  return a != null && a.id === b.id && a.status === b.status && a.conclusion === b.conclusion &&
+    JSON.stringify(steps(a)) === JSON.stringify(steps(b));
+}
+
+async function readJobs(requestPage, path) {
+  const rows = [];
+  const seen = new Set();
+  let total = null;
+  for (let page = 1; page <= 10; page++) {
+    const response = await requestPage(path + (path.includes("?") ? "&" : "?") + "per_page=" + PER_PAGE + "&page=" + page);
+    if (!Array.isArray(response?.jobs) || !Number.isSafeInteger(response.total_count) ||
+        response.total_count < 0 || (total != null && total !== response.total_count)) {
+      throw new Error("Full CI Jobs API response malformed or changed while paginating");
+    }
+    total = response.total_count;
+    if (response.jobs.length !== Math.min(PER_PAGE, total - rows.length) || rows.length > total) {
+      throw new Error("Full CI Jobs API returned an incomplete page");
+    }
+    for (const row of response.jobs) {
+      if (!validId(row?.id) || seen.has(row.id)) throw new Error("Full CI Jobs API job IDs are missing or duplicated");
+      seen.add(row.id);
+      rows.push(row);
+    }
+    if (rows.length === total) return rows;
+  }
+  throw new Error("Full CI Jobs API exceeded the pagination bound");
+}
+
+function verifyScope(rows, run, exactAttempt) {
+  const keys = new Set();
+  for (const job of rows) {
+    if (job.run_id !== run.id || job.head_sha !== run.sha || !validId(job.run_attempt) ||
+        job.run_attempt > run.attempt || (exactAttempt && job.run_attempt !== run.attempt) ||
+        typeof job.name !== "string" || job.name.length === 0 ||
+        job.status !== "completed" || typeof job.conclusion !== "string" ||
+        !Array.isArray(job.steps) || keys.has(jobKey(job))) {
+      throw new Error("Full CI job evidence is ambiguous or belongs to a different run, attempt or SHA");
+    }
+    keys.add(jobKey(job));
+  }
+}
+
+export async function readFullCiAttempt(requestPage, repo, run) {
+  if (!validId(run.id) || !validId(run.attempt) || !SHA_RE.test(run.sha ?? "")) {
+    throw new Error("Full CI run has no usable identity");
+  }
+  const path = "/repos/" + repo + "/actions/runs/" + run.id;
+  const exact = await readJobs(requestPage, path + "/attempts/" + run.attempt + "/jobs");
+  verifyScope(exact, run, true);
+  if (!exact.length) throw new Error("Full CI attempt has no visible jobs");
+  let result = exact;
+  if (run.attempt > 1 && (!FULL_CI_JOBS.every((name) => exact.some((j) => j.name === name)))) {
+    const all = await readJobs(requestPage, path + "/jobs?filter=all");
+    verifyScope(all, run, false);
+    const current = new Map(all.filter((j) => j.run_attempt === run.attempt).map((j) => [j.name, j]));
+    if (current.size !== exact.length || exact.some((j) => !sameJob(current.get(j.name), j))) {
+      throw new Error("Full CI attempt and all-attempt views disagree");
+    }
+    result = all;
+  }
+  const currentRun = await requestPage(path);
+  if (currentRun?.id !== run.id || currentRun.run_attempt !== run.attempt ||
+      currentRun.head_sha !== run.sha || currentRun.status !== "completed" ||
+      currentRun.conclusion !== run.conclusion || currentRun.head_repository?.full_name !== repo ||
+      currentRun.head_branch !== run.branch || currentRun.path?.split("@")[0] !== ".github/workflows/ci.yml") {
+    throw new Error("Full CI run changed while its attempt was being checked");
+  }
+  return result;
+}
+
+const stepPassed = (job, name) => {
+  const matches = job.steps.filter((s) => s?.name === name);
+  return matches.length === 1 && matches[0].status === "completed" && matches[0].conclusion === "success";
+};
+
+export function assessFullCiRun(run, rows) {
+  const latest = new Map();
+  for (const job of rows) {
+    const prior = latest.get(job.name);
+    if (prior == null || job.run_attempt > prior.run_attempt) latest.set(job.name, job);
+  }
+  const jobs = [...latest.values()];
+  const legacy = latest.has("ci-summary") && !jobs.some((j) => j.steps.some((s) => s?.name === CHECKOUT_STEP));
+  if (legacy && run.conclusion === "success") {
+    return { outcome: "legacy", reasons: ["Legacy run has no per-lane checkout proof"], jobs };
+  }
+  const reasons = [];
+  for (const name of FULL_CI_JOBS) {
+    const job = latest.get(name);
+    if (!job) reasons.push(name + ": required job missing");
+    else if (job.conclusion !== "success") reasons.push(name + ": " + job.conclusion);
+    else if (job.steps.some((s) => ["failure", "timed_out", "startup_failure"].includes(s?.conclusion))) {
+      reasons.push(name + ": recorded step failure");
+    } else if (CHECKOUT_JOBS.includes(name) && !stepPassed(job, CHECKOUT_STEP)) {
+      reasons.push(name + ": actual checkout proof missing");
+    } else if (name === "gui-real" && !stepPassed(job, GUI_NOT_RUN_STEP)) {
+      reasons.push(name + ": NotRun marker missing");
+    }
+  }
+  for (const job of jobs) {
+    if (!FULL_CI_JOBS.includes(job.name) && !(legacy && job.name === "ci-summary")) {
+      reasons.push(job.name + ": unexpected job");
+    }
+  }
+  if (run.conclusion !== "success") reasons.push("Workflow conclusion: " + run.conclusion);
+  return { outcome: reasons.length ? "failure" : "verified", reasons, jobs, realGui: "not_run" };
+}
+
+export function createJobReader({ repo, request }) {
+  const observed = new Map();
+  return async (raw) => {
+    if (raw.head_repository?.full_name !== repo || raw.head_repository?.fork === true ||
+        raw.head_branch !== "main" || raw.path?.split("@")[0] !== ".github/workflows/ci.yml" ||
+        raw.status !== "completed") throw new Error("Untrusted Full CI run scope");
+    const run = { id: raw.id, sha: raw.head_sha, attempt: raw.run_attempt, branch: raw.head_branch, conclusion: raw.conclusion };
+    const key = [run.id, run.attempt, run.sha, run.conclusion].join(":");
+    if (!observed.has(key)) observed.set(key, readFullCiAttempt(request, repo, run).then((jobs) => assessFullCiRun(run, jobs)));
+    return observed.get(key);
+  };
+}
+
+export function githubRead(repo, token, fetchImpl = fetch) {
+  return async (path) => {
+    if (!path.startsWith("/repos/" + repo + "/actions/runs/")) throw new Error("Unexpected Full CI API path");
+    const res = await fetchImpl("https://api.github.com" + path, {
+      headers: {
+        Authorization: "Bearer " + token,
+        Accept: "application/vnd.github+json",
+        "X-GitHub-Api-Version": "2022-11-28",
+        "User-Agent": "audio-lens-ci-proof",
+      },
+    });
+    if (!res.ok) throw new Error("Full CI Jobs API HTTP " + res.status);
+    return res.json();
+  };
+}
+
+export function verifiedRun(raw, result) {
+  if (result.outcome === "verified") return raw;
+  // Never allow unknown/legacy proof to be promoted to a successful run.
+  return { ...raw, conclusion: result.outcome === "legacy" ? "neutral" : "failure" };
+}

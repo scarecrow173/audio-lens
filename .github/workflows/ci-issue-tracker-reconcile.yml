@@ -6,7 +6,7 @@ name: ci-issue-tracker-reconcile
 # GitHub's anti-recursion rule fires no downstream workflow_run event on
 # its completion, so bot failures never file and bot successes never
 # close. This second entry runs the SAME shared evaluator
-# (.ci-shared/ruviform/ci/tracker/tracker.mjs --reconcile) on a schedule
+# (tools/ci/tracker.mjs --reconcile) on a schedule
 # and on demand: it ignores every event path and reconciles purely from
 # the authoritative `ci` run list for main plus stored marker state, so a
 # lost notification self-heals instead of depending on an event that
@@ -124,13 +124,16 @@ jobs:
       - name: Self-test shared tracker evaluator
         run: mise exec -- node --test .ci-shared/ruviform/ci/tracker/
 
+      - name: Self-test AudioLens Full CI proof
+        run: mise exec -- node --test tools/ci/*.test.mjs
+
       - name: Reconcile authoritative run history and update failure issue
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           # Deliberately NO TRACKER_EVENT_PATH: --reconcile never reads an
           # event payload (the ambient GITHUB_EVENT_PATH the runner always
           # sets is ignored by design — mode separation is explicit).
-        run: mise exec -- node .ci-shared/ruviform/ci/tracker/tracker.mjs --reconcile --report ci-issue-tracker-report.json
+        run: mise exec -- node tools/ci/tracker.mjs --reconcile --report ci-issue-tracker-report.json
 
       - name: Upload tracker report
         if: always()

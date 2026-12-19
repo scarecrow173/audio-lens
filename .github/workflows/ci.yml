@@ -9,25 +9,12 @@ name: ci
 # 判定 SHA を expected_sha として dispatch)または手動 dispatch で
 # 実行する。
 #
-# 集約責務は最終 job `ci-summary` に統一: 必要な自動 job 全件を
-# `always()` で待ち、success 以外(failure/cancelled/skipped/
-# NotRun/unknown)を全て run 失敗にする fail-closed 判定。
-# macOS legs の失敗/未完了も Full CI 全体の失敗/未完了となる。
-#
-# check 名 `summary` の job は旧 Required context `summary` の互換
-# gate として維持する(Required 空の現在は redundant だが、撤去
-# 条件は `ci-summary` の Required 化であり未達成 — issue-158
-# design の延期項目)。失敗追跡は ci-issue-tracker.yml
-# (workflow_run、ユーザー dispatch のみ観測)と
-# ci-issue-tracker-reconcile.yml(schedule/manual、権威履歴
-# reconcile)の 2 入口が担う。
-#
-# workflow_dispatch は inputs.expected_sha(必須・40 hex)を持ち、
-# expected-sha job が全 run で checkout HEAD との一致を無条件照合
-# する — Daily Scheduler が「判定した SHA」と dispatch を結ぶ
-# 契約(判定 SHA ≠ 実測 SHA を証跡なしに通さない)。trigger を
-# 誤って再導入しても expected_sha を持たない event run は照合で
-# 即失敗する。
+# Full CI の判定に別の集約ジョブは使わない。Daily/Tracker は Jobs API
+# で対象 SHA・試行・全 OS-L1 ジョブと checkout 証明を確認する。
+# `summary` は既存の macOS 非含有互換コンテキストのまま。
+# `gui-real` は実 Window を動かさないため、常に NotRun の証跡のみ。
+# workflow_dispatch には inputs.expected_sha (必須、40 hex) を与える。
+# checkout した各ジョブが実 HEAD・event SHA・expected_sha を照合する。
 #
 # Ruviform Git 依存のアクセス経路(ruviform-access job が解決):
 # - deploy_key: secret RUVIFORM_DEPLOY_KEY 設定済み → read-only
@@ -36,8 +23,7 @@ name: ci
 # - anonymous: secret 未設定かつ匿名 HTTPS で read 可能(public) →
 #   秘密を一切使わない(最小権限 = 秘密を持たない)。
 # - unavailable: 両方不可 → 下流 job の gate step が ::error:: で明示
-#   失敗する。not-run を pass と偽らない(全 lane not-run や
-#   cancelled は ci-summary job が run を失敗にする)。
+#   失敗する。未実行や skip を合格扱いしない。
 #
 # mise ツールは CI 実行に必要なものだけを --locked で scope する
 # (開発ツールの apm/pipx:serena-agent は activate しない)。
@@ -46,7 +32,7 @@ name: ci
 # gpui-verify} の composite action が単一定義を持ち、
 # ubuntu/windows legs と macOS leg が共有する。
 #
-# 構造契約(trigger・job 集合・needs・ci-summary/summary 分離・
+# 構造契約(trigger・job 集合・needs・checkout 照合・
 # 選択実行機構の不在)は tools/check-ci-workflow.mjs が検査する
 # (prek hook 経由で hygiene job が全 run で実施する)。
 
@@ -74,42 +60,23 @@ env:
   # MISE_ENV=ci は Cargo ci Profile / CARGO_INCREMENTAL=0 の選択に使う。
   MISE_ENV: ci
   CARGO_INCREMENTAL: "0"
+  CI_EVENT_SHA: ${{ github.sha }}
+  CI_EXPECTED_SHA: ${{ inputs.expected_sha }}
 
 jobs:
-  # workflow_dispatch の判定 SHA 契約(Issue #158)。起動入口が
-  # dispatch のみのため全 run で無条件照合する — checkout した
-  # revision が inputs.expected_sha と一致しない run を即失敗に
-  # する。全検証 job が needs するため、不一致 run は lane 全 skip
-  # + ci-summary fail で閉じる(lane 実行コストを掛けず
-  # fail-closed)。
+  # SHA が違う run は下流の実行前に失敗させる。
   expected-sha:
     name: expected-sha
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository (dispatch SHA guard)
         uses: actions/checkout@v7.0.1
+        with:
+          ref: ${{ github.sha }}
 
-      - name: Verify checked-out revision matches expected_sha
+      - name: Verify actual checkout SHA (v1)
         shell: bash
-        env:
-          EXPECTED: ${{ github.event.inputs.expected_sha }}
-        run: |
-          set -euo pipefail
-          if ! [[ "$EXPECTED" =~ ^[0-9a-f]{40}$ ]]; then
-            echo "::error::expected_sha input must be a 40-hex commit SHA (got: '$EXPECTED')"
-            exit 1
-          fi
-          actual="$(git rev-parse HEAD)"
-          if [ "$actual" != "$EXPECTED" ]; then
-            echo "::error::expected_sha mismatch — 判定 SHA=$EXPECTED だが checkout HEAD=$actual(判定後に ref が更新された可能性)"
-            exit 1
-          fi
-          {
-            echo "## expected_sha contract — OK"
-            echo ""
-            echo "- expected_sha (dispatch input): \`$EXPECTED\`"
-            echo "- checkout HEAD: \`$actual\`"
-          } >> "$GITHUB_STEP_SUMMARY"
+        run: bash tools/ci/check-checkout.sh
 
   # secret は job `if:` で参照できないため、preflight job で access
   # mode を解決して output 経由で下流へ渡す(consumer-verify と同型)。
@@ -147,6 +114,12 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7.0.1
+        with:
+          ref: ${{ github.sha }}
+
+      - name: Verify actual checkout SHA (v1)
+        shell: bash
+        run: bash tools/ci/check-checkout.sh
 
       - name: Set up mise
         uses: jdx/mise-action@v5.2.0
@@ -165,7 +138,7 @@ jobs:
   # .github/actions/verify (composite)が ubuntu/windows legs と
   # verify-macos の macOS leg で共有する単一定義。
   # expected-sha(判定 SHA 不一致)・ruviform-access(依存解決不能)
-  # 失敗時は skip(ci-summary が fail-closed で拾う)。
+  # 失敗時は skip し、Daily/Tracker は検証済みとは扱わない。
   verify:
     name: verify (${{ matrix.os }})
     needs: [ruviform-access, expected-sha]
@@ -184,7 +157,12 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v7.0.1
         with:
+          ref: ${{ github.sha }}
           lfs: true
+
+      - name: Verify actual checkout SHA (v1)
+        shell: bash
+        run: bash tools/ci/check-checkout.sh
 
       - name: verify lane
         id: lane
@@ -198,8 +176,7 @@ jobs:
   # verify の macOS leg(verify と同一 step 本体を macos-latest で
   # 実行)。Required `summary` の needs には含めない — macOS runner
   # 逼迫時も Required gate は本 job を待たない(#157 の性質維持)。
-  # Full CI verdict の `ci-summary` は needs に含め、macOS の失敗/
-  # 未完了を Full CI 全体の失敗/未完了とする。
+  # Full CI の macOS OS-L1 に必要。
   verify-macos:
     name: verify (macos-latest)
     needs: [ruviform-access, expected-sha]
@@ -211,7 +188,12 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v7.0.1
         with:
+          ref: ${{ github.sha }}
           lfs: true
+
+      - name: Verify actual checkout SHA (v1)
+        shell: bash
+        run: bash tools/ci/check-checkout.sh
 
       - name: verify lane
         id: lane
@@ -240,6 +222,12 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7.0.1
+        with:
+          ref: ${{ github.sha }}
+
+      - name: Verify actual checkout SHA (v1)
+        shell: bash
+        run: bash tools/ci/check-checkout.sh
 
       - name: ui-verify lane
         id: lane
@@ -250,7 +238,7 @@ jobs:
           deploy_key: ${{ secrets.RUVIFORM_DEPLOY_KEY }}
 
   # ui-verify の macOS leg(verify-macos と同構造 — Required
-  # `summary` の needs に含めず、`ci-summary` が集約する)。
+  # `summary` の scope には含めないが Full CI の OS-L1 に必要)。
   ui-verify-macos:
     name: ui-verify (macos-latest)
     needs: [ruviform-access, expected-sha]
@@ -261,6 +249,12 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7.0.1
+        with:
+          ref: ${{ github.sha }}
+
+      - name: Verify actual checkout SHA (v1)
+        shell: bash
+        run: bash tools/ci/check-checkout.sh
 
       - name: ui-verify lane
         id: lane
@@ -292,6 +286,12 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7.0.1
+        with:
+          ref: ${{ github.sha }}
+
+      - name: Verify actual checkout SHA (v1)
+        shell: bash
+        run: bash tools/ci/check-checkout.sh
 
       - name: gpui-verify lane
         id: lane
@@ -303,7 +303,7 @@ jobs:
           sccache_disable: ${{ vars.CI_SCCACHE_DISABLE }}
 
   # gpui-verify の macOS leg(verify-macos と同構造 — Required
-  # `summary` の needs に含めず、`ci-summary` が集約する)。
+  # `summary` の scope には含めないが Full CI の OS-L1 に必要)。
   gpui-verify-macos:
     name: gpui-verify (macos-latest)
     needs: [ruviform-access, expected-sha]
@@ -314,6 +314,12 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7.0.1
+        with:
+          ref: ${{ github.sha }}
+
+      - name: Verify actual checkout SHA (v1)
+        shell: bash
+        run: bash tools/ci/check-checkout.sh
 
       - name: gpui-verify lane
         id: lane
@@ -351,110 +357,7 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
           echo "status=not_run" >> "$GITHUB_OUTPUT"
 
-  # Full CI verdict(Issue #158 / Ruviform #365 共通契約)。必要な
-  # 自動 job 全件を `always()` で待ち、success 以外(failure/
-  # cancelled/skipped/NotRun/unknown)を全て run 失敗にする
-  # fail-closed 集約。旧 `summary`(期待集合照合)と旧
-  # `macos-summary`(macOS lane 記録)の集約責務を統一したもの —
-  # macOS legs の失敗/未完了も Full CI 全体の失敗/未完了となる
-  # (leg 滞留中は本 check が Pending のまま残り、未実行を成功に
-  # 変換しない)。
-  ci-summary:
-    name: ci-summary
-    needs: [expected-sha, ruviform-access, hygiene, verify, verify-macos, ui-verify, ui-verify-macos, gpui-verify, gpui-verify-macos, gui-real]
-    if: always()
-    runs-on: ubuntu-latest
-    steps:
-      # dispatch input は always() 実行下でも未検証のまま到達し得る
-      # (expected-sha job が拒否しても本 job は走る)ため、run 本文へ
-      # 式展開せず env 経由で値としてのみ扱う。
-      - name: Aggregate lane evidence
-        shell: bash
-        env:
-          EXPECTED_SHA_INPUT: ${{ github.event.inputs.expected_sha }}
-        run: |
-          set -uo pipefail
-          {
-            echo "# Full CI evidence — ${{ github.ref_name }} @ ${{ github.sha }}"
-            echo ""
-            echo "- event: ${{ github.event_name }}"
-            echo "- expected_sha (dispatch input): ${EXPECTED_SHA_INPUT:-n/a (non-dispatch event)}"
-            echo "- access mode: ${{ needs.ruviform-access.outputs.mode || 'unknown' }}"
-            echo "- ruviform resolved SHA: ${{ needs.verify.outputs.resolved_sha || needs.verify-macos.outputs.resolved_sha || needs.ui-verify.outputs.resolved_sha || needs.ui-verify-macos.outputs.resolved_sha || needs.gpui-verify.outputs.resolved_sha || needs.gpui-verify-macos.outputs.resolved_sha || 'unresolved' }}"
-            echo "- run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
-            echo "- 実 GUI/Window 自動試験: not run(runner は pin cbcc8343 で接続済み。opt-in/interactive session 実走待ち。実機未検証)"
-            echo ""
-            echo "| lane | OS | 結果 |"
-            echo "|---|---|---|"
-            echo "| expected-sha | ubuntu-latest | ${{ needs.expected-sha.result }} |"
-            echo "| ruviform-access | ubuntu-latest | ${{ needs.ruviform-access.result }} |"
-            echo "| hygiene | ubuntu-latest | ${{ needs.hygiene.result }} |"
-            echo "| verify | ubuntu-latest / windows-latest | ${{ needs.verify.result }} |"
-            echo "| verify | macos-latest | ${{ needs.verify-macos.result }} |"
-            echo "| ui-verify | ubuntu-latest / windows-latest | ${{ needs.ui-verify.result }} |"
-            echo "| ui-verify | macos-latest | ${{ needs.ui-verify-macos.result }} |"
-            echo "| gpui-verify | ubuntu-latest / windows-latest | ${{ needs.gpui-verify.result }} |"
-            echo "| gpui-verify | macos-latest | ${{ needs.gpui-verify-macos.result }} |"
-            echo "| gui-real | ubuntu-latest | ${{ needs.gui-real.result }} (status=${{ needs.gui-real.outputs.status || 'not_run' }}) |"
-            echo ""
-            echo "検証範囲: Golden/LFS/Export/全回帰=test-full(verify), CLI headless=verify(al-cli build + check-cli-headless), UI=ui-verify(vendor 整合+tsc+happy-dom), GPUI=gpui-verify(al-gui gpui-test + al-desktop bin、OS-L1 headless), 実 GUI=gui-real(not_run placeholder)"
-          } >> "$GITHUB_STEP_SUMMARY"
-
-      # 失敗時の Owner 切り分け指針(レポート形式の固定部)。
-      - name: Owner triage guidance
-        if: needs.expected-sha.result != 'success' || needs.ruviform-access.result != 'success' || needs.hygiene.result != 'success' || needs.verify.result != 'success' || needs.verify-macos.result != 'success' || needs.ui-verify.result != 'success' || needs.ui-verify-macos.result != 'success' || needs.gpui-verify.result != 'success' || needs.gpui-verify-macos.result != 'success'
-        shell: bash
-        run: |
-          {
-            echo "## Owner 切り分け"
-            echo ""
-            echo "- expected-sha 失敗 → dispatch の判定 SHA と checkout revision の不一致(ref が判定後に更新された)。最新 SHA で dispatch し直す。"
-            echo "- Rust check/lint/test/Golden/Export 失敗 → まず Consumer(AudioLens)側の回帰として切り分ける。Ruviform pin 更新直後のみの失敗は Ruviform 側の可能性として cross-consumer 再実測を [ruviform #294](https://github.com/scarecrow173/ruviform/issues/294) へ報告"
-            echo "- al-cli Export 系の失敗 → 既知 Issue [#141](https://github.com/scarecrow173/audio-lens/issues/141) を参照(本 CI は修正を担わない)"
-            echo "- dep access/fetch 失敗 → repo visibility / read-only Deploy Key (RUVIFORM_DEPLOY_KEY) の登録を確認"
-            echo "- ui-verify で REV 不一致 → sync-ui-deps 未実行または pin ずれ(Consumer 側)"
-            echo "- macOS leg の失敗/滞留 → Full CI 全体の失敗/未完了。候補 SHA で macOS 各ジョブと ci-summary が成功するまで、macOS 対応を表明しない"
-            echo "- gpui-verify 失敗 → al-gui gpui-test feature または al-desktop bin の OS-L1 回帰(Consumer 側)。Linux のみ deps 不足なら action の apt 群を確認"
-          } >> "$GITHUB_STEP_SUMMARY"
-
-      # fail-closed 判定: needs 全 job の result が success のときのみ
-      # run を成功にする。skipped(上流失敗/未実行)・cancelled・
-      # unknown も Pass にしない。
-      - name: Enforce fail-closed gate
-        shell: bash
-        run: |
-          set -uo pipefail
-          fail=0
-          for pair in \
-            "expected-sha:${{ needs.expected-sha.result }}" \
-            "ruviform-access:${{ needs.ruviform-access.result }}" \
-            "hygiene:${{ needs.hygiene.result }}" \
-            "verify:${{ needs.verify.result }}" \
-            "verify-macos:${{ needs.verify-macos.result }}" \
-            "ui-verify:${{ needs.ui-verify.result }}" \
-            "ui-verify-macos:${{ needs.ui-verify-macos.result }}" \
-            "gpui-verify:${{ needs.gpui-verify.result }}" \
-            "gpui-verify-macos:${{ needs.gpui-verify-macos.result }}" \
-            "gui-real:${{ needs.gui-real.result }}"; do
-            lane="${pair%%:*}"; res="${pair##*:}"
-            if [ "$res" != "success" ]; then
-              echo "::error::job $lane result=$res — Full CI は全必要 job の success のみを Pass とする(failure/cancelled/skipped/NotRun/unknown は不可)"
-              fail=1
-            fi
-          done
-          if [ "$fail" = "1" ]; then
-            exit 1
-          fi
-          echo "ci-summary: 全必要 job success — Full CI pass (gui-real は not_run 証跡として記録済み)"
-
-  # Required context `summary` 互換 gate。`main-checkstatus`
-  # Ruleset が Required とする check 名 `summary` を継続発行する。
-  # 判定範囲は #157 と同じ macOS 非含有 scope — macOS legs は
-  # needs に含めず、macOS runner 逼迫で Required gate が滞留
-  # しない(Full CI verdict は `ci-summary` が担う)。Full CI 化で
-  # 期待集合照合は撤去し、needs 全 job の success のみを要求する
-  # 単純 fail-closed。`ci-summary` が Required 化された後に本 job
-  # は撤去する(最終段階)。
+  # 既存の互換コンテキスト。Full CI の判定・証跡には使わない。
   summary:
     name: summary
     needs: [expected-sha, ruviform-access, hygiene, verify, ui-verify, gpui-verify, gui-real]
@@ -468,8 +371,7 @@ jobs:
           {
             echo "# Required gate evidence — ${{ github.ref_name }} @ ${{ github.sha }}"
             echo ""
-            echo "- 本 check は Ruleset Required context \`summary\` — 判定範囲は macOS 非含有 scope(#157 維持)"
-            echo "- Full CI verdict(macOS 込み fail-closed)は \`ci-summary\` check / run を参照"
+            echo "- 既存互換コンテキストのみ。macOS を含む確認は Jobs 一覧と Daily/Tracker の結果を参照"
             echo "- access mode: ${{ needs.ruviform-access.outputs.mode || 'unknown' }}"
             echo "- ruviform resolved SHA: ${{ needs.verify.outputs.resolved_sha || needs.ui-verify.outputs.resolved_sha || needs.gpui-verify.outputs.resolved_sha || 'unresolved' }}"
             echo "- run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
@@ -483,7 +385,7 @@ jobs:
             echo "| ui-verify | ubuntu-latest / windows-latest | ${{ needs.ui-verify.result }} |"
             echo "| gpui-verify | ubuntu-latest / windows-latest | ${{ needs.gpui-verify.result }} |"
             echo "| gui-real | ubuntu-latest | ${{ needs.gui-real.result }} (status=${{ needs.gui-real.outputs.status || 'not_run' }}) |"
-            echo "| verify / ui-verify / gpui-verify | macos-latest | 判定対象外 | \`ci-summary\` が集約(Full CI verdict) |"
+            echo "| verify / ui-verify / gpui-verify | macos-latest | 判定対象外 | Full CI 側の Jobs 一覧を参照 |"
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Enforce required-gate
@@ -508,4 +410,4 @@ jobs:
           if [ "$fail" = "1" ]; then
             exit 1
           fi
-          echo "summary: required-gate scope の全 job success — pass(macOS legs は ci-summary が判定)"
+          echo "summary: required-gate scope の全 job success — pass (compatibility scope; not a Full CI verdict)"

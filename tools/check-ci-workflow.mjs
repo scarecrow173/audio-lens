@@ -10,13 +10,12 @@
 // - job 集合は固定: expected-sha, ruviform-access, hygiene,
 //   verify, verify-macos, ui-verify, ui-verify-macos,
 //   gpui-verify, gpui-verify-macos, gui-real,
-//   ci-summary, summary(追加・削除・rename は契約違反)。
+//   summary(追加・削除・rename は契約違反)。
 // - lane jobs は needs: [ruviform-access, expected-sha] で
 //   両 preflight の success を `if:` に課す(常時実行)。
 // - expected-sha job は全 run で expected_sha を無条件照合する
 //   (github.event_name を参照する if: を持たない)。
-// - ci-summary は全 job を needs して `if: always()` —
-//   Full CI verdict。macOS legs を含む。
+// - 実際に checkout する各 job は Full CI SHA 証明 step を実行する。
 // - summary は macOS legs を含まない needs + `if: always()` —
 //   Ruleset Required context `summary` の互換 gate(#157 の
 //   macOS 非含有 scope 維持。gpui-verify は非 macOS lane と
@@ -35,6 +34,7 @@
 
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { CHECKOUT_STEP, GUI_NOT_RUN_STEP } from "./ci/proof.mjs";
 
 const WORKFLOW = resolve(".github/workflows/ci.yml");
 const path = resolve(process.argv[2] ?? WORKFLOW);
@@ -158,7 +158,7 @@ for (const token of [
 }
 
 // --- 未検証入力の run 本文への式展開禁止 -----------------------------------
-// ci-summary は `if: always()` のため expected-sha job が dispatch
+// summary は `if: always()` のため expected-sha job が dispatch
 // input を拒否しても実行される。github.event.inputs.* を run 本文へ
 // 式展開すると、引用符等を含む入力が shell コードとして解釈され得る
 // (env 値として渡せば shell にはデータとしてのみ到達する)。
@@ -193,7 +193,7 @@ function runBodies() {
 
 for (const body of runBodies()) {
   check(
-    !/github\.event\.inputs\./.test(body),
+    !/(?:github\.event\.inputs|\binputs)\./.test(body),
     "run 本文へ github.event.inputs.* を式展開している(未検証入力が shell コードとして解釈され得る。env 経由で値として渡すこと)",
   );
 }
@@ -214,7 +214,6 @@ const EXPECTED_JOBS = [
   "gpui-verify",
   "gpui-verify-macos",
   "gui-real",
-  "ci-summary",
   "summary",
 ];
 
@@ -254,20 +253,20 @@ if (jobs) {
     );
   }
 
-  // expected-sha: dispatch 照合 step の存在 + 無条件実行(dispatch
-  // 専用下で event 分岐を持つと照合が no-op 化し得るため禁止)
-  const es = jobs.get("expected-sha");
-  if (es) {
-    const b = blockText(es);
-    check(
-      b.includes("git rev-parse HEAD") && b.includes("expected_sha"),
-      "job expected-sha: checkout revision と expected_sha の照合 step が無い",
-    );
-    check(
-      !b.includes("github.event_name"),
-      "job expected-sha: github.event_name を参照している(dispatch 専用下では全 run が無条件照合する)",
-    );
+  // Jobs API が同じ名前を要求する。途中の gate や continue-on-error で証明を偽らない。
+  for (const name of ["expected-sha", "hygiene", ...LANES]) {
+    const block = jobs.get(name);
+    if (!block) continue;
+    const b = blockText(block);
+    const proof = b.split("\n").filter((l) => l.includes("- name: " + CHECKOUT_STEP));
+    check(proof.length === 1 &&
+      b.includes("          ref: ${{ github.sha }}") &&
+      b.includes("      - name: " + CHECKOUT_STEP + "\n        shell: bash\n        run: bash tools/ci/check-checkout.sh\n") &&
+      !/continue-on-error/.test(b),
+      `job ${name}: exact checkout + unconditional SHA proof must precede validation`);
   }
+  check(codeText.includes("  CI_EVENT_SHA: ${{ github.sha }}") &&
+    codeText.includes("  CI_EXPECTED_SHA: ${{ inputs.expected_sha }}"), "checkout proof: exact input wiring is missing");
 
   // hygiene: expected-sha を needs(prek --all-files は既存維持)
   const hy = jobs.get("hygiene");
@@ -287,40 +286,8 @@ if (jobs) {
   const gr = jobs.get("gui-real");
   if (gr) {
     check(
-      blockText(gr).includes("status=not_run") || blockText(gr).includes("not run"),
+      blockText(gr).includes("- name: " + GUI_NOT_RUN_STEP) && blockText(gr).includes("status=not_run"),
       "job gui-real: not_run 証跡出力が無い",
-    );
-  }
-
-  // ci-summary: 全 job needs + always() + check 名
-  const CISUMMARY_NEEDS = [
-    "expected-sha",
-    "ruviform-access",
-    "hygiene",
-    "verify",
-    "verify-macos",
-    "ui-verify",
-    "ui-verify-macos",
-    "gpui-verify",
-    "gpui-verify-macos",
-    "gui-real",
-  ];
-  const cs = jobs.get("ci-summary");
-  if (cs) {
-    const needs = jobNeeds(cs);
-    check(
-      !!needs &&
-        needs.length === CISUMMARY_NEEDS.length &&
-        CISUMMARY_NEEDS.every((n) => needs.includes(n)),
-      `job ci-summary: needs が全必要 job を含まない(actual: ${needs ? needs.join(",") : "none"})`,
-    );
-    check(
-      /^\s*if:\s*always\(\)\s*$/m.test(blockText(cs)),
-      "job ci-summary: `if: always()` が無い(完走しないと fail-closed にならない)",
-    );
-    check(
-      /^\s*name:\s*ci-summary\s*$/m.test(blockText(cs)),
-      "job ci-summary: `name: ci-summary` が無い(check context 契約)",
     );
   }
 

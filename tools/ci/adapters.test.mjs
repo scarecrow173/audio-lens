@@ -1,0 +1,73 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import * as daily from "../../.ci-shared/ruviform/ci/daily/decide.mjs";
+import * as tracker from "../../.ci-shared/ruviform/ci/tracker/tracker.mjs";
+import { prepareTracker, withDailyProof } from "./adapters.mjs";
+
+const repo = "test/repo";
+const sha = "b".repeat(40);
+const rows = (n, conclusion) => ({
+  id: n, run_attempt: 1, head_branch: "main", head_sha: sha, status: "completed", conclusion,
+  event: "workflow_dispatch", name: "ci", path: ".github/workflows/ci.yml",
+  head_repository: { full_name: repo },
+  html_url: "https://github.com/" + repo + "/actions/runs/" + n,
+  created_at: "2026-05-01T10:00:0" + n + "Z", updated_at: "2026-05-01T10:01:0" + n + "Z",
+  actor: { login: "user" }, triggering_actor: { login: "user" },
+});
+const proof = (outcome) => ({ outcome, jobs: [], realGui: "not_run",
+  reasons: outcome === "verified" ? [] : ["required checkout proof missing"] });
+
+test("actual Daily execute only skips an attested successful candidate", async () => {
+  for (const [outcome, want] of [["verified", "skip-verified"], ["failure", "dry-run"], ["legacy", "dry-run"], ["error", "error"]]) {
+    const client = daily.createFixtureClient({ refReads: [sha], runs: [rows(1, "success")] });
+    const cfg = { mainRef: "main", workflow: "ci.yml", maxAutoDispatches: 2, maxPages: 10, maxRechecks: 2,
+      dryRun: true, repo, now: () => "2026-05-01T10:02:00Z" };
+    const result = await daily.execute({ ...cfg, client: withDailyProof(client, {
+      cfg, decide: daily.decide, observations: new Map(), read: async () => {
+        if (outcome === "error") throw new Error("HTTP 429");
+        return proof(outcome);
+      },
+    }) });
+    assert.equal(result.outcome, want);
+  }
+});
+
+function trackerClient(raw, opened = []) {
+  const calls = [];
+  return {
+    calls,
+    ensureLabel: async () => {},
+    getRunHistory: async () => raw,
+    listOpenIssues: async () => opened,
+    compareCommits: async () => "identical",
+    getBranchHead: async () => ({ sha }),
+    createIssue: async ({ body }) => { calls.push("create"); return { number: 513, body }; },
+    updateIssue: async () => { calls.push("update"); },
+    addComment: async () => { calls.push("resolution-comment"); },
+    closeIssue: async () => { calls.push("close"); },
+  };
+}
+
+test("actual Tracker does not close existing issue on a legacy or broken proof; attested recovery does", async () => {
+  const old = rows(1, "failure");
+  const scope = tracker.defaultScope(repo);
+  const checks = [];
+  const run = async (history, read, opened = [], event = null) => {
+    const client = trackerClient(history, opened);
+    const reconcile = event == null;
+    const payload = reconcile ? null : { action: "completed", workflow_run: event };
+    const guarded = await prepareTracker({ client, scope, payload, reconcile, shared: tracker,
+      read, observations: new Map() });
+    const result = await tracker.run({ ...guarded, scope, reconcile });
+    if (result.actions.find((a) => a.type === "create")) checks.push(result.actions.find((a) => a.type === "create").state);
+    return client.calls;
+  };
+  assert.deepEqual(await run([old], async () => proof("failure")), ["create"]);
+  const open = [{ number: 513, body: tracker.renderBody(scope, checks[0]) }];
+  const success = rows(2, "success");
+  for (const result of ["legacy", "failure"]) {
+    assert.ok(!(await run([old, success], async (r) => proof(r.id === 2 ? result : "failure"), open, success)).includes("close"));
+  }
+  await assert.rejects(run([old, success], async () => { throw new Error("HTTP 429"); }, open), /429/);
+  assert.ok((await run([old, success], async (r) => proof(r.id === 2 ? "verified" : "failure"), open)).includes("close"));
+});
