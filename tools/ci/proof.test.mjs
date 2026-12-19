@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
-import { execFileSync, spawnSync } from "node:child_process";
-import { mkdtempSync, rmSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
@@ -46,38 +46,40 @@ const apiRun = (r) => ({
 });
 const page = (jobs) => ({ total_count: jobs.length, jobs });
 
-test("actual git HEAD matches mandatory event and expected SHAs", (t) => {
+test("each checkout gate uses the fixed shared action and strict proof inputs", (t) => {
   const dir = mkdtempSync(join(tmpdir(), "al-ci-sha-"));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
-  const git = (...args) => execFileSync("git", args, { cwd: dir, encoding: "utf8" }).trim();
-  git("init", "-q");
-  git(
-    "-c",
-    "user.name=Fixture",
-    "-c",
-    "user.email=fixture@example.invalid",
-    "commit",
-    "--allow-empty",
-    "-qm",
-    "candidate",
-  );
-  const head = git("rev-parse", "HEAD");
-  const cmd = fileURLToPath(new URL("./check-checkout.sh", import.meta.url));
-  const run = (event, expected) =>
-    spawnSync("bash", [cmd], {
-      cwd: dir,
-      env: { ...process.env, CI_EVENT_SHA: event, CI_EXPECTED_SHA: expected },
-      encoding: "utf8",
-    });
-  assert.equal(run(head, head).status, 0);
-  for (const [a, b] of [
-    [head, ""],
-    ["", head],
-    [head, SHA],
-    [SHA, head],
-    [head, "not-a-sha"],
+  const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
+  const check = fileURLToPath(new URL("../check-ci-workflow.mjs", import.meta.url));
+  const workflow = read("../../.github/workflows/ci.yml");
+  const fixture = join(dir, "workflow.yml");
+  const run = (yaml) => {
+    writeFileSync(fixture, yaml);
+    return spawnSync(process.execPath, [check, fixture], { encoding: "utf8" });
+  };
+  assert.equal(run(workflow).status, 0);
+  const replacements = [
+    [/@5ba588fb775872704349a9bc9fa64fa353f0e487/, "@main"],
+    [/expected-required: 'false'/, "expected-required: 'true'"],
+    [/expected-sha: \$\{\{ inputs\.expected_sha \}\}/, "expected-sha: ''"],
+    [/event-sha: \$\{\{ github\.sha \}\}/, "event-sha: ''"],
+    [/expected-required: 'false'/, "expected-required: 'false'\n        if: false"],
+  ];
+  for (const [pattern, replacement] of replacements) {
+    const result = run(workflow.replace(pattern, replacement));
+    assert.equal(result.status, 1);
+    assert.match(result.stderr, /unconditional SHA proof/);
+  }
+  for (const [before, after] of [
+    ["required: false", "required: true"],
+    ["type: string", "type: boolean"],
+    ["type: string", "type: string\n        default: main"],
+    ["required: false", "required: true\n      other_input:\n        required: false"],
+    ["      expected_sha:", "      other_input:"],
   ]) {
-    assert.equal(run(a, b).status, 1);
+    const result = run(workflow.replace(before, after));
+    assert.equal(result.status, 1);
+    assert.match(result.stderr, /expected_sha must be an optional string/);
   }
 });
 
