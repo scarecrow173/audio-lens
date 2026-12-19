@@ -10,7 +10,7 @@ use std::rc::Rc;
 use al_core::{JobId, StageKind, StageStatus};
 use al_service::dataset::{DatasetSession, FeatureQuery};
 use al_service::jobs::{JobService, RunControl, RunSpec};
-use al_service::{ServiceError, parse_input_spec, parse_stage};
+use al_service::{ServiceError, parse_input_parts, parse_input_spec, parse_stage};
 use ruviform_viz::source::WaveformSource;
 
 fn temp_dir(tag: &str) -> PathBuf {
@@ -342,6 +342,21 @@ fn parse_stage_and_input_spec_round_trip() {
     assert_eq!(input.role, al_core::InputRole::CaptureBug);
     assert!(parse_input_spec("badrole:/tmp/x.wav").is_err());
     assert!(parse_input_spec("no-separator").is_err());
+}
+
+#[test]
+fn parse_input_parts_rejects_delimiter_injection_and_keeps_drive_letter_paths() {
+    // `capture_bug:C` + `\x.wav` を連結すると `capture_bug:C:\x.wav` となり、
+    // `<role>:<path>` parser では valid な入力に見える delimiter injection。
+    // 構造化された結合では role が serde vocabulary に無いため拒否される。
+    assert!(parse_input_parts("capture_bug:C", "\\x.wav").is_err());
+    assert!(parse_input_parts("capture_bug:capture_bug", "/tmp/x.wav").is_err());
+    assert!(parse_input_parts("badrole", "/tmp/x.wav").is_err());
+
+    // valid な role と drive-letter を含む path は変化せず通る。
+    let input = parse_input_parts("capture_bug", "C:\\tmp\\x.wav").unwrap();
+    assert_eq!(input.role, al_core::InputRole::CaptureBug);
+    assert_eq!(input.path, std::path::PathBuf::from("C:\\tmp\\x.wav"));
 }
 
 #[test]

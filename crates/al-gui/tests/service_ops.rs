@@ -536,6 +536,51 @@ fn command_job_create_rejects_invalid_role_stage_input_id_and_incomplete_draft()
 }
 
 #[test]
+fn command_job_create_rejects_role_delimiter_injection_at_run_time() {
+    let dir = temp_dir("command-job-create-injection");
+    let base = dir.join("jobs");
+    let mut rt = service_runtime(&base);
+    // `capture_bug:C` + `\x.wav` を連結すると `capture_bug:C:\x.wav` となり、
+    // `<role>:<path>` parser には valid に見える delimiter injection。
+    // field 更新時点でも run 時点でも拒否されなければならない。
+    let err = call_err(
+        &mut rt,
+        "inj-role",
+        command::COMMAND_INTENT_OP,
+        form_input_command(0, "role", "capture_bug:C"),
+    );
+    assert!(
+        err.message.contains("unknown input role"),
+        "{}",
+        err.message
+    );
+    let data = call_ok(
+        &mut rt,
+        "inj-path",
+        command::COMMAND_INTENT_OP,
+        form_input_command(0, "path", "\\x.wav"),
+    );
+    assert_eq!(data["status"], "applied");
+    let err = call_err(
+        &mut rt,
+        "inj-run",
+        command::COMMAND_INTENT_OP,
+        form_command(
+            command::JOB_CREATE_RUN_KEY,
+            command::ACTION_JOB_CREATE_RUN,
+            json!(null),
+        ),
+    );
+    assert!(
+        err.message.contains("unknown input role"),
+        "the injected role must not run: {}",
+        err.message
+    );
+
+    std::fs::remove_dir_all(&dir).ok();
+}
+
+#[test]
 fn job_create_run_rejects_a_second_run_until_the_job_spec_is_released() {
     let dir = temp_dir("command-job-create-double-run");
     let base = dir.join("jobs");

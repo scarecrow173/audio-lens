@@ -9,7 +9,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 
 use al_service::dataset::{DatasetSession, FeatureQuery};
 use al_service::jobs::{JobService, RunControl, RunSpec};
-use al_service::{ServiceError, parse_input_spec, parse_stage};
+use al_service::{ServiceError, parse_input_parts, parse_stage};
 use ruviform_ui::VecDataSource;
 use ruviform_ui::behavior::CommandIntent;
 use ruviform_ui::ipc::{ErrorBody, codes};
@@ -221,7 +221,7 @@ impl AlGuiService {
                 .get("path")
                 .and_then(Value::as_str)
                 .ok_or_else(|| invalid("input requires path"))?;
-            let mut input = parse_input_spec(&format!("{role}:{path}")).map_err(invalid)?;
+            let mut input = parse_input_parts(role, path).map_err(invalid)?;
             if let Some(id) = raw.get("input_id").and_then(Value::as_str) {
                 input.input_id = al_core::InputId::parse(id)
                     .map_err(|e| invalid(format!("invalid input_id {id:?}: {e}")))?;

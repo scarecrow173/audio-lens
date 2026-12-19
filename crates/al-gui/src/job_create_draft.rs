@@ -8,7 +8,7 @@
 use std::collections::HashSet;
 
 use al_core::{InputId, InputRole, StageKind};
-use al_service::{parse_input_spec, parse_stage};
+use al_service::{parse_input_parts, parse_stage};
 use serde_json::{Value, json};
 
 /// フォームの stage 未入力時の既定: Ingest から Dataset まで。
@@ -178,7 +178,7 @@ impl JobCreateDraft {
             if input.role.is_empty() {
                 return Err(format!("input row {row} role is required"));
             }
-            parse_input_spec(&format!("{}:{}", input.role, input.path))?;
+            parse_input_parts(&input.role, &input.path)?;
             if input.input_id.is_empty() {
                 inputs.push(json!({
                     "role": input.role,
@@ -260,6 +260,26 @@ mod tests {
         draft.set_stages(" ingest, dataset ".to_string()).unwrap();
         assert!(draft.set_stages("ingest,nope".to_string()).is_err());
         assert!(draft.set_stages("ingest,,dataset".to_string()).is_err());
+    }
+
+    #[test]
+    fn role_delimiter_injection_cannot_run_and_drive_letter_paths_pass_through() {
+        // `capture_bug:C` + `\x.wav` は連結すると `capture_bug:C:\x.wav` として
+        // 解釈できてしまう delimiter injection。draft は role と path を
+        // 連結しないため、run_params は role 不正を正直に返す。
+        let mut draft = JobCreateDraft::default();
+        draft.set_path(0, "\\x.wav".to_string()).unwrap();
+        assert!(draft.set_role(0, "capture_bug:C".to_string()).is_err());
+        let err = draft.run_params().unwrap_err();
+        assert!(err.contains("unknown input role"), "{err}");
+
+        // valid な role と drive-letter を含む Windows path は変化せず通る。
+        let mut draft = JobCreateDraft::default();
+        draft.set_path(0, "C:\\media\\cap.wav".to_string()).unwrap();
+        draft.set_role(0, "capture_bug".to_string()).unwrap();
+        let params = draft.run_params().unwrap();
+        assert_eq!(params["inputs"][0]["path"], "C:\\media\\cap.wav");
+        assert_eq!(params["inputs"][0]["role"], "capture_bug");
     }
 
     #[test]

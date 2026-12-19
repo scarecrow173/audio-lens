@@ -16,6 +16,7 @@ pub use dataset::{DatasetSession, FeatureQuery};
 pub use error::ServiceError;
 pub use jobs::{JobInspection, JobService, JobSummary, RunControl, RunSpec};
 pub use pipeline::{
-    default_stage_kinds, make_stage, parse_input_spec, parse_stage, resolve_config,
+    default_stage_kinds, make_stage, parse_input_parts, parse_input_spec, parse_stage,
+    resolve_config,
 };
 pub use source::{DatasetSpectrum, DatasetWaveform};
