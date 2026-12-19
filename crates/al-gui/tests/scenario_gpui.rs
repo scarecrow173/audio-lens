@@ -98,18 +98,19 @@ fn gpui_desktop_jobs_scenario_passes_with_declared_capabilities() {
     assert_eq!(report.driver, ScenarioDriver::GpuiSimulated);
     assert_eq!(report.verdict, ScenarioVerdict::Pass);
     assert_eq!(report.verdict.lane_status(), "pass");
-    // GPUI adapter が正直に申告する能力は semantic + multi-window のみ。
-    // dispatch_input は hit-test を通らない semantic 注入であり、
-    // simulated pointer / real OS / pixel の証拠へ昇格しない。
+    // GPUI adapter が正直に申告する能力は semantic action/text entry +
+    // multi-window + measured toolkit input。dispatch_input は hit-test を通らない
+    // semantic 注入であり、real OS / pixel の証拠へ昇格しない。
     assert_eq!(
         report.capabilities,
         BTreeSet::from([
             ScenarioCapability::SemanticAction,
+            ScenarioCapability::SemanticTextEntry,
             ScenarioCapability::MultiWindow,
+            ScenarioCapability::SimulatedPointerOrKeyboard,
         ])
     );
     for absent in [
-        ScenarioCapability::SimulatedPointerOrKeyboard,
         ScenarioCapability::RealOsPointerOrKeyboard,
         ScenarioCapability::Ime,
         ScenarioCapability::VisualCapture,
@@ -266,7 +267,6 @@ fn gpui_unrunnable_items_report_unsupported_not_pass() {
 
     // pre-flight: GpuiSimulated が申告しない能力は Unsupported error。
     for capability in [
-        ScenarioCapability::SimulatedPointerOrKeyboard,
         ScenarioCapability::RealOsPointerOrKeyboard,
         ScenarioCapability::Ime,
         ScenarioCapability::VisualCapture,
