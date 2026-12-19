@@ -17,7 +17,7 @@ use std::collections::BTreeSet;
 use al_gui::command;
 use al_gui::theme;
 use al_gui::view::desktop::{RESUME_KEY, desktop_screen};
-use al_gui::view::run_screen::JOBS_KEY;
+use al_gui::view::run_screen::{JOBS_KEY, STAGES_KEY};
 use common::gpui_theme::{
     ProductThemeEvidence, ThemeFixture, ThemeMountEvidence, themed_view_mount,
     validate_light_dark_pair, validate_view_mount_theme,
@@ -35,7 +35,7 @@ use ruviform_ui::behavior::CommandIntent;
 use ruviform_ui::dock::ViewInstanceId;
 use ruviform_ui::view::{AttachEpochAllocator, ComponentKey, ViewHost, ViewSpec};
 use ruviform_ui::{LogicalSize, WindowId, WindowSpec};
-use ruviform_ui_gpui::{AppearanceThemes, GpuiGuiTest, ViewDrawn};
+use ruviform_ui_gpui::{AppearanceThemes, DrawnPlan, GpuiGuiTest, ViewDrawn};
 use ruviform_ui_test::golden::{BaselineStore, GoldenKey, GoldenVerdict};
 use ruviform_ui_test::{
     FakeGuiTest, GuiAction, ScenarioCapability, ScenarioDriver, ScenarioError, ScenarioTarget,
@@ -282,6 +282,53 @@ fn without_variable_job_ids(actions: &[CommandAction]) -> Vec<CommandAction> {
 /// redactions は長い文字列から先に適用する(部分一致の潰し合い防止)。
 type DrawnProjection = Vec<(String, String)>;
 
+/// stages table の duration_ms column だけを `<variable-number>` へ
+/// 正規化した Table projection。duration は壁時計依存で fixture 間に
+/// 再現しない可変値。それ以外の column・他の component の digit-only
+/// cell は一切正規化せず、そのまま比較対象に残す。column は header 名
+/// `duration_ms` で特定し、component key `stages` の table に限定する。
+fn table_projection(key: &str, header: &[String], rows: &[Vec<Option<String>>]) -> String {
+    let duration_columns: Vec<usize> = if key == STAGES_KEY {
+        header
+            .iter()
+            .enumerate()
+            .filter(|(_, column)| column.as_str() == "duration_ms")
+            .map(|(index, _)| index)
+            .collect()
+    } else {
+        Vec::new()
+    };
+    let cell = |index: usize, cell: &Option<String>| match cell {
+        Some(text)
+            if duration_columns.contains(&index)
+                && !text.is_empty()
+                && text.bytes().all(|b| b.is_ascii_digit()) =>
+        {
+            "Some(\"<variable-number>\")".to_string()
+        }
+        other => format!("{other:?}"),
+    };
+    let rows = rows
+        .iter()
+        .map(|row| {
+            row.iter()
+                .enumerate()
+                .map(|(index, c)| cell(index, c))
+                .collect::<Vec<_>>()
+                .join(", ")
+        })
+        .collect::<Vec<_>>()
+        .join("], [");
+    format!("Table {{ header: {header:?}, rows: [[{rows}]] }}")
+}
+
+fn plan_projection(key: &str, plan: &DrawnPlan) -> String {
+    match plan {
+        DrawnPlan::Table { header, rows } => table_projection(key, header, rows),
+        other => format!("{other:?}"),
+    }
+}
+
 fn drawn_plan_projection(drawn: &ViewDrawn, redactions: &[(String, String)]) -> DrawnProjection {
     let mut ordered: Vec<&(String, String)> = redactions.iter().collect();
     ordered.sort_by_key(|(variable, _)| std::cmp::Reverse(variable.len()));
@@ -289,7 +336,7 @@ fn drawn_plan_projection(drawn: &ViewDrawn, redactions: &[(String, String)]) -> 
         .components
         .iter()
         .map(|component| {
-            let mut plan = format!("{:?}", component.plan);
+            let mut plan = plan_projection(&component.key.0, &component.plan);
             for (variable, placeholder) in &ordered {
                 plan = plan.replace(variable.as_str(), placeholder.as_str());
             }
@@ -322,35 +369,6 @@ fn capture_drawn_projection(
     projection
 }
 
-/// `Some("<数字のみ>")` cell を `Some("<variable-number>")` へ正規化する。
-/// stage の duration_ms のような壁時計依存の値は fixture 間で再現しない
-/// 可変値なので、描画計画の比較対象から外す。frame 番号など fixture に
-/// deterministic な数値を含む view には適用しない。
-fn normalize_digit_cells(plan: &str) -> String {
-    const OPEN: &str = "Some(\"";
-    const CLOSE: &str = "\")";
-    let mut out = String::with_capacity(plan.len());
-    let mut rest = plan;
-    while let Some(start) = rest.find(OPEN) {
-        out.push_str(&rest[..start]);
-        let after = &rest[start + OPEN.len()..];
-        let Some(end) = after.find(CLOSE) else {
-            out.push_str(&rest[start..]);
-            rest = "";
-            break;
-        };
-        let inner = &after[..end];
-        if !inner.is_empty() && inner.bytes().all(|b| b.is_ascii_digit()) {
-            out.push_str("Some(\"<variable-number>\")");
-        } else {
-            out.push_str(&rest[start..start + OPEN.len() + end + CLOSE.len()]);
-        }
-        rest = &after[end + CLOSE.len()..];
-    }
-    out.push_str(rest);
-    out
-}
-
 struct DesktopJobsThemedRun {
     theme: ProductThemeEvidence,
     selected: Option<usize>,
@@ -368,10 +386,7 @@ fn run_desktop_jobs_with_theme(fixture: ThemeFixture) -> DesktopJobsThemedRun {
         (dir.display().to_string(), "<fixture-dir>".to_string()),
         (job_id.as_str().to_string(), "<fixture-job-id>".to_string()),
     ];
-    let mut drawn = capture_drawn_projection(&gui, window, &redactions, fixture);
-    for (_, plan) in &mut drawn {
-        *plan = normalize_digit_cells(plan);
-    }
+    let drawn = capture_drawn_projection(&gui, window, &redactions, fixture);
 
     assert_eq!(outcome.jobs_selected, Some(0));
     assert_eq!(
@@ -445,6 +460,66 @@ fn gpui_desktop_jobs_drawn_projection_detects_plan_mutation() {
     assert!(
         redacted.contains("<fixture-job-id>"),
         "the drawn plan must carry the redacted job id: {redacted}"
+    );
+}
+
+fn stage_rows(duration: &str) -> Vec<Vec<Option<String>>> {
+    vec![vec![
+        Some("ingest".to_string()),
+        Some("completed".to_string()),
+        Some(duration.to_string()),
+        None,
+    ]]
+}
+
+#[test]
+fn table_projection_normalizes_only_the_stages_duration_column() {
+    let header: Vec<String> = ["stage", "status", "duration_ms", "error"]
+        .iter()
+        .map(|s| s.to_string())
+        .collect();
+
+    let fast = table_projection(STAGES_KEY, &header, &stage_rows("45"));
+    let slow = table_projection(STAGES_KEY, &header, &stage_rows("12345"));
+    assert_eq!(
+        fast, slow,
+        "wall-clock duration_ms values must normalize away in the stages table"
+    );
+    assert!(
+        fast.contains("<variable-number>"),
+        "duration cell must carry the placeholder: {fast}"
+    );
+
+    let mut row = stage_rows("45");
+    row[0][0] = Some("123".to_string());
+    let digit_stage = table_projection(STAGES_KEY, &header, &row);
+    assert!(
+        digit_stage.contains("Some(\"123\")"),
+        "a digit-only cell outside the duration column must not be normalized: {digit_stage}"
+    );
+
+    let other_key = table_projection("events", &header, &stage_rows("45"));
+    assert!(
+        other_key.contains("Some(\"45\")"),
+        "a duration_ms column outside the stages table must not be normalized: {other_key}"
+    );
+}
+
+#[test]
+fn table_projection_detects_non_duration_digit_cell_mutation() {
+    let header: Vec<String> = ["stage", "status", "duration_ms", "error"]
+        .iter()
+        .map(|s| s.to_string())
+        .collect();
+    let mut baseline = stage_rows("45");
+    baseline[0][0] = Some("123".to_string());
+    let mut mutated = baseline.clone();
+    mutated[0][0] = Some("124".to_string());
+
+    assert_ne!(
+        table_projection(STAGES_KEY, &header, &baseline),
+        table_projection(STAGES_KEY, &header, &mutated),
+        "a one-digit change outside the duration column must change the projection"
     );
 }
 
