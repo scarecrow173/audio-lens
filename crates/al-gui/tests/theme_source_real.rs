@@ -11,307 +11,25 @@
 mod common;
 
 use std::path::{Path, PathBuf};
-use std::process::Command;
 
 use al_gui::theme;
 use al_gui::view::screen::WAVEFORM_KEY;
 use al_testkit::temp::TempDir;
 use common::scenario::{al_scenario_report, al_view, source_spec};
+use common::theme_source::*;
 use common::{FRAMES, GAP, SAMPLE_RATE};
 use ruviform_ui::WindowSpec;
 use ruviform_ui::view::{AttachEpochAllocator, ComponentKey, ViewHost};
-use ruviform_ui_gpui::{CaptureMeta, RealOsGuiTest, RealWindowMount, RealWindowOptions, ViewMount};
+use ruviform_ui_gpui::{RealOsGuiTest, RealWindowMount, RealWindowOptions, ViewMount};
 use ruviform_ui_test::golden::{
-    self, BaselineApproval, BaselineStore, CapturePath, ChannelTolerance, DiffPolicy,
-    EnvironmentMeta, GoldenComparison, GoldenError, GoldenKey, GoldenVerdict, RgbaImage,
+    BaselineApproval, BaselineStore, ChannelTolerance, DiffPolicy, EnvironmentMeta,
+    GoldenComparison, GoldenError, GoldenKey, GoldenVerdict, RgbaImage,
 };
 use ruviform_ui_test::{
     CaptureOutcome, CaseId, RunId, ScenarioCapability, ScenarioDriver, ScenarioId, ScenarioReport,
     ScenarioVerdict, SemanticGuiTest, TargetQuery, VisualGuiTest, record_golden_step,
 };
-use serde::Deserialize;
 use serde_json::json;
-
-const LIVE_ENV: &str = "AL_THEME_SOURCE_LIVE";
-const MODE_ENV: &str = "AL_THEME_SOURCE_MODE";
-const APPROVE_ENV: &str = "AL_THEME_SOURCE_APPROVE";
-const APPROVED_BY_ENV: &str = "AL_THEME_SOURCE_APPROVED_BY";
-const APPROVAL_NOTE_ENV: &str = "AL_THEME_SOURCE_APPROVAL_NOTE";
-const STORY_ID: &str = "al.source.theme";
-const CASE_ID: &str = "theme-source-real";
-const SCENARIO_ID: &str = "al.source.theme";
-const GOLDEN_REVISION: &str = "al-source-v1";
-const PRINTWINDOW_BACKEND: &str = "win32-printwindow";
-const BITBLT_SCREEN_BACKEND: &str = "win32-bitblt-screen";
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum ThemeMode {
-    Light,
-    Dark,
-}
-
-impl ThemeMode {
-    fn parse(raw: &str) -> Option<Self> {
-        match raw {
-            "light" => Some(Self::Light),
-            "dark" => Some(Self::Dark),
-            _ => None,
-        }
-    }
-
-    const fn as_str(self) -> &'static str {
-        match self {
-            Self::Light => "light",
-            Self::Dark => "dark",
-        }
-    }
-
-    fn theme_name(self) -> String {
-        format!("audiolens-{}", self.as_str())
-    }
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum CaptureScope {
-    TargetClient,
-    ScreenFallback,
-    Unknown,
-}
-
-/// capture metadata のうち golden 判定に必要な値。実 window を必要とせず
-/// 純粋 test が同じ判定へ fixture を注入できるよう独立させる。
-#[derive(Debug, Clone, Copy, PartialEq)]
-struct FrameFacts {
-    width: u32,
-    height: u32,
-    scale_factor: f64,
-    backend: &'static str,
-    scope: CaptureScope,
-}
-
-impl FrameFacts {
-    fn measured(meta: CaptureMeta) -> Self {
-        let scope = match meta.backend {
-            PRINTWINDOW_BACKEND => CaptureScope::TargetClient,
-            BITBLT_SCREEN_BACKEND => CaptureScope::ScreenFallback,
-            _ => CaptureScope::Unknown,
-        };
-        Self {
-            width: meta.width,
-            height: meta.height,
-            scale_factor: meta.scale_factor,
-            backend: meta.backend,
-            scope,
-        }
-    }
-}
-
-struct ValidCapture {
-    key: GoldenKey,
-    environment: EnvironmentMeta,
-}
-
-enum CaptureValidation {
-    Valid(Box<ValidCapture>),
-    Unsupported { reason: String },
-    Fail { reason: String },
-}
-
-#[derive(Debug)]
-enum CaptureEvaluation {
-    Compared(Box<GoldenComparison>),
-    Unsupported { reason: String },
-    Fail { reason: String },
-}
-
-fn strict_policy() -> DiffPolicy {
-    DiffPolicy {
-        channel_tolerance: ChannelTolerance::uniform(0),
-        mask: Vec::new(),
-    }
-}
-
-fn key_for_mode(mode: ThemeMode, scale_factor: f64) -> GoldenKey {
-    GoldenKey {
-        story_id: STORY_ID.to_string(),
-        theme: mode.theme_name(),
-        state: "idle".to_string(),
-        driver_class: PRINTWINDOW_BACKEND.to_string(),
-        os_class: "windows".to_string(),
-        gpu_class: None,
-        scale_factor,
-        font_class: None,
-        revision: GOLDEN_REVISION.to_string(),
-    }
-}
-
-fn key_matches_mode(key: &GoldenKey, mode: ThemeMode) -> bool {
-    key.theme == mode.theme_name()
-}
-
-fn ruviform_lock_revision() -> String {
-    const LOCK: &str = include_str!("../../../Cargo.lock");
-    LOCK.lines()
-        .find_map(|line| {
-            line.strip_prefix("source = \"git+https://github.com/scarecrow173/ruviform.git#")?
-                .strip_suffix('"')
-                .map(str::to_string)
-        })
-        .expect("Cargo.lock pins the ruviform revision")
-}
-
-fn environment(meta: FrameFacts) -> EnvironmentMeta {
-    EnvironmentMeta {
-        os: std::env::consts::OS.to_string(),
-        arch: std::env::consts::ARCH.to_string(),
-        os_version: None,
-        backend: meta.backend.to_string(),
-        backend_detail: Some(format!(
-            "gpui real window OsCapturedFrame backend = {}",
-            meta.backend
-        )),
-        gpu: None,
-        scale_factor: meta.scale_factor,
-        font_set: None,
-        capture: CapturePath::RealWindow,
-        ruviform_revision: ruviform_lock_revision(),
-        tool_revision: repo_sha(),
-    }
-}
-
-/// capture metadata・frame・選択 mode の純粋判定。画像 file や実 window を
-/// 必要とせず、不可 backend・fallback 画像素性・寸法/scale 不整合を
-/// 比較前に拒否する。
-fn validate_capture(
-    meta: Option<FrameFacts>,
-    frame: &RgbaImage,
-    mode: ThemeMode,
-) -> CaptureValidation {
-    let Some(meta) = meta else {
-        return CaptureValidation::Fail {
-            reason: "capture_metadata_missing".to_string(),
-        };
-    };
-    if !meta.scale_factor.is_finite() || meta.scale_factor <= 0.0 {
-        return CaptureValidation::Fail {
-            reason: format!("capture_scale_invalid: {}", meta.scale_factor),
-        };
-    }
-    if meta.width == 0 || meta.height == 0 {
-        return CaptureValidation::Fail {
-            reason: format!("capture_metadata_zero_size: {}x{}", meta.width, meta.height),
-        };
-    }
-    if meta.width != frame.width() || meta.height != frame.height() {
-        return CaptureValidation::Fail {
-            reason: format!(
-                "capture_dimensions_mismatch: metadata {}x{} frame {}x{}",
-                meta.width,
-                meta.height,
-                frame.width(),
-                frame.height()
-            ),
-        };
-    }
-    if frame.pixel_count() == 0 {
-        return CaptureValidation::Fail {
-            reason: "captured frame carried no pixels".to_string(),
-        };
-    }
-    if meta.backend == BITBLT_SCREEN_BACKEND || meta.scope == CaptureScope::ScreenFallback {
-        return CaptureValidation::Unsupported {
-            reason: "screen_fallback_capture_prohibited".to_string(),
-        };
-    }
-    if meta.backend != PRINTWINDOW_BACKEND || meta.scope != CaptureScope::TargetClient {
-        return CaptureValidation::Unsupported {
-            reason: format!("unknown_or_non_client_capture_backend: {}", meta.backend),
-        };
-    }
-
-    let key = key_for_mode(mode, meta.scale_factor);
-    if !key_matches_mode(&key, mode) {
-        return CaptureValidation::Fail {
-            reason: format!("key_mode_mismatch: {} != {}", key.theme, mode.as_str()),
-        };
-    }
-    CaptureValidation::Valid(Box::new(ValidCapture {
-        key,
-        environment: environment(meta),
-    }))
-}
-
-fn blocked_comparison(
-    key: &GoldenKey,
-    environment: Option<&EnvironmentMeta>,
-    reason: &str,
-    detail: String,
-) -> GoldenComparison {
-    GoldenComparison {
-        report: golden::blocked(key, environment, reason, detail),
-        diff_image: None,
-    }
-}
-
-/// validated capture を承認済み baseline と比較する。未承認 baseline は
-/// 比較へ進まず `blocked`、store/codec の不整合は harness error として返す。
-fn evaluate_capture(
-    mode: ThemeMode,
-    meta: Option<FrameFacts>,
-    frame: &RgbaImage,
-    store: &BaselineStore,
-) -> Result<CaptureEvaluation, GoldenError> {
-    let valid = match validate_capture(meta, frame, mode) {
-        CaptureValidation::Valid(valid) => valid,
-        CaptureValidation::Unsupported { reason } => {
-            return Ok(CaptureEvaluation::Unsupported { reason });
-        }
-        CaptureValidation::Fail { reason } => {
-            return Ok(CaptureEvaluation::Fail { reason });
-        }
-    };
-
-    if let Some(baseline) = store.read(&valid.key)?
-        && baseline.sidecar.approval.is_none()
-    {
-        return Ok(CaptureEvaluation::Compared(Box::new(blocked_comparison(
-            &valid.key,
-            Some(&valid.environment),
-            "baseline_unapproved",
-            "baseline exists without an approval record".to_string(),
-        ))));
-    }
-
-    let comparison = store.compare(&valid.key, frame, Some(&valid.environment))?;
-    Ok(CaptureEvaluation::Compared(Box::new(comparison)))
-}
-
-fn workspace_root() -> PathBuf {
-    Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../..")
-        .canonicalize()
-        .expect("workspace root canonicalizes")
-}
-
-fn evidence_root() -> PathBuf {
-    workspace_root().join("evidence/al464/theme-source")
-}
-
-fn baseline_root() -> PathBuf {
-    Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/golden/theme-source")
-}
-
-fn repo_sha() -> Option<String> {
-    Command::new("git")
-        .args(["rev-parse", "HEAD"])
-        .current_dir(workspace_root())
-        .output()
-        .ok()
-        .filter(|output| output.status.success())
-        .and_then(|output| String::from_utf8(output.stdout).ok())
-        .map(|sha| sha.trim().to_string())
-        .filter(|sha| !sha.is_empty())
-}
 
 fn base_environment(mode: ThemeMode, environment_kind: &str) -> serde_json::Value {
     json!({
@@ -366,133 +84,6 @@ fn stage_candidate(
     std::fs::create_dir_all(&root).map_err(GoldenError::Io)?;
     store.write_candidate(&root, key, image, Some(environment), &strict_policy())?;
     Ok(BaselineStore::new(&root).paths(key).0)
-}
-
-#[derive(Deserialize)]
-struct CandidateKeySidecar {
-    key: GoldenKey,
-}
-
-fn discover_staged_candidate_key(
-    candidate_mode_root: &Path,
-    mode: ThemeMode,
-) -> Result<GoldenKey, String> {
-    let dir = candidate_mode_root
-        .join(STORY_ID)
-        .join(mode.theme_name())
-        .join("idle");
-    let entries = std::fs::read_dir(&dir)
-        .map_err(|error| format!("staged candidate directory {}: {error}", dir.display()))?;
-    let mut sidecars = Vec::new();
-    for entry in entries {
-        let path = entry
-            .map_err(|error| format!("read staged candidate directory {}: {error}", dir.display()))?
-            .path();
-        if path
-            .extension()
-            .is_some_and(|extension| extension == "json")
-        {
-            sidecars.push(path);
-        }
-    }
-    sidecars.sort();
-    if sidecars.len() != 1 {
-        return Err(format!(
-            "staged candidate must be exactly one sidecar for {}, found {}",
-            mode.as_str(),
-            sidecars.len()
-        ));
-    }
-    let path = &sidecars[0];
-    let bytes = std::fs::read(path)
-        .map_err(|error| format!("read candidate sidecar {}: {error}", path.display()))?;
-    let parsed: CandidateKeySidecar = serde_json::from_slice(&bytes)
-        .map_err(|error| format!("parse candidate sidecar {}: {error}", path.display()))?;
-    let key = parsed.key;
-    if !key.scale_factor.is_finite() || key.scale_factor <= 0.0 {
-        return Err(format!(
-            "candidate key scale is invalid: {}",
-            key.scale_factor
-        ));
-    }
-    let expected = key_for_mode(mode, key.scale_factor);
-    if key.canonical() != expected.canonical() {
-        return Err(format!(
-            "candidate key mismatch: expected {}, found {}",
-            expected.canonical(),
-            key.canonical()
-        ));
-    }
-    Ok(key)
-}
-
-fn validate_candidate_for_approval(
-    candidate: &golden::Baseline,
-    expected_repo_sha: &str,
-) -> Result<(), String> {
-    if candidate.sidecar.approval.is_some() {
-        return Err("staged candidate already carries an approval record".to_string());
-    }
-    if candidate.sidecar.policy != strict_policy() {
-        return Err("staged candidate policy is not the strict zero-tolerance policy".to_string());
-    }
-    let environment = candidate
-        .sidecar
-        .environment
-        .as_ref()
-        .ok_or_else(|| "staged candidate lacks capture environment metadata".to_string())?;
-    if environment.backend != PRINTWINDOW_BACKEND || environment.capture != CapturePath::RealWindow
-    {
-        return Err(format!(
-            "staged candidate capture path is not validated printwindow real-window capture: {}",
-            environment.backend
-        ));
-    }
-    let candidate_sha = environment
-        .tool_revision
-        .as_deref()
-        .ok_or_else(|| "staged candidate lacks the capture checkout repo_sha".to_string())?;
-    if candidate_sha != expected_repo_sha {
-        return Err(format!(
-            "stale staged candidate repo_sha: candidate {candidate_sha}, current {expected_repo_sha}"
-        ));
-    }
-    Ok(())
-}
-
-fn promote_staged_candidate(
-    candidate_mode_root: &Path,
-    baseline_root: &Path,
-    mode: ThemeMode,
-    approval: BaselineApproval,
-    expected_repo_sha: &str,
-) -> Result<PathBuf, String> {
-    if approval.approved_by.trim().is_empty() {
-        return Err(format!("{APPROVED_BY_ENV} must not be empty"));
-    }
-    if expected_repo_sha.trim().is_empty() {
-        return Err("current checkout repo_sha is required".to_string());
-    }
-    let key = discover_staged_candidate_key(candidate_mode_root, mode)?;
-    let candidate_store = BaselineStore::new(candidate_mode_root);
-    let candidate = candidate_store
-        .read(&key)
-        .map_err(|error| format!("validate staged candidate through the store: {error}"))?
-        .ok_or_else(|| "staged candidate disappeared before promotion".to_string())?;
-    validate_candidate_for_approval(&candidate, expected_repo_sha)?;
-
-    let baseline_store = BaselineStore::new(baseline_root);
-    baseline_store
-        .promote(candidate_mode_root, &key, &approval)
-        .map_err(|error| format!("promote staged candidate through the store: {error}"))?;
-    let persisted = baseline_store
-        .read(&key)
-        .map_err(|error| format!("validate promoted baseline through the store: {error}"))?
-        .ok_or_else(|| "promoted baseline is missing after promotion".to_string())?;
-    if persisted.sidecar.approval.as_ref() != Some(&approval) {
-        return Err("promoted baseline approval metadata does not match the request".to_string());
-    }
-    Ok(baseline_store.paths(&key).0)
 }
 
 fn capture_live_report(gui: &mut RealOsGuiTest, mode: ThemeMode) -> ScenarioReport {
@@ -632,36 +223,17 @@ fn write_live_report(report: &ScenarioReport, mode: ThemeMode) -> PathBuf {
     path
 }
 
-fn strict_mode() -> ThemeMode {
-    let raw = std::env::var(MODE_ENV)
-        .unwrap_or_else(|_| panic!("set {MODE_ENV}=light or {MODE_ENV}=dark explicitly"));
-    ThemeMode::parse(&raw)
-        .unwrap_or_else(|| panic!("{MODE_ENV} must be exactly 'light' or 'dark', got {raw:?}"))
-}
-
-fn strict_live_mode() -> ThemeMode {
-    assert_eq!(
-        std::env::var(LIVE_ENV).as_deref(),
-        Ok("1"),
-        "set {LIVE_ENV}=1 explicitly for the interactive Windows lane"
-    );
-    strict_mode()
-}
-
-fn approval_from_env() -> BaselineApproval {
-    let approved_by = std::env::var(APPROVED_BY_ENV)
-        .unwrap_or_else(|_| panic!("set {APPROVED_BY_ENV} to the operator identity"))
-        .trim()
-        .to_string();
-    assert!(
-        !approved_by.is_empty(),
-        "{APPROVED_BY_ENV} must not be empty"
-    );
-    let note = std::env::var(APPROVAL_NOTE_ENV)
-        .ok()
-        .map(|note| note.trim().to_string())
-        .filter(|note| !note.is_empty());
-    BaselineApproval { approved_by, note }
+/// This lane is green only when the real-window scenario actually reached
+/// and passed the golden comparison. `blocked`, `unsupported`, and `not_run`
+/// are evidence-bearing negative outcomes, never a successful test outcome.
+fn require_scenario_pass(verdict: ScenarioVerdict) -> Result<(), String> {
+    match verdict {
+        ScenarioVerdict::Pass => Ok(()),
+        verdict => Err(format!(
+            "theme source real comparison must reach exactly pass, got {}",
+            verdict.as_str()
+        )),
+    }
 }
 
 #[test]
@@ -670,37 +242,8 @@ fn theme_source_real_comparison() {
     let mode = strict_live_mode();
     let report = live_report(mode);
     let path = write_live_report(&report, mode);
-    assert_ne!(
-        report.verdict,
-        ScenarioVerdict::Fail,
-        "theme source real comparison failed; report: {}",
-        path.display()
-    );
-}
-
-#[test]
-#[ignore = "interactive Windows desktop only"]
-fn theme_source_real_approval() {
-    match std::env::var(APPROVE_ENV).as_deref() {
-        Ok("1") => {}
-        Ok(raw) => panic!("{APPROVE_ENV} must be exactly '1', got {raw:?}"),
-        Err(_) => {
-            eprintln!("skipping approval lane: set {APPROVE_ENV}=1 explicitly to promote");
-            return;
-        }
-    }
-    let mode = strict_mode();
-    let approval = approval_from_env();
-    let expected_repo_sha = repo_sha().expect("approval requires the current checkout repo_sha");
-    let path = promote_staged_candidate(
-        &evidence_root().join("candidates").join(mode.as_str()),
-        &baseline_root(),
-        mode,
-        approval,
-        &expected_repo_sha,
-    )
-    .unwrap_or_else(|error| panic!("approve {} candidate: {error}", mode.as_str()));
-    eprintln!("approved {} baseline: {}", mode.as_str(), path.display());
+    require_scenario_pass(report.verdict)
+        .unwrap_or_else(|error| panic!("{error}; report: {}", path.display()));
 }
 
 #[cfg(test)]
@@ -748,6 +291,24 @@ mod pure {
             panic!("expected a comparison, got {result:?}");
         };
         *comparison
+    }
+
+    #[test]
+    fn only_scenario_pass_is_a_green_test_outcome() {
+        assert!(require_scenario_pass(ScenarioVerdict::Pass).is_ok());
+        for verdict in [
+            ScenarioVerdict::Fail,
+            ScenarioVerdict::NotRun,
+            ScenarioVerdict::Unsupported,
+            ScenarioVerdict::Blocked,
+        ] {
+            let error = require_scenario_pass(verdict)
+                .expect_err("non-pass verdicts must fail the live test");
+            assert!(
+                error.contains("exactly pass"),
+                "unexpected error for {verdict:?}: {error}"
+            );
+        }
     }
 
     #[test]
@@ -931,6 +492,35 @@ mod pure {
         );
     }
 
+    fn clean_git_repo(name: &str) -> TempDir {
+        let dir = TempDir::new(name);
+        let output = std::process::Command::new("git")
+            .arg("init")
+            .current_dir(dir.as_ref())
+            .output()
+            .expect("run git init for a clean approval worktree");
+        assert!(output.status.success(), "git init failed: {output:?}");
+        dir
+    }
+
+    fn promote_for_test(
+        staging: &Path,
+        baseline_root: &Path,
+        mode: ThemeMode,
+        approval: BaselineApproval,
+        expected_repo_sha: &str,
+    ) -> Result<PathBuf, String> {
+        let worktree = clean_git_repo("al464-approval-clean-worktree");
+        promote_staged_candidate_in_worktree(
+            staging,
+            baseline_root,
+            mode,
+            approval,
+            expected_repo_sha,
+            worktree.as_ref(),
+        )
+    }
+
     fn write_approval_candidate(
         staging: &Path,
         baseline_root: &Path,
@@ -963,7 +553,7 @@ mod pure {
             note: Some("visual review reference".to_string()),
         };
 
-        let baseline_png = promote_staged_candidate(
+        let baseline_png = promote_for_test(
             staging.as_ref(),
             &baseline_root,
             ThemeMode::Light,
@@ -976,6 +566,12 @@ mod pure {
             .read(&key)
             .expect("read promoted baseline")
             .expect("promoted baseline exists");
+        let candidate = BaselineStore::new(staging.as_ref())
+            .read(&key)
+            .expect("re-read staged candidate")
+            .expect("staged candidate remains available");
+        promoted_baseline_matches_candidate(&candidate, &persisted)
+            .expect("promotion must preserve the validated artifact exactly");
         assert_eq!(persisted.sidecar.approval, Some(approval));
         assert_eq!(persisted.sidecar.policy, strict_policy());
         assert_eq!(persisted.image.pixels(), image().pixels());
@@ -998,7 +594,7 @@ mod pure {
                 tool_revision,
                 &strict_policy(),
             );
-            let error = promote_staged_candidate(
+            let error = promote_for_test(
                 staging.as_ref(),
                 &baseline_root,
                 ThemeMode::Dark,
@@ -1037,7 +633,7 @@ mod pure {
             Some("current-sha"),
             &relaxed,
         );
-        let error = promote_staged_candidate(
+        let error = promote_for_test(
             staging.as_ref(),
             &baseline_root,
             ThemeMode::Light,
@@ -1050,7 +646,7 @@ mod pure {
         .expect_err("relaxed policy must be rejected");
         assert!(error.contains("strict zero-tolerance policy"));
 
-        let error = promote_staged_candidate(
+        let error = promote_for_test(
             staging.as_ref(),
             &baseline_root,
             ThemeMode::Light,
@@ -1065,6 +661,147 @@ mod pure {
         assert!(
             !BaselineStore::new(&baseline_root).paths(&key).0.exists(),
             "rejected candidates must not become baselines"
+        );
+    }
+
+    #[test]
+    fn approval_lane_rejects_multiple_staged_candidates() {
+        let dir = TempDir::new("al464-approval-multiple");
+        let staging = TempDir::new("al464-approval-multiple-staging");
+        let baseline_root = dir.join("baseline");
+        for scale in [1.0, 2.0] {
+            let key = key_for_mode(ThemeMode::Light, scale);
+            write_approval_candidate(
+                staging.as_ref(),
+                &baseline_root,
+                &key,
+                Some("current-sha"),
+                &strict_policy(),
+            );
+        }
+
+        let error = promote_for_test(
+            staging.as_ref(),
+            &baseline_root,
+            ThemeMode::Light,
+            BaselineApproval {
+                approved_by: "operator-name".to_string(),
+                note: None,
+            },
+            "current-sha",
+        )
+        .expect_err("multiple staged candidates are ambiguous and must be rejected");
+        assert!(
+            error.contains("exactly one sidecar") && error.contains("found 2"),
+            "unexpected ambiguity error: {error}"
+        );
+    }
+
+    #[test]
+    fn approval_lane_rejects_dirty_worktree_before_promoting() {
+        let dir = TempDir::new("al464-approval-dirty");
+        let staging = TempDir::new("al464-approval-dirty-staging");
+        let baseline_root = dir.join("baseline");
+        let key = key_for_mode(ThemeMode::Light, 1.0);
+        write_approval_candidate(
+            staging.as_ref(),
+            &baseline_root,
+            &key,
+            Some("current-sha"),
+            &strict_policy(),
+        );
+        let worktree = clean_git_repo("al464-approval-dirty-worktree");
+        std::fs::write(worktree.join("uncommitted.txt"), "dirty").expect("write dirty file");
+
+        let error = promote_staged_candidate_in_worktree(
+            staging.as_ref(),
+            &baseline_root,
+            ThemeMode::Light,
+            BaselineApproval {
+                approved_by: "operator-name".to_string(),
+                note: None,
+            },
+            "current-sha",
+            worktree.as_ref(),
+        )
+        .expect_err("dirty worktree must be rejected");
+        assert!(
+            error.contains("approval requires a clean worktree"),
+            "unexpected dirty-worktree error: {error}"
+        );
+        assert!(
+            !BaselineStore::new(&baseline_root).paths(&key).0.exists(),
+            "dirty-worktree rejection must happen before promotion"
+        );
+    }
+
+    #[test]
+    fn approval_lane_rejects_candidate_that_fails_structural_capture_validation() {
+        let dir = TempDir::new("al464-approval-structure");
+        let staging = TempDir::new("al464-approval-structure-staging");
+        let baseline_root = dir.join("baseline");
+        // The key says scale 2 but the capture environment says scale 1. Discovery
+        // accepts the sidecar key, then the validate_capture-equivalent approval
+        // condition must reject the internally inconsistent capture.
+        let key = key_for_mode(ThemeMode::Light, 2.0);
+        write_approval_candidate(
+            staging.as_ref(),
+            &baseline_root,
+            &key,
+            Some("current-sha"),
+            &strict_policy(),
+        );
+
+        let error = promote_for_test(
+            staging.as_ref(),
+            &baseline_root,
+            ThemeMode::Light,
+            BaselineApproval {
+                approved_by: "operator-name".to_string(),
+                note: None,
+            },
+            "current-sha",
+        )
+        .expect_err("structurally inconsistent candidate must be rejected");
+        assert!(
+            error.contains("validation key mismatch") || error.contains("structural validation"),
+            "unexpected structural validation error: {error}"
+        );
+        assert!(
+            !BaselineStore::new(&baseline_root).paths(&key).0.exists(),
+            "structurally invalid candidate must not become a baseline"
+        );
+    }
+
+    #[test]
+    fn promoted_baseline_artifact_mismatch_is_detected() {
+        let staging = TempDir::new("al464-approval-artifact-mismatch");
+        let baseline_root = TempDir::new("al464-approval-artifact-mismatch-root");
+        let key = key_for_mode(ThemeMode::Light, 1.0);
+        write_approval_candidate(
+            staging.as_ref(),
+            baseline_root.as_ref(),
+            &key,
+            Some("current-sha"),
+            &strict_policy(),
+        );
+        let candidate = BaselineStore::new(staging.as_ref())
+            .read(&key)
+            .expect("read candidate")
+            .expect("candidate exists");
+        let mut altered = BaselineStore::new(staging.as_ref())
+            .read(&key)
+            .expect("read comparison fixture")
+            .expect("candidate exists");
+        let mut pixel = altered.image.pixel(0, 0).expect("pixel");
+        pixel[0] = pixel[0].wrapping_add(1);
+        altered.image.set_pixel(0, 0, pixel);
+
+        let error = promoted_baseline_matches_candidate(&candidate, &altered)
+            .expect_err("changed pixels must be detected");
+        assert!(
+            error.contains("pixels differ"),
+            "unexpected artifact mismatch error: {error}"
         );
     }
 }
