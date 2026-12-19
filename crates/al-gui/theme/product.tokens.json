@@ -33,5 +33,48 @@
     "warn": { "$value": "{color.warning}" },
     "bad": { "$value": "{color.danger}" },
     "waveform": { "$value": "{color.brand}" }
+  },
+  "surface": {
+    "$type": "color",
+    "bg": { "$value": "{color.bg}" },
+    "raised": { "$value": "{color.surface}" },
+    "border": {
+      "$value": "{color.neutral.300}",
+      "$extensions": {
+        "dev.ruviform.modes": { "dark": "{color.neutral.600}" }
+      }
+    }
+  },
+  "text": {
+    "$type": "color",
+    "primary": { "$value": "{color.fg}" },
+    "dim": {
+      "$value": "{color.muted}",
+      "$extensions": {
+        "dev.ruviform.modes": { "dark": "{color.neutral.300}" }
+      }
+    }
+  },
+  "accent": {
+    "$type": "color",
+    "primary": { "$value": "{color.accent}" }
+  },
+  "state": {
+    "$type": "color",
+    "error": { "$value": "{color.bad}" },
+    "disabled": { "$value": "{surface.border}" }
+  },
+  "control": {
+    "$type": "color",
+    "track": { "$value": "{surface.border}" },
+    "fill": { "$value": "{color.accent}" },
+    "thumb": { "$value": "{color.fg}" }
+  },
+  "viz": {
+    "$type": "color",
+    "waveform": { "$value": "{color.waveform}" },
+    "waveform_rms": { "$value": "{text.dim}" },
+    "baseline": { "$value": "{surface.border}" },
+    "cursor": { "$value": "{color.fg}" }
   }
 }
