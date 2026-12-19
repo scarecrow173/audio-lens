@@ -1,0 +1,40 @@
+{
+  "schema": "rvf.golden.baseline/v1",
+  "key": {
+    "story_id": "al.source.theme",
+    "theme": "audiolens-dark",
+    "state": "idle",
+    "driver_class": "win32-printwindow",
+    "os_class": "windows",
+    "scale_factor": 1.0,
+    "revision": "al-source-v1"
+  },
+  "environment": {
+    "os": "windows",
+    "arch": "x86_64",
+    "backend": "win32-printwindow",
+    "backend_detail": "gpui real window OsCapturedFrame backend = win32-printwindow",
+    "scale_factor": 1.0,
+    "capture": "real_window",
+    "ruviform_revision": "eed97aae437108db071ef711922eea5b6d653d51",
+    "tool_revision": "083e86ea125540f9494858d6db9b4a4b81e61240"
+  },
+  "policy": {
+    "channel_tolerance": {
+      "red": 0,
+      "green": 0,
+      "blue": 0,
+      "alpha": 0
+    }
+  },
+  "image": {
+    "width": 1280,
+    "height": 800,
+    "png_bytes": 14045,
+    "pixel_fingerprint": "fnv1a:8a9fa4c9e5a26bd8"
+  },
+  "approval": {
+    "approved_by": "coordinator-run_f035e0f4",
+    "note": "pixel-verified: product tokens dominant, cross-mode role counts identical, tool_revision matches head 083e86ea; audit in decisions.jsonl"
+  }
+}

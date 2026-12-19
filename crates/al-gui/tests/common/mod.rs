@@ -5,6 +5,8 @@
 pub mod gpui_theme;
 pub mod production;
 pub mod scenario;
+#[cfg(feature = "gpui-real")]
+pub mod theme_source;
 
 use std::path::Path;
 use std::sync::Arc;
