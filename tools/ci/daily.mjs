@@ -7,16 +7,18 @@ const cfg = daily.resolveConfig();
 if (cfg.help) {
   await daily.main();
 } else {
-  if (cfg.workflow !== "ci.yml" || cfg.mainRef !== "main") throw new Error("AudioLens Daily supports main ci.yml only");
+  if (cfg.workflow !== "ci.yml" || cfg.mainRef !== "main")
+    throw new Error("AudioLens Daily supports main ci.yml only");
   const fixture = cfg.fixture ? JSON.parse(readFileSync(cfg.fixture, "utf8")) : null;
-  if (!fixture && (!cfg.repo || !cfg.token)) throw new Error("GITHUB_REPOSITORY and GITHUB_TOKEN are required");
+  if (!fixture && (!cfg.repo || !cfg.token))
+    throw new Error("GITHUB_REPOSITORY and GITHUB_TOKEN are required");
   const client = fixture ? daily.createFixtureClient(fixture) : daily.createGitHubClient(cfg);
   const read = fixture
     ? async (run) => {
-      const result = fixture.proofs?.[run.id];
-      if (!result) throw new Error("Fixture has no Full CI proof for " + run.id);
-      return result;
-    }
+        const result = fixture.proofs?.[run.id];
+        if (!result) throw new Error(`Fixture has no Full CI proof for ${run.id}`);
+        return result;
+      }
     : createJobReader({ repo: cfg.repo, request: githubRead(cfg.repo, cfg.token) });
   const observations = new Map();
   const { report, warnings, exitCode } = await daily.execute({
@@ -27,11 +29,14 @@ if (cfg.help) {
   });
   report.fullCiProof = Object.fromEntries(observations);
   for (const warning of warnings) {
-    console.log("::warning::" + warning.replace("ci-summary's expected_sha check", "the per-lane expected_sha check"));
+    console.log(
+      "::warning::" +
+        warning.replace("ci-summary's expected_sha check", "the per-lane expected_sha check"),
+    );
   }
-  const table = daily.markdownSummary(report) + "\n";
+  const table = `${daily.markdownSummary(report)}\n`;
   process.stdout.write(table);
   if (cfg.summaryPath) appendFileSync(cfg.summaryPath, table);
-  if (cfg.reportPath) writeFileSync(cfg.reportPath, JSON.stringify(report, null, 2) + "\n");
+  if (cfg.reportPath) writeFileSync(cfg.reportPath, `${JSON.stringify(report, null, 2)}\n`);
   process.exitCode = exitCode;
 }

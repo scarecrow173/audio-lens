@@ -287,7 +287,8 @@ if (evt) {
     `${EVENT}: concurrency.group が ${TRACKER_GROUP} でない`,
   );
   check(
-    evt.text.includes("TRACKER_EVENT_PATH:") && !evt.text.includes("tools/ci/tracker.mjs --reconcile"),
+    evt.text.includes("TRACKER_EVENT_PATH:") &&
+      !evt.text.includes("tools/ci/tracker.mjs --reconcile"),
     `${EVENT}: event モード入口契約が崩れている(TRACKER_EVENT_PATH 必須・--reconcile 非使用)`,
   );
 }

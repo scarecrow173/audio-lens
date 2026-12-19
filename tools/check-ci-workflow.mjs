@@ -258,15 +258,24 @@ if (jobs) {
     const block = jobs.get(name);
     if (!block) continue;
     const b = blockText(block);
-    const proof = b.split("\n").filter((l) => l.includes("- name: " + CHECKOUT_STEP));
-    check(proof.length === 1 &&
-      b.includes("          ref: ${{ github.sha }}") &&
-      b.includes("      - name: " + CHECKOUT_STEP + "\n        shell: bash\n        run: bash tools/ci/check-checkout.sh\n") &&
-      !/continue-on-error/.test(b),
-      `job ${name}: exact checkout + unconditional SHA proof must precede validation`);
+    const proof = b.split("\n").filter((l) => l.includes(`- name: ${CHECKOUT_STEP}`));
+    check(
+      proof.length === 1 &&
+        b.includes(`          ref: \${{ github.sha }}`) &&
+        b.includes(
+          "      - name: " +
+            CHECKOUT_STEP +
+            "\n        shell: bash\n        run: bash tools/ci/check-checkout.sh\n",
+        ) &&
+        !/continue-on-error/.test(b),
+      `job ${name}: exact checkout + unconditional SHA proof must precede validation`,
+    );
   }
-  check(codeText.includes("  CI_EVENT_SHA: ${{ github.sha }}") &&
-    codeText.includes("  CI_EXPECTED_SHA: ${{ inputs.expected_sha }}"), "checkout proof: exact input wiring is missing");
+  check(
+    codeText.includes(`  CI_EVENT_SHA: \${{ github.sha }}`) &&
+      codeText.includes(`  CI_EXPECTED_SHA: \${{ inputs.expected_sha }}`),
+    "checkout proof: exact input wiring is missing",
+  );
 
   // hygiene: expected-sha を needs(prek --all-files は既存維持)
   const hy = jobs.get("hygiene");
@@ -286,7 +295,8 @@ if (jobs) {
   const gr = jobs.get("gui-real");
   if (gr) {
     check(
-      blockText(gr).includes("- name: " + GUI_NOT_RUN_STEP) && blockText(gr).includes("status=not_run"),
+      blockText(gr).includes(`- name: ${GUI_NOT_RUN_STEP}`) &&
+        blockText(gr).includes("status=not_run"),
       "job gui-real: not_run 証跡出力が無い",
     );
   }
