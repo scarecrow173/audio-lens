@@ -47,6 +47,7 @@ use std::env;
 use std::io::Write;
 use std::path::PathBuf;
 use std::process::{Command, ExitCode};
+use std::time::{Duration, Instant};
 
 use al_core::{InputRole, JobId, StageKind, StageStatus};
 use al_gui::command;
@@ -631,6 +632,65 @@ fn show_job_create_tab(
     }))
 }
 
+/// Real OS input is asynchronous at the boundary this harness controls:
+/// `SendInput` acceptance returns before the foreground window has
+/// necessarily consumed the event. These bounded dwells keep pumping the
+/// real app instead of sleeping once and reading a pre-input snapshot.
+const REAL_CLICK_INPUT_SETTLE: Duration = Duration::from_millis(250);
+const REAL_KEY_INPUT_SETTLE: Duration = Duration::from_millis(200);
+const REAL_INPUT_POLL: Duration = Duration::from_millis(20);
+const REAL_TEXT_INPUT_MAX_SETTLE: Duration = Duration::from_millis(2_000);
+
+fn settle_real_os_input_until(
+    gui: &mut RealOsGuiTest,
+    budget: Duration,
+    mut ready: impl FnMut(&RealOsGuiTest) -> Result<bool, ScenarioError>,
+) -> Result<bool, ScenarioError> {
+    let started = Instant::now();
+    loop {
+        gui.settle()?;
+        if ready(gui)? {
+            return Ok(true);
+        }
+        if started.elapsed() >= budget {
+            return Ok(false);
+        }
+        std::thread::sleep(REAL_INPUT_POLL);
+    }
+}
+
+fn settle_real_os_input(gui: &mut RealOsGuiTest, dwell: Duration) -> Result<(), ScenarioError> {
+    settle_real_os_input_until(gui, dwell, |_| Ok(false))?;
+    Ok(())
+}
+
+/// Drains while the real OS input batch settles. One fixed sleep followed
+/// by one drain can split a single click/key batch across two cases when
+/// the window thread is busy; those leftovers must belong to the case that
+/// injected them, both for oracle correctness and for case isolation.
+fn drain_real_os_input_intents(
+    gui: &mut RealOsGuiTest,
+    dwell: Duration,
+) -> Result<Vec<MintedIntent>, ScenarioError> {
+    let started = Instant::now();
+    let mut intents = Vec::new();
+    loop {
+        gui.settle()?;
+        intents.extend(gui.drain_intents());
+        if started.elapsed() >= dwell {
+            return Ok(intents);
+        }
+        std::thread::sleep(REAL_INPUT_POLL);
+    }
+}
+
+fn text_input_settle_budget(text: &str) -> Duration {
+    let per_char_ms = u64::try_from(text.encode_utf16().count())
+        .unwrap_or(u64::MAX)
+        .saturating_mul(5);
+    Duration::from_millis(120_u64.saturating_add(per_char_ms)).min(REAL_TEXT_INPUT_MAX_SETTLE)
+}
+
 enum ClickedComponent {
     Complete {
         target: ScenarioTarget,
@@ -675,11 +735,14 @@ fn click_component(
         },
     );
     match click {
-        ClickSeek::Complete(evidence) => Ok(ClickedComponent::Complete {
-            target,
-            key,
-            evidence,
-        }),
+        ClickSeek::Complete(evidence) => {
+            settle_real_os_input(gui, REAL_CLICK_INPUT_SETTLE)?;
+            Ok(ClickedComponent::Complete {
+                target,
+                key,
+                evidence,
+            })
+        }
         ClickSeek::Incomplete {
             outcome,
             mouse_release,
@@ -1151,8 +1214,12 @@ fn click_seek<C>(
     // pointer motion can race one read-back; persistent divergence stays
     // transport `NotRun`, never a product failure.
     const MAX_AIM_ATTEMPTS: usize = 3;
+    #[cfg(test)]
+    const AIM_RETRY_PAUSE: Duration = Duration::ZERO;
+    #[cfg(not(test))]
+    const AIM_RETRY_PAUSE: Duration = Duration::from_millis(200);
     let mut move_outcome = None;
-    for _ in 0..MAX_AIM_ATTEMPTS {
+    for attempt in 0..MAX_AIM_ATTEMPTS {
         let move_result = perform_click_step(context, ClickStep::Move, &mut perform, &mut ops);
         let outcome = match move_result {
             Err(error) => {
@@ -1184,6 +1251,9 @@ fn click_seek<C>(
         move_outcome = Some(outcome);
         if confirmed {
             break;
+        }
+        if attempt + 1 < MAX_AIM_ATTEMPTS {
+            std::thread::sleep(AIM_RETRY_PAUSE);
         }
     }
     let move_outcome = move_outcome.expect("one aim attempt always runs");
@@ -1449,12 +1519,21 @@ fn enter_job_create_field(
     }) {
         return Ok(field_stop(*outcome, key_name, "type-text"));
     }
-    gui.settle()?;
-    let after_type = gui.input_state(&target, &key)?;
     let expected_text = format!("{before_text}{text}");
-    let typed_ok = after_type
-        .as_ref()
-        .is_some_and(|(after, _)| *after == expected_text);
+    let wait_target = target.clone();
+    let wait_key = key.clone();
+    let wait_text = expected_text.clone();
+    let delivery_budget = text_input_settle_budget(text);
+    let typed_delivery_seen = settle_real_os_input_until(gui, delivery_budget, move |gui| {
+        Ok(gui
+            .input_state(&wait_target, &wait_key)?
+            .is_some_and(|(after, _)| after == wait_text))
+    })?;
+    let after_type = gui.input_state(&target, &key)?;
+    let typed_ok = typed_delivery_seen
+        && after_type
+            .as_ref()
+            .is_some_and(|(after, _)| *after == expected_text);
     if !typed_ok {
         let mut outcome = ScenarioOutcome::new(ScenarioVerdict::Fail);
         outcome.detail = Some(
@@ -1472,6 +1551,10 @@ fn enter_job_create_field(
                 "validation": validation,
             })),
             "expected_text": expected_text,
+            "delivery_wait": {
+                "budget_ms": delivery_budget.as_millis(),
+                "observed": typed_delivery_seen,
+            },
         }));
         outcome.targets = vec![target];
         return Ok(FieldEntry::Stopped(outcome));
@@ -1483,8 +1566,7 @@ fn enter_job_create_field(
     }) {
         return Ok(field_stop(*outcome, key_name, "key-enter"));
     }
-    gui.settle()?;
-    let minted = gui.drain_intents();
+    let minted = drain_real_os_input_intents(gui, REAL_KEY_INPUT_SETTLE)?;
     let intent_ok = minted.len() == 1
         && minted
             .first()
@@ -1508,6 +1590,10 @@ fn enter_job_create_field(
             "intended_key": key_name,
             "before_text": before_text,
             "after_type_text": after_type.as_ref().map(|(text, _)| text),
+            "delivery_wait": {
+                "budget_ms": delivery_budget.as_millis(),
+                "observed": typed_delivery_seen,
+            },
         },
         "ops": ops_json,
         "action_receipt_visible": {
@@ -1770,8 +1856,7 @@ fn pointer_seek_case(
             ClickSeek::Incomplete { outcome, .. } => return Ok(outcome),
         };
 
-        gui.settle()?;
-        let intents = gui.drain_intents();
+        let intents = drain_real_os_input_intents(gui, REAL_CLICK_INPUT_SETTLE)?;
         let after = gui.observe(&target, &seek)?;
         let production = route_seek_intents_with_receipts(gui, fixture, &target, window, &intents);
         let (production_ok, production_evidence, production_update) = match production {
@@ -1867,8 +1952,7 @@ fn keyboard_seek_case(
             ClickSeek::Incomplete { outcome, .. } => return Ok(outcome),
         };
 
-        gui.settle()?;
-        let focus_intents = gui.drain_intents();
+        let focus_intents = drain_real_os_input_intents(gui, REAL_CLICK_INPUT_SETTLE)?;
         let focus_production =
             route_seek_intents_with_receipts(gui, fixture, &target, window, &focus_intents);
         let focus_evidence = match focus_production {
@@ -1901,8 +1985,7 @@ fn keyboard_seek_case(
             return Ok(*outcome);
         }
 
-        gui.settle()?;
-        let intents = gui.drain_intents();
+        let intents = drain_real_os_input_intents(gui, REAL_KEY_INPUT_SETTLE)?;
         let after = gui.observe(&target, &seek)?;
         let production = route_seek_intents_with_receipts(gui, fixture, &target, window, &intents);
         let (production_ok, production_evidence, production_update) = match production {
@@ -2031,8 +2114,7 @@ fn job_create_text_case(
         let run_ops = run_click.ops_json;
         let run_aim = run_click.aim;
 
-        gui.settle()?;
-        let minted = gui.drain_intents();
+        let minted = drain_real_os_input_intents(gui, REAL_CLICK_INPUT_SETTLE)?;
         let run_action_correct = minted.len() == 1
             && minted.first().is_some_and(|minted| {
                 action_is(
@@ -2354,7 +2436,7 @@ fn job_create_ime_case(
             outcome.targets = vec![target];
             return Ok(outcome);
         }
-        gui.settle()?;
+        settle_real_os_input(gui, REAL_KEY_INPUT_SETTLE)?;
 
         if !delivery.observed {
             let mut outcome = ScenarioOutcome::new(ScenarioVerdict::NotRun);
@@ -2434,8 +2516,7 @@ fn job_create_ime_case(
             insert_observed(&mut outcome, "ime_delivery", ime_delivery_json(&delivery));
             return Ok(outcome);
         }
-        gui.settle()?;
-        let minted = gui.drain_intents();
+        let minted = drain_real_os_input_intents(gui, REAL_KEY_INPUT_SETTLE)?;
         let committed_intent_count = minted
             .iter()
             .filter(|minted| field_action_value(&minted.intent, &expected_after))
