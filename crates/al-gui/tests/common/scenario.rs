@@ -9,9 +9,10 @@
 use std::collections::BTreeSet;
 
 use al_core::{JobId, StageKind, StageStatus};
+use al_gui::command;
 use al_gui::view::analysis_screen::{ALIGNMENTS_KEY, EVENTS_KEY, EVENTS_NOTE_KEY};
-use al_gui::view::desktop::{DESKTOP_KEY, RESUME_KEY, desktop_screen};
-use al_gui::view::run_screen::JOBS_KEY;
+use al_gui::view::desktop::{DESKTOP_KEY, RESUME_KEY, RUN_TAB_KEY, desktop_screen};
+use al_gui::view::run_screen::{JOBS_KEY, RUN_PANEL_KEY};
 use al_gui::view::screen::{
     SEEK_KEY, SPECTROGRAM_KEY, SPECTROGRAM_PANEL_KEY, WAVEFORM_KEY, ZOOM_IN_KEY, ZOOM_OUT_KEY,
     ZOOM_RESET_KEY, source_screen,
@@ -24,9 +25,11 @@ use al_testkit::media::wav_s16_bytes;
 use al_testkit::signal::{embed, noise};
 use al_testkit::temp::TempDir;
 use ruviform_ui::WindowId;
-use ruviform_ui::behavior::{CommandIntent, ValueInput};
+use ruviform_ui::behavior::{CommandIntent, CommandKind, CommandPhase, ValueInput};
 use ruviform_ui::dock::ViewInstanceId;
-use ruviform_ui::view::{CellValue, ComponentKey, ComponentSnapshot, ComponentSpec, ViewSpec};
+use ruviform_ui::view::{
+    ButtonSpec, CellValue, ComponentKey, ComponentSnapshot, ComponentSpec, ViewSpec,
+};
 use ruviform_ui_test::{
     CaseId, GuiAction, MintedIntent, RunId, ScenarioCapability, ScenarioError, ScenarioId,
     ScenarioReport, ScenarioTarget, SemanticGuiTest, TargetQuery, parity_gesture_scenario,
@@ -43,6 +46,8 @@ pub const SCENARIO_SOURCE_SEEK: &str = "al.source.seek";
 pub const CASE_SEEK_COMMIT: &str = "seek-commit";
 pub const SCENARIO_DATASET_WORKSPACE: &str = "al.dataset.workspace";
 pub const CASE_WORKSPACE_TABS: &str = "workspace-tabs";
+pub const SCENARIO_DESKTOP_RESUME_REFERENCE: &str = "al.desktop.resume.reference";
+pub const CASE_RESUME_REFERENCE: &str = "resume-button";
 
 /// production composition root(`bin/al-desktop.rs` の `mount_host`)と
 /// 同じ view instance id。scenario の target 解決はこの id を使う。
@@ -290,6 +295,275 @@ pub fn al_scenario_report(
         "arch": std::env::consts::ARCH,
     }));
     report
+}
+
+// ---------------------------------------------------------------------
+// Desktop Run tab の isolated Resume reference oracle (AL#461)
+// ---------------------------------------------------------------------
+
+/// 実画面射影から取り出した Resume button と、単独 mount 用 spec、
+/// fixture job id。`dir` は job 永続層を保持するため生存させる。
+pub struct ResumeReferenceFixture {
+    /// fixture の基底 tempdir。
+    pub dir: TempDir,
+    /// 実画面全体の射影。抽出経路の証拠として保持する。
+    pub desktop: ViewSpec,
+    /// 抽出した Resume button だけを root に持つ mount spec。
+    pub isolated: ViewSpec,
+    /// fixture 生成時の永続 job id。
+    pub job_id: JobId,
+    /// 抽出した button spec。
+    pub button: ButtonSpec,
+}
+
+/// `node` 以下で key 一致の component を再帰的に集める。
+fn collect_key_matches<'a>(
+    node: &'a ComponentSpec,
+    key: &str,
+    matches: &mut Vec<&'a ComponentSpec>,
+) {
+    if node.key().0 == key {
+        matches.push(node);
+    }
+    match node {
+        ComponentSpec::Panel(panel) => {
+            for child in &panel.children {
+                collect_key_matches(child, key, matches);
+            }
+        }
+        ComponentSpec::Tabs(tabs) => {
+            for tab in &tabs.tabs {
+                collect_key_matches(&tab.child, key, matches);
+            }
+        }
+        _ => {}
+    }
+}
+
+/// 実画面 `desktop` の `tab-run` → `run-view` から Resume button を
+/// ちょうど 1 件だけ取り出す。欠落・重複・unavailable・別型は
+/// mount 前に拒否し、画面構造の退化を mount 後の偶然で隠さない。
+///
+/// # Errors
+/// 期待する画面構造または単一の `Resume` Button が無い場合。
+pub fn extract_desktop_resume_button(spec: &ViewSpec) -> Result<ButtonSpec, String> {
+    let ComponentSpec::Tabs(tabs) = &spec.root else {
+        return Err(format!("desktop root is {}, not tabs", spec.root.kind()));
+    };
+    if tabs.key.0 != DESKTOP_KEY {
+        return Err(format!(
+            "desktop root key is {}, not {DESKTOP_KEY}",
+            tabs.key.0
+        ));
+    }
+
+    let run_tabs: Vec<_> = tabs
+        .tabs
+        .iter()
+        .filter(|tab| tab.key.0 == RUN_TAB_KEY)
+        .collect();
+    if run_tabs.len() != 1 {
+        return Err(format!(
+            "expected exactly one {RUN_TAB_KEY}, got {}",
+            run_tabs.len()
+        ));
+    }
+    let run_tab = run_tabs[0];
+    let ComponentSpec::Panel(panel) = run_tab.child.as_ref() else {
+        return Err(format!(
+            "{RUN_TAB_KEY} child is {}, not panel",
+            run_tab.child.kind()
+        ));
+    };
+    if panel.key.0 != RUN_PANEL_KEY {
+        return Err(format!(
+            "{RUN_TAB_KEY} child key is {}, not {RUN_PANEL_KEY}",
+            panel.key.0
+        ));
+    }
+
+    let unavailable_key = format!("{RUN_PANEL_KEY}-unavailable");
+    let mut unavailable = Vec::new();
+    collect_key_matches(&run_tab.child, &unavailable_key, &mut unavailable);
+    if !unavailable.is_empty() {
+        return Err(format!("{RUN_PANEL_KEY} is unavailable"));
+    }
+
+    let mut matches = Vec::new();
+    collect_key_matches(&run_tab.child, RESUME_KEY, &mut matches);
+    if matches.len() != 1 {
+        return Err(format!(
+            "expected exactly one {RESUME_KEY}, got {}",
+            matches.len()
+        ));
+    }
+    let ComponentSpec::Button(button) = matches[0] else {
+        return Err(format!("{RESUME_KEY} is {}, not button", matches[0].kind()));
+    };
+    if button.label != "Resume" {
+        return Err(format!(
+            "{RESUME_KEY} label is {:?}, not Resume",
+            button.label
+        ));
+    }
+    Ok(button.clone())
+}
+
+/// desktop fixture を構築し、実画面射影から Resume button を取り出して
+/// `ViewSpec { root: ComponentSpec::Button(actual.clone()) }` に単独化する。
+///
+/// # Errors
+/// 実画面射影が Resume reference の構造契約を満たさない場合。
+pub fn resume_reference_fixture() -> Result<ResumeReferenceFixture, String> {
+    let (dir, desktop, id) = desktop_spec();
+    let actual = extract_desktop_resume_button(&desktop)?;
+    let isolated = ViewSpec {
+        root: ComponentSpec::Button(actual.clone()),
+    };
+    Ok(ResumeReferenceFixture {
+        dir,
+        desktop,
+        isolated,
+        job_id: id,
+        button: actual,
+    })
+}
+
+/// isolated Resume invocation の観測結果。invoke が発行した intent 列を
+/// filter せず保持し、settle 後に残った intent も区別できるようにする。
+pub struct ResumeReferenceOutcome {
+    /// Resume button へ narrow した pin 済み target。
+    pub target: ScenarioTarget,
+    /// invoke が発行した全 intent。Action 以外も除かない。
+    pub intents: Vec<MintedIntent>,
+    /// invoke 直後の button snapshot。
+    pub snapshot: ComponentSnapshot,
+    /// 再度 settle した後に残った intent。
+    pub trailing_intents: Vec<MintedIntent>,
+}
+
+/// isolated Resume を `invoke_component_scenario` で起動し、結果の
+/// intent 列を丸ごと、button snapshot、settle 後の残 intent を返す。
+/// Action だけへ filter せず、余分な intent を oracle が見える形に保つ。
+///
+/// # Errors
+/// target 解決・capability pre-flight・port 操作の `ScenarioError`。
+pub fn resume_reference_scenario(
+    gui: &mut impl SemanticGuiTest,
+    window: WindowId,
+) -> Result<ResumeReferenceOutcome, ScenarioError> {
+    let key = ComponentKey::from(RESUME_KEY);
+    let (target, intents) = invoke_component_scenario(gui, window, RESUME_KEY)?;
+    let snapshot = gui.observe(&target, &key)?;
+    gui.settle()?;
+    let trailing_intents = gui.drain_intents();
+    Ok(ResumeReferenceOutcome {
+        target,
+        intents,
+        snapshot,
+        trailing_intents,
+    })
+}
+
+/// Resume reference の AL 独立 oracle。driver ごとの `command_id` と
+/// `origin_view` は比較しないが、intent 列全体の件数・kind・control・
+/// target・action・永続 job id・pending receipt 状態・残 intent は
+/// Fake/GPUI で同じ条件を直接要求する。
+///
+/// # Errors
+/// いずれかの契約が観測と異なる場合。検出した全不一致を `;` で連結する。
+pub fn validate_resume_reference(
+    job_id: &JobId,
+    intents: &[MintedIntent],
+    snapshot: &ComponentSnapshot,
+    trailing: &[MintedIntent],
+) -> Result<Value, String> {
+    let mut failures = Vec::new();
+    let mut check = |name: &str, pass: bool, detail: String| {
+        if !pass {
+            failures.push(format!("{name}: {detail}"));
+        }
+    };
+
+    check(
+        "intent-count",
+        intents.len() == 1,
+        format!("expected 1, got {}", intents.len()),
+    );
+    let expected_params = json!({ "job_id": job_id.as_str() });
+    if let Some(minted) = intents.first() {
+        check(
+            "expect-receipt",
+            minted.expect_receipt,
+            format!("expected true, got {}", minted.expect_receipt),
+        );
+        check(
+            "intent-kind",
+            minted.intent.kind() == CommandKind::Action,
+            format!("expected action, got {:?}", minted.intent.kind()),
+        );
+        if let CommandIntent::Action {
+            target,
+            control_id,
+            action,
+            params,
+            ..
+        } = &minted.intent
+        {
+            check(
+                "control-id",
+                control_id == RESUME_KEY,
+                format!("expected {RESUME_KEY}, got {control_id}"),
+            );
+            check(
+                "target",
+                target == command::JOB_TARGET,
+                format!("expected {}, got {target}", command::JOB_TARGET),
+            );
+            check(
+                "action",
+                action == command::ACTION_RESUME,
+                format!("expected {}, got {action}", command::ACTION_RESUME),
+            );
+            check(
+                "params",
+                params == &Some(expected_params.clone()),
+                format!("expected {expected_params}, got {params:?}"),
+            );
+        }
+    }
+
+    check(
+        "mounted",
+        snapshot.mounted,
+        format!("expected true, got {}", snapshot.mounted),
+    );
+    check(
+        "phase",
+        snapshot.phase == CommandPhase::Pending,
+        format!("expected pending, got {:?}", snapshot.phase),
+    );
+    check(
+        "trailing-intents",
+        trailing.is_empty(),
+        format!("expected 0, got {}", trailing.len()),
+    );
+
+    if failures.is_empty() {
+        Ok(json!({
+            "intent_count": intents.len(),
+            "expect_receipt": intents.first().is_some_and(|m| m.expect_receipt),
+            "control_id": RESUME_KEY,
+            "target": command::JOB_TARGET,
+            "action": command::ACTION_RESUME,
+            "params": expected_params,
+            "mounted": snapshot.mounted,
+            "phase": "pending",
+            "trailing_intents": trailing.len(),
+        }))
+    } else {
+        Err(failures.join("; "))
+    }
 }
 
 // ---------------------------------------------------------------------

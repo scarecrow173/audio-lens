@@ -15,22 +15,25 @@ mod common;
 use std::collections::BTreeSet;
 
 use al_gui::command;
+use al_gui::view::desktop::RESUME_KEY;
 use al_gui::view::run_screen::JOBS_KEY;
 use common::production::ProductionTimeline;
 use common::scenario::{
-    CASE_JOB_SELECT_RESUME, CASE_SEEK_COMMIT, CASE_WORKSPACE_TABS, SCENARIO_DATASET_WORKSPACE,
-    SCENARIO_DESKTOP_JOBS, SCENARIO_SOURCE_SEEK, al_scenario_report, al_view, command_actions,
-    dataset_workspace, dataset_workspace_cells, dataset_workspace_scenario, desktop_jobs_scenario,
-    desktop_spec, production_timeline_scenario, source_seek_scenario, source_spec,
+    CASE_JOB_SELECT_RESUME, CASE_RESUME_REFERENCE, CASE_SEEK_COMMIT, CASE_WORKSPACE_TABS,
+    SCENARIO_DATASET_WORKSPACE, SCENARIO_DESKTOP_JOBS, SCENARIO_DESKTOP_RESUME_REFERENCE,
+    SCENARIO_SOURCE_SEEK, al_scenario_report, al_view, command_actions, dataset_workspace,
+    dataset_workspace_cells, dataset_workspace_scenario, desktop_jobs_scenario, desktop_spec,
+    production_timeline_scenario, resume_reference_fixture, resume_reference_scenario,
+    source_seek_scenario, source_spec, validate_resume_reference,
 };
 use ruviform_ui::behavior::CommandIntent;
 use ruviform_ui::dock::ViewInstanceId;
 use ruviform_ui::view::{AttachEpochAllocator, ComponentKey, ViewHost, ViewSpec};
-use ruviform_ui::{WindowId, WindowSpec};
+use ruviform_ui::{LogicalSize, WindowId, WindowSpec};
 use ruviform_ui_gpui::{GpuiGuiTest, ViewMount};
 use ruviform_ui_test::golden::{BaselineStore, GoldenKey, GoldenVerdict};
 use ruviform_ui_test::{
-    FakeGuiTest, ScenarioCapability, ScenarioDriver, ScenarioError, ScenarioTarget,
+    FakeGuiTest, GuiAction, ScenarioCapability, ScenarioDriver, ScenarioError, ScenarioTarget,
     ScenarioVerdict, SemanticGuiTest, TargetQuery, VisualGuiTest,
 };
 use serde_json::json;
@@ -38,16 +41,153 @@ use serde_json::json;
 /// AL の desktop 画面 spec を GPUI window に mount する
 /// (production の `mount_host` + `create_view_window` と同じ形)。
 fn mount_gpui(gui: &mut GpuiGuiTest, spec: ViewSpec) -> WindowId {
+    mount_gpui_with_window_spec(gui, spec, WindowSpec::default())
+}
+
+fn mount_gpui_with_window_spec(
+    gui: &mut GpuiGuiTest,
+    spec: ViewSpec,
+    window_spec: WindowSpec,
+) -> WindowId {
     let mut host = ViewHost::new(al_view(), AttachEpochAllocator::new().mint());
     host.mount(spec).expect("mount");
     host.drain_events();
     let window = gui
         .observer_mut()
         .driver_mut()
-        .create_view_window(&WindowSpec::default(), ViewMount { host, theme: None })
+        .create_view_window(&window_spec, ViewMount { host, theme: None })
         .expect("create_view_window");
     gui.settle().expect("settle mount");
     window
+}
+
+/// isolated Resume を固定した論理 viewport 320×200 の GPUI test window
+/// に mount する。semantic invoke は hit-test ではないが、window 条件を
+/// 環境依存の既定値へ逃がさない。Fake は layout を持たず、この固定
+/// 条件は GPUI window にだけ適用する。
+fn mount_gpui_isolated_resume(gui: &mut GpuiGuiTest, spec: ViewSpec) -> WindowId {
+    let window_spec = WindowSpec {
+        logical_size: LogicalSize::new(320, 200),
+        ..WindowSpec::default()
+    };
+    mount_gpui_with_window_spec(gui, spec, window_spec)
+}
+
+#[test]
+fn gpui_resume_reference_scenario_passes_the_same_al_oracle() {
+    let fixture = resume_reference_fixture().expect("resume fixture");
+    let mut gui = GpuiGuiTest::new();
+    let window = mount_gpui_isolated_resume(&mut gui, fixture.isolated.clone());
+
+    let outcome = resume_reference_scenario(&mut gui, window).expect("resume reference scenario");
+    let evidence = validate_resume_reference(
+        &fixture.job_id,
+        &outcome.intents,
+        &outcome.snapshot,
+        &outcome.trailing_intents,
+    )
+    .expect("resume reference oracle");
+
+    let mut report = al_scenario_report(
+        &gui,
+        "run-gpui-resume-reference",
+        SCENARIO_DESKTOP_RESUME_REFERENCE,
+        CASE_RESUME_REFERENCE,
+    );
+    report.targets = vec![outcome.target];
+    report.expected = Some(json!({
+        "intent_count": 1,
+        "expect_receipt": true,
+        "kind": "action",
+        "control_id": RESUME_KEY,
+        "target": command::JOB_TARGET,
+        "action": command::ACTION_RESUME,
+        "params": { "job_id": fixture.job_id.as_str() },
+        "mounted": true,
+        "phase": "pending",
+        "trailing_intents": 0,
+    }));
+    report.observed = Some(evidence);
+    report.evidence = vec!["crates/al-gui/tests/scenario_gpui.rs".to_string()];
+    report.verdict = ScenarioVerdict::Pass;
+
+    assert_eq!(report.driver, ScenarioDriver::GpuiSimulated);
+    assert_eq!(report.verdict, ScenarioVerdict::Pass);
+    assert_eq!(report.verdict.lane_status(), "pass");
+}
+
+#[test]
+fn gpui_resume_reference_update_replaces_job_id_without_stale_generation() {
+    let first = resume_reference_fixture().expect("first resume fixture");
+    let second = resume_reference_fixture().expect("second resume fixture");
+    assert_ne!(
+        first.job_id, second.job_id,
+        "independent fixtures must mint distinct persistent job ids"
+    );
+    let mut gui = GpuiGuiTest::new();
+    let window = mount_gpui_isolated_resume(&mut gui, first.isolated.clone());
+
+    let first_outcome =
+        resume_reference_scenario(&mut gui, window).expect("first resume reference");
+    validate_resume_reference(
+        &first.job_id,
+        &first_outcome.intents,
+        &first_outcome.snapshot,
+        &first_outcome.trailing_intents,
+    )
+    .expect("first resume oracle");
+
+    gui.observer_mut()
+        .driver_mut()
+        .update_view(window, second.isolated.clone())
+        .expect("update isolated resume");
+    gui.settle().expect("settle update");
+    let second_outcome =
+        resume_reference_scenario(&mut gui, window).expect("updated resume reference");
+    validate_resume_reference(
+        &second.job_id,
+        &second_outcome.intents,
+        &second_outcome.snapshot,
+        &second_outcome.trailing_intents,
+    )
+    .expect("updated resume oracle");
+
+    assert_eq!(
+        second_outcome.target.generation, first_outcome.target.generation,
+        "plain spec update must not invalidate the mounted generation"
+    );
+    assert_eq!(
+        second_outcome.target.attach_epoch,
+        first_outcome.target.attach_epoch
+    );
+}
+
+#[test]
+fn gpui_resume_reference_rejects_stale_target_after_detach() {
+    let fixture = resume_reference_fixture().expect("resume fixture");
+    let mut gui = GpuiGuiTest::new();
+    let window = mount_gpui_isolated_resume(&mut gui, fixture.isolated.clone());
+    let key = ComponentKey::from(RESUME_KEY);
+    let target = gui
+        .resolve_target(&TargetQuery::new(window, al_view()).component(key.clone()))
+        .expect("resolve resume target");
+
+    gui.detach_view(window, "test-detach").expect("detach");
+    let error = gui
+        .perform(&target, GuiAction::Invoke { key })
+        .expect_err("stale target must be rejected");
+    assert!(
+        matches!(
+            error,
+            ScenarioError::StaleEpoch { .. } | ScenarioError::StaleGeneration { .. }
+        ),
+        "stale target error: {error:?}"
+    );
+    gui.settle().expect("settle stale rejection");
+    assert!(
+        gui.drain_intents().is_empty(),
+        "stale target must not start a resume intent"
+    );
 }
 
 #[test]
