@@ -65,9 +65,9 @@ use ruviform_ui_gpui::{
     RealOsGuiTest, RealWindowMount, RealWindowOptions, ViewMount, WindowLifecycleEvent,
 };
 use ruviform_ui_test::{
-    CaptureOutcome, CaseId, RunId, ScenarioCapability, ScenarioDriver, ScenarioId, ScenarioOutcome,
-    ScenarioReport, ScenarioSpec, ScenarioVerdict, SemanticGuiTest, TargetQuery, VisualGuiTest,
-    run_scenario, settle_until,
+    CaptureOutcome, CaseId, RunId, ScenarioCapability, ScenarioDriver, ScenarioError, ScenarioId,
+    ScenarioOutcome, ScenarioReport, ScenarioSpec, ScenarioTarget, ScenarioVerdict,
+    SemanticGuiTest, TargetQuery, VisualGuiTest, run_scenario, settle_until,
 };
 use serde_json::{Map, Value, json};
 
@@ -277,10 +277,13 @@ fn live_reports(repo_sha: &Option<String>) -> Vec<ScenarioReport> {
         Ok(mut reports) => {
             for report in &mut reports {
                 if report.cleanup.is_none() {
-                    report.cleanup = Some(json!({
-                        "real_window_session": "closed",
-                        "windows": 3,
-                    }));
+                    report.cleanup = Some(json!({}));
+                }
+                if let Some(cleanup) = report.cleanup.as_mut().and_then(Value::as_object_mut) {
+                    cleanup
+                        .entry("real_window_session".to_string())
+                        .or_insert(json!("closed"));
+                    cleanup.entry("windows".to_string()).or_insert(json!(3));
                 }
             }
             reports
@@ -360,17 +363,20 @@ fn run_live_cases(
     let _ = gui.request_focus(source_window, true);
     let _ = settle_until(gui, |g| g.window_focused(source_window), 20);
 
+    let mut input_safe = true;
     reports.push(pointer_seek_case(
         gui,
         source_window,
         &spec_for(&CASE_POINTER_SEEK, environment),
         timeline_fixture,
+        &mut input_safe,
     ));
     reports.push(keyboard_seek_case(
         gui,
         source_window,
         &spec_for(&CASE_KEYBOARD_SEEK, environment),
         timeline_fixture,
+        &mut input_safe,
     ));
     reports.push(capture_case(
         gui,
@@ -400,6 +406,450 @@ fn spec_for(case: &LaneCase, environment: &Value) -> ScenarioSpec {
         .required(case.required.iter().copied().collect::<BTreeSet<_>>())
         .environment(environment.clone())
         .timeout_ms(60_000)
+}
+
+// ---------------------------------------------------------------------
+// fail-closed click input model
+// ---------------------------------------------------------------------
+
+/// Ordered physical operations of one click. The order is part of the
+/// safety contract: down is never attempted before an aimed move, and up
+/// is attempted exactly once after an injected down.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum ClickStep {
+    Move,
+    Down,
+    Up,
+}
+
+impl ClickStep {
+    const fn op_name(self) -> &'static str {
+        match self {
+            Self::Move => "pointer-move",
+            Self::Down => "mouse-down",
+            Self::Up => "mouse-up",
+        }
+    }
+}
+
+#[derive(Debug, Clone)]
+struct ClickOpRecord {
+    step: ClickStep,
+    result: Result<OsInputOutcome, String>,
+}
+
+/// Session-level release state. `Unconfirmed` is sticky in
+/// `input_safe`: no later keyboard or pointer input may be injected.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum MouseRelease {
+    NotPressed,
+    Confirmed,
+    Unconfirmed,
+}
+
+impl MouseRelease {
+    const fn as_str(self) -> &'static str {
+        match self {
+            Self::NotPressed => "not_pressed",
+            Self::Confirmed => "confirmed",
+            Self::Unconfirmed => "unconfirmed",
+        }
+    }
+}
+
+struct ClickEvidence {
+    ops_json: Value,
+    aim: Value,
+}
+
+enum ClickSeek {
+    Complete(ClickEvidence),
+    Incomplete {
+        outcome: ScenarioOutcome,
+        mouse_release: MouseRelease,
+    },
+}
+
+impl ClickSeek {
+    fn mouse_release(&self) -> MouseRelease {
+        match self {
+            Self::Complete(_) => MouseRelease::Confirmed,
+            Self::Incomplete { mouse_release, .. } => *mouse_release,
+        }
+    }
+}
+
+struct RealClickContext<'a> {
+    gui: &'a mut RealOsGuiTest,
+    target: ScenarioTarget,
+    seek: ComponentKey,
+    frac: (f64, f64),
+}
+
+fn perform_click_step<C>(
+    context: &mut C,
+    step: ClickStep,
+    perform: &mut impl FnMut(&mut C, ClickStep) -> Result<OsInputOutcome, ScenarioError>,
+    ops: &mut Vec<ClickOpRecord>,
+) -> Result<OsInputOutcome, ScenarioError> {
+    let result = perform(context, step);
+    ops.push(ClickOpRecord {
+        step,
+        result: match &result {
+            Ok(outcome) => Ok(outcome.clone()),
+            Err(error) => Err(error.to_string()),
+        },
+    });
+    result
+}
+
+fn click_ops_json(ops: &[ClickOpRecord]) -> Value {
+    ops.iter()
+        .map(|op| {
+            let value = match &op.result {
+                Ok(outcome) => op_json(outcome),
+                Err(error) => json!({ "tag": "error", "detail": error }),
+            };
+            (op.step.op_name().to_string(), value)
+        })
+        .collect::<Map<String, Value>>()
+        .into()
+}
+
+fn aim_json(outcome: &OsInputOutcome) -> Value {
+    match outcome {
+        OsInputOutcome::Injected {
+            commanded, cursor, ..
+        } => json!({
+            "commanded": commanded,
+            "cursor": cursor,
+            "matched": matches!((commanded, cursor), (Some(c), Some(r)) if c == r),
+        }),
+        _ => Value::Null,
+    }
+}
+
+fn aim_confirmed(outcome: &OsInputOutcome) -> bool {
+    matches!(
+        outcome,
+        OsInputOutcome::Injected {
+            commanded: Some(commanded),
+            cursor: Some(cursor),
+            ..
+        } if commanded == cursor
+    )
+}
+
+fn insert_observed(result: &mut ScenarioOutcome, key: &str, value: Value) {
+    if let Some(observed) = result.observed.as_mut().and_then(Value::as_object_mut) {
+        observed.insert(key.to_string(), value);
+    }
+}
+
+fn input_step_failure(ops_json: &Value, step: &str, error: &str) -> ScenarioOutcome {
+    let mut result = ScenarioOutcome::new(ScenarioVerdict::Fail);
+    result.detail = Some(format!("os input {step} failed: {error}"));
+    result.observed = Some(json!({
+        "ops": ops_json,
+        "failed_step": step,
+    }));
+    result
+}
+
+fn click_step_failure(
+    ops_json: &Value,
+    step: ClickStep,
+    error: &str,
+    aim: Option<&Value>,
+    mouse_release: MouseRelease,
+) -> ScenarioOutcome {
+    let mut result = input_step_failure(ops_json, step.op_name(), error);
+    if let Some(aim) = aim {
+        insert_observed(&mut result, "aim", aim.clone());
+    }
+    insert_observed(&mut result, "mouse_release", json!(mouse_release.as_str()));
+    result
+}
+
+fn click_gate_outcome(
+    ops_json: &Value,
+    outcome: &OsInputOutcome,
+    aim: Option<&Value>,
+    mouse_release: MouseRelease,
+) -> ScenarioOutcome {
+    let mut result = gate_outcome(ops_json, outcome);
+    if let Some(aim) = aim {
+        insert_observed(&mut result, "aim", aim.clone());
+    }
+    insert_observed(&mut result, "mouse_release", json!(mouse_release.as_str()));
+    result
+}
+
+fn foreground_failure(
+    ops_json: &Value,
+    phase: &str,
+    error: &ScenarioError,
+    aim: Option<&Value>,
+) -> ScenarioOutcome {
+    let mut result = ScenarioOutcome::new(ScenarioVerdict::Fail);
+    result.detail = Some(format!(
+        "os foreground observation failed before click input ({phase}): {error}"
+    ));
+    result.observed = Some(json!({
+        "ops": ops_json,
+        "foreground": { "phase": phase, "observation": "error" },
+        "mouse_release": MouseRelease::NotPressed.as_str(),
+    }));
+    if let Some(aim) = aim {
+        insert_observed(&mut result, "aim", aim.clone());
+    }
+    result
+}
+
+fn foreground_not_target(ops_json: &Value, phase: &str, aim: Option<&Value>) -> ScenarioOutcome {
+    let mut result = ScenarioOutcome::new(ScenarioVerdict::NotRun);
+    result.detail = Some(format!(
+        "os input precondition unmet: target window is not the OS foreground ({phase})"
+    ));
+    result.observed = Some(json!({
+        "ops": ops_json,
+        "environment_blocked": false,
+        "foreground": { "phase": phase, "target": false },
+        "mouse_release": MouseRelease::NotPressed.as_str(),
+    }));
+    if let Some(aim) = aim {
+        insert_observed(&mut result, "aim", aim.clone());
+    }
+    result
+}
+
+fn prior_release_unconfirmed_outcome() -> ScenarioOutcome {
+    let mut result = ScenarioOutcome::new(ScenarioVerdict::NotRun);
+    result.detail = Some(
+        "prior_release_unconfirmed: input is stopped because a previous mouse release was not confirmed"
+            .to_string(),
+    );
+    result.observed = Some(json!({
+        "ops": {},
+        "reason": "prior_release_unconfirmed",
+        "mouse_release": MouseRelease::Unconfirmed.as_str(),
+    }));
+    result
+}
+
+fn release_unconfirmed_outcome(
+    ops_json: &Value,
+    outcome: &OsInputOutcome,
+    aim: &Value,
+) -> ScenarioOutcome {
+    let op = op_json(outcome);
+    let tag = op["tag"].as_str().unwrap_or("unknown");
+    let detail = op["detail"].as_str().unwrap_or("no detail");
+    let mut result = ScenarioOutcome::new(ScenarioVerdict::Fail);
+    result.detail = Some(format!(
+        "mouse release unconfirmed: mouse-up returned {tag} after injected mouse-down: {detail}"
+    ));
+    result.observed = Some(json!({
+        "ops": ops_json,
+        "aim": aim,
+        "mouse_release": MouseRelease::Unconfirmed.as_str(),
+    }));
+    result
+}
+
+/// Executes one aimed click fail-closed. `perform` is the only input
+/// injection path and is driven in ClickStep order; tests substitute a
+/// mock to inspect that order. `foreground` is the RF-independent OS
+/// foreground observation and is never retried implicitly.
+fn click_seek<C>(
+    input_safe: &mut bool,
+    context: &mut C,
+    mut foreground: impl FnMut(&mut C) -> Result<bool, ScenarioError>,
+    mut perform: impl FnMut(&mut C, ClickStep) -> Result<OsInputOutcome, ScenarioError>,
+) -> ClickSeek {
+    if !*input_safe {
+        return ClickSeek::Incomplete {
+            outcome: prior_release_unconfirmed_outcome(),
+            mouse_release: MouseRelease::Unconfirmed,
+        };
+    }
+
+    let mut ops = Vec::new();
+    match foreground(context) {
+        Err(error) => {
+            return ClickSeek::Incomplete {
+                outcome: foreground_failure(&click_ops_json(&ops), "before_click", &error, None),
+                mouse_release: MouseRelease::NotPressed,
+            };
+        }
+        Ok(false) => {
+            return ClickSeek::Incomplete {
+                outcome: foreground_not_target(&click_ops_json(&ops), "before_click", None),
+                mouse_release: MouseRelease::NotPressed,
+            };
+        }
+        Ok(true) => {}
+    }
+
+    let move_result = perform_click_step(context, ClickStep::Move, &mut perform, &mut ops);
+    let move_outcome = match move_result {
+        Err(error) => {
+            return ClickSeek::Incomplete {
+                outcome: click_step_failure(
+                    &click_ops_json(&ops),
+                    ClickStep::Move,
+                    &error.to_string(),
+                    None,
+                    MouseRelease::NotPressed,
+                ),
+                mouse_release: MouseRelease::NotPressed,
+            };
+        }
+        Ok(outcome) => outcome,
+    };
+    if !matches!(move_outcome, OsInputOutcome::Injected { .. }) {
+        return ClickSeek::Incomplete {
+            outcome: click_gate_outcome(
+                &click_ops_json(&ops),
+                &move_outcome,
+                None,
+                MouseRelease::NotPressed,
+            ),
+            mouse_release: MouseRelease::NotPressed,
+        };
+    }
+
+    let aim = aim_json(&move_outcome);
+    if !aim_confirmed(&move_outcome) {
+        let mut outcome = ScenarioOutcome::new(ScenarioVerdict::NotRun);
+        outcome.detail = Some(
+            "aim not confirmed: pointer-move commanded/cursor was missing or unequal".to_string(),
+        );
+        outcome.observed = Some(json!({
+            "ops": click_ops_json(&ops),
+            "aim": aim,
+            "environment_blocked": false,
+            "mouse_release": MouseRelease::NotPressed.as_str(),
+        }));
+        return ClickSeek::Incomplete {
+            outcome,
+            mouse_release: MouseRelease::NotPressed,
+        };
+    }
+
+    let down_result = perform_click_step(context, ClickStep::Down, &mut perform, &mut ops);
+    let down_outcome = match down_result {
+        Err(error) => {
+            *input_safe = false;
+            return ClickSeek::Incomplete {
+                outcome: click_step_failure(
+                    &click_ops_json(&ops),
+                    ClickStep::Down,
+                    &error.to_string(),
+                    Some(&aim),
+                    MouseRelease::Unconfirmed,
+                ),
+                mouse_release: MouseRelease::Unconfirmed,
+            };
+        }
+        Ok(outcome) => outcome,
+    };
+    if !matches!(down_outcome, OsInputOutcome::Injected { .. }) {
+        return ClickSeek::Incomplete {
+            outcome: click_gate_outcome(
+                &click_ops_json(&ops),
+                &down_outcome,
+                Some(&aim),
+                MouseRelease::NotPressed,
+            ),
+            mouse_release: MouseRelease::NotPressed,
+        };
+    }
+
+    // A confirmed down is immediately followed by exactly one up. No
+    // settle, observation, oracle, or early return belongs between them.
+    let up_result = perform_click_step(context, ClickStep::Up, &mut perform, &mut ops);
+    let up_outcome = match up_result {
+        Err(error) => {
+            *input_safe = false;
+            return ClickSeek::Incomplete {
+                outcome: click_step_failure(
+                    &click_ops_json(&ops),
+                    ClickStep::Up,
+                    &error.to_string(),
+                    Some(&aim),
+                    MouseRelease::Unconfirmed,
+                ),
+                mouse_release: MouseRelease::Unconfirmed,
+            };
+        }
+        Ok(outcome) => outcome,
+    };
+    if !matches!(up_outcome, OsInputOutcome::Injected { .. }) {
+        *input_safe = false;
+        return ClickSeek::Incomplete {
+            outcome: release_unconfirmed_outcome(&click_ops_json(&ops), &up_outcome, &aim),
+            mouse_release: MouseRelease::Unconfirmed,
+        };
+    }
+
+    ClickSeek::Complete(ClickEvidence {
+        ops_json: click_ops_json(&ops),
+        aim,
+    })
+}
+
+fn press_end_key<C>(
+    context: &mut C,
+    ops_json: &mut Value,
+    aim: &Value,
+    perform: impl FnOnce(&mut C) -> Result<OsInputOutcome, ScenarioError>,
+) -> Result<OsInputOutcome, Box<ScenarioOutcome>> {
+    let key_result = perform(context);
+    let key_json = match &key_result {
+        Ok(outcome) => op_json(outcome),
+        Err(error) => json!({ "tag": "error", "detail": error.to_string() }),
+    };
+    ops_json
+        .as_object_mut()
+        .expect("ops object")
+        .insert("key-end".to_string(), key_json);
+    match key_result {
+        Ok(outcome) if matches!(outcome, OsInputOutcome::Injected { .. }) => Ok(outcome),
+        Ok(outcome) => {
+            let mut gated = gate_outcome(ops_json, &outcome);
+            insert_observed(&mut gated, "aim", aim.clone());
+            insert_observed(
+                &mut gated,
+                "mouse_release",
+                json!(MouseRelease::Confirmed.as_str()),
+            );
+            Err(Box::new(gated))
+        }
+        Err(error) => {
+            let mut failed = input_step_failure(ops_json, "key-end", &error.to_string());
+            insert_observed(&mut failed, "aim", aim.clone());
+            insert_observed(
+                &mut failed,
+                "mouse_release",
+                json!(MouseRelease::Confirmed.as_str()),
+            );
+            Err(Box::new(failed))
+        }
+    }
+}
+
+fn cleanup_insert(report: &mut ScenarioReport, key: &str, value: Value) {
+    if report.cleanup.is_none() {
+        report.cleanup = Some(json!({}));
+    }
+    if let Some(cleanup) = report.cleanup.as_mut().and_then(Value::as_object_mut) {
+        cleanup.insert(key.to_string(), value);
+    }
+}
+
+fn attach_mouse_release(report: &mut ScenarioReport, mouse_release: MouseRelease) {
+    cleanup_insert(report, "mouse_release", json!(mouse_release.as_str()));
 }
 
 // ---------------------------------------------------------------------
@@ -604,32 +1054,47 @@ fn preflight_case(gui: &mut RealOsGuiTest, spec: &ScenarioSpec) -> ScenarioRepor
 /// `al.real-os.pointer`/`seek-pointer-click`: 実 OS pointer で Seek
 /// をクリックし、committed 値変化に加えて Commit intent が production
 /// session の viewport payload を更新することを oracle とする。
-/// `OsInputOutcome` の `EnvironmentBlocked`/`NotRun`/`Unsupported`
-/// は verdict にそのまま写し、`Injected` のみ oracle 判定へ進む。
+/// click は move の aim 確認なしに down/up を送らず、down 成功後の
+/// up 未確認を session 全体の入力停止として記録する。
 fn pointer_seek_case(
     gui: &mut RealOsGuiTest,
     window: WindowId,
     spec: &ScenarioSpec,
     fixture: &mut ProductionTimeline,
+    input_safe: &mut bool,
 ) -> ScenarioReport {
-    run_scenario(gui, spec, |gui| {
+    let mut click_release = None;
+    let mut report = run_scenario(gui, spec, |gui| {
         let seek = ComponentKey::from(SEEK_KEY);
         let target =
             gui.resolve_target(&TargetQuery::new(window, al_view()).component(seek.clone()))?;
         let before = gui.observe(&target, &seek)?.committed.map(|v| v.plain);
 
-        let ops = [
-            (
-                "pointer-move",
-                gui.os_pointer_move_to(&target, &seek, (0.75, 0.5))?,
-            ),
-            ("mouse-down", gui.os_mouse_down(&target)?),
-            ("mouse-up", gui.os_mouse_up(&target)?),
-        ];
-        let ops_json = ops_json(&ops);
-        if let Some(outcome) = first_non_injected(&ops) {
-            return Ok(gate_outcome(&ops_json, outcome));
-        }
+        let mut click_context = RealClickContext {
+            gui: &mut *gui,
+            target: target.clone(),
+            seek: seek.clone(),
+            frac: (0.75, 0.5),
+        };
+        let click = click_seek(
+            input_safe,
+            &mut click_context,
+            |context| context.gui.window_os_foreground(context.target.window),
+            |context, step| match step {
+                ClickStep::Move => {
+                    context
+                        .gui
+                        .os_pointer_move_to(&context.target, &context.seek, context.frac)
+                }
+                ClickStep::Down => context.gui.os_mouse_down(&context.target),
+                ClickStep::Up => context.gui.os_mouse_up(&context.target),
+            },
+        );
+        click_release = Some(click.mouse_release());
+        let ClickEvidence { ops_json, aim } = match click {
+            ClickSeek::Complete(evidence) => evidence,
+            ClickSeek::Incomplete { outcome, .. } => return Ok(outcome),
+        };
 
         gui.settle()?;
         let intents = gui.drain_intents();
@@ -663,6 +1128,8 @@ fn pointer_seek_case(
         }));
         result.observed = Some(json!({
             "ops": ops_json,
+            "aim": aim,
+            "mouse_release": MouseRelease::Confirmed.as_str(),
             "before_plain": before,
             "after": after.committed.map(|v| json!({"plain": v.plain, "normalized": v.normalized})),
             "production": production_evidence,
@@ -673,41 +1140,59 @@ fn pointer_seek_case(
                 Some("real pointer click did not update the production seek viewport".to_string());
         }
         Ok(result)
-    })
+    });
+    if let Some(mouse_release) = click_release {
+        attach_mouse_release(&mut report, mouse_release);
+    }
+    report
 }
 
 /// `al.real-os.keyboard`/`seek-key-end`: 実 OS pointer click で Seek
 /// に focus を置いた後、実 OS keyboard `End` で最大値へ Set し、
 /// committed normalized ≈ 1.0 と production viewport 更新を oracle
-/// とする。focus 確立
-/// (pointer click)が `Injected` でない場合は前提不成立として
-/// `NotRun`/`Unsupported` — keyboard を押して効果不明のまま
-/// Fail にしない。
+/// とする。focus click とその production oracle が成立した後だけ
+/// `End` を一度送り、click/key の未注入や部分送信で先へ進まない。
 fn keyboard_seek_case(
     gui: &mut RealOsGuiTest,
     window: WindowId,
     spec: &ScenarioSpec,
     fixture: &mut ProductionTimeline,
+    input_safe: &mut bool,
 ) -> ScenarioReport {
-    run_scenario(gui, spec, |gui| {
+    let mut click_release = None;
+    let mut report = run_scenario(gui, spec, |gui| {
         let seek = ComponentKey::from(SEEK_KEY);
         let target =
             gui.resolve_target(&TargetQuery::new(window, al_view()).component(seek.clone()))?;
 
         // component focus は実 click でのみ得られる(GPUI の
         // pointer→focus 経路)。click 自体も証拠として記録する。
-        let focus_ops = [
-            (
-                "pointer-move",
-                gui.os_pointer_move_to(&target, &seek, (0.5, 0.5))?,
-            ),
-            ("mouse-down", gui.os_mouse_down(&target)?),
-            ("mouse-up", gui.os_mouse_up(&target)?),
-        ];
-        let mut ops_json = ops_json(&focus_ops);
-        if let Some(outcome) = first_non_injected(&focus_ops) {
-            return Ok(gate_outcome(&ops_json, outcome));
-        }
+        let mut click_context = RealClickContext {
+            gui: &mut *gui,
+            target: target.clone(),
+            seek: seek.clone(),
+            frac: (0.5, 0.5),
+        };
+        let click = click_seek(
+            input_safe,
+            &mut click_context,
+            |context| context.gui.window_os_foreground(context.target.window),
+            |context, step| match step {
+                ClickStep::Move => {
+                    context
+                        .gui
+                        .os_pointer_move_to(&context.target, &context.seek, context.frac)
+                }
+                ClickStep::Down => context.gui.os_mouse_down(&context.target),
+                ClickStep::Up => context.gui.os_mouse_up(&context.target),
+            },
+        );
+        click_release = Some(click.mouse_release());
+        let ClickEvidence { mut ops_json, aim } = match click {
+            ClickSeek::Complete(evidence) => evidence,
+            ClickSeek::Incomplete { outcome, .. } => return Ok(outcome),
+        };
+
         gui.settle()?;
         let focus_intents = gui.drain_intents();
         let focus_production =
@@ -724,6 +1209,8 @@ fn keyboard_seek_case(
                 let mut result = ScenarioOutcome::new(ScenarioVerdict::Fail);
                 result.observed = Some(json!({
                     "ops": ops_json,
+                    "aim": aim,
+                    "mouse_release": MouseRelease::Confirmed.as_str(),
                     "focus_production": { "oracle_error": error },
                 }));
                 result.detail =
@@ -733,13 +1220,11 @@ fn keyboard_seek_case(
             }
         };
 
-        let key_outcome = gui.os_press_key(&target, OsKey::End)?;
-        ops_json
-            .as_object_mut()
-            .expect("ops object")
-            .insert("key-end".to_string(), op_json(&key_outcome));
-        if !matches!(key_outcome, OsInputOutcome::Injected { .. }) {
-            return Ok(gate_outcome(&ops_json, &key_outcome));
+        let key_target = target.clone();
+        if let Err(outcome) = press_end_key(gui, &mut ops_json, &aim, move |gui| {
+            gui.os_press_key(&key_target, OsKey::End)
+        }) {
+            return Ok(*outcome);
         }
 
         gui.settle()?;
@@ -768,6 +1253,8 @@ fn keyboard_seek_case(
         }));
         result.observed = Some(json!({
             "ops": ops_json,
+            "aim": aim,
+            "mouse_release": MouseRelease::Confirmed.as_str(),
             "committed": after.committed.map(|v| json!({"plain": v.plain, "normalized": v.normalized})),
             "focus_production": focus_evidence,
             "key_production": production_evidence,
@@ -779,7 +1266,11 @@ fn keyboard_seek_case(
             );
         }
         Ok(result)
-    })
+    });
+    if let Some(mouse_release) = click_release {
+        attach_mouse_release(&mut report, mouse_release);
+    }
+    report
 }
 
 /// `al.real-os.visual`/`capture-frame-*`: `VisualGuiTest::capture_frame`
@@ -999,9 +1490,16 @@ fn lifecycle_events_json(events: &[WindowLifecycleEvent]) -> Value {
 /// 正直に記録し、`Injected` 扱いしない。
 fn op_json(outcome: &OsInputOutcome) -> Value {
     match outcome {
-        OsInputOutcome::Injected { action, detail, .. } => json!({
+        OsInputOutcome::Injected {
+            action,
+            commanded,
+            cursor,
+            detail,
+        } => json!({
             "tag": "injected",
             "action": action,
+            "commanded": commanded,
+            "cursor": cursor,
             "detail": detail,
         }),
         OsInputOutcome::Unsupported { reason } => json!({
@@ -1018,21 +1516,6 @@ fn op_json(outcome: &OsInputOutcome) -> Value {
         }),
         _ => json!({ "tag": "unknown" }),
     }
-}
-
-/// `(name, outcome)` 列を `{name: op_json}` の object へ。
-fn ops_json(ops: &[(&str, OsInputOutcome)]) -> Value {
-    ops.iter()
-        .map(|(name, outcome)| ((*name).to_string(), op_json(outcome)))
-        .collect::<Map<String, Value>>()
-        .into()
-}
-
-/// 最初の非 `Injected` outcome。全て `Injected` なら `None`。
-fn first_non_injected<'a>(ops: &'a [(&'static str, OsInputOutcome)]) -> Option<&'a OsInputOutcome> {
-    ops.iter()
-        .map(|(_, outcome)| outcome)
-        .find(|outcome| !matches!(outcome, OsInputOutcome::Injected { .. }))
 }
 
 /// 非 `Injected` outcome を verdict へ写した `ScenarioOutcome`。
@@ -1281,4 +1764,396 @@ fn repo_sha() -> Option<String> {
         .and_then(|output| String::from_utf8(output.stdout).ok())
         .map(|sha| sha.trim().to_string())
         .filter(|sha| !sha.is_empty())
+}
+
+// ---------------------------------------------------------------------
+// click input script tests
+// ---------------------------------------------------------------------
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::collections::VecDeque;
+
+    #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+    enum StepKind {
+        Injected,
+        NotRun,
+        Unsupported,
+        EnvironmentBlocked,
+        Err,
+    }
+
+    const STEP_KINDS: [StepKind; 5] = [
+        StepKind::Injected,
+        StepKind::NotRun,
+        StepKind::Unsupported,
+        StepKind::EnvironmentBlocked,
+        StepKind::Err,
+    ];
+
+    #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+    enum MoveKind {
+        Injected,
+        InjectedMissingAim,
+        InjectedMismatchedAim,
+        NotRun,
+        Unsupported,
+        EnvironmentBlocked,
+        Err,
+    }
+
+    const MOVE_KINDS: [MoveKind; 7] = [
+        MoveKind::Injected,
+        MoveKind::InjectedMissingAim,
+        MoveKind::InjectedMismatchedAim,
+        MoveKind::NotRun,
+        MoveKind::Unsupported,
+        MoveKind::EnvironmentBlocked,
+        MoveKind::Err,
+    ];
+
+    fn injected(
+        action: &'static str,
+        commanded: Option<(i32, i32)>,
+        cursor: Option<(i32, i32)>,
+    ) -> OsInputOutcome {
+        OsInputOutcome::Injected {
+            action,
+            commanded,
+            cursor,
+            detail: format!("{action} injected"),
+        }
+    }
+
+    fn step_result(kind: StepKind, step: ClickStep) -> Result<OsInputOutcome, ScenarioError> {
+        match kind {
+            StepKind::Injected => Ok(injected(
+                step.op_name(),
+                (step == ClickStep::Move).then_some((10, 11)),
+                (step == ClickStep::Move).then_some((10, 11)),
+            )),
+            StepKind::NotRun => Ok(OsInputOutcome::NotRun {
+                reason: format!("{} precondition", step.op_name()),
+            }),
+            StepKind::Unsupported => Ok(OsInputOutcome::Unsupported {
+                reason: format!("{} unsupported", step.op_name()),
+            }),
+            StepKind::EnvironmentBlocked => Ok(OsInputOutcome::EnvironmentBlocked {
+                detail: format!("{} blocked", step.op_name()),
+            }),
+            StepKind::Err => Err(ScenarioError::Driver(format!(
+                "{} send failed",
+                step.op_name()
+            ))),
+        }
+    }
+
+    fn move_result(kind: MoveKind) -> Result<OsInputOutcome, ScenarioError> {
+        match kind {
+            MoveKind::Injected => step_result(StepKind::Injected, ClickStep::Move),
+            MoveKind::InjectedMissingAim => Ok(injected("pointer-move", None, Some((10, 11)))),
+            MoveKind::InjectedMismatchedAim => {
+                Ok(injected("pointer-move", Some((10, 11)), Some((10, 12))))
+            }
+            MoveKind::NotRun => step_result(StepKind::NotRun, ClickStep::Move),
+            MoveKind::Unsupported => step_result(StepKind::Unsupported, ClickStep::Move),
+            MoveKind::EnvironmentBlocked => {
+                step_result(StepKind::EnvironmentBlocked, ClickStep::Move)
+            }
+            MoveKind::Err => step_result(StepKind::Err, ClickStep::Move),
+        }
+    }
+
+    struct MockClick {
+        foregrounds: VecDeque<Result<bool, ScenarioError>>,
+        move_result: Result<OsInputOutcome, ScenarioError>,
+        down_result: Result<OsInputOutcome, ScenarioError>,
+        up_result: Result<OsInputOutcome, ScenarioError>,
+        calls: Vec<ClickStep>,
+        foreground_calls: usize,
+    }
+
+    impl MockClick {
+        fn new(
+            move_result: Result<OsInputOutcome, ScenarioError>,
+            down_result: Result<OsInputOutcome, ScenarioError>,
+            up_result: Result<OsInputOutcome, ScenarioError>,
+        ) -> Self {
+            Self {
+                foregrounds: VecDeque::from([Ok(true), Ok(true)]),
+                move_result,
+                down_result,
+                up_result,
+                calls: Vec::new(),
+                foreground_calls: 0,
+            }
+        }
+    }
+
+    fn mock_foreground(context: &mut MockClick) -> Result<bool, ScenarioError> {
+        context.foreground_calls += 1;
+        context.foregrounds.pop_front().unwrap_or(Ok(true))
+    }
+
+    fn mock_perform(
+        context: &mut MockClick,
+        step: ClickStep,
+    ) -> Result<OsInputOutcome, ScenarioError> {
+        context.calls.push(step);
+        match step {
+            ClickStep::Move => context.move_result.clone(),
+            ClickStep::Down => context.down_result.clone(),
+            ClickStep::Up => context.up_result.clone(),
+        }
+    }
+
+    fn run_mock_click(context: &mut MockClick, input_safe: &mut bool) -> ClickSeek {
+        click_seek(input_safe, context, mock_foreground, mock_perform)
+    }
+
+    fn click_ops(click: &ClickSeek) -> &Value {
+        match click {
+            ClickSeek::Complete(evidence) => &evidence.ops_json,
+            ClickSeek::Incomplete { outcome, .. } => outcome
+                .observed
+                .as_ref()
+                .and_then(|observed| observed.get("ops"))
+                .expect("incomplete click carries ops evidence"),
+        }
+    }
+
+    fn gate_verdict(kind: StepKind) -> ScenarioVerdict {
+        match kind {
+            StepKind::Unsupported => ScenarioVerdict::Unsupported,
+            _ => ScenarioVerdict::NotRun,
+        }
+    }
+
+    #[test]
+    fn click_seek_matrix_sequences_inputs_and_stops_after_unconfirmed_release() {
+        let mut combinations = 0usize;
+        for move_kind in MOVE_KINDS {
+            for down_kind in STEP_KINDS {
+                for up_kind in STEP_KINDS {
+                    combinations += 1;
+                    let mut context = MockClick::new(
+                        move_result(move_kind),
+                        step_result(down_kind, ClickStep::Down),
+                        step_result(up_kind, ClickStep::Up),
+                    );
+                    let mut input_safe = true;
+                    let click = run_mock_click(&mut context, &mut input_safe);
+
+                    let move_injected = move_kind == MoveKind::Injected;
+                    let down_injected = down_kind == StepKind::Injected;
+                    let up_injected = up_kind == StepKind::Injected;
+                    let mut expected_calls = vec![ClickStep::Move];
+                    if move_injected {
+                        expected_calls.push(ClickStep::Down);
+                        if down_injected {
+                            expected_calls.push(ClickStep::Up);
+                        }
+                    }
+                    assert_eq!(
+                        context.calls, expected_calls,
+                        "move={move_kind:?} down={down_kind:?} up={up_kind:?}"
+                    );
+
+                    let complete = move_injected && down_injected && up_injected;
+                    assert_eq!(matches!(click, ClickSeek::Complete(_)), complete);
+                    let route_count = usize::from(matches!(click, ClickSeek::Complete(_)));
+                    assert_eq!(route_count, usize::from(complete));
+
+                    let must_stop = move_injected
+                        && (down_kind == StepKind::Err || (down_injected && !up_injected));
+                    assert_eq!(!input_safe, must_stop);
+
+                    let ops = click_ops(&click).as_object().expect("ops object");
+                    assert_eq!(ops.len(), expected_calls.len());
+                    for step in &expected_calls {
+                        assert!(ops.contains_key(step.op_name()));
+                    }
+                    assert_eq!(
+                        ops.contains_key(ClickStep::Down.op_name()),
+                        expected_calls.contains(&ClickStep::Down),
+                        "unexecuted down must not be recorded"
+                    );
+                    assert_eq!(
+                        ops.contains_key(ClickStep::Up.op_name()),
+                        expected_calls.contains(&ClickStep::Up),
+                        "unexecuted up must not be recorded"
+                    );
+
+                    if let ClickSeek::Incomplete { outcome, .. } = &click {
+                        let expected_verdict = if move_kind == MoveKind::Err {
+                            ScenarioVerdict::Fail
+                        } else if move_kind != MoveKind::Injected {
+                            match move_kind {
+                                MoveKind::Unsupported => ScenarioVerdict::Unsupported,
+                                _ => ScenarioVerdict::NotRun,
+                            }
+                        } else if down_kind == StepKind::Err {
+                            ScenarioVerdict::Fail
+                        } else if !down_injected {
+                            gate_verdict(down_kind)
+                        } else {
+                            ScenarioVerdict::Fail
+                        };
+                        assert_eq!(outcome.verdict, expected_verdict);
+                    }
+                }
+            }
+        }
+        assert_eq!(combinations, 175);
+    }
+
+    #[test]
+    fn aim_mismatch_and_missing_readback_stop_before_down() {
+        for move_kind in [
+            MoveKind::InjectedMissingAim,
+            MoveKind::InjectedMismatchedAim,
+        ] {
+            let mut context = MockClick::new(
+                move_result(move_kind),
+                step_result(StepKind::Injected, ClickStep::Down),
+                step_result(StepKind::Injected, ClickStep::Up),
+            );
+            let mut input_safe = true;
+            let click = run_mock_click(&mut context, &mut input_safe);
+            assert_eq!(context.calls, [ClickStep::Move]);
+            let ClickSeek::Incomplete { outcome, .. } = click else {
+                panic!("unconfirmed aim must not complete")
+            };
+            assert_eq!(outcome.verdict, ScenarioVerdict::NotRun);
+            assert!(
+                outcome
+                    .detail
+                    .as_deref()
+                    .is_some_and(|detail| detail.contains("aim not confirmed"))
+            );
+            let observed = outcome.observed.expect("aim outcome evidence");
+            assert!(
+                !observed["aim"]["matched"]
+                    .as_bool()
+                    .expect("aim matched bool")
+            );
+            assert!(observed["ops"].get("mouse-down").is_none());
+        }
+    }
+
+    #[test]
+    fn foreground_loss_stops_input_before_click_and_noninjected_down_after_aim() {
+        let mut before = MockClick::new(
+            step_result(StepKind::Injected, ClickStep::Move),
+            step_result(StepKind::Injected, ClickStep::Down),
+            step_result(StepKind::Injected, ClickStep::Up),
+        );
+        before.foregrounds = VecDeque::from([Ok(false)]);
+        let mut input_safe = true;
+        let click = run_mock_click(&mut before, &mut input_safe);
+        assert_eq!(before.foreground_calls, 1);
+        assert_eq!(before.calls, []);
+        assert!(matches!(click, ClickSeek::Incomplete { .. }));
+
+        let mut after_aim = MockClick::new(
+            step_result(StepKind::Injected, ClickStep::Move),
+            step_result(StepKind::NotRun, ClickStep::Down),
+            step_result(StepKind::Injected, ClickStep::Up),
+        );
+        let mut input_safe = true;
+        let click = run_mock_click(&mut after_aim, &mut input_safe);
+        assert_eq!(after_aim.foreground_calls, 1);
+        assert_eq!(after_aim.calls, [ClickStep::Move, ClickStep::Down]);
+        let ClickSeek::Incomplete { outcome, .. } = click else {
+            panic!("non-injected down after aim must not complete")
+        };
+        assert_eq!(outcome.verdict, ScenarioVerdict::NotRun);
+    }
+
+    #[test]
+    fn foreground_observation_error_is_fail_not_notrun() {
+        let mut context = MockClick::new(
+            step_result(StepKind::Injected, ClickStep::Move),
+            step_result(StepKind::Injected, ClickStep::Down),
+            step_result(StepKind::Injected, ClickStep::Up),
+        );
+        context.foregrounds =
+            VecDeque::from([Err(ScenarioError::Driver("foreground read failed".into()))]);
+        let mut input_safe = true;
+        let click = run_mock_click(&mut context, &mut input_safe);
+        assert_eq!(context.calls, []);
+        let ClickSeek::Incomplete { outcome, .. } = click else {
+            panic!("foreground observation error must not complete")
+        };
+        assert_eq!(outcome.verdict, ScenarioVerdict::Fail);
+    }
+
+    #[test]
+    fn prior_unconfirmed_release_blocks_all_later_input() {
+        let mut context = MockClick::new(
+            step_result(StepKind::Injected, ClickStep::Move),
+            step_result(StepKind::Injected, ClickStep::Down),
+            step_result(StepKind::Injected, ClickStep::Up),
+        );
+        let mut input_safe = false;
+        let click = run_mock_click(&mut context, &mut input_safe);
+        assert_eq!(context.calls, []);
+        assert_eq!(context.foreground_calls, 0);
+        let ClickSeek::Incomplete {
+            outcome,
+            mouse_release,
+        } = click
+        else {
+            panic!("prior unconfirmed release must not complete")
+        };
+        assert_eq!(outcome.verdict, ScenarioVerdict::NotRun);
+        assert_eq!(mouse_release, MouseRelease::Unconfirmed);
+        assert_eq!(
+            outcome.observed.expect("blocking evidence")["reason"],
+            "prior_release_unconfirmed"
+        );
+    }
+
+    #[test]
+    fn end_key_records_exactly_one_real_key_result() {
+        for kind in STEP_KINDS {
+            let mut ops_json = json!({});
+            let aim = json!({"matched": true});
+            let mut calls = 0usize;
+            let result = press_end_key(&mut (), &mut ops_json, &aim, |_| {
+                calls += 1;
+                match kind {
+                    StepKind::Injected => Ok(OsInputOutcome::Injected {
+                        action: "key-press",
+                        commanded: None,
+                        cursor: None,
+                        detail: "End injected".to_string(),
+                    }),
+                    StepKind::NotRun => Ok(OsInputOutcome::NotRun {
+                        reason: "focus missing".to_string(),
+                    }),
+                    StepKind::Unsupported => Ok(OsInputOutcome::Unsupported {
+                        reason: "no backend".to_string(),
+                    }),
+                    StepKind::EnvironmentBlocked => Ok(OsInputOutcome::EnvironmentBlocked {
+                        detail: "preflight ineffective".to_string(),
+                    }),
+                    StepKind::Err => Err(ScenarioError::Driver("partial key send".to_string())),
+                }
+            });
+            assert_eq!(calls, 1);
+            assert!(ops_json.get("key-end").is_some());
+            match kind {
+                StepKind::Injected => assert!(result.is_ok()),
+                StepKind::Unsupported => {
+                    assert_eq!(result.unwrap_err().verdict, ScenarioVerdict::Unsupported)
+                }
+                StepKind::NotRun | StepKind::EnvironmentBlocked => {
+                    assert_eq!(result.unwrap_err().verdict, ScenarioVerdict::NotRun)
+                }
+                StepKind::Err => assert_eq!(result.unwrap_err().verdict, ScenarioVerdict::Fail),
+            }
+        }
+    }
 }
