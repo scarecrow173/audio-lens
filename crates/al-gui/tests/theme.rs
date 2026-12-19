@@ -2,7 +2,35 @@
 
 use al_gui::preferences::{GuiPreferences, ThemeMode, WindowPrefs};
 use al_gui::theme::{self, FALLBACK_MODE, MODES};
-use ruviform_ui_theme::ResolvedValue;
+use ruviform_ui_theme::{ColorSpace, LengthUnit, ResolvedColor, ResolvedValue};
+
+fn srgb(hex: &str) -> ResolvedColor {
+    let channel = |range: std::ops::Range<usize>| {
+        f64::from(u8::from_str_radix(&hex[range], 16).unwrap()) / 255.0
+    };
+    ResolvedColor {
+        space: ColorSpace::Srgb,
+        components: [channel(1..3), channel(3..5), channel(5..7)],
+        alpha: 1.0,
+    }
+}
+
+fn relative_luminance(color: ResolvedColor) -> f64 {
+    let linear = |s: f64| {
+        if s <= 0.04045 {
+            s / 12.92
+        } else {
+            ((s + 0.055) / 1.055).powf(2.4)
+        }
+    };
+    let [red, green, blue] = color.components.map(linear);
+    0.2126 * red + 0.7152 * green + 0.0722 * blue
+}
+
+fn contrast_ratio(a: ResolvedColor, b: ResolvedColor) -> f64 {
+    let (x, y) = (relative_luminance(a), relative_luminance(b));
+    (x.max(y) + 0.05) / (x.min(y) + 0.05)
+}
 
 #[test]
 fn resolves_light_and_dark() {
@@ -132,5 +160,102 @@ fn resolved_theme_values_are_typed() {
     match theme.get("color.accent") {
         Some(ResolvedValue::Color(_)) => {}
         other => panic!("color.accent should be a color, got {other:?}"),
+    }
+}
+
+#[test]
+fn desktop_palette_binds_all_renderer_roles_in_both_modes() {
+    for mode in MODES {
+        let actual = theme::resolve(mode).unwrap();
+        let expected: [(&str, &str, &str); 15] = match *mode {
+            "light" => [
+                ("surface.bg", "color.neutral.50", "#f8fafc"),
+                ("surface.raised", "color.neutral.100", "#e2e8f0"),
+                ("surface.border", "color.neutral.300", "#94a3b8"),
+                ("text.primary", "color.neutral.900", "#0f172a"),
+                ("text.dim", "color.neutral.600", "#475569"),
+                ("accent.primary", "color.brand", "#0ea5e9"),
+                ("state.error", "color.danger", "#dc2626"),
+                ("state.disabled", "color.neutral.300", "#94a3b8"),
+                ("control.track", "color.neutral.300", "#94a3b8"),
+                ("control.fill", "color.brand", "#0ea5e9"),
+                ("control.thumb", "color.neutral.900", "#0f172a"),
+                ("viz.waveform", "color.brand", "#0ea5e9"),
+                ("viz.waveform_rms", "color.neutral.600", "#475569"),
+                ("viz.baseline", "color.neutral.300", "#94a3b8"),
+                ("viz.cursor", "color.neutral.900", "#0f172a"),
+            ],
+            "dark" => [
+                ("surface.bg", "color.neutral.900", "#0f172a"),
+                ("surface.raised", "color.neutral.800", "#1e293b"),
+                ("surface.border", "color.neutral.600", "#475569"),
+                ("text.primary", "color.neutral.50", "#f8fafc"),
+                ("text.dim", "color.neutral.300", "#94a3b8"),
+                ("accent.primary", "color.brand", "#38bdf8"),
+                ("state.error", "color.danger", "#f87171"),
+                ("state.disabled", "color.neutral.600", "#475569"),
+                ("control.track", "color.neutral.600", "#475569"),
+                ("control.fill", "color.brand", "#38bdf8"),
+                ("control.thumb", "color.neutral.50", "#f8fafc"),
+                ("viz.waveform", "color.brand", "#38bdf8"),
+                ("viz.waveform_rms", "color.neutral.300", "#94a3b8"),
+                ("viz.baseline", "color.neutral.600", "#475569"),
+                ("viz.cursor", "color.neutral.50", "#f8fafc"),
+            ],
+            other => panic!("unexpected mode {other}"),
+        };
+        for (role, source, hex) in expected {
+            let expected_color = srgb(hex);
+            let source_color = actual
+                .color(source)
+                .unwrap_or_else(|| panic!("{mode} lacks final source {source}"));
+            assert_eq!(
+                source_color, expected_color,
+                "{mode}: final source {source} for {role}"
+            );
+            assert_eq!(
+                actual.color(role),
+                Some(expected_color),
+                "{mode}: renderer role {role}"
+            );
+        }
+    }
+}
+
+#[test]
+fn renderer_spacing_is_fixed_in_type_unit_and_value() {
+    for mode in MODES {
+        let actual = theme::resolve(mode).unwrap();
+        for (key, value) in [("space.sm", 8.0), ("space.md", 12.0)] {
+            match actual.get(key) {
+                Some(ResolvedValue::Length(length)) => {
+                    assert_eq!(length.unit, LengthUnit::Px, "{mode}: {key} unit");
+                    assert_eq!(length.value, value, "{mode}: {key} value");
+                }
+                other => panic!("{mode}: {key} should be a dimension, got {other:?}"),
+            }
+        }
+    }
+}
+
+#[test]
+fn semantic_color_contrast_matches_design_calculation() {
+    for (mode, dim_raised, waveform_bg) in [
+        ("light", 6.146_802_322_753_884, 2.648_835_247_832_107_3),
+        ("dark", 5.705_336_167_182_281, 8.333_436_820_893_093),
+    ] {
+        let actual = theme::resolve(mode).unwrap();
+        let dim = actual.color("text.dim").expect("text.dim");
+        let raised = actual.color("surface.raised").expect("surface.raised");
+        let waveform = actual.color("viz.waveform").expect("viz.waveform");
+        let bg = actual.color("surface.bg").expect("surface.bg");
+        assert!(
+            (contrast_ratio(dim, raised) - dim_raised).abs() < 0.000_001,
+            "{mode}: text.dim against surface.raised"
+        );
+        assert!(
+            (contrast_ratio(waveform, bg) - waveform_bg).abs() < 0.000_001,
+            "{mode}: viz.waveform against surface.bg"
+        );
     }
 }
