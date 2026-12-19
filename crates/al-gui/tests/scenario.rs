@@ -11,23 +11,28 @@ mod common;
 use std::collections::BTreeSet;
 
 use al_gui::command;
+use al_gui::view::desktop::RESUME_KEY;
 use al_gui::view::run_screen::JOBS_KEY;
 use al_gui::view::screen::SEEK_TARGET;
 use common::production::ProductionTimeline;
 use common::scenario::{
-    CASE_JOB_SELECT_RESUME, CASE_SEEK_COMMIT, CASE_WORKSPACE_TABS, SCENARIO_DATASET_WORKSPACE,
-    SCENARIO_DESKTOP_JOBS, SCENARIO_SOURCE_SEEK, al_scenario_report, al_view, command_actions,
-    dataset_workspace, dataset_workspace_cells, dataset_workspace_scenario, desktop_jobs_scenario,
-    desktop_spec, production_timeline_scenario, source_seek_scenario, source_spec,
+    CASE_JOB_SELECT_RESUME, CASE_RESUME_REFERENCE, CASE_SEEK_COMMIT, CASE_WORKSPACE_TABS,
+    SCENARIO_DATASET_WORKSPACE, SCENARIO_DESKTOP_JOBS, SCENARIO_DESKTOP_RESUME_REFERENCE,
+    SCENARIO_SOURCE_SEEK, al_scenario_report, al_view, command_actions, dataset_workspace,
+    dataset_workspace_cells, dataset_workspace_scenario, desktop_jobs_scenario, desktop_spec,
+    extract_desktop_resume_button, invoke_component_scenario, production_timeline_scenario,
+    resume_reference_fixture, resume_reference_scenario, source_seek_scenario, source_spec,
+    validate_resume_reference,
 };
 use ruviform_ui::WindowId;
 use ruviform_ui::behavior::CommandIntent;
 use ruviform_ui::dock::ViewInstanceId;
 use ruviform_ui::view::ComponentKey;
+use ruviform_ui::view::ComponentSpec;
 use ruviform_ui_test::golden::{BaselineStore, GoldenKey, GoldenVerdict};
 use ruviform_ui_test::{
-    CaptureOutcome, FakeGuiTest, ScenarioCapability, ScenarioDriver, ScenarioError, ScenarioTarget,
-    ScenarioVerdict, SemanticGuiTest, TargetQuery, VisualGuiTest,
+    CaptureOutcome, FakeGuiTest, GuiAction, ScenarioCapability, ScenarioDriver, ScenarioError,
+    ScenarioTarget, ScenarioVerdict, SemanticGuiTest, TargetQuery, VisualGuiTest,
 };
 use serde_json::json;
 
@@ -47,6 +52,278 @@ fn mount_desktop(
     gui.mount_view(window, al_view(), spec)
         .expect("mount desktop");
     (window, al_view(), job_id, dir)
+}
+
+/// isolated Resume spec を Fake adapter の 1 window に mount する。
+fn mount_isolated_resume(gui: &mut FakeGuiTest, spec: ruviform_ui::view::ViewSpec) -> WindowId {
+    let window = gui.open_window();
+    gui.mount_view(window, al_view(), spec)
+        .expect("mount isolated resume");
+    window
+}
+
+#[test]
+fn fake_resume_reference_scenario_passes_al_oracle() {
+    let fixture = resume_reference_fixture().expect("resume fixture");
+    let mut gui = FakeGuiTest::new();
+    let window = mount_isolated_resume(&mut gui, fixture.isolated.clone());
+
+    let outcome = resume_reference_scenario(&mut gui, window).expect("resume reference scenario");
+    let evidence = validate_resume_reference(
+        &fixture.job_id,
+        &outcome.intents,
+        &outcome.snapshot,
+        &outcome.trailing_intents,
+    )
+    .expect("resume reference oracle");
+
+    let mut report = al_scenario_report(
+        &gui,
+        "run-fake-resume-reference",
+        SCENARIO_DESKTOP_RESUME_REFERENCE,
+        CASE_RESUME_REFERENCE,
+    );
+    report.targets = vec![outcome.target];
+    report.expected = Some(json!({
+        "intent_count": 1,
+        "expect_receipt": true,
+        "kind": "action",
+        "control_id": RESUME_KEY,
+        "target": command::JOB_TARGET,
+        "action": command::ACTION_RESUME,
+        "params": { "job_id": fixture.job_id.as_str() },
+        "mounted": true,
+        "phase": "pending",
+        "trailing_intents": 0,
+    }));
+    report.observed = Some(evidence);
+    report.evidence = vec!["crates/al-gui/tests/scenario.rs".to_string()];
+    report.verdict = ScenarioVerdict::Pass;
+
+    assert_eq!(report.driver, ScenarioDriver::Fake);
+    assert_eq!(report.verdict, ScenarioVerdict::Pass);
+    assert_eq!(report.verdict.lane_status(), "pass");
+}
+
+#[test]
+fn fake_resume_reference_update_replaces_job_id_without_stale_generation() {
+    let first = resume_reference_fixture().expect("first resume fixture");
+    let second = resume_reference_fixture().expect("second resume fixture");
+    assert_ne!(
+        first.job_id, second.job_id,
+        "independent fixtures must mint distinct persistent job ids"
+    );
+    let mut gui = FakeGuiTest::new();
+    let window = mount_isolated_resume(&mut gui, first.isolated.clone());
+
+    let first_outcome =
+        resume_reference_scenario(&mut gui, window).expect("first resume reference");
+    validate_resume_reference(
+        &first.job_id,
+        &first_outcome.intents,
+        &first_outcome.snapshot,
+        &first_outcome.trailing_intents,
+    )
+    .expect("first resume oracle");
+
+    gui.update_view(window, al_view(), second.isolated.clone())
+        .expect("update isolated resume");
+    gui.settle().expect("settle update");
+    let second_outcome =
+        resume_reference_scenario(&mut gui, window).expect("updated resume reference");
+    validate_resume_reference(
+        &second.job_id,
+        &second_outcome.intents,
+        &second_outcome.snapshot,
+        &second_outcome.trailing_intents,
+    )
+    .expect("updated resume oracle");
+
+    assert_eq!(
+        second_outcome.target.generation, first_outcome.target.generation,
+        "plain spec update must not invalidate the mounted generation"
+    );
+    assert_eq!(
+        second_outcome.target.attach_epoch,
+        first_outcome.target.attach_epoch
+    );
+}
+
+#[test]
+fn fake_resume_reference_detects_cancel_substitution() {
+    let fixture = resume_reference_fixture().expect("resume fixture");
+    let mut substituted = fixture.button.clone();
+    substituted.action = command::ACTION_CANCEL.to_string();
+    substituted.params = None;
+    let mut gui = FakeGuiTest::new();
+    let window = mount_isolated_resume(
+        &mut gui,
+        ruviform_ui::view::ViewSpec {
+            root: ComponentSpec::Button(substituted),
+        },
+    );
+
+    let outcome = resume_reference_scenario(&mut gui, window).expect("invoke substituted button");
+    let error = validate_resume_reference(
+        &fixture.job_id,
+        &outcome.intents,
+        &outcome.snapshot,
+        &outcome.trailing_intents,
+    )
+    .expect_err("cancel substitution must fail the oracle");
+    assert!(
+        error.contains("action") && error.contains(command::ACTION_CANCEL),
+        "cancel substitution evidence: {error}"
+    );
+}
+
+#[test]
+fn fake_resume_reference_detects_job_id_mismatch() {
+    let fixture = resume_reference_fixture().expect("resume fixture");
+    let wrong_job = al_core::JobId::new();
+    assert_ne!(wrong_job, fixture.job_id);
+    let mut mismatched = fixture.button.clone();
+    mismatched.params = Some(json!({ "job_id": wrong_job.as_str() }));
+    let mut gui = FakeGuiTest::new();
+    let window = mount_isolated_resume(
+        &mut gui,
+        ruviform_ui::view::ViewSpec {
+            root: ComponentSpec::Button(mismatched),
+        },
+    );
+
+    let outcome = resume_reference_scenario(&mut gui, window).expect("invoke mismatched button");
+    let error = validate_resume_reference(
+        &fixture.job_id,
+        &outcome.intents,
+        &outcome.snapshot,
+        &outcome.trailing_intents,
+    )
+    .expect_err("job id mismatch must fail the oracle");
+    assert!(
+        error.contains("params") && error.contains(wrong_job.as_str()),
+        "job id mismatch evidence: {error}"
+    );
+}
+
+#[test]
+fn fake_resume_reference_detects_extra_intent() {
+    let fixture = resume_reference_fixture().expect("resume fixture");
+    let mut gui = FakeGuiTest::new();
+    let window = mount_isolated_resume(&mut gui, fixture.isolated.clone());
+    let outcome = resume_reference_scenario(&mut gui, window).expect("resume reference scenario");
+    let mut with_extra = outcome.intents.clone();
+    with_extra.push(outcome.intents[0].clone());
+
+    let error = validate_resume_reference(
+        &fixture.job_id,
+        &with_extra,
+        &outcome.snapshot,
+        &outcome.trailing_intents,
+    )
+    .expect_err("an extra intent must fail the oracle");
+    assert!(
+        error.contains("intent-count") && error.contains("got 2"),
+        "extra intent evidence: {error}"
+    );
+}
+
+#[test]
+fn fake_resume_extraction_detects_duplicate_key_and_unknown_key() {
+    let fixture = resume_reference_fixture().expect("resume fixture");
+
+    let mut duplicated = fixture.desktop.clone();
+    let ComponentSpec::Tabs(tabs) = &mut duplicated.root else {
+        unreachable!("desktop root is tabs")
+    };
+    let run_tab = tabs
+        .tabs
+        .iter_mut()
+        .find(|tab| tab.key.0 == al_gui::view::desktop::RUN_TAB_KEY)
+        .expect("run tab");
+    let ComponentSpec::Panel(panel) = run_tab.child.as_mut() else {
+        unreachable!("run tab child is panel")
+    };
+    panel
+        .children
+        .push(ComponentSpec::Button(fixture.button.clone()));
+    let error = extract_desktop_resume_button(&duplicated)
+        .expect_err("same-key duplicate must fail extraction");
+    assert!(
+        error.contains("expected exactly one") && error.contains("got 2"),
+        "duplicate key evidence: {error}"
+    );
+
+    let mut unknown = fixture.desktop.clone();
+    let ComponentSpec::Tabs(tabs) = &mut unknown.root else {
+        unreachable!("desktop root is tabs")
+    };
+    let run_tab = tabs
+        .tabs
+        .iter_mut()
+        .find(|tab| tab.key.0 == al_gui::view::desktop::RUN_TAB_KEY)
+        .expect("run tab");
+    let ComponentSpec::Panel(panel) = run_tab.child.as_mut() else {
+        unreachable!("run tab child is panel")
+    };
+    for child in &mut panel.children {
+        if let ComponentSpec::Button(button) = child
+            && button.key.0 == RESUME_KEY
+        {
+            button.key = ComponentKey::from("run-resume-renamed");
+        }
+    }
+    let error = extract_desktop_resume_button(&unknown)
+        .expect_err("unknown/missing resume key must fail extraction");
+    assert!(
+        error.contains("expected exactly one") && error.contains("got 0"),
+        "unknown key evidence: {error}"
+    );
+
+    let mut gui = FakeGuiTest::new();
+    let window = mount_isolated_resume(&mut gui, fixture.isolated.clone());
+    let error = invoke_component_scenario(&mut gui, window, "run-resume-unknown")
+        .expect_err("invoking an unknown key must fail");
+    assert!(
+        matches!(error, ScenarioError::UnknownComponent { .. }),
+        "unknown key error: {error:?}"
+    );
+    assert!(
+        gui.drain_intents().is_empty(),
+        "unknown key must not start an intent"
+    );
+}
+
+#[test]
+fn fake_resume_reference_rejects_stale_target_after_detach_and_remount() {
+    let fixture = resume_reference_fixture().expect("resume fixture");
+    let mut gui = FakeGuiTest::new();
+    let window = mount_isolated_resume(&mut gui, fixture.isolated.clone());
+    let key = ComponentKey::from(RESUME_KEY);
+    let target = gui
+        .resolve_target(&TargetQuery::new(window, al_view()).component(key.clone()))
+        .expect("resolve resume target");
+
+    gui.detach_view(window, al_view(), "test-detach")
+        .expect("detach");
+    gui.mount_view(window, al_view(), fixture.isolated.clone())
+        .expect("remount isolated resume");
+
+    let error = gui
+        .perform(&target, GuiAction::Invoke { key })
+        .expect_err("stale target must be rejected");
+    assert!(
+        matches!(
+            error,
+            ScenarioError::StaleEpoch { .. } | ScenarioError::StaleGeneration { .. }
+        ),
+        "stale target error: {error:?}"
+    );
+    gui.settle().expect("settle stale rejection");
+    assert!(
+        gui.drain_intents().is_empty(),
+        "stale target must not start a resume intent"
+    );
 }
 
 #[test]
