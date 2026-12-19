@@ -302,9 +302,6 @@ fn baseline_root() -> PathBuf {
 }
 
 fn repo_sha() -> Option<String> {
-    if let Ok(sha) = std::env::var("GITHUB_SHA") {
-        return Some(sha);
-    }
     Command::new("git")
         .args(["rev-parse", "HEAD"])
         .current_dir(workspace_root())
