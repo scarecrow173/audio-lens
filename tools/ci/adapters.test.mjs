@@ -175,3 +175,38 @@ test("legacy proof does not resurrect covered history; stale API errors cannot b
   );
   assert.deepEqual(queried, [2]);
 });
+
+test("Daily only queries evidence for the success that can skip the latest current-SHA attempt", async () => {
+  const cfg = {
+    mainRef: "main",
+    workflow: "ci.yml",
+    maxAutoDispatches: 2,
+    maxPages: 10,
+    maxRechecks: 2,
+    dryRun: true,
+    repo,
+    now: () => "2026-05-01T10:02:00Z",
+  };
+  for (const [head, history] of [
+    ["c".repeat(40), [rows(1, "success")]],
+    [sha, [rows(1, "success"), rows(2, "failure")]],
+  ]) {
+    const client = daily.createFixtureClient({ refReads: [head], runs: history });
+    const queried = [];
+    const result = await daily.execute({
+      ...cfg,
+      client: withDailyProof(client, {
+        cfg,
+        decide: daily.decide,
+        observations: new Map(),
+        read: async (raw) => {
+          queried.push(raw.id);
+          throw new Error("HTTP 404 on a stale success");
+        },
+      }),
+    });
+    assert.equal(result.outcome, "dry-run");
+    assert.equal(result.report.decisionSha, head);
+    assert.deepEqual(queried, []);
+  }
+});

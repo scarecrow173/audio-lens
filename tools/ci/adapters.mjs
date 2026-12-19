@@ -18,21 +18,22 @@ export function withDailyProof(client, { read, decide, cfg, observations }) {
       if (dispatched || listed.truncated) return listed;
       const candidates = (listed.runs ?? []).filter((run) => run.event === "workflow_dispatch");
       const raw = decide({ mainSha: sha, mainRef: cfg.mainRef, runs: candidates });
-      const targets = new Set(
-        raw.inFlight.length || raw.unidentifiable.length
-          ? []
-          : [
-              raw.latestVerified?.id,
-              raw.attempts.find((run) => run.status === "completed" && run.conclusion === "success")
-                ?.id,
-            ],
-      );
+      // Only a success on the current decision SHA can justify a skip.
+      // An older revision's job retention must not block a fresh dispatch.
+      const target = raw.decision === "skip-verified" ? raw.latest : null;
       return {
         ...listed,
         runs: await Promise.all(
           listed.runs.map(async (run) => {
             if (run.status !== "completed" || run.conclusion !== "success") return run;
-            if (!targets.has(run.id)) return { ...run, conclusion: "neutral" };
+            if (
+              target == null ||
+              run.id !== target.id ||
+              run.run_attempt !== target.run_attempt ||
+              run.head_sha !== sha
+            ) {
+              return { ...run, conclusion: "neutral" };
+            }
             const result = await read(run);
             observations.set(run.id, {
               attempt: run.run_attempt,
