@@ -57,13 +57,9 @@ jobs:
         run: mise run fmt
 
       - name: Install GPUI Linux build dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends \
-            pkg-config libxcb1-dev libxkbcommon-dev libxkbcommon-x11-dev \
-            libx11-dev libxi-dev libxtst-dev libwayland-dev wayland-protocols \
-            libfontconfig1-dev libfreetype-dev libvulkan-dev libegl-dev \
-            libgl1-mesa-dev
+        uses: scarecrow173/actions/actions/setup-gpui-linux-deps@2d589051285ec30b35cc06298bc9b81ea36b7d78
+        with:
+          profile: build
 
       - name: Set up runner-local sccache
         id: sccache
