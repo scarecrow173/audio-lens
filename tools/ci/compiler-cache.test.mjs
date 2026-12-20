@@ -179,7 +179,7 @@ test("all runners share one standard mise setup and only main verify saves", () 
 
   const jobs = ci.split(/^ {2}(?:verify|verify-macos|gpui-verify|gpui-verify-macos):$/m).slice(1);
   assert.equal(jobs.length, 4);
-  for (const [index, source] of [...jobs, pr, daily].entries()) {
+  for (const [index, source] of [...jobs, daily].entries()) {
     assert.doesNotMatch(source, noLegacyCache);
     assert.equal(source.split(pin).length, 2);
     const setup = namedStep(source, "Set up mise");
@@ -191,11 +191,27 @@ test("all runners share one standard mise setup and only main verify saves", () 
   assert.ok(jobs[0].includes("--locked rust sccache git-lfs node prek uv biome actionlint"));
   assert.ok(jobs[1].includes("--locked rust sccache git-lfs node biome"));
   for (const job of jobs.slice(2)) assert.ok(job.includes("--locked rust sccache node"));
-  assert.ok(namedStep(pr, "Set up mise").includes("'--locked rust' || '--locked rust sccache'"));
-  assert.doesNotMatch(namedStep(pr, "Set up mise"), /continue-on-error/);
-  assert.ok(namedStep(pr, "Start compiler cache").includes("continue-on-error: true"));
-  assert.doesNotMatch(namedStep(pr, "Report compiler cache results"), /continue-on-error/);
-  assert.doesNotMatch(pr, /ACTIONS_RUNTIME_TOKEN|readOnly: false/);
+  const prSetup = namedStep(pr, "Set up CI toolchain");
+  const prCache = namedStep(pr, "Start compiler cache");
+  assert.ok(
+    prSetup.includes(
+      "scarecrow173/actions/actions/setup-ci-toolchain@7843cc16f844cc8e4beed83d1e702df31e5518c3",
+    ),
+  );
+  assert.ok(prSetup.includes("'rust' || 'rust sccache'"));
+  assert.ok(prSetup.includes('cache_save: "false"'));
+  assert.ok(prSetup.includes('restore_cargo_cache: "false"'));
+  assert.ok(
+    prCache.includes(
+      "scarecrow173/actions/actions/compiler-cache@7843cc16f844cc8e4beed83d1e702df31e5518c3",
+    ),
+  );
+  assert.ok(prCache.includes("mode: read-only"));
+  assert.ok(prCache.includes(`namespace: audiolens-v1-\${{ runner.os }}`));
+  assert.doesNotMatch(
+    pr,
+    /jdx\/mise-action|Report compiler cache results|ACTIONS_RUNTIME_TOKEN|readOnly: false|continue-on-error/,
+  );
   assert.ok(namedStep(daily, "Set up mise").includes("install_args: --locked node"));
 });
 
