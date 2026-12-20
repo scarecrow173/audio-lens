@@ -237,19 +237,20 @@ run = "cargo build -p al-gui --features gpui --bin al-desktop"
 # 全 case が `NotRun` + `observed.environment_blocked` で
 # fail-closed 記録され、それが正しい結果(lane 失敗ではない)。
 [tasks.test-ui-gpui-real]
-description = "al-gui-real-scenario 実 OS window E2E lane(interactive desktop session 前提の opt-in): mise run test-ui-gpui-real [--test-tmp <dir>]"
+description = "al-gui-real-scenario 実 OS window E2E lane(interactive desktop session 前提の opt-in): mise run test-ui-gpui-real [--test-tmp <dir>] [scenario args]"
 raw_args = true
 run = '''
 #!/usr/bin/env bash
 set -euo pipefail
 source tools/test-tmp.sh
 parse_test_tmp_args ${1+"$@"} || exit 2
-if [ "$TEST_TMP_ARGS_COUNT" -ne 0 ]; then
-  echo "usage: mise run test-ui-gpui-real [--test-tmp <dir>]" >&2
-  exit 2
+if [ "$TEST_TMP_ARGS_COUNT" -eq 0 ]; then
+  set --
+else
+  set -- "${TEST_TMP_ARGS[@]}"
 fi
 node -e "require('node:fs').mkdirSync('evidence/al219', { recursive: true })"
-cargo run --locked -p al-gui --features gpui-real --bin al-gui-real-scenario -- --out evidence/al219/gui-real-scenario.jsonl
+cargo run --locked -p al-gui --features gpui-real --bin al-gui-real-scenario -- --out evidence/al219/gui-real-scenario.jsonl ${1+"$@"}
 '''
 
 # `test-ui-gpui-real` と同じ bin の deterministic headless 自己検証:
@@ -258,21 +259,22 @@ cargo run --locked -p al-gui --features gpui-real --bin al-gui-real-scenario -- 
 # `real-window` を主張しないことを bin 内で検査し、
 # `scenario_real_bin` で外部 JSONL/引数契約も検査する(exit 0 = 合格)。
 [tasks.test-ui-gpui-real-headless]
-description = "al-gui-real-scenario blocked-probe(headless fail-closed 自己検証 + bin 外部契約 test + theme-source gpui-real compile contract): mise run test-ui-gpui-real-headless [--test-tmp <dir>]"
+description = "al-gui-real-scenario blocked-probe(headless fail-closed 自己検証 + bin 外部契約 test + theme-source gpui-real compile contract): mise run test-ui-gpui-real-headless [--test-tmp <dir>] [scenario args]"
 raw_args = true
 run = '''
 #!/usr/bin/env bash
 set -euo pipefail
 source tools/test-tmp.sh
 parse_test_tmp_args ${1+"$@"} || exit 2
-if [ "$TEST_TMP_ARGS_COUNT" -ne 0 ]; then
-  echo "usage: mise run test-ui-gpui-real-headless [--test-tmp <dir>]" >&2
-  exit 2
+if [ "$TEST_TMP_ARGS_COUNT" -eq 0 ]; then
+  set --
+else
+  set -- "${TEST_TMP_ARGS[@]}"
 fi
 node -e "require('node:fs').mkdirSync('evidence/al219', { recursive: true })"
 cargo test --locked -p al-gui --features gpui-real --test scenario_real_bin
 cargo test --locked -p al-gui --features gpui-real --test theme_source_real --test theme_source_approval --no-run
-cargo run --locked -p al-gui --features gpui-real --bin al-gui-real-scenario -- --blocked-probe --out evidence/al219/gui-real-headless.jsonl
+cargo run --locked -p al-gui --features gpui-real --bin al-gui-real-scenario -- --blocked-probe --out evidence/al219/gui-real-headless.jsonl ${1+"$@"}
 '''
 
 # Issue #538: theme-source の interactive comparison / approval lane。
