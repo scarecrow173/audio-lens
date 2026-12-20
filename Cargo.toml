@@ -43,7 +43,6 @@ tracing-subscriber = { version = "0.3.23", features = [
     "json",
     "ansi",
 ] }
-tracing-appender = "0.2.5"
 
 # Ruviform(private repo)の Git 依存。manifest には `rev`/`branch`/
 # `tag` を書かない — 解決された commit SHA の正本は `Cargo.lock` の
