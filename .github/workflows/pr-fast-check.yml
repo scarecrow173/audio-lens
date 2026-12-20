@@ -42,26 +42,19 @@ jobs:
         with:
           event-sha: ${{ github.sha }}
 
-      - name: Set up mise
-        uses: jdx/mise-action@9b200bcecbfd6303e69a4a261b2e09e3757440a7 # v5.2.0
+      - name: Set up CI toolchain
+        uses: scarecrow173/actions/actions/setup-ci-toolchain@7843cc16f844cc8e4beed83d1e702df31e5518c3
         with:
-          install: true
-          install_args: ${{ vars.CI_SCCACHE_DISABLE == '1' && '--locked rust' || '--locked rust sccache' }}
-          cache_key: >-
-            mise-ci-v1-{{platform}}-${{ hashFiles('mise.toml', 'mise.lock', 'mise.ci.toml', 'mise.ci.lock') }}
-          cache_save: false
+          tools: ${{ vars.CI_SCCACHE_DISABLE == '1' && 'rust' || 'rust sccache' }}
+          cache_save: "false"
+          restore_cargo_cache: "false"
 
       - name: Start compiler cache
-        id: start-cache
         if: vars.CI_SCCACHE_DISABLE != '1'
-        continue-on-error: true
-        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        uses: scarecrow173/actions/actions/compiler-cache@7843cc16f844cc8e4beed83d1e702df31e5518c3
         with:
-          script: |
-            const { pathToFileURL } = require('node:url');
-            const path = require('node:path');
-            const { startCompilerCache } = await import(pathToFileURL(path.join(process.env.GITHUB_WORKSPACE, 'tools/ci/compiler-cache.mjs')).href);
-            await startCompilerCache({ core, exec });
+          mode: read-only
+          namespace: audiolens-v1-${{ runner.os }}
 
       - name: Check formatting
         run: mise run fmt
@@ -80,15 +73,3 @@ jobs:
         run: |
           cargo build --locked --profile ci -p al-gui --features gpui --bin al-desktop
           test -x target/ci/al-desktop
-
-      - name: Report compiler cache results
-        if: always() && vars.CI_SCCACHE_DISABLE != '1'
-        env:
-          AUDIO_LENS_COMPILER_CACHE_MODE: ${{ steps.start-cache.outputs.mode }}
-        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
-        with:
-          script: |
-            const { pathToFileURL } = require('node:url');
-            const path = require('node:path');
-            const { reportCompilerCache } = await import(pathToFileURL(path.join(process.env.GITHUB_WORKSPACE, 'tools/ci/compiler-cache.mjs')).href);
-            await reportCompilerCache({ core, exec, mode: process.env.AUDIO_LENS_COMPILER_CACHE_MODE });
