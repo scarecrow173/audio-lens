@@ -16,7 +16,7 @@ use ruviform_viz::source::{
     BinAxis, PcmBlock, SpectrumData, SpectrumInfo, SpectrumSource, SpectrumTile, WaveformInfo,
     WaveformSource,
 };
-use ruviform_viz::timeline::FrameGrid;
+use ruviform_viz::timeline::{FrameGrid, SampleTimebase};
 
 fn source_err(err: impl std::fmt::Display) -> VizError {
     VizError::Source(err.to_string())
@@ -117,6 +117,7 @@ pub struct DatasetSpectrum {
     /// (例: `<input>/ch0`)。
     prefix: String,
     info: SpectrumInfo,
+    timebase: SampleTimebase,
 }
 
 impl DatasetSpectrum {
@@ -141,9 +142,12 @@ impl DatasetSpectrum {
         let (window, hop) = stft_grid(&reader);
         let bins = shape[1] as usize;
         let sample_rate = audio_sample_rate(&reader, input_id)?;
+        let timebase = SampleTimebase::new(sample_rate)
+            .map_err(|e| std::io::Error::new(std::io::ErrorKind::InvalidData, e.to_string()))?;
         Ok(Self {
             reader,
             prefix,
+            timebase,
             info: SpectrumInfo {
                 frames: shape[0],
                 bins,
@@ -159,6 +163,11 @@ impl DatasetSpectrum {
                 sample_rate,
             },
         })
+    }
+
+    /// open 境界で nonzero を検証した sample rate の時間基準。
+    pub fn timebase(&self) -> &SampleTimebase {
+        &self.timebase
     }
 }
 

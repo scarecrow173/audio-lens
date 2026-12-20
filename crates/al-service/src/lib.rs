@@ -10,6 +10,7 @@ pub mod error;
 pub mod jobs;
 pub mod pipeline;
 pub mod source;
+pub mod spectrogram;
 pub mod timeline;
 
 pub use dataset::{DatasetSession, FeatureQuery};
@@ -20,3 +21,4 @@ pub use pipeline::{
     resolve_config,
 };
 pub use source::{DatasetSpectrum, DatasetWaveform};
+pub use spectrogram::{SPECTROGRAM_TILE_MAX_READ_CELLS, tile_spectrogram_bounded};
