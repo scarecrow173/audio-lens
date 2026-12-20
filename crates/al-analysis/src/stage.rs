@@ -18,6 +18,7 @@ use crate::avsync::{self, AvSyncConfig};
 use crate::cheap::{self, CheapConfig};
 use crate::events::{self, EventConfig};
 use crate::expensive::{self, ExpensiveConfig};
+use crate::level_program::{self, LevelProgramConfig};
 use crate::pool::run_pool;
 use crate::reference::{self, Aligned, ReferenceConfig};
 use crate::session::open_analysis_dataset;
@@ -55,6 +56,7 @@ impl Stage for CheapAnalysisStage {
     fn run(&mut self, ctx: &StageContext<'_>) -> Result<Vec<ArtifactRecord>, StageError> {
         let err = |e: io::Error| StageError::new(StageKind::CheapAnalysis, e.to_string());
         let cfg = CheapConfig::from_job(ctx.config);
+        let program_cfg = LevelProgramConfig::from_job(ctx.config);
         let av_cfg = AvSyncConfig::from_job(ctx.config)
             .map_err(|e| StageError::new(StageKind::CheapAnalysis, e))?;
         for marker in &av_cfg.markers {
@@ -190,6 +192,9 @@ impl Stage for CheapAnalysisStage {
                     len = dec.channel_samples.first().map_or(0, |c| c.len())
                 );
                 let mut out = span.in_scope(|| cheap::analyze_input(&dec, &cfg));
+                let program = level_program::analyze_level_program(&dec, &program_cfg);
+                out.records.extend(program.records);
+                out.tensors.extend(program.tensors);
                 out.records.extend(video_out.records);
                 // A/V sync: the persisted onset_times tensor is the audio
                 // event series; video events come from ingest. Both are
@@ -251,6 +256,12 @@ impl Stage for CheapAnalysisStage {
                 Some(dec) => {
                     for tensor in &tensors {
                         let mut provenance = prov_dec(dec);
+                        if tensor.path.contains("/level_program_") {
+                            provenance.algorithm_id =
+                                level_program::LEVEL_PROGRAM_ALGORITHM_ID.into();
+                            provenance.algorithm_version =
+                                level_program::LEVEL_PROGRAM_ALGORITHM_VERSION.into();
+                        }
                         if tensor.path.ends_with("/input_nonfinite_events") {
                             let channel = tensor
                                 .path
