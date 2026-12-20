@@ -134,19 +134,16 @@ fn run_to_dataset_then_query_features_and_range_reads() {
     let dir = temp_dir("dataset");
     let wav = wav_path(&dir, "cap.wav", 48_000);
     let service = JobService::new(dir.join("jobs"));
-    let (job_id, _) = service
-        .run(
-            run_spec(
-                &wav,
-                Some(vec![
-                    StageKind::Ingest,
-                    StageKind::CheapAnalysis,
-                    StageKind::Dataset,
-                ]),
-            ),
-            &RunControl::default(),
-        )
-        .unwrap();
+    let mut spec = run_spec(
+        &wav,
+        Some(vec![
+            StageKind::Ingest,
+            StageKind::CheapAnalysis,
+            StageKind::Dataset,
+        ]),
+    );
+    spec.config = serde_json::json!({"analysis": {"level_program": {"enabled": true}}});
+    let (job_id, _) = service.run(spec, &RunControl::default()).unwrap();
 
     let session = service.open_dataset(&job_id).unwrap();
 
@@ -200,6 +197,15 @@ fn run_to_dataset_then_query_features_and_range_reads() {
     let only = fetch(Some("level.rms_dbfs"), 1);
     assert_eq!(only["records"].as_array().unwrap().len(), 1);
     assert_eq!(only["truncated"], false);
+    let program = fetch(Some("level.program_i_lufs"), 1);
+    let program_record = &program["records"].as_array().unwrap()[0];
+    assert_eq!(program_record["unit"], "LUFS");
+    assert_eq!(program_record["validity"], "valid");
+    assert!(program_record["value"]["scalar"].is_number());
+    let dbtp = fetch(Some("level.true_peak_dbtp"), 1);
+    let dbtp_record = &dbtp["records"].as_array().unwrap()[0];
+    assert_eq!(dbtp_record["unit"], "dBTP");
+    assert_eq!(dbtp_record["channels"]["channel"], 0);
 
     // artifacts 列挙と詳細。
     let artifacts = session.artifacts(None);

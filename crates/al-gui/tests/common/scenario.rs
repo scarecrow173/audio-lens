@@ -10,7 +10,7 @@ use std::collections::BTreeSet;
 
 use al_core::{JobId, StageKind, StageStatus};
 use al_gui::command;
-use al_gui::view::analysis_screen::{ALIGNMENTS_KEY, EVENTS_KEY, EVENTS_NOTE_KEY};
+use al_gui::view::analysis_screen::{ALIGNMENTS_KEY, EVENTS_KEY, EVENTS_NOTE_KEY, FEATURES_KEY};
 use al_gui::view::desktop::{DESKTOP_KEY, RESUME_KEY, RUN_TAB_KEY, desktop_screen};
 use al_gui::view::run_screen::{JOBS_KEY, RUN_PANEL_KEY};
 use al_gui::view::screen::{
@@ -596,13 +596,14 @@ const WORKSPACE_TAB_SEQUENCE: [usize; 3] = [1, 2, 0];
 /// ViewHost は Tabs の全子孫を mount するため、これは「その tab の
 /// 画面が spec に存在し mount された」ことの証明であり、表示上の
 /// active 切替は `selected` と intent が担う。
-const WORKSPACE_COMPONENT_KEYS: [&str; 6] = [
+const WORKSPACE_COMPONENT_KEYS: [&str; 7] = [
     SEEK_KEY,
     WAVEFORM_KEY,
     SPECTROGRAM_KEY,
     SPECTROGRAM_PANEL_KEY,
     EVENTS_KEY,
     ALIGNMENTS_KEY,
+    FEATURES_KEY,
 ];
 
 /// Dataset workspace scenario の fixture。
