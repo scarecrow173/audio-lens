@@ -148,8 +148,8 @@ if (tracker) {
 
   const jobs = jobBlocks(tracker.lines);
   check(
-    jobs?.size === 2 && jobs.has("track") && jobs.has("reconcile"),
-    `${TRACKER}: expected only track and reconcile jobs`,
+    jobs?.size === 3 && jobs.has("track") && jobs.has("reconcile") && jobs.has("shadow"),
+    `${TRACKER}: expected only track, reconcile, and read-only shadow jobs`,
   );
   for (const [name, guard] of [
     ["track", TRACK_GUARD],
@@ -171,6 +171,26 @@ if (tracker) {
       `${TRACKER}: ${name} must invoke exactly one tracker`,
     );
   }
+  const sb = blockText(jobs?.get("shadow"));
+  check(
+    sb.split("\n").filter((line) => /^ {4}if:/.test(line)).join("\n") ===
+      "    if: github.event_name == 'workflow_run' || github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch))",
+    `${TRACKER}: shadow event guard mismatch`,
+  );
+  const shadowPermissions = sb.match(/^ {4}permissions:\s*\n((?: {6}[^\n]*\n?)*)/m)?.[1]?.trim();
+  check(
+    shadowPermissions === "contents: read\n      actions: read\n      issues: read",
+    `${TRACKER}: shadow must have read-only permissions`,
+  );
+  check(
+    sb.includes("uses: scarecrow173/actions/actions/track-ci@432815852aa98d11a309fec3c5b865344d033a71") &&
+      sb.includes("dry-run: 'true'") &&
+      sb.includes("ci-issue-tracker-shadow-report-attempt-") &&
+      !sb.includes("secrets.") &&
+      !sb.includes("tools/ci/tracker.mjs"),
+    `${TRACKER}: shadow must use pinned shared tracker with dry-run and distinct artifact`,
+  );
+
   const tb = jobs?.get("track");
   if (tb) {
     const tt = blockText(tb);
