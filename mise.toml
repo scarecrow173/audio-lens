@@ -123,8 +123,13 @@ run = [
 ]
 env = { CARGO_INCREMENTAL = '{% if env.MISE_ENV is defined and env.MISE_ENV == "ci" %}0{% else %}{{ env.CARGO_INCREMENTAL | default(value="1") }}{% endif %}' }
 
+[tasks.check-test-tmp]
+description = "test fixture tmp parser boundary tests (bash, local/CI common)"
+run = "bash tools/test-tmp.test.sh"
+
 [tasks.test-full]
 description = "Workspace-wide test: mise run test-full [--test-tmp <dir>] [cargo flags]; dev profile locally, CI Cargo profile when MISE_ENV=ci"
+depends = ["check-test-tmp"]
 raw_args = true
 run = '''
 #!/usr/bin/env bash

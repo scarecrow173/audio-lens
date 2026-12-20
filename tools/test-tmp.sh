@@ -5,8 +5,9 @@
 # with the `${1+"$@"}` idiom.
 
 # Parse `--test-tmp <dir>` and `--test-tmp=<dir>` out of the arguments.
-# Remaining arguments are preserved in TEST_TMP_ARGS. A selected directory is
-# resolved to an absolute path and exported as AL_TEST_TMP.
+# Parsing stops at the first `--`; it and all remaining arguments are preserved
+# verbatim in TEST_TMP_ARGS. A selected directory is resolved to an absolute
+# path and exported as AL_TEST_TMP.
 parse_test_tmp_args() {
     TEST_TMP_ARGS=()
     TEST_TMP_ARGS_COUNT=0
@@ -14,6 +15,13 @@ parse_test_tmp_args() {
 
     while [ "$#" -gt 0 ]; do
         case "$1" in
+            --)
+                while [ "$#" -gt 0 ]; do
+                    TEST_TMP_ARGS[$TEST_TMP_ARGS_COUNT]="$1"
+                    TEST_TMP_ARGS_COUNT=$((TEST_TMP_ARGS_COUNT + 1))
+                    shift
+                done
+                ;;
             --test-tmp)
                 if [ "$#" -lt 2 ] || [ -z "$2" ]; then
                     echo "error: --test-tmp requires a directory" >&2
