@@ -1,0 +1,96 @@
+name: PR Fast Check
+
+# Feedback only. Daily Full CI and the CI Issue Tracker do not consume this run.
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, reopened, synchronize, ready_for_review]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-fast-check-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+env:
+  CARGO_INCREMENTAL: '0'
+  GIT_TERMINAL_PROMPT: '0'
+  SCCACHE_GHA_ENABLED: 'off'
+  SCCACHE_CACHE_SIZE: 400M
+  MISE_ENV: ci
+  MISE_ENABLE_TOOLS: rust
+
+jobs:
+  pr-fast-check:
+    # Do not give forks a credentialed fallback or report a skipped job as verification.
+    if: >-
+      ${{ vars.PR_FAST_CHECK_DISABLED != '1' && !github.event.pull_request.draft &&
+          github.event.pull_request.head.repo.full_name == github.repository }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Check out PR merge commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Verify PR merge commit
+        uses: scarecrow173/actions/actions/verify-checkout@5ba588fb775872704349a9bc9fa64fa353f0e487
+        with:
+          event-sha: ${{ github.sha }}
+
+      - name: Set up mise
+        uses: jdx/mise-action@9b200bcecbfd6303e69a4a261b2e09e3757440a7 # v5.2.0
+        with:
+          install: false
+          cache: false
+
+      - name: Install locked Rust
+        run: |
+          mise trust
+          mise install --locked rust
+
+      - name: Check formatting
+        run: mise run fmt
+
+      - name: Install GPUI Linux build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            pkg-config libxcb1-dev libxkbcommon-dev libxkbcommon-x11-dev \
+            libx11-dev libxi-dev libxtst-dev libwayland-dev wayland-protocols \
+            libfontconfig1-dev libfreetype-dev libvulkan-dev libegl-dev \
+            libgl1-mesa-dev
+
+      - name: Set up runner-local sccache
+        id: sccache
+        run: |
+          setup_dir="$(mktemp -d "$RUNNER_TEMP/sccache.XXXXXX")"
+          archive="$setup_dir/sccache.tar.gz"
+          curl --fail --silent --show-error --location --retry 3 \
+            https://github.com/mozilla/sccache/releases/download/v0.18.0/sccache-v0.18.0-x86_64-unknown-linux-musl.tar.gz \
+            --output "$archive"
+          printf '%s  %s\n' '45f1447fbe231e3037bde351ef70677dd212216c8d62ae7ca409fecc4d6acc89' "$archive" | sha256sum --check --strict
+          tar -xzf "$archive" --strip-components=1 -C "$setup_dir"
+          printf '%s\n' "$setup_dir" >> "$GITHUB_PATH"
+          printf 'RUSTC_WRAPPER=%s/sccache\n' "$setup_dir" >> "$GITHUB_ENV"
+          printf 'SCCACHE_DIR=%s/audio-lens-pr-sccache\n' "$RUNNER_TEMP" >> "$GITHUB_ENV"
+
+      # The default feature set does not include al-desktop. Do not use --all-features:
+      # gpui-test and gpui-real are intentionally mutually exclusive.
+      - name: Lint workspace and production GPUI
+        run: mise exec -- cargo clippy --locked --workspace --all-targets --features al-gui/gpui --profile ci -- -D warnings
+
+      - name: Link al-desktop with production GPUI
+        run: |
+          mise exec -- cargo build --locked --profile ci -p al-gui --features gpui --bin al-desktop
+          test -x target/ci/al-desktop
+
+      - name: Print runner-local sccache stats
+        if: ${{ always() && steps.sccache.outcome == 'success' }}
+        run: sccache --show-stats || echo '::warning::Could not read local sccache statistics'
