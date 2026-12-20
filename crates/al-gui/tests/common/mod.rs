@@ -6,7 +6,6 @@ pub mod gpui_theme;
 pub mod production;
 pub mod scenario;
 pub mod scenario_catalog;
-#[cfg(feature = "gpui-real")]
 pub mod theme_source;
 
 use std::path::Path;

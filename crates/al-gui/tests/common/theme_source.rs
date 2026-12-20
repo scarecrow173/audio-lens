@@ -1,9 +1,12 @@
-//! Shared validation and approval support for the interactive theme-source lanes.
+//! Shared validation and approval support for the theme-source lanes.
 
+use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
+#[cfg(feature = "gpui-real")]
 use ruviform_ui_gpui::CaptureMeta;
+use ruviform_ui_test::ScenarioVerdict;
 use ruviform_ui_test::golden::{
     self, BaselineApproval, BaselineStore, CapturePath, ChannelTolerance, DiffPolicy,
     EnvironmentMeta, GoldenComparison, GoldenError, GoldenKey, RgbaImage,
@@ -68,6 +71,7 @@ pub struct FrameFacts {
 }
 
 impl FrameFacts {
+    #[cfg(feature = "gpui-real")]
     pub fn measured(meta: CaptureMeta) -> Self {
         let scope = match meta.backend {
             PRINTWINDOW_BACKEND => CaptureScope::TargetClient,
@@ -262,6 +266,19 @@ pub fn evaluate_capture(
 
     let comparison = store.compare(&valid.key, frame, Some(&valid.environment))?;
     Ok(CaptureEvaluation::Compared(Box::new(comparison)))
+}
+
+/// This lane is green only when the real-window scenario actually reached
+/// and passed the golden comparison. `blocked`, `unsupported`, and `not_run`
+/// are evidence-bearing negative outcomes, never a successful test outcome.
+pub fn require_scenario_pass(verdict: ScenarioVerdict) -> Result<(), String> {
+    match verdict {
+        ScenarioVerdict::Pass => Ok(()),
+        verdict => Err(format!(
+            "theme source real comparison must reach exactly pass, got {}",
+            verdict.as_str()
+        )),
+    }
 }
 
 pub fn workspace_root() -> PathBuf {
@@ -517,6 +534,160 @@ pub fn promote_staged_candidate(
     )
 }
 
+pub(crate) struct ValidatedStagedCandidate {
+    candidate_mode_root: PathBuf,
+    key: GoldenKey,
+    candidate: golden::Baseline,
+}
+
+pub(crate) fn validate_staged_candidate_for_promotion(
+    candidate_mode_root: &Path,
+    mode: ThemeMode,
+    expected_repo_sha: &str,
+) -> Result<ValidatedStagedCandidate, String> {
+    let key = discover_staged_candidate_key(candidate_mode_root, mode)?;
+    let candidate_store = BaselineStore::new(candidate_mode_root);
+    let candidate = candidate_store
+        .read(&key)
+        .map_err(|error| format!("validate staged candidate through the store: {error}"))?
+        .ok_or_else(|| "staged candidate disappeared before promotion".to_string())?;
+    validate_candidate_for_approval(&candidate, &key, mode, expected_repo_sha)?;
+    Ok(ValidatedStagedCandidate {
+        candidate_mode_root: candidate_mode_root.to_path_buf(),
+        key,
+        candidate,
+    })
+}
+
+struct BaselineArtifactSnapshot {
+    png_path: PathBuf,
+    sidecar_path: PathBuf,
+    png_bytes: Option<Vec<u8>>,
+    sidecar_bytes: Option<Vec<u8>>,
+}
+
+impl BaselineArtifactSnapshot {
+    fn capture(store: &BaselineStore, key: &GoldenKey) -> Result<Self, String> {
+        let (png_path, sidecar_path) = store.paths(key);
+        Ok(Self {
+            png_bytes: read_optional_artifact(&png_path)?,
+            sidecar_bytes: read_optional_artifact(&sidecar_path)?,
+            png_path,
+            sidecar_path,
+        })
+    }
+
+    fn restore(&self) -> Result<(), String> {
+        let mut errors = Vec::new();
+        for (path, bytes) in [
+            (&self.png_path, self.png_bytes.as_deref()),
+            (&self.sidecar_path, self.sidecar_bytes.as_deref()),
+        ] {
+            if let Err(error) = restore_artifact(path, bytes) {
+                errors.push(error);
+            }
+        }
+        if errors.is_empty() {
+            Ok(())
+        } else {
+            Err(errors.join("; "))
+        }
+    }
+}
+
+fn read_optional_artifact(path: &Path) -> Result<Option<Vec<u8>>, String> {
+    match std::fs::read(path) {
+        Ok(bytes) => Ok(Some(bytes)),
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(None),
+        Err(error) => Err(format!(
+            "read baseline artifact {}: {error}",
+            path.display()
+        )),
+    }
+}
+
+fn restore_artifact(path: &Path, bytes: Option<&[u8]>) -> Result<(), String> {
+    match bytes {
+        Some(bytes) => write_restored_artifact(path, bytes),
+        None => match std::fs::remove_file(path) {
+            Ok(()) => Ok(()),
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(()),
+            Err(error) => Err(format!(
+                "remove baseline artifact {}: {error}",
+                path.display()
+            )),
+        },
+    }
+}
+
+fn write_restored_artifact(path: &Path, bytes: &[u8]) -> Result<(), String> {
+    if let Some(parent) = path.parent() {
+        std::fs::create_dir_all(parent).map_err(|error| {
+            format!(
+                "create baseline artifact parent {}: {error}",
+                parent.display()
+            )
+        })?;
+    }
+    let temporary = path.with_extension(format!("rollback-tmp-{}", std::process::id()));
+    let write_result = (|| {
+        let mut file = std::fs::File::create(&temporary)?;
+        file.write_all(bytes)?;
+        file.sync_all()
+    })();
+    if let Err(error) = write_result {
+        let _ = std::fs::remove_file(&temporary);
+        return Err(format!(
+            "write rollback artifact {}: {error}",
+            temporary.display()
+        ));
+    }
+    if let Err(error) = std::fs::rename(&temporary, path) {
+        let _ = std::fs::remove_file(&temporary);
+        return Err(format!(
+            "restore baseline artifact {}: {error}",
+            path.display()
+        ));
+    }
+    Ok(())
+}
+
+pub(crate) fn promote_validated_staged_candidate(
+    validated: &ValidatedStagedCandidate,
+    baseline_root: &Path,
+    approval: &BaselineApproval,
+) -> Result<PathBuf, String> {
+    let baseline_store = BaselineStore::new(baseline_root);
+    let snapshot = BaselineArtifactSnapshot::capture(&baseline_store, &validated.key)?;
+    let result = (|| {
+        baseline_store
+            .promote(&validated.candidate_mode_root, &validated.key, approval)
+            .map_err(|error| format!("promote staged candidate through the store: {error}"))?;
+        let persisted = baseline_store
+            .read(&validated.key)
+            .map_err(|error| format!("validate promoted baseline through the store: {error}"))?
+            .ok_or_else(|| "promoted baseline is missing after promotion".to_string())?;
+        promoted_baseline_matches_candidate(&validated.candidate, &persisted)?;
+        if persisted.sidecar.approval.as_ref() != Some(approval) {
+            return Err(
+                "promoted baseline approval metadata does not match the request".to_string(),
+            );
+        }
+        Ok(baseline_store.paths(&validated.key).0)
+    })();
+    match result {
+        Ok(path) => Ok(path),
+        Err(error) => match snapshot.restore() {
+            Ok(()) => Err(format!(
+                "{error}; promoted baseline artifact was rolled back"
+            )),
+            Err(rollback_error) => Err(format!(
+                "{error}; promoted baseline rollback failed: {rollback_error}"
+            )),
+        },
+    }
+}
+
 pub fn promote_staged_candidate_in_worktree(
     candidate_mode_root: &Path,
     baseline_root: &Path,
@@ -532,27 +703,9 @@ pub fn promote_staged_candidate_in_worktree(
         return Err("current checkout repo_sha is required".to_string());
     }
     ensure_clean_worktree(worktree_root)?;
-    let key = discover_staged_candidate_key(candidate_mode_root, mode)?;
-    let candidate_store = BaselineStore::new(candidate_mode_root);
-    let candidate = candidate_store
-        .read(&key)
-        .map_err(|error| format!("validate staged candidate through the store: {error}"))?
-        .ok_or_else(|| "staged candidate disappeared before promotion".to_string())?;
-    validate_candidate_for_approval(&candidate, &key, mode, expected_repo_sha)?;
-
-    let baseline_store = BaselineStore::new(baseline_root);
-    baseline_store
-        .promote(candidate_mode_root, &key, &approval)
-        .map_err(|error| format!("promote staged candidate through the store: {error}"))?;
-    let persisted = baseline_store
-        .read(&key)
-        .map_err(|error| format!("validate promoted baseline through the store: {error}"))?
-        .ok_or_else(|| "promoted baseline is missing after promotion".to_string())?;
-    promoted_baseline_matches_candidate(&candidate, &persisted)?;
-    if persisted.sidecar.approval.as_ref() != Some(&approval) {
-        return Err("promoted baseline approval metadata does not match the request".to_string());
-    }
-    Ok(baseline_store.paths(&key).0)
+    let validated =
+        validate_staged_candidate_for_promotion(candidate_mode_root, mode, expected_repo_sha)?;
+    promote_validated_staged_candidate(&validated, baseline_root, &approval)
 }
 
 pub fn strict_mode() -> ThemeMode {
