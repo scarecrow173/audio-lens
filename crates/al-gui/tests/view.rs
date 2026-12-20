@@ -17,8 +17,22 @@ use al_service::parse_input_spec;
 use al_testkit::media::wav_s16_bytes;
 use al_testkit::temp::TempDir;
 use ruviform_ui::dock::ViewInstanceId;
-use ruviform_ui::view::{AttachEpochAllocator, CellValue, ComponentKey, ComponentSpec, ViewHost};
+use ruviform_ui::view::{
+    AttachEpochAllocator, CellValue, ComponentKey, ComponentSpec, TableSpec, ViewHost,
+};
 use serde_json::json;
+
+fn find_table<'a>(node: &'a ComponentSpec, key: &str) -> Option<&'a TableSpec> {
+    match node {
+        ComponentSpec::Table(table) if table.key.0 == key => Some(table),
+        ComponentSpec::Panel(panel) => panel
+            .children
+            .iter()
+            .find_map(|child| find_table(child, key)),
+        ComponentSpec::Tabs(tabs) => tabs.tabs.iter().find_map(|tab| find_table(&tab.child, key)),
+        _ => None,
+    }
+}
 
 // ---------- unit: synthetic rows ----------
 
@@ -314,7 +328,7 @@ fn real_dataset_produces_view_models() {
             StageKind::CheapAnalysis,
             StageKind::Dataset,
         ]),
-        config: json!({}),
+        config: json!({"analysis": {"level_program": {"enabled": true}}}),
     };
     let (job_id, manifest) = service.run(spec, &RunControl::default()).unwrap();
     assert!(
@@ -470,8 +484,38 @@ fn real_dataset_produces_view_models() {
     };
     let titles: Vec<_> = tabs.tabs.iter().map(|t| t.title.as_str()).collect();
     assert_eq!(titles, ["Source", "Spectrogram", "Analysis"]);
+    let features = find_table(&workspace.root, "features").expect("features table");
+    let units: Vec<&str> = features
+        .rows
+        .iter()
+        .filter_map(|row| match &row[4] {
+            Some(CellValue::Text(unit)) => Some(unit.as_str()),
+            _ => None,
+        })
+        .collect();
+    for unit in ["dbfs", "LUFS", "dBTP"] {
+        assert!(units.contains(&unit), "feature units lack {unit}");
+    }
+    let source_input = row.inputs[0].input_id.as_str();
+    let missing_program = features
+        .rows
+        .iter()
+        .find(|row| {
+            row[0] == Some(CellValue::Text("level.program_i_lufs".to_string()))
+                && row[1] == Some(CellValue::Text(source_input.to_string()))
+        })
+        .expect("source program row");
+    assert_eq!(
+        missing_program[3], None,
+        "insufficient program value is missing"
+    );
+    assert!(
+        matches!(&missing_program[8], Some(CellValue::Text(reason)) if !reason.is_empty()),
+        "missing program row carries a reason: {:?}",
+        missing_program[8]
+    );
     // Tabs は active の子だけを mount する。tab を切り替えて各画面を検証する。
-    for (active, key) in [(0, "waveform"), (1, "spectrogram"), (2, "alignments")] {
+    for (active, key) in [(0, "waveform"), (1, "spectrogram"), (2, "features")] {
         let mut view = workspace.clone();
         let ruviform_ui::view::ComponentSpec::Tabs(tabs) = &mut view.root else {
             unreachable!("checked above");

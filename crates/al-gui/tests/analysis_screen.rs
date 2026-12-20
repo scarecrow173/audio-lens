@@ -5,8 +5,8 @@
 
 use al_gui::view::analysis::{AlignmentRow, EventRow};
 use al_gui::view::analysis_screen::{
-    ALIGNMENTS_KEY, ANALYSIS_PANEL_KEY, EVENTS_KEY, EVENTS_NOTE_KEY, alignments_section,
-    analysis_screen, events_section,
+    ALIGNMENTS_KEY, ANALYSIS_PANEL_KEY, EVENTS_KEY, EVENTS_NOTE_KEY, FEATURES_KEY,
+    FEATURES_NOTE_KEY, alignments_section, analysis_screen, events_section, features_section,
 };
 use al_gui::view::job::{InputRow, JobRow, RunOutcome};
 use al_gui::view::run_screen::{JOBS_KEY, RUN_STATUS_KEY, STAGES_KEY, job_list, run_screen};
@@ -218,6 +218,89 @@ fn analysis_screen_projects_events_and_alignments_as_tables() {
             "src", "cap", "al-1", "accepted", "valid", "high", "3", "100", "4900"
         ]]
     );
+}
+
+fn feature_record(
+    id: &str,
+    value: serde_json::Value,
+    unit: &str,
+    reason: serde_json::Value,
+) -> al_dataset::types::FeatureRecord {
+    serde_json::from_value(json!({
+        "feature_id": id,
+        "value": value,
+        "unit": unit,
+        "time_range": null,
+        "freq_range": null,
+        "channels": {"channel": 0},
+        "resolution": null,
+        "resolution_class": "segment",
+        "target": null,
+        "reference": null,
+        "delta": null,
+        "confidence": "high",
+        "validity": if reason.is_null() { "valid" } else { "silence_insufficient_energy" },
+        "invalid_reason": reason,
+        "support_count": 7,
+        "algorithm_id": "bs1770.program.v1",
+        "algorithm_version": "1.0.0",
+        "params": {},
+        "input_id": "cap",
+        "alignment_id": null,
+        "lineage": []
+    }))
+    .expect("feature record")
+}
+
+#[test]
+fn features_section_preserves_units_and_missing_reasons() {
+    let finite = feature_record(
+        "level.program_i_lufs",
+        json!({"scalar": -23.0}),
+        "LUFS",
+        serde_json::Value::Null,
+    );
+    let missing = feature_record(
+        "level.true_peak_dbtp",
+        json!({"scalar": null}),
+        "dBTP",
+        json!("measured digital silence has zero linear true peak and no finite dBTP value"),
+    );
+    let legacy = feature_record(
+        "level.integrated_dbfs",
+        json!({"scalar": -20.1}),
+        "dbfs",
+        serde_json::Value::Null,
+    );
+    let sections = features_section(&[finite, missing, legacy], false).expect("features section");
+    assert_eq!(
+        label(&sections[0]).key,
+        ComponentKey::from(FEATURES_NOTE_KEY)
+    );
+    let table = table(&sections[1]);
+    assert_eq!(table.key, ComponentKey::from(FEATURES_KEY));
+    assert_eq!(
+        table.columns,
+        strs(&[
+            "feature",
+            "input",
+            "channel",
+            "value",
+            "unit",
+            "validity",
+            "confidence",
+            "support_count",
+            "missing_reason"
+        ])
+    );
+    let rows = grid(table);
+    assert_eq!(rows[0][0], "level.program_i_lufs");
+    assert_eq!(rows[0][4], "LUFS");
+    assert_eq!(rows[1][0], "level.true_peak_dbtp");
+    assert_eq!(rows[1][3], "-", "non-finite scalar stays a missing cell");
+    assert_eq!(rows[1][4], "dBTP");
+    assert!(rows[1][8].contains("zero linear true peak"));
+    assert_eq!(rows[2][4], "dbfs");
 }
 
 #[test]
