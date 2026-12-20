@@ -84,11 +84,18 @@ runs:
     - name: Seed validated mise downloads
       id: seed-mise-downloads
       if: steps.mise-downloads.outcome == 'success' && steps.mise-downloads.outputs.cache-hit != 'true'
+      continue-on-error: true
       env:
         MISE_ENABLE_TOOLS: sccache
         MISE_CACHE_DIR: ${{ runner.temp }}/audiolens-mise
       shell: bash
-      run: mise install --locked sccache
+      run: |
+        mise install --locked sccache
+        digest="$(sed -n 's/^checksum = "sha256:\([a-f0-9]\{64\}\)"$/\1/p' mise.ci.lock)"
+        [[ "$digest" =~ ^[a-f0-9]{64}$ ]]
+        cas="$MISE_CACHE_DIR/downloads-cas"
+        test -s "$cas/pins/sha256/$digest.json"
+        test -n "$(find "$cas/blobs" -type f -name artifact -size +0c -print -quit)"
 
     - name: Save validated mise downloads from main Full CI
       if: runner.os == 'Linux' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.sccache_disable != '1' && steps.seed-mise-downloads.outcome == 'success'

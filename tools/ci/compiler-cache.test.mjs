@@ -12,6 +12,10 @@ test("only the daemon gets credentials and the repo-specific namespace", () => {
     RUNNER_OS: "Linux",
     ACTIONS_RUNTIME_TOKEN: "fixture",
     ACTIONS_RESULTS_URL: "fixture-url",
+    "INPUT_GITHUB-TOKEN": "implicit",
+    Github_Token: "ambient",
+    GH_TOKEN: "ambient-gh",
+    MISE_GITHUB_TOKEN: "ambient-mise",
     SCCACHE_GHA_VERSION: "foreign",
     SCCACHE_GHA_RW_MODE: "READ_WRITE",
     SCCACHE_BUCKET: "unwanted",
@@ -29,6 +33,10 @@ test("only the daemon gets credentials and the repo-specific namespace", () => {
     assert.equal(key in read.local, false);
   }
   assert.equal("SCCACHE_BUCKET" in read.remote, false);
+  for (const key of ["INPUT_GITHUB-TOKEN", "Github_Token", "GH_TOKEN", "MISE_GITHUB_TOKEN"]) {
+    assert.equal(key in read.local, false);
+    assert.equal(key in read.remote, false);
+  }
   assert.equal(daemonEnvironments({ RUNNER_OS: "Linux" }, "/tmp/fixture", false).remote, undefined);
 });
 
@@ -123,6 +131,9 @@ test("PR uses exact-key download restore only; Linux Full writes from main only"
     /- name: Save validated mise downloads from main Full CI\n {6}if: runner.os == 'Linux' && github.event_name == 'workflow_dispatch' && github.ref == 'refs\/heads\/main' /,
   );
   assert.match(full, /key: \$\{\{ steps.mise-downloads.outputs.cache-primary-key \}\}/);
+  assert.match(full, /id: seed-mise-downloads\n.*\n\s+continue-on-error: true/);
+  assert.match(full, /steps.seed-mise-downloads.outcome == 'success'/);
+  assert.match(full, /test -s "\$cas\/pins\/sha256\/\$digest.json"/);
 });
 
 test("remote write mode never reaches a PR build and falls back to local", async (t) => {

@@ -15,12 +15,12 @@ export function compilerCacheMode(stats) {
 export function daemonEnvironments(env, home) {
   const local = { ...env };
   for (const key of Object.keys(local)) {
+    const name = key.toUpperCase();
     if (
-      key.startsWith("SCCACHE_") ||
-      key === "ACTIONS_RUNTIME_TOKEN" ||
-      key === "ACTIONS_RESULTS_URL" ||
-      key === "ACTIONS_CACHE_URL" ||
-      key === "ACTIONS_CACHE_SERVICE_V2"
+      name.startsWith("SCCACHE_") ||
+      name.startsWith("ACTIONS_") ||
+      name.startsWith("INPUT_") ||
+      ["GITHUB_TOKEN", "GH_TOKEN", "MISE_GITHUB_TOKEN"].includes(name)
     ) {
       delete local[key];
     }
