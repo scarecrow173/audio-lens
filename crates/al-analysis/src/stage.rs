@@ -22,6 +22,7 @@ use crate::level_program::{self, LevelProgramConfig};
 use crate::pool::run_pool;
 use crate::reference::{self, Aligned, ReferenceConfig};
 use crate::session::open_analysis_dataset;
+use crate::stereo_v2::{self, StereoV2Config};
 
 /// stage 内並列化の外側タスク同時実行上限。入力/pair タスクは
 /// decode 済み PCM(数十〜数百 MB)をタスク内に保持し、reference の
@@ -57,6 +58,7 @@ impl Stage for CheapAnalysisStage {
         let err = |e: io::Error| StageError::new(StageKind::CheapAnalysis, e.to_string());
         let cfg = CheapConfig::from_job(ctx.config);
         let program_cfg = LevelProgramConfig::from_job(ctx.config);
+        let stereo_cfg = StereoV2Config::from_job(ctx.config);
         let av_cfg = AvSyncConfig::from_job(ctx.config)
             .map_err(|e| StageError::new(StageKind::CheapAnalysis, e))?;
         for marker in &av_cfg.markers {
@@ -75,6 +77,7 @@ impl Stage for CheapAnalysisStage {
         let chunk_bytes = tensor_chunk_bytes(ctx.config);
         let mut writer = open_analysis_dataset(ctx).map_err(err)?;
         let mut records = Vec::new();
+        let mut stereo_inputs = Vec::new();
 
         // 入力粒度並列化: decode・video/origin 読込・roi/sync/分析は
         // 入力ごと独立で共有可変状態を持たないため run_pool で実行し、
@@ -254,6 +257,14 @@ impl Stage for CheapAnalysisStage {
                         .map_err(err)?;
                 }
                 Some(dec) => {
+                    if stereo_cfg.enabled {
+                        stereo_inputs.push(StereoInputMetaOwned {
+                            input_id: dec.input_id.clone(),
+                            sample_rate: dec.sample_rate,
+                            channels: dec.channels,
+                            artifact_ids: dec.artifact_ids.clone(),
+                        });
+                    }
                     for tensor in &tensors {
                         let mut provenance = prov_dec(dec);
                         if tensor.path.contains("/level_program_") {
@@ -291,8 +302,120 @@ impl Stage for CheapAnalysisStage {
         }
 
         writer.finish().map_err(err)?;
+        if stereo_cfg.enabled {
+            append_stereo_v2_records(ctx, &cfg, &stereo_cfg, &stereo_inputs).map_err(err)?;
+        }
         Ok(records)
     }
+}
+
+struct StereoInputMetaOwned {
+    input_id: String,
+    sample_rate: u32,
+    channels: u16,
+    artifact_ids: Vec<al_core::ArtifactId>,
+}
+
+/// Append opt-in stereo coherence v2 measurements after the persisted
+/// complex STFT tensors have been committed. The second open is intentional:
+/// measurements read the dataset through `DatasetReader`, not the in-memory
+/// STFT matrices used to produce it.
+fn append_stereo_v2_records(
+    ctx: &StageContext<'_>,
+    cheap_cfg: &CheapConfig,
+    stereo_cfg: &StereoV2Config,
+    inputs: &[StereoInputMetaOwned],
+) -> io::Result<()> {
+    struct Pending {
+        input_id: String,
+        artifact_ids: Vec<al_core::ArtifactId>,
+        result: stereo_v2::StereoV2Result,
+        body: serde_json::Value,
+    }
+
+    let root = ctx.registry.job_dir().join("analysis");
+    let reader = al_dataset::reader::DatasetReader::open(&root)?;
+    let mut pending = Vec::new();
+    for meta in inputs {
+        let lineage: Vec<String> = meta
+            .artifact_ids
+            .iter()
+            .map(|id| id.as_str().to_string())
+            .collect();
+        let result = stereo_v2::analyze_persisted_input(
+            &reader,
+            &meta.input_id,
+            meta.channels,
+            meta.sample_rate,
+            cheap_cfg.stft_window as u64,
+            cheap_cfg.stft_hop as u64,
+            stereo_cfg.pairs.as_deref(),
+            &lineage,
+        )?;
+        if result.records.is_empty() {
+            continue;
+        }
+        let mut body = reader.read_json("features/cheap", &meta.input_id)?;
+        // Legacy records are kept as their original raw JSON so a
+        // `FeatureRecord` round trip cannot alter them; only the v2
+        // records are serialized and appended.
+        let records = body["records"].as_array_mut().ok_or_else(|| {
+            io::Error::new(io::ErrorKind::InvalidData, "cheap records is not an array")
+        })?;
+        for record in &result.records {
+            records.push(
+                serde_json::to_value(record)
+                    .map_err(|e| io::Error::new(io::ErrorKind::InvalidData, e))?,
+            );
+        }
+        pending.push(Pending {
+            input_id: meta.input_id.clone(),
+            artifact_ids: meta.artifact_ids.clone(),
+            result,
+            body,
+        });
+    }
+    drop(reader);
+    if pending.is_empty() {
+        return Ok(());
+    }
+
+    let chunk_bytes = tensor_chunk_bytes(ctx.config);
+    let mut writer = open_analysis_dataset(ctx)?;
+    for item in pending {
+        let parents: Vec<String> = item
+            .artifact_ids
+            .iter()
+            .map(|id| id.as_str().to_string())
+            .collect();
+        for tensor in &item.result.tensors {
+            let provenance = al_dataset::provenance::Provenance {
+                input_id: item.input_id.clone(),
+                algorithm_id: stereo_v2::STEREO_V2_ALGORITHM_ID.into(),
+                algorithm_version: stereo_v2::STEREO_V2_ALGORITHM_VERSION.into(),
+                params: crate::records::with_ruviform_stamp(serde_json::json!({
+                    "source": "persisted intermediate complex STFT",
+                })),
+                alignment_id: None,
+                parents: parents.clone(),
+            };
+            write_tensor(&mut writer, tensor, provenance, chunk_bytes)?;
+        }
+        // The rewrite must carry the same decode-lineage provenance as the
+        // original write (`prov_dec` with `dec.artifact_ids`): enabling the
+        // family must not alter the existing artifact's lineage.
+        let provenance = al_dataset::provenance::Provenance {
+            input_id: item.input_id.clone(),
+            algorithm_id: "cheap.v1".into(),
+            algorithm_version: "1".into(),
+            params: crate::records::ruviform_params(),
+            alignment_id: None,
+            parents: parents.clone(),
+        };
+        writer.write_json("features/cheap", &item.input_id, &item.body, provenance)?;
+    }
+    writer.finish()?;
+    Ok(())
 }
 
 /// Reference-aligned comparison over accepted locate alignments.
