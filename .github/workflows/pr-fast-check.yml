@@ -17,7 +17,7 @@ env:
   CARGO_INCREMENTAL: '0'
   GIT_TERMINAL_PROMPT: '0'
   MISE_ENV: ci
-  MISE_ENABLE_TOOLS: rust
+  MISE_ENABLE_TOOLS: rust,sccache
 
 jobs:
   pr-fast-check:
@@ -48,10 +48,13 @@ jobs:
           install: false
           cache: false
 
-      - name: Install locked Rust
+      - name: Install locked Rust and runner-local sccache
+        id: sccache
         run: |
           mise trust
-          mise install --locked rust
+          mise install --locked rust sccache
+          printf 'RUSTC_WRAPPER=%s\n' "$(mise which sccache)" >> "$GITHUB_ENV"
+          printf 'SCCACHE_DIR=%s/audio-lens-pr-sccache\n' "$RUNNER_TEMP" >> "$GITHUB_ENV"
 
       - name: Check formatting
         run: mise run fmt
@@ -60,20 +63,6 @@ jobs:
         uses: scarecrow173/actions/actions/setup-gpui-linux-deps@2d589051285ec30b35cc06298bc9b81ea36b7d78
         with:
           profile: build
-
-      - name: Set up runner-local sccache
-        id: sccache
-        run: |
-          setup_dir="$(mktemp -d "$RUNNER_TEMP/sccache.XXXXXX")"
-          archive="$setup_dir/sccache.tar.gz"
-          curl --fail --silent --show-error --location --retry 3 \
-            https://github.com/mozilla/sccache/releases/download/v0.18.0/sccache-v0.18.0-x86_64-unknown-linux-musl.tar.gz \
-            --output "$archive"
-          printf '%s  %s\n' '45f1447fbe231e3037bde351ef70677dd212216c8d62ae7ca409fecc4d6acc89' "$archive" | sha256sum --check --strict
-          tar -xzf "$archive" --strip-components=1 -C "$setup_dir"
-          printf '%s\n' "$setup_dir" >> "$GITHUB_PATH"
-          printf 'RUSTC_WRAPPER=%s/sccache\n' "$setup_dir" >> "$GITHUB_ENV"
-          printf 'SCCACHE_DIR=%s/audio-lens-pr-sccache\n' "$RUNNER_TEMP" >> "$GITHUB_ENV"
 
       # The default feature set does not include al-desktop. Do not use --all-features:
       # gpui-test and gpui-real are intentionally mutually exclusive.
@@ -87,4 +76,4 @@ jobs:
 
       - name: Print runner-local sccache stats
         if: ${{ always() && steps.sccache.outcome == 'success' }}
-        run: sccache --show-stats || echo '::warning::Could not read local sccache statistics'
+        run: mise exec -- sccache --show-stats || echo '::warning::Could not read local sccache statistics'
