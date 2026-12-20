@@ -154,3 +154,46 @@ jobs:
           name: ci-issue-tracker-reconcile-report-attempt-${{ github.run_attempt }}
           path: ci-issue-tracker-report.json
           if-no-files-found: warn
+
+  # Temporary read-only comparison while the incumbent jobs remain sole writers.
+  shadow:
+    if: github.event_name == 'workflow_run' || github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch))
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      actions: read
+      issues: read
+    steps:
+      - name: Checkout trusted default-branch configuration
+        uses: actions/checkout@v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Load trusted AudioLens profile
+        id: config
+        run: |
+          profile="$(jq -ce . .github/ci/track-ci-profile.json)"
+          printf 'profile=%s\n' "$profile" >> "$GITHUB_OUTPUT"
+
+      - name: Plan failure issue operations (read-only)
+        id: shared-tracker
+        uses: scarecrow173/actions/actions/track-ci@432815852aa98d11a309fec3c5b865344d033a71
+        with:
+          workflow-name: ci
+          issue-subject: Full CI
+          issue-label: ci-failure
+          allowed-events: workflow_dispatch,push
+          profile: ${{ steps.config.outputs.profile }}
+          history-policy: '{"frontier":"native-failure"}'
+          dry-run: 'true'
+
+      - name: Upload read-only tracker report
+        if: always() && steps.shared-tracker.outputs.report-path != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: ci-issue-tracker-shadow-report-attempt-${{ github.run_attempt }}
+          path: ${{ steps.shared-tracker.outputs.report-path }}
+          if-no-files-found: error
+          retention-days: 3
