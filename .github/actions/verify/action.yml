@@ -16,9 +16,6 @@ inputs:
   os:
     description: "runner label recorded in lane evidence (e.g. ubuntu-latest, macos-latest)"
     required: true
-  access_mode:
-    description: "ruviform-access job が解決した mode (deploy_key | anonymous | unavailable)"
-    required: true
   deploy_key:
     description: "RUVIFORM_DEPLOY_KEY secret (deploy_key mode 時のみ使用)"
     required: false
@@ -36,13 +33,6 @@ outputs:
 runs:
   using: composite
   steps:
-    - name: Gate on ruviform access mode
-      if: inputs.access_mode == 'unavailable'
-      shell: bash
-      run: |
-        echo "::error::ruviform dependency is unreachable (anonymous HTTPS failed and RUVIFORM_DEPLOY_KEY unset) — check repository visibility and read-only RUVIFORM_DEPLOY_KEY access"
-        exit 1
-
     - name: Set up mise
       uses: jdx/mise-action@v5.2.0
       with:
@@ -116,7 +106,7 @@ runs:
     # StrictHostKeyChecking=yes 照合、ruviform URL のみ insteadOf
     # で SSH へ書き換える(third-party action に秘密を渡さない)。
     - name: Configure read-only access to private ruviform dependency
-      if: inputs.access_mode == 'deploy_key'
+      if: inputs.deploy_key != ''
       id: ssh_cred
       shell: bash
       env:
@@ -138,13 +128,13 @@ runs:
     # probe は認証失敗と manifest/lock 失敗を切り分ける。
     - name: Probe private ruviform access
       id: probe_key
-      if: inputs.access_mode == 'deploy_key'
+      if: inputs.deploy_key != ''
       shell: bash
       run: git ls-remote git@github.com:scarecrow173/ruviform.git HEAD
 
     - name: Probe anonymous ruviform access
       id: probe_anon
-      if: inputs.access_mode == 'anonymous'
+      if: inputs.deploy_key == ''
       shell: bash
       run: git ls-remote https://github.com/scarecrow173/ruviform.git HEAD
 
@@ -218,7 +208,7 @@ runs:
       run: sccache --show-stats || true
 
     - name: Cleanup credential
-      if: always() && inputs.access_mode == 'deploy_key'
+      if: always() && inputs.deploy_key != ''
       shell: bash
       run: |
         git config --global --unset-all url."git@github.com:scarecrow173/ruviform.git".insteadOf || true
@@ -232,14 +222,13 @@ runs:
       if: always()
       shell: bash
       env:
-        MODE: ${{ inputs.access_mode }}
+        MODE: ${{ inputs.deploy_key != '' && 'deploy_key' || 'anonymous' }}
       run: |
         set -uo pipefail
         os="${{ inputs.os }}"
         sha="${{ steps.guard.outputs.resolved_sha || 'unresolved' }}"
         probe="${{ steps.probe_anon.outcome }}"
         [ "${MODE:-}" = "deploy_key" ] && probe="${{ steps.probe_key.outcome }}"
-        [ "${MODE:-}" = "unavailable" ] && probe="not run"
         {
           echo "## verify — $os (access: ${MODE:-unknown})"
           echo ""

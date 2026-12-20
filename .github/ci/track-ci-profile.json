@@ -1,6 +1,6 @@
 {
   "workflowFile": "ci.yml",
-  "checkoutStep": "Verify actual checkout SHA (v4)",
+  "checkoutStep": "Verify actual checkout SHA (v5)",
   "requiredJobs": [
     "hygiene",
     "verify (ubuntu-latest)",
@@ -8,18 +8,16 @@
     "verify (macos-latest)",
     "gpui-verify (ubuntu-latest)",
     "gpui-verify (windows-latest)",
-    "gpui-verify (macos-latest)",
-    "ruviform-access"
-  ],
-  "jobEvidence": [
-    {
-      "job": "ruviform-access",
-      "kind": "status-only"
-    }
+    "gpui-verify (macos-latest)"
   ],
   "generations": {
     "observe": "all-attempts",
     "signals": [
+      {
+        "id": "v5",
+        "kind": "step",
+        "name": "Verify actual checkout SHA (v5)"
+      },
       {
         "id": "v4",
         "kind": "step",
@@ -47,6 +45,11 @@
       }
     ],
     "conflicts": [
+      ["v5", "v4"],
+      ["v5", "v3"],
+      ["v5", "v2"],
+      ["v5", "v1"],
+      ["v5", "summary"],
       ["v4", "v3"],
       ["v4", "v2"],
       ["v4", "v1"],
@@ -59,6 +62,59 @@
       ["v1", "summary"]
     ],
     "eras": [
+      {
+        "id": "v5",
+        "anyOf": [
+          {
+            "allOf": ["v5"]
+          }
+        ],
+        "requiredJobs": [
+          "hygiene",
+          "verify (ubuntu-latest)",
+          "verify (windows-latest)",
+          "verify (macos-latest)",
+          "gpui-verify (ubuntu-latest)",
+          "gpui-verify (windows-latest)",
+          "gpui-verify (macos-latest)"
+        ],
+        "markers": [
+          {
+            "job": "hygiene",
+            "step": "Verify actual checkout SHA (v5)"
+          },
+          {
+            "job": "verify (ubuntu-latest)",
+            "step": "Verify actual checkout SHA (v5)"
+          },
+          {
+            "job": "verify (windows-latest)",
+            "step": "Verify actual checkout SHA (v5)"
+          },
+          {
+            "job": "verify (macos-latest)",
+            "step": "Verify actual checkout SHA (v5)"
+          },
+          {
+            "job": "gpui-verify (ubuntu-latest)",
+            "step": "Verify actual checkout SHA (v5)"
+          },
+          {
+            "job": "gpui-verify (windows-latest)",
+            "step": "Verify actual checkout SHA (v5)"
+          },
+          {
+            "job": "gpui-verify (macos-latest)",
+            "step": "Verify actual checkout SHA (v5)"
+          },
+          {
+            "job": "gpui-verify (ubuntu-latest)",
+            "step": "Record real-GUI gate as not run"
+          }
+        ],
+        "stepFailures": ["failure", "timed_out", "startup_failure"],
+        "proofOnNativeFailure": "failure"
+      },
       {
         "id": "v4",
         "anyOf": [

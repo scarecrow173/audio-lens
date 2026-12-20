@@ -15,14 +15,9 @@ name: ci
 # 手動では expected_sha を省略できる。どの場合も実 HEAD と event SHA を照合し、
 # expected_sha を指定した場合はその値とも照合する。Daily は判定 SHA を必ず渡す。
 #
-# Ruviform Git 依存のアクセス経路(ruviform-access job が解決):
-# - deploy_key: secret RUVIFORM_DEPLOY_KEY 設定済み → read-only
-#   Deploy Key + known_hosts 照合 + url.insteadOf 書換の SSH 経路。
-#   private repo 復帰時の canonical 経路。
-# - anonymous: secret 未設定かつ匿名 HTTPS で read 可能(public) →
-#   秘密を一切使わない(最小権限 = 秘密を持たない)。
-# - unavailable: 両方不可 → 下流 job の gate step が ::error:: で明示
-#   失敗する。未実行や skip を合格扱いしない。
+# 各 verify lane で RUVIFORM_DEPLOY_KEY が設定済みなら厳密な host-key
+# 照合付き SSH を使い、未設定の場合に限り匿名 HTTPS を使う。
+# 設定済みの鍵が無効でも匿名経路にはフォールバックしない。
 #
 # mise ツールは CI 実行に必要なものだけを --locked で scope する
 # (開発ツールの apm/pipx:serena-agent は activate しない)。
@@ -60,31 +55,6 @@ env:
   CARGO_INCREMENTAL: "0"
 
 jobs:
-  # secret は job `if:` で参照できないため、preflight job で access
-  # mode を解決して output 経由で下流へ渡す(consumer-verify と同型)。
-  ruviform-access:
-    name: ruviform-access
-    runs-on: ubuntu-latest
-    outputs:
-      mode: ${{ steps.probe.outputs.mode }}
-    steps:
-      - name: Resolve ruviform dependency access mode
-        id: probe
-        env:
-          KEY: ${{ secrets.RUVIFORM_DEPLOY_KEY }}
-        run: |
-          set -uo pipefail
-          if [ -n "${KEY:-}" ]; then
-            echo "mode=deploy_key" >> "$GITHUB_OUTPUT"
-            echo "ruviform access: deploy_key (RUVIFORM_DEPLOY_KEY configured)"
-          elif git ls-remote https://github.com/scarecrow173/ruviform.git HEAD >/dev/null 2>&1; then
-            echo "mode=anonymous" >> "$GITHUB_OUTPUT"
-            echo "ruviform access: anonymous HTTPS (repo is public)"
-          else
-            echo "mode=unavailable" >> "$GITHUB_OUTPUT"
-            echo "::warning::no access path to scarecrow173/ruviform — anonymous HTTPS unreachable and RUVIFORM_DEPLOY_KEY unset"
-          fi
-
   # Repo hygiene lane: `prek run --all-files`。paths filter を置かず
   # doc 変更を含む全ファイルを hygiene 検査する不変条件を維持する
   # (audiolens-independent-ci §1)。actionlint に加え
@@ -98,7 +68,7 @@ jobs:
         with:
           ref: ${{ github.sha }}
 
-      - name: Verify actual checkout SHA (v4)
+      - name: Verify actual checkout SHA (v5)
         uses: scarecrow173/actions/actions/verify-checkout@5ba588fb775872704349a9bc9fa64fa353f0e487
         with:
           event-sha: ${{ github.sha }}
@@ -124,8 +94,6 @@ jobs:
   # 各レーンは実際の checkout を検証してから本体を実行する。
   verify:
     name: verify (${{ matrix.os }})
-    needs: [ruviform-access]
-    if: ${{ !cancelled() && needs.ruviform-access.result == 'success' }}
     runs-on: ${{ matrix.os }}
     strategy:
       # 片 OS の失敗で他 OS の結果を消さない。
@@ -143,7 +111,7 @@ jobs:
           ref: ${{ github.sha }}
           lfs: true
 
-      - name: Verify actual checkout SHA (v4)
+      - name: Verify actual checkout SHA (v5)
         uses: scarecrow173/actions/actions/verify-checkout@5ba588fb775872704349a9bc9fa64fa353f0e487
         with:
           event-sha: ${{ github.sha }}
@@ -155,15 +123,12 @@ jobs:
         uses: ./.github/actions/verify
         with:
           os: ${{ matrix.os }}
-          access_mode: ${{ needs.ruviform-access.outputs.mode }}
           deploy_key: ${{ secrets.RUVIFORM_DEPLOY_KEY }}
           sccache_disable: ${{ vars.CI_SCCACHE_DISABLE }}
 
   # verify の macOS leg。ほかの OS と同じ composite を実行する。
   verify-macos:
     name: verify (macos-latest)
-    needs: [ruviform-access]
-    if: ${{ !cancelled() && needs.ruviform-access.result == 'success' }}
     runs-on: macos-latest
     outputs:
       resolved_sha: ${{ steps.lane.outputs.resolved_sha }}
@@ -174,7 +139,7 @@ jobs:
           ref: ${{ github.sha }}
           lfs: true
 
-      - name: Verify actual checkout SHA (v4)
+      - name: Verify actual checkout SHA (v5)
         uses: scarecrow173/actions/actions/verify-checkout@5ba588fb775872704349a9bc9fa64fa353f0e487
         with:
           event-sha: ${{ github.sha }}
@@ -186,7 +151,6 @@ jobs:
         uses: ./.github/actions/verify
         with:
           os: macos-latest
-          access_mode: ${{ needs.ruviform-access.outputs.mode }}
           deploy_key: ${{ secrets.RUVIFORM_DEPLOY_KEY }}
           sccache_disable: ${{ vars.CI_SCCACHE_DISABLE }}
 
@@ -200,8 +164,6 @@ jobs:
   # lavapipe)が必要(ruviform ui-gpui-verify と同一構成)。
   gpui-verify:
     name: gpui-verify (${{ matrix.os }})
-    needs: [ruviform-access]
-    if: ${{ !cancelled() && needs.ruviform-access.result == 'success' }}
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -215,7 +177,7 @@ jobs:
         with:
           ref: ${{ github.sha }}
 
-      - name: Verify actual checkout SHA (v4)
+      - name: Verify actual checkout SHA (v5)
         uses: scarecrow173/actions/actions/verify-checkout@5ba588fb775872704349a9bc9fa64fa353f0e487
         with:
           event-sha: ${{ github.sha }}
@@ -227,7 +189,6 @@ jobs:
         uses: ./.github/actions/gpui-verify
         with:
           os: ${{ matrix.os }}
-          access_mode: ${{ needs.ruviform-access.outputs.mode }}
           deploy_key: ${{ secrets.RUVIFORM_DEPLOY_KEY }}
           sccache_disable: ${{ vars.CI_SCCACHE_DISABLE }}
 
@@ -238,8 +199,6 @@ jobs:
   # gpui-verify の macOS OS-L1 leg。
   gpui-verify-macos:
     name: gpui-verify (macos-latest)
-    needs: [ruviform-access]
-    if: ${{ !cancelled() && needs.ruviform-access.result == 'success' }}
     runs-on: macos-latest
     outputs:
       resolved_sha: ${{ steps.lane.outputs.resolved_sha }}
@@ -249,7 +208,7 @@ jobs:
         with:
           ref: ${{ github.sha }}
 
-      - name: Verify actual checkout SHA (v4)
+      - name: Verify actual checkout SHA (v5)
         uses: scarecrow173/actions/actions/verify-checkout@5ba588fb775872704349a9bc9fa64fa353f0e487
         with:
           event-sha: ${{ github.sha }}
@@ -261,6 +220,5 @@ jobs:
         uses: ./.github/actions/gpui-verify
         with:
           os: macos-latest
-          access_mode: ${{ needs.ruviform-access.outputs.mode }}
           deploy_key: ${{ secrets.RUVIFORM_DEPLOY_KEY }}
           sccache_disable: ${{ vars.CI_SCCACHE_DISABLE }}

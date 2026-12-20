@@ -69,16 +69,6 @@ function jobBlocks() {
   return map;
 }
 
-// job ブロック内の `needs: [a, b]`(flow list 書法)を配列で返す。
-function jobNeeds(block) {
-  const m = block.join("\n").match(/^\s*needs:\s*\[([^\]]*)\]\s*$/m);
-  if (!m) return null;
-  return m[1]
-    .split(",")
-    .map((s) => s.trim())
-    .filter(Boolean);
-}
-
 const blockText = (block) => block.join("\n");
 
 // --- trigger / env 契約 ---------------------------------------------------
@@ -199,14 +189,7 @@ for (const body of runBodies()) {
 const jobs = jobBlocks();
 check(!!jobs, "`jobs:` ブロックが解析できない");
 
-const EXPECTED_JOBS = [
-  "ruviform-access",
-  "hygiene",
-  "verify",
-  "verify-macos",
-  "gpui-verify",
-  "gpui-verify-macos",
-];
+const EXPECTED_JOBS = ["hygiene", "verify", "verify-macos", "gpui-verify", "gpui-verify-macos"];
 
 if (jobs) {
   const actual = [...jobs.keys()];
@@ -215,7 +198,7 @@ if (jobs) {
     `job 集合が契約と一致しない(actual: ${actual.join(", ")})`,
   );
 
-  // lane jobs require successful access mode selection
+  // Each lane owns its dependency transport; there is no selection job.
   const LANES = ["verify", "verify-macos", "gpui-verify", "gpui-verify-macos"];
   for (const lane of LANES) {
     const block = jobs.get(lane);
@@ -230,15 +213,11 @@ if (jobs) {
         (isMac || /^ {8}os: \[ubuntu-latest, windows-latest\]$/m.test(job)),
       `job ${lane}: OS-L1 実行 OS または Jobs API 名が契約と一致しない`,
     );
-    const needs = jobNeeds(block);
+    check(!/^ {4}(needs|if):/m.test(job), `job ${lane}: must run independently`);
     check(
-      !!needs && needs.length === 1 && needs[0] === "ruviform-access",
-      `job ${lane}: needs が [ruviform-access] でない(actual: ${needs ? needs.join(",") : "none"})`,
-    );
-    const ifLine = blockText(block).match(/^\s*if:\s*(.+)$/m);
-    check(
-      ifLine?.[1].trim() === `\${{ !cancelled() && needs.ruviform-access.result == 'success' }}`,
-      `job ${lane}: if: がruviform-access の success を要求していない`,
+      /^ {10}deploy_key: \$\{\{ secrets\.RUVIFORM_DEPLOY_KEY \}\}$/m.test(job) &&
+        !job.includes("access_mode:"),
+      `job ${lane}: pass the optional deploy key directly to the lane`,
     );
   }
 
@@ -325,6 +304,26 @@ if (path === WORKFLOW) {
 
   for (const [file, lintLabel] of specs) {
     const body = readFileSync(resolve(file), "utf8");
+    // A failed configured key must never silently retry with anonymous HTTPS.
+    const setup = actionStep(body, "Configure read-only access to private ruviform dependency");
+    const keyed = actionStep(body, "Probe private ruviform access");
+    const publicProbe = actionStep(body, "Probe anonymous ruviform access");
+    const cleanup = actionStep(body, "Cleanup credential");
+    const fetch = actionStep(body, "Fetch locked dependencies");
+    check(
+      setup.includes("if: inputs.deploy_key != ''") &&
+        keyed.includes("if: inputs.deploy_key != ''") &&
+        keyed.includes("run: git ls-remote git@github.com:scarecrow173/ruviform.git HEAD") &&
+        publicProbe.includes("if: inputs.deploy_key == ''") &&
+        publicProbe.includes(
+          "run: git ls-remote https://github.com/scarecrow173/ruviform.git HEAD",
+        ) &&
+        cleanup.includes("if: always() && inputs.deploy_key != ''") &&
+        fetch.includes("run: mise exec -- cargo fetch --locked") &&
+        [setup, keyed, publicProbe].every((step) => body.indexOf(step) < body.indexOf(fetch)) &&
+        ![setup, keyed, publicProbe, fetch].some((step) => step.includes("continue-on-error:")),
+      `${file}: authenticated and anonymous probes must be exclusive, fail closed and precede a locked fetch`,
+    );
     const lint = actionStep(body, lintLabel);
     check(
       lint.includes("if: inputs.os == 'ubuntu-latest'"),
