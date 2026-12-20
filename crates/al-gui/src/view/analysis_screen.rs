@@ -10,6 +10,8 @@
 
 use ruviform_ui::view::{CellValue, ComponentSpec, ViewSpec};
 
+use al_dataset::types::{ChannelSelector, FeatureRecord, Value};
+
 use super::analysis::{AlignmentRow, EventRow};
 use super::{ViewError, label, num_cell, panel, table, tag, text_cell};
 
@@ -21,6 +23,10 @@ pub const EVENTS_NOTE_KEY: &str = "events-note";
 pub const EVENTS_KEY: &str = "events";
 /// alignment Table の key。
 pub const ALIGNMENTS_KEY: &str = "alignments";
+/// features 件数 Label の key。
+pub const FEATURES_NOTE_KEY: &str = "features-note";
+/// features Table の key。
+pub const FEATURES_KEY: &str = "features";
 
 const EVENT_COLUMNS: [&str; 8] = [
     "event",
@@ -31,6 +37,17 @@ const EVENT_COLUMNS: [&str; 8] = [
     "strength",
     "confidence",
     "validity",
+];
+const FEATURE_COLUMNS: [&str; 9] = [
+    "feature",
+    "input",
+    "channel",
+    "value",
+    "unit",
+    "validity",
+    "confidence",
+    "support_count",
+    "missing_reason",
 ];
 const ALIGNMENT_COLUMNS: [&str; 9] = [
     "source",
@@ -63,6 +80,27 @@ pub fn events_section(
     ])
 }
 
+/// features 節(件数 Label と features Table)。unit は record の写しなので
+/// legacy dBFS/linear と program LUFS/dBTP が同じ表で区別できる。非有限値は
+/// 欠損セルにし、`invalid_reason` を理由列へ写す。
+///
+/// # Errors
+/// features の行数が Table の上限を超える場合。
+pub fn features_section(
+    features: &[FeatureRecord],
+    truncated: bool,
+) -> Result<Vec<ComponentSpec>, ViewError> {
+    let rows = features.iter().map(feature_cells).collect();
+    let suffix = if truncated { " (truncated)" } else { "" };
+    Ok(vec![
+        label(
+            FEATURES_NOTE_KEY,
+            format!("features {}{suffix}", features.len()),
+        ),
+        table(FEATURES_KEY, "features", &FEATURE_COLUMNS, rows, None)?,
+    ])
+}
+
 /// alignment 節(alignment Table)。
 ///
 /// # Errors
@@ -88,6 +126,29 @@ fn event_cells(e: &EventRow) -> Vec<Option<CellValue>> {
         num_cell(e.strength),
         text_cell(&tag(&e.confidence)),
         text_cell(&tag(&e.validity)),
+    ]
+}
+
+fn feature_cells(record: &FeatureRecord) -> Vec<Option<CellValue>> {
+    let channel = match record.channels {
+        Some(ChannelSelector::Channel(channel)) => format!("ch{channel}"),
+        Some(ChannelSelector::ChannelPair(a, b)) => format!("ch{a}+ch{b}"),
+        None => "-".to_string(),
+    };
+    let value = match &record.value {
+        Value::Scalar(value) => num_cell(*value),
+        Value::Tensor { .. } => text_cell("tensor"),
+    };
+    vec![
+        text_cell(&record.feature_id),
+        text_cell(&record.input_id),
+        text_cell(&channel),
+        value,
+        text_cell(&record.unit),
+        text_cell(&tag(&record.validity)),
+        text_cell(&tag(&record.confidence)),
+        num_cell(record.support_count as f64),
+        record.invalid_reason.as_deref().and_then(text_cell),
     ]
 }
 

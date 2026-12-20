@@ -21,6 +21,9 @@ STAGES:
 
 CONFIG:
   A JSON file passed via --config. Keys:
+    analysis.level_program.enabled
+                 Enable versioned BS.1770 program loudness (LUFS) and true
+                 peak (dBTP) records. Defaults to false.
     analysis.avsync.markers
                  [{input_id, clock: \"video_stream\", time_s, frame}].
                  time_s includes video dwStart; frame is a decoded frame index.

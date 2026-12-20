@@ -14,9 +14,10 @@ use ruviform_ui::view::{MAX_TABLE_ROWS, ViewSpec};
 use ruviform_viz::{Aggregate, RowSpec, TileRequest};
 use serde_json::Value;
 
-use super::analysis::{AlignmentRow, EventRow};
+use super::analysis::{AlignmentRow, EventRow, FeatureTable};
 use super::analysis_screen::{
-    ALIGNMENTS_KEY, EVENTS_KEY, alignments_section, analysis_screen, events_section,
+    ALIGNMENTS_KEY, EVENTS_KEY, FEATURES_KEY, alignments_section, analysis_screen, events_section,
+    features_section,
 };
 use super::screen::{SPECTROGRAM_PANEL_KEY, source_screen, spectrogram_screen};
 use super::source::{SpectrumView, WaveformView};
@@ -114,7 +115,10 @@ fn analysis_panel(session: &DatasetSession) -> ViewSpec {
     let alignments = alignments_of(session)
         .and_then(|rows| alignments_section(&rows))
         .unwrap_or_else(|e| unavailable(ALIGNMENTS_KEY, &e));
-    analysis_screen([events, vec![alignments]].concat())
+    let features = features_of(session)
+        .and_then(|table| features_section(&table.records, table.truncated))
+        .unwrap_or_else(|e| vec![unavailable(FEATURES_KEY, &e)]);
+    analysis_screen([events, vec![alignments], features].concat())
 }
 
 fn events_of(session: &DatasetSession) -> Result<(Vec<EventRow>, u64), ViewError> {
@@ -124,6 +128,16 @@ fn events_of(session: &DatasetSession) -> Result<(Vec<EventRow>, u64), ViewError
         .map(EventRow::from_json)
         .collect::<Result<Vec<_>, _>>()?;
     Ok((rows, events["row_count"].as_u64().unwrap_or(0)))
+}
+
+fn features_of(session: &DatasetSession) -> Result<FeatureTable, ViewError> {
+    let result = session.features(&al_service::dataset::FeatureQuery {
+        roles: None,
+        name_prefix: None,
+        feature_id_prefix: None,
+        limit: Some(MAX_TABLE_ROWS),
+    })?;
+    FeatureTable::from_json(&result)
 }
 
 fn alignments_of(session: &DatasetSession) -> Result<Vec<AlignmentRow>, ViewError> {
