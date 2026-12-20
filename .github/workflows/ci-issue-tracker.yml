@@ -20,150 +20,15 @@ concurrency:
   group: ci-issue-tracker-${{ github.repository }}
   cancel-in-progress: false
 
-env:
-  MISE_ENABLE_TOOLS: node
-
 jobs:
   track:
-    if: github.event_name == 'workflow_run'
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    permissions:
-      contents: read
-      actions: read
-      issues: write
-    steps:
-      - name: Checkout trusted default-branch repository
-        uses: actions/checkout@v7.0.1
-        with:
-          ref: ${{ github.sha }}
-          persist-credentials: false
-
-      - name: Checkout shared CI implementation
-        uses: actions/checkout@v7.0.1
-        with:
-          repository: scarecrow173/ruviform
-          ref: eed590e0a3837e61c943d9de1d3efcfd7df32cb0
-          path: .ci-shared/ruviform
-          ssh-key: ${{ secrets.RUVIFORM_DEPLOY_KEY }}
-          persist-credentials: false
-
-      - name: Set up mise
-        uses: jdx/mise-action@v5.2.0
-        with:
-          install: false
-
-      - name: Restore node toolchain from mise.lock
-        run: |
-          mise trust
-          mise install --locked node
-
-      - name: Record shared CI implementation revision
-        run: |
-          echo "Shared CI revision: $(git -C .ci-shared/ruviform rev-parse HEAD)" >> "$GITHUB_STEP_SUMMARY"
-
-      - name: Self-test shared tracker evaluator
-        run: mise exec -- node --test .ci-shared/ruviform/ci/tracker/
-
-      - name: Self-test AudioLens Full CI proof
-        run: mise exec -- node --test tools/ci/*.test.mjs
-
-      - name: Evaluate completed run and update failure issue
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          TRACKER_EVENT_PATH: ${{ github.event_path }}
-        run: mise exec -- node tools/ci/tracker.mjs --report ci-issue-tracker-report.json
-
-      - name: Upload tracker report
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: ci-issue-tracker-report-attempt-${{ github.run_attempt }}
-          path: ci-issue-tracker-report.json
-          if-no-files-found: warn
-
-  reconcile:
-    # Scheduled runs are on the default branch; manual runs must select the
-    # default branch itself (not a tag with the same name).
-    if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch))
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    # Same least privilege as the event tracker: issues:write to manage
-    # the failure issue, actions:read for run/job metadata, contents:read
-    # for the compare API and default-branch checkout.
-    permissions:
-      contents: read
-      actions: read
-      issues: write
-    steps:
-      - name: Checkout repository (default branch tracker code)
-        uses: actions/checkout@v7.0.1
-        with:
-          # Pin to the default branch so a dispatch on any other ref still
-          # executes only trusted mainline code — never the ref the
-          # dispatch was launched from. An empty expression value would
-          # make checkout fall back to the triggering ref, so default to
-          # 'main' explicitly.
-          ref: ${{ github.event.repository.default_branch || 'main' }}
-          persist-credentials: false
-
-      - name: Checkout shared CI implementation
-        uses: actions/checkout@v7.0.1
-        with:
-          repository: scarecrow173/ruviform
-          ref: eed590e0a3837e61c943d9de1d3efcfd7df32cb0
-          path: .ci-shared/ruviform
-          ssh-key: ${{ secrets.RUVIFORM_DEPLOY_KEY }}
-          persist-credentials: false
-
-      - name: Set up mise
-        uses: jdx/mise-action@v5.2.0
-        with:
-          install: false
-
-      - name: Restore node toolchain from mise.lock
-        run: |
-          mise trust
-          mise install --locked node
-
-      - name: Record shared CI implementation revision
-        run: |
-          echo "Shared CI revision: $(git -C .ci-shared/ruviform rev-parse HEAD)" >> "$GITHUB_STEP_SUMMARY"
-
-      # A broken evaluator must fail this job rather than
-      # create/update/close the wrong issue. All tests run against a mock
-      # client — no API calls.
-      - name: Self-test shared tracker evaluator
-        run: mise exec -- node --test .ci-shared/ruviform/ci/tracker/
-
-      - name: Self-test AudioLens Full CI proof
-        run: mise exec -- node --test tools/ci/*.test.mjs
-
-      - name: Reconcile authoritative run history and update failure issue
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          # Deliberately NO TRACKER_EVENT_PATH: --reconcile never reads an
-          # event payload (the ambient GITHUB_EVENT_PATH the runner always
-          # sets is ignored by design — mode separation is explicit).
-        run: mise exec -- node tools/ci/tracker.mjs --reconcile --report ci-issue-tracker-report.json
-
-      - name: Upload tracker report
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: ci-issue-tracker-reconcile-report-attempt-${{ github.run_attempt }}
-          path: ci-issue-tracker-report.json
-          if-no-files-found: warn
-
-  # Temporary read-only comparison while the incumbent jobs remain sole writers.
-  shadow:
     if: github.event_name == 'workflow_run' || github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch))
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
       contents: read
       actions: read
-      issues: read
+      issues: write
     steps:
       - name: Checkout trusted default-branch configuration
         uses: actions/checkout@v7.0.1
@@ -177,7 +42,7 @@ jobs:
           profile="$(jq -ce . .github/ci/track-ci-profile.json)"
           printf 'profile=%s\n' "$profile" >> "$GITHUB_OUTPUT"
 
-      - name: Plan failure issue operations (read-only)
+      - name: Track CI failure issue
         id: shared-tracker
         uses: scarecrow173/actions/actions/track-ci@a4095aaad315b56347d6843be5e82d00d9d62a8f
         with:
@@ -187,13 +52,27 @@ jobs:
           allowed-events: workflow_dispatch,push
           profile: ${{ steps.config.outputs.profile }}
           history-policy: '{"frontier":"native-failure"}'
-          dry-run: 'true'
+          dry-run: 'false'
 
-      - name: Upload read-only tracker report
-        if: always() && steps.shared-tracker.outputs.report-path != ''
+      # Keep both historical artifact names and the JSON filename. The shared
+      # report distinguishes planned actions (actions) from applied operations (applied).
+      - name: Stage tracker report
+        id: stage
+        if: always() && (steps.shared-tracker.outcome == 'success' || steps.shared-tracker.outcome == 'failure')
+        env:
+          REPORT_PATH: ${{ steps.shared-tracker.outputs.report-path }}
+          TRACKER_OUTCOME: ${{ steps.shared-tracker.outcome }}
+        run: |
+          if [ "$TRACKER_OUTCOME" = success ]; then
+            install -m 600 -- "$REPORT_PATH" "$RUNNER_TEMP/ci-issue-tracker-report.json"
+          else
+            printf '%s\n' '{"error":"Shared Tracker failed; no completed decision report. Consult the job log."}' > "$RUNNER_TEMP/ci-issue-tracker-report.json"
+          fi
+
+      - name: Upload tracker report
+        if: always() && steps.stage.outcome == 'success'
         uses: actions/upload-artifact@v4
         with:
-          name: ci-issue-tracker-shadow-report-attempt-${{ github.run_attempt }}
-          path: ${{ steps.shared-tracker.outputs.report-path }}
+          name: ${{ github.event_name == 'workflow_run' && 'ci-issue-tracker-report' || 'ci-issue-tracker-reconcile-report' }}-attempt-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/ci-issue-tracker-report.json
           if-no-files-found: error
-          retention-days: 3
