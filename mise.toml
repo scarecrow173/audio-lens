@@ -63,9 +63,58 @@ raw_args = true
 run = "cargo build --locked -p"
 
 [tasks.test]
-description = "Verify one Cargo package: mise run test <package> [cargo flags] (required package)"
+description = "Verify one Cargo package: mise run test <package> [--test-tmp <dir>] [cargo flags] (required package)"
 raw_args = true
-run = "cargo test --locked -p"
+run = '''
+#!/usr/bin/env bash
+set -euo pipefail
+if [ "$#" -lt 1 ]; then
+  echo "usage: mise run test <package> [--test-tmp <dir>] [cargo flags]" >&2
+  exit 2
+fi
+
+package=""
+test_tmp=""
+cargo_args=()
+while [ "$#" -gt 0 ]; do
+  case "$1" in
+    --test-tmp)
+      if [ "$#" -lt 2 ] || [ -z "$2" ]; then
+        echo "error: --test-tmp requires a directory" >&2
+        exit 2
+      fi
+      test_tmp="$2"
+      shift 2
+      ;;
+    --test-tmp=*)
+      test_tmp="${1#--test-tmp=}"
+      if [ -z "$test_tmp" ]; then
+        echo "error: --test-tmp requires a directory" >&2
+        exit 2
+      fi
+      shift
+      ;;
+    *)
+      if [ -z "$package" ]; then
+        package="$1"
+      else
+        cargo_args+=("$1")
+      fi
+      shift
+      ;;
+  esac
+done
+
+if [ -z "$package" ]; then
+  echo "usage: mise run test <package> [--test-tmp <dir>] [cargo flags]" >&2
+  exit 2
+fi
+if [ -n "$test_tmp" ]; then
+  test_tmp="$(node -e 'process.stdout.write(require("node:path").resolve(process.argv[1]))' "$test_tmp")"
+  export AL_TEST_TMP="$test_tmp"
+fi
+cargo test --locked -p "$package" "${cargo_args[@]}"
+'''
 
 [tasks.lint]
 description = "Lint one Cargo package with warnings denied: mise run lint <package> [cargo flags]"

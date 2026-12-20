@@ -103,6 +103,11 @@ mise install            # toolchain 復元(mise.lock 準拠)
 mise run setup          # APM 依存の復元(apm install)
 ```
 
+テスト fixture の出力先は `mise run test <package> --test-tmp <dir>`
+または `AL_TEST_TMP=<dir>` で変更できます。優先度は `--test-tmp`、
+`AL_TEST_TMP`、`std::env::temp_dir()` の順で、未指定時は従来の
+OS 一時ディレクトリです。
+
 Coding Agent を使う場合は `AGENTS.md`(agent 向け指示)も参照
 してください。
 

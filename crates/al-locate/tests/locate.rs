@@ -43,7 +43,7 @@ struct Fixture {
 /// A job with one `source_asset` and one `capture_bug`, each holding a
 /// mono 48 kHz `decoded_pcm` artifact under `inputs/`.
 fn fixture(source: &[f64], capture: &[f64], sample_rates: (u32, u32)) -> Fixture {
-    let dir = std::env::temp_dir().join(format!("al-locate-test-{}", JobId::new()));
+    let dir = al_testkit::temp::test_tmp_root().join(format!("al-locate-test-{}", JobId::new()));
     fs::create_dir_all(&dir).unwrap();
 
     let src_input = input(InputRole::SourceAsset, dir.join("src.bin"));
@@ -540,7 +540,7 @@ fn different_rates_locate_without_false_drift() {
 
 #[test]
 fn capture_only_job_completes_with_empty_output() {
-    let dir = std::env::temp_dir().join(format!("al-locate-caponly-{}", JobId::new()));
+    let dir = al_testkit::temp::test_tmp_root().join(format!("al-locate-caponly-{}", JobId::new()));
     fs::create_dir_all(&dir).unwrap();
     let manifest = Manifest::new(
         JobId::new(),

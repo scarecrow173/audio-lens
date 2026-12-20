@@ -276,7 +276,7 @@ mod tests {
         for stage in json["stages"].as_array_mut().unwrap() {
             stage.as_object_mut().unwrap().remove("duration_ms");
         }
-        let dir = std::env::temp_dir().join(format!("al-test-{}", JobId::new()));
+        let dir = al_testkit::temp::test_tmp_root().join(format!("al-test-{}", JobId::new()));
         std::fs::create_dir_all(&dir).unwrap();
         std::fs::write(
             dir.join(Manifest::FILE_NAME),
@@ -296,7 +296,7 @@ mod tests {
     #[test]
     fn manifest_round_trips_through_json() {
         let manifest = sample_manifest();
-        let dir = std::env::temp_dir().join(format!("al-test-{}", JobId::new()));
+        let dir = al_testkit::temp::test_tmp_root().join(format!("al-test-{}", JobId::new()));
         manifest.save(&dir).unwrap();
         let loaded = Manifest::load(&dir).unwrap();
         assert_eq!(manifest, loaded);

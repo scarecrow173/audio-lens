@@ -244,7 +244,8 @@ fn valid_24_in_32_pcm_is_left_justified_in_container_scale() {
 }
 
 fn temp_dir(tag: &str) -> PathBuf {
-    let dir = std::env::temp_dir().join(format!("al488-{tag}-{}", al_core::JobId::new()));
+    let dir =
+        al_testkit::temp::test_tmp_root().join(format!("al488-{tag}-{}", al_core::JobId::new()));
     std::fs::create_dir_all(&dir).unwrap();
     dir
 }

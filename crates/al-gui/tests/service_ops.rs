@@ -20,7 +20,7 @@ use ruviform_ui::{CallOutcome, Service, ServiceContext};
 use serde_json::{Value, json};
 
 fn temp_dir(tag: &str) -> PathBuf {
-    let dir = std::env::temp_dir().join(format!("al-gui-ops-{tag}-{}", JobId::new()));
+    let dir = al_testkit::temp::test_tmp_root().join(format!("al-gui-ops-{tag}-{}", JobId::new()));
     std::fs::create_dir_all(&dir).unwrap();
     dir
 }

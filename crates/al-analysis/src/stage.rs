@@ -1433,7 +1433,8 @@ mod tests {
             data: data.clone(),
         };
 
-        let dir = std::env::temp_dir().join(format!("al-stage-{}", al_core::JobId::new()));
+        let dir =
+            al_testkit::temp::test_tmp_root().join(format!("al-stage-{}", al_core::JobId::new()));
         let mut writer = DatasetWriter::create(&dir, Vec::new(), serde_json::json!({})).unwrap();
         let prov = al_dataset::provenance::Provenance {
             input_id: "in".into(),

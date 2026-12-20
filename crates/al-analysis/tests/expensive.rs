@@ -41,7 +41,7 @@ struct Fixture {
 
 /// One `capture_bug` input with mono 48 kHz decoded PCM.
 fn fixture(capture: &[f64]) -> Fixture {
-    let dir = std::env::temp_dir().join(format!("al-exp-test-{}", JobId::new()));
+    let dir = al_testkit::temp::test_tmp_root().join(format!("al-exp-test-{}", JobId::new()));
     fs::create_dir_all(&dir).unwrap();
 
     let mut cap_input = input(InputRole::CaptureBug, dir.join("cap.bin"));
@@ -260,7 +260,7 @@ struct PairFixture {
 }
 
 fn pair_fixture(source: &[f64], capture: &[f64]) -> PairFixture {
-    let dir = std::env::temp_dir().join(format!("al-exp-pair-{}", JobId::new()));
+    let dir = al_testkit::temp::test_tmp_root().join(format!("al-exp-pair-{}", JobId::new()));
     fs::create_dir_all(&dir).unwrap();
 
     let mut src_input = input(InputRole::SourceAsset, dir.join("src.bin"));

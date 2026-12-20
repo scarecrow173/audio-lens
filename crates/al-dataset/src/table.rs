@@ -463,7 +463,7 @@ mod tests {
 
     #[test]
     fn round_trip_full_read() {
-        let dir = std::env::temp_dir().join(format!("tbl-{}", al_core::JobId::new()));
+        let dir = al_testkit::temp::test_tmp_root().join(format!("tbl-{}", al_core::JobId::new()));
         fs::create_dir_all(&dir).unwrap();
         let root = write_table(&dir, 4, 10);
         let r = TableReader::open(&root).unwrap();
@@ -478,7 +478,8 @@ mod tests {
 
     #[test]
     fn range_and_column_selection() {
-        let dir = std::env::temp_dir().join(format!("tbl-r-{}", al_core::JobId::new()));
+        let dir =
+            al_testkit::temp::test_tmp_root().join(format!("tbl-r-{}", al_core::JobId::new()));
         fs::create_dir_all(&dir).unwrap();
         let root = write_table(&dir, 4, 10);
         let r = TableReader::open(&root).unwrap();
@@ -495,7 +496,8 @@ mod tests {
 
     #[test]
     fn rejects_mismatched_row() {
-        let dir = std::env::temp_dir().join(format!("tbl-b-{}", al_core::JobId::new()));
+        let dir =
+            al_testkit::temp::test_tmp_root().join(format!("tbl-b-{}", al_core::JobId::new()));
         fs::create_dir_all(&dir).unwrap();
         let mut w = TableWriter::create(&dir.join("t"), schema(), 4).unwrap();
         assert!(w.push(&[Cell::I64(1)]).is_err());
@@ -508,7 +510,8 @@ mod tests {
 
     #[test]
     fn unsafe_and_duplicate_column_names_rejected() {
-        let dir = std::env::temp_dir().join(format!("tbl-n-{}", al_core::JobId::new()));
+        let dir =
+            al_testkit::temp::test_tmp_root().join(format!("tbl-n-{}", al_core::JobId::new()));
         fs::create_dir_all(&dir).unwrap();
         for bad in ["..", "a/b", "a\\b", ""] {
             let schema = vec![Column {
@@ -534,7 +537,8 @@ mod tests {
 
     #[test]
     fn unfinished_table_is_not_readable() {
-        let dir = std::env::temp_dir().join(format!("tbl-u-{}", al_core::JobId::new()));
+        let dir =
+            al_testkit::temp::test_tmp_root().join(format!("tbl-u-{}", al_core::JobId::new()));
         fs::create_dir_all(&dir).unwrap();
         let root = dir.join("t");
         {
@@ -551,7 +555,8 @@ mod tests {
 
     #[test]
     fn corrupt_index_fails_not_panics() {
-        let dir = std::env::temp_dir().join(format!("tbl-i-{}", al_core::JobId::new()));
+        let dir =
+            al_testkit::temp::test_tmp_root().join(format!("tbl-i-{}", al_core::JobId::new()));
         fs::create_dir_all(&dir).unwrap();
         let root = write_table(&dir, 4, 10);
         fs::write(

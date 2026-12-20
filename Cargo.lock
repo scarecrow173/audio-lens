@@ -182,6 +182,7 @@ dependencies = [
  "al-core",
  "al-job",
  "al-media",
+ "al-testkit",
  "serde",
  "serde_json",
  "tracing",
@@ -213,6 +214,7 @@ name = "al-job"
 version = "0.1.0"
 dependencies = [
  "al-core",
+ "al-testkit",
  "ruviform-exec",
  "ruviform-io-file",
  "serde",
@@ -263,6 +265,7 @@ dependencies = [
 name = "al-observability"
 version = "0.1.0"
 dependencies = [
+ "al-testkit",
  "ruviform-observability",
  "tracing",
  "tracing-appender",

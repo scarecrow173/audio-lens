@@ -512,7 +512,8 @@ fn wrong_kind_or_nonexistent_audio_selection_fails_without_fallback() {
 }
 
 fn temp_dir(tag: &str) -> PathBuf {
-    let dir = std::env::temp_dir().join(format!("al-multitrack-{tag}-{}", al_core::JobId::new()));
+    let dir = al_testkit::temp::test_tmp_root()
+        .join(format!("al-multitrack-{tag}-{}", al_core::JobId::new()));
     std::fs::create_dir_all(&dir).unwrap();
     dir
 }

@@ -14,7 +14,7 @@ static NEXT_TEMP: AtomicUsize = AtomicUsize::new(0);
 
 fn temp_dir(tag: &str) -> PathBuf {
     let unique = NEXT_TEMP.fetch_add(1, Ordering::Relaxed);
-    let dir = std::env::temp_dir().join(format!(
+    let dir = al_testkit::temp::test_tmp_root().join(format!(
         "al-obs-logging-contract-{tag}-{}-{unique}",
         std::process::id()
     ));

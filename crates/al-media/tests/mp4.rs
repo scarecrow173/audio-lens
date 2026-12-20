@@ -17,7 +17,8 @@ use al_testkit::mp4::{
 };
 
 fn temp_dir(tag: &str) -> PathBuf {
-    let dir = std::env::temp_dir().join(format!("al-mp4-{tag}-{}", al_core::JobId::new()));
+    let dir =
+        al_testkit::temp::test_tmp_root().join(format!("al-mp4-{tag}-{}", al_core::JobId::new()));
     std::fs::create_dir_all(&dir).unwrap();
     dir
 }

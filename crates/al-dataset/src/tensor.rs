@@ -370,7 +370,7 @@ mod tests {
 
     #[test]
     fn round_trip_region_across_chunks() {
-        let dir = std::env::temp_dir().join(format!("tns-{}", al_core::JobId::new()));
+        let dir = al_testkit::temp::test_tmp_root().join(format!("tns-{}", al_core::JobId::new()));
         fs::create_dir_all(&dir).unwrap();
         let root = dir.join("arr");
         // 6x5 array, 4x3 chunks → chunk grid 2x2, edge chunks included.
@@ -406,7 +406,8 @@ mod tests {
 
     #[test]
     fn rejects_bad_inputs() {
-        let dir = std::env::temp_dir().join(format!("tns-b-{}", al_core::JobId::new()));
+        let dir =
+            al_testkit::temp::test_tmp_root().join(format!("tns-b-{}", al_core::JobId::new()));
         fs::create_dir_all(&dir).unwrap();
         assert!(TensorWriter::create(&dir.join("z"), &[0, 3], &[2, 2]).is_err());
         let mut w = TensorWriter::create(&dir.join("a"), &[4, 4], &[2, 2]).unwrap();
@@ -420,7 +421,8 @@ mod tests {
 
     #[test]
     fn corrupt_meta_and_chunks_fail_not_panic() {
-        let dir = std::env::temp_dir().join(format!("tns-c-{}", al_core::JobId::new()));
+        let dir =
+            al_testkit::temp::test_tmp_root().join(format!("tns-c-{}", al_core::JobId::new()));
         fs::create_dir_all(&dir).unwrap();
         let root = dir.join("arr");
         let mut w = TensorWriter::create(&root, &[4], &[2]).unwrap();
@@ -467,7 +469,8 @@ mod tests {
     /// `(g0, g1)` is a deterministic non-linear function — no two
     /// cells share a value, so order is pinned too.
     fn write_grid(tag: &str, shape: [u64; 2], chunk: [u64; 2]) -> (PathBuf, Vec<f64>) {
-        let dir = std::env::temp_dir().join(format!("tns-a16d-{tag}-{}", al_core::JobId::new()));
+        let dir = al_testkit::temp::test_tmp_root()
+            .join(format!("tns-a16d-{tag}-{}", al_core::JobId::new()));
         fs::create_dir_all(&dir).unwrap();
         let root = dir.join("arr");
         let n = (shape[0] * shape[1]) as usize;

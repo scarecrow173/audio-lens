@@ -54,7 +54,8 @@ mod tests {
 
     #[test]
     fn wav_round_trip_through_dataset() {
-        let dir = std::env::temp_dir().join(format!("ds-audio-{}", al_core::JobId::new()));
+        let dir =
+            al_testkit::temp::test_tmp_root().join(format!("ds-audio-{}", al_core::JobId::new()));
         fs::create_dir_all(&dir).unwrap();
         let path = dir.join("residual").join("src.wav");
         let samples = vec![0.5_f64, -0.5, 0.25, -0.25];
@@ -79,7 +80,8 @@ mod tests {
         // 1<<20 samples is not a multiple of 6 channels: a block split
         // there would cut a frame in half. Spanning the block boundary
         // exercises the frame-aligned chunking.
-        let dir = std::env::temp_dir().join(format!("ds-audio-{}", al_core::JobId::new()));
+        let dir =
+            al_testkit::temp::test_tmp_root().join(format!("ds-audio-{}", al_core::JobId::new()));
         fs::create_dir_all(&dir).unwrap();
         let path = dir.join("six_ch.wav");
         // One frame past the ~1M-sample block boundary, in whole frames.
