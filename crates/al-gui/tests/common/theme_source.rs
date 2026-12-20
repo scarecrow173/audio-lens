@@ -560,7 +560,7 @@ pub(crate) fn validate_staged_candidate_for_promotion(
     })
 }
 
-pub(crate) struct BaselineArtifactSnapshot {
+struct BaselineArtifactSnapshot {
     png_path: PathBuf,
     sidecar_path: PathBuf,
     png_bytes: Option<Vec<u8>>,
@@ -568,7 +568,7 @@ pub(crate) struct BaselineArtifactSnapshot {
 }
 
 impl BaselineArtifactSnapshot {
-    pub(crate) fn capture(store: &BaselineStore, key: &GoldenKey) -> Result<Self, String> {
+    fn capture(store: &BaselineStore, key: &GoldenKey) -> Result<Self, String> {
         let (png_path, sidecar_path) = store.paths(key);
         Ok(Self {
             png_bytes: read_optional_artifact(&png_path)?,
@@ -587,7 +587,7 @@ struct ArtifactRollbackPlan {
 }
 
 #[derive(Debug)]
-pub(crate) struct PreparedBaselineRollback {
+struct PreparedBaselineRollback {
     parent: PathBuf,
     png: ArtifactRollbackPlan,
     sidecar: ArtifactRollbackPlan,
@@ -709,7 +709,7 @@ fn rollback_temp_path(path: &Path, kind: &str, operation: u64) -> PathBuf {
     ))
 }
 
-pub(crate) fn prepare_baseline_rollback_with_writer(
+fn prepare_baseline_rollback_with_writer(
     snapshot: &BaselineArtifactSnapshot,
     mut write: impl FnMut(&Path, &[u8]) -> Result<(), String>,
 ) -> Result<PreparedBaselineRollback, String> {
