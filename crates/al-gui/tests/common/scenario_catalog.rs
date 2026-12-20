@@ -1,10 +1,21 @@
-//! 実 OS scenario lane の canonical catalog。
+//! scenario lane の canonical catalog と共有 ID。
 //!
 //! この file は `al-gui-real-scenario` bin と `al-ctl` が両方とも
-//! compile 時に取り込む single source。catalog 自体を別 crate へ
-//! 静的複写してはいけない。id・件数の独立 oracle は
-//! `crates/al-gui/tests/scenario_real.rs` が pin し、bin は実行時に
-//! この表と report の一致を fail-closed で検査する。
+//! compile 時に取り込む single source。catalog 自体や ID を別 crate・
+//! 別 module へ静的複写してはいけない。fake/gpui lane の証拠 report も
+//! ここに定義した ID を使う。id・件数の独立 oracle は
+//! `crates/al-gui/tests/scenario_real.rs` が pin し、
+//! bin は実行時にこの表と report の一致を fail-closed で検査する。
+
+/// AL product namespace の共有 scenario/case ID。
+/// driver-neutral scenario 3 件は fake/gpui lane と real-os lane の
+/// 両方で同じ ID を使うため、catalog literal へ埋め込まずここで定義する。
+pub const SCENARIO_DESKTOP_JOBS: &str = "al.desktop.jobs";
+pub const CASE_JOB_SELECT_RESUME: &str = "job-select-resume";
+pub const SCENARIO_SOURCE_SEEK: &str = "al.source.seek";
+pub const CASE_SEEK_COMMIT: &str = "seek-commit";
+pub const SCENARIO_DATASET_WORKSPACE: &str = "al.dataset.workspace";
+pub const CASE_WORKSPACE_TABS: &str = "workspace-tabs";
 
 /// catalog 1 件。`required` は al-ctl の headless boundary を保つため
 /// string 表現にし、al-gui 側で `ScenarioCapability` へ写像する。
@@ -29,22 +40,22 @@ pub const EXPECTED_SCENARIO_CASE_COUNT: usize = 11;
 /// lane の live 実行・blocked-probe・al-ctl 表示が同じ順序を使う。
 pub const SCENARIO_CATALOG: &[ScenarioCatalogCase] = &[
     ScenarioCatalogCase {
-        scenario: "al.desktop.jobs",
-        case: "job-select-resume",
+        scenario: SCENARIO_DESKTOP_JOBS,
+        case: CASE_JOB_SELECT_RESUME,
         fake_filter: Some("fake_desktop_jobs"),
         gpui_filter: Some("gpui_desktop_jobs"),
         required: &["SemanticAction"],
     },
     ScenarioCatalogCase {
-        scenario: "al.source.seek",
-        case: "seek-commit",
+        scenario: SCENARIO_SOURCE_SEEK,
+        case: CASE_SEEK_COMMIT,
         fake_filter: Some("fake_source_seek"),
         gpui_filter: Some("gpui_and_fake_run_the_same_scenarios"),
         required: &["SemanticAction"],
     },
     ScenarioCatalogCase {
-        scenario: "al.dataset.workspace",
-        case: "workspace-tabs",
+        scenario: SCENARIO_DATASET_WORKSPACE,
+        case: CASE_WORKSPACE_TABS,
         fake_filter: Some("fake_dataset_workspace"),
         gpui_filter: Some("gpui_dataset_workspace"),
         required: &["SemanticAction"],

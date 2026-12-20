@@ -39,13 +39,7 @@ use serde_json::{Value, json};
 use super::production::{ProductionTimeline, route_seek_intents_with_receipts, route_zoom_intents};
 use super::{fixture_view, make_job};
 
-/// AL product namespace の scenario/case ID。
-pub const SCENARIO_DESKTOP_JOBS: &str = "al.desktop.jobs";
-pub const CASE_JOB_SELECT_RESUME: &str = "job-select-resume";
-pub const SCENARIO_SOURCE_SEEK: &str = "al.source.seek";
-pub const CASE_SEEK_COMMIT: &str = "seek-commit";
-pub const SCENARIO_DATASET_WORKSPACE: &str = "al.dataset.workspace";
-pub const CASE_WORKSPACE_TABS: &str = "workspace-tabs";
+/// real-OS catalog に載らない resume reference scenario の ID。
 pub const SCENARIO_DESKTOP_RESUME_REFERENCE: &str = "al.desktop.resume.reference";
 pub const CASE_RESUME_REFERENCE: &str = "resume-button";
 
