@@ -134,7 +134,7 @@ test("PR restores standard mise tool caches from matching main Full Linux setups
   const mainOnly = "github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'";
   const actionPin = "uses: jdx/mise-action@9b200bcecbfd6303e69a4a261b2e09e3757440a7";
   const noCustomCache =
-    /downloads-cas|actions\/cache\/(?:restore|save)|cache_save_post:|mise trust/;
+    /downloads-cas|actions\/cache\/(?:restore|save)|cache_save_post:|mise trust|run: mise install/;
   for (const text of [pr, full, daily]) assert.doesNotMatch(text, noCustomCache);
   assert.doesNotMatch(pr, /ACTIONS_RUNTIME_TOKEN/);
   assert.match(pr, /MISE_ENV: ci\n {2}MISE_ENABLE_TOOLS: rust/);
@@ -168,6 +168,12 @@ test("PR restores standard mise tool caches from matching main Full Linux setups
       );
     }
   }
+  const fullOnlyNode = namedStep(full, "Set up mise Full-only Node");
+  assert.ok(fullOnlyNode.includes(actionPin));
+  assert.ok(fullOnlyNode.includes("install_args: --locked node"));
+  assert.ok(fullOnlyNode.includes("cache: false"));
+  assert.ok(fullOnlyNode.includes("cache_save: false"));
+  assert.doesNotMatch(pr, /Set up mise Full-only Node/);
   assert.ok(pr.indexOf("Start compiler cache") < pr.indexOf("Set up mise Rust"));
   assert.ok(full.indexOf("Cleanup credential") < full.indexOf("Set up mise sccache"));
   assert.ok(namedStep(daily, "Set up mise").includes("install_args: --locked node"));
