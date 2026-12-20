@@ -122,7 +122,6 @@ test("PR uses exact-key download restore only; Linux Full writes from main only"
   assert.match(pr, /actions\/cache\/restore@[a-f0-9]{40}/);
   assert.doesNotMatch(pr, /actions\/cache\/save|restore-keys:|ACTIONS_RUNTIME_TOKEN/);
   for (const text of [pr, full]) {
-    assert.match(text, /cache: false/);
     assert.match(text, /audiolens-mise\/downloads-cas/);
     assert.match(text, /hashFiles\('mise.toml', 'mise.lock', 'mise.ci.toml', 'mise.ci.lock'\)/);
   }
@@ -131,6 +130,22 @@ test("PR uses exact-key download restore only; Linux Full writes from main only"
     /- name: Save validated mise downloads from main Full CI\n {6}if: runner.os == 'Linux' && github.event_name == 'workflow_dispatch' && github.ref == 'refs\/heads\/main' /,
   );
   assert.match(full, /key: \$\{\{ steps.mise-downloads.outputs.cache-primary-key \}\}/);
+  assert.match(pr, /cache: false/);
+  assert.match(pr, /steps.mise-downloads.outputs.cache-hit == 'true'/);
+  assert.match(full, /audiolens-mise-nonexact/);
+  for (const text of [full, read("../../.github/workflows/ci.yml")]) {
+    const setups = text.split(/uses: jdx\/mise-action@[^\n]+\n/).slice(1);
+    assert.ok(setups.length > 0);
+    for (const setup of setups)
+      assert.match(
+        setup,
+        /^\s+with:\n\s+install: false\n\s+cache_save: \$\{\{ github.event_name == 'workflow_dispatch' && github.ref == 'refs\/heads\/main' \}\}/,
+      );
+  }
+  assert.match(
+    read("../../.github/workflows/daily-ci.yml"),
+    /uses: jdx\/mise-action@[^\n]+\n\s+with:\n\s+install: false\n\s+cache_save: false/,
+  );
   assert.match(full, /id: seed-mise-downloads\n.*\n\s+continue-on-error: true/);
   assert.match(full, /steps.seed-mise-downloads.outcome == 'success'/);
   assert.match(full, /test -s "\$cas\/pins\/sha256\/\$digest.json"/);

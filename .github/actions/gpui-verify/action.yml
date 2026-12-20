@@ -35,7 +35,7 @@ runs:
       uses: jdx/mise-action@v5.2.0
       with:
         install: false
-        cache: false
+        cache_save: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' }}
 
     - name: Restore CI-scoped tools from mise.lock
       shell: bash
