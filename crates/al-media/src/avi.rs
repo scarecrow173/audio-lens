@@ -4,10 +4,11 @@
 //! Scope: legacy AVI (`RIFF 'AVI '`). The audio stream must carry PCM
 //! or IEEE-float data (its `strf` chunk is a WAVEFORMATEX, the same
 //! layout as a WAV `fmt ` chunk); other audio codecs are recorded as
-//! `decode/input unavailable` without failing the demux. The first
+//! `decode/input unavailable` without failing the demux. The selected
 //! `vids` stream's declared facts (codec fourcc, dimensions, nominal
 //! frame rate, frame count) are recorded, and uncompressed `db`/`dc`
-//! frames are decoded to coarse features by [`crate::video`].
+//! frames are decoded to coarse features by [`crate::video`]. With no
+//! explicit pin the first `vids` stream remains the selection.
 //!
 //! Timing: legacy AVI carries no per-packet PTS. Each `movi` packet's
 //! position on its stream clock is derived from the mux order — the
@@ -118,10 +119,11 @@ pub struct AviMedia {
     pub audio_failure: Option<crate::decoder::Unavailable>,
     /// 映像側の局所失敗区分。
     pub video_failure: Option<crate::decoder::Unavailable>,
-    /// First `vids` stream's declared metadata, if present.
+    /// Selected `vids` stream's declared metadata, if present. With no
+    /// explicit pin the first `vids` stream is selected.
     pub video: Option<VideoInfo>,
-    /// Coarse features of the first `vids` stream — decoded series or
-    /// an explicit `unavailable` record — when a `vids` stream exists.
+    /// Coarse features of that stream — decoded series or an explicit
+    /// `unavailable` record — when a `vids` stream exists.
     pub video_features: Option<VideoFeatureArtifact>,
     /// Downscaled preview thumbnails of that same stream, when it
     /// decoded successfully.
@@ -947,6 +949,16 @@ pub(crate) fn decode_layout(
     audio_requested: bool,
     video_requested: bool,
 ) -> Result<AviMedia, MediaError> {
+    decode_layout_with_video(layout, video_cfg, audio_requested, video_requested, None)
+}
+
+pub(crate) fn decode_layout_with_video(
+    layout: AviLayout<'_>,
+    video_cfg: &VideoFeatureConfig,
+    audio_requested: bool,
+    video_requested: bool,
+    video_stream: Option<u32>,
+) -> Result<AviMedia, MediaError> {
     let AviLayout {
         streams,
         packets: movi_packets,
@@ -979,7 +991,28 @@ pub(crate) fn decode_layout(
         }
     };
 
-    let vidx = avi_first_stream_of_class(&streams, AviStreamTypeClass::Video);
+    let vidx = match video_stream {
+        None => avi_first_stream_of_class(&streams, AviStreamTypeClass::Video),
+        Some(index) => {
+            let index_usize = index as usize;
+            let Some(kind) = avi_stream_type_class_at(&streams, index_usize) else {
+                return Err(MediaError::input_unavailable(format!(
+                    "stream selection failed: video stream index {index} does not exist"
+                )));
+            };
+            if kind != AviStreamTypeClass::Video {
+                let actual = match kind {
+                    AviStreamTypeClass::Audio => "audio",
+                    AviStreamTypeClass::Video => "video",
+                    AviStreamTypeClass::Other => "other",
+                };
+                return Err(MediaError::input_unavailable(format!(
+                    "stream selection failed: stream index {index} is {actual}, not video"
+                )));
+            }
+            Some(index_usize)
+        }
+    };
     // A corrupt/truncated video `strf` degrades like the audio path:
     // `video` metadata is dropped and `extract_features` records an
     // explicit `unavailable` — it is not a fatal container error.

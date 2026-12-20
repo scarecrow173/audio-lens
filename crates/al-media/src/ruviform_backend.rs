@@ -201,21 +201,50 @@ fn decode_audio_native(
     Ok((samples, first_pts.unwrap_or(0)))
 }
 
-/// Decode the first decodable audio stream of `source` through
-/// Ruviform. Returns the `DecodedAudio` plus the stream's
-/// `StreamFacts.index` (container-order index) for observation joins.
-fn ruviform_audio(format: MediaFormat, source: &[u8]) -> Result<(DecodedAudio, u32), MediaError> {
+/// Decode one audio stream of `source` through Ruviform. `requested`
+/// is a zero-based container position (`StreamFacts.index`), not a
+/// backend handle, container track id, language order, or audio-only
+/// array offset. `None` keeps the historical first-decodable-audio
+/// policy. Returns the `DecodedAudio` plus the selected container
+/// position for observation joins.
+fn ruviform_audio(
+    format: MediaFormat,
+    source: &[u8],
+    requested: Option<u32>,
+) -> Result<(DecodedAudio, u32), MediaError> {
     let mut demux = open_demux(format, source)?;
     let (stream_id, index, info) = {
         let d = demux.as_demuxer();
-        let info = d
-            .streams()
-            .iter()
-            .find(|s| is_audio(s) && s.facts.decodable.is_known())
-            .cloned()
-            .ok_or_else(|| {
-                MediaError::input_unavailable("Ruviform backend reports no decodable audio stream")
-            })?;
+        let streams = d.streams();
+        let info = match requested {
+            None => streams
+                .iter()
+                .find(|s| is_audio(s) && s.facts.decodable.is_known())
+                .cloned()
+                .ok_or_else(|| {
+                    MediaError::input_unavailable(
+                        "Ruviform backend reports no decodable audio stream",
+                    )
+                })?,
+            Some(index) => {
+                let info = streams
+                    .iter()
+                    .find(|s| s.facts.index == index)
+                    .cloned()
+                    .ok_or_else(|| {
+                        MediaError::input_unavailable(format!(
+                            "stream selection failed: container stream index {index} cannot be mapped to a Ruviform stream"
+                        ))
+                    })?;
+                if !is_audio(&info) {
+                    return Err(MediaError::input_unavailable(format!(
+                        "stream selection failed: container stream index {index} is {:?}, not audio",
+                        info.stream.kind
+                    )));
+                }
+                info
+            }
+        };
         (info.stream.id, info.facts.index, info)
     };
     // The packet feed filters to the audio stream — the demux walks
@@ -318,6 +347,16 @@ fn ruviform_audio(format: MediaFormat, source: &[u8]) -> Result<(DecodedAudio, u
     ))
 }
 
+fn unselected_audio_failure(explicit_selection: bool) -> Unavailable {
+    if explicit_selection {
+        Unavailable::capability(
+            "audio track not selected; pinned stream selection targets another track",
+        )
+    } else {
+        Unavailable::capability("secondary audio track; first decodable track already selected")
+    }
+}
+
 /// Ruviform backend: decode crosses to `ruviform-io-*` backends while
 /// container-fact observation stays on the AudioLens parsers.
 pub struct RuviformDecoder;
@@ -397,6 +436,19 @@ impl MediaDecoder for RuviformDecoder {
         // payload decode crosses to Ruviform. AVI video features are
         // still produced by the native DIB path (gate 3, tracked for
         // #104) — recorded in provenance.
+        if let Some(index) = request.audio_stream {
+            let Some(stream) = probe.streams.iter().find(|s| s.stream == index) else {
+                return Err(MediaError::input_unavailable(format!(
+                    "stream selection failed: audio stream index {index} does not exist"
+                )));
+            };
+            if stream.kind != "audio" {
+                return Err(MediaError::input_unavailable(format!(
+                    "stream selection failed: stream index {index} is {}, not audio",
+                    stream.kind
+                )));
+            }
+        }
         let mut fact_request = request.clone();
         fact_request.audio = false;
         let mut result = NativeDecoder.decode(source, &native_probe(probe), &fact_request)?;
@@ -415,15 +467,27 @@ impl MediaDecoder for RuviformDecoder {
             .iter()
             .find(|s| s.kind == "audio")
             .map(|s| s.stream);
-        let mut selected_audio = first_audio_stream;
-        match ruviform_audio(probe.format, source) {
+        let requested_audio_stream = request.audio_stream.or(first_audio_stream);
+        let mut selected_audio = requested_audio_stream;
+        match ruviform_audio(probe.format, source, request.audio_stream) {
             Ok((audio, index)) => {
-                let audio_stream = probe
+                if let Some(requested) = request.audio_stream
+                    && requested != index
+                {
+                    return Err(MediaError::input_unavailable(format!(
+                        "stream selection failed: Ruviform decoded container stream index {index}, not pinned index {requested}"
+                    )));
+                }
+                let Some(stream) = probe
                     .streams
                     .iter()
                     .find(|s| s.kind == "audio" && s.stream == index)
-                    .map(|s| s.stream)
-                    .or(first_audio_stream);
+                else {
+                    return Err(MediaError::input_unavailable(format!(
+                        "stream selection failed: Ruviform container stream index {index} cannot be mapped to an AudioLens audio track"
+                    )));
+                };
+                let audio_stream = Some(stream.stream);
                 selected_audio = audio_stream;
                 // MP4 edit lists: `elst` media_time is the media start
                 // offset (e.g. AAC encoder delay). Ruviform decoders
@@ -456,12 +520,14 @@ impl MediaDecoder for RuviformDecoder {
                 result
                     .provenance
                     .streams
-                    .push(crate::decoder::StreamResult {
-                        stream: audio_stream,
-                        kind: "audio".into(),
-                        decoded: true,
-                        unavailable: None,
-                    });
+                    .push(crate::decoder::StreamResult::new(
+                        audio_stream,
+                        "audio",
+                        request.audio_stream.is_some(),
+                        true,
+                        true,
+                        None,
+                    ));
                 // Other audio tracks stay unselected — the same fact
                 // the native MP4 parser recorded for secondary `soun`
                 // tracks. `soun` entries precede the synthesized video
@@ -472,9 +538,7 @@ impl MediaDecoder for RuviformDecoder {
                     .iter()
                     .filter(|s| s.kind == "audio" && s.stream != index)
                 {
-                    let failure = Unavailable::capability(
-                        "secondary audio track; first decodable track already selected",
-                    );
+                    let failure = unselected_audio_failure(request.audio_stream.is_some());
                     let detail = if let Some(mp4) = result.mp4.as_ref() {
                         let codec = mp4
                             .tracks
@@ -496,12 +560,14 @@ impl MediaDecoder for RuviformDecoder {
                     result
                         .provenance
                         .streams
-                        .push(crate::decoder::StreamResult {
-                            stream: Some(s.stream),
-                            kind: "audio".into(),
-                            decoded: false,
-                            unavailable: Some(failure),
-                        });
+                        .push(crate::decoder::StreamResult::new(
+                            Some(s.stream),
+                            "audio",
+                            false,
+                            false,
+                            false,
+                            Some(failure),
+                        ));
                 }
                 result.integrity.splice(0..0, secondary);
             }
@@ -519,9 +585,15 @@ impl MediaDecoder for RuviformDecoder {
                 let mut track_entries = Vec::new();
                 if let Some(mp4) = result.mp4.as_ref() {
                     for track in mp4.tracks.iter().filter(|t| t.handler == "soun") {
+                        let targeted = Some(track.track_index) == requested_audio_stream;
+                        let track_failure = if targeted {
+                            failure.clone()
+                        } else {
+                            unselected_audio_failure(request.audio_stream.is_some())
+                        };
                         track_entries.push(IntegrityObservation::decode_unavailable(
                             "audio",
-                            &failure,
+                            &track_failure,
                             serde_json::json!({
                                 "track_index": track.track_index,
                                 "handler": "soun",
@@ -538,39 +610,43 @@ impl MediaDecoder for RuviformDecoder {
                         .push(IntegrityObservation::decode_unavailable(
                             "audio",
                             &failure,
-                            serde_json::json!({"backend": "ruviform"}),
+                            if let Some(track_index) = requested_audio_stream {
+                                serde_json::json!({"backend": "ruviform", "track_index": track_index})
+                            } else {
+                                serde_json::json!({"backend": "ruviform"})
+                            },
                         ));
                 }
                 result
                     .provenance
                     .streams
-                    .push(crate::decoder::StreamResult {
-                        stream: first_audio_stream,
-                        kind: "audio".into(),
-                        decoded: false,
-                        unavailable: Some(failure.clone()),
-                    });
+                    .push(crate::decoder::StreamResult::new(
+                        requested_audio_stream,
+                        "audio",
+                        request.audio_stream.is_some(),
+                        true,
+                        false,
+                        Some(failure.clone()),
+                    ));
                 // Remaining audio streams are unselected — the
                 // native unselected-stream contract carries each
                 // stream's own decode verdict.
                 for s in probe
                     .streams
                     .iter()
-                    .filter(|s| s.kind == "audio" && Some(s.stream) != first_audio_stream)
+                    .filter(|s| s.kind == "audio" && Some(s.stream) != requested_audio_stream)
                 {
                     result
                         .provenance
                         .streams
-                        .push(crate::decoder::StreamResult {
-                            stream: Some(s.stream),
-                            kind: "audio".into(),
-                            decoded: false,
-                            unavailable: Some(s.decode.clone().err().unwrap_or_else(|| {
-                                Unavailable::capability(
-                                    "stream not selected by ingest selection policy",
-                                )
-                            })),
-                        });
+                        .push(crate::decoder::StreamResult::new(
+                            Some(s.stream),
+                            "audio",
+                            false,
+                            false,
+                            false,
+                            Some(unselected_audio_failure(request.audio_stream.is_some())),
+                        ));
                 }
                 result.audio_unavailable = Some(failure.reason);
             }
@@ -580,11 +656,13 @@ impl MediaDecoder for RuviformDecoder {
         // unselected streams in probe order. The fact decode only emits
         // video-side entries, so the audio entries appended above are
         // re-ordered here.
-        let selected_video = probe
-            .streams
-            .iter()
-            .find(|s| s.kind == "video")
-            .map(|s| s.stream);
+        let selected_video = request.video_stream.or_else(|| {
+            probe
+                .streams
+                .iter()
+                .find(|s| s.kind == "video")
+                .map(|s| s.stream)
+        });
         order_stream_results(
             &mut result.provenance.streams,
             probe,

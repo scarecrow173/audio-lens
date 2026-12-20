@@ -46,8 +46,9 @@ pub struct DecodeRequest {
     pub audio: bool,
     pub video: bool,
     pub timing: bool,
-    /// None は既存の選択規則。任意 stream decode は提供しない。
+    /// None は既存の選択規則。Some はコンテナ内位置で音声 stream を pin する。
     pub audio_stream: Option<u32>,
+    /// None は既存の選択規則。Some はコンテナ内位置で映像 stream を pin する。
     pub video_stream: Option<u32>,
     pub video_config: VideoFeatureConfig,
 }
@@ -94,8 +95,40 @@ pub struct MediaProbe {
 pub struct StreamResult {
     pub stream: Option<u32>,
     pub kind: String,
+    /// The decode request explicitly pinned this stream. `None` selection
+    /// keeps this false even when the legacy policy selects the stream.
+    #[serde(default)]
+    pub requested: bool,
+    /// This stream, and no substitute, was chosen as the decode target.
+    #[serde(default)]
+    pub selected: bool,
     pub decoded: bool,
     pub unavailable: Option<Unavailable>,
+    /// Why this track produced no decoded payload (`None` when decoded).
+    #[serde(default)]
+    pub skip_reason: Option<String>,
+}
+
+impl StreamResult {
+    pub fn new(
+        stream: Option<u32>,
+        kind: impl Into<String>,
+        requested: bool,
+        selected: bool,
+        decoded: bool,
+        unavailable: Option<Unavailable>,
+    ) -> Self {
+        let skip_reason = unavailable.as_ref().map(|u| u.reason.clone());
+        Self {
+            stream,
+            kind: kind.into(),
+            requested,
+            selected,
+            decoded,
+            unavailable,
+            skip_reason,
+        }
+    }
 }
 
 #[derive(Debug, Clone, serde::Serialize)]
@@ -371,6 +404,19 @@ impl MediaDecoder for NativeDecoder {
                 "probe does not refer to the pinned backend/input",
             ));
         }
+        if let Some(index) = request.video_stream {
+            let Some(stream) = probe.streams.iter().find(|s| s.stream == index) else {
+                return Err(MediaError::input_unavailable(format!(
+                    "stream selection failed: video stream index {index} does not exist"
+                )));
+            };
+            if stream.kind != "video" {
+                return Err(MediaError::input_unavailable(format!(
+                    "stream selection failed: stream index {index} is {}, not video",
+                    stream.kind
+                )));
+            }
+        }
         let mut selected_mp4_audio = None;
         let mut result = match probe.format {
             MediaFormat::Wav => IngestResult {
@@ -383,11 +429,12 @@ impl MediaDecoder for NativeDecoder {
                 ..Default::default()
             },
             MediaFormat::Avi => {
-                let media = crate::avi::decode_layout(
+                let media = crate::avi::decode_layout_with_video(
                     crate::avi::avi_layout(source)?,
                     &request.video_config,
                     request.audio,
                     request.video,
+                    request.video_stream,
                 )?;
                 let mut result = IngestResult {
                     container: "avi",
@@ -400,28 +447,35 @@ impl MediaDecoder for NativeDecoder {
                     ..Default::default()
                 };
                 if let Some(failure) = media.audio_failure {
-                    result.provenance.streams.push(StreamResult {
-                        stream: probe
+                    result.provenance.streams.push(StreamResult::new(
+                        probe
                             .streams
                             .iter()
                             .find(|s| s.kind == "audio")
                             .map(|s| s.stream),
-                        kind: "audio".into(),
-                        decoded: false,
-                        unavailable: Some(failure),
-                    });
+                        "audio",
+                        request.audio_stream.is_some(),
+                        true,
+                        false,
+                        Some(failure),
+                    ));
                 }
                 if let Some(failure) = media.video_failure {
-                    result.provenance.streams.push(StreamResult {
-                        stream: probe
+                    let selected_video = request.video_stream.or_else(|| {
+                        probe
                             .streams
                             .iter()
                             .find(|s| s.kind == "video")
-                            .map(|s| s.stream),
-                        kind: "video".into(),
-                        decoded: false,
-                        unavailable: Some(failure),
+                            .map(|s| s.stream)
                     });
+                    result.provenance.streams.push(StreamResult::new(
+                        selected_video,
+                        "video",
+                        request.video_stream.is_some(),
+                        true,
+                        false,
+                        Some(failure),
+                    ));
                 }
                 result
             }
@@ -485,6 +539,10 @@ impl MediaDecoder for NativeDecoder {
                 selected_mp4_audio
                     .and_then(|id| probe.streams.iter().find(|s| s.stream == id))
                     .or_else(|| probe.streams.iter().find(|s| s.kind == kind))
+            } else if kind == "video" {
+                selection
+                    .and_then(|index| probe.streams.iter().find(|s| s.stream == index))
+                    .or_else(|| probe.streams.iter().find(|s| s.kind == kind))
             } else {
                 probe.streams.iter().find(|s| s.kind == kind)
             };
@@ -513,12 +571,14 @@ impl MediaDecoder for NativeDecoder {
                             Unavailable::capability(format!("{kind} decode unavailable"))
                         })
                 });
-                result.provenance.streams.push(StreamResult {
-                    stream: stream.map(|s| s.stream),
-                    kind: kind.into(),
+                result.provenance.streams.push(StreamResult::new(
+                    stream.map(|s| s.stream),
+                    kind,
+                    selection.is_some(),
+                    true,
                     decoded,
                     unavailable,
-                });
+                ));
             }
         }
         for stream in &probe.streams {
@@ -531,14 +591,23 @@ impl MediaDecoder for NativeDecoder {
                     .iter()
                     .any(|s| s.stream == Some(stream.stream) && s.kind == stream.kind)
             {
-                result.provenance.streams.push(StreamResult {
-                    stream: Some(stream.stream),
-                    kind: stream.kind.clone(),
-                    decoded: false,
-                    unavailable: Some(stream.decode.clone().err().unwrap_or_else(|| {
+                let unselected = if stream.kind == "video" && request.video_stream.is_some() {
+                    Unavailable::capability(
+                        "video track not selected; pinned stream selection targets another track",
+                    )
+                } else {
+                    stream.decode.clone().err().unwrap_or_else(|| {
                         Unavailable::capability("stream not selected by native phase 1 policy")
-                    })),
-                });
+                    })
+                };
+                result.provenance.streams.push(StreamResult::new(
+                    Some(stream.stream),
+                    stream.kind.clone(),
+                    false,
+                    false,
+                    false,
+                    Some(unselected),
+                ));
             }
         }
         if let Some(audio) = &result.audio
