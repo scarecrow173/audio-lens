@@ -141,9 +141,18 @@ pub struct CoherenceObservation {
 fn scaling_safe_msc(xx: f64, yy: f64, re: f64, im: f64) -> f64 {
     const ROUNDOFF_OVERSHOOT: f64 = 1e-12;
     let m = re.hypot(im);
+    if m == 0.0 {
+        return 0.0;
+    }
     let a = m / xx;
     let b = m / yy;
-    let raw = if a.is_finite() && b.is_finite() {
+    // The direct quotient product is correctly rounded only while both
+    // factors are full-precision normals. A zero/subnormal factor is the
+    // asymmetric aspect-ratio case the log domain exists for: there one
+    // factor collapses while the other compensates, and multiplying the
+    // collapsed factor would lose the result entirely (e.g. xx=1e308,
+    // yy=1e-308, m=1e-150 has a representable true MSC of 1e-300).
+    let raw = if a.is_normal() && b.is_normal() {
         a * b
     } else {
         (2.0 * (m.ln() - 0.5 * (xx.ln() + yy.ln()))).exp()
@@ -479,6 +488,37 @@ fn time_range(
     })
 }
 
+/// Coarse resolution class derived from the actual time support of a
+/// local observation window. The class is the schema's stable axis for
+/// cross-feature comparison, so it must agree with the exact persisted
+/// sample-domain resolution rather than being a fixed per-family
+/// constant: the fixed 64/32 STFT-frame geometry spans anything from
+/// milliseconds to seconds depending on the job's STFT configuration
+/// and sample rate. Boundaries are geometric midpoints between the
+/// nominal class durations (5/20/100/500/1000 ms).
+fn resolution_class_for(window_samples: u64, sample_rate: u32) -> ResolutionClass {
+    if sample_rate == 0 || window_samples == 0 {
+        return ResolutionClass::Segment;
+    }
+    let ms = window_samples as f64 * 1e3 / f64::from(sample_rate);
+    if ms < 10.0 {
+        ResolutionClass::Fine5ms
+    } else if ms < 45.0 {
+        ResolutionClass::Mid20ms
+    } else if ms < 224.0 {
+        ResolutionClass::Broad100ms
+    } else if ms < 707.0 {
+        ResolutionClass::Wide500ms
+    } else {
+        ResolutionClass::Seconds
+    }
+}
+
+/// Sample-domain extent of one complete local observation window.
+fn local_window_samples(stft_window: u64, stft_hop: u64) -> u64 {
+    (OBSERVATION_WINDOW_FRAMES as u64 - 1) * stft_hop + stft_window
+}
+
 #[allow(clippy::too_many_arguments)]
 fn common_params(
     pair: (u16, u16),
@@ -632,7 +672,7 @@ fn emit_observation_records(
         ("csd_im", "linear"),
     ];
     let class = if scope == "local" {
-        ResolutionClass::Mid20ms
+        resolution_class_for(local_window_samples(stft_window, stft_hop), sample_rate)
     } else {
         ResolutionClass::Segment
     };
@@ -642,7 +682,7 @@ fn emit_observation_records(
     // (`params.observation` carries the exact frame interval either way).
     let rb = if scope == "local" {
         builder(input_id, class, lineage).resolution(
-            (OBSERVATION_WINDOW_FRAMES as u64 - 1) * stft_hop + stft_window,
+            local_window_samples(stft_window, stft_hop),
             OBSERVATION_HOP_FRAMES as u64 * stft_hop,
             sample_rate,
         )
@@ -726,7 +766,12 @@ fn emit_no_window_records(
     lineage: &[String],
     records: &mut Vec<FeatureRecord>,
 ) {
-    let rb = builder(input_id, ResolutionClass::Mid20ms, lineage);
+    let class = if scope == "local" {
+        resolution_class_for(local_window_samples(stft_window, stft_hop), sample_rate)
+    } else {
+        ResolutionClass::Segment
+    };
+    let rb = builder(input_id, class, lineage);
     for (metric, unit) in [
         ("msc", "ratio"),
         ("phase_rad", "rad"),
@@ -772,7 +817,12 @@ fn emit_missing_stft_records(
     records: &mut Vec<FeatureRecord>,
 ) {
     for scope in ["local", "full_range"] {
-        let rb = builder(input_id, ResolutionClass::Segment, lineage);
+        let class = if scope == "local" {
+            resolution_class_for(local_window_samples(stft_window, stft_hop), sample_rate)
+        } else {
+            ResolutionClass::Segment
+        };
+        let rb = builder(input_id, class, lineage);
         for (metric, unit) in [
             ("msc", "ratio"),
             ("phase_rad", "rad"),
@@ -1093,5 +1143,56 @@ mod tests {
         assert!(overflow.full_range.msc[1].is_nan());
         assert_eq!(overflow.full_range.nonfinite_bins, 1);
         assert_eq!(overflow.full_range.valid_msc_bins, 0);
+    }
+
+    #[test]
+    fn scaling_safe_msc_survives_asymmetric_energy_aspect_ratios() {
+        // Reviewer counterexample: xx/yy aspect ratio 1e616 with a small
+        // but representable true MSC. The direct factor `m/xx` underflows
+        // to zero, so a trigger that only rejects non-finite factors
+        // returns exactly 0.0 here.
+        let msc = scaling_safe_msc(1e308, 1e-308, 1e-150, 0.0);
+        assert!(
+            (msc - 1e-300).abs() / 1e-300 < 1e-9,
+            "asymmetric msc {msc:e} must be near 1e-300"
+        );
+
+        // Mirrored aspect ratio and the fully coherent extreme: y is a
+        // scaled copy of x, so MSC is 1 even at the edge of the finite
+        // range.
+        let mirrored = scaling_safe_msc(1e-308, 1e308, 1e-150, 0.0);
+        assert!((mirrored - 1e-300).abs() / 1e-300 < 1e-9);
+        let coherent = scaling_safe_msc(1e308, 1e-308, 1.0, 0.0);
+        assert!(
+            (coherent - 1.0).abs() < 1e-9,
+            "coherent extreme {coherent:e} must be near 1"
+        );
+
+        // Zero cross energy is exactly zero, not a log-domain artifact.
+        assert_eq!(scaling_safe_msc(1.0, 1.0, 0.0, 0.0), 0.0);
+    }
+
+    #[test]
+    fn resolution_class_tracks_the_actual_time_support() {
+        // Production default STFT (2048/1024) at 48 kHz: the 64-frame
+        // local window spans 66560 samples ≈ 1.39 s.
+        assert_eq!(
+            resolution_class_for(local_window_samples(2048, 1024), 48_000),
+            ResolutionClass::Seconds
+        );
+        // 256/256 at 48 kHz: 16384 samples ≈ 341 ms.
+        assert_eq!(
+            resolution_class_for(local_window_samples(256, 256), 48_000),
+            ResolutionClass::Wide500ms
+        );
+        // Small STFT geometries land in the millisecond classes.
+        assert_eq!(
+            resolution_class_for(local_window_samples(256, 128), 48_000),
+            ResolutionClass::Broad100ms
+        );
+        assert_eq!(resolution_class_for(470, 48_000), ResolutionClass::Fine5ms);
+        assert_eq!(resolution_class_for(960, 48_000), ResolutionClass::Mid20ms);
+        // Degenerate inputs never pretend a time class.
+        assert_eq!(resolution_class_for(66560, 0), ResolutionClass::Segment);
     }
 }

@@ -255,6 +255,9 @@ fn enabled_stage_matches_delay_sign_flip_oracle_and_reverse_conjugate() {
             record["params"]["rf_rev"].is_null(),
             "no family-local rf_rev shadow field"
         );
+        // The class is the schema's cross-feature axis and must agree with
+        // the exact resolution: 16384 samples at 48 kHz is ~341 ms.
+        assert_eq!(record["resolution_class"], "wide500ms");
         // Resolution is sample-domain and scope-appropriate.
         assert_eq!(
             record["resolution"]["window"],
