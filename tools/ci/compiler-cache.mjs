@@ -2,7 +2,7 @@ import { constants } from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
 
-const CACHE_MODES = new Set(["local", "remote-read-only"]);
+const CACHE_MODES = new Set(["local", "remote-read-only", "remote-read-write"]);
 
 export function compilerCacheMode(stats) {
   if (/^Local disk:/i.test(stats?.cache_location ?? "")) return "local";
@@ -12,7 +12,14 @@ export function compilerCacheMode(stats) {
   }
 }
 
-export function daemonEnvironments(env, home) {
+function mayWriteCompilerCache(env) {
+  return env.GITHUB_EVENT_NAME === "workflow_dispatch" && env.GITHUB_REF === "refs/heads/main";
+}
+
+export function daemonEnvironments(env, home, readOnly = true) {
+  if (!readOnly && !mayWriteCompilerCache(env)) {
+    throw new Error("Only main Full CI can write the compiler cache");
+  }
   const local = { ...env };
   for (const key of Object.keys(local)) {
     const name = key.toUpperCase();
@@ -20,7 +27,7 @@ export function daemonEnvironments(env, home) {
       name.startsWith("SCCACHE_") ||
       name.startsWith("ACTIONS_") ||
       name.startsWith("INPUT_") ||
-      ["GITHUB_TOKEN", "GH_TOKEN", "MISE_GITHUB_TOKEN"].includes(name)
+      ["GITHUB_TOKEN", "GH_TOKEN", "MISE_GITHUB_TOKEN", "GIT_SSH_COMMAND"].includes(name)
     ) {
       delete local[key];
     }
@@ -28,12 +35,12 @@ export function daemonEnvironments(env, home) {
   local.SCCACHE_CONF = path.join(home, "sccache.toml");
   local.SCCACHE_DIR = path.join(home, "cache");
   const remote = { ...local };
-  if (env.RUNNER_OS === "Linux" && env.ACTIONS_RUNTIME_TOKEN && env.ACTIONS_RESULTS_URL) {
+  if (env.RUNNER_OS && env.ACTIONS_RUNTIME_TOKEN && env.ACTIONS_RESULTS_URL) {
     remote.ACTIONS_RUNTIME_TOKEN = env.ACTIONS_RUNTIME_TOKEN;
     remote.ACTIONS_RESULTS_URL = env.ACTIONS_RESULTS_URL;
     remote.ACTIONS_CACHE_SERVICE_V2 = "on";
     remote.SCCACHE_GHA_VERSION = `audiolens-v1-${env.RUNNER_OS}`;
-    remote.SCCACHE_GHA_RW_MODE = "READ_ONLY";
+    remote.SCCACHE_GHA_RW_MODE = readOnly ? "READ_ONLY" : "READ_WRITE";
     return { local, remote };
   }
   return { local };
@@ -47,9 +54,9 @@ async function readStats(exec, bin, env) {
   return JSON.parse(result.stdout);
 }
 
-export async function startCompilerCache({ core, exec, env = process.env }) {
+export async function startCompilerCache({ core, exec, env = process.env, readOnly = true }) {
   const home = await fs.mkdtemp(path.join(env.RUNNER_TEMP, "audio-lens-sccache-"));
-  const { local, remote } = daemonEnvironments(env, home);
+  const { local, remote } = daemonEnvironments(env, home, readOnly);
   await fs.writeFile(local.SCCACHE_CONF, "", { mode: 0o600 });
   // Locate the exact mise binary without sending credentials to mise or Cargo.
   const result = await exec.getExecOutput("mise", ["which", "sccache"], {
@@ -74,7 +81,7 @@ export async function startCompilerCache({ core, exec, env = process.env }) {
   let mode;
   if (remote) {
     core.setSecret(remote.ACTIONS_RUNTIME_TOKEN);
-    const expected = "remote-read-only";
+    const expected = readOnly ? "remote-read-only" : "remote-read-write";
     if (await tryStart(remote, expected)) mode = expected;
   }
   if (!mode) {
@@ -98,7 +105,11 @@ export async function reportCompilerCache({ core, exec, mode, env = process.env 
     core.info("Compiler cache NotRun; see the build and test steps separately.");
     return;
   }
-  if (!CACHE_MODES.has(mode) || !env.RUSTC_WRAPPER)
+  if (
+    !CACHE_MODES.has(mode) ||
+    !env.RUSTC_WRAPPER ||
+    (mode === "remote-read-write" && !mayWriteCompilerCache(env))
+  )
     throw new Error("Invalid compiler cache setup result");
   const bin = env.RUSTC_WRAPPER;
   const { local } = daemonEnvironments(env, path.dirname(env.SCCACHE_CONF));

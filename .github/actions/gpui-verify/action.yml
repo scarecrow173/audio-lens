@@ -19,7 +19,7 @@ inputs:
     required: false
     default: ""
   sccache_disable:
-    description: "repo variable CI_SCCACHE_DISABLE (=1 で sccache step を全 skip)"
+    description: "repo variable CI_SCCACHE_DISABLE (=1 で compiler cache setup を skip)"
     required: false
     default: "0"
 
@@ -31,35 +31,6 @@ outputs:
 runs:
   using: composite
   steps:
-    # The Linux Rust cache matches PR Fast Check. Node is only used in Full CI.
-    - name: Set up mise Rust
-      env:
-        MISE_ENABLE_TOOLS: ${{ runner.os == 'Linux' && 'rust' || 'rust,node' }}
-      uses: jdx/mise-action@9b200bcecbfd6303e69a4a261b2e09e3757440a7 # v5.2.0
-      with:
-        mise_dir: ${{ runner.os == 'Linux' && format('{0}/audiolens-mise-pr-rust', runner.temp) || '' }}
-        install: true
-        install_args: ${{ runner.os == 'Linux' && '--locked rust' || '--locked rust node' }}
-        cache: true
-        cache_key_prefix: audiolens-mise-rust-v1
-        cache_save: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' }}
-        add_shims_to_path: ${{ runner.os != 'Linux' }}
-
-    # Use the preceding Linux mise data directory for this Full-only tool,
-    # but do not add Node to the Rust cache shared with pull requests.
-    - name: Set up mise Full-only Node
-      if: runner.os == 'Linux'
-      env:
-        MISE_ENABLE_TOOLS: node
-      uses: jdx/mise-action@9b200bcecbfd6303e69a4a261b2e09e3757440a7 # v5.2.0
-      with:
-        install: true
-        install_args: --locked node
-        cache: false
-        cache_save: false
-        add_shims_to_path: false
-        env: false
-
     # GPUI の Linux platform は X11/Wayland・fontconfig・Vulkan・
     # EGL/GL を link し、-sys 依存が pkg-config で probe する
     # -dev 群が必要(ruviform ui-gpui-verify lane と同一構成、
@@ -87,46 +58,18 @@ runs:
         key: ${{ runner.os }}-cargo-ui-gpui-${{ hashFiles('Cargo.lock') }}
         restore-keys: ${{ runner.os }}-cargo-ui-gpui-
 
-    # verify lane と同一の sccache 構成。
-    # `gpui-test` feature + dev profile は他 lane と compile
-    # fingerprint が異なり同一 OS namespace でも誤共有しない。
-    # kill switch も同一(CI_SCCACHE_DISABLE=1 で全 step skip)。
-    # The installer itself exports cache-service credentials. Non-main dispatches
-    # skip it as well as the exporter, and run the same build without a wrapper.
-    - name: Set up sccache
-      if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.sccache_disable != '1'
-      uses: mozilla-actions/sccache-action@fc920bf0ec8de6ee65d409111f7ec508035751ba # v0.0.11
-      with:
-        version: "v0.20.1"
-
-    - name: Export sccache GHA backend env
+    # The caller installs the same locked executable as PR Fast Check.
+    # Backend credentials are scoped to the daemon; only main Full CI writes.
+    - name: Start compiler cache
+      id: start-cache
       if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.sccache_disable != '1'
       uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
       with:
         script: |
-          const token = process.env.ACTIONS_RUNTIME_TOKEN || '';
-          const url = process.env.ACTIONS_RESULTS_URL || '';
-          const gha = token !== '' && url !== '';
-          core.exportVariable('ACTIONS_RUNTIME_TOKEN', token);
-          core.exportVariable('ACTIONS_RESULTS_URL', url);
-          core.exportVariable('SCCACHE_GHA_ENABLED', gha ? 'true' : 'false');
-          core.exportVariable('SCCACHE_GHA_VERSION', `audiolens-v1-${process.env.RUNNER_OS || 'unknown'}`);
-          core.exportVariable('SCCACHE_GHA_RW_MODE', 'READ_WRITE');
-          core.exportVariable('RUSTC_WRAPPER', 'sccache');
-          core.info(`sccache GHA backend: ${gha ? 'enabled' : 'disabled (cache credentials absent)'}`);
-
-    - name: Verify sccache environment
-      if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.sccache_disable != '1'
-      shell: bash
-      run: |
-        set -euo pipefail
-        command -v sccache
-        sccache --version
-        echo "RUSTC_WRAPPER=$RUSTC_WRAPPER"
-        echo "SCCACHE_GHA_ENABLED=$SCCACHE_GHA_ENABLED"
-        echo "SCCACHE_GHA_VERSION=$SCCACHE_GHA_VERSION"
-        if [ -n "${ACTIONS_RESULTS_URL:-}" ]; then echo "ACTIONS_RESULTS_URL: set"; else echo "::warning::ACTIONS_RESULTS_URL missing — sccache GHA backend disabled (local disk fallback)"; fi
-        if [ -n "${ACTIONS_RUNTIME_TOKEN:-}" ]; then echo "ACTIONS_RUNTIME_TOKEN: set"; else echo "::warning::ACTIONS_RUNTIME_TOKEN missing — sccache GHA backend disabled (local disk fallback)"; fi
+          const { pathToFileURL } = require('node:url');
+          const path = require('node:path');
+          const { startCompilerCache } = await import(pathToFileURL(path.join(process.env.GITHUB_WORKSPACE, 'tools/ci/compiler-cache.mjs')).href);
+          await startCompilerCache({ core, exec, readOnly: false });
 
     - name: Configure read-only access to private ruviform dependency
       if: inputs.deploy_key != ''
@@ -161,7 +104,7 @@ runs:
     - name: Fetch locked dependencies
       id: fetch
       shell: bash
-      run: mise exec -- cargo fetch --locked
+      run: cargo fetch --locked
 
     - name: Verify ruviform resolved SHA (lockfile single-source)
       id: guard
@@ -197,10 +140,18 @@ runs:
       shell: bash
       run: mise run build-ui-gpui
 
-    - name: sccache statistics
-      if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.sccache_disable != '1'
-      shell: bash
-      run: sccache --show-stats || true
+    - name: Report compiler cache results
+      continue-on-error: true
+      if: always() && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.sccache_disable != '1'
+      env:
+        AUDIO_LENS_COMPILER_CACHE_MODE: ${{ steps.start-cache.outputs.mode }}
+      uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+      with:
+        script: |
+          const { pathToFileURL } = require('node:url');
+          const path = require('node:path');
+          const { reportCompilerCache } = await import(pathToFileURL(path.join(process.env.GITHUB_WORKSPACE, 'tools/ci/compiler-cache.mjs')).href);
+          await reportCompilerCache({ core, exec, mode: process.env.AUDIO_LENS_COMPILER_CACHE_MODE });
 
     - name: Cleanup credential
       if: always() && inputs.deploy_key != ''
@@ -238,21 +189,3 @@ runs:
           echo ""
           echo "検証範囲: OS-L1 headless のみ(gpui-test は OS surface stub)。実 OS Window 操作は GUI-L2 で対象外 (NotRun)"
         } >> "$GITHUB_STEP_SUMMARY"
-
-    # Seed the PR sccache executable in a separate mise data directory only
-    # after Full verification. Do not shadow Full's own compiler wrapper.
-    - name: Set up mise sccache
-      if: runner.os == 'Linux' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.sccache_disable != '1'
-      continue-on-error: true
-      env:
-        MISE_ENABLE_TOOLS: sccache
-      uses: jdx/mise-action@9b200bcecbfd6303e69a4a261b2e09e3757440a7 # v5.2.0
-      with:
-        mise_dir: ${{ runner.temp }}/audiolens-mise-pr-sccache
-        install: true
-        install_args: --locked sccache
-        cache: true
-        cache_key_prefix: audiolens-mise-sccache-v1
-        cache_save: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' }}
-        add_shims_to_path: false
-        env: false

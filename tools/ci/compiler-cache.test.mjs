@@ -16,6 +16,7 @@ test("only the daemon gets credentials and the repo-specific namespace", () => {
     Github_Token: "ambient",
     GH_TOKEN: "ambient-gh",
     MISE_GITHUB_TOKEN: "ambient-mise",
+    GIT_SSH_COMMAND: "fixture-deploy-key-path",
     SCCACHE_GHA_VERSION: "foreign",
     SCCACHE_GHA_RW_MODE: "READ_WRITE",
     SCCACHE_BUCKET: "unwanted",
@@ -33,11 +34,44 @@ test("only the daemon gets credentials and the repo-specific namespace", () => {
     assert.equal(key in read.local, false);
   }
   assert.equal("SCCACHE_BUCKET" in read.remote, false);
-  for (const key of ["INPUT_GITHUB-TOKEN", "Github_Token", "GH_TOKEN", "MISE_GITHUB_TOKEN"]) {
+  for (const key of [
+    "INPUT_GITHUB-TOKEN",
+    "Github_Token",
+    "GH_TOKEN",
+    "MISE_GITHUB_TOKEN",
+    "GIT_SSH_COMMAND",
+  ]) {
     assert.equal(key in read.local, false);
     assert.equal(key in read.remote, false);
   }
-  assert.equal(daemonEnvironments({ RUNNER_OS: "Linux" }, "/tmp/fixture", false).remote, undefined);
+  assert.equal(daemonEnvironments({ RUNNER_OS: "Linux" }, "/tmp/fixture").remote, undefined);
+
+  for (const os of ["Linux", "Windows", "macOS"]) {
+    const full = daemonEnvironments(
+      {
+        ...env,
+        GITHUB_EVENT_NAME: "workflow_dispatch",
+        GITHUB_REF: "refs/heads/main",
+        RUNNER_OS: os,
+      },
+      "/tmp/fixture",
+      false,
+    );
+    assert.equal(full.remote.SCCACHE_GHA_VERSION, `audiolens-v1-${os}`);
+    assert.equal(full.remote.SCCACHE_GHA_RW_MODE, "READ_WRITE");
+    assert.equal(full.remote.ACTIONS_CACHE_SERVICE_V2, "on");
+    assert.equal(full.local.ACTIONS_RUNTIME_TOKEN, undefined);
+  }
+  assert.throws(() => daemonEnvironments(env, "/tmp/fixture", false), /Only main Full CI/);
+  assert.throws(
+    () =>
+      daemonEnvironments(
+        { ...env, GITHUB_EVENT_NAME: "workflow_dispatch", GITHUB_REF: "refs/heads/not-main" },
+        "/tmp/fixture",
+        false,
+      ),
+    /Only main Full CI/,
+  );
 });
 
 test("backend mode detection rejects unverified/unknown remotes", () => {
@@ -97,25 +131,6 @@ const files = [
   "../../.github/actions/gpui-verify/action.yml",
 ];
 const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
-test("existing Full CI compiler cache credential actions execute on exact main only", () => {
-  for (const file of files) {
-    const text = read(file);
-    for (const name of [
-      "Set up sccache",
-      "Export sccache GHA backend env",
-      "Verify sccache environment",
-      "sccache statistics",
-    ]) {
-      assert.ok(
-        text.includes(
-          `- name: ${name}\n      if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.sccache_disable != '1'`,
-        ),
-        `${file}: ${name}`,
-      );
-    }
-  }
-});
-
 function namedStep(source, name) {
   const lines = source.split("\n");
   const index = lines.findIndex((line) => line.trim() === `- name: ${name}`);
@@ -127,57 +142,61 @@ function namedStep(source, name) {
   return lines.slice(index, end === -1 ? lines.length : end).join("\n");
 }
 
-test("PR restores standard mise tool caches from matching main Full Linux setups", () => {
-  const pr = read("../../.github/workflows/pr-fast-check.yml");
-  const full = read("../../.github/actions/gpui-verify/action.yml");
-  const daily = read("../../.github/workflows/daily-ci.yml");
-  const mainOnly = "github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'";
-  const actionPin = "uses: jdx/mise-action@9b200bcecbfd6303e69a4a261b2e09e3757440a7";
-  const noCustomCache =
-    /downloads-cas|actions\/cache\/(?:restore|save)|cache_save_post:|mise trust|run: mise install/;
-  for (const text of [pr, full, daily]) assert.doesNotMatch(text, noCustomCache);
-  assert.doesNotMatch(pr, /ACTIONS_RUNTIME_TOKEN/);
-  assert.match(pr, /MISE_ENV: ci\n {2}MISE_ENABLE_TOOLS: rust/);
-  assert.match(read("../../.github/workflows/ci.yml"), /MISE_ENV: ci/);
-
-  for (const [name, tool] of [
-    ["Set up mise Rust", "rust"],
-    ["Set up mise sccache", "sccache"],
-  ]) {
-    const consumer = namedStep(pr, name);
-    const producer = namedStep(full, name);
-    for (const step of [consumer, producer]) {
-      assert.ok(step.includes(actionPin));
-      assert.ok(step.includes("install: true"));
-      assert.ok(step.includes("cache: true"));
-      assert.ok(step.includes(`cache_key_prefix: audiolens-mise-${tool}-v1`));
-      assert.ok(step.includes(`audiolens-mise-pr-${tool}`));
-    }
-    assert.ok(consumer.includes(`install_args: --locked ${tool}`));
-    assert.ok(consumer.includes("cache_save: false"));
-    assert.ok(producer.includes(`cache_save: \${{ ${mainOnly} }}`));
-    if (tool === "sccache") {
-      assert.ok(producer.includes(`if: runner.os == 'Linux' && ${mainOnly} &&`));
-      assert.ok(consumer.includes("continue-on-error: true"));
-      assert.ok(producer.includes("continue-on-error: true"));
-      assert.ok(producer.includes("MISE_ENABLE_TOOLS: sccache"));
-      assert.ok(producer.includes("install_args: --locked sccache"));
-    } else {
-      assert.ok(
-        producer.includes("runner.os == 'Linux' && '--locked rust' || '--locked rust node'"),
-      );
-    }
+test("existing Full CI compiler cache write mode executes on exact main only", () => {
+  const guard =
+    "github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.sccache_disable != '1'";
+  for (const file of files) {
+    const text = read(file);
+    const start = namedStep(text, "Start compiler cache");
+    assert.ok(start.includes(`if: ${guard}`));
+    assert.ok(start.includes("await startCompilerCache({ core, exec, readOnly: false });"));
+    const report = namedStep(text, "Report compiler cache results");
+    assert.ok(report.includes(`if: always() && ${guard}`));
+    assert.ok(report.includes("continue-on-error: true"));
+    assert.doesNotMatch(
+      text,
+      /mozilla-actions\/sccache-action|jdx\/mise-action|mise (?:trust|install)/,
+    );
+    assert.doesNotMatch(text, /exportVariable\(['"]ACTIONS_/);
   }
-  const fullOnlyNode = namedStep(full, "Set up mise Full-only Node");
-  assert.ok(fullOnlyNode.includes(actionPin));
-  assert.ok(fullOnlyNode.includes("install_args: --locked node"));
-  assert.ok(fullOnlyNode.includes("cache: false"));
-  assert.ok(fullOnlyNode.includes("cache_save: false"));
-  assert.doesNotMatch(pr, /Set up mise Full-only Node/);
-  assert.ok(pr.indexOf("Start compiler cache") < pr.indexOf("Set up mise Rust"));
-  assert.ok(full.indexOf("Cleanup credential") < full.indexOf("Set up mise sccache"));
+});
+
+test("all runners share one standard mise setup and only main verify saves", () => {
+  const ci = read("../../.github/workflows/ci.yml");
+  const pr = read("../../.github/workflows/pr-fast-check.yml");
+  const daily = read("../../.github/workflows/daily-ci.yml");
+  const expectedKey =
+    "mise-ci-v1-{{platform}}-" +
+    "$" +
+    "{{ hashFiles('mise.toml', 'mise.lock', 'mise.ci.toml', 'mise.ci.lock') }}";
+  const noLegacyCache =
+    /mise_dir:|cache_key_prefix:|add_shims_to_path:|env: false|cache_save_post:|run: mise install|mise trust|mozilla-actions\/sccache-action/;
+  const pin = "jdx/mise-action@9b200bcecbfd6303e69a4a261b2e09e3757440a7";
+  const writer =
+    "cache_save: " +
+    "$" +
+    "{{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' }}";
+
+  const jobs = ci.split(/^ {2}(?:verify|verify-macos|gpui-verify|gpui-verify-macos):$/m).slice(1);
+  assert.equal(jobs.length, 4);
+  for (const [index, source] of [...jobs, pr, daily].entries()) {
+    assert.doesNotMatch(source, noLegacyCache);
+    assert.equal(source.split(pin).length, 2);
+    const setup = namedStep(source, "Set up mise");
+    assert.ok(setup.includes(expectedKey));
+    assert.ok(setup.includes("install: true"));
+    assert.ok(setup.includes("install_args:"));
+    assert.ok(setup.includes(index < 2 ? writer : "cache_save: false"));
+  }
+  assert.ok(jobs[0].includes("--locked rust sccache git-lfs node prek uv biome actionlint"));
+  assert.ok(jobs[1].includes("--locked rust sccache git-lfs node biome"));
+  for (const job of jobs.slice(2)) assert.ok(job.includes("--locked rust sccache node"));
+  assert.ok(namedStep(pr, "Set up mise").includes("'--locked rust' || '--locked rust sccache'"));
+  assert.doesNotMatch(namedStep(pr, "Set up mise"), /continue-on-error/);
+  assert.ok(namedStep(pr, "Start compiler cache").includes("continue-on-error: true"));
+  assert.doesNotMatch(namedStep(pr, "Report compiler cache results"), /continue-on-error/);
+  assert.doesNotMatch(pr, /ACTIONS_RUNTIME_TOKEN|readOnly: false/);
   assert.ok(namedStep(daily, "Set up mise").includes("install_args: --locked node"));
-  assert.ok(namedStep(daily, "Set up mise").includes("cache_save: false"));
 });
 
 test("remote write mode never reaches a PR build and falls back to local", async (t) => {
