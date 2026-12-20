@@ -228,7 +228,7 @@ impl Stage for CheapAnalysisStage {
             },
         );
 
-        for (input_index, (input, done)) in ctx.manifest.inputs.iter().zip(outs).enumerate() {
+        for (input, done) in ctx.manifest.inputs.iter().zip(outs) {
             let feature_path = format!("features/cheap/{}", input.input_id);
             let CheapInputOut {
                 decoded,
@@ -259,7 +259,6 @@ impl Stage for CheapAnalysisStage {
                 Some(dec) => {
                     if stereo_cfg.enabled {
                         stereo_inputs.push(StereoInputMetaOwned {
-                            input_index,
                             input_id: dec.input_id.clone(),
                             sample_rate: dec.sample_rate,
                             channels: dec.channels,
@@ -311,7 +310,6 @@ impl Stage for CheapAnalysisStage {
 }
 
 struct StereoInputMetaOwned {
-    input_index: usize,
     input_id: String,
     sample_rate: u32,
     channels: u16,
@@ -329,7 +327,6 @@ fn append_stereo_v2_records(
     inputs: &[StereoInputMetaOwned],
 ) -> io::Result<()> {
     struct Pending {
-        input_index: usize,
         input_id: String,
         artifact_ids: Vec<al_core::ArtifactId>,
         result: stereo_v2::StereoV2Result,
@@ -372,7 +369,6 @@ fn append_stereo_v2_records(
             );
         }
         pending.push(Pending {
-            input_index: meta.input_index,
             input_id: meta.input_id.clone(),
             artifact_ids: meta.artifact_ids.clone(),
             result,
@@ -405,13 +401,18 @@ fn append_stereo_v2_records(
             };
             write_tensor(&mut writer, tensor, provenance, chunk_bytes)?;
         }
-        let input = &ctx.manifest.inputs[item.input_index];
-        writer.write_json(
-            "features/cheap",
-            &item.input_id,
-            &item.body,
-            prov(input, ctx),
-        )?;
+        // The rewrite must carry the same decode-lineage provenance as the
+        // original write (`prov_dec` with `dec.artifact_ids`): enabling the
+        // family must not alter the existing artifact's lineage.
+        let provenance = al_dataset::provenance::Provenance {
+            input_id: item.input_id.clone(),
+            algorithm_id: "cheap.v1".into(),
+            algorithm_version: "1".into(),
+            params: crate::records::ruviform_params(),
+            alignment_id: None,
+            parents: parents.clone(),
+        };
+        writer.write_json("features/cheap", &item.input_id, &item.body, provenance)?;
     }
     writer.finish()?;
     Ok(())

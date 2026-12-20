@@ -124,6 +124,37 @@ pub struct CoherenceObservation {
     pub zero_energy_bins: usize,
     /// Non-zero-auto-power bins whose cross-power sum is exactly zero.
     pub zero_cross_bins: usize,
+    /// Bins rejected because an accumulated sum was non-finite.
+    pub nonfinite_bins: usize,
+}
+
+/// Scaling-safe magnitude-squared coherence `|Sxy|² / (Sxx·Syy)` for
+/// finite positive auto-power sums.
+///
+/// The naive denominator product `xx·yy` under/overflows for finite
+/// extremes, so the quotient factors `m/xx` and `m/yy` (bounded whenever
+/// Cauchy–Schwarz holds) are multiplied instead; a log-domain fallback
+/// covers aspect ratios where one factor overflows while the other
+/// compensates. Only roundoff-level overshoot above 1 is clamped to the
+/// `[0, 1]` output contract; a larger overshoot is numerically impossible
+/// for a meaningful accumulation and is rejected as `NaN`.
+fn scaling_safe_msc(xx: f64, yy: f64, re: f64, im: f64) -> f64 {
+    const ROUNDOFF_OVERSHOOT: f64 = 1e-12;
+    let m = re.hypot(im);
+    let a = m / xx;
+    let b = m / yy;
+    let raw = if a.is_finite() && b.is_finite() {
+        a * b
+    } else {
+        (2.0 * (m.ln() - 0.5 * (xx.ln() + yy.ln()))).exp()
+    };
+    if raw > 1.0 && raw <= 1.0 + ROUNDOFF_OVERSHOOT {
+        1.0
+    } else if raw > 1.0 + ROUNDOFF_OVERSHOOT {
+        f64::NAN
+    } else {
+        raw
+    }
 }
 
 /// All local observations plus the full-range observation.
@@ -174,6 +205,7 @@ fn finish_observation(
     let mut defined_phase_bins = 0;
     let mut zero_energy_bins = 0;
     let mut zero_cross_bins = 0;
+    let mut nonfinite_bins = 0;
 
     if support > 0 {
         csd_re.copy_from_slice(spectrum.sum_xy_re());
@@ -185,18 +217,26 @@ fn finish_observation(
             let yy = spectrum.sum_yy()[k];
             let re = spectrum.sum_xy_re()[k];
             let im = spectrum.sum_xy_im()[k];
-            if !(xx > 0.0 && yy > 0.0) || !xx.is_finite() || !yy.is_finite() {
+            if !(xx.is_finite() && yy.is_finite() && re.is_finite() && im.is_finite()) {
+                // Overflow/underflow during accumulation is rejected, never
+                // silently coerced into a coherence value.
+                nonfinite_bins += 1;
+                continue;
+            }
+            if !(xx > 0.0 && yy > 0.0) {
                 zero_energy_bins += 1;
                 continue;
             }
-            let scale = (xx * yy).sqrt();
-            let cre = re / scale;
-            let cim = im / scale;
-            msc[k] = cre * cre + cim * cim;
-            valid_msc_bins += 1;
+            let value = scaling_safe_msc(xx, yy, re, im);
+            if value.is_finite() {
+                msc[k] = value;
+                valid_msc_bins += 1;
+            }
             if re == 0.0 && im == 0.0 {
                 zero_cross_bins += 1;
-            } else if re.is_finite() && im.is_finite() {
+            } else {
+                // atan2 is invariant under positive scaling, so the phase
+                // of the normalized coherence is the phase of the raw sums.
                 phase_rad[k] = im.atan2(re);
                 defined_phase_bins += 1;
             }
@@ -215,6 +255,7 @@ fn finish_observation(
         defined_phase_bins,
         zero_energy_bins,
         zero_cross_bins,
+        nonfinite_bins,
     }
 }
 
@@ -308,13 +349,12 @@ pub fn measure_source(
 }
 
 /// Measure already materialized frames. Production uses a persisted source;
-/// this convenience keeps small independent-oracle tests on the same public
-/// measurement contract.
+/// this convenience exists only for the in-crate independent-oracle tests.
 ///
 /// # Panics
 /// Panics only if the in-memory source violates its own shape invariant.
-#[must_use]
-pub fn measure_frames(frames: Vec<StereoFrame>) -> StereoV2Measurement {
+#[cfg(test)]
+fn measure_frames(frames: Vec<StereoFrame>) -> StereoV2Measurement {
     struct VecSource {
         frames: Vec<StereoFrame>,
         bins: usize,
@@ -416,19 +456,9 @@ fn stft_names(input_id: &str, left: u16, right: u16) -> [String; 4] {
     ]
 }
 
-fn builder(
-    input_id: &str,
-    class: ResolutionClass,
-    sample_rate: u32,
-    lineage: &[String],
-) -> RecordBuilder {
+fn builder(input_id: &str, class: ResolutionClass, lineage: &[String]) -> RecordBuilder {
     RecordBuilder::new(input_id, STEREO_V2_ALGORITHM_ID, class)
         .version(STEREO_V2_ALGORITHM_VERSION)
-        .resolution(
-            OBSERVATION_WINDOW_FRAMES as u64,
-            OBSERVATION_HOP_FRAMES as u64,
-            sample_rate,
-        )
         .lineage(lineage.iter().cloned())
 }
 
@@ -471,6 +501,7 @@ fn common_params(
                 "complete_window": scope == "local",
                 "finite_support": observation.support,
                 "expected_support": observation.end - observation.first,
+                "nonfinite_bins_rejected": observation.nonfinite_bins,
             })
         },
     );
@@ -497,6 +528,8 @@ fn common_params(
             "window_samples": stft_window,
             "hop_samples": stft_hop,
             "fft_size": bins,
+            "window_shape": "periodic Hann (ruviform_numeric Window::Hann): 0.5 - 0.5*cos(2*pi*n/N)",
+            "dft_convention": "X[k] = sum_t x[t] * w[t] * exp(-i*2*pi*k*t/N)",
             "source": "persisted intermediate stft_re/stft_im tensors",
         },
         "aggregation": {
@@ -508,7 +541,7 @@ fn common_params(
         "xspec": "ruviform_numeric::xspec::CrossSpectrum",
         "frames": frames,
         "nonfinite_frames_excluded": nonfinite_frames,
-        "rf_rev": al_core::RUVIFORM_REV,
+        "undefined_bins": "NaN (serialized null) in bins where support, energy, or finiteness is insufficient",
     })
 }
 
@@ -603,7 +636,19 @@ fn emit_observation_records(
     } else {
         ResolutionClass::Segment
     };
-    let rb = builder(input_id, class, sample_rate, lineage);
+    // `Resolution` is sample-domain: local observations convert the fixed
+    // 64/32 STFT-frame geometry through the persisted window/hop, while
+    // full-range records omit it because their extent is the input itself
+    // (`params.observation` carries the exact frame interval either way).
+    let rb = if scope == "local" {
+        builder(input_id, class, lineage).resolution(
+            (OBSERVATION_WINDOW_FRAMES as u64 - 1) * stft_hop + stft_window,
+            OBSERVATION_HOP_FRAMES as u64 * stft_hop,
+            sample_rate,
+        )
+    } else {
+        builder(input_id, class, lineage)
+    };
 
     for (metric, unit) in metrics {
         let rows: Vec<Vec<f64>> = observations
@@ -681,7 +726,7 @@ fn emit_no_window_records(
     lineage: &[String],
     records: &mut Vec<FeatureRecord>,
 ) {
-    let rb = builder(input_id, ResolutionClass::Mid20ms, sample_rate, lineage);
+    let rb = builder(input_id, ResolutionClass::Mid20ms, lineage);
     for (metric, unit) in [
         ("msc", "ratio"),
         ("phase_rad", "rad"),
@@ -727,7 +772,7 @@ fn emit_missing_stft_records(
     records: &mut Vec<FeatureRecord>,
 ) {
     for scope in ["local", "full_range"] {
-        let rb = builder(input_id, ResolutionClass::Segment, sample_rate, lineage);
+        let rb = builder(input_id, ResolutionClass::Segment, lineage);
         for (metric, unit) in [
             ("msc", "ratio"),
             ("phase_rad", "rad"),
@@ -895,6 +940,9 @@ pub fn analyze_persisted_input(
             &mut out,
         );
     }
+    // Same invariant as every other record family: params.ruviform comes
+    // from the standard stamp path, not family-local fields.
+    crate::records::stamp_feature_records(&mut out.records);
     Ok(out)
 }
 
@@ -1026,5 +1074,24 @@ mod tests {
         let crossing_msc = (oracle_xy[0] / (oracle_xy[1].sqrt() * oracle_xy[2].sqrt())).powi(2);
         assert_eq!(oracle_xy[0], 0.0);
         assert!((measured.local[1].msc[7] - crossing_msc).abs() < 1e-12);
+    }
+
+    #[test]
+    fn msc_is_closed_under_extreme_but_finite_energy_scales() {
+        // Identical spectra at scales where the naive `xx * yy` product
+        // over/underflows: the scaling-safe quotient must still be 1.
+        for scale in [1e150, 1e-150] {
+            let frames = vec![frame(&[(1, scale, 0.0)], &[(1, scale, 0.0)], 8); 64];
+            let measured = measure_frames(frames);
+            assert_eq!(measured.full_range.msc[1], 1.0, "scale {scale}");
+            assert_eq!(measured.full_range.valid_msc_bins, 1);
+        }
+
+        // Overflow inside the accumulation itself is rejected, never
+        // coerced into a coherence value.
+        let overflow = measure_frames(vec![frame(&[(1, 1e308, 0.0)], &[(1, 1e308, 0.0)], 8); 64]);
+        assert!(overflow.full_range.msc[1].is_nan());
+        assert_eq!(overflow.full_range.nonfinite_bins, 1);
+        assert_eq!(overflow.full_range.valid_msc_bins, 0);
     }
 }

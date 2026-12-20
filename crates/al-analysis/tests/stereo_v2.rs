@@ -84,6 +84,7 @@ struct OracleJob {
     manifest: Manifest,
     config: serde_json::Value,
     input_ids: Vec<al_core::InputId>,
+    decoded_artifact_ids: Vec<ArtifactId>,
 }
 
 fn stereo_config(extra_stereo: serde_json::Value) -> serde_json::Value {
@@ -117,6 +118,7 @@ fn new_job(tag: &str, config: serde_json::Value) -> OracleJob {
         manifest,
         config,
         input_ids,
+        decoded_artifact_ids: Vec::new(),
     }
 }
 
@@ -126,8 +128,10 @@ fn add_decoded_pcm(job: &mut OracleJob, channels: &[Vec<f64>]) {
     fs::create_dir_all(path.parent().unwrap()).unwrap();
     fs::write(&path, pcm_f64le(&interleave(channels))).unwrap();
     let declared = job.manifest.input_artifact(&job.input_ids[0]).unwrap();
+    let decoded_id = ArtifactId::new();
+    job.decoded_artifact_ids.push(decoded_id.clone());
     job.manifest.register_artifact(ArtifactRecord {
-        artifact_id: ArtifactId::new(),
+        artifact_id: decoded_id,
         role: "decoded_pcm".into(),
         path: PathBuf::from(rel),
         produced_by: Some(StageKind::Ingest),
@@ -243,7 +247,21 @@ fn enabled_stage_matches_delay_sign_flip_oracle_and_reverse_conjugate() {
         );
         assert!(record["params"]["aggregation"]["cross_spectrum"].is_string());
         assert!(record["params"]["scaling"].is_string());
-        assert!(record["params"]["rf_rev"].as_str().is_some());
+        assert!(
+            record["params"]["ruviform"]["rev"].as_str().is_some(),
+            "v2 records must carry the standard ruviform stamp"
+        );
+        assert!(
+            record["params"]["rf_rev"].is_null(),
+            "no family-local rf_rev shadow field"
+        );
+        // Resolution is sample-domain and scope-appropriate.
+        assert_eq!(
+            record["resolution"]["window"],
+            63 * HOP as u64 + WINDOW as u64
+        );
+        assert_eq!(record["resolution"]["hop"], 32 * HOP as u64);
+        assert_eq!(record["resolution"]["sample_rate"], RATE as u64);
     }
     assert_eq!(local_msc[0]["params"]["observation"]["first"], 0);
     assert_eq!(local_msc[0]["params"]["observation"]["end"], 64);
@@ -266,6 +284,10 @@ fn enabled_stage_matches_delay_sign_flip_oracle_and_reverse_conjugate() {
     assert_eq!(full_msc.len(), 1);
     assert_eq!(full_msc[0]["params"]["observation"]["first"], 0);
     assert_eq!(full_msc[0]["params"]["observation"]["end"], FRAMES as u64);
+    assert!(
+        full_msc[0]["resolution"].is_null(),
+        "full-range records omit sample-domain resolution; the observation interval is explicit"
+    );
     let (msc_full, _) = read_tensor_row(&job, full_msc[0], 0);
     assert!(
         msc_full[BIN].abs() < 1e-9,
@@ -369,24 +391,130 @@ fn default_config_emits_no_stereo_v2_records() {
     );
 }
 
+/// Canonicalize every `<PREFIX>-<22 base62>` identifier in order of first
+/// appearance, so two runs with identical structure map corresponding ids
+/// to the same canonical names while preserving order-of-lineage equality.
+fn canonicalize_ids(text: &str) -> String {
+    fn is_base62(b: u8) -> bool {
+        b.is_ascii_alphanumeric()
+    }
+    let bytes = text.as_bytes();
+    let mut out = String::with_capacity(text.len());
+    let mut mapping: Vec<String> = Vec::new();
+    let mut i = 0;
+    while i < bytes.len() {
+        if !bytes[i].is_ascii_uppercase() {
+            // Bulk-copy everything up to the next uppercase byte; slice
+            // boundaries stay on ASCII positions, so UTF-8 is preserved.
+            let next = (i + 1..bytes.len())
+                .find(|&j| bytes[j].is_ascii_uppercase())
+                .unwrap_or(bytes.len());
+            out.push_str(&text[i..next]);
+            i = next;
+            continue;
+        }
+        // An id token is 1+ uppercase letters, '-', then exactly 22 base62
+        // chars not followed by another base62 char.
+        let start = i;
+        while i < bytes.len() && bytes[i].is_ascii_uppercase() {
+            i += 1;
+        }
+        if i < bytes.len()
+            && bytes[i] == b'-'
+            && i + 23 <= bytes.len()
+            && bytes[i + 1..i + 23].iter().all(|&b| is_base62(b))
+            && (i + 23 == bytes.len() || !is_base62(bytes[i + 23]))
+        {
+            let token = &text[start..i + 23];
+            let index = mapping
+                .iter()
+                .position(|known| known == token)
+                .unwrap_or_else(|| {
+                    mapping.push(token.to_string());
+                    mapping.len() - 1
+                });
+            out.push_str(&format!("ID{index:03}"));
+            i += 23;
+        } else {
+            out.push_str(&text[start..i]);
+        }
+    }
+    out
+}
+
 fn normalized_records(job: &OracleJob) -> Vec<serde_json::Value> {
-    // Input/artifact ids are random per run; rewrite the input id wherever
-    // it appears (including tensor array paths) and drop artifact lineage,
-    // so everything else about the legacy record set is compared exactly.
-    let id = job.input_ids[0].to_string();
+    // Input/artifact ids are random per run; after canonicalizing them the
+    // entire record set — including params and artifact lineage — must be
+    // byte-identical between the absent and the explicitly disabled
+    // configuration.
     let text = serde_json::to_string(&load_records(job)).unwrap();
-    let text = text.replace(&id, "IN-NORMALIZED");
-    serde_json::from_str::<Vec<serde_json::Value>>(&text)
-        .unwrap()
+    serde_json::from_str::<Vec<serde_json::Value>>(&canonicalize_ids(&text)).unwrap()
+}
+
+#[test]
+fn enabled_rewrite_preserves_decode_lineage_provenance() {
+    let [x, y] = stereo_fixture(SAMPLES);
+    let cheap = serde_json::json!({"stft_window": WINDOW, "stft_hop": HOP});
+    let mut off = new_job(
+        "prov-off",
+        serde_json::json!({"analysis": {"cheap": cheap}}),
+    );
+    add_decoded_pcm(&mut off, &[x.clone(), y.clone()]);
+    run_cheap(&mut off);
+
+    let mut on = new_job("prov-on", stereo_config(serde_json::json!({})));
+    add_decoded_pcm(&mut on, &[x, y]);
+    run_cheap(&mut on);
+
+    for (job, expect) in [(&off, "off"), (&on, "on")] {
+        let _ = expect;
+        let reader = al_dataset::reader::DatasetReader::open(&job.dir.join("analysis")).unwrap();
+        let path = format!("features/cheap/{}.json", job.input_ids[0]);
+        let artifact = reader
+            .artifacts("features/cheap")
+            .into_iter()
+            .find(|artifact| artifact.path == path)
+            .expect("features artifact present");
+        assert_eq!(artifact.provenance.algorithm_id, "cheap.v1");
+    }
+
+    fn canonical_provenance(job: &OracleJob) -> serde_json::Value {
+        let reader = al_dataset::reader::DatasetReader::open(&job.dir.join("analysis")).unwrap();
+        let path = format!("features/cheap/{}.json", job.input_ids[0]);
+        let artifact = reader
+            .artifacts("features/cheap")
+            .into_iter()
+            .find(|artifact| artifact.path == path)
+            .expect("features artifact present");
+        let text = serde_json::to_string(&artifact.provenance).unwrap();
+        serde_json::from_str(&canonicalize_ids(&text)).unwrap()
+    }
+
+    assert_eq!(
+        canonical_provenance(&off),
+        canonical_provenance(&on),
+        "enabling stereo v2 must not alter the existing artifact provenance"
+    );
+    // The rewrite must carry the decode artifact lineage itself, not only
+    // the declared input artifact: canonical structure alone cannot tell
+    // the two apart, so check the exact id.
+    let reader = al_dataset::reader::DatasetReader::open(&on.dir.join("analysis")).unwrap();
+    let path = format!("features/cheap/{}.json", on.input_ids[0]);
+    let artifact = reader
+        .artifacts("features/cheap")
         .into_iter()
-        .map(|mut record| {
-            if let Some(obj) = record.as_object_mut() {
-                obj.remove("params");
-                obj.remove("lineage");
-            }
-            record
-        })
-        .collect()
+        .find(|artifact| artifact.path == path)
+        .expect("features artifact present");
+    let decoded = on.decoded_artifact_ids[0].as_str();
+    assert!(
+        artifact
+            .provenance
+            .parents
+            .iter()
+            .any(|parent| parent == decoded),
+        "rewrite provenance parents {:?} must include the decoded artifact {decoded}",
+        artifact.provenance.parents
+    );
 }
 
 #[test]
