@@ -7,7 +7,9 @@
 use al_core::{Confidence, Validity};
 use al_dataset::types::{ChannelSelector, FeatureRecord, ResolutionClass, Value};
 use al_locate::decode::DecodedInput;
-use ruviform_audio_analysis::{LoudnessMeter, LoudnessRangeMeter, LoudnessState, TruePeak4x};
+use ruviform_audio_analysis::{
+    LoudnessMeter, LoudnessRangeMeter, LoudnessRangeReport, LoudnessState, TruePeak4x,
+};
 use ruviform_audio_core::{ChannelLayout, SampleRate};
 
 use crate::cheap::NamedTensor;
@@ -17,6 +19,10 @@ use crate::records::RecordBuilder;
 pub const LEVEL_PROGRAM_ALGORITHM_ID: &str = "bs1770.program.v1";
 /// Version of the persisted record/parameter contract.
 pub const LEVEL_PROGRAM_ALGORITHM_VERSION: &str = "1.0.0";
+/// Stable producer id for the gated loudness-range record.
+pub const LEVEL_LRA_ALGORITHM_ID: &str = "bs1770.lra.v1";
+/// Version of the persisted loudness-range record/parameter contract.
+pub const LEVEL_LRA_ALGORITHM_VERSION: &str = "1.0.0";
 
 const RATE_48K: u32 = 48_000;
 const HOP: usize = 4_800;
@@ -24,7 +30,11 @@ const MOMENTARY_WINDOW: usize = 19_200;
 const SHORT_WINDOW: usize = 144_000;
 const ABSOLUTE_GATE_LUFS: f64 = -70.0;
 const RELATIVE_GATE_LU: f64 = 10.0;
+const LRA_RELATIVE_GATE_LU: f64 = 20.0;
 const LEVEL_OFFSET_LU: f64 = 0.691;
+const LRA_PROFILE: &str =
+    "EBU Tech 3342 v4 loudness range; ITU-R BS.1770-5 K-weighted 3 s windows at 10 Hz";
+const SPLIT_LRA_REASON: &str = "non-finite or missing samples split complete-window support across multiple spans; pinned ruviform cannot compose their LRA distributions without bridging gaps (scarecrow173/ruviform#1838)";
 const INCOMPLETE_REASON: &str =
     "non-finite or missing samples split program support; whole-program values are incomplete";
 const UNSUPPORTED_RATE_REASON: &str =
@@ -46,6 +56,9 @@ const PROGRAM_FEATURE_IDS: [&str; 3] = [
 pub struct LevelProgramConfig {
     /// Enable the opt-in program loudness/true-peak meter family.
     pub enabled: bool,
+    /// Enable the independently gated loudness-range record. This is
+    /// effective only when `enabled` is also true.
+    pub lra: bool,
 }
 
 impl LevelProgramConfig {
@@ -53,6 +66,9 @@ impl LevelProgramConfig {
     pub fn from_job(config: &serde_json::Value) -> Self {
         Self {
             enabled: config["analysis"]["level_program"]["enabled"]
+                .as_bool()
+                .unwrap_or(false),
+            lra: config["analysis"]["level_program"]["lra"]
                 .as_bool()
                 .unwrap_or(false),
         }
@@ -93,7 +109,15 @@ struct ProgramMeasurement {
     momentary: Vec<LoudnessPoint>,
     short_term: Vec<LoudnessPoint>,
     integrated: IntegratedLoudness,
+    lra: Option<LraMeasurement>,
     support: Support,
+}
+
+#[derive(Debug)]
+struct LraMeasurement {
+    total_windows: u64,
+    complete_windows: u64,
+    reports: Vec<LoudnessRangeReport>,
 }
 
 #[derive(Debug, Clone, Copy)]
@@ -118,6 +142,12 @@ struct TruePeakMeasurement {
 fn builder(dec: &DecodedInput, class: ResolutionClass) -> RecordBuilder {
     RecordBuilder::new(&dec.input_id, LEVEL_PROGRAM_ALGORITHM_ID, class)
         .version(LEVEL_PROGRAM_ALGORITHM_VERSION)
+        .lineage(dec.artifact_ids.iter().map(|id| id.as_str().to_string()))
+}
+
+fn lra_builder(dec: &DecodedInput, class: ResolutionClass) -> RecordBuilder {
+    RecordBuilder::new(&dec.input_id, LEVEL_LRA_ALGORITHM_ID, class)
+        .version(LEVEL_LRA_ALGORITHM_VERSION)
         .lineage(dec.artifact_ids.iter().map(|id| id.as_str().to_string()))
 }
 
@@ -206,10 +236,19 @@ fn power_to_lufs(power: f64) -> Option<f64> {
     (power > 0.0).then(|| 10.0 * power.log10() - LEVEL_OFFSET_LU)
 }
 
+fn complete_short_windows(len: usize) -> u64 {
+    if len < SHORT_WINDOW {
+        0
+    } else {
+        ((len - SHORT_WINDOW) / HOP + 1) as u64
+    }
+}
+
 fn measure_program(
     dec: &DecodedInput,
     layout: ChannelLayout,
     layout_channels: usize,
+    collect_lra: bool,
 ) -> Result<ProgramMeasurement, String> {
     let total_frames = dec
         .channel_samples
@@ -222,6 +261,7 @@ fn measure_program(
     let rate = SampleRate::new(RATE_48K).map_err(|e| meter_error("sample-rate validation", e))?;
     let mut momentary = Vec::new();
     let mut short_term = Vec::new();
+    let mut lra_reports = Vec::new();
 
     for &(span_start, span_end) in &support.spans {
         let span_len = span_end - span_start;
@@ -268,13 +308,22 @@ fn measure_program(
             power: point_power(lufs),
             lufs,
         }));
+        if collect_lra {
+            lra_reports.push(short_meter.report());
+        }
     }
 
     let integrated = integrate_momentary(&momentary);
+    let lra = collect_lra.then(|| LraMeasurement {
+        total_windows: complete_short_windows(total_frames),
+        complete_windows: lra_reports.iter().map(|report| report.windows as u64).sum(),
+        reports: lra_reports,
+    });
     Ok(ProgramMeasurement {
         momentary,
         short_term,
         integrated,
+        lra,
         support,
     })
 }
@@ -427,6 +476,168 @@ fn incomplete_reason(measured_reason: Option<&str>, support: &Support) -> Option
     }
 }
 
+fn lra_base_params(
+    dec: &DecodedInput,
+    layout: &str,
+    support: &Support,
+    raw_artifacts: &[String],
+) -> serde_json::Value {
+    let mut params = common_params(dec, layout, support, raw_artifacts);
+    params["algorithm"] = serde_json::json!(LEVEL_LRA_ALGORITHM_ID);
+    params["algorithm_version"] = serde_json::json!(LEVEL_LRA_ALGORITHM_VERSION);
+    params["gate"] = serde_json::json!({
+        "absolute_lufs": ABSOLUTE_GATE_LUFS,
+        "relative_offset_lu": -LRA_RELATIVE_GATE_LU,
+        "comparison": "inclusive",
+        "state": "lra_independent",
+    });
+    params["lra"] = serde_json::json!({
+        "profile": LRA_PROFILE,
+        "window_samples": SHORT_WINDOW,
+        "hop_samples": HOP,
+        "positions": "integer end_frame within each contiguous valid span",
+        "terminal_zero_padding": false,
+        "percentile_index": "floor(((n - 1) * q + 50) / 100)",
+        "distribution_source": "ruviform LoudnessRangeMeter::report",
+    });
+    params
+}
+
+fn emit_lra_unavailable(
+    dec: &DecodedInput,
+    layout: &str,
+    reason: &str,
+    validity: Validity,
+    raw_artifacts: &[String],
+    records: &mut Vec<FeatureRecord>,
+) {
+    let support = Support {
+        spans: Vec::new(),
+        total_frames: 0,
+        valid_frames: 0,
+    };
+    let mut record = lra_builder(dec, ResolutionClass::Segment).scalar(
+        "level.program_lra_lu",
+        f64::NAN,
+        "LU",
+        None,
+        Confidence::Low,
+        validity,
+        Some(reason.to_string()),
+        0,
+    );
+    let mut params = lra_base_params(dec, layout, &support, raw_artifacts);
+    params["lra"]["state"] = serde_json::json!("unavailable");
+    params["lra"]["n_total"] = serde_json::json!(0);
+    params["lra"]["n_complete"] = serde_json::json!(0);
+    params["lra"]["n_abs"] = serde_json::json!(0);
+    params["lra"]["n_rel"] = serde_json::json!(0);
+    params["lra"]["p10_lufs"] = serde_json::Value::Null;
+    params["lra"]["p95_lufs"] = serde_json::Value::Null;
+    params["lra"]["absolute_cutoff_lufs"] = serde_json::json!(ABSOLUTE_GATE_LUFS);
+    params["lra"]["relative_cutoff_lufs"] = serde_json::Value::Null;
+    params["lra"]["complete_window_spans"] = serde_json::json!(0);
+    record.params = params;
+    records.push(record);
+}
+
+fn emit_lra_record(
+    dec: &DecodedInput,
+    measurement: &ProgramMeasurement,
+    layout: &str,
+    raw_artifacts: &[String],
+    records: &mut Vec<FeatureRecord>,
+) {
+    let Some(lra) = &measurement.lra else {
+        return;
+    };
+    let productive: Vec<&LoudnessRangeReport> = lra
+        .reports
+        .iter()
+        .filter(|report| report.windows > 0)
+        .collect();
+    let report = (productive.len() == 1).then(|| productive[0]);
+    let absolute_count: u64 = lra
+        .reports
+        .iter()
+        .map(|span| span.absolute_count as u64)
+        .sum();
+    let split_distribution = lra.complete_windows > 0 && productive.len() != 1;
+    let (state, validity, measured_reason) = if lra.complete_windows == 0 {
+        (
+            "insufficient",
+            Validity::InsufficientSupport,
+            Some(INSUFFICIENT_REASON),
+        )
+    } else if split_distribution {
+        (
+            "split_support",
+            Validity::Unsupported,
+            Some(SPLIT_LRA_REASON),
+        )
+    } else {
+        match report.map(|span| span.state) {
+            Some(LoudnessState::Measured) => ("measured", Validity::Valid, None),
+            Some(LoudnessState::BelowGate) => (
+                "below_gate",
+                Validity::SilenceInsufficientEnergy,
+                Some(BELOW_GATE_REASON),
+            ),
+            Some(LoudnessState::Insufficient) => (
+                "insufficient",
+                Validity::InsufficientSupport,
+                Some(INSUFFICIENT_REASON),
+            ),
+            _ => (
+                "unknown",
+                Validity::ComputationFailed,
+                Some("unsupported loudness range meter state"),
+            ),
+        }
+    };
+    let reason = if split_distribution {
+        Some(SPLIT_LRA_REASON.to_string())
+    } else {
+        incomplete_reason(measured_reason, &measurement.support)
+    };
+    let mut record = lra_builder(dec, ResolutionClass::Segment).scalar(
+        "level.program_lra_lu",
+        report.and_then(|span| span.range_lu).unwrap_or(f64::NAN),
+        "LU",
+        None,
+        if measurement.support.incomplete() {
+            Confidence::Medium
+        } else {
+            Confidence::High
+        },
+        validity,
+        reason,
+        lra.complete_windows,
+    );
+    let relative_count = if productive.len() <= 1 {
+        serde_json::json!(report.map_or(0, |span| span.relative_count))
+    } else {
+        serde_json::Value::Null
+    };
+    let mut params = lra_base_params(dec, layout, &measurement.support, raw_artifacts);
+    params["lra"]["state"] = serde_json::json!(state);
+    params["lra"]["n_total"] = serde_json::json!(lra.total_windows);
+    params["lra"]["n_complete"] = serde_json::json!(lra.complete_windows);
+    params["lra"]["n_abs"] = serde_json::json!(absolute_count);
+    params["lra"]["n_rel"] = relative_count;
+    params["lra"]["p10_lufs"] = serde_json::json!(report.and_then(|span| span.p10));
+    params["lra"]["p95_lufs"] = serde_json::json!(report.and_then(|span| span.p95));
+    params["lra"]["absolute_cutoff_lufs"] = serde_json::json!(ABSOLUTE_GATE_LUFS);
+    params["lra"]["relative_cutoff_lufs"] =
+        serde_json::json!(report.and_then(|span| span.relative_threshold));
+    params["lra"]["complete_window_spans"] = serde_json::json!(productive.len());
+    if split_distribution {
+        params["lra"]["upstream_issue"] = serde_json::json!("scarecrow173/ruviform#1838");
+    }
+    record.params = params;
+    records.push(record);
+}
+
 fn unavailable_scalar(
     dec: &DecodedInput,
     feature_id: &str,
@@ -460,6 +671,7 @@ fn emit_unavailable_program_records(
     dec: &DecodedInput,
     layout: &str,
     reason: &str,
+    lra_enabled: bool,
     raw_artifacts: &[String],
     records: &mut Vec<FeatureRecord>,
 ) {
@@ -473,6 +685,16 @@ fn emit_unavailable_program_records(
             layout,
             raw_artifacts,
         ));
+    }
+    if lra_enabled {
+        emit_lra_unavailable(
+            dec,
+            layout,
+            reason,
+            Validity::Unsupported,
+            raw_artifacts,
+            records,
+        );
     }
 }
 
@@ -550,6 +772,7 @@ fn emit_program_records(
     dec: &DecodedInput,
     measurement: Result<ProgramMeasurement, String>,
     layout: &str,
+    lra_enabled: bool,
     raw_artifacts: &[String],
     records: &mut Vec<FeatureRecord>,
     tensors: &mut Vec<NamedTensor>,
@@ -624,6 +847,7 @@ fn emit_program_records(
                 records,
                 tensors,
             );
+            emit_lra_record(dec, &measurement, layout, raw_artifacts, records);
         }
         Err(error) => {
             for feature_id in PROGRAM_FEATURE_IDS {
@@ -644,6 +868,16 @@ fn emit_program_records(
                 };
                 record.params = common_params(dec, layout, &support, raw_artifacts);
                 records.push(record);
+            }
+            if lra_enabled {
+                emit_lra_unavailable(
+                    dec,
+                    layout,
+                    &error,
+                    Validity::ComputationFailed,
+                    raw_artifacts,
+                    records,
+                );
             }
         }
     }
@@ -757,16 +991,18 @@ pub fn analyze_level_program(dec: &DecodedInput, cfg: &LevelProgramConfig) -> Le
             dec,
             "unknown",
             UNSUPPORTED_RATE_REASON,
+            cfg.lra,
             &raw_artifacts,
             &mut out.records,
         );
     } else if let Some((layout, layout_name, layout_channels)) = explicit_layout(dec.channels) {
         if layout_channels <= dec.channel_samples.len() {
-            let measurement = measure_program(dec, layout, layout_channels);
+            let measurement = measure_program(dec, layout, layout_channels, cfg.lra);
             emit_program_records(
                 dec,
                 measurement,
                 layout_name,
+                cfg.lra,
                 &raw_artifacts,
                 &mut out.records,
                 &mut out.tensors,
@@ -776,6 +1012,7 @@ pub fn analyze_level_program(dec: &DecodedInput, cfg: &LevelProgramConfig) -> Le
                 dec,
                 layout_name,
                 "decoded channel planes do not match the explicit channel count",
+                cfg.lra,
                 &raw_artifacts,
                 &mut out.records,
             );
@@ -785,6 +1022,7 @@ pub fn analyze_level_program(dec: &DecodedInput, cfg: &LevelProgramConfig) -> Le
             dec,
             "unknown",
             UNSUPPORTED_LAYOUT_REASON,
+            cfg.lra,
             &raw_artifacts,
             &mut out.records,
         );

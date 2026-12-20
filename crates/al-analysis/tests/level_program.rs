@@ -17,7 +17,17 @@ use al_testkit::temp::TempDir;
 const RATE: u32 = 48_000;
 
 fn enabled() -> LevelProgramConfig {
-    LevelProgramConfig { enabled: true }
+    LevelProgramConfig {
+        enabled: true,
+        lra: false,
+    }
+}
+
+fn enabled_lra() -> LevelProgramConfig {
+    LevelProgramConfig {
+        enabled: true,
+        lra: true,
+    }
 }
 
 fn decoded(id: &str, rate: u32, channels: Vec<Vec<f64>>) -> DecodedInput {
@@ -40,6 +50,10 @@ fn program_out(channels: Vec<Vec<f64>>) -> al_analysis::level_program::LevelProg
     analyze_level_program(&decoded("in", RATE, channels), &enabled())
 }
 
+fn lra_out(channels: Vec<Vec<f64>>) -> al_analysis::level_program::LevelProgramResult {
+    analyze_level_program(&decoded("in", RATE, channels), &enabled_lra())
+}
+
 fn feature<'a>(
     out: &'a al_analysis::level_program::LevelProgramResult,
     id: &str,
@@ -58,6 +72,130 @@ fn scalar(record: &al_dataset::types::FeatureRecord) -> f64 {
         Value::Scalar(value) => *value,
         Value::Tensor { .. } => record.target.unwrap_or(f64::NAN),
     }
+}
+
+#[derive(Clone, Copy, Default)]
+struct OracleBiquad {
+    x1: f64,
+    x2: f64,
+    y1: f64,
+    y2: f64,
+}
+
+impl OracleBiquad {
+    fn filter(&mut self, x: f64, coefficients: [f64; 5]) -> f64 {
+        let [b0, b1, b2, a1, a2] = coefficients;
+        let y = b0 * x + b1 * self.x1 + b2 * self.x2 - a1 * self.y1 - a2 * self.y2;
+        self.x2 = self.x1;
+        self.x1 = x;
+        self.y2 = self.y1;
+        self.y1 = y;
+        y
+    }
+}
+
+fn oracle_k_filtered(samples: &[f64]) -> Vec<f64> {
+    let mut shelf = OracleBiquad::default();
+    let mut high_pass = OracleBiquad::default();
+    samples
+        .iter()
+        .map(|&x| {
+            let y = shelf.filter(
+                x,
+                [
+                    1.535_124_859_586_97,
+                    -2.691_696_189_406_38,
+                    1.198_392_810_852_85,
+                    -1.690_659_293_182_41,
+                    0.732_480_774_215_85,
+                ],
+            );
+            high_pass.filter(
+                y,
+                [1.0, -2.0, 1.0, -1.990_047_454_833_98, 0.990_072_250_366_21],
+            )
+        })
+        .collect()
+}
+
+struct IndependentLra {
+    powers: usize,
+    absolute_count: usize,
+    relative_count: usize,
+    relative_threshold: Option<f64>,
+    p10: Option<f64>,
+    p95: Option<f64>,
+    range: Option<f64>,
+}
+
+fn oracle_level(power: f64) -> Option<f64> {
+    (power > 0.0).then(|| -0.691 + 10.0 * power.log10())
+}
+
+fn percentile_index(len: usize, q: usize) -> usize {
+    ((len - 1) * q + 50) / 100
+}
+
+fn independent_lra(samples: &[f64]) -> IndependentLra {
+    let filtered = oracle_k_filtered(samples);
+    let (hop_chunks, _) = filtered.as_chunks::<4_800>();
+    let hop_powers: Vec<f64> = hop_chunks
+        .iter()
+        .map(|chunk| chunk.iter().map(|x| x * x).sum())
+        .collect();
+    let mut powers = Vec::new();
+    if hop_powers.len() >= 30 {
+        for start in 0..=hop_powers.len() - 30 {
+            powers.push(hop_powers[start..start + 30].iter().sum::<f64>() / 144_000.0);
+        }
+    }
+
+    let mut absolute_power = 0.0;
+    let mut absolute_count = 0;
+    for &power in &powers {
+        if oracle_level(power).is_some_and(|level| level >= -70.0) {
+            absolute_power += power;
+            absolute_count += 1;
+        }
+    }
+    if absolute_count == 0 {
+        return IndependentLra {
+            powers: powers.len(),
+            absolute_count,
+            relative_count: 0,
+            relative_threshold: None,
+            p10: None,
+            p95: None,
+            range: None,
+        };
+    }
+    let relative_threshold = oracle_level(absolute_power / absolute_count as f64).map(|x| x - 20.0);
+    let mut gated: Vec<f64> = powers
+        .iter()
+        .filter_map(|&power| oracle_level(power))
+        .filter(|level| {
+            *level >= -70.0 && relative_threshold.is_some_and(|threshold| *level >= threshold)
+        })
+        .collect();
+    gated.sort_by(f64::total_cmp);
+    let percentile = |q| (!gated.is_empty()).then(|| gated[percentile_index(gated.len(), q)]);
+    let (p10, p95) = (percentile(10), percentile(95));
+    IndependentLra {
+        powers: powers.len(),
+        absolute_count,
+        relative_count: gated.len(),
+        relative_threshold,
+        p10,
+        p95,
+        range: p95.zip(p10).map(|(hi, lo)| hi - lo),
+    }
+}
+
+fn assert_close(label: &str, actual: f64, expected: f64, tolerance: f64) {
+    assert!(
+        (actual - expected).abs() <= tolerance,
+        "{label}: actual {actual}, expected {expected}, tolerance {tolerance}"
+    );
 }
 
 #[test]
@@ -105,6 +243,140 @@ fn sine_program_matches_reference_and_counts_only_complete_windows() {
         "true peak {} dBTP",
         scalar(true_peak)
     );
+}
+
+#[test]
+fn gated_lra_matches_independent_energy_oracle() {
+    let mut pcm = tone(RATE as usize * 20, 0.1);
+    pcm.extend(tone(RATE as usize * 20, 0.01));
+    let oracle = independent_lra(&pcm);
+    assert_eq!(oracle.powers, 371);
+
+    let out = lra_out(vec![pcm]);
+    let record = feature(&out, "level.program_lra_lu", None);
+    assert_eq!(record.validity, Validity::Valid);
+    assert_eq!(record.unit, "LU");
+    assert_eq!(record.support_count, 371);
+    assert_eq!(record.algorithm_id, "bs1770.lra.v1");
+    assert_eq!(record.algorithm_version, "1.0.0");
+    assert_close(
+        "LRA against independent oracle",
+        scalar(record),
+        oracle.range.unwrap(),
+        1e-9,
+    );
+    assert_close("LRA comparison value", scalar(record), 20.0, 0.1);
+    assert_close(
+        "program loudness comparison value",
+        scalar(feature(&out, "level.program_i_lufs", None)),
+        -23.0,
+        0.1,
+    );
+
+    let lra = &record.params["lra"];
+    assert_eq!(lra["n_total"].as_u64(), Some(371));
+    assert_eq!(lra["n_complete"].as_u64(), Some(371));
+    assert_eq!(lra["n_abs"].as_u64(), Some(oracle.absolute_count as u64));
+    assert_eq!(lra["n_rel"].as_u64(), Some(oracle.relative_count as u64));
+    assert_eq!(lra["state"], "measured");
+    assert_eq!(lra["window_samples"], 144_000);
+    assert_eq!(lra["hop_samples"], 4_800);
+    assert_eq!(lra["terminal_zero_padding"], false);
+    assert_eq!(lra["absolute_cutoff_lufs"], -70.0);
+    assert_close(
+        "p10",
+        lra["p10_lufs"].as_f64().unwrap(),
+        oracle.p10.unwrap(),
+        1e-9,
+    );
+    assert_close(
+        "p95",
+        lra["p95_lufs"].as_f64().unwrap(),
+        oracle.p95.unwrap(),
+        1e-9,
+    );
+    assert_close(
+        "relative cutoff",
+        lra["relative_cutoff_lufs"].as_f64().unwrap(),
+        oracle.relative_threshold.unwrap(),
+        1e-9,
+    );
+}
+
+#[test]
+fn repeated_level_has_valid_zero_lra_distinct_from_missing_or_silence() {
+    let out = lra_out(vec![tone(RATE as usize * 20, 0.1)]);
+    let record = feature(&out, "level.program_lra_lu", None);
+    assert_eq!(record.validity, Validity::Valid);
+    assert_close("constant-level LRA", scalar(record), 0.0, 1e-9);
+    assert!(record.invalid_reason.is_none());
+
+    let silence = lra_out(vec![vec![0.0; RATE as usize * 3]]);
+    let silent = feature(&silence, "level.program_lra_lu", None);
+    assert_eq!(silent.validity, Validity::SilenceInsufficientEnergy);
+    assert!(scalar(silent).is_nan());
+    assert_eq!(silent.support_count, 1);
+    assert_eq!(silent.params["lra"]["n_complete"], 1);
+    assert_eq!(silent.params["lra"]["n_abs"], 0);
+    assert_eq!(silent.params["lra"]["n_rel"], 0);
+    assert!(silent.invalid_reason.is_some());
+
+    let short = lra_out(vec![tone(143_952, 0.1)]);
+    let insufficient = feature(&short, "level.program_lra_lu", None);
+    assert_eq!(insufficient.validity, Validity::InsufficientSupport);
+    assert!(scalar(insufficient).is_nan());
+    assert_eq!(insufficient.support_count, 0);
+    assert_eq!(insufficient.params["lra"]["n_total"], 0);
+    assert!(insufficient.invalid_reason.is_some());
+}
+
+#[test]
+fn split_lra_support_is_explicitly_not_hand_computed() {
+    let mut pcm = tone(RATE as usize * 10, 0.1);
+    pcm.extend(vec![f64::NAN; 4_800]);
+    pcm.extend(tone(RATE as usize * 10, 0.1));
+    let out = lra_out(vec![pcm]);
+    let record = feature(&out, "level.program_lra_lu", None);
+    assert_eq!(record.validity, Validity::Unsupported);
+    assert!(scalar(record).is_nan());
+    assert_eq!(record.support_count, 142);
+    let lra = &record.params["lra"];
+    assert_eq!(lra["state"], "split_support");
+    assert_eq!(lra["n_total"], 172);
+    assert_eq!(lra["n_complete"], 142);
+    assert_eq!(lra["n_abs"], 142);
+    assert!(lra["n_rel"].is_null());
+    assert_eq!(lra["complete_window_spans"], 2);
+    assert_eq!(lra["upstream_issue"], "scarecrow173/ruviform#1838");
+    assert!(
+        record
+            .invalid_reason
+            .as_deref()
+            .is_some_and(|reason| reason.contains("ruviform#1838")),
+        "split-support reason must name the upstream boundary"
+    );
+}
+
+#[test]
+fn lra_is_independently_opt_in_and_requires_level_program() {
+    let pcm = tone(RATE as usize, 0.1);
+    let without_lra = analyze_level_program(&decoded("in", RATE, vec![pcm.clone()]), &enabled());
+    assert!(
+        without_lra
+            .records
+            .iter()
+            .all(|record| record.feature_id != "level.program_lra_lu")
+    );
+
+    let disabled = analyze_level_program(
+        &decoded("in", RATE, vec![pcm]),
+        &LevelProgramConfig {
+            enabled: false,
+            lra: true,
+        },
+    );
+    assert!(disabled.records.is_empty());
+    assert!(disabled.tensors.is_empty());
 }
 
 #[test]
@@ -182,6 +454,13 @@ fn unsupported_sample_rate_is_explicitly_unavailable() {
     assert_eq!(true_peak.validity, Validity::Unsupported);
     assert!(true_peak.invalid_reason.is_some());
     assert!(scalar(true_peak).is_nan());
+
+    let out = analyze_level_program(&dec, &enabled_lra());
+    let lra = feature(&out, "level.program_lra_lu", None);
+    assert_eq!(lra.validity, Validity::Unsupported);
+    assert!(lra.invalid_reason.is_some());
+    assert!(scalar(lra).is_nan());
+    assert_eq!(lra.params["lra"]["n_complete"], 0);
 }
 
 const TRUE_PEAK_TAPS: [[i16; 4]; 12] = [
@@ -402,7 +681,7 @@ fn enabled_stage_persists_new_records_without_changing_legacy_dbfs_estimates() {
     let pcm = [0.7, 0.7, -0.7, -0.7].repeat(12_000);
     let mut job = new_job(
         "enabled",
-        serde_json::json!({"analysis": {"level_program": {"enabled": true}}}),
+        serde_json::json!({"analysis": {"level_program": {"enabled": true, "lra": true}}}),
     );
     add_decoded_pcm(&mut job, "inputs/0.f64le", std::slice::from_ref(&pcm));
     run_cheap(&mut job);
@@ -419,6 +698,13 @@ fn enabled_stage_persists_new_records_without_changing_legacy_dbfs_estimates() {
     assert_eq!(integrated["algorithm_version"], "1.0.0");
     assert!(integrated["params"]["rf_rev"].as_str().is_some());
     assert!(integrated["params"]["raw_artifact"].as_array().is_some());
+
+    let lra = json_feature(&records, "level.program_lra_lu");
+    assert_eq!(lra["unit"], "LU");
+    assert_eq!(lra["algorithm_id"], "bs1770.lra.v1");
+    assert_eq!(lra["algorithm_version"], "1.0.0");
+    assert_eq!(lra["validity"], "insufficient_support");
+    assert_eq!(lra["params"]["lra"]["hop_samples"], 4_800);
 
     let true_peak = records
         .iter()
