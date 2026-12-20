@@ -16,6 +16,7 @@ test("only the daemon gets credentials and the repo-specific namespace", () => {
     Github_Token: "ambient",
     GH_TOKEN: "ambient-gh",
     MISE_GITHUB_TOKEN: "ambient-mise",
+    GIT_SSH_COMMAND: "fixture-deploy-key-path",
     SCCACHE_GHA_VERSION: "foreign",
     SCCACHE_GHA_RW_MODE: "READ_WRITE",
     SCCACHE_BUCKET: "unwanted",
@@ -33,7 +34,13 @@ test("only the daemon gets credentials and the repo-specific namespace", () => {
     assert.equal(key in read.local, false);
   }
   assert.equal("SCCACHE_BUCKET" in read.remote, false);
-  for (const key of ["INPUT_GITHUB-TOKEN", "Github_Token", "GH_TOKEN", "MISE_GITHUB_TOKEN"]) {
+  for (const key of [
+    "INPUT_GITHUB-TOKEN",
+    "Github_Token",
+    "GH_TOKEN",
+    "MISE_GITHUB_TOKEN",
+    "GIT_SSH_COMMAND",
+  ]) {
     assert.equal(key in read.local, false);
     assert.equal(key in read.remote, false);
   }
@@ -145,6 +152,7 @@ test("existing Full CI compiler cache write mode executes on exact main only", (
     assert.ok(start.includes("await startCompilerCache({ core, exec, readOnly: false });"));
     const report = namedStep(text, "Report compiler cache results");
     assert.ok(report.includes(`if: always() && ${guard}`));
+    assert.ok(report.includes("continue-on-error: true"));
     assert.doesNotMatch(
       text,
       /mozilla-actions\/sccache-action|jdx\/mise-action|mise (?:trust|install)/,
@@ -186,6 +194,7 @@ test("all runners share one standard mise setup and only main verify saves", () 
   assert.ok(namedStep(pr, "Set up mise").includes("'--locked rust' || '--locked rust sccache'"));
   assert.doesNotMatch(namedStep(pr, "Set up mise"), /continue-on-error/);
   assert.ok(namedStep(pr, "Start compiler cache").includes("continue-on-error: true"));
+  assert.doesNotMatch(namedStep(pr, "Report compiler cache results"), /continue-on-error/);
   assert.doesNotMatch(pr, /ACTIONS_RUNTIME_TOKEN|readOnly: false/);
   assert.ok(namedStep(daily, "Set up mise").includes("install_args: --locked node"));
 });

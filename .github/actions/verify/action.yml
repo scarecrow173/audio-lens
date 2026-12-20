@@ -162,6 +162,7 @@ runs:
       run: mise run check-cli-headless
 
     - name: Report compiler cache results
+      continue-on-error: true
       if: always() && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.sccache_disable != '1'
       env:
         AUDIO_LENS_COMPILER_CACHE_MODE: ${{ steps.start-cache.outputs.mode }}

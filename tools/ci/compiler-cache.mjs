@@ -27,7 +27,7 @@ export function daemonEnvironments(env, home, readOnly = true) {
       name.startsWith("SCCACHE_") ||
       name.startsWith("ACTIONS_") ||
       name.startsWith("INPUT_") ||
-      ["GITHUB_TOKEN", "GH_TOKEN", "MISE_GITHUB_TOKEN"].includes(name)
+      ["GITHUB_TOKEN", "GH_TOKEN", "MISE_GITHUB_TOKEN", "GIT_SSH_COMMAND"].includes(name)
     ) {
       delete local[key];
     }
