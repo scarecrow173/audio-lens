@@ -155,6 +155,8 @@ pub struct DecoderProvenance {
 #[derive(Default)]
 pub struct IngestResult {
     pub audio: Option<DecodedAudio>,
+    /// Raw-to-presentation map for the selected MP4 audio track.
+    pub audio_presentation: Option<crate::presentation::AudioPresentationMap>,
     pub streams: Vec<StreamProbe>,
     pub container: &'static str,
     pub video: Option<VideoInfo>,

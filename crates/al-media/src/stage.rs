@@ -352,6 +352,7 @@ impl IngestStage {
             "container": container,
             "streams": mux.streams,
             "audio": audio_metadata,
+            "audio_presentation": mux.audio_presentation,
             "video": mux.video,
             "av_timing": mux.av_timing,
             "video_features": mux.video_features.as_ref().map(video_feature_summary),

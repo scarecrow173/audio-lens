@@ -16,14 +16,21 @@
 
 use std::io::Cursor;
 
+use ruviform_audio_core::SampleRate;
 use ruviform_media_core::{Fact, StreamId, StreamKind};
-use ruviform_media_io::{Decoder, Demuxer, Error, ErrorKind, Frame, Packet};
+use ruviform_media_io::{
+    AudioEditProjection, DecodedExtent, Decoder, Demuxer, Error, ErrorKind, Frame, IsobmffEditList,
+    IsobmffEditListEntry, IsobmffMediaHeaderFacts, IsobmffMovieFacts, IsobmffTrackFacts, Packet,
+    project_audio_edits,
+};
 
 use crate::decoder::{
     DecodeRequest, IngestResult, MediaDecoder, MediaProbe, NativeDecoder, Unavailable,
 };
 use crate::format::{MediaFormat, detect_format};
 use crate::metadata::{IntegrityObservation, MediaError, SampleFormat};
+use crate::mp4::{Mp4Facts, Mp4Track};
+use crate::presentation::{AudioPresentationMap, apply_audio_edit_projection};
 use crate::wav::DecodedAudio;
 
 /// The pinned Ruviform revision — recorded in provenance so manifests
@@ -201,17 +208,180 @@ fn decode_audio_native(
     Ok((samples, first_pts.unwrap_or(0)))
 }
 
+/// Canonical (f32) decode pipeline for compressed audio. Samples are
+/// interleaved into f64 storage without changing the exposed sample format.
+fn decode_audio_canonical(
+    demux: &mut RuvDemux,
+    stream: StreamId,
+    packets: Vec<Packet>,
+) -> Result<Vec<f64>, MediaError> {
+    let mut decoder = make_decoder(demux, stream)?;
+    let mut samples = Vec::new();
+    let collect = |frame: Frame, samples: &mut Vec<f64>| {
+        if let Frame::Audio(frame) = frame {
+            let buffer = frame.buffer();
+            for i in 0..buffer.frames() {
+                for c in 0..buffer.channels() {
+                    samples.push(f64::from(buffer.channel(c).map_or(0.0, |ch| ch[i])));
+                }
+            }
+        }
+    };
+    for packet in packets {
+        decoder.send_packet(packet).map_err(map_error)?;
+        while let Some(frame) = decoder.receive_frame().map_err(map_error)? {
+            collect(frame, &mut samples);
+        }
+    }
+    decoder.drain().map_err(map_error)?;
+    while let Some(frame) = decoder.receive_frame().map_err(map_error)? {
+        collect(frame, &mut samples);
+    }
+    Ok(samples)
+}
+
+#[derive(Clone, Copy)]
+enum AudioDecodePath {
+    Native,
+    Canonical,
+}
+
+fn decode_audio_with_path(
+    demux: &mut RuvDemux,
+    path: AudioDecodePath,
+    stream: StreamId,
+    packets: Vec<Packet>,
+) -> Result<Vec<f64>, MediaError> {
+    match path {
+        AudioDecodePath::Native => decode_audio_native(demux, stream, packets).map(|(s, _)| s),
+        AudioDecodePath::Canonical => decode_audio_canonical(demux, stream, packets),
+    }
+}
+
+fn without_codec_trim(packets: &[Packet]) -> Vec<Packet> {
+    packets
+        .iter()
+        .cloned()
+        .map(|mut packet| {
+            packet.trim_start = 0;
+            packet.trim_end = 0;
+            packet
+        })
+        .collect()
+}
+
+fn same_sample_bits(left: &[f64], right: &[f64]) -> bool {
+    left.len() == right.len()
+        && left
+            .iter()
+            .zip(right)
+            .all(|(left, right)| left.to_bits() == right.to_bits())
+}
+
+/// Measure the decoder's actual contiguous edge consumption by decoding
+/// the same packets once with trim declarations removed. The pinned
+/// decoder implementations either honor the packet trim pair or ignore
+/// it; partial or non-contiguous evidence stays unsupported rather than
+/// becoming a guessed `DecodedExtent`.
+fn measure_decoder_edge_trim(
+    untrimmed: &[f64],
+    delivered: &[f64],
+    channels: u16,
+    declared_front: u64,
+    declared_back: u64,
+) -> Result<(u64, u64), MediaError> {
+    let channels = usize::from(channels);
+    if channels == 0
+        || !untrimmed.len().is_multiple_of(channels)
+        || !delivered.len().is_multiple_of(channels)
+    {
+        return Err(MediaError::malformed(
+            "decoded PCM violates interleaved channel layout while measuring codec trim",
+        ));
+    }
+    if same_sample_bits(untrimmed, delivered) {
+        return Ok((0, 0));
+    }
+    let untrimmed_frames = (untrimmed.len() / channels) as u64;
+    let delivered_frames = (delivered.len() / channels) as u64;
+    let expected_raw = delivered_frames
+        .checked_add(declared_front)
+        .and_then(|frames| frames.checked_add(declared_back))
+        .ok_or_else(|| {
+            MediaError::input_unavailable(
+                "mp4 edit timing unsupported: measured raw frame count overflows",
+            )
+        })?;
+    if untrimmed_frames != expected_raw {
+        return Err(MediaError::input_unavailable(
+            "mp4 edit timing unsupported: decoder trim evidence is partial or inconsistent",
+        ));
+    }
+    let start = usize::try_from(declared_front)
+        .ok()
+        .and_then(|front| front.checked_mul(channels))
+        .ok_or_else(|| {
+            MediaError::input_unavailable(
+                "mp4 edit timing unsupported: measured front trim overflows",
+            )
+        })?;
+    let end = start.checked_add(delivered.len()).ok_or_else(|| {
+        MediaError::input_unavailable("mp4 edit timing unsupported: measured trim slice overflows")
+    })?;
+    if end <= untrimmed.len() && same_sample_bits(&untrimmed[start..end], delivered) {
+        return Ok((declared_front, declared_back));
+    }
+    Err(MediaError::input_unavailable(
+        "mp4 edit timing unsupported: decoder output is not a contiguous trimmed extent",
+    ))
+}
+
+/// Codec trim is contiguous edge evidence only when it is declared at
+/// the stream edges. Interior trim would leave non-contiguous delivered
+/// PCM, which `DecodedExtent` intentionally cannot represent.
+fn declared_packet_edge_trim(packets: &[Packet]) -> Result<(u64, u64), MediaError> {
+    let mut front = 0u64;
+    let mut back = 0u64;
+    for (position, packet) in packets.iter().enumerate() {
+        if packet.trim_start != 0 {
+            if position != 0 {
+                return Err(MediaError::input_unavailable(
+                    "mp4 edit timing unsupported: codec front trim is declared away from the stream edge",
+                ));
+            }
+            front = front.checked_add(packet.trim_start).ok_or_else(|| {
+                MediaError::input_unavailable(
+                    "mp4 edit timing unsupported: codec front trim overflows",
+                )
+            })?;
+        }
+        if packet.trim_end != 0 {
+            if position + 1 != packets.len() {
+                return Err(MediaError::input_unavailable(
+                    "mp4 edit timing unsupported: codec back trim is declared away from the stream edge",
+                ));
+            }
+            back = back.checked_add(packet.trim_end).ok_or_else(|| {
+                MediaError::input_unavailable(
+                    "mp4 edit timing unsupported: codec back trim overflows",
+                )
+            })?;
+        }
+    }
+    Ok((front, back))
+}
+
 /// Decode one audio stream of `source` through Ruviform. `requested`
 /// is a zero-based container position (`StreamFacts.index`), not a
 /// backend handle, container track id, language order, or audio-only
 /// array offset. `None` keeps the historical first-decodable-audio
-/// policy. Returns the `DecodedAudio` plus the selected container
-/// position for observation joins.
+/// policy. Returns the `DecodedAudio`, the selected container position,
+/// and measured codec edge trim for observation joins.
 fn ruviform_audio(
     format: MediaFormat,
     source: &[u8],
     requested: Option<u32>,
-) -> Result<(DecodedAudio, u32), MediaError> {
+) -> Result<(DecodedAudio, u32, u64, u64), MediaError> {
     let mut demux = open_demux(format, source)?;
     let (stream_id, index, info) = {
         let d = demux.as_demuxer();
@@ -261,6 +431,13 @@ fn ruviform_audio(
             Err(e) => return Err(map_error(e)),
         }
     }
+    let (declared_front, declared_back) = if matches!(format, MediaFormat::Mp4) {
+        declared_packet_edge_trim(&packets)?
+    } else {
+        (0, 0)
+    };
+    let untrimmed_packets =
+        ((declared_front, declared_back) != (0, 0)).then(|| without_codec_trim(&packets));
     // The non-destructive native path is used when the stream declares
     // a native audio encoding — PCM keeps its exact integer/f64 scale.
     // Codecs without a lossless native form (AAC: `native_format` is
@@ -271,51 +448,26 @@ fn ruviform_audio(
         Some(ruviform_media_io::CodecFormat::Audio(f)) => Some(*f),
         _ => None,
     };
-    let canonical = |demux: &mut RuvDemux,
-                     stream: StreamId,
-                     packets: Vec<Packet>|
-     -> Result<Vec<f64>, MediaError> {
-        let mut decoder = make_decoder(demux, stream)?;
-        let mut samples = Vec::new();
-        let collect = |frame: Frame, samples: &mut Vec<f64>| {
-            if let Frame::Audio(frame) = frame {
-                let buffer = frame.buffer();
-                for i in 0..buffer.frames() {
-                    for c in 0..buffer.channels() {
-                        samples.push(f64::from(buffer.channel(c).map_or(0.0, |ch| ch[i])));
-                    }
-                }
-            }
-        };
-        for packet in packets {
-            decoder.send_packet(packet).map_err(map_error)?;
-            while let Some(frame) = decoder.receive_frame().map_err(map_error)? {
-                collect(frame, &mut samples);
-            }
-        }
-        decoder.drain().map_err(map_error)?;
-        while let Some(frame) = decoder.receive_frame().map_err(map_error)? {
-            collect(frame, &mut samples);
-        }
-        Ok(samples)
-    };
-    let (samples, fmt, bits) = match native_fmt {
+    let (samples, fmt, bits, decode_path) = match native_fmt {
         Some(f) => match decode_audio_native(&mut demux, stream_id, packets.clone()) {
             Ok((samples, _first_pts)) if !samples.is_empty() => (
                 samples,
                 sample_format(f.sample_format),
                 f.sample_format.bits_per_sample(),
+                AudioDecodePath::Native,
             ),
             _ => (
-                canonical(&mut demux, stream_id, packets)?,
+                decode_audio_canonical(&mut demux, stream_id, packets)?,
                 SampleFormat::Float32,
                 32,
+                AudioDecodePath::Canonical,
             ),
         },
         None => (
-            canonical(&mut demux, stream_id, packets)?,
+            decode_audio_canonical(&mut demux, stream_id, packets)?,
             SampleFormat::Float32,
             32,
+            AudioDecodePath::Canonical,
         ),
     };
     if samples.is_empty() {
@@ -334,6 +486,19 @@ fn ruviform_audio(
             "Ruviform audio format lacks rate/channels",
         ));
     }
+    let (decoder_front, decoder_back) = if let Some(untrimmed_packets) = untrimmed_packets {
+        let untrimmed =
+            decode_audio_with_path(&mut demux, decode_path, stream_id, untrimmed_packets)?;
+        measure_decoder_edge_trim(
+            &untrimmed,
+            &samples,
+            channels,
+            declared_front,
+            declared_back,
+        )?
+    } else {
+        (0, 0)
+    };
     Ok((
         DecodedAudio {
             samples,
@@ -344,7 +509,127 @@ fn ruviform_audio(
             codec: codec_name(format, &info, fmt, bits),
         },
         index,
+        decoder_front,
+        decoder_back,
     ))
+}
+
+const MAX_PROJECTED_EDITS: usize = 4096;
+
+fn isobmff_track_facts(track: &Mp4Track) -> Result<IsobmffTrackFacts, MediaError> {
+    let handler: [u8; 4] = track
+        .handler
+        .as_bytes()
+        .try_into()
+        .map_err(|_| MediaError::malformed("mp4 handler is not a fourcc"))?;
+    let edit_list = track.edit_list.as_ref().map(|list| IsobmffEditList {
+        version: list.version,
+        entries: list
+            .entries
+            .iter()
+            .map(|entry| IsobmffEditListEntry {
+                segment_duration: entry.segment_duration_movie_ticks,
+                media_time: entry.media_time_ticks,
+                media_rate_integer: entry.media_rate_integer,
+                media_rate_fraction: entry.media_rate_fraction,
+            })
+            .collect(),
+    });
+    Ok(IsobmffTrackFacts {
+        index: track.track_index,
+        track_id: Fact::from_option(track.track_id),
+        handler: Fact::Known(handler),
+        media: Fact::Known(IsobmffMediaHeaderFacts {
+            version: 0,
+            timescale: track.timescale,
+            duration: track.duration_ticks,
+            language_packed: 0,
+            language: track.language.clone(),
+        }),
+        movie_duration: Fact::from_option(track.movie_duration_ticks),
+        codec: Fact::NotDeclared,
+        sample_entries: Fact::NotDeclared,
+        edit_list: Fact::from_option(edit_list),
+        sync_samples: Fact::NotDeclared,
+        sample_count: Fact::Known(track.sample_count),
+        sample_table: Fact::NotDeclared,
+    })
+}
+
+fn mp4_edit_projection(
+    audio: &DecodedAudio,
+    mp4: &Mp4Facts,
+    track_index: u32,
+    decoder_front: u64,
+    decoder_back: u64,
+) -> Result<AudioEditProjection, MediaError> {
+    let track = mp4
+        .tracks
+        .iter()
+        .find(|track| track.track_index == track_index)
+        .ok_or_else(|| {
+            MediaError::malformed(format!(
+                "selected Ruviform stream index {track_index} has no MP4 track facts"
+            ))
+        })?;
+    let movie_timescale = mp4.movie_timescale.ok_or_else(|| {
+        MediaError::input_unavailable(
+            "mp4 edit timing unsupported: movie timescale is not declared",
+        )
+    })?;
+    let movie = IsobmffMovieFacts {
+        version: 0,
+        timescale: movie_timescale,
+        duration: mp4.movie_duration_ticks.unwrap_or(0),
+    };
+    let track_facts = isobmff_track_facts(track)?;
+    let delivered_frames = audio.frames();
+    // `decoder_front`/`decoder_back` are measured decoder-consumed frames.
+    // They are never inferred from the edit list itself; that separation is
+    // what prevents a second container-side subtraction.
+    let raw_frames = delivered_frames
+        .checked_add(decoder_front)
+        .and_then(|frames| frames.checked_add(decoder_back))
+        .ok_or_else(|| {
+            MediaError::input_unavailable(format!(
+                "mp4 edit timing unsupported: raw frame count overflows for track {track_index}"
+            ))
+        })?;
+    let extent = DecodedExtent::new(raw_frames, decoder_front, decoder_back, delivered_frames)
+        .map_err(|error| {
+        MediaError::input_unavailable(format!(
+            "mp4 edit timing unsupported: invalid decoded extent for track {track_index}: {error}"
+        ))
+    })?;
+    let rate = SampleRate::new(audio.sample_rate).map_err(|error| {
+        MediaError::input_unavailable(format!(
+            "mp4 edit timing unsupported: invalid sample rate {} for track {track_index}: {error}",
+            audio.sample_rate
+        ))
+    })?;
+    project_audio_edits(&movie, &track_facts, rate, extent, MAX_PROJECTED_EDITS).map_err(
+        |error| {
+            MediaError::input_unavailable(format!(
+                "mp4 edit timing unsupported for track {track_index} (movie_timescale={movie_timescale}, media_timescale={}, media_duration={}, entries={}): {error}",
+                track.timescale,
+                track.duration_ticks,
+                track.edit_list
+                    .as_ref()
+                    .map_or(0, |list| list.entries.len())
+            ))
+        },
+    )
+}
+
+fn apply_mp4_edit_projection(
+    audio: &mut DecodedAudio,
+    mp4: &Mp4Facts,
+    track_index: u32,
+    decoder_front: u64,
+    decoder_back: u64,
+) -> Result<AudioPresentationMap, MediaError> {
+    let projection = mp4_edit_projection(audio, mp4, track_index, decoder_front, decoder_back)?;
+    apply_audio_edit_projection(audio, &projection)
 }
 
 fn unselected_audio_failure(explicit_selection: bool) -> Unavailable {
@@ -469,8 +754,29 @@ impl MediaDecoder for RuviformDecoder {
             .map(|s| s.stream);
         let requested_audio_stream = request.audio_stream.or(first_audio_stream);
         let mut selected_audio = requested_audio_stream;
-        match ruviform_audio(probe.format, source, request.audio_stream) {
-            Ok((audio, index)) => {
+        let decoded_audio = ruviform_audio(probe.format, source, request.audio_stream).and_then(
+            |(mut audio, index, decoder_front, decoder_back)| {
+                let presentation =
+                    if let (MediaFormat::Mp4, Some(mp4)) = (probe.format, result.mp4.as_ref()) {
+                        Some(apply_mp4_edit_projection(
+                            &mut audio,
+                            mp4,
+                            index,
+                            decoder_front,
+                            decoder_back,
+                        )?)
+                    } else {
+                        None
+                    };
+                Ok::<(DecodedAudio, u32, Option<AudioPresentationMap>), MediaError>((
+                    audio,
+                    index,
+                    presentation,
+                ))
+            },
+        );
+        match decoded_audio {
+            Ok((audio, index, presentation)) => {
                 if let Some(requested) = request.audio_stream
                     && requested != index
                 {
@@ -489,33 +795,7 @@ impl MediaDecoder for RuviformDecoder {
                 };
                 let audio_stream = Some(stream.stream);
                 selected_audio = audio_stream;
-                // MP4 edit lists: `elst` media_time is the media start
-                // offset (e.g. AAC encoder delay). Ruviform decoders
-                // leave it unapplied, so the AudioLens observation
-                // contract applies it here — the same media-time →
-                // sample-rate conversion the old fallback used.
-                let mut audio = audio;
-                if let (MediaFormat::Mp4, Some(mp4)) = (probe.format, result.mp4.as_ref())
-                    && let Some(track) = mp4.tracks.iter().find(|t| t.track_index == index)
-                {
-                    let timescale = u64::from(track.timescale).max(1);
-                    let offset = track
-                        .edit_media_time_ticks
-                        .unwrap_or(0)
-                        .min(track.duration_ticks);
-                    let rate = u64::from(audio.sample_rate);
-                    let front = offset * rate / timescale;
-                    let playable = (track.duration_ticks - offset) * rate / timescale;
-                    let ch = usize::from(audio.channels);
-                    let start = (front as usize) * ch;
-                    let len = (playable as usize) * ch;
-                    if start < audio.samples.len() {
-                        audio.samples.drain(..start);
-                    } else {
-                        audio.samples.clear();
-                    }
-                    audio.samples.truncate(len);
-                }
+                result.audio_presentation = presentation;
                 result.audio = Some(audio);
                 result
                     .provenance
@@ -733,6 +1013,61 @@ mod tests {
         let audio = result.audio.expect("audio decoded");
         assert_eq!(audio.samples, vec![0.0, 100.0, -200.0, 300.0]);
         assert_eq!(audio.sample_format, SampleFormat::PcmS16);
+    }
+
+    fn trim_packet(index: u64, trim_start: u64, trim_end: u64) -> Packet {
+        Packet {
+            stream: StreamId(0),
+            index,
+            pts: None,
+            dts: None,
+            duration: Some(1024),
+            trim_start,
+            trim_end,
+            flags: ruviform_media_io::PacketFlags::NONE,
+            data: Vec::new(),
+        }
+    }
+
+    #[test]
+    fn codec_edge_trim_is_declared_only_at_stream_edges() {
+        let packets = vec![trim_packet(0, 1024, 0), trim_packet(1, 0, 288)];
+        assert_eq!(declared_packet_edge_trim(&packets).unwrap(), (1024, 288));
+        assert_eq!(
+            declared_packet_edge_trim(&[trim_packet(0, 1024, 288)]).unwrap(),
+            (1024, 288)
+        );
+    }
+
+    #[test]
+    fn interior_codec_trim_is_not_misrepresented_as_a_contiguous_extent() {
+        let interior_front = vec![trim_packet(0, 0, 0), trim_packet(1, 1024, 0)];
+        let interior_back = vec![trim_packet(0, 0, 288), trim_packet(1, 0, 0)];
+        assert!(declared_packet_edge_trim(&interior_front).is_err());
+        assert!(declared_packet_edge_trim(&interior_back).is_err());
+    }
+
+    #[test]
+    fn decoder_trim_measurement_accepts_only_verified_edge_slices() {
+        let untrimmed = vec![0.0, 1.0, 2.0, 3.0, 4.0];
+        let delivered = vec![1.0, 2.0, 3.0];
+        assert_eq!(
+            measure_decoder_edge_trim(&untrimmed, &delivered, 1, 1, 1).unwrap(),
+            (1, 1)
+        );
+        assert_eq!(
+            measure_decoder_edge_trim(&untrimmed, &untrimmed, 1, 1, 1).unwrap(),
+            (0, 0)
+        );
+    }
+
+    #[test]
+    fn decoder_trim_measurement_rejects_partial_or_noncontiguous_evidence() {
+        let untrimmed = vec![0.0, 1.0, 2.0, 3.0, 4.0];
+        let wrong_content = vec![9.0, 2.0, 3.0];
+        let partial_length = vec![1.0, 2.0, 3.0, 4.0];
+        assert!(measure_decoder_edge_trim(&untrimmed, &wrong_content, 1, 1, 1).is_err());
+        assert!(measure_decoder_edge_trim(&untrimmed, &partial_length, 1, 1, 1).is_err());
     }
 
     #[test]
