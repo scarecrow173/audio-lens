@@ -1,4 +1,4 @@
-// Check the unified tracker ingress, original evidence modes, and pinned CI implementation.
+// Verify the single shared CI issue writer and the independent Daily scheduler.
 // Usage:
 //   node tools/check-ci-tracker-workflows.mjs           repo root を検査
 //   node tools/check-ci-tracker-workflows.mjs <root>    任意 root を検査(負例 fixture 用)
@@ -7,8 +7,10 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 
-// 共有実装の正本 pin。更新は全 workflow + この定数を同時に行う。
+// Daily still consumes the pinned Ruviform implementation.
 const SHARED_CI_REF = "eed590e0a3837e61c943d9de1d3efcfd7df32cb0";
+
+const TRACK_CI = "scarecrow173/actions/actions/track-ci@a4095aaad315b56347d6843be5e82d00d9d62a8f";
 
 const ROOT = resolve(process.argv[2] ?? ".");
 const WF = join(ROOT, ".github", "workflows");
@@ -147,136 +149,51 @@ if (tracker) {
   check(/^permissions:\s*\{\}\s*$/m.test(tracker.text), `${TRACKER}: expected permissions: {}`);
 
   const jobs = jobBlocks(tracker.lines);
+  check(jobs?.size === 1 && jobs.has("track"), `${TRACKER}: expected one tracker writer`);
+  const block = jobs?.get("track") ?? [];
+  const body = blockText(block.filter((line) => !line.trimStart().startsWith("#")));
+  const guard = `${TRACK_GUARD} || ${RECONCILE_GUARD}`;
   check(
-    jobs?.size === 3 && jobs.has("track") && jobs.has("reconcile") && jobs.has("shadow"),
-    `${TRACKER}: expected only track, reconcile, and read-only shadow jobs`,
-  );
-  for (const [name, guard] of [
-    ["track", TRACK_GUARD],
-    ["reconcile", RECONCILE_GUARD],
-  ]) {
-    const block = jobs?.get(name);
-    if (!block) continue;
-    const guards = block.filter((line) => /^ {4}if:/.test(line));
-    check(
-      guards.length === 1 && guards[0] === `    if: ${guard}`,
-      `${TRACKER}: ${name} job guard mismatch`,
-    );
-    check(sharedCheckoutRef(block) === SHARED_CI_REF, `${TRACKER}: ${name} shared pin mismatch`);
-    check(
-      block.filter(
-        (line) =>
-          !line.trimStart().startsWith("#") && /\btools\/ci\/tracker\.mjs(?:\s|$)/.test(line),
-      ).length === 1,
-      `${TRACKER}: ${name} must invoke exactly one tracker`,
-    );
-  }
-  const sb = blockText(jobs?.get("shadow"));
-  check(
-    sb.split("\n").filter((line) => /^ {4}if:/.test(line)).join("\n") ===
-      "    if: github.event_name == 'workflow_run' || github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch))",
-    `${TRACKER}: shadow event guard mismatch`,
-  );
-  const shadowPermissions = sb.match(/^ {4}permissions:\s*\n((?: {6}[^\n]*\n?)*)/m)?.[1]?.trim();
-  check(
-    shadowPermissions === "contents: read\n      actions: read\n      issues: read",
-    `${TRACKER}: shadow must have read-only permissions`,
+    block.filter((line) => /^ {4}if:/.test(line)).join("\n") === `    if: ${guard}`,
+    `${TRACKER}: default-branch/manual or event guard changed`,
   );
   check(
-    sb.includes("uses: scarecrow173/actions/actions/track-ci@a4095aaad315b56347d6843be5e82d00d9d62a8f") &&
-      sb.includes("dry-run: 'true'") &&
-      sb.includes("ci-issue-tracker-shadow-report-attempt-") &&
-      !sb.includes("secrets.") &&
-      !sb.includes("tools/ci/tracker.mjs"),
-    `${TRACKER}: shadow must use pinned shared tracker with dry-run and distinct artifact`,
+    body.match(/^ {4}permissions:\n((?: {6}[^\n]*\n?)*)/m)?.[1]?.trim() ===
+      "contents: read\n      actions: read\n      issues: write",
+    `${TRACKER}: expected only contents:read, actions:read and issues:write`,
   );
-
-  const tb = jobs?.get("track");
-  if (tb) {
-    const tt = blockText(tb);
-    const permissions = tt.match(/^ {4}permissions:\s*\n((?: {6}[^\n]*\n?)*)/m)?.[1]?.trim();
-    check(
-      permissions === "contents: read\n      actions: read\n      issues: write",
-      `${TRACKER}: track permissions mismatch`,
-    );
-    // biome-ignore lint/suspicious/noTemplateCurlyInString: match a literal GitHub expression
-    check(
-      tt.includes("ref: ${{ github.sha }}"),
-      `${TRACKER}: track checkout must use the default-branch workflow SHA`,
-    );
-    check(
-      /^ {10}TRACKER_EVENT_PATH:\s*\$\{\{ github\.event_path \}\}$/m.test(tt),
-      `${TRACKER}: event payload absent`,
-    );
-    check(
-      !tt.includes("tools/ci/tracker.mjs --reconcile"),
-      `${TRACKER}: track event uses reconciliation mode`,
-    );
-    check(
-      (tt.match(/persist-credentials:\s*false/g) ?? []).length >= 2,
-      `${TRACKER}: track checkout credentials must not persist`,
-    );
-  }
-  const rb = jobs?.get("reconcile");
-  if (rb) {
-    const jt = blockText(rb);
-    check(/^\s*timeout-minutes:\s*15\s*$/m.test(jt), `${TRACKER}: timeout-minutes: 15 が無い`);
-
-    const perm = rb.join("\n").match(/^ {4}permissions:\s*\n((?: {6}[^\n]*\n?)*)/m);
-    check(!!perm, `${TRACKER}: job permissions が無い`);
-    if (perm) {
-      const keys = [...perm[1].matchAll(/^ {6}([a-z_-]+):/gm)].map((m) => m[1]).sort();
-      check(
-        keys.length === 3 &&
-          keys.includes("actions") &&
-          keys.includes("contents") &&
-          keys.includes("issues"),
-        `${TRACKER}: job permissions が contents:read/actions:read/issues:write のみでない(actual: ${keys.join(", ")})`,
-      );
-      check(/ {6}contents:\s*read/.test(perm[1]), `${TRACKER}: contents: read が無い`);
-      check(/ {6}actions:\s*read/.test(perm[1]), `${TRACKER}: actions: read が無い`);
-      check(/ {6}issues:\s*write/.test(perm[1]), `${TRACKER}: issues: write が無い`);
-    }
-
-    check(
-      // biome-ignore lint/suspicious/noTemplateCurlyInString: GitHub 式 ${...} をそのまま含む照合対象リテラル。template literal 化すると JS の式展開対象になり検査意味が壊れるため通常文字列を維持する
-      jt.includes("ref: ${{ github.event.repository.default_branch || 'main' }}"),
-      `${TRACKER}: 自 repo checkout が default branch 式 pin でない`,
-    );
-    check(
-      // biome-ignore lint/suspicious/noTemplateCurlyInString: GitHub 式 ${...} をそのまま含む照合対象リテラル。template literal 化すると JS の式展開対象になり検査意味が壊れるため通常文字列を維持する
-      jt.includes("ssh-key: ${{ secrets.RUVIFORM_DEPLOY_KEY }}"),
-      `${TRACKER}: 共有 checkout が RUVIFORM_DEPLOY_KEY を使っていない`,
-    );
-    check(
-      (jt.match(/persist-credentials:\s*false/g) ?? []).length >= 2,
-      `${TRACKER}: 各 checkout の persist-credentials: false が不足`,
-    );
-
-    const selfIdx = rb.findIndex((l) => l.includes("node --test .ci-shared/ruviform/ci/tracker/"));
-    const runIdx = rb.findIndex((l) => l.includes("tools/ci/tracker.mjs --reconcile"));
-    check(runIdx !== -1, `${TRACKER}: tools/ci/tracker.mjs --reconcile 実行が無い`);
-    check(
-      selfIdx !== -1 && runIdx !== -1 && selfIdx < runIdx,
-      `${TRACKER}: self-test(node --test ci/tracker)が実行 step より前に無い`,
-    );
-    check(
-      runIdx !== -1 && rb[runIdx].includes("--report ci-issue-tracker-report.json"),
-      `${TRACKER}: --report ci-issue-tracker-report.json が無い`,
-    );
-    check(
-      rb.some((l) => /GH_TOKEN:\s*\$\{\{\s*secrets\.GITHUB_TOKEN\s*\}\}/.test(l)),
-      `${TRACKER}: GH_TOKEN env が無い`,
-    );
-    check(
-      jt.includes("actions/upload-artifact") && jt.includes("if: always()"),
-      `${TRACKER}: if: always() の report upload が無い`,
-    );
-  }
-
+  const uses = [...body.matchAll(/^ {8}uses: (\S+)$/gm)].map((m) => m[1]);
   check(
-    !rb?.some((line) => /^\s*TRACKER_EVENT_PATH\s*:/.test(line)),
-    `${TRACKER}: reconciliation must not read an event payload`,
+    uses.join("\n") ===
+      ["actions/checkout@v7.0.1", TRACK_CI, "actions/upload-artifact@v4"].join("\n"),
+    `${TRACKER}: unexpected action, tracker pin, or extra writer`,
+  );
+  check(
+    /^ {10}ref: \$\{\{ github\.sha \}\}$/m.test(body) &&
+      /^ {10}persist-credentials: false$/m.test(body) &&
+      !/secrets\.|tools\/ci\/tracker\.mjs/.test(body),
+    `${TRACKER}: must read trusted configuration without persisted or cross-repo credentials`,
+  );
+  const input = (key, value) => body.split("\n").includes(`          ${key}: ${value}`);
+  check(
+    input("workflow-name", "ci") &&
+      input("issue-subject", "Full CI") &&
+      input("issue-label", "ci-failure") &&
+      input("allowed-events", "workflow_dispatch,push") &&
+      input("dry-run", "'false'") &&
+      input("history-policy", `'{"frontier":"native-failure"}'`) &&
+      /^ {10}profile: \$\{\{ steps\.config\.outputs\.profile \}\}$/m.test(body) &&
+      body.includes("jq -ce . .github/ci/track-ci-profile.json"),
+    `${TRACKER}: shared writer scope/profile/history-policy changed`,
+  );
+  check(
+    /^ {4}timeout-minutes: 15$/m.test(body) &&
+      body.includes(
+        "github.event_name == 'workflow_run' && 'ci-issue-tracker-report' || 'ci-issue-tracker-reconcile-report'",
+      ) &&
+      body.includes("runner.temp }}/ci-issue-tracker-report.json") &&
+      input("if-no-files-found", "error"),
+    `${TRACKER}: timeout or historical report routing changed`,
   );
 }
 
