@@ -11,7 +11,7 @@ name: ci
 #
 # Full CI の判定に別の集約ジョブは使わない。Daily/Tracker は Jobs API
 # で対象 SHA・試行・全 OS-L1 ジョブと checkout 証明を確認する。
-# `gui-real` は実 Window を動かさないため、常に NotRun の証跡のみ。
+# 実 Window は対象外。Linux GPUI レーンに明示的な NotRun を記録する。
 # 手動では expected_sha を省略できる。どの場合も実 HEAD と event SHA を照合し、
 # expected_sha を指定した場合はその値とも照合する。Daily は判定 SHA を必ず渡す。
 #
@@ -61,23 +61,6 @@ env:
   CARGO_INCREMENTAL: "0"
 
 jobs:
-  # SHA が違う run は下流の実行前に失敗させる。
-  expected-sha:
-    name: expected-sha
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout repository (dispatch SHA guard)
-        uses: actions/checkout@v7.0.1
-        with:
-          ref: ${{ github.sha }}
-
-      - name: Verify actual checkout SHA (v2)
-        uses: scarecrow173/actions/actions/verify-checkout@5ba588fb775872704349a9bc9fa64fa353f0e487
-        with:
-          event-sha: ${{ github.sha }}
-          expected-sha: ${{ inputs.expected_sha }}
-          expected-required: 'false'
-
   # secret は job `if:` で参照できないため、preflight job で access
   # mode を解決して output 経由で下流へ渡す(consumer-verify と同型)。
   ruviform-access:
@@ -109,7 +92,6 @@ jobs:
   # check-ci-workflow hook が ci.yml の構造契約を検査する。
   hygiene:
     name: hygiene
-    needs: [expected-sha]
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -117,7 +99,7 @@ jobs:
         with:
           ref: ${{ github.sha }}
 
-      - name: Verify actual checkout SHA (v2)
+      - name: Verify actual checkout SHA (v3)
         uses: scarecrow173/actions/actions/verify-checkout@5ba588fb775872704349a9bc9fa64fa353f0e487
         with:
           event-sha: ${{ github.sha }}
@@ -140,12 +122,11 @@ jobs:
   # Rust 本体 + Golden/LFS/Export + CLI headless lane。step 本体は
   # .github/actions/verify (composite)が ubuntu/windows legs と
   # verify-macos の macOS leg で共有する単一定義。
-  # expected-sha(判定 SHA 不一致)・ruviform-access(依存解決不能)
-  # 失敗時は skip し、Daily/Tracker は検証済みとは扱わない。
+  # 各レーンは実際の checkout を検証してから本体を実行する。
   verify:
     name: verify (${{ matrix.os }})
-    needs: [ruviform-access, expected-sha]
-    if: ${{ !cancelled() && needs.ruviform-access.result == 'success' && needs.expected-sha.result == 'success' }}
+    needs: [ruviform-access]
+    if: ${{ !cancelled() && needs.ruviform-access.result == 'success' }}
     runs-on: ${{ matrix.os }}
     strategy:
       # 片 OS の失敗で他 OS の結果を消さない。
@@ -163,7 +144,7 @@ jobs:
           ref: ${{ github.sha }}
           lfs: true
 
-      - name: Verify actual checkout SHA (v2)
+      - name: Verify actual checkout SHA (v3)
         uses: scarecrow173/actions/actions/verify-checkout@5ba588fb775872704349a9bc9fa64fa353f0e487
         with:
           event-sha: ${{ github.sha }}
@@ -182,8 +163,8 @@ jobs:
   # verify の macOS leg。ほかの OS と同じ composite を実行する。
   verify-macos:
     name: verify (macos-latest)
-    needs: [ruviform-access, expected-sha]
-    if: ${{ !cancelled() && needs.ruviform-access.result == 'success' && needs.expected-sha.result == 'success' }}
+    needs: [ruviform-access]
+    if: ${{ !cancelled() && needs.ruviform-access.result == 'success' }}
     runs-on: macos-latest
     outputs:
       resolved_sha: ${{ steps.lane.outputs.resolved_sha }}
@@ -194,7 +175,7 @@ jobs:
           ref: ${{ github.sha }}
           lfs: true
 
-      - name: Verify actual checkout SHA (v2)
+      - name: Verify actual checkout SHA (v3)
         uses: scarecrow173/actions/actions/verify-checkout@5ba588fb775872704349a9bc9fa64fa353f0e487
         with:
           event-sha: ${{ github.sha }}
@@ -216,8 +197,8 @@ jobs:
   # UI integration smoke の受け皿でもある)。
   ui-verify:
     name: ui-verify (${{ matrix.os }})
-    needs: [ruviform-access, expected-sha]
-    if: ${{ !cancelled() && needs.ruviform-access.result == 'success' && needs.expected-sha.result == 'success' }}
+    needs: [ruviform-access]
+    if: ${{ !cancelled() && needs.ruviform-access.result == 'success' }}
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -231,7 +212,7 @@ jobs:
         with:
           ref: ${{ github.sha }}
 
-      - name: Verify actual checkout SHA (v2)
+      - name: Verify actual checkout SHA (v3)
         uses: scarecrow173/actions/actions/verify-checkout@5ba588fb775872704349a9bc9fa64fa353f0e487
         with:
           event-sha: ${{ github.sha }}
@@ -249,8 +230,8 @@ jobs:
   # ui-verify の macOS OS-L1 leg。
   ui-verify-macos:
     name: ui-verify (macos-latest)
-    needs: [ruviform-access, expected-sha]
-    if: ${{ !cancelled() && needs.ruviform-access.result == 'success' && needs.expected-sha.result == 'success' }}
+    needs: [ruviform-access]
+    if: ${{ !cancelled() && needs.ruviform-access.result == 'success' }}
     runs-on: macos-latest
     outputs:
       resolved_sha: ${{ steps.lane.outputs.resolved_sha }}
@@ -260,7 +241,7 @@ jobs:
         with:
           ref: ${{ github.sha }}
 
-      - name: Verify actual checkout SHA (v2)
+      - name: Verify actual checkout SHA (v3)
         uses: scarecrow173/actions/actions/verify-checkout@5ba588fb775872704349a9bc9fa64fa353f0e487
         with:
           event-sha: ${{ github.sha }}
@@ -280,13 +261,13 @@ jobs:
   # `build-ui-gpui` は3OSで実行し、`lint-ui-gpui` はLinuxに集約する
   # headless 検証 — `gpui-test` は OS surface を stub する
   # test platform であり、実 OS Window 操作(GUI-L2)は
-  # gui-real lane の not_run が担う。ubuntu は GPUI の
+  # 対象外として記録する。ubuntu は GPUI の
   # Linux build/runtime deps(X11/Wayland/fontconfig/Vulkan/
   # lavapipe)が必要(ruviform ui-gpui-verify と同一構成)。
   gpui-verify:
     name: gpui-verify (${{ matrix.os }})
-    needs: [ruviform-access, expected-sha]
-    if: ${{ !cancelled() && needs.ruviform-access.result == 'success' && needs.expected-sha.result == 'success' }}
+    needs: [ruviform-access]
+    if: ${{ !cancelled() && needs.ruviform-access.result == 'success' }}
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -300,7 +281,7 @@ jobs:
         with:
           ref: ${{ github.sha }}
 
-      - name: Verify actual checkout SHA (v2)
+      - name: Verify actual checkout SHA (v3)
         uses: scarecrow173/actions/actions/verify-checkout@5ba588fb775872704349a9bc9fa64fa353f0e487
         with:
           event-sha: ${{ github.sha }}
@@ -316,11 +297,15 @@ jobs:
           deploy_key: ${{ secrets.RUVIFORM_DEPLOY_KEY }}
           sccache_disable: ${{ vars.CI_SCCACHE_DISABLE }}
 
+      - name: Record real-GUI gate as not run
+        if: always() && matrix.os == 'ubuntu-latest'
+        run: echo 'Real GUI (interactive desktop) = NotRun' >> "$GITHUB_STEP_SUMMARY"
+
   # gpui-verify の macOS OS-L1 leg。
   gpui-verify-macos:
     name: gpui-verify (macos-latest)
-    needs: [ruviform-access, expected-sha]
-    if: ${{ !cancelled() && needs.ruviform-access.result == 'success' && needs.expected-sha.result == 'success' }}
+    needs: [ruviform-access]
+    if: ${{ !cancelled() && needs.ruviform-access.result == 'success' }}
     runs-on: macos-latest
     outputs:
       resolved_sha: ${{ steps.lane.outputs.resolved_sha }}
@@ -330,7 +315,7 @@ jobs:
         with:
           ref: ${{ github.sha }}
 
-      - name: Verify actual checkout SHA (v2)
+      - name: Verify actual checkout SHA (v3)
         uses: scarecrow173/actions/actions/verify-checkout@5ba588fb775872704349a9bc9fa64fa353f0e487
         with:
           event-sha: ${{ github.sha }}
@@ -345,30 +330,3 @@ jobs:
           access_mode: ${{ needs.ruviform-access.outputs.mode }}
           deploy_key: ${{ secrets.RUVIFORM_DEPLOY_KEY }}
           sccache_disable: ${{ vars.CI_SCCACHE_DISABLE }}
-
-  # 実 Window/OS 自動試験の placeholder。Ruviform の RealOsGuiTest
-  # runner は pin cbcc8343 で接続済み(audio-lens#219 の
-  # `al-gui-real-scenario` lane)だが、実 OS window を開く検証は
-  # interactive desktop session 前提の opt-in 実行
-  # (`mise run test-ui-gpui-real`)であり、headless/非対話の CI
-  # runner では実行できない。本 run では検証範囲外であることを
-  # not-run の証拠として常時記録する(headless/ui-verify を実
-  # GUI 検証の代用としない)。macOS/Linux の GUI-L2 は Deferred。
-  gui-real:
-    name: gui-real
-    runs-on: ubuntu-latest
-    outputs:
-      status: ${{ steps.result.outputs.status }}
-    steps:
-      - name: Record real-GUI gate as not run
-        id: result
-        run: |
-          set -uo pipefail
-          {
-            echo "## gui-real — 実 GUI 回帰 gate: not run"
-            echo ""
-            echo "| lane | OS | feature | ruviform resolved SHA | 結果 | 備考 |"
-            echo "|---|---|---|---|---|---|"
-            echo "| gui-real | - | 実 Window/OS 自動試験 | - | not run | runner は pin cbcc8343 で接続済み。opt-in/interactive session 実走待ち(<code>mise run test-ui-gpui-real</code>)。macOS/Linux は Deferred |"
-          } >> "$GITHUB_STEP_SUMMARY"
-          echo "status=not_run" >> "$GITHUB_OUTPUT"

@@ -7,15 +7,8 @@
 // - trigger: workflow_dispatch のみ(Issue #147/#158 最終段階で
 //   pull_request/push を撤去。schedule/workflow_run 等他 trigger も
 //   持たない)。手動 dispatch の inputs.expected_sha は省略可能。
-// - job 集合は固定: expected-sha, ruviform-access, hygiene,
-//   verify, verify-macos, ui-verify, ui-verify-macos,
-//   gpui-verify, gpui-verify-macos, gui-real。集約ジョブは追加しない。
-// - lane jobs は needs: [ruviform-access, expected-sha] で
-//   両 preflight の success を `if:` に課す(常時実行)。
-// - expected-sha job は全 run で実 HEAD と github.sha を無条件照合し、
-//   expected_sha が指定された場合はその値とも照合する
-//   (github.event_name を参照する if: を持たない)。
-// - 実際に checkout する各 job は Full CI SHA 証明 step を実行する。
+// - Full CI は hygiene と 3 OS の各 checkout で対象 SHA を照合する。
+// - GPUI Linux は実 GUI 未測定を Jobs API に明示する。
 // - 選択実行機構の残滓(impact job/classify-impact/
 //   CI_IMPACT_SELECTIVE/期待集合 not_applicable/macos-summary)は
 //   存在してはならない。
@@ -207,7 +200,6 @@ const jobs = jobBlocks();
 check(!!jobs, "`jobs:` ブロックが解析できない");
 
 const EXPECTED_JOBS = [
-  "expected-sha",
   "ruviform-access",
   "hygiene",
   "verify",
@@ -216,7 +208,6 @@ const EXPECTED_JOBS = [
   "ui-verify-macos",
   "gpui-verify",
   "gpui-verify-macos",
-  "gui-real",
 ];
 
 if (jobs) {
@@ -226,7 +217,7 @@ if (jobs) {
     `job 集合が契約と一致しない(actual: ${actual.join(", ")})`,
   );
 
-  // lane jobs: needs [ruviform-access, expected-sha] + success if:
+  // lane jobs require successful access mode selection
   const LANES = [
     "verify",
     "verify-macos",
@@ -250,23 +241,18 @@ if (jobs) {
     );
     const needs = jobNeeds(block);
     check(
-      !!needs &&
-        needs.length === 2 &&
-        needs.includes("ruviform-access") &&
-        needs.includes("expected-sha"),
-      `job ${lane}: needs が [ruviform-access, expected-sha] でない(actual: ${needs ? needs.join(",") : "none"})`,
+      !!needs && needs.length === 1 && needs[0] === "ruviform-access",
+      `job ${lane}: needs が [ruviform-access] でない(actual: ${needs ? needs.join(",") : "none"})`,
     );
     const ifLine = blockText(block).match(/^\s*if:\s*(.+)$/m);
     check(
-      !!ifLine &&
-        ifLine[1].includes("needs.ruviform-access.result == 'success'") &&
-        ifLine[1].includes("needs.expected-sha.result == 'success'"),
-      `job ${lane}: if: が両 preflight の success を要求していない`,
+      ifLine?.[1].trim() === `\${{ !cancelled() && needs.ruviform-access.result == 'success' }}`,
+      `job ${lane}: if: がruviform-access の success を要求していない`,
     );
   }
 
   // Jobs API が同じ名前を要求する。途中の gate や continue-on-error で証明を偽らない。
-  for (const name of ["expected-sha", "hygiene", ...LANES]) {
+  for (const name of ["hygiene", ...LANES]) {
     const block = jobs.get(name);
     if (!block) continue;
     const b = blockText(block);
@@ -294,29 +280,23 @@ if (jobs) {
     );
   }
 
-  // hygiene: expected-sha を needs(prek --all-files は既存維持)
+  // Hygiene remains independent of dependency availability.
   const hy = jobs.get("hygiene");
   if (hy) {
-    const needs = jobNeeds(hy);
-    check(
-      !!needs && needs.length === 1 && needs[0] === "expected-sha",
-      `job hygiene: needs が [expected-sha] でない(actual: ${needs ? needs.join(",") : "none"})`,
-    );
+    check(!/^ {4}needs:/m.test(blockText(hy)), "hygiene must remain independent");
     check(
       blockText(hy).includes("prek run --all-files"),
       "job hygiene: prek run --all-files step が無い",
     );
   }
 
-  // gui-real: not_run 証跡の維持
-  const gr = jobs.get("gui-real");
-  if (gr) {
-    check(
-      blockText(gr).includes(`- name: ${GUI_NOT_RUN_STEP}`) &&
-        blockText(gr).includes("status=not_run"),
-      "job gui-real: not_run 証跡出力が無い",
-    );
-  }
+  const gpui = blockText(jobs.get("gpui-verify") ?? []);
+  const guiMarker = [
+    `      - name: ${GUI_NOT_RUN_STEP}`,
+    "        if: always() && matrix.os == 'ubuntu-latest'",
+    "        run: echo 'Real GUI (interactive desktop) = NotRun' >> \"$GITHUB_STEP_SUMMARY\"",
+  ].join("\n");
+  check(gpui.includes(guiMarker), "Linux GPUI: explicit NotRun marker is required");
 }
 
 // --- CI/Composite Action の実行OS分担契約 ----------------------------

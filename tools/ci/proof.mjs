@@ -1,31 +1,35 @@
 // This is used by the existing Daily and Tracker, not a new Actions job.
-export const CHECKOUT_STEP = "Verify actual checkout SHA (v2)";
+export const CHECKOUT_STEP = "Verify actual checkout SHA (v3)";
+export const V2_CHECKOUT_STEP = "Verify actual checkout SHA (v2)";
 export const PREVIOUS_CHECKOUT_STEP = "Verify actual checkout SHA (v1)";
 export const GUI_NOT_RUN_STEP = "Record real-GUI gate as not run";
 const OPERATING_SYSTEMS = ["ubuntu-latest", "windows-latest", "macos-latest"];
 export const CHECKOUT_JOBS = [
-  "expected-sha",
   "hygiene",
   ...["verify", "ui-verify", "gpui-verify"].flatMap((lane) =>
     OPERATING_SYSTEMS.map((os) => `${lane} (${os})`),
   ),
 ];
-export const FULL_CI_JOBS = [...CHECKOUT_JOBS, "ruviform-access", "gui-real"];
-const V1_JOBS = [...FULL_CI_JOBS, "summary"];
+export const FULL_CI_JOBS = [...CHECKOUT_JOBS, "ruviform-access"];
+export const GUI_NOT_RUN_JOB = "gpui-verify (ubuntu-latest)";
+const V2_JOBS = ["expected-sha", ...FULL_CI_JOBS, "gui-real"];
+const V1_JOBS = [...V2_JOBS, "summary"];
 const V0_JOBS = [...V1_JOBS, "ci-summary"];
 const SCHEMAS = {
   v0: { jobs: V0_JOBS, checkout: null },
   v1: { jobs: V1_JOBS, checkout: PREVIOUS_CHECKOUT_STEP },
-  v2: { jobs: FULL_CI_JOBS, checkout: CHECKOUT_STEP },
+  v2: { jobs: V2_JOBS, checkout: V2_CHECKOUT_STEP },
+  v3: { jobs: FULL_CI_JOBS, checkout: CHECKOUT_STEP },
 };
 
 function schemaOf(jobs) {
   const steps = new Set(jobs.flatMap((job) => job.steps.map((step) => step?.name)));
   const v0 = jobs.some((job) => job.name === "ci-summary");
   const v1 = steps.has(PREVIOUS_CHECKOUT_STEP);
-  const v2 = steps.has(CHECKOUT_STEP);
-  if ([v0, v1, v2].filter(Boolean).length > 1) return "mixed";
-  return v2 ? "v2" : v1 ? "v1" : v0 ? "v0" : "unknown";
+  const v2 = steps.has(V2_CHECKOUT_STEP);
+  const v3 = steps.has(CHECKOUT_STEP);
+  if ([v0, v1, v2, v3].filter(Boolean).length > 1) return "mixed";
+  return v3 ? "v3" : v2 ? "v2" : v1 ? "v1" : v0 ? "v0" : "unknown";
 }
 
 const SHA_RE = /^[0-9a-f]{40}$/;
@@ -161,7 +165,7 @@ export function assessFullCiRun(run, rows) {
   // A run's workflow SHA cannot change between attempts. Inspect all
   // admitted attempts so a newer leg cannot hide a mixed-version record.
   const schema = schemaOf(rows);
-  const { jobs: required, checkout } = SCHEMAS[schema] ?? SCHEMAS.v2;
+  const { jobs: required, checkout } = SCHEMAS[schema] ?? SCHEMAS.v3;
   if (schema === "v0" && run.conclusion === "success") {
     const oldSummary = latest.get("ci-summary");
     const oldExpected = latest.get("expected-sha");
@@ -189,9 +193,18 @@ export function assessFullCiRun(run, rows) {
       job.steps.some((s) => ["failure", "timed_out", "startup_failure"].includes(s?.conclusion))
     ) {
       reasons.push(`${name}: recorded step failure`);
-    } else if (checkout && CHECKOUT_JOBS.includes(name) && !stepPassed(job, checkout)) {
+    } else if (
+      checkout &&
+      (name === "expected-sha" || CHECKOUT_JOBS.includes(name)) &&
+      !stepPassed(job, checkout)
+    ) {
       reasons.push(`${name}: actual checkout proof missing`);
-    } else if (name === "gui-real" && !stepPassed(job, GUI_NOT_RUN_STEP)) {
+    }
+    if (
+      job &&
+      name === (schema === "v3" ? GUI_NOT_RUN_JOB : "gui-real") &&
+      !stepPassed(job, GUI_NOT_RUN_STEP)
+    ) {
       reasons.push(`${name}: NotRun marker missing`);
     }
   }
