@@ -142,7 +142,8 @@ fn run_to_dataset_then_query_features_and_range_reads() {
             StageKind::Dataset,
         ]),
     );
-    spec.config = serde_json::json!({"analysis": {"level_program": {"enabled": true}}});
+    spec.config =
+        serde_json::json!({"analysis": {"level_program": {"enabled": true, "lra": true}}});
     let (job_id, _) = service.run(spec, &RunControl::default()).unwrap();
 
     let session = service.open_dataset(&job_id).unwrap();
@@ -206,6 +207,11 @@ fn run_to_dataset_then_query_features_and_range_reads() {
     let dbtp_record = &dbtp["records"].as_array().unwrap()[0];
     assert_eq!(dbtp_record["unit"], "dBTP");
     assert_eq!(dbtp_record["channels"]["channel"], 0);
+    let lra = fetch(Some("level.program_lra_lu"), 1);
+    let lra_record = &lra["records"].as_array().unwrap()[0];
+    assert_eq!(lra_record["unit"], "LU");
+    assert_eq!(lra_record["algorithm_id"], "bs1770.lra.v1");
+    assert_eq!(lra_record["validity"], "insufficient_support");
 
     // artifacts 列挙と詳細。
     let artifacts = session.artifacts(None);
