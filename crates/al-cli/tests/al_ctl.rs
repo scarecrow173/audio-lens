@@ -6,6 +6,9 @@
 use std::path::PathBuf;
 use std::process::Command;
 
+#[path = "../../al-gui/tests/common/scenario_catalog.rs"]
+mod scenario_catalog;
+
 fn temp_dir(tag: &str) -> PathBuf {
     let dir = std::env::temp_dir().join(format!("al-ctl-{tag}-{}", al_core::JobId::new()));
     std::fs::create_dir_all(&dir).unwrap();
@@ -242,39 +245,31 @@ fn launch_errors_when_al_path_missing() {
 // drive
 // ------------------------------------------------------------------
 
-/// `crates/al-gui/tests/scenario_real.rs` の
-/// `case_catalog_ids_are_stable` が pin する (scenario, case) 組を
-/// repo 内 file から読む — al-ctl の静的 catalog の drift 検査正本。
-fn pinned_scenario_cases() -> Vec<(String, String)> {
-    let path = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../al-gui/tests/scenario_real.rs");
-    let text = std::fs::read_to_string(&path).expect("scenario_real.rs readable");
-    let start = text
-        .find("fn case_catalog_ids_are_stable")
-        .expect("catalog pin test present");
-    let mut rest = &text[start..];
-    let mut pairs = Vec::new();
-    while let Some(open) = rest.find("(\"al.") {
-        let after = &rest[open + 2..];
-        let Some(end) = after.find('"') else { break };
-        let scenario = after[..end].to_owned();
-        let tail = &after[end + 1..];
-        let Some(case) = tail.strip_prefix(", \"") else {
-            break;
-        };
-        let Some(cend) = case.find('"') else { break };
-        pairs.push((scenario, case[..cend].to_owned()));
-        rest = &case[cend + 1..];
-    }
-    assert_eq!(
-        pairs.len(),
-        9,
-        "expected 9 pinned cases in scenario_real.rs: {pairs:?}"
-    );
-    pairs
+/// al-ctl が公開する catalog の期待入力。正本は al-gui-real-scenario と
+/// 共有し、件数・id の独立 oracle は `scenario_real.rs` が担う。
+/// この test は CLI の JSON 表示が正本の全件・同順序で出ることを検査する。
+type SharedCase = (String, String, Vec<String>, Option<String>, Option<String>);
+
+fn shared_scenario_cases() -> Vec<SharedCase> {
+    scenario_catalog::SCENARIO_CATALOG
+        .iter()
+        .map(|case| {
+            (
+                case.scenario.to_owned(),
+                case.case.to_owned(),
+                case.required
+                    .iter()
+                    .map(|name| (*name).to_owned())
+                    .collect(),
+                case.fake_filter.map(str::to_owned),
+                case.gpui_filter.map(str::to_owned),
+            )
+        })
+        .collect()
 }
 
 #[test]
-fn drive_list_matches_pinned_scenario_catalog() {
+fn drive_list_matches_shared_scenario_catalog() {
     let out = al_ctl_command()
         .args(["drive", "--list", "--json"])
         .output()
@@ -283,7 +278,11 @@ fn drive_list_matches_pinned_scenario_catalog() {
     let report: serde_json::Value =
         serde_json::from_slice(&out.stdout).expect("drive --list emits JSON");
     assert_eq!(report["command"], "drive");
-    let listed: Vec<(String, String)> = report["cases"]
+    assert_eq!(
+        report["expected_case_count"],
+        scenario_catalog::EXPECTED_SCENARIO_CASE_COUNT
+    );
+    let listed: Vec<SharedCase> = report["cases"]
         .as_array()
         .unwrap()
         .iter()
@@ -291,13 +290,21 @@ fn drive_list_matches_pinned_scenario_catalog() {
             (
                 c["scenario"].as_str().unwrap().to_owned(),
                 c["case"].as_str().unwrap().to_owned(),
+                c["required"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .map(|name| name.as_str().unwrap().to_owned())
+                    .collect(),
+                c["fake_filter"].as_str().map(str::to_owned),
+                c["gpui_filter"].as_str().map(str::to_owned),
             )
         })
         .collect();
     assert_eq!(
         listed,
-        pinned_scenario_cases(),
-        "al-ctl static catalog drifted from scenario_real.rs pins"
+        shared_scenario_cases(),
+        "al-ctl catalog output drifted from the shared scenario catalog"
     );
 }
 

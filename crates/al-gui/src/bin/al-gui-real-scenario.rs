@@ -58,10 +58,11 @@ use al_service::jobs::JobService;
 use al_testkit::temp::TempDir;
 use common::production::{ProductionTimeline, route_seek_intents_with_receipts};
 use common::scenario::{
-    CASE_JOB_SELECT_RESUME, CASE_SEEK_COMMIT, CASE_WORKSPACE_TABS, DatasetWorkspace,
-    SCENARIO_DATASET_WORKSPACE, SCENARIO_DESKTOP_JOBS, SCENARIO_SOURCE_SEEK, al_view,
-    command_actions, dataset_workspace, dataset_workspace_cells, dataset_workspace_scenario,
-    desktop_jobs_scenario, production_timeline_scenario,
+    DatasetWorkspace, al_view, command_actions, dataset_workspace, dataset_workspace_cells,
+    dataset_workspace_scenario, desktop_jobs_scenario, production_timeline_scenario,
+};
+use common::scenario_catalog::{
+    EXPECTED_SCENARIO_CASE_COUNT, SCENARIO_CATALOG, ScenarioCatalogCase,
 };
 use ruviform_ui::behavior::CommandIntent;
 use ruviform_ui::ipc::JobState;
@@ -90,94 +91,52 @@ const LANE_REAL: &str = "test-ui-gpui-real";
 /// headless blocked-probe lane 名(mise task `test-ui-gpui-real-headless`)。
 const LANE_HEADLESS: &str = "test-ui-gpui-real-headless";
 
-/// lane catalog の 1 行 — scenario/case id と required capability。
-/// `blocked_reports` と live path が同じ表を読むため、blocked 記録が
-/// live catalog から drift しない。
-struct LaneCase {
-    scenario: &'static str,
-    case: &'static str,
-    required: &'static [ScenarioCapability],
-}
-
-const CASE_DESKTOP_JOBS: LaneCase = LaneCase {
-    scenario: SCENARIO_DESKTOP_JOBS,
-    case: CASE_JOB_SELECT_RESUME,
-    required: &[ScenarioCapability::SemanticAction],
-};
-const CASE_SOURCE_SEEK: LaneCase = LaneCase {
-    scenario: SCENARIO_SOURCE_SEEK,
-    case: CASE_SEEK_COMMIT,
-    required: &[ScenarioCapability::SemanticAction],
-};
-const CASE_DATASET_WORKSPACE: LaneCase = LaneCase {
-    scenario: SCENARIO_DATASET_WORKSPACE,
-    case: CASE_WORKSPACE_TABS,
-    required: &[ScenarioCapability::SemanticAction],
-};
-const CASE_PREFLIGHT: LaneCase = LaneCase {
-    scenario: "al.real-os.input",
-    case: "os-input-preflight",
-    required: &[ScenarioCapability::RealOsPointerOrKeyboard],
-};
-const CASE_POINTER_SEEK: LaneCase = LaneCase {
-    scenario: "al.real-os.pointer",
-    case: "seek-pointer-click",
-    required: &[ScenarioCapability::RealOsPointerOrKeyboard],
-};
-const CASE_KEYBOARD_SEEK: LaneCase = LaneCase {
-    scenario: "al.real-os.keyboard",
-    case: "seek-key-end",
-    required: &[ScenarioCapability::RealOsPointerOrKeyboard],
-};
-const CASE_JOB_CREATE_TEXT: LaneCase = LaneCase {
-    scenario: "al.real-os.job_create",
-    case: "text-entry-run",
-    required: &[ScenarioCapability::RealOsPointerOrKeyboard],
-};
-const CASE_JOB_CREATE_IME: LaneCase = LaneCase {
-    scenario: "al.real-os.job_create",
-    case: "ime-typed-composition",
-    required: &[
-        ScenarioCapability::RealOsPointerOrKeyboard,
-        ScenarioCapability::Ime,
-    ],
-};
-const CASE_CAPTURE_DESKTOP: LaneCase = LaneCase {
-    scenario: "al.real-os.visual",
-    case: "capture-frame-desktop",
-    required: &[ScenarioCapability::VisualCapture],
-};
-const CASE_CAPTURE_SOURCE: LaneCase = LaneCase {
-    scenario: "al.real-os.visual",
-    case: "capture-frame-source",
-    required: &[ScenarioCapability::VisualCapture],
-};
-/// window close/DPI 観測面(`ruviform#709`、pin `b6d0cc6a` で解放)。
-/// `request_close`/`arm_close_response`/`respond_close`/
-/// `window_events`/`window_geometry` は `RealOsGuiTest` 固有の
-/// 観測面で capability ゲートを持たない — session が実 window を
-/// 開けた時点でのみ意味を持つ。window を破棄するため catalog の
-/// 最後に置く。
-const CASE_WINDOW_CLOSE: LaneCase = LaneCase {
-    scenario: "al.real-os.window",
-    case: "close-veto-approve",
-    required: &[],
-};
+/// lane catalog の 1 行。正本は `tests/common/scenario_catalog.rs` で、
+/// al-ctl も同じ表を compile 時に取り込む。ここに静的複写を置かない。
+type LaneCase = ScenarioCatalogCase;
 
 /// 実行順の catalog。blocked-probe の件数・id 検査もこの表が正本。
-const CASES: &[&LaneCase] = &[
-    &CASE_DESKTOP_JOBS,
-    &CASE_SOURCE_SEEK,
-    &CASE_DATASET_WORKSPACE,
-    &CASE_PREFLIGHT,
-    &CASE_POINTER_SEEK,
-    &CASE_KEYBOARD_SEEK,
-    &CASE_JOB_CREATE_TEXT,
-    &CASE_JOB_CREATE_IME,
-    &CASE_CAPTURE_DESKTOP,
-    &CASE_CAPTURE_SOURCE,
-    &CASE_WINDOW_CLOSE,
-];
+const CASES: &[LaneCase] = SCENARIO_CATALOG;
+
+// live path の behavior 定数は catalog へ id を複写せず、実行順 index で
+// 参照する。順序そのものは `scenario_real.rs` の独立 oracle が pin する。
+const CASE_DESKTOP_JOBS: &LaneCase = &CASES[0];
+const CASE_SOURCE_SEEK: &LaneCase = &CASES[1];
+const CASE_DATASET_WORKSPACE: &LaneCase = &CASES[2];
+const CASE_PREFLIGHT: &LaneCase = &CASES[3];
+const CASE_POINTER_SEEK: &LaneCase = &CASES[4];
+const CASE_KEYBOARD_SEEK: &LaneCase = &CASES[5];
+const CASE_JOB_CREATE_TEXT: &LaneCase = &CASES[6];
+const CASE_JOB_CREATE_IME: &LaneCase = &CASES[7];
+const CASE_CAPTURE_DESKTOP: &LaneCase = &CASES[8];
+const CASE_CAPTURE_SOURCE: &LaneCase = &CASES[9];
+const CASE_WINDOW_CLOSE: &LaneCase = &CASES[10];
+
+/// shared catalog の string capability を ruviform の型付き capability へ
+/// 写像する。未知値は `catalog_definition_violations` が実行前に拒否する。
+fn scenario_capability(name: &str) -> Option<ScenarioCapability> {
+    match name {
+        "SemanticAction" => Some(ScenarioCapability::SemanticAction),
+        "SemanticTextEntry" => Some(ScenarioCapability::SemanticTextEntry),
+        "SimulatedPointerOrKeyboard" => Some(ScenarioCapability::SimulatedPointerOrKeyboard),
+        "RealOsPointerOrKeyboard" => Some(ScenarioCapability::RealOsPointerOrKeyboard),
+        "Ime" => Some(ScenarioCapability::Ime),
+        "VisualCapture" => Some(ScenarioCapability::VisualCapture),
+        "MultiWindow" => Some(ScenarioCapability::MultiWindow),
+        "NativePluginDock" => Some(ScenarioCapability::NativePluginDock),
+        "OutOfProcessPluginHost" => Some(ScenarioCapability::OutOfProcessPluginHost),
+        _ => None,
+    }
+}
+
+fn required_capabilities(case: &LaneCase) -> BTreeSet<ScenarioCapability> {
+    case.required
+        .iter()
+        .map(|name| {
+            scenario_capability(name).expect("catalog validation rejects unknown capabilities")
+        })
+        .collect()
+}
 
 fn main() -> ExitCode {
     let mut out: Option<PathBuf> = None;
@@ -201,6 +160,14 @@ fn main() -> ExitCode {
                 return ExitCode::from(2);
             }
         }
+    }
+
+    let definition_violations = catalog_definition_violations();
+    if !definition_violations.is_empty() {
+        for violation in &definition_violations {
+            eprintln!("al-gui-real-scenario: catalog violation: {violation}");
+        }
+        return ExitCode::FAILURE;
     }
 
     let repo_sha = repo_sha();
@@ -230,13 +197,13 @@ fn main() -> ExitCode {
         return ExitCode::FAILURE;
     }
 
+    let mut violations = report_catalog_violations(&reports);
     if blocked_probe {
-        let violations = blocked_probe_violations(&reports);
-        if violations.is_empty() {
-            return ExitCode::SUCCESS;
-        }
+        violations.extend(blocked_probe_violations(&reports));
+    }
+    if !violations.is_empty() {
         for violation in &violations {
-            eprintln!("al-gui-real-scenario: blocked-probe violation: {violation}");
+            eprintln!("al-gui-real-scenario: catalog/report violation: {violation}");
         }
         return ExitCode::FAILURE;
     }
@@ -901,22 +868,22 @@ fn run_live_cases(
     reports.push(desktop_jobs_case(
         gui,
         desktop_window,
-        &spec_for(&CASE_DESKTOP_JOBS, environment),
+        &spec_for(CASE_DESKTOP_JOBS, environment),
         job_id,
     ));
     reports.push(source_seek_case(
         gui,
         source_window,
-        &spec_for(&CASE_SOURCE_SEEK, environment),
+        &spec_for(CASE_SOURCE_SEEK, environment),
         timeline_fixture,
     ));
     reports.push(dataset_workspace_case(
         gui,
         dataset_window,
-        &spec_for(&CASE_DATASET_WORKSPACE, environment),
+        &spec_for(CASE_DATASET_WORKSPACE, environment),
         dataset_fixture,
     ));
-    reports.push(preflight_case(gui, &spec_for(&CASE_PREFLIGHT, environment)));
+    reports.push(preflight_case(gui, &spec_for(CASE_PREFLIGHT, environment)));
 
     // OS 入力 case の前提: source window を OS foreground にする。
     // 内部 activation ではなく GetForegroundWindow 観測を待つ。
@@ -933,7 +900,7 @@ fn run_live_cases(
     reports.push(pointer_seek_case(
         gui,
         source_window,
-        &spec_for(&CASE_POINTER_SEEK, environment),
+        &spec_for(CASE_POINTER_SEEK, environment),
         timeline_fixture,
         &mut input_safe,
     ));
@@ -946,7 +913,7 @@ fn run_live_cases(
     reports.push(keyboard_seek_case(
         gui,
         source_window,
-        &spec_for(&CASE_KEYBOARD_SEEK, environment),
+        &spec_for(CASE_KEYBOARD_SEEK, environment),
         timeline_fixture,
         &mut input_safe,
     ));
@@ -964,14 +931,14 @@ fn run_live_cases(
     reports.push(job_create_text_case(
         gui,
         desktop_window,
-        &spec_for(&CASE_JOB_CREATE_TEXT, environment),
+        &spec_for(CASE_JOB_CREATE_TEXT, environment),
         job_create_fixture,
         &mut input_safe,
     ));
     reports.push(job_create_ime_case(
         gui,
         desktop_window,
-        &spec_for(&CASE_JOB_CREATE_IME, environment),
+        &spec_for(CASE_JOB_CREATE_IME, environment),
         job_create_fixture,
         &mut input_safe,
     ));
@@ -979,20 +946,20 @@ fn run_live_cases(
         gui,
         desktop_window,
         DESKTOP_KEY,
-        &spec_for(&CASE_CAPTURE_DESKTOP, environment),
+        &spec_for(CASE_CAPTURE_DESKTOP, environment),
     ));
     reports.push(capture_case(
         gui,
         source_window,
         SEEK_KEY,
-        &spec_for(&CASE_CAPTURE_SOURCE, environment),
+        &spec_for(CASE_CAPTURE_SOURCE, environment),
     ));
     // window を破棄する case は必ず最後 — 以降の case は window を
     // 前提にするため、catalog 順 = 実行順を維持する。
     reports.push(window_close_case(
         gui,
         desktop_window,
-        &spec_for(&CASE_WINDOW_CLOSE, environment),
+        &spec_for(CASE_WINDOW_CLOSE, environment),
     ));
     reports
 }
@@ -1000,7 +967,7 @@ fn run_live_cases(
 fn spec_for(case: &LaneCase, environment: &Value) -> ScenarioSpec {
     ScenarioSpec::new(RunId::new(RUN_ID), ScenarioId::new(case.scenario))
         .case(CaseId::new(case.case))
-        .required(case.required.iter().copied().collect::<BTreeSet<_>>())
+        .required(required_capabilities(case))
         .environment(environment.clone())
         .timeout_ms(60_000)
 }
@@ -3074,7 +3041,7 @@ fn blocked_reports(
                 Some(CaseId::new(case.case)),
                 ScenarioDriver::RealOs,
             );
-            report.required = case.required.iter().copied().collect();
+            report.required = required_capabilities(case);
             report.verdict = ScenarioVerdict::NotRun;
             report.detail = Some(detail.to_string());
             report.observed = Some(json!({
@@ -3088,11 +3055,61 @@ fn blocked_reports(
         .collect()
 }
 
-/// `--blocked-probe` 出力の形状自己検査。catalog との id/required
-/// 一致、全件 `NotRun` + `RealOs` driver + `observed.environment_
-/// blocked`、`environment_kind` が `real-window` を主張しないこと
-/// を検査し、違反を列挙する(空 = 合格)。
-fn blocked_probe_violations(reports: &[ScenarioReport]) -> Vec<String> {
+/// catalog 定義そのものの fail-closed 検査。件数 pin、id の空値・
+/// 重複、capability 名、window close の終端配置を実行前に検査する。
+/// ここで拒否した catalog は live/blocked どちらでも証拠を作らない。
+fn catalog_definition_violations() -> Vec<String> {
+    let mut violations = Vec::new();
+    if CASES.len() != EXPECTED_SCENARIO_CASE_COUNT {
+        violations.push(format!(
+            "catalog size {} does not match pinned count {}",
+            CASES.len(),
+            EXPECTED_SCENARIO_CASE_COUNT
+        ));
+    }
+
+    let mut ids = BTreeSet::new();
+    for case in CASES {
+        let label = format!("{}/{}", case.scenario, case.case);
+        if case.scenario.is_empty() || case.case.is_empty() {
+            violations.push(format!("{label}: empty scenario or case id"));
+        }
+        if !ids.insert((case.scenario, case.case)) {
+            violations.push(format!("{label}: duplicate catalog id"));
+        }
+        let real_os_only = case.scenario.starts_with("al.real-os.");
+        if real_os_only && (case.fake_filter.is_some() || case.gpui_filter.is_some()) {
+            violations.push(format!("{label}: real-os-only case has fake/gpui filters"));
+        }
+        if !real_os_only && (case.fake_filter.is_none() || case.gpui_filter.is_none()) {
+            violations.push(format!(
+                "{label}: driver-neutral case lacks fake/gpui filters"
+            ));
+        }
+        let mut capabilities = BTreeSet::new();
+        for name in case.required {
+            if scenario_capability(name).is_none() {
+                violations.push(format!("{label}: unknown capability {name}"));
+            }
+            if !capabilities.insert(name) {
+                violations.push(format!("{label}: duplicate capability {name}"));
+            }
+        }
+    }
+
+    match CASES.last() {
+        Some(case) if case.scenario == "al.real-os.window" && case.case == "close-veto-approve" => {
+        }
+        _ => violations
+            .push("window close-veto-approve must remain the final catalog case".to_string()),
+    }
+    violations
+}
+
+/// live/blocked どちらの report 列も catalog の件数・順序・id・
+/// required capability に一致することを検査する。live path が手動の
+/// behavior push を catalog から drift させた場合は lane を失敗にする。
+fn report_catalog_violations(reports: &[ScenarioReport]) -> Vec<String> {
     let mut violations = Vec::new();
     if reports.len() != CASES.len() {
         violations.push(format!(
@@ -3109,6 +3126,20 @@ fn blocked_probe_violations(reports: &[ScenarioReport]) -> Vec<String> {
         if report.case.as_ref().map(CaseId::as_str) != Some(case.case) {
             violations.push(format!("{label}: case id drift"));
         }
+        if report.required != required_capabilities(case) {
+            violations.push(format!("{label}: required capabilities drifted"));
+        }
+    }
+    violations
+}
+
+/// `--blocked-probe` 出力の形状自己検査。全件 `NotRun` + `RealOs`
+/// driver + `observed.environment_blocked`、かつ `environment_kind`
+/// が `real-window` を主張しないことを検査する(空 = 合格)。
+fn blocked_probe_violations(reports: &[ScenarioReport]) -> Vec<String> {
+    let mut violations = Vec::new();
+    for (case, report) in CASES.iter().zip(reports.iter()) {
+        let label = format!("{}/{}", case.scenario, case.case);
         if report.driver != ScenarioDriver::RealOs {
             violations.push(format!("{label}: driver is not RealOs"));
         }
@@ -3136,10 +3167,6 @@ fn blocked_probe_violations(reports: &[ScenarioReport]) -> Vec<String> {
             }
             Some(_) => {}
             None => violations.push(format!("{label}: environment_kind missing")),
-        }
-        let required: BTreeSet<ScenarioCapability> = case.required.iter().copied().collect();
-        if report.required != required {
-            violations.push(format!("{label}: required capabilities drifted"));
         }
     }
     violations
