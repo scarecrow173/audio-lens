@@ -40,37 +40,12 @@ fn edts_v1(entries: &[(u64, i64, i16, u16)]) -> ([u8; 4], Vec<u8>) {
     (*b"edts", edts)
 }
 
-fn pcm_mp4(frames: u32, edit_box: Option<([u8; 4], Vec<u8>)>) -> Vec<u8> {
-    let pcm: Vec<u8> = (0..frames as i16)
-        .flat_map(|value| value.to_le_bytes())
-        .collect();
-    write_mp4(&Mp4Spec {
-        major_brand: *b"isom",
-        compatible_brands: vec![*b"isom"],
-        movie_timescale: 48_000,
-        tracks: vec![Mp4TrackSpec {
-            track_id: 1,
-            handler: *b"soun",
-            timescale: 48_000,
-            duration: u64::from(frames),
-            language: mp4_language(b"und"),
-            entry: Mp4EntrySpec::Sound {
-                codec: *b"sowt",
-                channels: 1,
-                bits: 16,
-                rate: 48_000,
-                version: 0,
-                lpcm_flags: 0,
-                pcmc: None,
-            },
-            table: Mp4TableSpec::uniform(pcm, frames, 2, 1),
-            extra_trak_boxes: edit_box.into_iter().collect(),
-        }],
-        extra_top_boxes: vec![],
-    })
-}
-
-fn pcm_track(track_id: u32, frames: u32, edit_box: Option<([u8; 4], Vec<u8>)>) -> Mp4TrackSpec {
+fn pcm_track_with_duration(
+    track_id: u32,
+    frames: u32,
+    duration: u64,
+    edit_box: Option<([u8; 4], Vec<u8>)>,
+) -> Mp4TrackSpec {
     let pcm: Vec<u8> = (0..frames as i16)
         .flat_map(|value| value.to_le_bytes())
         .collect();
@@ -78,7 +53,7 @@ fn pcm_track(track_id: u32, frames: u32, edit_box: Option<([u8; 4], Vec<u8>)>) -
         track_id,
         handler: *b"soun",
         timescale: 48_000,
-        duration: u64::from(frames),
+        duration,
         language: mp4_language(b"und"),
         entry: Mp4EntrySpec::Sound {
             codec: *b"sowt",
@@ -92,6 +67,28 @@ fn pcm_track(track_id: u32, frames: u32, edit_box: Option<([u8; 4], Vec<u8>)>) -
         table: Mp4TableSpec::uniform(pcm, frames, 2, 1),
         extra_trak_boxes: edit_box.into_iter().collect(),
     }
+}
+
+fn pcm_track(track_id: u32, frames: u32, edit_box: Option<([u8; 4], Vec<u8>)>) -> Mp4TrackSpec {
+    pcm_track_with_duration(track_id, frames, u64::from(frames), edit_box)
+}
+
+fn pcm_mp4_with_duration(
+    frames: u32,
+    duration: u64,
+    edit_box: Option<([u8; 4], Vec<u8>)>,
+) -> Vec<u8> {
+    write_mp4(&Mp4Spec {
+        major_brand: *b"isom",
+        compatible_brands: vec![*b"isom"],
+        movie_timescale: 48_000,
+        tracks: vec![pcm_track_with_duration(1, frames, duration, edit_box)],
+        extra_top_boxes: vec![],
+    })
+}
+
+fn pcm_mp4(frames: u32, edit_box: Option<([u8; 4], Vec<u8>)>) -> Vec<u8> {
+    pcm_mp4_with_duration(frames, u64::from(frames), edit_box)
 }
 
 fn video_track() -> Mp4TrackSpec {
@@ -262,13 +259,24 @@ fn explicit_empty_edit_list_produces_empty_pcm_not_full_range() {
 }
 
 #[test]
-fn missing_edit_list_keeps_decoder_output_observed() {
+fn missing_edit_list_keeps_decoder_output_without_presentation_map() {
     let bytes = pcm_mp4(100, None);
     let result = decode(&bytes);
     let audio = result.audio.expect("PCM decoded");
     assert_eq!(audio.frames(), 100);
-    let map = result.audio_presentation.expect("presentation map");
-    assert_eq!(map.disposition, PresentationDisposition::NoEdits);
+    assert!(result.audio_presentation.is_none());
+}
+
+#[test]
+fn missing_edit_list_keeps_legacy_mdhd_tail_truncation() {
+    let bytes = pcm_mp4_with_duration(100, 50, None);
+    let result = decode(&bytes);
+    let audio = result.audio.expect("PCM decoded");
+    assert_eq!(
+        audio.samples,
+        (0..50).map(|value| value as f64).collect::<Vec<_>>()
+    );
+    assert!(result.audio_presentation.is_none());
 }
 
 #[test]

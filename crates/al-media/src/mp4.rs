@@ -340,7 +340,7 @@ pub struct Mp4Track {
     pub edit_media_time_ticks: Option<u64>,
     /// Ordered edit-list entries. `None` means no `elst`; `Some` with an
     /// empty `entries` vector means an explicitly empty list.
-    #[serde(default)]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub edit_list: Option<Mp4EditList>,
     /// Sound sample entry fields for `soun` tracks.
     pub audio: Option<Mp4SoundInfo>,

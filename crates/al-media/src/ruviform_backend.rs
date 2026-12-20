@@ -556,22 +556,25 @@ fn isobmff_track_facts(track: &Mp4Track) -> Result<IsobmffTrackFacts, MediaError
     })
 }
 
-fn mp4_edit_projection(
-    audio: &DecodedAudio,
-    mp4: &Mp4Facts,
-    track_index: u32,
-    decoder_front: u64,
-    decoder_back: u64,
-) -> Result<AudioEditProjection, MediaError> {
-    let track = mp4
-        .tracks
+fn selected_mp4_track(mp4: &Mp4Facts, track_index: u32) -> Result<&Mp4Track, MediaError> {
+    mp4.tracks
         .iter()
         .find(|track| track.track_index == track_index)
         .ok_or_else(|| {
             MediaError::malformed(format!(
                 "selected Ruviform stream index {track_index} has no MP4 track facts"
             ))
-        })?;
+        })
+}
+
+fn mp4_edit_projection(
+    audio: &DecodedAudio,
+    mp4: &Mp4Facts,
+    track: &Mp4Track,
+    decoder_front: u64,
+    decoder_back: u64,
+) -> Result<AudioEditProjection, MediaError> {
+    let track_index = track.track_index;
     let movie_timescale = mp4.movie_timescale.ok_or_else(|| {
         MediaError::input_unavailable(
             "mp4 edit timing unsupported: movie timescale is not declared",
@@ -621,15 +624,36 @@ fn mp4_edit_projection(
     )
 }
 
-fn apply_mp4_edit_projection(
+/// Pre-projection MP4 decoding always clamped decoded output to the
+/// mdhd duration, even when no edit list existed. Keep that legacy tail
+/// truncation for the no-edit path so existing decoded PCM remains
+/// byte-compatible; edit-listed tracks use the exact projection instead.
+fn apply_legacy_no_edit_duration_truncation(audio: &mut DecodedAudio, track: &Mp4Track) {
+    let timescale = u64::from(track.timescale).max(1);
+    let playable_frames = track
+        .duration_ticks
+        .saturating_mul(u64::from(audio.sample_rate))
+        / timescale;
+    let frames = usize::try_from(playable_frames).unwrap_or(usize::MAX);
+    audio
+        .samples
+        .truncate(frames.saturating_mul(usize::from(audio.channels)));
+}
+
+fn apply_mp4_audio_timing(
     audio: &mut DecodedAudio,
     mp4: &Mp4Facts,
     track_index: u32,
     decoder_front: u64,
     decoder_back: u64,
-) -> Result<AudioPresentationMap, MediaError> {
-    let projection = mp4_edit_projection(audio, mp4, track_index, decoder_front, decoder_back)?;
-    apply_audio_edit_projection(audio, &projection)
+) -> Result<Option<AudioPresentationMap>, MediaError> {
+    let track = selected_mp4_track(mp4, track_index)?;
+    if track.edit_list.is_none() {
+        apply_legacy_no_edit_duration_truncation(audio, track);
+        return Ok(None);
+    }
+    let projection = mp4_edit_projection(audio, mp4, track, decoder_front, decoder_back)?;
+    apply_audio_edit_projection(audio, &projection).map(Some)
 }
 
 fn unselected_audio_failure(explicit_selection: bool) -> Unavailable {
@@ -758,13 +782,7 @@ impl MediaDecoder for RuviformDecoder {
             |(mut audio, index, decoder_front, decoder_back)| {
                 let presentation =
                     if let (MediaFormat::Mp4, Some(mp4)) = (probe.format, result.mp4.as_ref()) {
-                        Some(apply_mp4_edit_projection(
-                            &mut audio,
-                            mp4,
-                            index,
-                            decoder_front,
-                            decoder_back,
-                        )?)
+                        apply_mp4_audio_timing(&mut audio, mp4, index, decoder_front, decoder_back)?
                     } else {
                         None
                     };
@@ -1027,6 +1045,29 @@ mod tests {
             flags: ruviform_media_io::PacketFlags::NONE,
             data: Vec::new(),
         }
+    }
+
+    #[test]
+    fn pinned_symphonia_mp4_packets_do_not_declare_codec_edge_trim() {
+        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("tests/fixtures/aac_lc_48k_stereo.mp4");
+        let bytes = std::fs::read(path).expect("AAC fixture");
+        let mut demux = open_demux(MediaFormat::Mp4, &bytes).expect("demuxer");
+        let mut packets = Vec::new();
+        loop {
+            match demux.as_demuxer().read_packet() {
+                Ok(Some(packet)) => packets.push(packet),
+                Ok(None) => break,
+                Err(error) => panic!("packet read failed: {error}"),
+            }
+        }
+        assert!(!packets.is_empty());
+        assert!(
+            packets
+                .iter()
+                .all(|packet| packet.trim_start == 0 && packet.trim_end == 0)
+        );
+        assert_eq!(declared_packet_edge_trim(&packets).unwrap(), (0, 0));
     }
 
     #[test]

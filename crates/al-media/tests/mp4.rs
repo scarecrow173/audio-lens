@@ -1235,6 +1235,8 @@ fn ingest_mp4_produces_pcm_metadata_and_timing_artifacts() {
     assert_eq!(tracks[0]["handler"], "vide");
     assert_eq!(tracks[0]["codec"], "avc1");
     assert_eq!(tracks[1]["codec"], "sowt");
+    assert!(meta.get("audio_presentation").is_none());
+    assert!(tracks.iter().all(|track| track.get("edit_list").is_none()));
 
     let timing = meta["av_timing"].as_array().expect("av_timing array");
     let v = timing
