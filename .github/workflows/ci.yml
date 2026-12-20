@@ -27,7 +27,7 @@ name: ci
 #
 # 構造契約(trigger・job 集合・needs・checkout 照合・
 # 選択実行機構の不在)は tools/check-ci-workflow.mjs が検査する
-# (prek hook 経由で hygiene job が全 run で実施する)。
+# (Linux verify の prek hook で実施する)。
 
 on:
   workflow_dispatch:
@@ -55,39 +55,6 @@ env:
   CARGO_INCREMENTAL: "0"
 
 jobs:
-  # Repo hygiene lane: `prek run --all-files`。paths filter を置かず
-  # doc 変更を含む全ファイルを hygiene 検査する不変条件を維持する
-  # (audiolens-independent-ci §1)。actionlint に加え
-  # check-ci-workflow hook が ci.yml の構造契約を検査する。
-  hygiene:
-    name: hygiene
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v7.0.1
-        with:
-          ref: ${{ github.sha }}
-
-      - name: Verify actual checkout SHA (v5)
-        uses: scarecrow173/actions/actions/verify-checkout@5ba588fb775872704349a9bc9fa64fa353f0e487
-        with:
-          event-sha: ${{ github.sha }}
-          expected-sha: ${{ inputs.expected_sha }}
-          expected-required: 'false'
-
-      - name: Set up mise
-        uses: jdx/mise-action@v5.2.0
-        with:
-          install: false
-
-      - name: Restore CI-scoped tools from mise.lock
-        run: |
-          mise trust
-          mise install --locked rust prek uv biome actionlint node
-
-      - name: Check config files with prek
-        run: mise exec -- prek run --all-files
-
   # Rust 本体 + Golden/LFS/Export + CLI headless lane。step 本体は
   # .github/actions/verify (composite)が ubuntu/windows legs と
   # verify-macos の macOS leg で共有する単一定義。
@@ -103,20 +70,59 @@ jobs:
     outputs:
       resolved_sha: ${{ steps.lane.outputs.resolved_sha }}
     steps:
-      # `lfs: true` で実メディア fixture(Golden/Export 回帰が使用)を
-      # 復元する。
+      # Linux は従来の hygiene と同じ LFS pointer を検査してから実体を取得する。
       - name: Checkout repository
         uses: actions/checkout@v7.0.1
         with:
           ref: ${{ github.sha }}
-          lfs: true
+          lfs: ${{ matrix.os == 'windows-latest' }}
 
-      - name: Verify actual checkout SHA (v5)
+      - name: Verify actual checkout SHA (v6)
         uses: scarecrow173/actions/actions/verify-checkout@5ba588fb775872704349a9bc9fa64fa353f0e487
         with:
           event-sha: ${{ github.sha }}
           expected-sha: ${{ inputs.expected_sha }}
           expected-required: 'false'
+
+      - name: Set up mise
+        uses: jdx/mise-action@v5.2.0
+        with:
+          install: false
+
+      - name: Restore locked hygiene tools
+        if: ${{ matrix.os == 'ubuntu-latest' }}
+        shell: bash
+        run: |
+          mise trust
+          mise install --locked rust prek uv biome actionlint node
+
+      - name: Check repository hygiene
+        if: ${{ matrix.os == 'ubuntu-latest' }}
+        shell: bash
+        run: |
+          worktree_status() {
+            git status --porcelain=v1 --untracked-files=all --ignored=matching
+          }
+          status=$(worktree_status)
+          if [[ -n "$status" ]]; then
+            echo "::error::Checkout or tool setup left files before hygiene."
+            printf '%s\n' "$status"
+            exit 1
+          fi
+          mise exec -- prek run --all-files
+          status=$(worktree_status)
+          if [[ -n "$status" || "$(git rev-parse HEAD)" != "$GITHUB_SHA" ]]; then
+            echo "::error::Hygiene changed the checked out revision or files; commit the fixes before running Full CI."
+            printf '%s\n' "$status"
+            exit 1
+          fi
+
+      - name: Restore Linux LFS fixtures
+        if: ${{ matrix.os == 'ubuntu-latest' }}
+        shell: bash
+        run: |
+          git lfs install --local
+          git lfs pull
 
       - name: verify lane
         id: lane
@@ -139,12 +145,17 @@ jobs:
           ref: ${{ github.sha }}
           lfs: true
 
-      - name: Verify actual checkout SHA (v5)
+      - name: Verify actual checkout SHA (v6)
         uses: scarecrow173/actions/actions/verify-checkout@5ba588fb775872704349a9bc9fa64fa353f0e487
         with:
           event-sha: ${{ github.sha }}
           expected-sha: ${{ inputs.expected_sha }}
           expected-required: 'false'
+
+      - name: Set up mise
+        uses: jdx/mise-action@v5.2.0
+        with:
+          install: false
 
       - name: verify lane
         id: lane
@@ -177,7 +188,7 @@ jobs:
         with:
           ref: ${{ github.sha }}
 
-      - name: Verify actual checkout SHA (v5)
+      - name: Verify actual checkout SHA (v6)
         uses: scarecrow173/actions/actions/verify-checkout@5ba588fb775872704349a9bc9fa64fa353f0e487
         with:
           event-sha: ${{ github.sha }}
@@ -208,7 +219,7 @@ jobs:
         with:
           ref: ${{ github.sha }}
 
-      - name: Verify actual checkout SHA (v5)
+      - name: Verify actual checkout SHA (v6)
         uses: scarecrow173/actions/actions/verify-checkout@5ba588fb775872704349a9bc9fa64fa353f0e487
         with:
           event-sha: ${{ github.sha }}

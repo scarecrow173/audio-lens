@@ -1,12 +1,11 @@
 # verify lane 本体(ci.yml の verify/verify-macos job が共有する
 # composite action)。Issue #158 Full CI 化以降、ubuntu/windows
-# legs と macOS leg は全イベントで常時実行され、結果は
-# `ci-summary` が fail-closed で集約する(Required context
-# `summary` は macOS 非含有 scope — #157 の性質維持)。
+# legs と macOS leg は全イベントで常時実行され、Daily/Tracker が
+# Jobs API の各レーンの結果を確認する。
 # 同一 lane を両 job から重複なく呼び出すための単一定義
 # (表現ドリフト防止)。
 #
-# 呼び出し側 job が checkout を先に行う(local action 解決の前提)。
+# 呼び出し側 job が checkout と mise のセットアップを先に行う。
 # secrets/needs/vars/matrix context は composite 内で参照できない
 # ため inputs 経由で受け取る。
 name: verify lane
@@ -33,12 +32,6 @@ outputs:
 runs:
   using: composite
   steps:
-    - name: Set up mise
-      uses: jdx/mise-action@v5.2.0
-      with:
-        install: false
-
-    # prek/uv/actionlint は hygiene job へ移管(Issue #149)。
     - name: Restore CI-scoped tools from mise.lock
       shell: bash
       run: |

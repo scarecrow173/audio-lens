@@ -1,17 +1,21 @@
 // This is used by the existing Daily and Tracker, not a new Actions job.
-export const CHECKOUT_STEP = "Verify actual checkout SHA (v5)";
+export const CHECKOUT_STEP = "Verify actual checkout SHA (v6)";
+export const V5_CHECKOUT_STEP = "Verify actual checkout SHA (v5)";
 export const V4_CHECKOUT_STEP = "Verify actual checkout SHA (v4)";
 export const V3_CHECKOUT_STEP = "Verify actual checkout SHA (v3)";
 export const V2_CHECKOUT_STEP = "Verify actual checkout SHA (v2)";
 export const PREVIOUS_CHECKOUT_STEP = "Verify actual checkout SHA (v1)";
 export const GUI_NOT_RUN_STEP = "Record real-GUI gate as not run";
+export const HYGIENE_JOB = "verify (ubuntu-latest)";
+export const HYGIENE_STEP = "Check repository hygiene";
+export const LEGACY_HYGIENE_JOB = "hygiene";
 const OPERATING_SYSTEMS = ["ubuntu-latest", "windows-latest", "macos-latest"];
 export const CHECKOUT_JOBS = [
-  "hygiene",
   ...["verify", "gpui-verify"].flatMap((lane) => OPERATING_SYSTEMS.map((os) => `${lane} (${os})`)),
 ];
 export const FULL_CI_JOBS = [...CHECKOUT_JOBS];
-const V4_JOBS = [...FULL_CI_JOBS, "ruviform-access"];
+const V5_JOBS = [LEGACY_HYGIENE_JOB, ...FULL_CI_JOBS];
+const V4_JOBS = [...V5_JOBS, "ruviform-access"];
 export const GUI_NOT_RUN_JOB = "gpui-verify (ubuntu-latest)";
 const TS_JOBS = OPERATING_SYSTEMS.map((os) => `ui-verify (${os})`);
 const V3_JOBS = [...V4_JOBS, ...TS_JOBS];
@@ -24,7 +28,8 @@ const SCHEMAS = {
   v2: { jobs: V2_JOBS, checkout: V2_CHECKOUT_STEP },
   v3: { jobs: V3_JOBS, checkout: V3_CHECKOUT_STEP },
   v4: { jobs: V4_JOBS, checkout: V4_CHECKOUT_STEP },
-  v5: { jobs: FULL_CI_JOBS, checkout: CHECKOUT_STEP },
+  v5: { jobs: V5_JOBS, checkout: V5_CHECKOUT_STEP },
+  v6: { jobs: FULL_CI_JOBS, checkout: CHECKOUT_STEP },
 };
 
 function schemaOf(jobs) {
@@ -34,9 +39,24 @@ function schemaOf(jobs) {
   const v2 = steps.has(V2_CHECKOUT_STEP);
   const v3 = steps.has(V3_CHECKOUT_STEP);
   const v4 = steps.has(V4_CHECKOUT_STEP);
-  const v5 = steps.has(CHECKOUT_STEP);
-  if ([v0, v1, v2, v3, v4, v5].filter(Boolean).length > 1) return "mixed";
-  return v5 ? "v5" : v4 ? "v4" : v3 ? "v3" : v2 ? "v2" : v1 ? "v1" : v0 ? "v0" : "unknown";
+  const v5 = steps.has(V5_CHECKOUT_STEP);
+  const v6 = steps.has(CHECKOUT_STEP);
+  if ([v0, v1, v2, v3, v4, v5, v6].filter(Boolean).length > 1) return "mixed";
+  return v6
+    ? "v6"
+    : v5
+      ? "v5"
+      : v4
+        ? "v4"
+        : v3
+          ? "v3"
+          : v2
+            ? "v2"
+            : v1
+              ? "v1"
+              : v0
+                ? "v0"
+                : "unknown";
 }
 
 const SHA_RE = /^[0-9a-f]{40}$/;
@@ -172,7 +192,7 @@ export function assessFullCiRun(run, rows) {
   // A run's workflow SHA cannot change between attempts. Inspect all
   // admitted attempts so a newer leg cannot hide a mixed-version record.
   const schema = schemaOf(rows);
-  const { jobs: required, checkout } = SCHEMAS[schema] ?? SCHEMAS.v5;
+  const { jobs: required, checkout } = SCHEMAS[schema] ?? SCHEMAS.v6;
   if (schema === "v0" && run.conclusion === "success") {
     const oldSummary = latest.get("ci-summary");
     const oldExpected = latest.get("expected-sha");
@@ -202,17 +222,20 @@ export function assessFullCiRun(run, rows) {
       reasons.push(`${name}: recorded step failure`);
     } else if (
       checkout &&
-      (name === "expected-sha" || CHECKOUT_JOBS.includes(name) || TS_JOBS.includes(name)) &&
+      (name === "expected-sha" || V5_JOBS.includes(name) || TS_JOBS.includes(name)) &&
       !stepPassed(job, checkout)
     ) {
       reasons.push(`${name}: actual checkout proof missing`);
     }
     if (
       job &&
-      name === (["v3", "v4", "v5"].includes(schema) ? GUI_NOT_RUN_JOB : "gui-real") &&
+      name === (["v3", "v4", "v5", "v6"].includes(schema) ? GUI_NOT_RUN_JOB : "gui-real") &&
       !stepPassed(job, GUI_NOT_RUN_STEP)
     ) {
       reasons.push(`${name}: NotRun marker missing`);
+    }
+    if (job && schema === "v6" && name === HYGIENE_JOB && !stepPassed(job, HYGIENE_STEP)) {
+      reasons.push(`${name}: hygiene proof missing`);
     }
   }
   for (const job of jobs) {
