@@ -209,7 +209,8 @@ mod tests {
             store: StoreKind::Audio,
             provenance: prov(),
         });
-        let dir = std::env::temp_dir().join(format!("ds-manifest-{}", al_core::JobId::new()));
+        let dir = al_testkit::temp::test_tmp_root()
+            .join(format!("ds-manifest-{}", al_core::JobId::new()));
         std::fs::create_dir_all(&dir).unwrap();
         m.save(&dir).unwrap();
         let loaded = DatasetManifest::load(&dir).unwrap();

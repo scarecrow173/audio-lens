@@ -361,7 +361,8 @@ mod tests {
     }
 
     fn workdir(tag: &str) -> PathBuf {
-        let dir = std::env::temp_dir().join(format!("fsutil-{tag}-{}", al_core::JobId::new()));
+        let dir = al_testkit::temp::test_tmp_root()
+            .join(format!("fsutil-{tag}-{}", al_core::JobId::new()));
         fs::create_dir_all(&dir).unwrap();
         dir
     }

@@ -1371,7 +1371,8 @@ fn main() -> ExitCode {
     }
 
     // ---- Arm P ----
-    let scratch = std::env::temp_dir().join(format!("al257-frozen-bench-{}", std::process::id()));
+    let scratch = al_testkit::temp::test_tmp_root()
+        .join(format!("al257-frozen-bench-{}", std::process::id()));
     let _ = fs::remove_dir_all(&scratch);
     fs::create_dir_all(&scratch).unwrap_or_else(|e| fail(&format!("scratch dir: {e}")));
     let service = JobService::new(scratch.join("jobs"));

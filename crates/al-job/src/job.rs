@@ -89,7 +89,7 @@ mod tests {
     use super::*;
 
     fn fixture(tag: &str) -> PathBuf {
-        let path = std::env::temp_dir().join(format!("al-job-{tag}-{}", JobId::new()));
+        let path = al_testkit::temp::test_tmp_root().join(format!("al-job-{tag}-{}", JobId::new()));
         std::fs::write(&path, b"fixture").unwrap();
         path
     }
@@ -132,7 +132,8 @@ mod tests {
 
     #[test]
     fn create_fails_for_unreadable_input() {
-        let missing = std::env::temp_dir().join(format!("al-job-missing-{}", JobId::new()));
+        let missing =
+            al_testkit::temp::test_tmp_root().join(format!("al-job-missing-{}", JobId::new()));
         assert!(
             JobDefinition::create(
                 vec![input(InputRole::CaptureBug, missing)],

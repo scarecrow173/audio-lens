@@ -103,6 +103,22 @@ mise install            # toolchain 復元(mise.lock 準拠)
 mise run setup          # APM 依存の復元(apm install)
 ```
 
+テスト fixture の出力先は `mise run test <package> --test-tmp <dir>`
+または `AL_TEST_TMP=<dir>` で変更できます。優先度は `--test-tmp`、
+`AL_TEST_TMP`、`std::env::temp_dir()` の順で、未指定時は従来の
+OS 一時ディレクトリです。`--test-tmp` はローカルの `test`、`test-full`、
+`test-ui-gpui`、`test-ui-gpui-real`、`test-ui-gpui-real-headless`、
+`test-ui-gpui-theme-source`、`test-ui-gpui-theme-source-approval`、
+`test-formal` で共通形式です。mise task 側は指定パスを task 実行時の
+カレントディレクトリ基準で絶対パスへ解決して `AL_TEST_TMP` に export
+します。`AL_TEST_TMP` を直接相対パスで指定した場合は、
+各テストプロセスのカレントディレクトリ基準で絶対パス化されます。
+`--` 以降の引数は cargo 側へそのまま渡すため、separator 後の
+`--test-tmp` は fixture 出力先として解釈されません。
+`test-formal-kani` は WSL 越境で Windows パスが変換できないため
+`--test-tmp` 対象外です。test task の shell script は macOS の
+`/bin/bash` を下限とする Bash 3.2 以降を前提にしています。
+
 Coding Agent を使う場合は `AGENTS.md`(agent 向け指示)も参照
 してください。
 

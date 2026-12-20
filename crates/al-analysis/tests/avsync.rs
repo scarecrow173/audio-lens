@@ -14,7 +14,7 @@ use al_job::stage::Stage;
 use al_testkit::media::{AviSpec, AviStreamSpec, MoviPacket, write_avi};
 
 fn temp_dir(tag: &str) -> PathBuf {
-    let dir = std::env::temp_dir().join(format!("al-avsync-{tag}-{}", JobId::new()));
+    let dir = al_testkit::temp::test_tmp_root().join(format!("al-avsync-{tag}-{}", JobId::new()));
     fs::create_dir_all(&dir).unwrap();
     dir
 }

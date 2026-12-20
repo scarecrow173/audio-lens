@@ -37,7 +37,8 @@ fn wav_bytes(channels: u16, rate: u32, frames: &[i16]) -> Vec<u8> {
 }
 
 fn temp_dir(tag: &str) -> PathBuf {
-    let dir = std::env::temp_dir().join(format!("al-ingest-{tag}-{}", al_core::JobId::new()));
+    let dir = al_testkit::temp::test_tmp_root()
+        .join(format!("al-ingest-{tag}-{}", al_core::JobId::new()));
     std::fs::create_dir_all(&dir).unwrap();
     dir
 }

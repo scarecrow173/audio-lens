@@ -38,7 +38,7 @@ struct Fixture {
 /// One `capture_bug` input; the job manifest only lists the stages
 /// the fixture exercises.
 fn fixture() -> Fixture {
-    let dir = std::env::temp_dir().join(format!("al-export-test-{}", JobId::new()));
+    let dir = al_testkit::temp::test_tmp_root().join(format!("al-export-test-{}", JobId::new()));
     fs::create_dir_all(&dir).unwrap();
 
     let mut cap = input(InputRole::CaptureBug, dir.join("cap.wav"));
@@ -285,7 +285,7 @@ fn export_package_is_portable_deterministic_and_manifested() {
 fn export_copy_media_separates_same_named_inputs() {
     // Two inputs that share a basename but differ in content must
     // not collapse into a single media/ file.
-    let dir = std::env::temp_dir().join(format!("al-export-test-{}", JobId::new()));
+    let dir = al_testkit::temp::test_tmp_root().join(format!("al-export-test-{}", JobId::new()));
     fs::create_dir_all(dir.join("a")).unwrap();
     fs::create_dir_all(dir.join("b")).unwrap();
     fs::write(dir.join("a/cap.wav"), b"media-A").unwrap();

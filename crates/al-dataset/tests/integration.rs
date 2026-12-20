@@ -17,7 +17,7 @@ use al_media::IngestStage;
 use al_media::wav::WavEncoding;
 
 fn tmp(tag: &str) -> PathBuf {
-    let dir = std::env::temp_dir().join(format!("al-ds-it-{tag}-{}", JobId::new()));
+    let dir = al_testkit::temp::test_tmp_root().join(format!("al-ds-it-{tag}-{}", JobId::new()));
     fs::create_dir_all(&dir).unwrap();
     dir
 }

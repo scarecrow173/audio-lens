@@ -14,7 +14,7 @@ use al_service::{ServiceError, parse_input_parts, parse_input_spec, parse_stage}
 use ruviform_viz::source::{SpectrumSource, WaveformSource};
 
 fn temp_dir(tag: &str) -> PathBuf {
-    let dir = std::env::temp_dir().join(format!("al-service-{tag}-{}", JobId::new()));
+    let dir = al_testkit::temp::test_tmp_root().join(format!("al-service-{tag}-{}", JobId::new()));
     std::fs::create_dir_all(&dir).unwrap();
     dir
 }

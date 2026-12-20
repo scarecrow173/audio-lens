@@ -22,7 +22,8 @@ struct Fixture {
 
 impl Fixture {
     fn new() -> Self {
-        let root = std::env::temp_dir().join(format!("al-service-wire-{}", JobId::new()));
+        let root =
+            al_testkit::temp::test_tmp_root().join(format!("al-service-wire-{}", JobId::new()));
         let mut writer = DatasetWriter::create(
             &root,
             vec![],

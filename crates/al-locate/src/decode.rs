@@ -518,7 +518,7 @@ mod tests {
     /// Write `samples` as little-endian f64 to a fresh temp file and
     /// return (dir, file) so callers can clean up.
     fn temp_f64le(name: &str, samples: &[f64]) -> (std::path::PathBuf, std::path::PathBuf) {
-        let dir = std::env::temp_dir().join(format!(
+        let dir = al_testkit::temp::test_tmp_root().join(format!(
             "al_pcmview_{}_{}_{}",
             std::process::id(),
             name,
@@ -640,7 +640,7 @@ mod tests {
 
     #[test]
     fn pcm_view_missing_file_errors() {
-        let missing = std::env::temp_dir().join("al_pcmview_missing_zzz.f64le");
+        let missing = al_testkit::temp::test_tmp_root().join("al_pcmview_missing_zzz.f64le");
         assert!(PcmView::open(&missing).is_err());
         assert!(PcmView::open_owned(&missing).is_err());
     }

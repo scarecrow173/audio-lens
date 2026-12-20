@@ -96,8 +96,8 @@ fn preferences_serde_round_trip() {
 
 #[test]
 fn preferences_load_or_default_on_corruption() {
-    let dir =
-        std::env::temp_dir().join(format!("al-gui-prefs-test-{}-corrupt", std::process::id()));
+    let dir = al_testkit::temp::test_tmp_root()
+        .join(format!("al-gui-prefs-test-{}-corrupt", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join("gui-preferences.json");
     std::fs::write(&path, "{ not json").unwrap();
@@ -108,7 +108,8 @@ fn preferences_load_or_default_on_corruption() {
 
 #[test]
 fn preferences_save_then_load() {
-    let dir = std::env::temp_dir().join(format!("al-gui-prefs-test-{}", std::process::id()));
+    let dir =
+        al_testkit::temp::test_tmp_root().join(format!("al-gui-prefs-test-{}", std::process::id()));
     let path = dir.join("nested").join("gui-preferences.json");
     let prefs = GuiPreferences {
         theme_mode: ThemeMode::Light,

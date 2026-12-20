@@ -46,7 +46,7 @@ struct Fixture {
 /// mono 48 kHz PCM lives under `inputs/`. Inputs carry a pinned
 /// `source_sha256` so `input_references` succeeds.
 fn fixture(source: &[f64], capture: &[f64]) -> Fixture {
-    let dir = std::env::temp_dir().join(format!("al-ref-test-{}", JobId::new()));
+    let dir = al_testkit::temp::test_tmp_root().join(format!("al-ref-test-{}", JobId::new()));
     fs::create_dir_all(&dir).unwrap();
 
     let mut src_input = input(InputRole::SourceAsset, dir.join("src.bin"));
