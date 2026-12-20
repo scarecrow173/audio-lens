@@ -11,7 +11,7 @@ use al_core::{JobId, StageKind, StageStatus};
 use al_service::dataset::{DatasetSession, FeatureQuery};
 use al_service::jobs::{JobService, RunControl, RunSpec};
 use al_service::{ServiceError, parse_input_parts, parse_input_spec, parse_stage};
-use ruviform_viz::source::WaveformSource;
+use ruviform_viz::source::{SpectrumSource, WaveformSource};
 
 fn temp_dir(tag: &str) -> PathBuf {
     let dir = std::env::temp_dir().join(format!("al-service-{tag}-{}", JobId::new()));
@@ -223,6 +223,79 @@ fn run_to_dataset_then_query_features_and_range_reads() {
     // 有界 read: 波形 source の先頭しか読まない(全量ロードしない)。
     let (lod2, _) = session.waveform_view(&input_id, 0, 0.0, 0.005, 32).unwrap();
     assert!(lod2.bytes.0.len() <= lod.bytes.0.len());
+
+    // valid dataset の spectrogram tile は RVST エンコード済みの
+    // bounded view として返る。
+    let (tile, tile_meta) = session.spectrogram_tile(&input_id, 0, 0..16, 8, 8).unwrap();
+    assert_eq!(&tile.0[..4], b"RVST");
+    assert_eq!(tile_meta["format"], "RVST-f32");
+    assert_eq!(tile_meta["rows"], 8);
+    assert_eq!(tile_meta["cols"], 8);
+
+    std::fs::remove_dir_all(&dir).ok();
+}
+
+#[test]
+fn spectrum_sample_rate_is_validated_at_the_open_boundary() {
+    let dir = temp_dir("spectrum-rate");
+    let wav = wav_path(&dir, "cap.wav", 48_000);
+    let service = JobService::new(dir.join("jobs"));
+    let (job_id, _) = service
+        .run(
+            run_spec(
+                &wav,
+                Some(vec![
+                    StageKind::Ingest,
+                    StageKind::CheapAnalysis,
+                    StageKind::Dataset,
+                ]),
+            ),
+            &RunControl::default(),
+        )
+        .unwrap();
+    let session = service.open_dataset(&job_id).unwrap();
+    let timeline = session.timeline().unwrap();
+    let input_id = timeline["inputs"][0]["input_id"]
+        .as_str()
+        .unwrap()
+        .to_string();
+
+    let spectrum = session.spectrum(&input_id, 0).unwrap();
+    let info = spectrum.info();
+    let frames = al_service::timeline::spectrum_frames_in_seconds(
+        &info.grid,
+        spectrum.timebase(),
+        info.frames,
+        0.0,
+        0.03,
+    );
+    assert!(frames.end > frames.start);
+    assert_eq!(info.sample_rate, 48_000);
+
+    let metadata_path = session
+        .root()
+        .join("inputs")
+        .join(format!("{input_id}.metadata.json"));
+    let mut metadata: serde_json::Value =
+        serde_json::from_slice(&std::fs::read(&metadata_path).unwrap()).unwrap();
+    metadata["audio"]["sample_rate"] = serde_json::json!(0);
+    std::fs::write(&metadata_path, serde_json::to_vec(&metadata).unwrap()).unwrap();
+
+    let err = match session.spectrogram_tile(&input_id, 0, 0..16, 8, 8) {
+        Ok(_) => panic!("zero sample_rate dataset must fail"),
+        Err(err) => err,
+    };
+    assert_eq!(err.code(), "io");
+    assert!(
+        err.message().contains("sample_rate"),
+        "unexpected error: {}",
+        err.message()
+    );
+    let err = match al_service::DatasetSpectrum::open(session.reader().clone(), &input_id, 0) {
+        Ok(_) => panic!("zero sample_rate spectrum must fail at open"),
+        Err(err) => err,
+    };
+    assert_eq!(err.kind(), std::io::ErrorKind::InvalidData);
 
     std::fs::remove_dir_all(&dir).ok();
 }

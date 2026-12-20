@@ -422,7 +422,7 @@ fn real_dataset_produces_view_models() {
     let spectrum = SpectrumView::open(&session, &cap_id, 0).unwrap();
     assert!(spectrum.info.bins > 0);
     let tile = spectrum
-        .tile(&ruviform_viz::TileRequest {
+        .tile_by_columns(&ruviform_viz::TileRequest {
             frames: 0..16,
             rows: ruviform_viz::RowSpec::uniform(spectrum.info.bins, 8),
             cols: 16,

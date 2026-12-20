@@ -822,10 +822,8 @@ impl AlGuiService {
                 ) {
                     fs..fe
                 } else {
-                    let info = session
-                        .spectrum(input_id, channel)
-                        .map_err(Self::map_err)?
-                        .info();
+                    let spectrum = session.spectrum(input_id, channel).map_err(Self::map_err)?;
+                    let info = spectrum.info();
                     let s0 = params.get("start_s").and_then(Value::as_f64).unwrap_or(0.0);
                     let s1 = params
                         .get("end_s")
@@ -833,7 +831,7 @@ impl AlGuiService {
                         .unwrap_or(f64::MAX / 2.0);
                     al_service::timeline::spectrum_frames_in_seconds(
                         &info.grid,
-                        info.sample_rate,
+                        spectrum.timebase(),
                         info.frames,
                         s0,
                         s1,

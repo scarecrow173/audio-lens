@@ -82,7 +82,7 @@ fn spectrogram_panel(
     let view = SpectrumView::open(session, input_id, 0)?;
     let frames = al_service::timeline::spectrum_frames_in_seconds(
         &view.info.grid,
-        view.info.sample_rate,
+        view.timebase(),
         view.info.frames,
         viewport.start,
         viewport.end,

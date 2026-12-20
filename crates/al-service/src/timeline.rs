@@ -13,7 +13,7 @@ use ruviform_viz::{FrameGrid, SampleTimebase};
 #[must_use]
 pub fn spectrum_frames_in_seconds(
     grid: &FrameGrid,
-    sample_rate: u32,
+    timebase: &SampleTimebase,
     frames: u64,
     start_s: f64,
     end_s: f64,
@@ -21,7 +21,6 @@ pub fn spectrum_frames_in_seconds(
     if frames == 0 {
         return 0..0;
     }
-    let timebase = SampleTimebase::new(sample_rate).expect("sample rates are nonzero in datasets");
     let start_sample = i128::from(timebase.seconds_to_sample(start_s));
     let end_sample = i128::from(timebase.seconds_to_sample(end_s)).max(start_sample);
     let first = i128::from(grid.first_start);
@@ -73,10 +72,14 @@ mod tests {
         FrameGrid::new(2048, 1024, 0).expect("grid")
     }
 
+    fn timebase() -> SampleTimebase {
+        SampleTimebase::new(48_000).expect("test sample rate is nonzero")
+    }
+
     #[test]
     fn includes_frames_intersecting_the_sample_interval() {
         assert_eq!(
-            spectrum_frames_in_seconds(&grid(), 48_000, 2000, 10.0, 20.0),
+            spectrum_frames_in_seconds(&grid(), &timebase(), 2000, 10.0, 20.0),
             467..938
         );
     }
@@ -85,7 +88,7 @@ mod tests {
     fn honors_negative_first_start() {
         let grid = FrameGrid::new(2048, 1024, -1024).expect("grid");
         assert_eq!(
-            spectrum_frames_in_seconds(&grid, 48_000, 2000, 0.0, 1.0),
+            spectrum_frames_in_seconds(&grid, &timebase(), 2000, 0.0, 1.0),
             0..48
         );
     }
@@ -93,7 +96,7 @@ mod tests {
     #[test]
     fn empty_intersection_falls_back_to_one_frame() {
         assert_eq!(
-            spectrum_frames_in_seconds(&grid(), 48_000, 2000, 1.0, 1.0),
+            spectrum_frames_in_seconds(&grid(), &timebase(), 2000, 1.0, 1.0),
             46..47
         );
     }
@@ -101,7 +104,7 @@ mod tests {
     #[test]
     fn clamps_to_the_frame_count() {
         assert_eq!(
-            spectrum_frames_in_seconds(&grid(), 48_000, 10, 9.0, 20.0),
+            spectrum_frames_in_seconds(&grid(), &timebase(), 10, 9.0, 20.0),
             9..10
         );
     }
