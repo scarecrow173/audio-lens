@@ -19,7 +19,6 @@ ruviform-ui-gpui = { workspace = true, optional = true }
 ruviform-viz.workspace = true
 serde.workspace = true
 serde_json.workspace = true
-tracing.workspace = true
 
 # Issue #219: `al-gui-real-scenario` test-only bin(`gpui-real`
 # feature)が使う test-support crate。optional + feature ゲートで

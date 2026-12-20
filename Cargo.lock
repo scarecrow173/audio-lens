@@ -206,7 +206,6 @@ dependencies = [
  "ruviform-viz",
  "serde",
  "serde_json",
- "tracing",
 ]
 
 [[package]]
@@ -268,7 +267,6 @@ dependencies = [
  "al-testkit",
  "ruviform-observability",
  "tracing",
- "tracing-appender",
  "tracing-subscriber",
 ]
 
@@ -284,9 +282,7 @@ dependencies = [
  "al-media",
  "al-testkit",
  "ruviform-viz",
- "serde",
  "serde_json",
- "tracing",
 ]
 
 [[package]]
