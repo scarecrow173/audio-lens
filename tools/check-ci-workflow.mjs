@@ -7,7 +7,7 @@
 // - trigger: workflow_dispatch のみ(Issue #147/#158 最終段階で
 //   pull_request/push を撤去。schedule/workflow_run 等他 trigger も
 //   持たない)。手動 dispatch の inputs.expected_sha は省略可能。
-// - Full CI は hygiene と 3 OS の各 checkout で対象 SHA を照合する。
+// - Full CI は 3 OS の各 checkout で対象 SHA を照合する。
 // - GPUI Linux は実 GUI 未測定を Jobs API に明示する。
 // - 選択実行機構の残滓(impact job/classify-impact/
 //   CI_IMPACT_SELECTIVE/期待集合 not_applicable/macos-summary)は
@@ -21,7 +21,7 @@
 
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { CHECKOUT_STEP, GUI_NOT_RUN_STEP } from "./ci/proof.mjs";
+import { CHECKOUT_STEP, GUI_NOT_RUN_STEP, HYGIENE_STEP } from "./ci/proof.mjs";
 
 const WORKFLOW = resolve(".github/workflows/ci.yml");
 const path = resolve(process.argv[2] ?? WORKFLOW);
@@ -189,7 +189,7 @@ for (const body of runBodies()) {
 const jobs = jobBlocks();
 check(!!jobs, "`jobs:` ブロックが解析できない");
 
-const EXPECTED_JOBS = ["hygiene", "verify", "verify-macos", "gpui-verify", "gpui-verify-macos"];
+const EXPECTED_JOBS = ["verify", "verify-macos", "gpui-verify", "gpui-verify-macos"];
 
 if (jobs) {
   const actual = [...jobs.keys()];
@@ -222,7 +222,7 @@ if (jobs) {
   }
 
   // Jobs API が同じ名前を要求する。途中の gate や continue-on-error で証明を偽らない。
-  for (const name of ["hygiene", ...LANES]) {
+  for (const name of LANES) {
     const block = jobs.get(name);
     if (!block) continue;
     const b = blockText(block);
@@ -250,15 +250,45 @@ if (jobs) {
     );
   }
 
-  // Hygiene remains independent of dependency availability.
-  const hy = jobs.get("hygiene");
-  if (hy) {
-    check(!/^ {4}needs:/m.test(blockText(hy)), "hygiene must remain independent");
-    check(
-      blockText(hy).includes("prek run --all-files"),
-      "job hygiene: prek run --all-files step が無い",
-    );
-  }
+  // Linux runs the full hygiene gate with LFS pointers before materializing fixtures or
+  // entering the Rust composite. Windows/macOS continue checking out LFS objects directly.
+  const verify = jobs.get("verify") ?? [];
+  const verifyMac = jobs.get("verify-macos") ?? [];
+  const stepHeader = (label) => `      - name: ${label}`;
+  const stepIndex = (label) => verify.indexOf(stepHeader(label));
+  const stepBody = (label) => {
+    const start = stepIndex(label);
+    const end = verify.findIndex((line, i) => i > start && line.startsWith("      - "));
+    return verify.slice(start + 1, end < 0 ? verify.length : end);
+  };
+  const linuxOnly = "        if: " + "$" + "{{ matrix.os == 'ubuntu-latest' }}";
+  const hygieneSteps = ["Restore locked hygiene tools", HYGIENE_STEP, "Restore Linux LFS fixtures"];
+  const order = [CHECKOUT_STEP, "Set up mise", ...hygieneSteps, "verify lane"].map(stepIndex);
+  check(
+    order[0] >= 0 &&
+      order.every((index, i) => i === 0 || index > order[i - 1]) &&
+      hygieneSteps.every(
+        (label) =>
+          verify.filter((line) => line === stepHeader(label)).length === 1 &&
+          stepBody(label)
+            .filter((line) => line.startsWith("        if:"))
+            .join() === linuxOnly &&
+          LANES.filter((lane) => lane !== "verify").every(
+            (lane) => !(jobs.get(lane) ?? []).includes(stepHeader(label)),
+          ),
+      ) &&
+      verify.includes("          lfs: " + "$" + "{{ matrix.os == 'windows-latest' }}") &&
+      verifyMac.includes("          lfs: true") &&
+      stepBody("Restore locked hygiene tools").includes(
+        "          mise install --locked rust prek uv biome actionlint node",
+      ) &&
+      stepBody(HYGIENE_STEP).includes("          mise exec -- prek run --all-files") &&
+      stepBody(HYGIENE_STEP).includes(
+        "            git status --porcelain=v1 --untracked-files=all --ignored=matching",
+      ) &&
+      stepBody("Restore Linux LFS fixtures").includes("          git lfs pull"),
+    "Linux verify: full hygiene must pass before LFS hydration and the Rust lane",
+  );
 
   const gpui = blockText(jobs.get("gpui-verify") ?? []);
   const guiMarker = [

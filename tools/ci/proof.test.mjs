@@ -7,16 +7,19 @@ import test from "node:test";
 import { fileURLToPath } from "node:url";
 import {
   assessFullCiRun,
-  CHECKOUT_JOBS,
   CHECKOUT_STEP,
   FULL_CI_JOBS,
   GUI_NOT_RUN_JOB,
   GUI_NOT_RUN_STEP,
+  HYGIENE_JOB,
+  HYGIENE_STEP,
+  LEGACY_HYGIENE_JOB,
   PREVIOUS_CHECKOUT_STEP,
   readFullCiAttempt,
   V2_CHECKOUT_STEP,
   V3_CHECKOUT_STEP,
   V4_CHECKOUT_STEP,
+  V5_CHECKOUT_STEP,
 } from "./proof.mjs";
 
 const SHA = "a".repeat(40);
@@ -25,17 +28,19 @@ const step = (name) => ({ name, status: "completed", conclusion: "success", numb
 const retiredUi = ["ubuntu-latest", "windows-latest", "macos-latest"].map(
   (os) => `ui-verify (${os})`,
 );
-const jobRows = (run = RUN, schema = "v5") => {
-  const v4 = [...FULL_CI_JOBS, "ruviform-access"];
+const jobRows = (run = RUN, schema = "v6") => {
+  const v5 = [LEGACY_HYGIENE_JOB, ...FULL_CI_JOBS];
+  const v4 = [...v5, "ruviform-access"];
   const v3 = [...v4, ...retiredUi];
   const legacy = ["expected-sha", ...v3, "gui-real"];
-  const names = { v5: FULL_CI_JOBS, v4, v3, v2: legacy, v1: [...legacy, "summary"] }[schema];
+  const names = { v6: FULL_CI_JOBS, v5, v4, v3, v2: legacy, v1: [...legacy, "summary"] }[schema];
   const checkout = {
     v1: PREVIOUS_CHECKOUT_STEP,
     v2: V2_CHECKOUT_STEP,
     v3: V3_CHECKOUT_STEP,
     v4: V4_CHECKOUT_STEP,
-    v5: CHECKOUT_STEP,
+    v5: V5_CHECKOUT_STEP,
+    v6: CHECKOUT_STEP,
   }[schema];
   return names.map((name, n) => ({
     name,
@@ -46,10 +51,11 @@ const jobRows = (run = RUN, schema = "v5") => {
     status: "completed",
     conclusion: "success",
     steps: [
-      ...(name === "expected-sha" || CHECKOUT_JOBS.includes(name) || retiredUi.includes(name)
+      ...(name === "expected-sha" || v5.includes(name) || retiredUi.includes(name)
         ? [step(checkout)]
         : []),
-      ...(name === (["v3", "v4", "v5"].includes(schema) ? GUI_NOT_RUN_JOB : "gui-real")
+      ...(schema === "v6" && name === HYGIENE_JOB ? [step(HYGIENE_STEP)] : []),
+      ...(name === (["v3", "v4", "v5", "v6"].includes(schema) ? GUI_NOT_RUN_JOB : "gui-real")
         ? [step(GUI_NOT_RUN_STEP)]
         : []),
     ],
@@ -101,6 +107,18 @@ test("each checkout gate uses the fixed shared action and strict proof inputs", 
     assert.match(result.stderr, /explicit NotRun marker/);
   }
   for (const [before, after] of [
+    ["Check repository hygiene", "Rename hygiene"],
+    ["prek run --all-files", "prek run"],
+    ["--ignored=matching", "--ignored=no"],
+    ["git lfs pull", "git lfs version"],
+    ["if: " + "$" + "{{ matrix.os == 'ubuntu-latest' }}", "if: false"],
+    ["lfs: " + "$" + "{{ matrix.os == 'windows-latest' }}", "lfs: true"],
+  ]) {
+    const result = run(workflow.replace(before, after));
+    assert.equal(result.status, 1);
+    assert.match(result.stderr, /full hygiene must pass/);
+  }
+  for (const [before, after] of [
     ["required: false", "required: true"],
     ["type: string", "type: boolean"],
     ["type: string", "type: string\n        default: main"],
@@ -115,7 +133,7 @@ test("each checkout gate uses the fixed shared action and strict proof inputs", 
 
 test("Full CI is proof for three OS, not real GUI; compatibility aggregate alone never verifies", () => {
   const jobs = jobRows();
-  assert.equal(FULL_CI_JOBS.length, 7);
+  assert.equal(FULL_CI_JOBS.length, 6);
   assert.equal(assessFullCiRun(RUN, jobs).outcome, "verified");
   assert.equal(assessFullCiRun(RUN, jobs).realGui, "not_run");
   for (const conclusion of ["failure", "skipped", "cancelled", "abandoned"]) {
@@ -123,7 +141,7 @@ test("Full CI is proof for three OS, not real GUI; compatibility aggregate alone
     bad.find((j) => j.name === required).conclusion = conclusion;
     assert.equal(assessFullCiRun(RUN, bad).outcome, "failure");
   }
-  for (const name of [required, GUI_NOT_RUN_JOB, "hygiene"]) {
+  for (const name of [required, GUI_NOT_RUN_JOB, HYGIENE_JOB]) {
     assert.equal(
       assessFullCiRun(
         RUN,
@@ -266,19 +284,22 @@ test("current complete rerun does not look for the removed job; v1 partial rerun
   assert.equal(assessFullCiRun(run, await readRerun(jobRows())).schema, "mixed");
 });
 
-test("v3–v5 require both the Linux GPUI checkout proof and explicit GUI NotRun, never a retired job", () => {
-  for (const schema of ["v1", "v2", "v3", "v4", "v5"]) {
+test("v3–v6 require both the Linux GPUI checkout proof and explicit GUI NotRun, never a retired job", () => {
+  for (const schema of ["v1", "v2", "v3", "v4", "v5", "v6"]) {
     const rows = jobRows(RUN, schema);
-    const markers = ["v3", "v4", "v5"].includes(schema)
+    const markers = ["v3", "v4", "v5", "v6"].includes(schema)
       ? [
-          { v5: CHECKOUT_STEP, v4: V4_CHECKOUT_STEP, v3: V3_CHECKOUT_STEP }[schema],
+          { v6: CHECKOUT_STEP, v5: V5_CHECKOUT_STEP, v4: V4_CHECKOUT_STEP, v3: V3_CHECKOUT_STEP }[
+            schema
+          ],
           GUI_NOT_RUN_STEP,
         ]
       : [GUI_NOT_RUN_STEP];
     for (const marker of markers) {
       const bad = structuredClone(rows);
       const lane = bad.find(
-        (row) => row.name === (["v3", "v4", "v5"].includes(schema) ? GUI_NOT_RUN_JOB : "gui-real"),
+        (row) =>
+          row.name === (["v3", "v4", "v5", "v6"].includes(schema) ? GUI_NOT_RUN_JOB : "gui-real"),
       );
       lane.steps = lane.steps.filter((s) => s.name !== marker);
       assert.equal(assessFullCiRun(RUN, bad).outcome, "failure", schema + marker);
@@ -305,7 +326,7 @@ test("Tracker and Daily use the same current and historical inventories and proo
   );
   assert.equal(profile.checkoutStep, CHECKOUT_STEP);
   assert.deepEqual(new Set(profile.requiredJobs), new Set(FULL_CI_JOBS));
-  for (const version of ["v1", "v2", "v3", "v4", "v5"]) {
+  for (const version of ["v1", "v2", "v3", "v4", "v5", "v6"]) {
     const era = profile.generations.eras.find((era) => era.id === version);
     const jobs = jobRows(RUN, version);
     assert.deepEqual(new Set(era.requiredJobs), new Set(jobs.map((j) => j.name)));
@@ -345,7 +366,7 @@ test("v3 requires the retired TS lanes including checkout proof; v4 rejects them
 
 test("v4 requires the historical status-only access job; v5 rejects it and mixed retries", () => {
   const old = jobRows(RUN, "v4"),
-    current = jobRows();
+    current = jobRows(RUN, "v5");
   const access = old.find((j) => j.name === "ruviform-access");
   assert.deepEqual(access.steps, []);
   assert.equal(assessFullCiRun(RUN, old).outcome, "verified");
@@ -366,6 +387,50 @@ test("v4 requires the historical status-only access job; v5 rejects it and mixed
     );
   }
   assert.equal(assessFullCiRun(RUN, [...current, access]).outcome, "failure");
+  const retry = { ...RUN, attempt: 2 };
+  assert.equal(assessFullCiRun(retry, [...old, jobRows(retry)[0]]).schema, "mixed");
+});
+
+test("v5 requires the standalone hygiene job; v6 requires its explicit Linux verify step", () => {
+  const old = jobRows(RUN, "v5");
+  const legacyHygiene = old.find((job) => job.name === LEGACY_HYGIENE_JOB);
+  assert.equal(assessFullCiRun(RUN, old).outcome, "verified");
+  assert.equal(
+    assessFullCiRun(
+      RUN,
+      old.filter((job) => job !== legacyHygiene),
+    ).outcome,
+    "failure",
+  );
+  const current = jobRows();
+  assert.equal(assessFullCiRun(RUN, current).outcome, "verified");
+  assert.equal(
+    assessFullCiRun(RUN, [
+      ...current,
+      {
+        ...legacyHygiene,
+        steps: [step(CHECKOUT_STEP)],
+      },
+    ]).outcome,
+    "failure",
+  );
+
+  for (const conclusion of ["skipped", "failure", "cancelled", "neutral"]) {
+    const bad = jobRows();
+    bad
+      .find((job) => job.name === HYGIENE_JOB)
+      .steps.find((s) => s.name === HYGIENE_STEP).conclusion = conclusion;
+    assert.equal(assessFullCiRun(RUN, bad).outcome, "failure");
+  }
+
+  const runner = current.find((job) => job.name === HYGIENE_JOB);
+  runner.steps.push(step(HYGIENE_STEP));
+  assert.equal(assessFullCiRun(RUN, current).outcome, "failure");
+  runner.steps = runner.steps.filter((s) => s.name !== HYGIENE_STEP);
+  assert.equal(assessFullCiRun(RUN, current).outcome, "failure");
+  current.find((job) => job.name === "verify (windows-latest)").steps.push(step(HYGIENE_STEP));
+  assert.equal(assessFullCiRun(RUN, current).outcome, "failure");
+
   const retry = { ...RUN, attempt: 2 };
   assert.equal(assessFullCiRun(retry, [...old, jobRows(retry)[0]]).schema, "mixed");
 });
