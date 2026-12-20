@@ -6,7 +6,7 @@
 #
 # headless 限定: `gpui-test` は OS surface を stub する test
 # platform であり、実 OS Window 操作(GUI-L2)は検証しない
-# (gui-real lane の not_run 証跡と併記される)。
+# (Linux GPUI step の NotRun 証跡と併記される)。
 name: gpui-verify lane
 description: "al-gui `gpui-test` feature + al-desktop bin native build/link lane (shared by ubuntu/windows legs and the macOS leg — full CI on every event, headless OS-L1 only)"
 
@@ -201,7 +201,7 @@ runs:
 
     # lane ごとの証拠行(not-run/skipped もそのまま記録し、
     # pass と偽らない)。headless OS-L1 のみを記録し、実 OS
-    # Window 操作(GUI-L2)は gui-real lane の not_run が担う。
+    # Window 操作(GUI-L2)は 未測定として記録する。
     - name: Record lane evidence
       if: always()
       shell: bash
@@ -226,5 +226,5 @@ runs:
           echo "| test-ui-gpui (headless) | $os | al-gui gpui-test | $sha | ${{ steps.test.outcome }} |"
           echo "| build-ui-gpui (al-desktop bin) | $os | al-gui gpui | $sha | ${{ steps.bin_build.outcome }} |"
           echo ""
-          echo "検証範囲: OS-L1 headless のみ(gpui-test は OS surface stub)。実 OS Window 操作は GUI-L2 で別 Gate(gui-real = not_run)"
+          echo "検証範囲: OS-L1 headless のみ(gpui-test は OS surface stub)。実 OS Window 操作は GUI-L2 で対象外 (NotRun)"
         } >> "$GITHUB_STEP_SUMMARY"

@@ -1,8 +1,7 @@
 {
   "workflowFile": "ci.yml",
-  "checkoutStep": "Verify actual checkout SHA (v2)",
+  "checkoutStep": "Verify actual checkout SHA (v3)",
   "requiredJobs": [
-    "expected-sha",
     "hygiene",
     "verify (ubuntu-latest)",
     "verify (windows-latest)",
@@ -13,23 +12,22 @@
     "gpui-verify (ubuntu-latest)",
     "gpui-verify (windows-latest)",
     "gpui-verify (macos-latest)",
-    "ruviform-access",
-    "gui-real"
+    "ruviform-access"
   ],
   "jobEvidence": [
     {
       "job": "ruviform-access",
       "kind": "status-only"
-    },
-    {
-      "job": "gui-real",
-      "kind": "not-run-marker",
-      "step": "Record real-GUI gate as not run"
     }
   ],
   "generations": {
     "observe": "all-attempts",
     "signals": [
+      {
+        "id": "v3",
+        "kind": "step",
+        "name": "Verify actual checkout SHA (v3)"
+      },
       {
         "id": "v2",
         "kind": "step",
@@ -47,27 +45,88 @@
       }
     ],
     "conflicts": [
-      [
-        "v2",
-        "v1"
-      ],
-      [
-        "v2",
-        "summary"
-      ],
-      [
-        "v1",
-        "summary"
-      ]
+      ["v3", "v2"],
+      ["v3", "v1"],
+      ["v3", "summary"],
+      ["v2", "v1"],
+      ["v2", "summary"],
+      ["v1", "summary"]
     ],
     "eras": [
+      {
+        "id": "v3",
+        "anyOf": [
+          {
+            "allOf": ["v3"]
+          }
+        ],
+        "requiredJobs": [
+          "hygiene",
+          "verify (ubuntu-latest)",
+          "verify (windows-latest)",
+          "verify (macos-latest)",
+          "ui-verify (ubuntu-latest)",
+          "ui-verify (windows-latest)",
+          "ui-verify (macos-latest)",
+          "gpui-verify (ubuntu-latest)",
+          "gpui-verify (windows-latest)",
+          "gpui-verify (macos-latest)",
+          "ruviform-access"
+        ],
+        "markers": [
+          {
+            "job": "hygiene",
+            "step": "Verify actual checkout SHA (v3)"
+          },
+          {
+            "job": "verify (ubuntu-latest)",
+            "step": "Verify actual checkout SHA (v3)"
+          },
+          {
+            "job": "verify (windows-latest)",
+            "step": "Verify actual checkout SHA (v3)"
+          },
+          {
+            "job": "verify (macos-latest)",
+            "step": "Verify actual checkout SHA (v3)"
+          },
+          {
+            "job": "ui-verify (ubuntu-latest)",
+            "step": "Verify actual checkout SHA (v3)"
+          },
+          {
+            "job": "ui-verify (windows-latest)",
+            "step": "Verify actual checkout SHA (v3)"
+          },
+          {
+            "job": "ui-verify (macos-latest)",
+            "step": "Verify actual checkout SHA (v3)"
+          },
+          {
+            "job": "gpui-verify (ubuntu-latest)",
+            "step": "Verify actual checkout SHA (v3)"
+          },
+          {
+            "job": "gpui-verify (windows-latest)",
+            "step": "Verify actual checkout SHA (v3)"
+          },
+          {
+            "job": "gpui-verify (macos-latest)",
+            "step": "Verify actual checkout SHA (v3)"
+          },
+          {
+            "job": "gpui-verify (ubuntu-latest)",
+            "step": "Record real-GUI gate as not run"
+          }
+        ],
+        "stepFailures": ["failure", "timed_out", "startup_failure"],
+        "proofOnNativeFailure": "failure"
+      },
       {
         "id": "v2",
         "anyOf": [
           {
-            "allOf": [
-              "v2"
-            ]
+            "allOf": ["v2"]
           }
         ],
         "requiredJobs": [
@@ -135,20 +194,14 @@
             "step": "Record real-GUI gate as not run"
           }
         ],
-        "stepFailures": [
-          "failure",
-          "timed_out",
-          "startup_failure"
-        ],
+        "stepFailures": ["failure", "timed_out", "startup_failure"],
         "proofOnNativeFailure": "failure"
       },
       {
         "id": "v1",
         "anyOf": [
           {
-            "allOf": [
-              "v1"
-            ]
+            "allOf": ["v1"]
           }
         ],
         "requiredJobs": [
@@ -217,20 +270,14 @@
             "step": "Record real-GUI gate as not run"
           }
         ],
-        "stepFailures": [
-          "failure",
-          "timed_out",
-          "startup_failure"
-        ],
+        "stepFailures": ["failure", "timed_out", "startup_failure"],
         "proofOnNativeFailure": "failure"
       },
       {
         "id": "v0",
         "anyOf": [
           {
-            "allOf": [
-              "summary"
-            ]
+            "allOf": ["summary"]
           }
         ],
         "requiredJobs": [
@@ -256,11 +303,7 @@
             "step": "Record real-GUI gate as not run"
           }
         ],
-        "stepFailures": [
-          "failure",
-          "timed_out",
-          "startup_failure"
-        ],
+        "stepFailures": ["failure", "timed_out", "startup_failure"],
         "proofOnNativeFailure": "failure",
         "cover": {
           "markers": [
