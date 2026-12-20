@@ -90,6 +90,11 @@ runs:
         MISE_CACHE_DIR: ${{ runner.temp }}/audiolens-mise
       shell: bash
       run: |
+        # The cache service can restore a prefix match even without restore-keys.
+        # Do not seed the exact key with an archive recovered from a different key.
+        if [[ -e "$MISE_CACHE_DIR/downloads-cas" ]]; then
+          mv -- "$MISE_CACHE_DIR/downloads-cas" "$(mktemp -d "$RUNNER_TEMP/audiolens-mise-nonexact.XXXXXX")/"
+        fi
         mise install --locked sccache
         digest="$(sed -n 's/^checksum = "sha256:\([a-f0-9]\{64\}\)"$/\1/p' mise.ci.lock)"
         [[ "$digest" =~ ^[a-f0-9]{64}$ ]]

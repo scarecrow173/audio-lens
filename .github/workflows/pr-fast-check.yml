@@ -67,7 +67,9 @@ jobs:
         if: vars.CI_SCCACHE_DISABLE != '1'
         env:
           MISE_ENABLE_TOOLS: sccache
-          MISE_CACHE_DIR: ${{ runner.temp }}/audiolens-mise
+          MISE_CACHE_DIR: >-
+            ${{ steps.mise-downloads.outcome == 'success' && steps.mise-downloads.outputs.cache-hit == 'true' &&
+                format('{0}/audiolens-mise', runner.temp) || format('{0}/audiolens-mise-cold', runner.temp) }}
         shell: bash
         run: mise install --locked sccache
 
