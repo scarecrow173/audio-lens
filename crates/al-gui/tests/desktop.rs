@@ -5,7 +5,7 @@ mod common;
 
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use al_gui::command;
 use al_gui::desktop::{DesktopPolicy, DesktopSession};
@@ -1022,16 +1022,51 @@ fn results(
         .collect()
 }
 
+/// 最後の wait 中に届いた signal も、残予算なしで drain する。
+fn pump_with_wait_budget(
+    waits: usize,
+    mut tick: impl FnMut() -> bool,
+    mut wait: impl FnMut(),
+) -> bool {
+    for _ in 0..waits {
+        if tick() {
+            return true;
+        }
+        wait();
+    }
+    tick()
+}
+
 /// job が終端に達するまで Tick を流す。終端 signal は Tick の drain で配送される。
 fn drive_until_idle(session: &mut DesktopSession, driver: &mut FakeDriver) {
-    for _ in 0..500 {
-        if !session.runtime().has_running_jobs() {
-            break;
-        }
-        driver.inject(DriverEvent::Tick);
-        pump(session, driver);
-        std::thread::sleep(Duration::from_millis(2));
-    }
+    let start = Instant::now();
+    let idle = pump_with_wait_budget(
+        500,
+        || {
+            driver.inject(DriverEvent::Tick);
+            pump(session, driver);
+            !session.runtime().has_running_jobs()
+        },
+        || std::thread::sleep(Duration::from_millis(2)),
+    );
+    assert!(
+        idle,
+        "worker still running after {:?}; no terminal job signal was drained",
+        start.elapsed()
+    );
+}
+
+#[test]
+fn polling_drains_a_terminal_signal_from_the_final_wait_without_extending_the_budget() {
+    let waits = std::cell::Cell::new(0);
+    let finished = pump_with_wait_budget(2, || waits.get() == 2, || waits.set(waits.get() + 1));
+    assert!(finished, "a signal in the final wait still needs a drain");
+    assert_eq!(waits.get(), 2);
+
+    let waits = std::cell::Cell::new(0);
+    let finished = pump_with_wait_budget(2, || false, || waits.set(waits.get() + 1));
+    assert!(!finished, "an uncompleted worker must still time out");
+    assert_eq!(waits.get(), 2);
 }
 
 #[test]
