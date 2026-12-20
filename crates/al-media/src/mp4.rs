@@ -53,6 +53,12 @@ fn be_i32(data: &[u8], at: usize) -> Result<i32, MediaError> {
         .ok_or_else(|| MediaError::malformed("truncated be i32 field"))
 }
 
+fn be_i64(data: &[u8], at: usize) -> Result<i64, MediaError> {
+    data.get(at..at + 8)
+        .map(|b| i64::from_be_bytes([b[0], b[1], b[2], b[3], b[4], b[5], b[6], b[7]]))
+        .ok_or_else(|| MediaError::malformed("truncated be i64 field"))
+}
+
 fn be_f64(data: &[u8], at: usize) -> Result<f64, MediaError> {
     data.get(at..at + 8)
         .map(|b| f64::from_be_bytes([b[0], b[1], b[2], b[3], b[4], b[5], b[6], b[7]]))
@@ -271,6 +277,33 @@ pub struct Mp4Brands {
     pub compatible_brands: Vec<String>,
 }
 
+/// One `elst` entry in declaration order. Durations use the movie
+/// timescale; signed media times use the track media timescale.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub struct Mp4EditEntry {
+    /// Segment duration in movie-timescale ticks.
+    pub segment_duration_movie_ticks: u64,
+    /// Media start time in media-timescale ticks; `-1` is an empty edit.
+    pub media_time_ticks: i64,
+    /// Integer part of the media rate.
+    pub media_rate_integer: i16,
+    /// Fractional part of the media rate.
+    pub media_rate_fraction: u16,
+}
+
+/// Lossless edit-list facts plus the two clocks needed to interpret them.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct Mp4EditList {
+    /// `elst` version (0 or 1).
+    pub version: u8,
+    /// Movie timescale in ticks per second, when `mvhd` is present.
+    pub movie_timescale: Option<u32>,
+    /// Media timescale in ticks per second.
+    pub media_timescale: u32,
+    /// Entries in presentation order. Empty means an explicitly empty list.
+    pub entries: Vec<Mp4EditEntry>,
+}
+
 /// Per-track facts declared in `moov` (no sample data decoded).
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct Mp4Track {
@@ -305,6 +338,10 @@ pub struct Mp4Track {
     /// (`media_time == -1`). The value is recorded, not applied here —
     /// consumers that need the media start offset read it directly.
     pub edit_media_time_ticks: Option<u64>,
+    /// Ordered edit-list entries. `None` means no `elst`; `Some` with an
+    /// empty `entries` vector means an explicitly empty list.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub edit_list: Option<Mp4EditList>,
     /// Sound sample entry fields for `soun` tracks.
     pub audio: Option<Mp4SoundInfo>,
     /// Visual sample entry dimensions for `vide` tracks.
@@ -494,9 +531,10 @@ fn parse_tkhd(body: &[u8]) -> Result<(u32, u64), MediaError> {
     }
 }
 
-/// Parse `elst` (v0/v1): `media_time` of the first non-empty edit
-/// entry (`media_time >= 0`), or `None` when there is none.
-fn parse_elst_media_time(body: &[u8]) -> Result<Option<u64>, MediaError> {
+/// Parse `elst` (v0/v1) without dropping gaps, repetitions, rates, or
+/// signed media times. Interpretation belongs to the decode-time
+/// projection boundary, not the container-fact parser.
+fn parse_elst(body: &[u8]) -> Result<(u8, Vec<Mp4EditEntry>), MediaError> {
     if body.len() < 8 {
         return Err(MediaError::malformed("elst shorter than header"));
     }
@@ -511,21 +549,38 @@ fn parse_elst_media_time(body: &[u8]) -> Result<Option<u64>, MediaError> {
             )));
         }
     };
-    if body.len() < 8 + count * entry_len {
+    let entries_len = count
+        .checked_mul(entry_len)
+        .ok_or_else(|| MediaError::malformed("elst entry count overflows"))?;
+    if body.len()
+        < 8usize
+            .checked_add(entries_len)
+            .ok_or_else(|| MediaError::malformed("elst entry byte length overflows"))?
+    {
         return Err(MediaError::malformed("elst shorter than declared entries"));
     }
+    let mut entries = Vec::with_capacity(count);
     let mut at = 8;
     for _ in 0..count {
-        let media_time = match version {
-            0 => i64::from(i32::from_be_bytes(body[at + 4..at + 8].try_into().unwrap())),
-            _ => i64::from_be_bytes(body[at + 8..at + 16].try_into().unwrap()),
+        let (segment_duration, media_time, rate_at) = match version {
+            0 => (
+                u64::from(be_u32(body, at)?),
+                i64::from(be_i32(body, at + 4)?),
+                at + 8,
+            ),
+            _ => (be_u64(body, at)?, be_i64(body, at + 8)?, at + 16),
         };
-        if media_time >= 0 {
-            return Ok(Some(media_time as u64));
-        }
+        entries.push(Mp4EditEntry {
+            segment_duration_movie_ticks: segment_duration,
+            media_time_ticks: media_time,
+            media_rate_integer: i16::from_be_bytes(body[rate_at..rate_at + 2].try_into().unwrap()),
+            media_rate_fraction: u16::from_be_bytes(
+                body[rate_at + 2..rate_at + 4].try_into().unwrap(),
+            ),
+        });
         at += entry_len;
     }
-    Ok(None)
+    Ok((version, entries))
 }
 
 /// Parse `mvhd` (v0/v1): movie timescale + duration.
@@ -1368,6 +1423,7 @@ fn parse_trak(
             sync_samples: None,
             has_edit_list: false,
             edit_media_time_ticks: None,
+            edit_list: None,
             audio: None,
             video: None,
         },
@@ -1391,9 +1447,19 @@ fn parse_trak(
                 // Edit lists are recorded, not interpreted.
                 for c in child_boxes(data, h.body_start, h.body_end, "edts")? {
                     if &c.tag == b"elst" {
+                        let (version, entries) = parse_elst(&data[c.body_start..c.body_end])?;
                         trak.track.has_edit_list = true;
-                        trak.track.edit_media_time_ticks =
-                            parse_elst_media_time(&data[c.body_start..c.body_end])?;
+                        trak.track.edit_media_time_ticks = entries
+                            .iter()
+                            .map(|entry| entry.media_time_ticks)
+                            .find(|media_time| *media_time >= 0)
+                            .map(|media_time| media_time as u64);
+                        trak.track.edit_list = Some(Mp4EditList {
+                            version,
+                            movie_timescale: None,
+                            media_timescale: 0,
+                            entries,
+                        });
                     } else {
                         skipped.push(format!("moov/trak/edts/{}", fourcc_text(&c.tag)));
                     }
@@ -1451,6 +1517,9 @@ fn parse_trak(
     }
     if !stbl_seen {
         return Err(MediaError::malformed("trak minf is missing stbl"));
+    }
+    if let Some(edit_list) = &mut trak.track.edit_list {
+        edit_list.media_timescale = trak.track.timescale;
     }
     if let Some(sound) = trak.sound.first() {
         trak.track.audio = Some(Mp4SoundInfo {
@@ -1693,7 +1762,17 @@ fn parse_mp4(data: &[u8], extract_pcm: bool) -> Result<Mp4Media, MediaError> {
         }
     }
 
-    let tracks: Vec<Mp4Track> = traks.into_iter().map(|t| t.track).collect();
+    let movie_timescale = movie.map(|m| m.0);
+    let tracks: Vec<Mp4Track> = traks
+        .into_iter()
+        .map(|t| {
+            let mut track = t.track;
+            if let Some(edit_list) = &mut track.edit_list {
+                edit_list.movie_timescale = movie_timescale;
+            }
+            track
+        })
+        .collect();
     Ok(Mp4Media {
         pcm_tracks,
         audio_stream,
