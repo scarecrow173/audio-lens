@@ -245,7 +245,10 @@ if (jobs) {
             `          expected-sha: \${{ inputs.expected_sha }}`,
             "          expected-required: 'false'",
           ].join("\n") &&
-        !/continue-on-error/.test(b),
+        !/continue-on-error/.test(b) &&
+        block.slice(proofIndex + 1).find((line) => line.startsWith("      - name: ")) ===
+          "      - name: Set up mise" &&
+        block.filter((line) => line.includes("uses: jdx/mise-action@")).length === 1,
       `job ${name}: exact checkout + unconditional SHA proof must precede validation`,
     );
   }
@@ -262,7 +265,7 @@ if (jobs) {
     return verify.slice(start + 1, end < 0 ? verify.length : end);
   };
   const linuxOnly = "        if: " + "$" + "{{ matrix.os == 'ubuntu-latest' }}";
-  const hygieneSteps = ["Restore locked hygiene tools", HYGIENE_STEP, "Restore Linux LFS fixtures"];
+  const hygieneSteps = [HYGIENE_STEP, "Restore Linux LFS fixtures"];
   const order = [CHECKOUT_STEP, "Set up mise", ...hygieneSteps, "verify lane"].map(stepIndex);
   check(
     order[0] >= 0 &&
@@ -279,10 +282,7 @@ if (jobs) {
       ) &&
       verify.includes("          lfs: " + "$" + "{{ matrix.os == 'windows-latest' }}") &&
       verifyMac.includes("          lfs: true") &&
-      stepBody("Restore locked hygiene tools").includes(
-        "          mise install --locked rust prek uv biome actionlint node",
-      ) &&
-      stepBody(HYGIENE_STEP).includes("          mise exec -- prek run --all-files") &&
+      stepBody(HYGIENE_STEP).includes("          prek run --all-files") &&
       stepBody(HYGIENE_STEP).includes(
         "            git status --porcelain=v1 --untracked-files=all --ignored=matching",
       ) &&
@@ -325,12 +325,18 @@ if (path === WORKFLOW) {
     }
     return true;
   };
-  const sccacheVersion = (body) => {
-    const setup = actionStep(body, "Set up sccache");
-    const match = setup.match(/version:\s*["']v?(\d+)\.(\d+)\.(\d+)["']/);
-    return match ? match.slice(1).map(Number) : null;
-  };
-  const minimumSccache = [0, 20, 1];
+  const sccacheLock = readFileSync(resolve("mise.ci.lock"), "utf8");
+  const lockedVersion = sccacheLock.match(
+    /\[\[tools\.sccache\]\]\nversion = "(\d+)\.(\d+)\.(\d+)"/,
+  );
+  check(
+    lockedVersion !== null &&
+      versionAtLeast(lockedVersion.slice(1).map(Number), [0, 20, 1]) &&
+      ["linux-x64", "windows-x64", "macos-arm64"].every((platform) =>
+        sccacheLock.includes(`[tools.sccache."platforms.${platform}"]`),
+      ),
+    "mise.ci.lock: Full CI requires sccache v0.20.1+ locked for Linux, Windows and macOS",
+  );
 
   for (const [file, lintLabel] of specs) {
     const body = readFileSync(resolve(file), "utf8");
@@ -349,7 +355,7 @@ if (path === WORKFLOW) {
           "run: git ls-remote https://github.com/scarecrow173/ruviform.git HEAD",
         ) &&
         cleanup.includes("if: always() && inputs.deploy_key != ''") &&
-        fetch.includes("run: mise exec -- cargo fetch --locked") &&
+        fetch.includes("run: cargo fetch --locked") &&
         [setup, keyed, publicProbe].every((step) => body.indexOf(step) < body.indexOf(fetch)) &&
         ![setup, keyed, publicProbe, fetch].some((step) => step.includes("continue-on-error:")),
       `${file}: authenticated and anonymous probes must be exclusive, fail closed and precede a locked fetch`,
@@ -360,10 +366,9 @@ if (path === WORKFLOW) {
       `${file}: Clippy must run only in the canonical Linux lane`,
     );
 
-    const sccache = sccacheVersion(body);
     check(
-      !!sccache && versionAtLeast(sccache, minimumSccache),
-      `${file}: sccache must be v0.20.1 or newer so Windows rustc response-file spawns work`,
+      !/jdx\/mise-action|mozilla-actions\/sccache-action|mise (trust|install)/.test(body),
+      `${file}: the caller must own tool installation`,
     );
 
     if (file.includes("/verify/")) {

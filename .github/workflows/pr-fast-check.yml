@@ -17,7 +17,7 @@ env:
   CARGO_INCREMENTAL: '0'
   GIT_TERMINAL_PROMPT: '0'
   MISE_ENV: ci
-  MISE_ENABLE_TOOLS: rust
+  MISE_ENABLE_TOOLS: ${{ vars.CI_SCCACHE_DISABLE == '1' && 'rust' || 'rust,sccache' }}
 
 jobs:
   pr-fast-check:
@@ -42,27 +42,19 @@ jobs:
         with:
           event-sha: ${{ github.sha }}
 
-      # This scoped setup matches the exact main Full Linux GPUI producer.
-      - name: Set up mise sccache
-        id: sccache
-        if: vars.CI_SCCACHE_DISABLE != '1'
-        continue-on-error: true
-        env:
-          MISE_ENABLE_TOOLS: sccache
+      - name: Set up mise
         uses: jdx/mise-action@9b200bcecbfd6303e69a4a261b2e09e3757440a7 # v5.2.0
         with:
-          mise_dir: ${{ runner.temp }}/audiolens-mise-pr-sccache
           install: true
-          install_args: --locked sccache
-          cache: true
-          cache_key_prefix: audiolens-mise-sccache-v1
+          install_args: ${{ vars.CI_SCCACHE_DISABLE == '1' && '--locked rust' || '--locked rust sccache' }}
+          cache_key: >-
+            mise-ci-v1-{{platform}}-${{ hashFiles('mise.toml', 'mise.lock', 'mise.ci.toml', 'mise.ci.lock') }}
           cache_save: false
-          add_shims_to_path: false
-          env: false
 
       - name: Start compiler cache
         id: start-cache
-        if: steps.sccache.outcome == 'success'
+        if: vars.CI_SCCACHE_DISABLE != '1'
+        continue-on-error: true
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         with:
           script: |
@@ -70,18 +62,6 @@ jobs:
             const path = require('node:path');
             const { startCompilerCache } = await import(pathToFileURL(path.join(process.env.GITHUB_WORKSPACE, 'tools/ci/compiler-cache.mjs')).href);
             await startCompilerCache({ core, exec });
-
-      # Set up Rust after locating the absolute sccache binary in its own data dir.
-      - name: Set up mise Rust
-        uses: jdx/mise-action@9b200bcecbfd6303e69a4a261b2e09e3757440a7 # v5.2.0
-        with:
-          mise_dir: ${{ runner.temp }}/audiolens-mise-pr-rust
-          install: true
-          install_args: --locked rust
-          cache: true
-          cache_key_prefix: audiolens-mise-rust-v1
-          cache_save: false
-          add_shims_to_path: false
 
       - name: Check formatting
         run: mise run fmt
@@ -94,11 +74,11 @@ jobs:
       # The default feature set does not include al-desktop. Do not use --all-features:
       # gpui-test and gpui-real are intentionally mutually exclusive.
       - name: Lint workspace and production GPUI
-        run: mise exec -- cargo clippy --locked --workspace --all-targets --features al-gui/gpui --profile ci -- -D warnings
+        run: cargo clippy --locked --workspace --all-targets --features al-gui/gpui --profile ci -- -D warnings
 
       - name: Link al-desktop with production GPUI
         run: |
-          mise exec -- cargo build --locked --profile ci -p al-gui --features gpui --bin al-desktop
+          cargo build --locked --profile ci -p al-gui --features gpui --bin al-desktop
           test -x target/ci/al-desktop
 
       - name: Report compiler cache results

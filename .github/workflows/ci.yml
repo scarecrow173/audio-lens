@@ -48,7 +48,6 @@ concurrency:
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 env:
-  MISE_ENABLE_TOOLS: rust,git-lfs,node,prek,uv,biome,actionlint
   # Rust toolchain pin は mise.toml が開発・CI 共通の正本(Issue #435)。
   # MISE_ENV=ci は Cargo ci Profile / CARGO_INCREMENTAL=0 の選択に使う。
   MISE_ENV: ci
@@ -67,12 +66,14 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest]
+    env:
+      MISE_ENABLE_TOOLS: ${{ matrix.os == 'ubuntu-latest' && 'rust,sccache,git-lfs,node,prek,uv,biome,actionlint' || 'rust,sccache,git-lfs,node,biome' }}
     outputs:
       resolved_sha: ${{ steps.lane.outputs.resolved_sha }}
     steps:
       # Linux は従来の hygiene と同じ LFS pointer を検査してから実体を取得する。
       - name: Checkout repository
-        uses: actions/checkout@v7.0.1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.sha }}
           lfs: ${{ matrix.os == 'windows-latest' }}
@@ -85,17 +86,13 @@ jobs:
           expected-required: 'false'
 
       - name: Set up mise
-        uses: jdx/mise-action@v5.2.0
+        uses: jdx/mise-action@9b200bcecbfd6303e69a4a261b2e09e3757440a7 # v5.2.0
         with:
-          install: false
+          install: true
+          install_args: ${{ matrix.os == 'ubuntu-latest' && '--locked rust sccache git-lfs node prek uv biome actionlint' || '--locked rust sccache git-lfs node biome' }}
+          cache_key: >-
+            mise-ci-v1-{{platform}}-${{ hashFiles('mise.toml', 'mise.lock', 'mise.ci.toml', 'mise.ci.lock') }}
           cache_save: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' }}
-
-      - name: Restore locked hygiene tools
-        if: ${{ matrix.os == 'ubuntu-latest' }}
-        shell: bash
-        run: |
-          mise trust
-          mise install --locked rust prek uv biome actionlint node
 
       - name: Check repository hygiene
         if: ${{ matrix.os == 'ubuntu-latest' }}
@@ -110,7 +107,7 @@ jobs:
             printf '%s\n' "$status"
             exit 1
           fi
-          mise exec -- prek run --all-files
+          prek run --all-files
           status=$(worktree_status)
           if [[ -n "$status" || "$(git rev-parse HEAD)" != "$GITHUB_SHA" ]]; then
             echo "::error::Hygiene changed the checked out revision or files; commit the fixes before running Full CI."
@@ -137,11 +134,13 @@ jobs:
   verify-macos:
     name: verify (macos-latest)
     runs-on: macos-latest
+    env:
+      MISE_ENABLE_TOOLS: rust,sccache,git-lfs,node,biome
     outputs:
       resolved_sha: ${{ steps.lane.outputs.resolved_sha }}
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v7.0.1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.sha }}
           lfs: true
@@ -154,9 +153,12 @@ jobs:
           expected-required: 'false'
 
       - name: Set up mise
-        uses: jdx/mise-action@v5.2.0
+        uses: jdx/mise-action@9b200bcecbfd6303e69a4a261b2e09e3757440a7 # v5.2.0
         with:
-          install: false
+          install: true
+          install_args: --locked rust sccache git-lfs node biome
+          cache_key: >-
+            mise-ci-v1-{{platform}}-${{ hashFiles('mise.toml', 'mise.lock', 'mise.ci.toml', 'mise.ci.lock') }}
           cache_save: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' }}
 
       - name: verify lane
@@ -182,11 +184,13 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest]
+    env:
+      MISE_ENABLE_TOOLS: rust,sccache,node
     outputs:
       resolved_sha: ${{ steps.lane.outputs.resolved_sha }}
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v7.0.1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.sha }}
 
@@ -196,6 +200,15 @@ jobs:
           event-sha: ${{ github.sha }}
           expected-sha: ${{ inputs.expected_sha }}
           expected-required: 'false'
+
+      - name: Set up mise
+        uses: jdx/mise-action@9b200bcecbfd6303e69a4a261b2e09e3757440a7 # v5.2.0
+        with:
+          install: true
+          install_args: --locked rust sccache node
+          cache_key: >-
+            mise-ci-v1-{{platform}}-${{ hashFiles('mise.toml', 'mise.lock', 'mise.ci.toml', 'mise.ci.lock') }}
+          cache_save: false
 
       - name: gpui-verify lane
         id: lane
@@ -213,11 +226,13 @@ jobs:
   gpui-verify-macos:
     name: gpui-verify (macos-latest)
     runs-on: macos-latest
+    env:
+      MISE_ENABLE_TOOLS: rust,sccache,node
     outputs:
       resolved_sha: ${{ steps.lane.outputs.resolved_sha }}
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v7.0.1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.sha }}
 
@@ -227,6 +242,15 @@ jobs:
           event-sha: ${{ github.sha }}
           expected-sha: ${{ inputs.expected_sha }}
           expected-required: 'false'
+
+      - name: Set up mise
+        uses: jdx/mise-action@9b200bcecbfd6303e69a4a261b2e09e3757440a7 # v5.2.0
+        with:
+          install: true
+          install_args: --locked rust sccache node
+          cache_key: >-
+            mise-ci-v1-{{platform}}-${{ hashFiles('mise.toml', 'mise.lock', 'mise.ci.toml', 'mise.ci.lock') }}
+          cache_save: false
 
       - name: gpui-verify lane
         id: lane
