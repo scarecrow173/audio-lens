@@ -3,7 +3,7 @@
 //! doctor(read-only 健全性)と launch(`al` spawn + PID 報告)の
 //! 外部から観測できる契約を検証する。
 
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::process::Command;
 
 #[path = "../../al-gui/tests/common/scenario_catalog.rs"]
@@ -24,6 +24,12 @@ fn al_ctl_command() -> Command {
     let mut command = Command::new(env!("CARGO_BIN_EXE_al-ctl"));
     command.env_remove("AL_LOG");
     command.env_remove("AL_LOG_FORMAT");
+    command
+}
+
+fn al_ctl_command_for_fixture_repo(repo: &Path) -> Command {
+    let mut command = al_ctl_command();
+    command.env("GIT_CEILING_DIRECTORIES", repo.parent().unwrap());
     command
 }
 
@@ -69,7 +75,7 @@ fn help_lists_doctor_launch_drive_and_evidence() {
 #[test]
 fn doctor_json_reports_fixture_health() {
     let repo = fake_repo("doctor");
-    let out = al_ctl_command()
+    let out = al_ctl_command_for_fixture_repo(&repo)
         .args([
             "doctor",
             "--repo",
@@ -117,7 +123,7 @@ fn doctor_flags_unmaterialized_lfs_pointer() {
          size 12345\n",
     )
     .unwrap();
-    let out = al_ctl_command()
+    let out = al_ctl_command_for_fixture_repo(&repo)
         .args(["doctor", "--repo", repo.to_str().unwrap(), "--json"])
         .output()
         .unwrap();
@@ -147,7 +153,7 @@ fn doctor_base_dir_reports_job_dirs() {
     let base = temp_dir("basedir-jobs");
     std::fs::create_dir_all(base.join("JOB-0000000000000001")).unwrap();
     std::fs::write(base.join("note.txt"), b"x").unwrap();
-    let out = al_ctl_command()
+    let out = al_ctl_command_for_fixture_repo(&repo)
         .args([
             "doctor",
             "--repo",
@@ -447,7 +453,7 @@ fn evidence_scaffold_and_append_roundtrip() {
     let actions = ledger_dir.join("actions.jsonl");
 
     // scaffold: dir + actions.jsonl + verification.md を作る。
-    let out = al_ctl_command()
+    let out = al_ctl_command_for_fixture_repo(&repo)
         .args([
             "evidence",
             "scaffold",
@@ -473,7 +479,7 @@ fn evidence_scaffold_and_append_roundtrip() {
     assert_eq!(statuses, ["created", "created"]);
 
     // 再 scaffold は既存 file を上書きしない。
-    let out = al_ctl_command()
+    let out = al_ctl_command_for_fixture_repo(&repo)
         .args([
             "evidence",
             "scaffold",
@@ -496,7 +502,7 @@ fn evidence_scaffold_and_append_roundtrip() {
 
     // append: 1 行 1 record の JSONL 追記。
     for action in ["probe-a", "probe-b"] {
-        let out = al_ctl_command()
+        let out = al_ctl_command_for_fixture_repo(&repo)
             .args([
                 "evidence",
                 "append",
@@ -537,7 +543,7 @@ fn evidence_scaffold_and_append_roundtrip() {
 #[test]
 fn evidence_append_fails_without_scaffold() {
     let repo = temp_dir("evidence-missing");
-    let out = al_ctl_command()
+    let out = al_ctl_command_for_fixture_repo(&repo)
         .args([
             "evidence",
             "append",
@@ -567,7 +573,7 @@ fn evidence_append_fails_without_scaffold() {
 #[test]
 fn evidence_scaffold_dry_run_writes_nothing() {
     let repo = temp_dir("evidence-dry");
-    let out = al_ctl_command()
+    let out = al_ctl_command_for_fixture_repo(&repo)
         .args([
             "evidence",
             "scaffold",
@@ -606,7 +612,7 @@ fn evidence_rejects_non_numeric_issue() {
 #[test]
 fn evidence_append_rejects_missing_field() {
     let repo = temp_dir("evidence-fields");
-    let out = al_ctl_command()
+    let out = al_ctl_command_for_fixture_repo(&repo)
         .args([
             "evidence",
             "append",

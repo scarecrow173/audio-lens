@@ -16,6 +16,7 @@ pub fn test_tmp_root() -> PathBuf {
         .filter(|value| !value.as_os_str().is_empty())
         .map(PathBuf::from)
         .unwrap_or_else(system_temp_dir);
+    let root = std::path::absolute(root).expect("absolutize test fixture root");
     std::fs::create_dir_all(&root).expect("create test fixture root");
     root
 }
@@ -110,6 +111,25 @@ mod tests {
         assert_eq!(test_tmp_root(), root);
         let dir = TempDir::new("al-testkit-env");
         assert!(dir.starts_with(&root));
+    }
+
+    #[test]
+    fn test_tmp_root_absolutizes_relative_al_test_tmp() {
+        let _lock = env_lock();
+        let _restore = RestoreEnv::capture();
+        let epoch = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap()
+            .as_nanos();
+        let relative = PathBuf::from("target").join(format!("al-testkit-relative-{epoch}"));
+        unsafe {
+            std::env::set_var(TEST_TMP_ENV, &relative);
+        }
+
+        let root = test_tmp_root();
+        assert!(root.is_absolute());
+        assert_eq!(root, std::path::absolute(&relative).unwrap());
+        std::fs::remove_dir_all(root).unwrap();
     }
 
     #[test]
