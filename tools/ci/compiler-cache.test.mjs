@@ -116,39 +116,62 @@ test("existing Full CI compiler cache credential actions execute on exact main o
   }
 });
 
-test("PR uses exact-key download restore only; Linux Full writes from main only", () => {
+function namedStep(source, name) {
+  const lines = source.split("\n");
+  const index = lines.findIndex((line) => line.trim() === `- name: ${name}`);
+  assert.notEqual(index, -1, name);
+  const indent = lines[index].search(/\S/);
+  const end = lines.findIndex(
+    (line, current) => current > index && line.startsWith(`${" ".repeat(indent)}- name: `),
+  );
+  return lines.slice(index, end === -1 ? lines.length : end).join("\n");
+}
+
+test("PR restores standard mise tool caches from matching main Full Linux setups", () => {
   const pr = read("../../.github/workflows/pr-fast-check.yml");
   const full = read("../../.github/actions/gpui-verify/action.yml");
-  assert.match(pr, /actions\/cache\/restore@[a-f0-9]{40}/);
-  assert.doesNotMatch(pr, /actions\/cache\/save|restore-keys:|ACTIONS_RUNTIME_TOKEN/);
-  for (const text of [pr, full]) {
-    assert.match(text, /audiolens-mise\/downloads-cas/);
-    assert.match(text, /hashFiles\('mise.toml', 'mise.lock', 'mise.ci.toml', 'mise.ci.lock'\)/);
-  }
-  assert.match(
-    full,
-    /- name: Save validated mise downloads from main Full CI\n {6}if: runner.os == 'Linux' && github.event_name == 'workflow_dispatch' && github.ref == 'refs\/heads\/main' /,
-  );
-  assert.match(full, /key: \$\{\{ steps.mise-downloads.outputs.cache-primary-key \}\}/);
-  assert.match(pr, /cache: false/);
-  assert.match(pr, /steps.mise-downloads.outputs.cache-hit == 'true'/);
-  assert.match(full, /audiolens-mise-nonexact/);
-  for (const text of [full, read("../../.github/workflows/ci.yml")]) {
-    const setups = text.split(/uses: jdx\/mise-action@[^\n]+\n/).slice(1);
-    assert.ok(setups.length > 0);
-    for (const setup of setups)
-      assert.match(
-        setup,
-        /^\s+with:\n\s+install: false\n\s+cache_save: \$\{\{ github.event_name == 'workflow_dispatch' && github.ref == 'refs\/heads\/main' \}\}/,
+  const daily = read("../../.github/workflows/daily-ci.yml");
+  const mainOnly = "github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'";
+  const actionPin = "uses: jdx/mise-action@9b200bcecbfd6303e69a4a261b2e09e3757440a7";
+  const noCustomCache =
+    /downloads-cas|actions\/cache\/(?:restore|save)|cache_save_post:|mise trust/;
+  for (const text of [pr, full, daily]) assert.doesNotMatch(text, noCustomCache);
+  assert.doesNotMatch(pr, /ACTIONS_RUNTIME_TOKEN/);
+  assert.match(pr, /MISE_ENV: ci\n {2}MISE_ENABLE_TOOLS: rust/);
+  assert.match(read("../../.github/workflows/ci.yml"), /MISE_ENV: ci/);
+
+  for (const [name, tool] of [
+    ["Set up mise Rust", "rust"],
+    ["Set up mise sccache", "sccache"],
+  ]) {
+    const consumer = namedStep(pr, name);
+    const producer = namedStep(full, name);
+    for (const step of [consumer, producer]) {
+      assert.ok(step.includes(actionPin));
+      assert.ok(step.includes("install: true"));
+      assert.ok(step.includes("cache: true"));
+      assert.ok(step.includes(`cache_key_prefix: audiolens-mise-${tool}-v1`));
+      assert.ok(step.includes(`audiolens-mise-pr-${tool}`));
+    }
+    assert.ok(consumer.includes(`install_args: --locked ${tool}`));
+    assert.ok(consumer.includes("cache_save: false"));
+    assert.ok(producer.includes(`cache_save: \${{ ${mainOnly} }}`));
+    if (tool === "sccache") {
+      assert.ok(producer.includes(`if: runner.os == 'Linux' && ${mainOnly} &&`));
+      assert.ok(consumer.includes("continue-on-error: true"));
+      assert.ok(producer.includes("continue-on-error: true"));
+      assert.ok(producer.includes("MISE_ENABLE_TOOLS: sccache"));
+      assert.ok(producer.includes("install_args: --locked sccache"));
+    } else {
+      assert.ok(
+        producer.includes("runner.os == 'Linux' && '--locked rust' || '--locked rust node'"),
       );
+    }
   }
-  assert.match(
-    read("../../.github/workflows/daily-ci.yml"),
-    /uses: jdx\/mise-action@[^\n]+\n\s+with:\n\s+install: false\n\s+cache_save: false/,
-  );
-  assert.match(full, /id: seed-mise-downloads\n.*\n\s+continue-on-error: true/);
-  assert.match(full, /steps.seed-mise-downloads.outcome == 'success'/);
-  assert.match(full, /test -s "\$cas\/pins\/sha256\/\$digest.json"/);
+  assert.ok(pr.indexOf("Start compiler cache") < pr.indexOf("Set up mise Rust"));
+  assert.ok(full.indexOf("Cleanup credential") < full.indexOf("Set up mise sccache"));
+  assert.ok(namedStep(daily, "Set up mise").includes("install_args: --locked node"));
+  assert.ok(namedStep(daily, "Set up mise").includes("cache_save: false"));
 });
 
 test("remote write mode never reaches a PR build and falls back to local", async (t) => {
