@@ -34,7 +34,7 @@ const LRA_RELATIVE_GATE_LU: f64 = 20.0;
 const LEVEL_OFFSET_LU: f64 = 0.691;
 const LRA_PROFILE: &str =
     "EBU Tech 3342 v4 loudness range; ITU-R BS.1770-5 K-weighted 3 s windows at 10 Hz";
-const SPLIT_LRA_REASON: &str = "non-finite or missing samples split complete-window support across multiple spans; pinned ruviform cannot compose their LRA distributions without bridging gaps (scarecrow173/ruviform#1838)";
+const SPLIT_LRA_REASON: &str = "non-finite or missing samples split complete-window support across multiple spans; pinned ruviform cannot measure a whole-program LRA distribution without bridging gaps (scarecrow173/ruviform#1838)";
 const INCOMPLETE_REASON: &str =
     "non-finite or missing samples split program support; whole-program values are incomplete";
 const UNSUPPORTED_RATE_REASON: &str =
@@ -495,7 +495,7 @@ fn lra_base_params(
         "profile": LRA_PROFILE,
         "window_samples": SHORT_WINDOW,
         "hop_samples": HOP,
-        "positions": "integer end_frame within each contiguous valid span",
+        "positions": "integer end_frame; each contiguous valid span restarts at its start frame",
         "terminal_zero_padding": false,
         "percentile_index": "floor(((n - 1) * q + 50) / 100)",
         "distribution_source": "ruviform LoudnessRangeMeter::report",
@@ -556,13 +556,13 @@ fn emit_lra_record(
         .iter()
         .filter(|report| report.windows > 0)
         .collect();
-    let report = (productive.len() == 1).then(|| productive[0]);
     let absolute_count: u64 = lra
         .reports
         .iter()
         .map(|span| span.absolute_count as u64)
         .sum();
-    let split_distribution = lra.complete_windows > 0 && productive.len() != 1;
+    let split_distribution = lra.complete_windows > 0 && measurement.support.spans.len() > 1;
+    let report = (!split_distribution && productive.len() == 1).then(|| productive[0]);
     let (state, validity, measured_reason) = if lra.complete_windows == 0 {
         (
             "insufficient",
@@ -614,10 +614,10 @@ fn emit_lra_record(
         reason,
         lra.complete_windows,
     );
-    let relative_count = if productive.len() <= 1 {
-        serde_json::json!(report.map_or(0, |span| span.relative_count))
-    } else {
+    let relative_count = if split_distribution {
         serde_json::Value::Null
+    } else {
+        serde_json::json!(report.map_or(0, |span| span.relative_count))
     };
     let mut params = lra_base_params(dec, layout, &measurement.support, raw_artifacts);
     params["lra"]["state"] = serde_json::json!(state);

@@ -1,5 +1,5 @@
-//! Issue #479 behavior tests for independently versioned program loudness
-//! and true-peak records.
+//! Behavior tests for independently versioned program loudness,
+//! true-peak, and gated loudness-range records.
 
 use std::fs;
 use std::path::PathBuf;
@@ -282,6 +282,10 @@ fn gated_lra_matches_independent_energy_oracle() {
     assert_eq!(lra["window_samples"], 144_000);
     assert_eq!(lra["hop_samples"], 4_800);
     assert_eq!(lra["terminal_zero_padding"], false);
+    assert_eq!(
+        lra["positions"],
+        "integer end_frame; each contiguous valid span restarts at its start frame"
+    );
     assert_eq!(lra["absolute_cutoff_lufs"], -70.0);
     assert_close(
         "p10",
@@ -293,6 +297,36 @@ fn gated_lra_matches_independent_energy_oracle() {
         "p95",
         lra["p95_lufs"].as_f64().unwrap(),
         oracle.p95.unwrap(),
+        1e-9,
+    );
+    assert_close(
+        "relative cutoff",
+        lra["relative_cutoff_lufs"].as_f64().unwrap(),
+        oracle.relative_threshold.unwrap(),
+        1e-9,
+    );
+}
+
+#[test]
+fn lra_relative_gate_rejects_windows_below_the_independent_cutoff() {
+    let mut pcm = tone(RATE as usize * 20, 0.1);
+    pcm.extend(tone(RATE as usize * 20, 0.003_162_277_660_168_379_4));
+    let oracle = independent_lra(&pcm);
+    assert_eq!(oracle.powers, 371);
+    assert_eq!(oracle.absolute_count, 371);
+    assert_eq!(oracle.relative_count, 200);
+    assert!(oracle.relative_count < oracle.absolute_count);
+
+    let out = lra_out(vec![pcm]);
+    let record = feature(&out, "level.program_lra_lu", None);
+    assert_eq!(record.validity, Validity::Valid);
+    let lra = &record.params["lra"];
+    assert_eq!(lra["n_abs"], 371);
+    assert_eq!(lra["n_rel"], 200);
+    assert_close(
+        "relative-gated LRA",
+        scalar(record),
+        oracle.range.unwrap(),
         1e-9,
     );
     assert_close(
@@ -355,6 +389,64 @@ fn split_lra_support_is_explicitly_not_hand_computed() {
             .is_some_and(|reason| reason.contains("ruviform#1838")),
         "split-support reason must name the upstream boundary"
     );
+}
+
+#[test]
+fn split_lra_with_only_one_productive_span_is_still_unsupported() {
+    let mut pcm = tone(RATE as usize * 10, 0.1);
+    pcm.extend(vec![f64::NAN; 4_800]);
+    pcm.extend(tone(RATE as usize * 2, 0.1));
+    let out = lra_out(vec![pcm]);
+    let record = feature(&out, "level.program_lra_lu", None);
+    assert_eq!(record.validity, Validity::Unsupported);
+    assert!(scalar(record).is_nan());
+    assert_eq!(record.support_count, 71);
+    let lra = &record.params["lra"];
+    assert_eq!(lra["state"], "split_support");
+    assert_eq!(record.params["support"]["span_count"], 2);
+    assert_eq!(lra["n_total"], 92);
+    assert_eq!(lra["n_complete"], 71);
+    assert_eq!(lra["n_abs"], 71);
+    assert!(lra["n_rel"].is_null());
+    assert!(lra["p10_lufs"].is_null());
+    assert!(lra["p95_lufs"].is_null());
+    assert!(lra["relative_cutoff_lufs"].is_null());
+    assert_eq!(lra["complete_window_spans"], 1);
+    assert_eq!(lra["upstream_issue"], "scarecrow173/ruviform#1838");
+}
+
+#[test]
+fn edge_gaps_do_not_split_lra_support() {
+    let valid = tone(RATE as usize * 10, 0.1);
+    let mut leading = vec![f64::NAN; 4_800];
+    leading.extend(valid.clone());
+    let mut trailing = valid;
+    trailing.extend(vec![f64::NAN; 4_800]);
+
+    for pcm in [leading, trailing] {
+        let out = lra_out(vec![pcm]);
+        let record = feature(&out, "level.program_lra_lu", None);
+        assert_eq!(record.validity, Validity::Valid);
+        assert_eq!(record.confidence, al_core::Confidence::Medium);
+        assert!(scalar(record).is_finite());
+        assert_close("single-span edge-gap LRA", scalar(record), 0.0, 1e-9);
+        assert!(
+            record
+                .invalid_reason
+                .as_deref()
+                .is_some_and(|reason| reason.contains("incomplete")),
+            "edge gaps must remain visible as incomplete support"
+        );
+        let lra = &record.params["lra"];
+        assert_eq!(lra["state"], "measured");
+        assert_eq!(record.params["support"]["span_count"], 1);
+        assert_eq!(lra["n_total"], 72);
+        assert_eq!(lra["n_complete"], 71);
+        assert_eq!(lra["n_abs"], 71);
+        assert_eq!(lra["n_rel"], 71);
+        assert_eq!(lra["complete_window_spans"], 1);
+        assert!(lra.get("upstream_issue").is_none());
+    }
 }
 
 #[test]
