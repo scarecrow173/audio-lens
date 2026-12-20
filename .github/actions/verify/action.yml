@@ -55,14 +55,16 @@ runs:
     # ともに GITHUB_ENV へ再 export する。kill switch: repo variable
     # CI_SCCACHE_DISABLE=1 で全 sccache step が skip され素の rustc が
     # 走る(RUSTC_WRAPPER は GITHUB_ENV 経由なので未生成=未設定になる)。
+    # The installer itself exports cache-service credentials. Non-main dispatches
+    # skip it as well as the exporter, and run the same build without a wrapper.
     - name: Set up sccache
-      if: inputs.sccache_disable != '1'
+      if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.sccache_disable != '1'
       uses: mozilla-actions/sccache-action@fc920bf0ec8de6ee65d409111f7ec508035751ba # v0.0.11
       with:
         version: "v0.20.1"
 
     - name: Export sccache GHA backend env
-      if: inputs.sccache_disable != '1'
+      if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.sccache_disable != '1'
       uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
       with:
         script: |
@@ -73,11 +75,12 @@ runs:
           core.exportVariable('ACTIONS_RESULTS_URL', url);
           core.exportVariable('SCCACHE_GHA_ENABLED', gha ? 'true' : 'false');
           core.exportVariable('SCCACHE_GHA_VERSION', `audiolens-v1-${process.env.RUNNER_OS || 'unknown'}`);
+          core.exportVariable('SCCACHE_GHA_RW_MODE', 'READ_WRITE');
           core.exportVariable('RUSTC_WRAPPER', 'sccache');
           core.info(`sccache GHA backend: ${gha ? 'enabled' : 'disabled (cache credentials absent)'}`);
 
     - name: Verify sccache environment
-      if: inputs.sccache_disable != '1'
+      if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.sccache_disable != '1'
       shell: bash
       run: |
         set -euo pipefail
@@ -196,7 +199,7 @@ runs:
       run: mise run check-cli-headless
 
     - name: sccache statistics
-      if: inputs.sccache_disable != '1'
+      if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.sccache_disable != '1'
       shell: bash
       run: sccache --show-stats || true
 

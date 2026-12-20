@@ -17,7 +17,7 @@ env:
   CARGO_INCREMENTAL: '0'
   GIT_TERMINAL_PROMPT: '0'
   MISE_ENV: ci
-  MISE_ENABLE_TOOLS: rust,sccache
+  MISE_ENABLE_TOOLS: rust
 
 jobs:
   pr-fast-check:
@@ -48,15 +48,41 @@ jobs:
           install: false
           cache: false
 
-      - name: Install locked Rust and runner-local sccache
-        id: sccache
+      - name: Restore validated mise downloads
+        id: mise-downloads
+        if: vars.CI_SCCACHE_DISABLE != '1'
+        continue-on-error: true
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/audiolens-mise/downloads-cas
+          key: audiolens-mise-downloads-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('mise.toml', 'mise.lock', 'mise.ci.toml', 'mise.ci.lock') }}
+
+      - name: Install locked Rust
         run: |
           mise trust
-          mise install --locked rust sccache
-          wrapper="$(mise which sccache)"
-          test -x "$wrapper"
-          printf 'RUSTC_WRAPPER=%s\n' "$wrapper" >> "$GITHUB_ENV"
-          printf 'SCCACHE_DIR=%s/audio-lens-pr-sccache\n' "$RUNNER_TEMP" >> "$GITHUB_ENV"
+          mise install --locked rust
+
+      - name: Install locked sccache
+        id: sccache
+        if: vars.CI_SCCACHE_DISABLE != '1'
+        env:
+          MISE_ENABLE_TOOLS: sccache
+          MISE_CACHE_DIR: >-
+            ${{ steps.mise-downloads.outcome == 'success' && steps.mise-downloads.outputs.cache-hit == 'true' &&
+                format('{0}/audiolens-mise', runner.temp) || format('{0}/audiolens-mise-cold', runner.temp) }}
+        shell: bash
+        run: mise install --locked sccache
+
+      - name: Start compiler cache
+        id: start-cache
+        if: steps.sccache.outcome == 'success'
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        with:
+          script: |
+            const { pathToFileURL } = require('node:url');
+            const path = require('node:path');
+            const { startCompilerCache } = await import(pathToFileURL(path.join(process.env.GITHUB_WORKSPACE, 'tools/ci/compiler-cache.mjs')).href);
+            await startCompilerCache({ core, exec });
 
       - name: Check formatting
         run: mise run fmt
@@ -76,6 +102,14 @@ jobs:
           mise exec -- cargo build --locked --profile ci -p al-gui --features gpui --bin al-desktop
           test -x target/ci/al-desktop
 
-      - name: Print runner-local sccache stats
-        if: ${{ always() && steps.sccache.outcome == 'success' }}
-        run: mise exec -- sccache --show-stats || echo '::warning::Could not read local sccache statistics'
+      - name: Report compiler cache results
+        if: always() && vars.CI_SCCACHE_DISABLE != '1'
+        env:
+          AUDIO_LENS_COMPILER_CACHE_MODE: ${{ steps.start-cache.outputs.mode }}
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        with:
+          script: |
+            const { pathToFileURL } = require('node:url');
+            const path = require('node:path');
+            const { reportCompilerCache } = await import(pathToFileURL(path.join(process.env.GITHUB_WORKSPACE, 'tools/ci/compiler-cache.mjs')).href);
+            await reportCompilerCache({ core, exec, mode: process.env.AUDIO_LENS_COMPILER_CACHE_MODE });
