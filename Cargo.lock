@@ -250,6 +250,7 @@ dependencies = [
  "ruviform-audio-core",
  "ruviform-io-avi",
  "ruviform-io-symphonia",
+ "ruviform-io-wav",
  "ruviform-media-core",
  "ruviform-media-io",
  "ruviform-video-core",
@@ -5089,6 +5090,16 @@ dependencies = [
  "ruviform-media-io",
  "ruviform-video-core",
  "symphonia",
+]
+
+[[package]]
+name = "ruviform-io-wav"
+version = "0.1.0"
+source = "git+https://github.com/scarecrow173/ruviform.git#eed97aae437108db071ef711922eea5b6d653d51"
+dependencies = [
+ "ruviform-audio-core",
+ "ruviform-media-core",
+ "ruviform-media-io",
 ]
 
 [[package]]

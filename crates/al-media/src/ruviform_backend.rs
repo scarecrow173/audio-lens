@@ -19,19 +19,22 @@ use std::io::Cursor;
 use ruviform_audio_core::SampleRate;
 use ruviform_media_core::{Fact, StreamId, StreamKind};
 use ruviform_media_io::{
-    AudioEditProjection, DecodedExtent, Decoder, Demuxer, Error, ErrorKind, Frame, IsobmffEditList,
-    IsobmffEditListEntry, IsobmffMediaHeaderFacts, IsobmffMovieFacts, IsobmffTrackFacts, Packet,
-    project_audio_edits,
+    AudioEditProjection, DecodedExtent, Decoder, Demuxer, Error, ErrorKind, ExtensibleFacts, Frame,
+    IsobmffEditList, IsobmffEditListEntry, IsobmffMediaHeaderFacts, IsobmffMovieFacts,
+    IsobmffTrackFacts, OrderStatus, Packet, Subformat, WavFormat, project_audio_edits,
 };
 
 use crate::decoder::{
     DecodeRequest, IngestResult, MediaDecoder, MediaProbe, NativeDecoder, Unavailable,
 };
 use crate::format::{MediaFormat, detect_format};
-use crate::metadata::{IntegrityObservation, MediaError, SampleFormat};
+use crate::metadata::{
+    IntegrityObservation, MediaError, SampleFormat, WavBextFacts, WavChannelOrderFacts,
+    WavChannelOrderStatus, WavExtensibleFacts, WavIngestFacts, WavSubformatKind,
+};
 use crate::mp4::{Mp4Facts, Mp4Track};
 use crate::presentation::{AudioPresentationMap, apply_audio_edit_projection};
-use crate::wav::DecodedAudio;
+use crate::wav::{DecodedAudio, wav_layout};
 
 /// The pinned Ruviform revision — recorded in provenance so manifests
 /// keep the exact backend revision in use. Derived from the resolved
@@ -107,6 +110,120 @@ fn make_decoder(demux: &RuvDemux, stream: StreamId) -> Result<Box<dyn Decoder>, 
             .map(|d| Box::new(d) as Box<dyn Decoder>)
             .map_err(map_error),
     }
+}
+
+fn hex_bytes(bytes: &[u8]) -> String {
+    const HEX: &[u8; 16] = b"0123456789abcdef";
+    let mut out = String::with_capacity(bytes.len() * 2);
+    for byte in bytes {
+        out.push(char::from(HEX[usize::from(byte >> 4)]));
+        out.push(char::from(HEX[usize::from(byte & 0x0f)]));
+    }
+    out
+}
+
+fn speaker_name(bit: u32) -> String {
+    match bit {
+        0 => "front_left".into(),
+        1 => "front_right".into(),
+        2 => "front_center".into(),
+        3 => "low_frequency".into(),
+        4 => "back_left".into(),
+        5 => "back_right".into(),
+        6 => "front_left_of_center".into(),
+        7 => "front_right_of_center".into(),
+        8 => "back_center".into(),
+        9 => "side_left".into(),
+        10 => "side_right".into(),
+        other => format!("reserved_bit_{other}"),
+    }
+}
+
+fn channel_order_facts(facts: &ExtensibleFacts) -> WavChannelOrderFacts {
+    let status = match facts.order {
+        OrderStatus::Declared => WavChannelOrderStatus::Declared,
+        OrderStatus::Unspecified => WavChannelOrderStatus::Unspecified,
+        OrderStatus::Conflict => WavChannelOrderStatus::Conflict,
+        OrderStatus::UnsupportedBits => WavChannelOrderStatus::UnsupportedBits,
+        _ => WavChannelOrderStatus::UnsupportedBits,
+    };
+    let usable = status == WavChannelOrderStatus::Declared && facts.kind != Subformat::Other;
+    if !usable {
+        return WavChannelOrderFacts {
+            status,
+            layout: "unknown".into(),
+            speakers: vec![],
+        };
+    }
+    let speakers = (0..32)
+        .filter(|bit| facts.channel_mask & (1u32 << bit) != 0)
+        .map(speaker_name)
+        .collect();
+    let layout = match facts.channel_mask {
+        0x3f => "5.1",
+        0x60f => "5.1(side)",
+        _ => "custom_mask",
+    }
+    .into();
+    WavChannelOrderFacts {
+        status,
+        layout,
+        speakers,
+    }
+}
+
+fn extensible_facts(facts: ExtensibleFacts) -> WavExtensibleFacts {
+    WavExtensibleFacts {
+        subformat_guid_le: hex_bytes(&facts.raw_guid_le),
+        subformat: match facts.kind {
+            Subformat::Pcm => WavSubformatKind::Pcm,
+            Subformat::IeeeFloat => WavSubformatKind::IeeeFloat,
+            Subformat::Other => WavSubformatKind::Other,
+            _ => WavSubformatKind::Other,
+        },
+        container_bits: facts.container_bits,
+        valid_bits: facts.valid_bits,
+        channel_mask: facts.channel_mask,
+        channels: facts.channels,
+        channel_order: channel_order_facts(&facts),
+    }
+}
+
+/// Copy WAV facts exposed by the pinned RF parsers into the persisted
+/// ingest shape. The existing RIFF scanner supplies only chunk boundaries;
+/// RF owns the fmt extension and bext payload parsers.
+fn wav_facts(source: &[u8]) -> Result<Option<WavIngestFacts>, MediaError> {
+    let layout = wav_layout(&mut Cursor::new(source))?;
+    let fmt_body = layout.fmt_body;
+    let mut prefix = [0u8; 16];
+    prefix.copy_from_slice(&fmt_body[..16]);
+    let format = WavFormat::from_fmt16(prefix);
+    let extensible = match format
+        .read_extensible_fmt(&mut Cursor::new(&fmt_body[16..]), fmt_body.len() as u64)
+        .map_err(|error| {
+            MediaError::malformed(format!("cannot inspect WAV fmt extension: {error}"))
+        })? {
+        Fact::Known(facts) => Some(extensible_facts(facts)),
+        _ => None,
+    };
+    let mut cursor = Cursor::new(source);
+    let bext = match ruviform_io_wav::observe_bext_timing(&mut cursor, layout.bext_locations)
+        .map_err(map_error)?
+    {
+        Fact::Known(timing) => Some(WavBextFacts {
+            version: timing.version,
+            time_reference_samples: timing.reference.samples_since_midnight.to_string(),
+        }),
+        _ => None,
+    };
+    if extensible.is_none() && bext.is_none() {
+        return Ok(None);
+    }
+    Ok(Some(WavIngestFacts {
+        format_tag: format.tag,
+        extensible,
+        bext,
+    }))
 }
 
 /// Map the decoder's native sample format onto the ingest contract.
@@ -690,6 +807,9 @@ impl MediaDecoder for RuviformDecoder {
         let _enter = span.enter();
         let mut probe = NativeDecoder.probe(source)?;
         probe.backend = self.id().into();
+        if probe.format == MediaFormat::Wav {
+            probe.wav = wav_facts(source)?;
+        }
         let Ok(mut demux) = open_demux(probe.format, source) else {
             // The AudioLens parser accepted the container but the
             // Ruviform backend cannot open it — a capability fact, not
@@ -761,6 +881,19 @@ impl MediaDecoder for RuviformDecoder {
         let mut fact_request = request.clone();
         fact_request.audio = false;
         let mut result = NativeDecoder.decode(source, &native_probe(probe), &fact_request)?;
+        result.wav = probe.wav.clone();
+        if let Some(extensible) = result.wav.as_ref().and_then(|wav| wav.extensible.as_ref())
+            && extensible.channel_order.status == WavChannelOrderStatus::Conflict
+        {
+            result.integrity.push(IntegrityObservation {
+                kind: "wav_channel_order_conflict".into(),
+                detail: serde_json::json!({
+                    "channel_mask": extensible.channel_mask,
+                    "channels": extensible.channels,
+                    "set_bits": extensible.channel_mask.count_ones(),
+                }),
+            });
+        }
         result.provenance.settings["ruviform"] = serde_json::json!({
             "rev": RUVIFORM_REV,
             "io": ["ruviform-io-symphonia", "ruviform-io-avi"],
