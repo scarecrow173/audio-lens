@@ -451,6 +451,8 @@ fn wav_chunk_step(offset: u64, file_len: u64, size: u32) -> WavChunkStep {
 #[derive(Debug)]
 pub(crate) struct WavLayout {
     pub(crate) fmt: FmtChunk,
+    pub(crate) fmt_body: Vec<u8>,
+    pub(crate) bext_locations: Vec<(u64, u64)>,
     data: WavDataLayout,
 }
 
@@ -520,6 +522,8 @@ pub(crate) fn wav_layout<R: Read + Seek>(r: &mut R) -> Result<WavLayout, MediaEr
     }
 
     let mut fmt: Option<FmtChunk> = None;
+    let mut fmt_body: Option<Vec<u8>> = None;
+    let mut bext_locations = Vec::new();
     let mut pcm: Option<(u64, u64)> = None;
     let mut offset = 12u64;
     loop {
@@ -549,6 +553,9 @@ pub(crate) fn wav_layout<R: Read + Seek>(r: &mut R) -> Result<WavLayout, MediaEr
             }
         };
         let body_len = step.body_end - step.body_start;
+        if &h[..4] == b"bext" && bext_locations.len() < 2 {
+            bext_locations.push((step.body_start, body_len));
+        }
         match wav_chunk_role(
             h[..4].try_into().unwrap(),
             fmt.is_some(),
@@ -564,6 +571,7 @@ pub(crate) fn wav_layout<R: Read + Seek>(r: &mut R) -> Result<WavLayout, MediaEr
                 let mut body = vec![0u8; body_len as usize];
                 read_at(r, step.body_start, &mut body)?;
                 fmt = Some(parse_fmt(&body)?);
+                fmt_body = Some(body);
             }
             WavChunkRole::Data => {
                 pcm = Some((step.body_start, body_len));
@@ -575,9 +583,15 @@ pub(crate) fn wav_layout<R: Read + Seek>(r: &mut R) -> Result<WavLayout, MediaEr
 
     let (fmt, (data_offset, data_len)) =
         wav_required_chunks(fmt, pcm).map_err(MediaError::malformed)?;
+    let fmt_body = fmt_body.ok_or_else(|| MediaError::malformed("missing fmt chunk"))?;
     let data = WavDataLayout::new(data_offset, data_len, fmt.block_align)
         .ok_or_else(|| MediaError::malformed("data chunk ends mid-frame"))?;
-    Ok(WavLayout { fmt, data })
+    Ok(WavLayout {
+        fmt,
+        fmt_body,
+        bext_locations,
+        data,
+    })
 }
 
 fn decoded(fmt: &FmtChunk, body: &[u8]) -> Result<DecodedAudio, MediaError> {

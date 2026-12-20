@@ -2,7 +2,7 @@
 
 use crate::avi::{StreamTiming, VideoInfo};
 use crate::format::{MediaFormat, detect_format};
-use crate::metadata::{DECODE_UNAVAILABLE_KIND, IntegrityObservation, MediaError};
+use crate::metadata::{DECODE_UNAVAILABLE_KIND, IntegrityObservation, MediaError, WavIngestFacts};
 use crate::mp4::Mp4Facts;
 use crate::video::{VideoFeatureArtifact, VideoFeatureConfig, VideoThumbs};
 use crate::wav::DecodedAudio;
@@ -87,6 +87,7 @@ pub struct MediaProbe {
     pub streams: Vec<StreamProbe>,
     pub timing: Vec<StreamTiming>,
     pub mp4: Option<Mp4Facts>,
+    pub wav: Option<WavIngestFacts>,
     pub source_hash: String,
     pub backend: String,
 }
@@ -155,6 +156,8 @@ pub struct DecoderProvenance {
 #[derive(Default)]
 pub struct IngestResult {
     pub audio: Option<DecodedAudio>,
+    /// Raw-to-presentation map for the selected MP4 audio track.
+    pub audio_presentation: Option<crate::presentation::AudioPresentationMap>,
     pub streams: Vec<StreamProbe>,
     pub container: &'static str,
     pub video: Option<VideoInfo>,
@@ -163,6 +166,7 @@ pub struct IngestResult {
     pub video_thumbs: Option<VideoThumbs>,
     pub audio_unavailable: Option<String>,
     pub mp4: Option<Mp4Facts>,
+    pub wav: Option<WavIngestFacts>,
     pub integrity: Vec<IntegrityObservation>,
     pub fallback_codec: Option<String>,
     pub provenance: DecoderProvenance,
@@ -281,6 +285,7 @@ impl MediaDecoder for NativeDecoder {
             streams: vec![],
             timing: vec![],
             mp4: None,
+            wav: None,
             source_hash: al_core::sha256_hex(source),
             backend: self.id().into(),
         };

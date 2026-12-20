@@ -85,6 +85,90 @@ pub enum SampleFormat {
     Other,
 }
 
+/// WAV subformat classification copied from the exact GUID match.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum WavSubformatKind {
+    /// Integer PCM GUID.
+    Pcm,
+    /// IEEE floating-point GUID.
+    IeeeFloat,
+    /// Any other GUID. The wire bytes remain authoritative.
+    Other,
+}
+
+/// Status of the channel-order evidence in a WAVE extensible mask.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum WavChannelOrderStatus {
+    /// A non-zero mask whose supported set-bit count equals the channel count.
+    Declared,
+    /// The mask was zero.
+    Unspecified,
+    /// The set-bit count disagreed with the channel count.
+    Conflict,
+    /// The mask contained bits outside the positions RF classifies.
+    UnsupportedBits,
+}
+
+/// File-order speaker evidence for one extensible WAV stream.
+///
+/// `speakers` follows ascending set bits in the original wire mask. It is
+/// empty unless a known subformat mask is declared and supported; no
+/// surrogate layout is inferred.
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub struct WavChannelOrderFacts {
+    /// RF's mask-order evidence status, independent of subformat support.
+    pub status: WavChannelOrderStatus,
+    /// Layout label only when directly declared by a known-subformat mask
+    /// (`5.1`, `5.1(side)`, or `custom_mask`); otherwise `unknown`.
+    pub layout: String,
+    /// Speaker names in file channel order.
+    pub speakers: Vec<String>,
+}
+
+/// Unmodified WAVE_FORMAT_EXTENSIBLE declarations plus derived order evidence.
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub struct WavExtensibleFacts {
+    /// Full subformat GUID as lowercase hex in little-endian wire order.
+    pub subformat_guid_le: String,
+    /// Exact-GUID classification.
+    pub subformat: WavSubformatKind,
+    /// Container storage width in bits.
+    pub container_bits: u16,
+    /// Declared valid precision in bits.
+    pub valid_bits: u16,
+    /// Raw speaker mask.
+    pub channel_mask: u32,
+    /// Declared channel count.
+    pub channels: u16,
+    /// File-order speaker evidence derived only from the raw mask.
+    pub channel_order: WavChannelOrderFacts,
+}
+
+/// Time-only broadcast extension timing.
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub struct WavBextFacts {
+    /// Raw bext version.
+    pub version: u16,
+    /// Unsigned sample-frame count since midnight as a decimal string.
+    /// JSON/GUI consumers must not round this through a 32-bit or float type.
+    pub time_reference_samples: String,
+}
+
+/// WAV container facts persisted when extensible or BWF evidence exists.
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub struct WavIngestFacts {
+    /// Raw numeric format tag from the fmt chunk.
+    pub format_tag: u16,
+    /// WAVE_FORMAT_EXTENSIBLE declarations, when present and well-formed.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub extensible: Option<WavExtensibleFacts>,
+    /// BWF time reference, when a supported bext chunk is present.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub bext: Option<WavBextFacts>,
+}
+
 /// Audio stream metadata recorded at ingest.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct AudioMetadata {

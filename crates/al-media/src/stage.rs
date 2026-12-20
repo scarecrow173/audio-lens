@@ -344,7 +344,7 @@ impl IngestStage {
         let meta_rel = PathBuf::from("inputs")
             .join(input.input_id.as_str())
             .join("metadata.json");
-        let meta_json = serde_json::json!({
+        let mut meta_json = serde_json::json!({
             "input_id": input.input_id,
             "role": input.role,
             "source_path": input.path,
@@ -361,6 +361,23 @@ impl IngestStage {
             "annotations": annotations,
             "decoder": mux.provenance,
         });
+        if let Some(wav) = mux.wav {
+            meta_json["wav"] = serde_json::to_value(wav).map_err(|e| {
+                StageError::new(
+                    StageKind::Ingest,
+                    format!("cannot serialize WAV container facts: {e}"),
+                )
+            })?;
+        }
+        if let Some(audio_presentation) = mux.audio_presentation {
+            meta_json["audio_presentation"] =
+                serde_json::to_value(audio_presentation).map_err(|e| {
+                    StageError::new(
+                        StageKind::Ingest,
+                        format!("cannot serialize audio presentation: {e}"),
+                    )
+                })?;
+        }
         let meta_text = serde_json::to_string_pretty(&meta_json).map_err(|e| {
             StageError::new(StageKind::Ingest, format!("cannot serialize metadata: {e}"))
         })?;

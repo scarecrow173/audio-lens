@@ -235,12 +235,45 @@ run = [
 # `real-window` を主張しないことを bin 内で検査し、
 # `scenario_real_bin` で外部 JSONL/引数契約も検査する(exit 0 = 合格)。
 [tasks.test-ui-gpui-real-headless]
-description = "al-gui-real-scenario blocked-probe(headless fail-closed 自己検証 + bin 外部契約 test)"
+description = "al-gui-real-scenario blocked-probe(headless fail-closed 自己検証 + bin 外部契約 test + theme-source gpui-real compile contract)"
 run = [
   "node -e \"require('node:fs').mkdirSync('evidence/al219', { recursive: true })\"",
   "cargo test --locked -p al-gui --features gpui-real --test scenario_real_bin",
+  "cargo test --locked -p al-gui --features gpui-real --test theme_source_real --test theme_source_approval --no-run",
   "cargo run --locked -p al-gui --features gpui-real --bin al-gui-real-scenario -- --blocked-probe --out evidence/al219/gui-real-headless.jsonl",
 ]
+
+# Issue #538: theme-source の interactive comparison / approval lane。
+# feature なしで実行できる pure regression は canonical `mise run test al-gui`
+# の `tests/theme_source.rs` が担う。こちらは実 window と承認操作の入口だけを
+# mise task として固定し、mode 引数を test の厳密な env contract へ変換する。
+[tasks.test-ui-gpui-theme-source]
+description = "theme-source 実 OS window golden comparison lane: mise run test-ui-gpui-theme-source <light|dark>"
+raw_args = true
+run = '''
+#!/usr/bin/env bash
+set -euo pipefail
+if [ "$#" -ne 1 ] || { [ "$1" != "light" ] && [ "$1" != "dark" ]; }; then
+  echo "usage: mise run test-ui-gpui-theme-source <light|dark>" >&2
+  exit 2
+fi
+AL_THEME_SOURCE_LIVE=1 AL_THEME_SOURCE_MODE="$1" \
+  cargo test --locked -p al-gui --features gpui-real --test theme_source_real -- --ignored --test-threads=1
+'''
+
+[tasks.test-ui-gpui-theme-source-approval]
+description = "theme-source staged candidate approval lane: AL_THEME_SOURCE_APPROVE=1 AL_THEME_SOURCE_APPROVED_BY=<id> mise run test-ui-gpui-theme-source-approval <light|dark>"
+raw_args = true
+run = '''
+#!/usr/bin/env bash
+set -euo pipefail
+if [ "$#" -ne 1 ] || { [ "$1" != "light" ] && [ "$1" != "dark" ]; }; then
+  echo "usage: mise run test-ui-gpui-theme-source-approval <light|dark>" >&2
+  exit 2
+fi
+AL_THEME_SOURCE_MODE="$1" \
+  cargo test --locked -p al-gui --features gpui-real --test theme_source_approval -- --ignored --test-threads=1
+'''
 
 [tasks.check-formal-registry]
 description = "Kani を実行せずに proof registry・matrix と MP4 tail-window の対応を検査する"

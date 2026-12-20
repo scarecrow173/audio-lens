@@ -245,6 +245,17 @@ fn ingest_stage_writes_decoded_pcm_for_aac_mp4() {
 
     // mp4 facts and timing observations remain native-owned.
     assert_eq!(meta["mp4"]["brands"]["major_brand"], "isom");
+    assert_eq!(
+        meta["mp4"]["tracks"][0]["edit_list"]["entries"][0]["media_time_ticks"],
+        1024
+    );
+    assert_eq!(
+        meta["mp4"]["tracks"][0]["edit_list"]["movie_timescale"],
+        1000
+    );
+    assert_eq!(meta["audio_presentation"]["schema_version"], 1);
+    assert_eq!(meta["audio_presentation"]["raw_frames"], 13312);
+    assert_eq!(meta["audio_presentation"]["disposition"]["state"], "edits");
 
     std::fs::remove_dir_all(&dir).ok();
     std::fs::remove_dir_all(&job_dir).ok();

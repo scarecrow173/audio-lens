@@ -8,6 +8,7 @@ pub mod dictionary;
 pub mod format;
 pub mod metadata;
 pub mod mp4;
+mod presentation;
 mod ruviform_backend;
 pub mod stage;
 pub mod timing;
@@ -19,7 +20,14 @@ pub use avi::{AviMedia, StreamTiming, TimestampOrigin, VideoInfo, decode_avi};
 pub use dictionary::{Annotation, DictEntry, Dictionary, EntryMatch};
 pub use format::{MediaFormat, detect_format};
 pub use metadata::{AudioMetadata, IntegrityObservation, MediaError, SampleFormat};
-pub use mp4::{Mp4Brands, Mp4Facts, Mp4Media, Mp4SoundInfo, Mp4Track, Mp4VideoInfo, decode_mp4};
+pub use mp4::{
+    Mp4Brands, Mp4EditEntry, Mp4EditList, Mp4Facts, Mp4Media, Mp4SoundInfo, Mp4Track, Mp4VideoInfo,
+    decode_mp4,
+};
+pub use presentation::{
+    AppliedBy, AudioPresentationMap, EdgeAttribution, EditEdgeAttribution, IntegerRange, PcmBasis,
+    PresentationDisposition, PresentationEdit,
+};
 pub use stage::IngestStage;
 pub use timing::{
     ClockKind, Discontinuity, IntervalStats, SequenceTimestamps, TimestampSource,
