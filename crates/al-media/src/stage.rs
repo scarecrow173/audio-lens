@@ -1,10 +1,11 @@
 //! `Ingest` stage implementation: detect, decode, hash, annotate, and
 //! register artifacts through the manifest.
 
+use std::collections::BTreeMap;
 use std::fs;
 use std::path::PathBuf;
 
-use al_core::StageKind;
+use al_core::{InputId, StageKind};
 use al_job::manifest::ArtifactRecord;
 use al_job::stage::{Stage, StageContext, StageError};
 
@@ -14,6 +15,108 @@ use crate::decoder::{DecodeRequest, DecoderRegistry, IngestResult};
 use crate::dictionary::Dictionary;
 use crate::metadata::{AudioMetadata, IntegrityObservation};
 use crate::video::{VideoFeatureArtifact, VideoFeatureConfig, VideoFeatureReport};
+
+/// Per-input pinned stream selection from `config.ingest.streams`.
+/// Indices are container positions (AVI `strl` order, MP4 `trak` order),
+/// never decoder handles, track ids, or language ordering.
+#[derive(Debug, Clone, Copy, Default)]
+struct StreamSelection {
+    audio: Option<u32>,
+    video: Option<u32>,
+}
+
+fn stream_index(
+    value: &serde_json::Value,
+    input_id: &InputId,
+    kind: &str,
+) -> Result<u32, StageError> {
+    match value {
+        serde_json::Value::Number(n) => n
+            .as_u64()
+            .and_then(|v| u32::try_from(v).ok())
+            .ok_or_else(|| {
+                StageError::new(
+                    StageKind::Ingest,
+                    format!("invalid ingest.streams.{input_id}.{kind}: expected u32 container stream index"),
+                )
+            }),
+        _ => Err(StageError::new(
+            StageKind::Ingest,
+            format!("invalid ingest.streams.{input_id}.{kind}: expected u32 container stream index"),
+        )),
+    }
+}
+
+/// Validate the complete selection map before any artifact is published.
+/// Keys must be pinned input ids declared by the job; values may contain
+/// only integer `audio`/`video` container positions. Missing inputs keep
+/// the historical default selection.
+fn stream_selections(
+    config: &serde_json::Value,
+    inputs: &[al_job::job::JobInput],
+) -> Result<BTreeMap<InputId, StreamSelection>, StageError> {
+    let mut out = BTreeMap::new();
+    let Some(ingest) = config.get("ingest") else {
+        return Ok(out);
+    };
+    if !ingest.is_object() {
+        return Err(StageError::new(
+            StageKind::Ingest,
+            "invalid ingest: expected object",
+        ));
+    }
+    let Some(streams) = ingest.get("streams") else {
+        return Ok(out);
+    };
+    let Some(entries) = streams.as_object() else {
+        return Err(StageError::new(
+            StageKind::Ingest,
+            "invalid ingest.streams: expected object keyed by pinned JobInput ID",
+        ));
+    };
+    for (key, value) in entries {
+        let input_id = InputId::parse(key).map_err(|e| {
+            StageError::new(
+                StageKind::Ingest,
+                format!("invalid ingest.streams key {key:?}: {e}"),
+            )
+        })?;
+        if !inputs.iter().any(|input| input.input_id == input_id) {
+            return Err(StageError::new(
+                StageKind::Ingest,
+                format!("invalid ingest.streams key {key:?}: no such pinned JobInput ID"),
+            ));
+        }
+        let Some(object) = value.as_object() else {
+            return Err(StageError::new(
+                StageKind::Ingest,
+                format!("invalid ingest.streams.{input_id}: expected object"),
+            ));
+        };
+        for field in object.keys() {
+            if field != "audio" && field != "video" {
+                return Err(StageError::new(
+                    StageKind::Ingest,
+                    format!(
+                        "invalid ingest.streams.{input_id}.{field}: unknown stream selection key"
+                    ),
+                ));
+            }
+        }
+        let selection = StreamSelection {
+            audio: match object.get("audio") {
+                Some(value) => Some(stream_index(value, &input_id, "audio")?),
+                None => None,
+            },
+            video: match object.get("video") {
+                Some(value) => Some(stream_index(value, &input_id, "video")?),
+                None => None,
+            },
+        };
+        out.insert(input_id, selection);
+    }
+    Ok(out)
+}
 
 /// Ingest stage: decodes declared inputs into pre-normalization PCM plus
 /// metadata/annotation artifacts registered in the manifest.
@@ -56,6 +159,7 @@ impl IngestStage {
         &self,
         input: &al_job::job::JobInput,
         video_cfg: &VideoFeatureConfig,
+        selections: &BTreeMap<InputId, StreamSelection>,
         ctx: &StageContext<'_>,
     ) -> Result<Vec<ArtifactRecord>, StageError> {
         let span = tracing::info_span!(
@@ -100,7 +204,10 @@ impl IngestStage {
             ));
         }
 
+        let selection = selections.get(&input.input_id).copied().unwrap_or_default();
         let request = DecodeRequest {
+            audio_stream: selection.audio,
+            video_stream: selection.video,
             video_config: video_cfg.clone(),
             ..Default::default()
         };
@@ -110,7 +217,14 @@ impl IngestStage {
         // for removal by Issue #104).
         let registry = DecoderRegistry::ruviform();
         let media = registry.decode(&bytes, &request).map_err(|e| {
-            StageError::new(StageKind::Ingest, format!("{}: {e}", input.path.display()))
+            StageError::new(
+                StageKind::Ingest,
+                format!(
+                    "{} (input_id={}): {e}",
+                    input.path.display(),
+                    input.input_id
+                ),
+            )
         })?;
         self.ingest_decoded(input, media, source_hash, ctx)
     }
@@ -412,9 +526,10 @@ impl Stage for IngestStage {
     fn run(&mut self, ctx: &StageContext<'_>) -> Result<Vec<ArtifactRecord>, StageError> {
         let video_cfg = VideoFeatureConfig::from_job(ctx.config)
             .map_err(|e| StageError::new(StageKind::Ingest, e))?;
+        let selections = stream_selections(ctx.config, &ctx.manifest.inputs)?;
         let mut records = Vec::new();
         for input in &ctx.manifest.inputs {
-            records.extend(self.ingest_input(input, &video_cfg, ctx)?);
+            records.extend(self.ingest_input(input, &video_cfg, &selections, ctx)?);
         }
         Ok(records)
     }

@@ -25,6 +25,10 @@ CONFIG:
                  [{input_id, clock: \"video_stream\", time_s, frame}].
                  time_s includes video dwStart; frame is a decoded frame index.
                  Use --input-ids to assign matching IDs in --input order.
+    ingest.streams
+                 {input_id: {audio?: u32, video?: u32}}. Indices are
+                 zero-based container stream positions. Omitting an input
+                 keeps the default first-decodable stream selection.
     dictionary   Path to a capture-artifact dictionary JSON. The file's
                  content is snapshotted into the job at run time, so resume
                  does not depend on the file and the job stays reproducible.
