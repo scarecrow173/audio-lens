@@ -361,6 +361,14 @@ impl IngestStage {
             "annotations": annotations,
             "decoder": mux.provenance,
         });
+        if let Some(wav) = mux.wav {
+            meta_json["wav"] = serde_json::to_value(wav).map_err(|e| {
+                StageError::new(
+                    StageKind::Ingest,
+                    format!("cannot serialize WAV container facts: {e}"),
+                )
+            })?;
+        }
         if let Some(audio_presentation) = mux.audio_presentation {
             meta_json["audio_presentation"] =
                 serde_json::to_value(audio_presentation).map_err(|e| {

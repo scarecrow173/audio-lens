@@ -19,6 +19,7 @@ ruviform-video-core.workspace = true
 ruviform-media-io.workspace = true
 ruviform-io-avi.workspace = true
 ruviform-io-symphonia.workspace = true
+ruviform-io-wav = { git = "https://github.com/scarecrow173/ruviform.git" }
 
 [dev-dependencies]
 al-testkit.workspace = true
