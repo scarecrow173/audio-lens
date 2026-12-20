@@ -183,7 +183,7 @@ if (tracker) {
     `${TRACKER}: shadow must have read-only permissions`,
   );
   check(
-    sb.includes("uses: scarecrow173/actions/actions/track-ci@432815852aa98d11a309fec3c5b865344d033a71") &&
+    sb.includes("uses: scarecrow173/actions/actions/track-ci@78b8d193394a57d9271d159b08a21ae2954a3f38") &&
       sb.includes("dry-run: 'true'") &&
       sb.includes("ci-issue-tracker-shadow-report-attempt-") &&
       !sb.includes("secrets.") &&
