@@ -88,6 +88,7 @@ jobs:
         uses: jdx/mise-action@v5.2.0
         with:
           install: false
+          cache: false
 
       - name: Restore locked hygiene tools
         if: ${{ matrix.os == 'ubuntu-latest' }}
@@ -156,6 +157,7 @@ jobs:
         uses: jdx/mise-action@v5.2.0
         with:
           install: false
+          cache: false
 
       - name: verify lane
         id: lane

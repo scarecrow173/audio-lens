@@ -35,6 +35,7 @@ runs:
       uses: jdx/mise-action@v5.2.0
       with:
         install: false
+        cache: false
 
     - name: Restore CI-scoped tools from mise.lock
       shell: bash
@@ -69,18 +70,48 @@ runs:
         key: ${{ runner.os }}-cargo-ui-gpui-${{ hashFiles('Cargo.lock') }}
         restore-keys: ${{ runner.os }}-cargo-ui-gpui-
 
-    # verify/webview-verify lane と同一の sccache 構成。
+    # Use only the verified download archive, not already-installed tools.
+    # This is a fixed-key producer for the Linux PR check. Rustup is separate.
+    - name: Restore validated mise downloads
+      id: mise-downloads
+      if: runner.os == 'Linux' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.sccache_disable != '1'
+      continue-on-error: true
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ${{ runner.temp }}/audiolens-mise/downloads-cas
+        key: audiolens-mise-downloads-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('mise.toml', 'mise.lock', 'mise.ci.toml', 'mise.ci.lock') }}
+
+    - name: Seed validated mise downloads
+      id: seed-mise-downloads
+      if: steps.mise-downloads.outcome == 'success' && steps.mise-downloads.outputs.cache-hit != 'true'
+      env:
+        MISE_ENABLE_TOOLS: sccache
+        MISE_CACHE_DIR: ${{ runner.temp }}/audiolens-mise
+      shell: bash
+      run: mise install --locked sccache
+
+    - name: Save validated mise downloads from main Full CI
+      if: runner.os == 'Linux' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.sccache_disable != '1' && steps.seed-mise-downloads.outcome == 'success'
+      continue-on-error: true
+      uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ${{ runner.temp }}/audiolens-mise/downloads-cas
+        key: ${{ steps.mise-downloads.outputs.cache-primary-key }}
+
+    # verify lane と同一の sccache 構成。
     # `gpui-test` feature + dev profile は他 lane と compile
     # fingerprint が異なり同一 OS namespace でも誤共有しない。
     # kill switch も同一(CI_SCCACHE_DISABLE=1 で全 step skip)。
+    # The installer itself exports cache-service credentials. Non-main dispatches
+    # skip it as well as the exporter, and run the same build without a wrapper.
     - name: Set up sccache
-      if: inputs.sccache_disable != '1'
+      if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.sccache_disable != '1'
       uses: mozilla-actions/sccache-action@fc920bf0ec8de6ee65d409111f7ec508035751ba # v0.0.11
       with:
         version: "v0.20.1"
 
     - name: Export sccache GHA backend env
-      if: inputs.sccache_disable != '1'
+      if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.sccache_disable != '1'
       uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
       with:
         script: |
@@ -91,11 +122,12 @@ runs:
           core.exportVariable('ACTIONS_RESULTS_URL', url);
           core.exportVariable('SCCACHE_GHA_ENABLED', gha ? 'true' : 'false');
           core.exportVariable('SCCACHE_GHA_VERSION', `audiolens-v1-${process.env.RUNNER_OS || 'unknown'}`);
+          core.exportVariable('SCCACHE_GHA_RW_MODE', 'READ_WRITE');
           core.exportVariable('RUSTC_WRAPPER', 'sccache');
           core.info(`sccache GHA backend: ${gha ? 'enabled' : 'disabled (cache credentials absent)'}`);
 
     - name: Verify sccache environment
-      if: inputs.sccache_disable != '1'
+      if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.sccache_disable != '1'
       shell: bash
       run: |
         set -euo pipefail
@@ -177,7 +209,7 @@ runs:
       run: mise run build-ui-gpui
 
     - name: sccache statistics
-      if: inputs.sccache_disable != '1'
+      if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.sccache_disable != '1'
       shell: bash
       run: sccache --show-stats || true
 

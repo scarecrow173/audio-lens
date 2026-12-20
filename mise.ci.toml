@@ -1,2 +1,2 @@
 [tools]
-sccache = "0.18.0"
+sccache = "0.20.1"
