@@ -3,6 +3,7 @@
 use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::process::Command;
+use std::sync::atomic::{AtomicU64, Ordering};
 
 #[cfg(feature = "gpui-real")]
 use ruviform_ui_gpui::CaptureMeta;
@@ -559,7 +560,7 @@ pub(crate) fn validate_staged_candidate_for_promotion(
     })
 }
 
-struct BaselineArtifactSnapshot {
+pub(crate) struct BaselineArtifactSnapshot {
     png_path: PathBuf,
     sidecar_path: PathBuf,
     png_bytes: Option<Vec<u8>>,
@@ -567,7 +568,7 @@ struct BaselineArtifactSnapshot {
 }
 
 impl BaselineArtifactSnapshot {
-    fn capture(store: &BaselineStore, key: &GoldenKey) -> Result<Self, String> {
+    pub(crate) fn capture(store: &BaselineStore, key: &GoldenKey) -> Result<Self, String> {
         let (png_path, sidecar_path) = store.paths(key);
         Ok(Self {
             png_bytes: read_optional_artifact(&png_path)?,
@@ -576,17 +577,108 @@ impl BaselineArtifactSnapshot {
             sidecar_path,
         })
     }
+}
 
-    fn restore(&self) -> Result<(), String> {
-        let mut errors = Vec::new();
-        for (path, bytes) in [
-            (&self.png_path, self.png_bytes.as_deref()),
-            (&self.sidecar_path, self.sidecar_bytes.as_deref()),
-        ] {
-            if let Err(error) = restore_artifact(path, bytes) {
-                errors.push(error);
+#[derive(Debug)]
+struct ArtifactRollbackPlan {
+    destination: PathBuf,
+    restore_temp: PathBuf,
+    has_restore: bool,
+}
+
+#[derive(Debug)]
+pub(crate) struct PreparedBaselineRollback {
+    parent: PathBuf,
+    png: ArtifactRollbackPlan,
+    sidecar: ArtifactRollbackPlan,
+    superseded_png_temp: PathBuf,
+}
+
+impl PreparedBaselineRollback {
+    fn discard(self) {
+        for plan in [&self.png, &self.sidecar] {
+            if plan.has_restore {
+                let _ = std::fs::remove_file(&plan.restore_temp);
             }
         }
+    }
+
+    /// Publish uses renames only after every replacement byte has been written
+    /// and synced. The png is withdrawn first and restored last, so a crash in
+    /// the residual multi-rename window leaves no active png rather than a
+    /// mixed png/sidecar generation. That missing-baseline state is still a
+    /// rollback interruption and is reported when observed; eliminating it
+    /// completely would require generation indirection in the store format.
+    fn publish(self) -> Result<(), String> {
+        let mut errors = Vec::new();
+        let png_withdrawn = match rename_if_exists(
+            &self.png.destination,
+            &self.superseded_png_temp,
+            "withdraw promoted baseline png",
+        ) {
+            Ok(()) => true,
+            Err(error) => {
+                errors.push(error);
+                false
+            }
+        };
+
+        if png_withdrawn {
+            let sidecar_ready = if self.sidecar.has_restore {
+                match rename_required(
+                    &self.sidecar.restore_temp,
+                    &self.sidecar.destination,
+                    "publish restored baseline sidecar",
+                ) {
+                    Ok(()) => true,
+                    Err(error) => {
+                        errors.push(error);
+                        false
+                    }
+                }
+            } else {
+                match remove_if_exists(
+                    &self.sidecar.destination,
+                    "remove promoted baseline sidecar",
+                ) {
+                    Ok(()) => true,
+                    Err(error) => {
+                        errors.push(error);
+                        false
+                    }
+                }
+            };
+
+            if self.png.has_restore {
+                if sidecar_ready {
+                    if let Err(error) = rename_required(
+                        &self.png.restore_temp,
+                        &self.png.destination,
+                        "publish restored baseline png",
+                    ) {
+                        errors.push(error);
+                    }
+                } else {
+                    errors.push(
+                        "rollback did not publish the baseline png because the sidecar state is not consistent"
+                            .to_string(),
+                    );
+                }
+            }
+        }
+
+        if errors.is_empty() {
+            let _ = std::fs::remove_file(&self.superseded_png_temp);
+            if self.parent.exists()
+                && let Err(error) = sync_directory(&self.parent)
+            {
+                errors.push(error);
+            }
+            if !self.png.has_restore && !self.sidecar.has_restore {
+                remove_empty_dir_chain(&self.parent);
+            }
+        }
+
         if errors.is_empty() {
             Ok(())
         } else {
@@ -606,50 +698,158 @@ fn read_optional_artifact(path: &Path) -> Result<Option<Vec<u8>>, String> {
     }
 }
 
-fn restore_artifact(path: &Path, bytes: Option<&[u8]>) -> Result<(), String> {
-    match bytes {
-        Some(bytes) => write_restored_artifact(path, bytes),
-        None => match std::fs::remove_file(path) {
-            Ok(()) => Ok(()),
-            Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(()),
-            Err(error) => Err(format!(
-                "remove baseline artifact {}: {error}",
-                path.display()
-            )),
-        },
+fn rollback_temp_path(path: &Path, kind: &str, operation: u64) -> PathBuf {
+    let file_name = path
+        .file_name()
+        .expect("baseline artifact path has a file name")
+        .to_string_lossy();
+    path.with_file_name(format!(
+        "{file_name}.rollback-{kind}-{}-{operation}",
+        std::process::id()
+    ))
+}
+
+pub(crate) fn prepare_baseline_rollback_with_writer(
+    snapshot: &BaselineArtifactSnapshot,
+    mut write: impl FnMut(&Path, &[u8]) -> Result<(), String>,
+) -> Result<PreparedBaselineRollback, String> {
+    static NEXT_OPERATION: AtomicU64 = AtomicU64::new(1);
+    let operation = NEXT_OPERATION.fetch_add(1, Ordering::Relaxed);
+    let parent = snapshot
+        .png_path
+        .parent()
+        .ok_or_else(|| "baseline png path has no parent directory".to_string())?
+        .to_path_buf();
+    if snapshot.sidecar_path.parent() != Some(parent.as_path()) {
+        return Err("baseline png and sidecar are not in the same directory".to_string());
+    }
+    let png = ArtifactRollbackPlan {
+        destination: snapshot.png_path.clone(),
+        restore_temp: rollback_temp_path(&snapshot.png_path, "restore-png", operation),
+        has_restore: snapshot.png_bytes.is_some(),
+    };
+    let sidecar = ArtifactRollbackPlan {
+        destination: snapshot.sidecar_path.clone(),
+        restore_temp: rollback_temp_path(&snapshot.sidecar_path, "restore-sidecar", operation),
+        has_restore: snapshot.sidecar_bytes.is_some(),
+    };
+    let superseded_png_temp = rollback_temp_path(&snapshot.png_path, "superseded-png", operation);
+    let needs_staging = png.has_restore || sidecar.has_restore;
+    let mut staged_paths = Vec::new();
+    if needs_staging && let Err(error) = std::fs::create_dir_all(&parent) {
+        return Err(format!(
+            "create rollback staging directory {}: {error}",
+            parent.display()
+        ));
+    }
+    for (plan, bytes) in [
+        (&png, snapshot.png_bytes.as_deref()),
+        (&sidecar, snapshot.sidecar_bytes.as_deref()),
+    ] {
+        if let Some(bytes) = bytes {
+            staged_paths.push(plan.restore_temp.clone());
+            if let Err(error) = write(&plan.restore_temp, bytes) {
+                cleanup_staged_restore_files(&staged_paths);
+                return Err(error);
+            }
+        }
+    }
+    if needs_staging && let Err(error) = sync_directory(&parent) {
+        cleanup_staged_restore_files(&staged_paths);
+        return Err(error);
+    }
+    Ok(PreparedBaselineRollback {
+        parent,
+        png,
+        sidecar,
+        superseded_png_temp,
+    })
+}
+
+fn cleanup_staged_restore_files(paths: &[PathBuf]) {
+    for path in paths {
+        let _ = std::fs::remove_file(path);
     }
 }
 
-fn write_restored_artifact(path: &Path, bytes: &[u8]) -> Result<(), String> {
-    if let Some(parent) = path.parent() {
-        std::fs::create_dir_all(parent).map_err(|error| {
-            format!(
-                "create baseline artifact parent {}: {error}",
-                parent.display()
-            )
-        })?;
-    }
-    let temporary = path.with_extension(format!("rollback-tmp-{}", std::process::id()));
+fn write_synced_artifact(path: &Path, bytes: &[u8]) -> Result<(), String> {
     let write_result = (|| {
-        let mut file = std::fs::File::create(&temporary)?;
+        let mut file = std::fs::File::create(path)?;
         file.write_all(bytes)?;
         file.sync_all()
     })();
     if let Err(error) = write_result {
-        let _ = std::fs::remove_file(&temporary);
+        let _ = std::fs::remove_file(path);
         return Err(format!(
-            "write rollback artifact {}: {error}",
-            temporary.display()
-        ));
-    }
-    if let Err(error) = std::fs::rename(&temporary, path) {
-        let _ = std::fs::remove_file(&temporary);
-        return Err(format!(
-            "restore baseline artifact {}: {error}",
+            "stage rollback artifact {}: {error}",
             path.display()
         ));
     }
     Ok(())
+}
+
+fn rename_if_exists(source: &Path, destination: &Path, action: &str) -> Result<(), String> {
+    match std::fs::rename(source, destination) {
+        Ok(()) => Ok(()),
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(()),
+        Err(error) => Err(format!(
+            "{action}: {} -> {}: {error}",
+            source.display(),
+            destination.display()
+        )),
+    }
+}
+
+fn remove_if_exists(path: &Path, action: &str) -> Result<(), String> {
+    match std::fs::remove_file(path) {
+        Ok(()) => Ok(()),
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(()),
+        Err(error) => Err(format!("{action}: {}: {error}", path.display())),
+    }
+}
+
+fn rename_required(source: &Path, destination: &Path, action: &str) -> Result<(), String> {
+    std::fs::rename(source, destination).map_err(|error| {
+        format!(
+            "{action}: {} -> {}: {error}",
+            source.display(),
+            destination.display()
+        )
+    })
+}
+
+#[cfg(windows)]
+fn sync_directory_io(path: &Path) -> std::io::Result<()> {
+    use std::os::windows::fs::OpenOptionsExt;
+
+    const FILE_FLAG_BACKUP_SEMANTICS: u32 = 0x0200_0000;
+    std::fs::OpenOptions::new()
+        .read(true)
+        .write(true)
+        .custom_flags(FILE_FLAG_BACKUP_SEMANTICS)
+        .open(path)?
+        .sync_all()
+}
+
+#[cfg(not(windows))]
+fn sync_directory_io(path: &Path) -> std::io::Result<()> {
+    std::fs::File::open(path)?.sync_all()
+}
+
+fn sync_directory(path: &Path) -> Result<(), String> {
+    sync_directory_io(path)
+        .map_err(|error| format!("sync rollback directory {}: {error}", path.display()))
+}
+
+fn remove_empty_dir_chain(state_dir: &Path) {
+    let mut current = Some(state_dir);
+    for _ in 0..3 {
+        let Some(dir) = current else { break };
+        if std::fs::remove_dir(dir).is_err() {
+            break;
+        }
+        current = dir.parent();
+    }
 }
 
 pub(crate) fn promote_validated_staged_candidate(
@@ -657,8 +857,24 @@ pub(crate) fn promote_validated_staged_candidate(
     baseline_root: &Path,
     approval: &BaselineApproval,
 ) -> Result<PathBuf, String> {
+    promote_validated_staged_candidate_with_rollback_writer(
+        validated,
+        baseline_root,
+        approval,
+        write_synced_artifact,
+    )
+}
+
+pub(crate) fn promote_validated_staged_candidate_with_rollback_writer(
+    validated: &ValidatedStagedCandidate,
+    baseline_root: &Path,
+    approval: &BaselineApproval,
+    write: impl FnMut(&Path, &[u8]) -> Result<(), String>,
+) -> Result<PathBuf, String> {
     let baseline_store = BaselineStore::new(baseline_root);
     let snapshot = BaselineArtifactSnapshot::capture(&baseline_store, &validated.key)?;
+    let rollback = prepare_baseline_rollback_with_writer(&snapshot, write)
+        .map_err(|error| format!("prepare baseline rollback: {error}"))?;
     let result = (|| {
         baseline_store
             .promote(&validated.candidate_mode_root, &validated.key, approval)
@@ -676,8 +892,11 @@ pub(crate) fn promote_validated_staged_candidate(
         Ok(baseline_store.paths(&validated.key).0)
     })();
     match result {
-        Ok(path) => Ok(path),
-        Err(error) => match snapshot.restore() {
+        Ok(path) => {
+            rollback.discard();
+            Ok(path)
+        }
+        Err(error) => match rollback.publish() {
             Ok(()) => Err(format!(
                 "{error}; promoted baseline artifact was rolled back"
             )),

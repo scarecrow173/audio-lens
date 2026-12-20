@@ -559,6 +559,95 @@ fn approval_lane_rejects_candidate_that_fails_structural_capture_validation() {
 }
 
 #[test]
+fn rollback_prestage_failure_leaves_existing_baseline_consistent() {
+    let key = key_for_mode(ThemeMode::Light, 1.0);
+    let previous_staging = TempDir::new("al538-prestage-failure-staging");
+    let baseline_root = TempDir::new("al538-prestage-failure-root");
+    let previous_image = RgbaImage::solid(4, 3, [1, 2, 3, 255]);
+    let previous_approval = BaselineApproval {
+        approved_by: "previous-operator".to_string(),
+        note: Some("previous approved baseline".to_string()),
+    };
+    let baseline_store = BaselineStore::new(baseline_root.as_ref());
+    baseline_store
+        .write_candidate(
+            previous_staging.as_ref(),
+            &key,
+            &previous_image,
+            None,
+            &strict_policy(),
+        )
+        .expect("write previous baseline candidate");
+    baseline_store
+        .promote(previous_staging.as_ref(), &key, &previous_approval)
+        .expect("promote previous baseline");
+    let (png_path, sidecar_path) = baseline_store.paths(&key);
+    let original_png_bytes = std::fs::read(&png_path).expect("read original png");
+    let original_sidecar_bytes = std::fs::read(&sidecar_path).expect("read original sidecar");
+    let staging = TempDir::new("al538-prestage-failure-candidate");
+    write_approval_candidate(
+        staging.as_ref(),
+        baseline_root.as_ref(),
+        &key,
+        Some("current-sha"),
+        &strict_policy(),
+    );
+    let validated =
+        validate_staged_candidate_for_promotion(staging.as_ref(), ThemeMode::Light, "current-sha")
+            .expect("validate replacement candidate");
+    overwrite_approval_candidate_with_changed_pixel(staging.as_ref(), baseline_root.as_ref(), &key);
+
+    let mut writes = 0;
+    let error = promote_validated_staged_candidate_with_rollback_writer(
+        &validated,
+        baseline_root.as_ref(),
+        &BaselineApproval {
+            approved_by: "new-operator".to_string(),
+            note: None,
+        },
+        |path, bytes| {
+            writes += 1;
+            if path.to_string_lossy().contains("restore-sidecar") {
+                Err("injected pre-publish staging failure".to_string())
+            } else {
+                std::fs::write(path, bytes)
+                    .map_err(|error| format!("write staged png in test: {error}"))
+            }
+        },
+    )
+    .expect_err("injected staging failure must stop before publish");
+
+    assert!(error.contains("prepare baseline rollback"));
+    assert!(error.contains("injected pre-publish staging failure"));
+    assert_eq!(writes, 2);
+    assert_eq!(
+        std::fs::read(&png_path).expect("read png after prestage failure"),
+        original_png_bytes
+    );
+    assert_eq!(
+        std::fs::read(&sidecar_path).expect("read sidecar after prestage failure"),
+        original_sidecar_bytes
+    );
+    let persisted = baseline_store
+        .read(&key)
+        .expect("prestage failure must leave a readable baseline")
+        .expect("baseline remains present");
+    assert_eq!(persisted.image.pixels(), previous_image.pixels());
+    assert_eq!(persisted.sidecar.approval, Some(previous_approval));
+    let leftover_restore_files = std::fs::read_dir(png_path.parent().expect("key directory"))
+        .expect("list key directory")
+        .filter_map(Result::ok)
+        .filter(|entry| {
+            entry
+                .file_name()
+                .to_string_lossy()
+                .contains("rollback-restore-")
+        })
+        .count();
+    assert_eq!(leftover_restore_files, 0);
+}
+
+#[test]
 fn promoted_baseline_artifact_mismatch_is_rolled_back() {
     let key = key_for_mode(ThemeMode::Light, 1.0);
     let approval = BaselineApproval {
@@ -611,6 +700,10 @@ fn promoted_baseline_artifact_mismatch_is_rolled_back() {
     baseline_store
         .promote(previous_staging.as_ref(), &key, &previous_approval)
         .expect("promote previous baseline");
+    let (previous_png_path, previous_sidecar_path) = baseline_store.paths(&key);
+    let previous_png_bytes = std::fs::read(&previous_png_path).expect("read previous png bytes");
+    let previous_sidecar_bytes =
+        std::fs::read(&previous_sidecar_path).expect("read previous sidecar bytes");
     write_approval_candidate(
         staging.as_ref(),
         baseline_root.as_ref(),
@@ -635,4 +728,14 @@ fn promoted_baseline_artifact_mismatch_is_rolled_back() {
         .expect("previous baseline is restored");
     assert_eq!(restored.image.pixels(), previous_image.pixels());
     assert_eq!(restored.sidecar.approval, Some(previous_approval));
+    // Byte equality on both artifacts is the mutation discrimination: a no-op
+    // rollback or a rollback that restores only png or only sidecar cannot pass.
+    assert_eq!(
+        std::fs::read(&previous_png_path).expect("read rolled-back png bytes"),
+        previous_png_bytes
+    );
+    assert_eq!(
+        std::fs::read(&previous_sidecar_path).expect("read rolled-back sidecar bytes"),
+        previous_sidecar_bytes
+    );
 }
