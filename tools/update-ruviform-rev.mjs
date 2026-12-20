@@ -10,8 +10,7 @@
 // move together, and if the target SHA lacks any required crate cargo
 // fails without touching Cargo.lock. After the update the lockfile is
 // re-verified through tools/ruviform-lock-rev.mjs (single SHA, fail-
-// closed). Rollback is `git checkout -- Cargo.lock`; the vendored UI
-// tree follows with `mise run sync-ui-deps`.
+// closed). Rollback is `git checkout -- Cargo.lock`.
 //
 // Intended use: update PRs and CI candidate-injection (Ruviform #219 /
 // #294 consumer-verify). Never used by ordinary builds — `--locked`
@@ -63,6 +62,6 @@ if (after.rev !== sha) {
 }
 console.log(`ruviform resolved: ${before.rev} -> ${after.rev} (${after.packages.length} packages)`);
 console.log(
-  "next: `mise run sync-ui-deps`, `mise exec -- cargo fetch --locked`, " +
+  "next: `mise exec -- cargo fetch --locked`, " +
     "then `mise run check-ruviform-lock` and `mise run check-ruviform-rev`",
 );

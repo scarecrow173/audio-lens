@@ -27,8 +27,7 @@ name: ci
 # mise ツールは CI 実行に必要なものだけを --locked で scope する
 # (開発ツールの apm/pipx:serena-agent は activate しない)。
 #
-# lane の step 本体は .github/actions/{verify,ui-verify,
-# gpui-verify} の composite action が単一定義を持ち、
+# lane の step 本体は .github/actions/{verify,gpui-verify} の composite action が単一定義を持ち、
 # ubuntu/windows legs と macOS leg が共有する。
 #
 # 構造契約(trigger・job 集合・needs・checkout 照合・
@@ -99,7 +98,7 @@ jobs:
         with:
           ref: ${{ github.sha }}
 
-      - name: Verify actual checkout SHA (v3)
+      - name: Verify actual checkout SHA (v4)
         uses: scarecrow173/actions/actions/verify-checkout@5ba588fb775872704349a9bc9fa64fa353f0e487
         with:
           event-sha: ${{ github.sha }}
@@ -144,7 +143,7 @@ jobs:
           ref: ${{ github.sha }}
           lfs: true
 
-      - name: Verify actual checkout SHA (v3)
+      - name: Verify actual checkout SHA (v4)
         uses: scarecrow173/actions/actions/verify-checkout@5ba588fb775872704349a9bc9fa64fa353f0e487
         with:
           event-sha: ${{ github.sha }}
@@ -175,7 +174,7 @@ jobs:
           ref: ${{ github.sha }}
           lfs: true
 
-      - name: Verify actual checkout SHA (v3)
+      - name: Verify actual checkout SHA (v4)
         uses: scarecrow173/actions/actions/verify-checkout@5ba588fb775872704349a9bc9fa64fa353f0e487
         with:
           event-sha: ${{ github.sha }}
@@ -190,71 +189,6 @@ jobs:
           access_mode: ${{ needs.ruviform-access.outputs.mode }}
           deploy_key: ${{ secrets.RUVIFORM_DEPLOY_KEY }}
           sccache_disable: ${{ vars.CI_SCCACHE_DISABLE }}
-
-  # ui/ の headless TS lane。vendor tree は gitignore 済み生成物
-  # のため、sync-ui-deps が Cargo pin と同一 SHA で materialize
-  # する(Ruviform #310/#311/#314 の利用可能部品が増えた場合の
-  # UI integration smoke の受け皿でもある)。
-  ui-verify:
-    name: ui-verify (${{ matrix.os }})
-    needs: [ruviform-access]
-    if: ${{ !cancelled() && needs.ruviform-access.result == 'success' }}
-    runs-on: ${{ matrix.os }}
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, windows-latest]
-    outputs:
-      resolved_sha: ${{ steps.lane.outputs.resolved_sha }}
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v7.0.1
-        with:
-          ref: ${{ github.sha }}
-
-      - name: Verify actual checkout SHA (v3)
-        uses: scarecrow173/actions/actions/verify-checkout@5ba588fb775872704349a9bc9fa64fa353f0e487
-        with:
-          event-sha: ${{ github.sha }}
-          expected-sha: ${{ inputs.expected_sha }}
-          expected-required: 'false'
-
-      - name: ui-verify lane
-        id: lane
-        uses: ./.github/actions/ui-verify
-        with:
-          os: ${{ matrix.os }}
-          access_mode: ${{ needs.ruviform-access.outputs.mode }}
-          deploy_key: ${{ secrets.RUVIFORM_DEPLOY_KEY }}
-
-  # ui-verify の macOS OS-L1 leg。
-  ui-verify-macos:
-    name: ui-verify (macos-latest)
-    needs: [ruviform-access]
-    if: ${{ !cancelled() && needs.ruviform-access.result == 'success' }}
-    runs-on: macos-latest
-    outputs:
-      resolved_sha: ${{ steps.lane.outputs.resolved_sha }}
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v7.0.1
-        with:
-          ref: ${{ github.sha }}
-
-      - name: Verify actual checkout SHA (v3)
-        uses: scarecrow173/actions/actions/verify-checkout@5ba588fb775872704349a9bc9fa64fa353f0e487
-        with:
-          event-sha: ${{ github.sha }}
-          expected-sha: ${{ inputs.expected_sha }}
-          expected-required: 'false'
-
-      - name: ui-verify lane
-        id: lane
-        uses: ./.github/actions/ui-verify
-        with:
-          os: macos-latest
-          access_mode: ${{ needs.ruviform-access.outputs.mode }}
-          deploy_key: ${{ secrets.RUVIFORM_DEPLOY_KEY }}
 
   # al-gui `gpui-test` feature + `al-desktop` bin lane
   # (Issue #206 OS-L1)。`check-ui-gpui`/`test-ui-gpui`/
@@ -281,7 +215,7 @@ jobs:
         with:
           ref: ${{ github.sha }}
 
-      - name: Verify actual checkout SHA (v3)
+      - name: Verify actual checkout SHA (v4)
         uses: scarecrow173/actions/actions/verify-checkout@5ba588fb775872704349a9bc9fa64fa353f0e487
         with:
           event-sha: ${{ github.sha }}
@@ -315,7 +249,7 @@ jobs:
         with:
           ref: ${{ github.sha }}
 
-      - name: Verify actual checkout SHA (v3)
+      - name: Verify actual checkout SHA (v4)
         uses: scarecrow173/actions/actions/verify-checkout@5ba588fb775872704349a9bc9fa64fa353f0e487
         with:
           event-sha: ${{ github.sha }}

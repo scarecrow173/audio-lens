@@ -6,7 +6,7 @@
 //
 // This module is both the CLI (`node tools/ruviform-lock-rev.mjs`,
 // `mise run check-ruviform-lock`) and the import surface shared by
-// `sync-ruviform-ui.mjs` and `update-ruviform-rev.mjs`. Detection is
+// `update-ruviform-rev.mjs`. Detection is
 // structural — `[[package]]` blocks and `key = "…"` scalars — never
 // arbitrary string grep. Every failure mode is fail-closed (non-zero
 // exit / thrown RuviformLockError): zero ruviform packages, divergent

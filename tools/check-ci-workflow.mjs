@@ -204,8 +204,6 @@ const EXPECTED_JOBS = [
   "hygiene",
   "verify",
   "verify-macos",
-  "ui-verify",
-  "ui-verify-macos",
   "gpui-verify",
   "gpui-verify-macos",
 ];
@@ -218,14 +216,7 @@ if (jobs) {
   );
 
   // lane jobs require successful access mode selection
-  const LANES = [
-    "verify",
-    "verify-macos",
-    "ui-verify",
-    "ui-verify-macos",
-    "gpui-verify",
-    "gpui-verify-macos",
-  ];
+  const LANES = ["verify", "verify-macos", "gpui-verify", "gpui-verify-macos"];
   for (const lane of LANES) {
     const block = jobs.get(lane);
     if (!block) continue;
