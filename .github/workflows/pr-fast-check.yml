@@ -42,6 +42,11 @@ jobs:
         with:
           event-sha: ${{ github.sha }}
 
+      - name: Verify locked Ruviform dependency over anonymous HTTPS
+        uses: scarecrow173/actions/actions/ruviform-dep-access@eef6c516ba96260b43d04e9ddf339a047ac5e86e
+        with:
+          verify_lockfile: 'true'
+
       - name: Set up CI toolchain
         uses: scarecrow173/actions/actions/setup-ci-toolchain@7843cc16f844cc8e4beed83d1e702df31e5518c3
         with:
