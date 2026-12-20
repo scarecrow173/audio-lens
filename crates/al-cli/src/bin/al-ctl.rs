@@ -18,6 +18,12 @@ use std::process::{Command, ExitCode};
 
 use serde_json::{Value, json};
 
+#[path = "../../../al-gui/tests/common/scenario_catalog.rs"]
+mod scenario_catalog;
+use scenario_catalog::{
+    EXPECTED_SCENARIO_CASE_COUNT, SCENARIO_CATALOG as CATALOG, ScenarioCatalogCase as CatalogCase,
+};
+
 const USAGE: &str = "\
 al-ctl — AudioLens verification control CLI
 
@@ -653,26 +659,10 @@ impl Driver {
     }
 }
 
-/// 静的 scenario catalog の 1 行。
-///
-/// 正本は `crates/al-gui/src/bin/al-gui-real-scenario.rs` の `CASES`
-/// (実行順)と `crates/al-gui/tests/scenario_real.rs` の
-/// `case_catalog_ids_are_stable` が pin する (scenario, case) 組。
-/// `tests/al_ctl.rs` がこの表と pin の一致、および各 filter 文字列が
-/// lane 側 test 源に実在することを検査する — catalog 意味論を変える
-/// 更新では正本側を先に直し、本表を追従させる。`required` は
-/// `LaneCase.required` の写し(表示用)。
-struct CatalogCase {
-    scenario: &'static str,
-    case: &'static str,
-    /// `tests/scenario.rs`(fake lane)内の test 名 filter。
-    /// `None` は fake lane で走らない(real-os 専用 case)。
-    fake_filter: Option<&'static str>,
-    /// `tests/scenario_gpui.rs`(gpui lane)内の test 名 filter。
-    gpui_filter: Option<&'static str>,
-    required: &'static [&'static str],
-}
-
+/// scenario catalog の正本は `crates/al-gui/tests/common/scenario_catalog.rs`。
+/// al-gui-real-scenario と同じ表を compile 時に取り込む。件数・id の
+/// 独立 oracle は `crates/al-gui/tests/scenario_real.rs`、本 crate の
+/// filter/表示契約は `crates/al-cli/tests/al_ctl.rs` が検査する。
 impl CatalogCase {
     /// この case が実行可能な driver。real-os lane は catalog 全体を
     /// 1 session で実行するため全 case に含まれる。
@@ -688,73 +678,6 @@ impl CatalogCase {
         drivers
     }
 }
-
-/// 実行順の静的 catalog。正本の写し(出典は [`CatalogCase`])。
-const CATALOG: &[CatalogCase] = &[
-    CatalogCase {
-        scenario: "al.desktop.jobs",
-        case: "job-select-resume",
-        fake_filter: Some("fake_desktop_jobs"),
-        gpui_filter: Some("gpui_desktop_jobs"),
-        required: &["SemanticAction"],
-    },
-    CatalogCase {
-        scenario: "al.source.seek",
-        case: "seek-commit",
-        fake_filter: Some("fake_source_seek"),
-        gpui_filter: Some("gpui_and_fake_run_the_same_scenarios"),
-        required: &["SemanticAction"],
-    },
-    CatalogCase {
-        scenario: "al.dataset.workspace",
-        case: "workspace-tabs",
-        fake_filter: Some("fake_dataset_workspace"),
-        gpui_filter: Some("gpui_dataset_workspace"),
-        required: &["SemanticAction"],
-    },
-    CatalogCase {
-        scenario: "al.real-os.input",
-        case: "os-input-preflight",
-        fake_filter: None,
-        gpui_filter: None,
-        required: &["RealOsPointerOrKeyboard"],
-    },
-    CatalogCase {
-        scenario: "al.real-os.pointer",
-        case: "seek-pointer-click",
-        fake_filter: None,
-        gpui_filter: None,
-        required: &["RealOsPointerOrKeyboard"],
-    },
-    CatalogCase {
-        scenario: "al.real-os.keyboard",
-        case: "seek-key-end",
-        fake_filter: None,
-        gpui_filter: None,
-        required: &["RealOsPointerOrKeyboard"],
-    },
-    CatalogCase {
-        scenario: "al.real-os.visual",
-        case: "capture-frame-desktop",
-        fake_filter: None,
-        gpui_filter: None,
-        required: &["VisualCapture"],
-    },
-    CatalogCase {
-        scenario: "al.real-os.visual",
-        case: "capture-frame-source",
-        fake_filter: None,
-        gpui_filter: None,
-        required: &["VisualCapture"],
-    },
-    CatalogCase {
-        scenario: "al.real-os.window",
-        case: "close-veto-approve",
-        fake_filter: None,
-        gpui_filter: None,
-        required: &[],
-    },
-];
 
 /// `cargo` へ渡す解決済み lane コマンド。
 struct LaneCommand {
@@ -884,13 +807,13 @@ fn drive_list(json_out: bool) -> ExitCode {
             "command": "drive",
             "subcommand": "list",
             "cases": cases,
-            "catalog_source": "crates/al-gui/src/bin/al-gui-real-scenario.rs CASES + \
-                 crates/al-gui/tests/scenario_real.rs case_catalog_ids_are_stable pins",
+            "expected_case_count": EXPECTED_SCENARIO_CASE_COUNT,
+            "catalog_source": "crates/al-gui/tests/common/scenario_catalog.rs",
         });
         println!("{}", serde_json::to_string_pretty(&report).unwrap());
     } else {
         println!(
-            "scenario catalog: {} cases (source: crates/al-gui/src/bin/al-gui-real-scenario.rs CASES)",
+            "scenario catalog: {} cases (source: crates/al-gui/tests/common/scenario_catalog.rs)",
             CATALOG.len()
         );
         for c in CATALOG {

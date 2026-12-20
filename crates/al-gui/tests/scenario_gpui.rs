@@ -24,12 +24,14 @@ use common::gpui_theme::{
 };
 use common::production::ProductionTimeline;
 use common::scenario::{
-    CASE_JOB_SELECT_RESUME, CASE_RESUME_REFERENCE, CASE_SEEK_COMMIT, CASE_WORKSPACE_TABS,
-    SCENARIO_DATASET_WORKSPACE, SCENARIO_DESKTOP_JOBS, SCENARIO_DESKTOP_RESUME_REFERENCE,
-    SCENARIO_SOURCE_SEEK, al_scenario_report, al_view, command_actions, dataset_workspace,
-    dataset_workspace_cells, dataset_workspace_scenario, desktop_jobs_scenario, desktop_spec,
-    production_timeline_scenario, resume_reference_fixture, resume_reference_scenario,
-    source_seek_scenario, source_spec, validate_resume_reference,
+    CASE_RESUME_REFERENCE, SCENARIO_DESKTOP_RESUME_REFERENCE, al_scenario_report, al_view,
+    command_actions, dataset_workspace, dataset_workspace_cells, dataset_workspace_scenario,
+    desktop_jobs_scenario, desktop_spec, production_timeline_scenario, resume_reference_fixture,
+    resume_reference_scenario, source_seek_scenario, source_spec, validate_resume_reference,
+};
+use common::scenario_catalog::{
+    CASE_JOB_SELECT_RESUME, CASE_SEEK_COMMIT, CASE_WORKSPACE_TABS, SCENARIO_DATASET_WORKSPACE,
+    SCENARIO_DESKTOP_JOBS, SCENARIO_SOURCE_SEEK,
 };
 use ruviform_ui::behavior::CommandIntent;
 use ruviform_ui::dock::ViewInstanceId;
