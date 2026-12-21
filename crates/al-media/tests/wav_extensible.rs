@@ -10,6 +10,7 @@ use al_job::stage::Stage;
 use al_media::decoder::{DecodeRequest, DecoderRegistry};
 use al_media::metadata::{WavChannelOrderStatus, WavSubformatKind};
 use al_media::{IngestStage, sha256_hex};
+use al_testkit::temp::TempDir;
 
 const PCM_GUID_LE: [u8; 16] = *b"\x01\0\0\0\0\0\x10\0\x80\0\0\xaa\x00\x38\x9b\x71";
 const UNKNOWN_GUID_LE: [u8; 16] = *b"\x99\0\0\0\0\0\x10\0\x80\0\0\xaa\x00\x38\x9b\x71";
@@ -243,11 +244,8 @@ fn valid_24_in_32_pcm_is_left_justified_in_container_scale() {
     assert_eq!(ext.subformat_guid_le, "0100000000001000800000aa00389b71");
 }
 
-fn temp_dir(tag: &str) -> PathBuf {
-    let dir =
-        al_testkit::temp::test_tmp_root().join(format!("al488-{tag}-{}", al_core::JobId::new()));
-    std::fs::create_dir_all(&dir).unwrap();
-    dir
+fn temp_dir(tag: &str) -> TempDir {
+    TempDir::new(&format!("al488-{tag}"))
 }
 
 fn write_fixture(dir: &Path, name: &str, bytes: &[u8]) -> PathBuf {
@@ -305,9 +303,6 @@ fn bext_time_reference_is_a_decimal_string_and_never_rounded_or_dated() {
 
     let pcm = decode(&with_bext_bytes).audio.unwrap().samples;
     assert_eq!(pcm, decode(&without_bext_bytes).audio.unwrap().samples);
-
-    std::fs::remove_dir_all(&dir).ok();
-    std::fs::remove_dir_all(&job_dir).ok();
 }
 
 #[test]
@@ -331,7 +326,4 @@ fn classic_fmt16_wav_keeps_the_existing_metadata_shape() {
     let (_manifest, meta) = ingest_metadata(&wav, &job_dir);
     assert!(meta.get("wav").is_none());
     assert_eq!(meta["audio"]["codec"], "pcm_s16le");
-
-    std::fs::remove_dir_all(&dir).ok();
-    std::fs::remove_dir_all(&job_dir).ok();
 }
