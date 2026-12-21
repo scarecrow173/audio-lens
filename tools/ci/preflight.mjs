@@ -102,7 +102,23 @@ export function localChangeInventory(shared, cwd = process.cwd()) {
     );
     const unstaged = names(git("diff", "--name-only", "-z", "--no-renames", "--"));
     untracked = names(git("ls-files", "--others", "--exclude-standard", "-z"));
-    const conflicts = [...new Set([...unstaged, ...untracked])].filter((file) => staged.has(file));
+    // A staged deletion can hide a file Git ignores in the worktree. Probe
+    // those exact paths directly; lstat also detects a dangling replacement.
+    const deleted = names(
+      git("diff", "--cached", "--name-only", "--diff-filter=D", "-z", "--no-renames", "HEAD", "--"),
+    );
+    const recreated = deleted.filter((file) => {
+      try {
+        lstatSync(resolve(cwd, file));
+        return true;
+      } catch (error) {
+        if (error.code === "ENOENT" || error.code === "ENOTDIR") return false;
+        throw error;
+      }
+    });
+    const conflicts = [...new Set([...unstaged, ...untracked, ...recreated])].filter((file) =>
+      staged.has(file),
+    );
     if (conflicts.length > 0) return { mode: "blocked", reason: "split-index", conflicts };
   } catch {
     return { mode: "blocked", reason: "index-unavailable", conflicts: [] };

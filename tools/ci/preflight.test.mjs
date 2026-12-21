@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
@@ -111,4 +111,32 @@ test("staged and unstaged edits in different files are not mistaken for a split 
   // In this fixture the shared classifier is deliberately unavailable, so the
   // safe fallback is Full, not blocked and not docs-only despite the new README.
   assert.equal(localChangeInventory(null, cwd), null);
+});
+
+test("a staged removal with ignored worktree bytes still blocks preflight", (t) => {
+  const { cwd, git } = indexFixture(t);
+  writeFileSync(join(cwd, ".git", "info", "exclude"), "/lib.rs\n");
+  git("rm", "--cached", "lib.rs");
+  assert.equal(git("ls-files", "--others", "--exclude-standard"), "");
+  assert.equal(git("diff", "--name-only"), "");
+  assert.deepEqual(localChangeInventory(null, cwd), {
+    mode: "blocked",
+    reason: "split-index",
+    conflicts: ["lib.rs"],
+  });
+});
+
+test("a staged removal with an ignored dangling symlink also blocks preflight", {
+  skip: process.platform === "win32" && "Creating symlinks may require Windows Developer Mode",
+}, (t) => {
+  const { cwd, file, git } = indexFixture(t, false);
+  writeFileSync(join(cwd, ".git", "info", "exclude"), "/lib.rs\n");
+  git("rm", "lib.rs");
+  symlinkSync("does-not-exist.rs", file);
+  assert.equal(git("ls-files", "--others", "--exclude-standard"), "");
+  assert.deepEqual(localChangeInventory(null, cwd), {
+    mode: "blocked",
+    reason: "split-index",
+    conflicts: ["lib.rs"],
+  });
 });
