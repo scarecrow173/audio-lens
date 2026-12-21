@@ -13,5 +13,6 @@
 - 初回・生成物欠落・APM 変更時は `mise install` → `mise run setup`。
   [mise.toml](mise.toml) の `check-agent-assets` は未追跡ファイルでなく index を検査する。
   `check-cli-headless` は dev/build も対象。参照更新は [update-ruviform-rev.mjs](tools/update-ruviform-rev.mjs)。
+- PR 作成・push 前は `mise run preflight` で変更範囲を検証する。
 - [実動作の確認](.agents/skills/verify-audio-lens/SKILL.md)：headless の成功は実 Window の成功ではない。
   [保証の境界を決めるとき](docs/specs/formal-verification.md)。

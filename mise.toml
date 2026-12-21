@@ -547,3 +547,12 @@ run = "node tools/baseline/capture.mjs"
 description = "Run the Issue #257 frozen kernel/pipeline benchmark + ratio gate with `cargo bench -p al-service --bench frozen_pipeline -- <args>` (bench profile; vs pinned baseline crates/al-service/benches/frozen/baseline.al257.json, fail-closed; manual/opt-in lane — not in CI; pass `--test` for 1-rep smoke, `--selftest` to prove gate failure, `--write-baseline <path>` to emit an un-promoted baseline candidate; writes only target/ + temp)"
 raw_args = true
 run = "cargo bench --locked -p al-service --bench frozen_pipeline --"
+
+[tasks.verify-pr-fast]
+description = "Run the attested GitHub PR scope (or full merge queue checks)"
+run = "node tools/ci/run-pr-verification.mjs"
+
+[tasks.preflight]
+description = "Compare to origin/main and run local fmt, scoped Clippy, and Nextest checks"
+env = { MISE_ENV = "ci", MISE_ENABLE_TOOLS = "rust,node,cargo-nextest" }
+run = "mise exec -- node tools/ci/preflight.mjs"
