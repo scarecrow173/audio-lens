@@ -62,7 +62,7 @@ fn ingest_wav_produces_pcm_and_metadata_artifacts() {
     let wav = write_fixture(&dir, "cap.wav", &wav_bytes(2, 48000, &samples));
 
     let job_dir = temp_dir("job");
-    let runner = StageRunner::new(&job_dir);
+    let runner = StageRunner::new(&*job_dir);
     let def = JobDefinition::create(
         vec![input(InputRole::CaptureBug, &wav)],
         serde_json::json!({}),
@@ -131,7 +131,7 @@ fn same_input_reproduces_same_hash() {
     let wav = write_fixture(&dir, "cap.wav", &wav_bytes(1, 44100, &[1, -1, 100, -100]));
 
     let job_dir = temp_dir("job2");
-    let runner = StageRunner::new(&job_dir);
+    let runner = StageRunner::new(&*job_dir);
     let mut hashes = Vec::new();
     for _ in 0..2 {
         let def = JobDefinition::create(
@@ -158,7 +158,7 @@ fn unknown_format_fails_explicitly() {
     let bogus = write_fixture(&dir, "capture.bin", b"\x00\x11\x22\x33garbage");
 
     let job_dir = temp_dir("job3");
-    let runner = StageRunner::new(&job_dir);
+    let runner = StageRunner::new(&*job_dir);
     let def = JobDefinition::create(
         vec![input(InputRole::CaptureBug, &bogus)],
         serde_json::json!({}),
@@ -193,7 +193,7 @@ fn input_changed_after_creation_fails_explicitly() {
     std::fs::write(&wav, wav_bytes(1, 48000, &[1; 100])).unwrap();
 
     let job_dir = temp_dir("job5");
-    let runner = StageRunner::new(&job_dir);
+    let runner = StageRunner::new(&*job_dir);
     let def = JobDefinition::create(
         vec![job_input],
         serde_json::json!({}),
@@ -221,7 +221,7 @@ fn unpinned_input_via_struct_literal_is_rejected() {
     };
 
     let job_dir = temp_dir("job-unpinned");
-    let runner = StageRunner::new(&job_dir);
+    let runner = StageRunner::new(&*job_dir);
     let mut stages: Vec<Box<dyn Stage>> = vec![Box::new(IngestStage::new())];
 
     let err = runner.run(&def, &mut stages).unwrap_err();
@@ -264,7 +264,7 @@ fn resume_reuses_completed_ingest_artifacts() {
     }
 
     let job_dir = temp_dir("job4");
-    let runner = StageRunner::new(&job_dir);
+    let runner = StageRunner::new(&*job_dir);
     let def = JobDefinition::create(
         vec![input(InputRole::CaptureBug, &wav)],
         serde_json::json!({}),
@@ -318,7 +318,7 @@ fn ingest_avi_produces_pcm_metadata_and_video_facts() {
     let avi = write_fixture(&dir, "cap.avi", &avi_bytes);
 
     let job_dir = temp_dir("job-avi");
-    let runner = StageRunner::new(&job_dir);
+    let runner = StageRunner::new(&*job_dir);
     let def = JobDefinition::create(
         vec![input(InputRole::CaptureBug, &avi)],
         serde_json::json!({}),
@@ -429,7 +429,7 @@ fn avi_with_undecodable_audio_still_ingests_observations() {
     let avi = write_fixture(&dir, "cap.avi", &avi_bytes);
 
     let job_dir = temp_dir("job-avi-partial");
-    let runner = StageRunner::new(&job_dir);
+    let runner = StageRunner::new(&*job_dir);
     let def = JobDefinition::create(
         vec![input(InputRole::CaptureBug, &avi)],
         serde_json::json!({}),
@@ -479,7 +479,7 @@ fn malformed_avi_fails_explicitly() {
     let avi = write_fixture(&dir, "cap.avi", b"RIFF\x04\0\0\0AVI ");
 
     let job_dir = temp_dir("job-avi-bad");
-    let runner = StageRunner::new(&job_dir);
+    let runner = StageRunner::new(&*job_dir);
     let def = JobDefinition::create(
         vec![input(InputRole::CaptureBug, &avi)],
         serde_json::json!({}),
