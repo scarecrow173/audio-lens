@@ -383,6 +383,7 @@ if (path === WORKFLOW) {
     ["mise run check-ui-gpui", "!="],
     ["mise run lint-ui-gpui", "=="],
     ["mise run test-ui-gpui"],
+    ["mise run test-ui-gpui-real-headless"],
     ["mise run build-ui-gpui"],
   ];
   const actual = source
