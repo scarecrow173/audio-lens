@@ -124,4 +124,4 @@ Coding Agent を使う場合は `AGENTS.md`(agent 向け指示)も参照
 
 `PR Fast Check` は同一リポジトリの非ドラフト PR（`main` 宛て）を Linux で検査します。整形、製品 `gpui` を含む workspace の Clippy、`al-desktop` の実リンクが対象です。フォークでは実行せず、3 OS の Full CI や実ウィンドウ検証、Issue 自動判定の代わりにはしません。一時停止するには GitHub Actions のリポジトリ変数 `PR_FAST_CHECK_DISABLED` を `1` に設定します。
 
-[開発方針](POLICIES.md) · [保証の境界を決めるとき](docs/specs/formal-verification.md) · [進行中の作業](https://github.com/scarecrow173/audio-lens/issues)
+[開発方針](POLICIES.md) · [保証の境界を決めるとき](docs/specs/formal-verification.md) · [検証 lane の接続と手動入口](docs/verification-lanes.md) · [進行中の作業](https://github.com/scarecrow173/audio-lens/issues)
