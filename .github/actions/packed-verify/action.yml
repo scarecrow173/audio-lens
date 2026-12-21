@@ -7,6 +7,11 @@ runs:
       shell: bash
       run: mise run verify-toolchain
 
+    - name: Verify formal registry without a solver
+      if: runner.os == 'Linux'
+      shell: bash
+      run: mise run check-formal-registry
+
     - name: Fetch locked dependencies
       shell: bash
       run: cargo fetch --locked
