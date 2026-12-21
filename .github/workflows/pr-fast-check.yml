@@ -24,7 +24,8 @@ jobs:
     # Forks are NotRun, not evidence. No secret fallback is available.
     if: >-
       vars.PR_FAST_CHECK_DISABLED != '1' &&
-      ((github.event_name == 'merge_group' && github.event.merge_group.base_ref == 'refs/heads/main') ||
+      ((github.event_name == 'merge_group' && github.event.merge_group.base_ref == 'refs/heads/main' &&
+          github.event.merge_group.head_sha == github.sha) ||
        (github.event_name == 'pull_request' && !github.event.pull_request.draft &&
         github.event.pull_request.head.repo.full_name == github.repository))
     runs-on: ubuntu-latest

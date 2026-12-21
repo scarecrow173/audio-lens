@@ -241,6 +241,17 @@ export function verificationCommands(scope, { local = false } = {}) {
   return out;
 }
 
+export function assertGpuiHeadlessEvidence(stdout) {
+  const passed = /^test result: ok[.] [1-9][0-9]* passed; 0 failed;/m.test(stdout);
+  const headlessReceipt =
+    /^test gpui_and_fake_run_the_same_scenarios_with_equal_evidence \.\.\. ok\r?$/m.test(stdout);
+  if (!passed || !headlessReceipt) {
+    throw new Error(
+      "Merge Queue requires a nonempty headless GPUI suite with the real parity test.",
+    );
+  }
+}
+
 function tryCommand(program, args) {
   try {
     return execFileSync(program, args, { encoding: "utf8", maxBuffer: 4 * 1024 * 1024 });

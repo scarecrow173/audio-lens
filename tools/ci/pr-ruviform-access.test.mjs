@@ -107,6 +107,7 @@ function assertPullRequestMachine(source) {
     ),
   );
   assert.match(source, /github[.]event[.]merge_group[.]base_ref == 'refs\/heads\/main'/);
+  assert.match(source, /github[.]event[.]merge_group[.]head_sha == github[.]sha/);
   assert.match(source, /!github[.]event[.]pull_request[.]draft/);
   assert.match(
     source,
@@ -125,6 +126,7 @@ test("PR and MQ retain distinct scope and no simulated fork pass", () => {
     ["'0' || '2'", "0 || 2"],
     ["cancel-in-progress:", "not-cancel-in-progress:"],
     ["head.repo.full_name == github.repository", "head.repo.full_name != github.repository"],
+    ["merge_group.head_sha == github.sha", "merge_group.head_sha != github.sha"],
     ['cache_save: "false"', 'cache_save: "true"'],
   ]) {
     assert.throws(() => assertPullRequestMachine(workflow.replace(from, to)), Error, from);

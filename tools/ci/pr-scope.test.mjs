@@ -1,7 +1,12 @@
 import assert from "node:assert/strict";
 import path from "node:path";
 import test from "node:test";
-import { scopeForChanges, unhydratedLfsRows, verificationCommands } from "./pr-scope.mjs";
+import {
+  assertGpuiHeadlessEvidence,
+  scopeForChanges,
+  unhydratedLfsRows,
+  verificationCommands,
+} from "./pr-scope.mjs";
 
 const root = path.resolve("fixture-workspace");
 const names = [
@@ -145,4 +150,16 @@ test("cannot satisfy required LFS scope with empty or unrelated inventory", () =
     /Cannot verify the tracked LFS fixture inventory/,
   );
   assert.deepEqual(unhydratedLfsRows("abc12 * crates/al-gui/tests/fixture.bin", s), []);
+});
+
+test("MQ requires a nonempty headless run and the actual GPUI/Fake parity case", () => {
+  const parity = "test gpui_and_fake_run_the_same_scenarios_with_equal_evidence ... ok";
+  const nonempty = "test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out";
+  assert.doesNotThrow(() => assertGpuiHeadlessEvidence([parity, nonempty, ""].join("\n")));
+  assert.throws(() => assertGpuiHeadlessEvidence(nonempty), /real parity test/);
+  assert.throws(
+    () =>
+      assertGpuiHeadlessEvidence([parity, nonempty.replace("18 passed", "0 passed")].join("\n")),
+    /nonempty headless GPUI/,
+  );
 });
