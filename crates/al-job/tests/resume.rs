@@ -116,7 +116,7 @@ fn sample_def(dir: &std::path::Path) -> JobDefinition {
 #[test]
 fn failed_stage_preserves_completed_artifacts_and_resume_completes() {
     let dir = temp_dir("partial");
-    let runner = StageRunner::new(&dir);
+    let runner = StageRunner::new(&*dir);
     let def = sample_def(&dir);
     let mut trio = stub_trio();
 
@@ -166,7 +166,7 @@ fn failed_stage_preserves_completed_artifacts_and_resume_completes() {
 #[test]
 fn duration_ms_is_recorded_and_resume_overwrites_only_rerun_stages() {
     let dir = temp_dir("duration");
-    let runner = StageRunner::new(&dir);
+    let runner = StageRunner::new(&*dir);
     let def = sample_def(&dir);
     let mut trio = stub_trio();
 
@@ -229,7 +229,7 @@ fn duration_ms_is_recorded_and_resume_overwrites_only_rerun_stages() {
 #[test]
 fn resume_after_full_success_is_a_noop() {
     let dir = temp_dir("noop");
-    let runner = StageRunner::new(&dir);
+    let runner = StageRunner::new(&*dir);
     let def = sample_def(&dir);
     let mut trio = stub_trio();
 
@@ -244,7 +244,7 @@ fn resume_after_full_success_is_a_noop() {
 #[test]
 fn reexecution_issues_a_new_job_id_and_manifest() {
     let dir = temp_dir("newjob");
-    let runner = StageRunner::new(&dir);
+    let runner = StageRunner::new(&*dir);
     let first = sample_def(&dir);
     let second = sample_def(&dir);
     assert_ne!(first.job_id, second.job_id);
@@ -270,7 +270,7 @@ fn reexecution_issues_a_new_job_id_and_manifest() {
 #[test]
 fn rerun_of_same_job_id_is_rejected() {
     let dir = temp_dir("rerun");
-    let runner = StageRunner::new(&dir);
+    let runner = StageRunner::new(&*dir);
     let def = sample_def(&dir);
     let mut trio = stub_trio();
 
@@ -284,7 +284,7 @@ fn rerun_of_same_job_id_is_rejected() {
 #[test]
 fn run_rejects_leftover_job_dir_without_manifest() {
     let dir = temp_dir("leftover");
-    let runner = StageRunner::new(&dir);
+    let runner = StageRunner::new(&*dir);
     let def = sample_def(&dir);
     let mut trio = stub_trio();
 
@@ -301,7 +301,7 @@ fn run_rejects_leftover_job_dir_without_manifest() {
 #[test]
 fn manifest_exists_for_failed_first_stage_and_resume_works() {
     let dir = temp_dir("crash");
-    let runner = StageRunner::new(&dir);
+    let runner = StageRunner::new(&*dir);
     let def = sample_def(&dir);
     let mut trio = stub_trio();
 
@@ -319,7 +319,7 @@ fn manifest_exists_for_failed_first_stage_and_resume_works() {
 #[test]
 fn resume_with_altered_definition_is_rejected() {
     let dir = temp_dir("altered");
-    let runner = StageRunner::new(&dir);
+    let runner = StageRunner::new(&*dir);
     let def = sample_def(&dir);
     let mut trio = stub_trio();
 
@@ -344,7 +344,7 @@ fn resume_with_altered_definition_is_rejected() {
 #[test]
 fn duplicate_stage_in_plan_is_rejected() {
     let dir = temp_dir("dup");
-    let runner = StageRunner::new(&dir);
+    let runner = StageRunner::new(&*dir);
     let capture = dir.join("capture.mkv");
     std::fs::write(&capture, b"fixture capture").unwrap();
     let def = JobDefinition::create(
@@ -361,7 +361,7 @@ fn duplicate_stage_in_plan_is_rejected() {
 #[test]
 fn dependency_listed_after_dependent_is_rejected() {
     let dir = temp_dir("deporder");
-    let runner = StageRunner::new(&dir);
+    let runner = StageRunner::new(&*dir);
     let capture = dir.join("capture.mkv");
     std::fs::write(&capture, b"fixture capture").unwrap();
     // Locate depends on Ingest, but the plan runs Locate first: the dep
@@ -380,7 +380,7 @@ fn dependency_listed_after_dependent_is_rejected() {
 #[test]
 fn concurrent_resume_of_same_job_is_rejected() {
     let dir = temp_dir("locked");
-    let runner = StageRunner::new(&dir);
+    let runner = StageRunner::new(&*dir);
     let def = sample_def(&dir);
     let mut trio = stub_trio();
 
@@ -401,7 +401,7 @@ fn concurrent_resume_of_same_job_is_rejected() {
 #[test]
 fn leftover_lock_file_does_not_block_run() {
     let dir = temp_dir("stalelock");
-    let runner = StageRunner::new(&dir);
+    let runner = StageRunner::new(&*dir);
     let def = sample_def(&dir);
     let mut trio = stub_trio();
 
@@ -415,7 +415,7 @@ fn leftover_lock_file_does_not_block_run() {
 #[test]
 fn dependency_order_violation_is_rejected() {
     let dir = temp_dir("dep");
-    let runner = StageRunner::new(&dir);
+    let runner = StageRunner::new(&*dir);
     // Locate は Ingest に依存するが、計画が Locate のみのため拒否される
     let capture = dir.join("capture.mkv");
     std::fs::write(&capture, b"fixture capture").unwrap();
@@ -490,7 +490,7 @@ impl Stage for DirStage {
 #[test]
 fn resume_regenerates_missing_completed_artifact() {
     let dir = temp_dir("missing");
-    let runner = StageRunner::new(&dir);
+    let runner = StageRunner::new(&*dir);
     let def = sample_def(&dir);
     let mut trio = stub_trio();
 
@@ -520,7 +520,7 @@ fn resume_regenerates_missing_completed_artifact() {
 #[test]
 fn resume_regenerates_truncated_byte_len_artifact() {
     let dir = temp_dir("truncated");
-    let runner = StageRunner::new(&dir);
+    let runner = StageRunner::new(&*dir);
     let capture = dir.join("capture.mkv");
     std::fs::write(&capture, b"fixture capture").unwrap();
     let def = JobDefinition::create(
@@ -548,7 +548,7 @@ fn resume_regenerates_truncated_byte_len_artifact() {
 #[test]
 fn resume_regenerates_dir_artifact_with_missing_member() {
     let dir = temp_dir("dirmiss");
-    let runner = StageRunner::new(&dir);
+    let runner = StageRunner::new(&*dir);
     let capture = dir.join("capture.mkv");
     std::fs::write(&capture, b"fixture capture").unwrap();
     let def = JobDefinition::create(
@@ -581,7 +581,7 @@ fn resume_regenerates_dir_artifact_with_missing_member() {
 #[test]
 fn manifest_reconstructs_artifact_lineage() {
     let dir = temp_dir("lineage");
-    let runner = StageRunner::new(&dir);
+    let runner = StageRunner::new(&*dir);
     let def = sample_def(&dir);
     let mut trio = stub_trio();
 
