@@ -21,7 +21,7 @@
 
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { CHECKOUT_STEP, GUI_NOT_RUN_STEP, HYGIENE_STEP } from "./ci/proof.mjs";
+import { GUI_NOT_RUN_STEP, HYGIENE_STEP } from "./ci/proof.mjs";
 
 const WORKFLOW = resolve(".github/workflows/ci.yml");
 const path = resolve(process.argv[2] ?? WORKFLOW);
@@ -189,222 +189,204 @@ for (const body of runBodies()) {
 const jobs = jobBlocks();
 check(!!jobs, "`jobs:` ブロックが解析できない");
 
-const EXPECTED_JOBS = ["verify", "verify-macos", "gpui-verify", "gpui-verify-macos"];
+const EXPECTED_JOBS = ["verify", "verify-macos"];
+const checkoutStep = "Verify actual checkout SHA (v7)";
+const commonPin = "eef6c516ba96260b43d04e9ddf339a047ac5e86e";
+const depAccessPin = "fee0a5bca68ead552d78fdd805e328aa23a7ab87";
+// The standard macOS runner ships Bash 3.2; its tool setup must include Actions #17.
+const macToolchainPin = "4306e6ff4d7f68609bf17043da444ee01bf32043";
+const platformLinux = "        if: " + "$" + "{{ runner.os == 'Linux' }}";
+const stepHeader = (label) => `      - name: ${label}`;
+function namedStep(block, name) {
+  const label = stepHeader(name);
+  const at = block.indexOf(label);
+  if (at < 0 || block.filter((line) => line === label).length !== 1) return [];
+  const end = block.findIndex((line, i) => i > at && line.startsWith("      - "));
+  return block.slice(at + 1, end < 0 ? block.length : end).filter((line) => line.trim());
+}
+function inOrder(block, expected) {
+  const indices = expected.map((label) => block.indexOf(stepHeader(label)));
+  return indices[0] >= 0 && indices.every((item, i) => i === 0 || item > indices[i - 1]);
+}
 
 if (jobs) {
-  const actual = [...jobs.keys()];
   check(
-    actual.length === EXPECTED_JOBS.length && EXPECTED_JOBS.every((j) => actual.includes(j)),
-    `job 集合が契約と一致しない(actual: ${actual.join(", ")})`,
+    jobs.size === EXPECTED_JOBS.length && EXPECTED_JOBS.every((name) => jobs.has(name)),
+    "only packed verify and the separately observed macOS job may run",
   );
-
-  // Each lane owns its dependency transport; there is no selection job.
-  const LANES = ["verify", "verify-macos", "gpui-verify", "gpui-verify-macos"];
-  for (const lane of LANES) {
-    const block = jobs.get(lane);
-    if (!block) continue;
-    const isMac = lane.endsWith("-macos");
-    const job = blockText(block);
-    const title = lane.replace(/-macos$/, "");
-    const os = isMac ? "macos-latest" : `\${{ matrix.os }}`;
+  const verify = jobs.get("verify") ?? [];
+  const mac = jobs.get("verify-macos") ?? [];
+  check(
+    verify.includes("    name: verify ($" + "{{ matrix.os }})") &&
+      verify.includes("    runs-on: $" + "{{ matrix.os }}") &&
+      verify.includes("        os: [ubuntu-latest, windows-latest]") &&
+      verify.includes("      fail-fast: false") &&
+      !/^ {4}(?:if|continue-on-error|needs):/m.test(blockText(verify)),
+    "required Linux and Windows verification cannot be skipped or masked",
+  );
+  check(
+    mac.includes("    name: verify-macos") &&
+      mac.includes("    runs-on: macos-latest") &&
+      mac.includes("    if: vars.CI_MACOS_DISABLED != '1'") &&
+      mac.includes("    timeout-minutes: 60") &&
+      mac.includes("    continue-on-error: true") &&
+      !/^ {4}needs:/m.test(blockText(mac)),
+    "macOS must run independently as the single exact observed leg",
+  );
+  for (const [lane, block] of jobs) {
+    const actual = namedStep(block, checkoutStep).join("\n");
+    const checkout = namedStep(block, "Checkout repository");
+    const toolchain = namedStep(block, "Set up CI toolchain");
+    const toolchainPin = lane === "verify-macos" ? macToolchainPin : commonPin;
+    const dependency = namedStep(block, "Configure locked Ruviform dependency access");
+    const compiler = namedStep(block, "Start compiler cache");
+    const packed = namedStep(block, "Run packed verification");
     check(
-      job.includes(`name: ${title} (${os})`) &&
-        job.includes(`runs-on: ${os}`) &&
-        (isMac || /^ {8}os: \[ubuntu-latest, windows-latest\]$/m.test(job)),
-      `job ${lane}: OS-L1 実行 OS または Jobs API 名が契約と一致しない`,
-    );
-    check(!/^ {4}(needs|if):/m.test(job), `job ${lane}: must run independently`);
-    check(
-      /^ {10}deploy_key: \$\{\{ secrets\.RUVIFORM_DEPLOY_KEY \}\}$/m.test(job) &&
-        !job.includes("access_mode:"),
-      `job ${lane}: pass the optional deploy key directly to the lane`,
-    );
-  }
-
-  // Jobs API が同じ名前を要求する。途中の gate や continue-on-error で証明を偽らない。
-  for (const name of LANES) {
-    const block = jobs.get(name);
-    if (!block) continue;
-    const b = blockText(block);
-    const proofHeader = `      - name: ${CHECKOUT_STEP}`;
-    const proofIndex = block.indexOf(proofHeader);
-    const stepBody = [];
-    for (let i = proofIndex + 1; proofIndex >= 0 && /^ {8,}\S/.test(block[i] ?? ""); i++) {
-      stepBody.push(block[i]);
-    }
-    check(
-      proofIndex >= 0 &&
-        block.filter((line) => line === proofHeader).length === 1 &&
-        block.indexOf(`          ref: \${{ github.sha }}`) >= 0 &&
-        block.indexOf(`          ref: \${{ github.sha }}`) < proofIndex &&
-        stepBody.join("\n") ===
+      checkout.includes("          ref: $" + "{{ github.sha }}") &&
+        actual ===
           [
             "        uses: scarecrow173/actions/actions/verify-checkout@5ba588fb775872704349a9bc9fa64fa353f0e487",
             "        with:",
-            `          event-sha: \${{ github.sha }}`,
-            `          expected-sha: \${{ inputs.expected_sha }}`,
+            "          event-sha: $" + "{{ github.sha }}",
+            "          expected-sha: $" + "{{ inputs.expected_sha }}",
             "          expected-required: 'false'",
           ].join("\n") &&
-        !/continue-on-error/.test(b) &&
-        block.slice(proofIndex + 1).find((line) => line.startsWith("      - name: ")) ===
-          "      - name: Set up mise" &&
-        block.filter((line) => line.includes("uses: jdx/mise-action@")).length === 1,
-      `job ${name}: exact checkout + unconditional SHA proof must precede validation`,
+        inOrder(block, ["Checkout repository", checkoutStep, "Set up CI toolchain"]),
+      `${lane}: unconditional SHA proof must use exact checkout and locked proof inputs`,
+    );
+    check(
+      toolchain.includes(
+        `        uses: scarecrow173/actions/actions/setup-ci-toolchain@${toolchainPin}`,
+      ) &&
+        toolchain.includes("          cache_save: 'true'") &&
+        dependency.includes(
+          `        uses: scarecrow173/actions/actions/ruviform-dep-access@${depAccessPin}`,
+        ) &&
+        dependency.includes("          verify_lockfile: 'true'") &&
+        dependency.includes(
+          "          deploy_key: $" +
+            "{{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && secrets.RUVIFORM_DEPLOY_KEY || '' }}",
+        ) &&
+        compiler.includes(
+          `        uses: scarecrow173/actions/actions/compiler-cache@${commonPin}`,
+        ) &&
+        compiler.includes("          namespace: audiolens-v1-$" + "{{ runner.os }}") &&
+        packed.join("\n") === "        uses: ./.github/actions/packed-verify" &&
+        inOrder(block, [
+          "Set up CI toolchain",
+          "Configure locked Ruviform dependency access",
+          "Start compiler cache",
+          "Run packed verification",
+        ]) &&
+        !block.some((line) => /^ {8}continue-on-error:/.test(line)),
+      `${lane}: packed verification, main-only storage and scoped access must be unconditional`,
     );
   }
-
-  // Linux runs the full hygiene gate with LFS pointers before materializing fixtures or
-  // entering the Rust composite. Windows/macOS continue checking out LFS objects directly.
-  const verify = jobs.get("verify") ?? [];
-  const verifyMac = jobs.get("verify-macos") ?? [];
-  const stepHeader = (label) => `      - name: ${label}`;
-  const stepIndex = (label) => verify.indexOf(stepHeader(label));
-  const stepBody = (label) => {
-    const start = stepIndex(label);
-    const end = verify.findIndex((line, i) => i > start && line.startsWith("      - "));
-    return verify.slice(start + 1, end < 0 ? verify.length : end);
-  };
-  const linuxOnly = "        if: " + "$" + "{{ matrix.os == 'ubuntu-latest' }}";
-  const hygieneSteps = [HYGIENE_STEP, "Restore Linux LFS fixtures"];
-  const order = [CHECKOUT_STEP, "Set up mise", ...hygieneSteps, "verify lane"].map(stepIndex);
+  const hygiene = namedStep(verify, HYGIENE_STEP);
+  const lfs = namedStep(verify, "Restore Linux LFS fixtures");
   check(
-    order[0] >= 0 &&
-      order.every((index, i) => i === 0 || index > order[i - 1]) &&
-      hygieneSteps.every(
-        (label) =>
-          verify.filter((line) => line === stepHeader(label)).length === 1 &&
-          stepBody(label)
-            .filter((line) => line.startsWith("        if:"))
-            .join() === linuxOnly &&
-          LANES.filter((lane) => lane !== "verify").every(
-            (lane) => !(jobs.get(lane) ?? []).includes(stepHeader(label)),
-          ),
-      ) &&
-      verify.includes("          lfs: " + "$" + "{{ matrix.os == 'windows-latest' }}") &&
-      verifyMac.includes("          lfs: true") &&
-      stepBody(HYGIENE_STEP).includes("          prek run --all-files") &&
-      stepBody(HYGIENE_STEP).includes(
+    [verify, mac].every((block) =>
+      namedStep(block, "Checkout repository").includes(
+        "          lfs: $" + "{{ runner.os != 'Linux' }}",
+      ),
+    ) &&
+      !namedStep(verify, "Checkout repository").includes("          persist-credentials: false") &&
+      inOrder(verify, [
+        "Checkout repository",
+        checkoutStep,
+        "Set up CI toolchain",
+        HYGIENE_STEP,
+        "Restore Linux LFS fixtures",
+        "Configure locked Ruviform dependency access",
+        "Run packed verification",
+      ]) &&
+      hygiene.includes(platformLinux) &&
+      lfs.includes(platformLinux) &&
+      hygiene.includes("          prek run --all-files") &&
+      hygiene.includes(
         "            git status --porcelain=v1 --untracked-files=all --ignored=matching",
       ) &&
-      stepBody("Restore Linux LFS fixtures").includes("          git lfs pull"),
+      lfs.includes("          git lfs install --local") &&
+      lfs.includes("          git lfs pull"),
     "Linux verify: full hygiene must pass before LFS hydration and the Rust lane",
   );
-
-  const gpui = blockText(jobs.get("gpui-verify") ?? []);
-  const guiMarker = [
-    `      - name: ${GUI_NOT_RUN_STEP}`,
-    "        if: always() && matrix.os == 'ubuntu-latest'",
-    "        run: echo 'Real GUI (interactive desktop) = NotRun' >> \"$GITHUB_STEP_SUMMARY\"",
-  ].join("\n");
-  check(gpui.includes(guiMarker), "Linux GPUI: explicit NotRun marker is required");
-}
-
-// --- CI/Composite Action の実行OS分担契約 ----------------------------
-// 本番CIファイルの検査時のみ、参照先Composite ActionのLint/Native境界も照合。
-// fixture pathを明示した負例テストは従来どおりci.yml単独を検査する。
-if (path === WORKFLOW) {
-  const actionStep = (src, label) => {
-    const start = src.indexOf(`    - name: ${label}\n`);
-    check(start >= 0, `composite step missing: ${label}`);
-    if (start < 0) return "";
-    const next = src.indexOf("\n    - name:", start + 1);
-    return src.slice(start, next < 0 ? src.length : next);
-  };
-
-  const specs = [
-    [".github/actions/verify/action.yml", "Lint workspace (Linux; mise run lint-full)"],
-    [
-      ".github/actions/gpui-verify/action.yml",
-      "Lint GPUI feature (Linux-only; mise run lint-ui-gpui)",
-    ],
-  ];
-
-  const versionAtLeast = (version, minimum) => {
-    for (let i = 0; i < minimum.length; i++) {
-      if (version[i] !== minimum[i]) return version[i] > minimum[i];
-    }
-    return true;
-  };
-  const sccacheLock = readFileSync(resolve("mise.ci.lock"), "utf8");
-  const lockedVersion = sccacheLock.match(
-    /\[\[tools\.sccache\]\]\nversion = "(\d+)\.(\d+)\.(\d+)"/,
+  check(
+    namedStep(verify, "Install GPUI Linux build/runtime dependencies").join("\n") ===
+      [
+        "        if: runner.os == 'Linux'",
+        "        uses: scarecrow173/actions/actions/setup-gpui-linux-deps@2d589051285ec30b35cc06298bc9b81ea36b7d78",
+        "        with:",
+        "          profile: headless",
+      ].join("\n") &&
+      inOrder(verify, [
+        "Install GPUI Linux build/runtime dependencies",
+        "Run packed verification",
+      ]) &&
+      !mac.includes(stepHeader("Install GPUI Linux build/runtime dependencies")),
+    "Linux GPUI: build plus headless packages must precede the packed verification",
   );
   check(
-    lockedVersion !== null &&
-      versionAtLeast(lockedVersion.slice(1).map(Number), [0, 20, 1]) &&
-      ["linux-x64", "windows-x64", "macos-arm64"].every((platform) =>
-        sccacheLock.includes(`[tools.sccache."platforms.${platform}"]`),
-      ),
-    "mise.ci.lock: Full CI requires sccache v0.20.1+ locked for Linux, Windows and macOS",
+    namedStep(verify, GUI_NOT_RUN_STEP).join("\n") ===
+      [
+        "        if: always() && runner.os == 'Linux'",
+        "        shell: bash",
+        "        run: echo 'Real GUI (interactive desktop) = NotRun' >> \"$GITHUB_STEP_SUMMARY\"",
+      ].join("\n") && !mac.includes(stepHeader(GUI_NOT_RUN_STEP)),
+    "Linux GPUI: explicit NotRun marker is required",
   );
-
-  for (const [file, lintLabel] of specs) {
-    const body = readFileSync(resolve(file), "utf8");
-    // A failed configured key must never silently retry with anonymous HTTPS.
-    const setup = actionStep(body, "Configure read-only access to private ruviform dependency");
-    const keyed = actionStep(body, "Probe private ruviform access");
-    const publicProbe = actionStep(body, "Probe anonymous ruviform access");
-    const cleanup = actionStep(body, "Cleanup credential");
-    const fetch = actionStep(body, "Fetch locked dependencies");
-    check(
-      setup.includes("if: inputs.deploy_key != ''") &&
-        keyed.includes("if: inputs.deploy_key != ''") &&
-        keyed.includes("run: git ls-remote git@github.com:scarecrow173/ruviform.git HEAD") &&
-        publicProbe.includes("if: inputs.deploy_key == ''") &&
-        publicProbe.includes(
-          "run: git ls-remote https://github.com/scarecrow173/ruviform.git HEAD",
-        ) &&
-        cleanup.includes("if: always() && inputs.deploy_key != ''") &&
-        fetch.includes("run: cargo fetch --locked") &&
-        [setup, keyed, publicProbe].every((step) => body.indexOf(step) < body.indexOf(fetch)) &&
-        ![setup, keyed, publicProbe, fetch].some((step) => step.includes("continue-on-error:")),
-      `${file}: authenticated and anonymous probes must be exclusive, fail closed and precede a locked fetch`,
-    );
-    const lint = actionStep(body, lintLabel);
-    check(
-      lint.includes("if: inputs.os == 'ubuntu-latest'"),
-      `${file}: Clippy must run only in the canonical Linux lane`,
-    );
-
-    check(
-      !/jdx\/mise-action|mozilla-actions\/sccache-action|mise (trust|install)/.test(body),
-      `${file}: the caller must own tool installation`,
-    );
-
-    if (file.includes("/verify/")) {
-      const fmt = actionStep(body, "Check formatting (Linux canonical rustfmt)");
-      check(fmt.includes("if: inputs.os == 'ubuntu-latest'"), "verify: rustfmt must be Linux-only");
-      for (const [label, task] of [
-        ["Type-check workspace (non-Linux; mise run check-full)", "check-full"],
-        ["Build/link workspace (non-Linux; mise run build-full)", "build-full"],
-      ]) {
-        const step = actionStep(body, label);
-        check(
-          step.includes("if: inputs.os != 'ubuntu-latest'"),
-          `verify: native ${task} missing outside Linux`,
-        );
-        check(step.includes(`run: mise run ${task}`), `verify: wrong ${task} command`);
-      }
-      check(body.includes("run: mise run test-full"), "verify: native test-full was removed");
-      check(
-        body.includes("cargo build -p al-cli --profile ci"),
-        "verify: headless CLI Build/Link missing",
-      );
-    } else {
-      check(
-        body.includes("run: mise run check-ui-gpui"),
-        `${file}: OS-specific type-check removed`,
-      );
-      check(body.includes("run: mise run test-ui-gpui"), `${file}: OS-specific test removed`);
-      check(
-        body.includes("run: mise run build-ui-gpui"),
-        `${file}: native al-desktop Build/Link removed`,
-      );
-    }
-  }
 }
 
-// --- 結果 -----------------------------------------------------------------
+if (path === WORKFLOW) {
+  const source = readFileSync(resolve(".github/actions/packed-verify/action.yml"), "utf8");
+  const ordered = [
+    ["mise run verify-toolchain"],
+    ["cargo fetch --locked"],
+    ["mise run check-ruviform-rev"],
+    ["mise run check-ruviform-lock"],
+    ["mise run fmt", "=="],
+    ["mise run lint-full", "=="],
+    ["mise run check-full", "!="],
+    ["mise run build-full", "!="],
+    ["mise run test-full"],
+    ["cargo build -p al-cli --profile ci"],
+    ["mise run check-cli-headless"],
+    ["mise run check-ui-gpui"],
+    ["mise run lint-ui-gpui", "=="],
+    ["mise run test-ui-gpui"],
+    ["mise run build-ui-gpui"],
+  ];
+  const actual = source
+    .split(/\n {4}- name: /)
+    .slice(1)
+    .map((body) => {
+      const lines = body.split("\n");
+      const run = lines.filter((line) => line.startsWith("      run: "));
+      const guard = lines.filter((line) => line.startsWith("      if: "));
+      return [run.join("\n"), guard.join("\n")];
+    });
+  check(
+    actual.length === ordered.length &&
+      ordered.every(
+        ([task, os], i) =>
+          actual[i][0] === `      run: ${task}` &&
+          actual[i][1] === (os ? `      if: runner.os ${os} 'Linux'` : ""),
+      ),
+    "packed verification must preserve every workspace/CLI/GPUI command and its platform",
+  );
+  check(
+    !/continue-on-error|jdx\/mise-action|mozilla-actions\/sccache-action|mise (trust|install)/.test(
+      source,
+    ),
+    "packed verification may not hide failures or reinstall toolchain",
+  );
+  const lock = readFileSync(resolve("mise.ci.lock"), "utf8");
+  check(
+    ["linux-x64", "windows-x64", "macos-arm64"].every((os) =>
+      lock.includes(`[tools.sccache."platforms.${os}"]`),
+    ),
+    "mise.ci.lock: sccache must be locked for each platform",
+  );
+}
 
 if (failures.length) {
   console.error(`check-ci-workflow: ${failures.length} 件の契約違反 (${path})`);

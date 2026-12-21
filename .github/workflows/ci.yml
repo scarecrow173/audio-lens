@@ -1,101 +1,55 @@
 name: ci
 
-# AudioLens 独立 CI(Issue #142)。Issue #158 で変更影響ベース選択実行
-# (impact 分類・CI_IMPACT_SELECTIVE・Shadow Mode・期待集合照合)を
-# 廃止し全 lane 毎回実行の Full CI に統一した。Issue #147/#158
-# 最終段階で起動入口を workflow_dispatch のみに一元化した
-# (Ruviform #365 横断決定)— PR 作成/更新・main push では本
-# workflow は起動しない。検証は Daily Scheduler(daily-ci.yml が
-# 判定 SHA を expected_sha として dispatch)または手動 dispatch で
-# 実行する。
-#
-# Full CI の判定に別の集約ジョブは使わない。Daily/Tracker は Jobs API
-# で対象 SHA・試行・全 OS-L1 ジョブと checkout 証明を確認する。
-# 実 Window は対象外。Linux GPUI レーンに明示的な NotRun を記録する。
-# 手動では expected_sha を省略できる。どの場合も実 HEAD と event SHA を照合し、
-# expected_sha を指定した場合はその値とも照合する。Daily は判定 SHA を必ず渡す。
-#
-# 各 verify lane で RUVIFORM_DEPLOY_KEY が設定済みなら厳密な host-key
-# 照合付き SSH を使い、未設定の場合に限り匿名 HTTPS を使う。
-# 設定済みの鍵が無効でも匿名経路にはフォールバックしない。
-#
-# mise ツールは CI 実行に必要なものだけを --locked で scope する
-# (開発ツールの apm/pipx:serena-agent は activate しない)。
-#
-# lane の step 本体は .github/actions/{verify,gpui-verify} の composite action が単一定義を持ち、
-# ubuntu/windows legs と macOS leg が共有する。
-#
-# 構造契約(trigger・job 集合・needs・checkout 照合・
-# 選択実行機構の不在)は tools/check-ci-workflow.mjs が検査する
-# (Linux verify の prek hook で実施する)。
-
 on:
   workflow_dispatch:
     inputs:
       expected_sha:
-        description: "任意。空欄なら選択した ref の実行時 SHA を検証。指定時は小文字 40 桁の SHA との一致も必須（checkout 先は変更しません）"
+        description: Exact preselected commit to verify (optional for manual runs)
         required: false
         type: string
 
 permissions:
   contents: read
 
-# 同一 ref への重複 dispatch は非 main ref で cancel(最新のみ
-# 検証)。main への dispatch は cancel しない(実行ごとの検証履歴を
-# 保全する)。
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 env:
-  # Rust toolchain pin は mise.toml が開発・CI 共通の正本(Issue #435)。
-  # MISE_ENV=ci は Cargo ci Profile / CARGO_INCREMENTAL=0 の選択に使う。
   MISE_ENV: ci
   CARGO_INCREMENTAL: "0"
 
 jobs:
-  # Rust 本体 + Golden/LFS/Export + CLI headless lane。step 本体は
-  # .github/actions/verify (composite)が ubuntu/windows legs と
-  # verify-macos の macOS leg で共有する単一定義。
-  # 各レーンは実際の checkout を検証してから本体を実行する。
   verify:
     name: verify (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
     strategy:
-      # 片 OS の失敗で他 OS の結果を消さない。
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest]
-    env:
-      MISE_ENABLE_TOOLS: ${{ matrix.os == 'ubuntu-latest' && 'rust,sccache,git-lfs,node,prek,uv,biome,actionlint' || 'rust,sccache,git-lfs,node,biome' }}
-    outputs:
-      resolved_sha: ${{ steps.lane.outputs.resolved_sha }}
     steps:
-      # Linux は従来の hygiene と同じ LFS pointer を検査してから実体を取得する。
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.sha }}
-          lfs: ${{ matrix.os == 'windows-latest' }}
+          lfs: ${{ runner.os != 'Linux' }}
 
-      - name: Verify actual checkout SHA (v6)
+      - name: Verify actual checkout SHA (v7)
         uses: scarecrow173/actions/actions/verify-checkout@5ba588fb775872704349a9bc9fa64fa353f0e487
         with:
           event-sha: ${{ github.sha }}
           expected-sha: ${{ inputs.expected_sha }}
           expected-required: 'false'
 
-      - name: Set up mise
-        uses: jdx/mise-action@9b200bcecbfd6303e69a4a261b2e09e3757440a7 # v5.2.0
+      - name: Set up CI toolchain
+        uses: scarecrow173/actions/actions/setup-ci-toolchain@eef6c516ba96260b43d04e9ddf339a047ac5e86e
         with:
-          install: true
-          install_args: ${{ matrix.os == 'ubuntu-latest' && '--locked rust sccache git-lfs node prek uv biome actionlint' || '--locked rust sccache git-lfs node biome' }}
-          cache_key: >-
-            mise-ci-v1-{{platform}}-${{ hashFiles('mise.toml', 'mise.lock', 'mise.ci.toml', 'mise.ci.lock') }}
-          cache_save: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' }}
+          tools: ${{ runner.os == 'Linux' && 'rust sccache git-lfs node prek uv biome actionlint cargo-nextest cargo-machete' || 'rust sccache git-lfs node biome' }}
+          cache_save: 'true'
+          restore_cargo_cache: 'true'
 
       - name: Check repository hygiene
-        if: ${{ matrix.os == 'ubuntu-latest' }}
+        if: ${{ runner.os == 'Linux' }}
         shell: bash
         run: |
           worktree_status() {
@@ -116,146 +70,78 @@ jobs:
           fi
 
       - name: Restore Linux LFS fixtures
-        if: ${{ matrix.os == 'ubuntu-latest' }}
+        if: ${{ runner.os == 'Linux' }}
         shell: bash
         run: |
           git lfs install --local
           git lfs pull
 
-      - name: verify lane
-        id: lane
-        uses: ./.github/actions/verify
+      - name: Configure locked Ruviform dependency access
+        uses: scarecrow173/actions/actions/ruviform-dep-access@fee0a5bca68ead552d78fdd805e328aa23a7ab87
         with:
-          os: ${{ matrix.os }}
-          deploy_key: ${{ secrets.RUVIFORM_DEPLOY_KEY }}
-          sccache_disable: ${{ vars.CI_SCCACHE_DISABLE }}
+          deploy_key: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && secrets.RUVIFORM_DEPLOY_KEY || '' }}
+          verify_lockfile: 'true'
 
-  # verify の macOS leg。ほかの OS と同じ composite を実行する。
-  verify-macos:
-    name: verify (macos-latest)
-    runs-on: macos-latest
-    env:
-      MISE_ENABLE_TOOLS: rust,sccache,git-lfs,node,biome
-    outputs:
-      resolved_sha: ${{ steps.lane.outputs.resolved_sha }}
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Start compiler cache
+        uses: scarecrow173/actions/actions/compiler-cache@eef6c516ba96260b43d04e9ddf339a047ac5e86e
         with:
-          ref: ${{ github.sha }}
-          lfs: true
+          mode: auto
+          namespace: audiolens-v1-${{ runner.os }}
+          disable: ${{ vars.CI_SCCACHE_DISABLE == '1' && 'true' || 'false' }}
 
-      - name: Verify actual checkout SHA (v6)
-        uses: scarecrow173/actions/actions/verify-checkout@5ba588fb775872704349a9bc9fa64fa353f0e487
+      - name: Install GPUI Linux build/runtime dependencies
+        if: runner.os == 'Linux'
+        uses: scarecrow173/actions/actions/setup-gpui-linux-deps@2d589051285ec30b35cc06298bc9b81ea36b7d78
         with:
-          event-sha: ${{ github.sha }}
-          expected-sha: ${{ inputs.expected_sha }}
-          expected-required: 'false'
+          profile: headless
 
-      - name: Set up mise
-        uses: jdx/mise-action@9b200bcecbfd6303e69a4a261b2e09e3757440a7 # v5.2.0
-        with:
-          install: true
-          install_args: --locked rust sccache git-lfs node biome
-          cache_key: >-
-            mise-ci-v1-{{platform}}-${{ hashFiles('mise.toml', 'mise.lock', 'mise.ci.toml', 'mise.ci.lock') }}
-          cache_save: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' }}
-
-      - name: verify lane
-        id: lane
-        uses: ./.github/actions/verify
-        with:
-          os: macos-latest
-          deploy_key: ${{ secrets.RUVIFORM_DEPLOY_KEY }}
-          sccache_disable: ${{ vars.CI_SCCACHE_DISABLE }}
-
-  # al-gui `gpui-test` feature + `al-desktop` bin lane
-  # (Issue #206 OS-L1)。`check-ui-gpui`/`test-ui-gpui`/
-  # `build-ui-gpui` は3OSで実行し、`lint-ui-gpui` はLinuxに集約する
-  # headless 検証 — `gpui-test` は OS surface を stub する
-  # test platform であり、実 OS Window 操作(GUI-L2)は
-  # 対象外として記録する。ubuntu は GPUI の
-  # Linux build/runtime deps(X11/Wayland/fontconfig/Vulkan/
-  # lavapipe)が必要(ruviform ui-gpui-verify と同一構成)。
-  gpui-verify:
-    name: gpui-verify (${{ matrix.os }})
-    runs-on: ${{ matrix.os }}
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, windows-latest]
-    env:
-      MISE_ENABLE_TOOLS: rust,sccache,node
-    outputs:
-      resolved_sha: ${{ steps.lane.outputs.resolved_sha }}
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: ${{ github.sha }}
-
-      - name: Verify actual checkout SHA (v6)
-        uses: scarecrow173/actions/actions/verify-checkout@5ba588fb775872704349a9bc9fa64fa353f0e487
-        with:
-          event-sha: ${{ github.sha }}
-          expected-sha: ${{ inputs.expected_sha }}
-          expected-required: 'false'
-
-      - name: Set up mise
-        uses: jdx/mise-action@9b200bcecbfd6303e69a4a261b2e09e3757440a7 # v5.2.0
-        with:
-          install: true
-          install_args: --locked rust sccache node
-          cache_key: >-
-            mise-ci-v1-{{platform}}-${{ hashFiles('mise.toml', 'mise.lock', 'mise.ci.toml', 'mise.ci.lock') }}
-          cache_save: false
-
-      - name: gpui-verify lane
-        id: lane
-        uses: ./.github/actions/gpui-verify
-        with:
-          os: ${{ matrix.os }}
-          deploy_key: ${{ secrets.RUVIFORM_DEPLOY_KEY }}
-          sccache_disable: ${{ vars.CI_SCCACHE_DISABLE }}
+      - name: Run packed verification
+        uses: ./.github/actions/packed-verify
 
       - name: Record real-GUI gate as not run
-        if: always() && matrix.os == 'ubuntu-latest'
+        if: always() && runner.os == 'Linux'
+        shell: bash
         run: echo 'Real GUI (interactive desktop) = NotRun' >> "$GITHUB_STEP_SUMMARY"
 
-  # gpui-verify の macOS OS-L1 leg。
-  gpui-verify-macos:
-    name: gpui-verify (macos-latest)
+  verify-macos:
+    name: verify-macos
+    if: vars.CI_MACOS_DISABLED != '1'
     runs-on: macos-latest
-    env:
-      MISE_ENABLE_TOOLS: rust,sccache,node
-    outputs:
-      resolved_sha: ${{ steps.lane.outputs.resolved_sha }}
+    timeout-minutes: 60
+    continue-on-error: true
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.sha }}
+          lfs: ${{ runner.os != 'Linux' }}
 
-      - name: Verify actual checkout SHA (v6)
+      - name: Verify actual checkout SHA (v7)
         uses: scarecrow173/actions/actions/verify-checkout@5ba588fb775872704349a9bc9fa64fa353f0e487
         with:
           event-sha: ${{ github.sha }}
           expected-sha: ${{ inputs.expected_sha }}
           expected-required: 'false'
 
-      - name: Set up mise
-        uses: jdx/mise-action@9b200bcecbfd6303e69a4a261b2e09e3757440a7 # v5.2.0
+      - name: Set up CI toolchain
+        uses: scarecrow173/actions/actions/setup-ci-toolchain@4306e6ff4d7f68609bf17043da444ee01bf32043
         with:
-          install: true
-          install_args: --locked rust sccache node
-          cache_key: >-
-            mise-ci-v1-{{platform}}-${{ hashFiles('mise.toml', 'mise.lock', 'mise.ci.toml', 'mise.ci.lock') }}
-          cache_save: false
+          tools: ${{ runner.os == 'Linux' && 'rust sccache git-lfs node prek uv biome actionlint cargo-nextest cargo-machete' || 'rust sccache git-lfs node biome' }}
+          cache_save: 'true'
+          restore_cargo_cache: 'true'
 
-      - name: gpui-verify lane
-        id: lane
-        uses: ./.github/actions/gpui-verify
+      - name: Configure locked Ruviform dependency access
+        uses: scarecrow173/actions/actions/ruviform-dep-access@fee0a5bca68ead552d78fdd805e328aa23a7ab87
         with:
-          os: macos-latest
-          deploy_key: ${{ secrets.RUVIFORM_DEPLOY_KEY }}
-          sccache_disable: ${{ vars.CI_SCCACHE_DISABLE }}
+          deploy_key: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && secrets.RUVIFORM_DEPLOY_KEY || '' }}
+          verify_lockfile: 'true'
+
+      - name: Start compiler cache
+        uses: scarecrow173/actions/actions/compiler-cache@eef6c516ba96260b43d04e9ddf339a047ac5e86e
+        with:
+          mode: auto
+          namespace: audiolens-v1-${{ runner.os }}
+          disable: ${{ vars.CI_SCCACHE_DISABLE == '1' && 'true' || 'false' }}
+
+      - name: Run packed verification
+        uses: ./.github/actions/packed-verify

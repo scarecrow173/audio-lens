@@ -1,0 +1,69 @@
+name: Verify AudioLens workspace and GPUI
+description: Sequential OS-L1 product tests and links, after verified checkout, tools, fixtures and dependency access.
+runs:
+  using: composite
+  steps:
+    - name: Verify pinned toolchain resolution
+      shell: bash
+      run: mise run verify-toolchain
+
+    - name: Fetch locked dependencies
+      shell: bash
+      run: cargo fetch --locked
+
+    - name: Verify ruviform resolved SHA (lockfile single-source)
+      shell: bash
+      run: mise run check-ruviform-rev
+
+    - name: Verify single ruviform resolved revision
+      shell: bash
+      run: mise run check-ruviform-lock
+
+    - name: Check formatting (Linux canonical rustfmt)
+      if: runner.os == 'Linux'
+      shell: bash
+      run: mise run fmt
+
+    - name: Lint workspace (Linux; mise run lint-full)
+      if: runner.os == 'Linux'
+      shell: bash
+      run: mise run lint-full
+
+    - name: Type-check workspace (non-Linux; mise run check-full)
+      if: runner.os != 'Linux'
+      shell: bash
+      run: mise run check-full
+
+    - name: Build/link workspace (non-Linux; mise run build-full)
+      if: runner.os != 'Linux'
+      shell: bash
+      run: mise run build-full
+
+    - name: Test workspace (mise run test-full)
+      shell: bash
+      run: mise run test-full
+
+    - name: Build headless CLI artifact
+      shell: bash
+      run: cargo build -p al-cli --profile ci
+
+    - name: Verify headless dependency boundary
+      shell: bash
+      run: mise run check-cli-headless
+
+    - name: Check GPUI feature (mise run check-ui-gpui)
+      shell: bash
+      run: mise run check-ui-gpui
+
+    - name: Lint GPUI feature (Linux-only; mise run lint-ui-gpui)
+      if: runner.os == 'Linux'
+      shell: bash
+      run: mise run lint-ui-gpui
+
+    - name: Test GPUI feature (mise run test-ui-gpui)
+      shell: bash
+      run: mise run test-ui-gpui
+
+    - name: Build al-desktop bin (mise run build-ui-gpui)
+      shell: bash
+      run: mise run build-ui-gpui

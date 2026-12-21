@@ -99,7 +99,7 @@ test("each checkout gate uses the fixed shared action and strict proof inputs", 
     assert.match(result.stderr, /unconditional SHA proof/);
   }
   for (const [before, after] of [
-    ["if: always() && matrix.os == 'ubuntu-latest'", "if: always()"],
+    ["if: always() && runner.os == 'Linux'", "if: always()"],
     ["Record real-GUI gate as not run", "Unknown GUI status"],
   ]) {
     const result = run(workflow.replace(before, after));
@@ -111,8 +111,8 @@ test("each checkout gate uses the fixed shared action and strict proof inputs", 
     ["prek run --all-files", "prek run"],
     ["--ignored=matching", "--ignored=no"],
     ["git lfs pull", "git lfs version"],
-    ["if: " + "$" + "{{ matrix.os == 'ubuntu-latest' }}", "if: false"],
-    ["lfs: " + "$" + "{{ matrix.os == 'windows-latest' }}", "lfs: true"],
+    ["if: " + "$" + "{{ runner.os == 'Linux' }}", "if: false"],
+    ["lfs: " + "$" + "{{ runner.os != 'Linux' }}", "lfs: true"],
   ]) {
     const result = run(workflow.replace(before, after));
     assert.equal(result.status, 1);
