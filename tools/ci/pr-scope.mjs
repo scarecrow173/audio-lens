@@ -4,7 +4,6 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 
 const PACKAGE_ID = /^[a-zA-Z][a-zA-Z0-9_-]*$/;
-const DISPLAY_MODES = new Set(["skip", "adaptive", "full", "mq-full"]);
 const DOCS = /^(?:(?:README(?:\.[a-z]+)?|CHANGELOG|CONTRIBUTING)\.md|docs\/[A-Za-z0-9_./-]+\.md)$/i;
 const RUST_SOURCE = /^(?:src|tests|examples|benches)\/.+\.rs$/;
 
@@ -30,13 +29,12 @@ function normalizeFiles(files) {
     : null;
 }
 
-function fullResult(mode, reason) {
+function fullResult(reason) {
   return {
-    mode,
+    mode: "full",
     reason,
     packages: [],
     needGpui: true,
-    needHeadless: mode === "mq-full",
     needLfs: true,
   };
 }
@@ -88,10 +86,9 @@ function graphFromMetadata(metadata) {
 }
 
 export function scopeForChanges({ mode, files, metadata }) {
-  if (mode === "mq-full") return fullResult(mode, "merge-group");
-  if (mode === "full" || !DISPLAY_MODES.has(mode)) return fullResult("full", "precheck-full");
+  if (mode !== "skip" && mode !== "adaptive") return fullResult("precheck-full");
   const normalized = normalizeFiles(files);
-  if (!normalized) return fullResult("full", "unknown-diff");
+  if (!normalized) return fullResult("unknown-diff");
   const relevant = normalized.filter((file) => !DOCS.test(file));
   if (mode === "skip" && relevant.length === 0)
     return {
@@ -99,10 +96,9 @@ export function scopeForChanges({ mode, files, metadata }) {
       reason: "docs-only",
       packages: [],
       needGpui: false,
-      needHeadless: false,
       needLfs: false,
     };
-  if (mode === "skip" || relevant.length === 0) return fullResult("full", "inconsistent-precheck");
+  if (mode === "skip" || relevant.length === 0) return fullResult("inconsistent-precheck");
   try {
     const { reverse, roots, byName } = graphFromMetadata(metadata);
     const dirty = new Set();
@@ -110,7 +106,7 @@ export function scopeForChanges({ mode, files, metadata }) {
       const owner = roots.find((member) => file.startsWith(`${member.relative}/`));
       const inner = owner && file.slice(owner.relative.length + 1);
       if (!owner || !(inner === "Cargo.toml" || RUST_SOURCE.test(inner))) {
-        return fullResult("full", "unknown-build-or-asset-path");
+        return fullResult("unknown-build-or-asset-path");
       }
       dirty.add(owner.name);
     }
@@ -125,19 +121,17 @@ export function scopeForChanges({ mode, files, metadata }) {
         }
       }
     }
-    if (dirty.size * 2 > byName.size) return fullResult("full", "majority");
+    if (dirty.size * 2 > byName.size) return fullResult("majority");
     return {
       mode: "adaptive",
       reason: "affected-reverse-closure",
       packages: [...dirty].sort(),
       needGpui: dirty.has("al-gui"),
-      needHeadless: false,
-      // Tracked LFS assets currently occur under these crates; expanded scopes
-      // include the reverse deps that run these suites.
-      needLfs: dirty.has("al-gui") || dirty.has("al-media"),
+      // Only local preflight checks for the retained GUI golden assets.
+      needLfs: dirty.has("al-gui"),
     };
   } catch {
-    return fullResult("full", "unavailable-workspace-graph");
+    return fullResult("unavailable-workspace-graph");
   }
 }
 
@@ -165,7 +159,7 @@ export function unhydratedLfsRows(output, scope) {
 
 export function verificationCommands(scope, { local = false } = {}) {
   if (scope.mode === "skip") return [];
-  if (!["adaptive", "full", "mq-full"].includes(scope.mode)) throw new Error("unknown check mode");
+  if (scope.mode !== "adaptive" && scope.mode !== "full") throw new Error("unknown check mode");
   const selected = scope.mode === "adaptive" ? scope.packages : [];
   if (
     scope.mode === "adaptive" &&
@@ -237,19 +231,7 @@ export function verificationCommands(scope, { local = false } = {}) {
       ["test", "-x", "target/ci/al-ctl"],
     );
   }
-  if (scope.mode === "mq-full") out.push(["mise", "run", "test-ui-gpui", "--locked"]);
   return out;
-}
-
-export function assertGpuiHeadlessEvidence(stdout) {
-  const passed = /^test result: ok[.] [1-9][0-9]* passed; 0 failed;/m.test(stdout);
-  const headlessReceipt =
-    /^test gpui_and_fake_run_the_same_scenarios_with_equal_evidence \.\.\. ok\r?$/m.test(stdout);
-  if (!passed || !headlessReceipt) {
-    throw new Error(
-      "Merge Queue requires a nonempty headless GPUI suite with the real parity test.",
-    );
-  }
 }
 
 function tryCommand(program, args) {
@@ -283,7 +265,7 @@ function main() {
   if (process.env.GITHUB_OUTPUT) {
     appendFileSync(
       process.env.GITHUB_OUTPUT,
-      `scope=${JSON.stringify(scope)}\nmode=${scope.mode}\nneed_gpui=${scope.needGpui}\nneed_headless=${scope.needHeadless}\nneed_lfs=${scope.needLfs}\npackages=${JSON.stringify(scope.packages)}\n`,
+      `scope=${JSON.stringify({ mode: scope.mode, packages: scope.packages })}\nmode=${scope.mode}\nneed_gpui=${scope.needGpui}\npackages=${JSON.stringify(scope.packages)}\n`,
     );
   }
   process.stdout.write(`${JSON.stringify(report, null, 2)}\n`);

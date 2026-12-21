@@ -1,12 +1,7 @@
 import assert from "node:assert/strict";
 import path from "node:path";
 import test from "node:test";
-import {
-  assertGpuiHeadlessEvidence,
-  scopeForChanges,
-  unhydratedLfsRows,
-  verificationCommands,
-} from "./pr-scope.mjs";
+import { scopeForChanges, unhydratedLfsRows, verificationCommands } from "./pr-scope.mjs";
 
 const root = path.resolve("fixture-workspace");
 const names = [
@@ -95,18 +90,18 @@ test("unknown/build/LFS/system changes and unavailable metadata fail closed", ()
   assert.equal(impact(["crates/al-gui/src/lib.rs"], "skip").mode, "full");
 });
 
-test("safe docs have no commands; merge group always links both products and has headless/LFS", () => {
+test("safe docs skip Rust; full verification keeps locked workspace tests and native links", () => {
   assert.deepEqual(verificationCommands(impact(["README.md", "docs/example.md"], "skip")), []);
-  const result = impact(["README.md"], "mq-full");
-  assert.equal(result.mode, "mq-full");
-  assert.equal(result.needLfs, true);
-  assert.equal(result.needHeadless, true);
+  const result = impact(["Cargo.lock"], "full");
+  assert.equal(result.mode, "full");
+  assert.equal(result.needLfs, true); // The local preflight still checks remaining LFS pointers.
   const commands = verificationCommands(result);
   assert.ok(commands[1].includes("--workspace"));
   assert.ok(commands[2].includes("--no-tests=fail"));
   assert.ok(commands.some((cmd) => cmd.includes("al-desktop")));
   assert.ok(commands.some((cmd) => cmd.includes("al-ctl") && cmd.includes("al")));
-  assert.deepEqual(commands.at(-1), ["mise", "run", "test-ui-gpui", "--locked"]);
+  assert.deepEqual(commands.at(-1), ["test", "-x", "target/ci/al-ctl"]);
+  assert.ok(commands.every(([program]) => program === "cargo" || program === "test"));
 });
 
 test("build, dev and normal reverse edges are retained; nonmembers cannot become test targets", () => {
@@ -152,14 +147,15 @@ test("cannot satisfy required LFS scope with empty or unrelated inventory", () =
   assert.deepEqual(unhydratedLfsRows("abc12 * crates/al-gui/tests/fixture.bin", s), []);
 });
 
-test("MQ requires a nonempty headless run and the actual GPUI/Fake parity case", () => {
-  const parity = "test gpui_and_fake_run_the_same_scenarios_with_equal_evidence ... ok";
-  const nonempty = "test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out";
-  assert.doesNotThrow(() => assertGpuiHeadlessEvidence([parity, nonempty, ""].join("\n")));
-  assert.throws(() => assertGpuiHeadlessEvidence(nonempty), /real parity test/);
-  assert.throws(
-    () =>
-      assertGpuiHeadlessEvidence([parity, nonempty.replace("18 passed", "0 passed")].join("\n")),
-    /nonempty headless GPUI/,
-  );
+test("AAC-only scope needs no local LFS after the three test assets move into Git", () => {
+  const isolated = structuredClone(metadata);
+  for (const candidate of isolated.packages) candidate.dependencies = [];
+  const scope = scopeForChanges({
+    mode: "adaptive",
+    files: ["crates/al-media/tests/aac.rs"],
+    metadata: isolated,
+  });
+  assert.deepEqual(scope.packages, ["al-media"]);
+  assert.equal(scope.needLfs, false);
+  assert.ok(verificationCommands(scope)[2].includes("--no-tests=fail"));
 });

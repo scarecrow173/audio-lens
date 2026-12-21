@@ -7,14 +7,14 @@ import test from "node:test";
 import { unhydratedLfsRows } from "./pr-scope.mjs";
 import { localChangeInventory, localCommands, preflight } from "./preflight.mjs";
 
-const scope = { mode: "adaptive", packages: ["al-media"], needLfs: true };
+const scope = { mode: "adaptive", packages: ["al-gui"], needLfs: true };
 const pointers =
-  "deadbeef - crates/al-media/tests/fixtures/real clip.mp4\n" +
-  "deadcafe - crates/al-gui/tests/golden/snap.png\n" +
-  "feedbeef * crates/al-media/tests/fixtures/already-present.mp4\r\n";
-test("library fixture pointers block only the selected crate's preflight", () => {
+  "deadbeef - crates/al-gui/tests/golden/real screenshot.png\n" +
+  "deadcafe - samples/review/evidence.wav\n" +
+  "feedbeef * crates/al-gui/tests/golden/already-present.png\r\n";
+test("retained GUI fixture pointers block only the selected crate's preflight", () => {
   assert.deepEqual(unhydratedLfsRows(pointers, scope), [
-    "crates/al-media/tests/fixtures/real clip.mp4",
+    "crates/al-gui/tests/golden/real screenshot.png",
   ]);
   const check = [];
   assert.throws(
@@ -33,8 +33,8 @@ test("clippy and nextest execute in order and test growth is warning-only", () =
   const observed = [];
   preflight({
     scope,
-    listLfs: () => "feedbeef * crates/al-media/tests/fixtures/already-present.mp4",
-    sources: () => [{ path: "crates/al-media/tests/a.rs", head: "#[test]\nfn test() {}" }],
+    listLfs: () => "feedbeef * crates/al-gui/tests/golden/already-present.png",
+    sources: () => [{ path: "crates/al-gui/tests/a.rs", head: "#[test]\nfn test() {}" }],
     analyze: (files) => {
       observed.push(files.at(0).path);
       return { warning: true, testLineDelta: 450, testCountDelta: 21 };
@@ -49,7 +49,7 @@ test("clippy and nextest execute in order and test growth is warning-only", () =
     "clippy",
     "cargo",
     "nextest",
-    "crates/al-media/tests/a.rs",
+    "crates/al-gui/tests/a.rs",
     21,
   ]);
   assert.equal(localCommands({ mode: "skip" }).length, 1);

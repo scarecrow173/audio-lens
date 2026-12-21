@@ -549,7 +549,7 @@ raw_args = true
 run = "cargo bench --locked -p al-service --bench frozen_pipeline --"
 
 [tasks.verify-pr-fast]
-description = "Run the attested GitHub PR scope (or full merge queue checks)"
+description = "Run the attested GitHub pull-request verification scope"
 run = "node tools/ci/run-pr-verification.mjs"
 
 [tasks.preflight]

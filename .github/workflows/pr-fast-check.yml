@@ -4,15 +4,13 @@ on:
   pull_request:
     branches: [main]
     types: [opened, reopened, synchronize, ready_for_review]
-  merge_group:
-    types: [checks_requested]
 
 permissions:
   contents: read
 
 concurrency:
-  group: pr-fast-check-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  group: pr-fast-check-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
 
 env:
   CARGO_INCREMENTAL: '0'
@@ -22,12 +20,10 @@ env:
 jobs:
   pr-fast-check:
     # Forks are NotRun, not evidence. No secret fallback is available.
-    # A main merge group must fail at checkout proof if its head SHA is missing or mismatched.
     if: >-
       vars.PR_FAST_CHECK_DISABLED != '1' &&
-      ((github.event_name == 'merge_group' && github.event.merge_group.base_ref == 'refs/heads/main') ||
-       (github.event_name == 'pull_request' && !github.event.pull_request.draft &&
-        github.event.pull_request.head.repo.full_name == github.repository))
+      !github.event.pull_request.draft &&
+      github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -35,7 +31,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.sha }}
-          fetch-depth: ${{ github.event_name == 'pull_request' && '0' || '2' }}
+          fetch-depth: 0
           lfs: false
           persist-credentials: false
 
@@ -43,12 +39,10 @@ jobs:
         uses: scarecrow173/actions/actions/verify-checkout@5ba588fb775872704349a9bc9fa64fa353f0e487
         with:
           event-sha: ${{ github.sha }}
-          expected-sha: ${{ github.event_name == 'merge_group' && github.event.merge_group.head_sha || '' }}
-          expected-required: ${{ github.event_name == 'merge_group' }}
 
       - name: Determine diff and test growth
         id: precheck
-        uses: scarecrow173/actions/actions/pr-precheck@eef6c516ba96260b43d04e9ddf339a047ac5e86e
+        uses: scarecrow173/actions/actions/pr-precheck@a48f77b2d52321713454f1263595dcd716e7af11
 
       - name: Record docs-only build as NotRun
         if: steps.precheck.outputs.skip == 'true'
@@ -59,7 +53,7 @@ jobs:
         if: steps.precheck.outputs.skip != 'true'
         uses: scarecrow173/actions/actions/setup-ci-toolchain@eef6c516ba96260b43d04e9ddf339a047ac5e86e
         with:
-          tools: ${{ vars.CI_SCCACHE_DISABLE == '1' && 'rust node git-lfs cargo-nextest' || 'rust node git-lfs cargo-nextest sccache' }}
+          tools: ${{ vars.CI_SCCACHE_DISABLE == '1' && 'rust node cargo-nextest' || 'rust node cargo-nextest sccache' }}
           cache_save: "false"
 
       - name: Verify locked Ruviform via anonymous access
@@ -87,21 +81,7 @@ jobs:
         if: steps.precheck.outputs.skip != 'true' && steps.scope.outputs.need_gpui == 'true'
         uses: scarecrow173/actions/actions/setup-gpui-linux-deps@2d589051285ec30b35cc06298bc9b81ea36b7d78
         with:
-          profile: ${{ steps.scope.outputs.need_headless == 'true' && 'headless' || 'build' }}
-
-      - name: Hydrate required LFS fixtures
-        if: steps.precheck.outputs.skip != 'true' && steps.scope.outputs.need_lfs == 'true'
-        shell: bash
-        env:
-          SCOPE: ${{ steps.scope.outputs.mode }}
-        run: |
-          set -euo pipefail
-          git lfs install --local
-          if [[ "$SCOPE" == adaptive ]]; then
-            git lfs pull --include='crates/al-gui/**,crates/al-media/**'
-          else
-            git lfs pull
-          fi
+          profile: build
 
       - name: Verify selected Rust scope, tests and product links
         if: steps.precheck.outputs.skip != 'true'

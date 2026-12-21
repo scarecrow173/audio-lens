@@ -94,64 +94,43 @@ test("PR dependency access guard rejects a key, a bypass and a mutable action re
 
 function assertPullRequestMachine(source) {
   const expr = (text) => ["$", "{{ ", text, " }}"].join("");
-  assert.ok(!source.includes("pull_request_target:"));
-  assert.match(source, / {2}merge_group:\n {4}types: \[checks_requested\]/);
-  assert.ok(
-    source.includes(
-      ["  cancel-in-progress: ", expr("github.event_name == 'pull_request'")].join(""),
-    ),
-  );
-  assert.ok(
-    source.includes(
-      ["fetch-depth: ", expr("github.event_name == 'pull_request' && '0' || '2'")].join(""),
-    ),
-  );
-  assert.match(source, /github[.]event[.]merge_group[.]base_ref == 'refs\/heads\/main'/);
-  const [admission, steps] = source.split("\n    steps:\n");
-  assert.ok(steps, "expected PR Fast Check steps");
-  assert.doesNotMatch(admission, /merge_group[.]head_sha/, "stale MQ events must fail, not skip");
-  const checkoutProof = steps.match(
-    / {6}- name: Verify checkout revision\n([\s\S]*?)\n {6}- name: Determine diff and test growth/,
-  )?.[1];
-  assert.ok(checkoutProof, "require checkout proof before choosing scope");
-  assert.doesNotMatch(checkoutProof, /^ {8}if:/m, "checkout proof must be unconditional");
-  assert.ok(checkoutProof.includes(`event-sha: ${expr("github.sha")}`));
-  assert.ok(
-    checkoutProof.includes(
-      "expected-sha: " +
-        expr("github.event_name == 'merge_group' && github.event.merge_group.head_sha || ''"),
-    ),
-    "bind merge-group head separately from the checked event commit",
-  );
-  assert.ok(
-    checkoutProof.includes(`expected-required: ${expr("github.event_name == 'merge_group'")}`),
-    "missing merge-group head must fail; ordinary PRs only require event-sha",
-  );
-  assert.match(source, /!github[.]event[.]pull_request[.]draft/);
   assert.match(
     source,
+    /on:\n {2}pull_request:\n {4}branches: \[main\]\n {4}types: \[opened, reopened, synchronize, ready_for_review\]\n\npermissions:/,
+  );
+  assert.doesNotMatch(source, /pull_request_target:|merge_group:|workflow_dispatch:/);
+  assert.ok(
+    source.includes(
+      `group: pr-fast-check-${expr("github.event.pull_request.number")}\n  cancel-in-progress: true`,
+    ),
+  );
+  const [, job] = source.split("\njobs:\n");
+  assert.ok(job, "expected PR Fast Check job");
+  assert.match(job, /fetch-depth: 0\n {10}lfs: false\n {10}persist-credentials: false/);
+  assert.match(job, /vars[.]PR_FAST_CHECK_DISABLED != '1'/);
+  assert.match(job, /!github[.]event[.]pull_request[.]draft/);
+  assert.match(
+    job,
     /github[.]event[.]pull_request[.]head[.]repo[.]full_name == github[.]repository/,
   );
+  assert.match(job, /\n {10}profile: build\n/);
   assert.match(source, /permissions:\n {2}contents: read\n/);
   assert.doesNotMatch(
     source,
-    /cache_save:\s*['"]?true|contents:\s*write|continue-on-error:\s*true|mode:\s*read-write/,
+    /git[- ]lfs|test-ui-gpui|cache_save:\s*['"]?true|contents:\s*write|continue-on-error:\s*true|mode:\s*read-write/i,
   );
 }
 
-test("PR and MQ retain distinct scope and no simulated fork pass", () => {
+test("PR-only triggers, scope and anonymous checkout have no LFS or remote cache writes", () => {
   assertPullRequestMachine(workflow);
   for (const [from, to] of [
-    ["'0' || '2'", "0 || 2"],
-    ["cancel-in-progress:", "not-cancel-in-progress:"],
+    ["fetch-depth: 0", "fetch-depth: 2"],
+    ["lfs: false", "lfs: true"],
+    ["cancel-in-progress: true", "cancel-in-progress: false"],
     ["head.repo.full_name == github.repository", "head.repo.full_name != github.repository"],
-    ["merge_group.head_sha || ''", "github.sha || ''"],
-    ["          expected-required:", "          ignored-required:"],
-    [
-      "github.event.merge_group.base_ref == 'refs/heads/main')",
-      "github.event.merge_group.base_ref == 'refs/heads/main' && github.event.merge_group.head_sha == github.sha)",
-    ],
+    ["profile: build", "profile: headless"],
     ['cache_save: "false"', 'cache_save: "true"'],
+    ["with:\n          profile: build", "run: git lfs pull"],
   ]) {
     assert.throws(() => assertPullRequestMachine(workflow.replace(from, to)), Error, from);
   }
