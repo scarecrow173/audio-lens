@@ -85,7 +85,7 @@ fn collect_events() -> Rc<RefCell<Vec<StageEvent>>> {
 #[test]
 fn progress_events_fire_at_stage_boundaries() {
     let dir = temp_dir("progress");
-    let runner = StageRunner::new(&dir);
+    let runner = StageRunner::new(&*dir);
     let counts = [
         Rc::new(Cell::new(0usize)),
         Rc::new(Cell::new(0usize)),
@@ -131,7 +131,7 @@ fn progress_events_fire_at_stage_boundaries() {
 #[test]
 fn cancel_between_stages_leaves_pending_and_manifest_persisted() {
     let dir = temp_dir("cancel");
-    let runner = StageRunner::new(&dir);
+    let runner = StageRunner::new(&*dir);
     let counts = [
         Rc::new(Cell::new(0usize)),
         Rc::new(Cell::new(0usize)),
@@ -171,7 +171,7 @@ fn cancel_between_stages_leaves_pending_and_manifest_persisted() {
 #[test]
 fn cancel_before_first_stage_runs_nothing() {
     let dir = temp_dir("cancel0");
-    let runner = StageRunner::new(&dir);
+    let runner = StageRunner::new(&*dir);
     let counts = [
         Rc::new(Cell::new(0usize)),
         Rc::new(Cell::new(0usize)),
@@ -202,7 +202,7 @@ fn cancel_before_first_stage_runs_nothing() {
 #[test]
 fn resume_emits_reused_for_completed_stages() {
     let dir = temp_dir("reused");
-    let runner = StageRunner::new(&dir);
+    let runner = StageRunner::new(&*dir);
     let counts = [
         Rc::new(Cell::new(0usize)),
         Rc::new(Cell::new(0usize)),
