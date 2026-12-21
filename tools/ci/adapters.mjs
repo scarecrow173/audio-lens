@@ -1,6 +1,6 @@
 import { verifiedRun } from "./proof.mjs";
 
-export function withDailyProof(client, { read, decide, cfg, observations }) {
+export function withDailyProof(client, { read, decide, cfg, observations, observedProof }) {
   let sha;
   let dispatched = false;
   return {
@@ -21,31 +21,56 @@ export function withDailyProof(client, { read, decide, cfg, observations }) {
       if (dispatched || listed.truncated) return listed;
       const candidates = (listed.runs ?? []).filter((run) => run.event === "workflow_dispatch");
       const raw = decide({ mainSha: sha, mainRef: cfg.mainRef, runs: candidates });
-      // Only a success on the current decision SHA can justify a skip.
-      // An older revision's job retention must not block a fresh dispatch.
-      const target = raw.decision === "skip-verified" ? raw.latest : null;
+      // A v7 reported failure may verify only when exact packed L/W proof
+      // establishes that the current observed macOS failure explains it.
+      const latest = raw.latest;
+      const target =
+        !raw.inFlight?.length &&
+        !raw.unidentifiable?.length &&
+        latest?.status === "completed" &&
+        ["success", "failure"].includes(latest.conclusion)
+          ? latest
+          : null;
       return {
         ...listed,
         runs: await Promise.all(
           listed.runs.map(async (run) => {
-            if (run.status !== "completed" || run.conclusion !== "success") return run;
-            if (
-              target == null ||
-              run.id !== target.id ||
-              run.run_attempt !== target.run_attempt ||
-              run.head_sha !== sha
-            ) {
-              return { ...run, conclusion: "neutral" };
+            const isCandidate =
+              target != null &&
+              run.id === target.id &&
+              run.run_attempt === target.run_attempt &&
+              run.head_sha === sha;
+            if (!isCandidate) {
+              return run.status === "completed" && run.conclusion === "success"
+                ? { ...run, conclusion: "neutral" }
+                : run;
             }
-            const result = await read(run);
+            let result;
+            try {
+              result = await read(run);
+            } catch (error) {
+              if (run.conclusion !== "failure") throw error;
+              // Preserve known failures if immutable proof cannot be retrieved.
+              observations.set(run.id, {
+                attempt: run.run_attempt,
+                outcome: "unknown",
+                reasons: [error.message],
+              });
+              return run;
+            }
             observations.set(run.id, {
               attempt: run.run_attempt,
               outcome: result.outcome,
               schema: result.schema,
               reasons: result.reasons,
               realGui: result.realGui,
+              ...(result.observedLeg
+                ? { observedLeg: result.observedLeg, rawConclusion: run.conclusion }
+                : {}),
             });
-            return verifiedRun(run, result);
+            return run.conclusion === "failure" && result.outcome !== "verified"
+              ? run
+              : verifiedRun(run, result, observedProof);
           }),
         ),
       };

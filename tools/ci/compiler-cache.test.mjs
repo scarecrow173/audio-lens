@@ -179,7 +179,7 @@ test("all runners share one standard mise setup and only main verify saves", () 
 
   const jobs = ci.split(/^ {2}(?:verify|verify-macos|gpui-verify|gpui-verify-macos):$/m).slice(1);
   assert.equal(jobs.length, 4);
-  for (const [index, source] of [...jobs, daily].entries()) {
+  for (const [index, source] of jobs.entries()) {
     assert.doesNotMatch(source, noLegacyCache);
     assert.equal(source.split(pin).length, 2);
     const setup = namedStep(source, "Set up mise");
@@ -212,7 +212,16 @@ test("all runners share one standard mise setup and only main verify saves", () 
     pr,
     /jdx\/mise-action|Report compiler cache results|ACTIONS_RUNTIME_TOKEN|readOnly: false|continue-on-error/,
   );
-  assert.ok(namedStep(daily, "Set up mise").includes("install_args: --locked node"));
+  assert.doesNotMatch(daily, noLegacyCache);
+  const dailySetup = namedStep(daily, "Set up CI toolchain");
+  assert.ok(
+    dailySetup.includes(
+      "scarecrow173/actions/actions/setup-ci-toolchain@eef6c516ba96260b43d04e9ddf339a047ac5e86e",
+    ),
+  );
+  assert.ok(dailySetup.includes("tools: node"));
+  assert.ok(dailySetup.includes("cache_save: 'false'"));
+  assert.ok(dailySetup.includes("restore_cargo_cache: 'false'"));
 });
 
 test("remote write mode never reaches a PR build and falls back to local", async (t) => {

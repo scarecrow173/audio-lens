@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import * as daily from "../../.ci-shared/ruviform/ci/daily/decide.mjs";
+import * as observedProof from "../../.ci-shared/ruviform/ci/provenance/full-ci.mjs";
 import * as tracker from "../../.ci-shared/ruviform/ci/tracker/tracker.mjs";
 import { prepareTracker, withDailyProof } from "./adapters.mjs";
 
@@ -42,6 +43,7 @@ test("actual Daily execute only skips an attested successful candidate", async (
       mainRef: "main",
       workflow: "ci.yml",
       maxAutoDispatches: 2,
+      proofSource: "validated-client",
       maxPages: 10,
       maxRechecks: 2,
       dryRun: true,
@@ -53,6 +55,7 @@ test("actual Daily execute only skips an attested successful candidate", async (
       client: withDailyProof(client, {
         cfg,
         decide: daily.decide,
+        observedProof,
         observations: new Map(),
         read: async () => {
           if (outcome === "error") throw new Error("HTTP 429");
@@ -72,6 +75,7 @@ test("Daily sends the last rechecked SHA even when main moves before dispatch", 
       mainRef: "main",
       workflow: "ci.yml",
       maxAutoDispatches: 2,
+      proofSource: "validated-client",
       maxPages: 10,
       maxRechecks: 2,
       confirmTimeoutMs: 1,
@@ -124,6 +128,8 @@ test("actual Tracker does not close existing issue on a legacy or broken proof; 
   const old = rows(1, "failure");
   const scope = tracker.defaultScope(repo);
   const checks = [];
+  // The legacy AudioLens adapter validates its own proof; this compatibility
+  // fixture must not apply native Ruviform job names to an AudioLens run.
   const run = async (history, read, opened = [], event = null) => {
     const client = trackerClient(history, opened);
     const reconcile = event == null;
@@ -137,7 +143,12 @@ test("actual Tracker does not close existing issue on a legacy or broken proof; 
       read,
       observations: new Map(),
     });
-    const result = await tracker.run({ ...guarded, scope, reconcile });
+    const result = await tracker.run({
+      ...guarded,
+      scope,
+      reconcile,
+      proofSource: "validated-client",
+    });
     if (result.actions.find((a) => a.type === "create"))
       checks.push(result.actions.find((a) => a.type === "create").state);
     return client.calls;
@@ -188,7 +199,7 @@ test("legacy proof does not resurrect covered history; stale API errors cannot b
       read,
       observations: new Map(),
     });
-    await tracker.run({ ...guarded, scope, reconcile: true });
+    await tracker.run({ ...guarded, scope, reconcile: true, proofSource: "validated-client" });
     return client.calls;
   };
   assert.deepEqual(
@@ -207,11 +218,12 @@ test("legacy proof does not resurrect covered history; stale API errors cannot b
   assert.deepEqual(queried, [2]);
 });
 
-test("Daily only queries evidence for the success that can skip the latest current-SHA attempt", async () => {
+test("Daily probes only the latest current-SHA candidate, including a potentially observed-only red", async () => {
   const cfg = {
     mainRef: "main",
     workflow: "ci.yml",
     maxAutoDispatches: 2,
+    proofSource: "validated-client",
     maxPages: 10,
     maxRechecks: 2,
     dryRun: true,
@@ -229,6 +241,7 @@ test("Daily only queries evidence for the success that can skip the latest curre
       client: withDailyProof(client, {
         cfg,
         decide: daily.decide,
+        observedProof,
         observations: new Map(),
         read: async (raw) => {
           queried.push(raw.id);
@@ -238,6 +251,47 @@ test("Daily only queries evidence for the success that can skip the latest curre
     });
     assert.equal(result.outcome, "dry-run");
     assert.equal(result.report.decisionSha, head);
-    assert.deepEqual(queried, []);
+    assert.deepEqual(queried, head === sha ? [2] : []);
+  }
+});
+
+test("actual released Daily accepts only a positively attested observed-only v7 red", async () => {
+  const cfg = {
+    mainRef: "main",
+    workflow: "ci.yml",
+    maxAutoDispatches: 2,
+    maxPages: 10,
+    maxRechecks: 2,
+    proofSource: "validated-client",
+    dryRun: true,
+    repo,
+    now: () => "2026-05-01T10:02:00Z",
+  };
+  for (const [schema, obs, expected] of [
+    [
+      "v7",
+      { conclusion: "failure", reportedConclusion: "failure", runAttempt: 1 },
+      "skip-verified",
+    ],
+    ["v7", { conclusion: "failure", reportedConclusion: "success", runAttempt: 1 }, "dry-run"],
+    ["v7", { conclusion: "failure", reportedConclusion: "failure", runAttempt: 2 }, "dry-run"],
+    ["v6", { conclusion: "failure", reportedConclusion: "failure", runAttempt: 1 }, "dry-run"],
+  ]) {
+    const observations = new Map();
+    const result = await daily.execute({
+      ...cfg,
+      client: withDailyProof(
+        daily.createFixtureClient({ refReads: [sha], runs: [rows(1, "failure")] }),
+        {
+          cfg,
+          decide: daily.decide,
+          observations,
+          observedProof,
+          read: async () => ({ ...proof("verified"), schema, observedLeg: obs }),
+        },
+      ),
+    });
+    assert.equal(result.outcome, expected);
+    assert.equal(observations.get(1)?.rawConclusion, "failure");
   }
 });

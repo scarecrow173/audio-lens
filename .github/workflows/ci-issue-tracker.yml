@@ -31,7 +31,7 @@ jobs:
       issues: write
     steps:
       - name: Checkout trusted default-branch configuration
-        uses: actions/checkout@v7.0.1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
@@ -44,7 +44,7 @@ jobs:
 
       - name: Track CI failure issue
         id: shared-tracker
-        uses: scarecrow173/actions/actions/track-ci@a4095aaad315b56347d6843be5e82d00d9d62a8f
+        uses: scarecrow173/actions/actions/track-ci@5329c6c8ba7504f4b2f6ce01c34c67d065927859
         with:
           workflow-name: ci
           issue-subject: Full CI
@@ -71,7 +71,7 @@ jobs:
 
       - name: Upload tracker report
         if: always() && steps.stage.outcome == 'success'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: ${{ github.event_name == 'workflow_run' && 'ci-issue-tracker-report' || 'ci-issue-tracker-reconcile-report' }}-attempt-${{ github.run_attempt }}
           path: ${{ runner.temp }}/ci-issue-tracker-report.json

@@ -1,3 +1,5 @@
+import { assessPackedInventory, packedInventory } from "./packed-proof.mjs";
+
 // This is used by the existing Daily and Tracker, not a new Actions job.
 export const CHECKOUT_STEP = "Verify actual checkout SHA (v6)";
 export const V5_CHECKOUT_STEP = "Verify actual checkout SHA (v5)";
@@ -30,6 +32,7 @@ const SCHEMAS = {
   v4: { jobs: V4_JOBS, checkout: V4_CHECKOUT_STEP },
   v5: { jobs: V5_JOBS, checkout: V5_CHECKOUT_STEP },
   v6: { jobs: FULL_CI_JOBS, checkout: CHECKOUT_STEP },
+  v7: { jobs: packedInventory.requiredJobs, checkout: packedInventory.checkoutStep },
 };
 
 function schemaOf(jobs) {
@@ -41,7 +44,9 @@ function schemaOf(jobs) {
   const v4 = steps.has(V4_CHECKOUT_STEP);
   const v5 = steps.has(V5_CHECKOUT_STEP);
   const v6 = steps.has(CHECKOUT_STEP);
-  if ([v0, v1, v2, v3, v4, v5, v6].filter(Boolean).length > 1) return "mixed";
+  const v7 = steps.has(packedInventory.checkoutStep);
+  if ([v0, v1, v2, v3, v4, v5, v6, v7].filter(Boolean).length > 1) return "mixed";
+  if (v7) return "v7";
   return v6
     ? "v6"
     : v5
@@ -147,8 +152,12 @@ export async function readFullCiAttempt(requestPage, repo, run) {
   verifyScope(exact, run, true);
   if (!exact.length) throw new Error("Full CI attempt has no visible jobs");
   let result = exact;
-  const exactJobs = SCHEMAS[schemaOf(exact)]?.jobs;
-  if (run.attempt > 1 && !exactJobs?.every((name) => exact.some((j) => j.name === name))) {
+  const exactSchema = schemaOf(exact);
+  const exactJobs = SCHEMAS[exactSchema]?.jobs;
+  if (
+    run.attempt > 1 &&
+    (exactSchema === "v7" || !exactJobs?.every((name) => exact.some((j) => j.name === name)))
+  ) {
     const all = await readJobs(requestPage, `${path}/jobs?filter=all`);
     verifyScope(all, run, false);
     const current = new Map(
@@ -156,6 +165,12 @@ export async function readFullCiAttempt(requestPage, repo, run) {
     );
     if (current.size !== exact.length || exact.some((j) => !sameJob(current.get(j.name), j))) {
       throw new Error("Full CI attempt and all-attempt views disagree");
+    }
+    if (schemaOf(all) === "v7") {
+      const attempts = new Set(all.map((job) => job.run_attempt));
+      for (let i = 1; i <= run.attempt; i++) {
+        if (!attempts.has(i)) throw new Error("Packed Full CI history omitted a recorded attempt");
+      }
     }
     result = all;
   }
@@ -182,7 +197,7 @@ const stepPassed = (job, name) => {
   );
 };
 
-export function assessFullCiRun(run, rows) {
+export function assessFullCiRun(run, rows, observedProof) {
   const latest = new Map();
   for (const job of rows) {
     const prior = latest.get(job.name);
@@ -192,6 +207,7 @@ export function assessFullCiRun(run, rows) {
   // A run's workflow SHA cannot change between attempts. Inspect all
   // admitted attempts so a newer leg cannot hide a mixed-version record.
   const schema = schemaOf(rows);
+  if (schema === "v7") return assessPackedInventory(run, rows, observedProof);
   const { jobs: required, checkout } = SCHEMAS[schema] ?? SCHEMAS.v6;
   if (schema === "v0" && run.conclusion === "success") {
     const oldSummary = latest.get("ci-summary");
@@ -253,7 +269,7 @@ export function assessFullCiRun(run, rows) {
   };
 }
 
-export function createJobReader({ repo, request }) {
+export function createJobReader({ repo, request, observedProof }) {
   const observed = new Map();
   return async (raw) => {
     if (
@@ -275,7 +291,9 @@ export function createJobReader({ repo, request }) {
     if (!observed.has(key))
       observed.set(
         key,
-        readFullCiAttempt(request, repo, run).then((jobs) => assessFullCiRun(run, jobs)),
+        readFullCiAttempt(request, repo, run).then((jobs) =>
+          assessFullCiRun(run, jobs, observedProof),
+        ),
       );
     return observed.get(key);
   };
@@ -298,8 +316,17 @@ export function githubRead(repo, token, fetchImpl = fetch) {
   };
 }
 
-export function verifiedRun(raw, result) {
-  if (result.outcome === "verified") return raw;
+export function verifiedRun(raw, result, observedProof) {
+  if (result.outcome === "verified") {
+    if (
+      raw.conclusion === "failure" &&
+      result.schema === "v7" &&
+      observedProof?.observedLegExplainsWorkflowFailure(result.observedLeg, raw.run_attempt)
+    ) {
+      return { ...raw, conclusion: "success", rawConclusion: raw.conclusion };
+    }
+    return raw;
+  }
   // Never allow unknown/legacy proof to be promoted to a successful run.
   return { ...raw, conclusion: result.outcome === "failure" ? "failure" : "neutral" };
 }
