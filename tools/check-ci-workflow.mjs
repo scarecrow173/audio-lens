@@ -192,6 +192,8 @@ check(!!jobs, "`jobs:` ブロックが解析できない");
 const EXPECTED_JOBS = ["verify", "verify-macos"];
 const checkoutStep = "Verify actual checkout SHA (v7)";
 const commonPin = "eef6c516ba96260b43d04e9ddf339a047ac5e86e";
+// The standard macOS runner ships Bash 3.2; its tool setup must include Actions #17.
+const macToolchainPin = "4306e6ff4d7f68609bf17043da444ee01bf32043";
 const platformLinux = "        if: " + "$" + "{{ runner.os == 'Linux' }}";
 const stepHeader = (label) => `      - name: ${label}`;
 function namedStep(block, name) {
@@ -234,6 +236,7 @@ if (jobs) {
     const actual = namedStep(block, checkoutStep).join("\n");
     const checkout = namedStep(block, "Checkout repository");
     const toolchain = namedStep(block, "Set up CI toolchain");
+    const toolchainPin = lane === "verify-macos" ? macToolchainPin : commonPin;
     const dependency = namedStep(block, "Configure locked Ruviform dependency access");
     const compiler = namedStep(block, "Start compiler cache");
     const packed = namedStep(block, "Run packed verification");
@@ -252,7 +255,7 @@ if (jobs) {
     );
     check(
       toolchain.includes(
-        `        uses: scarecrow173/actions/actions/setup-ci-toolchain@${commonPin}`,
+        `        uses: scarecrow173/actions/actions/setup-ci-toolchain@${toolchainPin}`,
       ) &&
         toolchain.includes("          cache_save: 'true'") &&
         dependency.includes(
