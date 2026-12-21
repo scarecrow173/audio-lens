@@ -570,16 +570,20 @@ fn rf628_f64_fidelity_stereo_channels() {
 
 // ==== AL-2: 長尺 scenario 非回帰 ====
 
-/// contiguous `PcmScenario`(Noise→Sine→Square、48kHz・計 30 秒)を
+/// contiguous `PcmScenario`(Noise→Sine→Square、48kHz・計 12 秒)を
 /// dataset 形状 artifact として流し、locate→reference の参照再計算が
 /// golden 許容帯域で非回帰であること、長大 trajectory が破綻しない
-/// ことを確認する。golden fixture(~0.3s)に対し frame 数は ~2000 倍。
-/// 支配コストは locate の相互相関(O(N)級)で、debug で 60s→150s、
-/// 45s→130s、30s→~90s とほぼ線形。tensor chunk 境界と trajectory
-/// 長は 30s で十分に複数 chunk を踏むため、この規模を採用する。
+/// ことを確認する。支配コストは locate+reference の相関・スペクトル
+/// 計算で、入力長にほぼ比例して増える。12 秒は全 large tensor family
+/// が複数 chunk を維持する最小の整数秒である: cheap
+/// STFT/magnitude/power/PSD は source 561 行・capture 569 行・
+/// 256 行/chunk でいずれも 3 chunk、reference `transfer_h_t` は 280 行・
+/// 256 行/chunk で 2 chunk、residual STFT/PSD は 280 行・
+/// 128 行/chunk で 3 chunk。`transfer_h_t` が 2 chunk になる境界は
+/// 528,384 samples(11.008 秒)で、10 秒では 1 chunk に落ちる。
 #[test]
 fn rf628_long_scenario_non_regression() {
-    let seg_frames = 10 * u64::from(RATE); // 10 s per segment
+    let seg_frames = 4 * u64::from(RATE); // 4 s per segment
     let patterns = [
         PcmPattern::Noise {
             seed: 42,

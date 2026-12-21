@@ -86,8 +86,25 @@ test("each checkout gate uses the fixed shared action and strict proof inputs", 
     return spawnSync(process.execPath, [check, fixture], { encoding: "utf8" });
   };
   assert.equal(run(workflow).status, 0);
+  const masked = run(
+    workflow.replace(
+      "Run packed verification",
+      "Run packed verification\n        continue-on-error: true",
+    ),
+  );
+  assert.equal(masked.status, 1);
+  assert.match(masked.stderr, /packed verification.*must be unconditional/);
+  const wrongPath = run(workflow.replace("cargo-timing-*.html", "cargo-timing.json"));
+  assert.equal(wrongPath.status, 1);
+  assert.match(wrongPath.stderr, /Cargo timings/);
+  const withoutTimeout = run(workflow.replace("    timeout-minutes: 25", ""));
+  assert.equal(withoutTimeout.status, 1);
+  assert.match(
+    withoutTimeout.stderr,
+    /Linux and Windows verification must time out after 25 minutes/,
+  );
   const replacements = [
-    [/@5ba588fb775872704349a9bc9fa64fa353f0e487/, "@main"],
+    [/verify-checkout@a48f77b2d52321713454f1263595dcd716e7af11/, "verify-checkout@main"],
     [/expected-required: 'false'/, "expected-required: 'true'"],
     [/expected-sha: \$\{\{ inputs\.expected_sha \}\}/, "expected-sha: ''"],
     [/event-sha: \$\{\{ github\.sha \}\}/, "event-sha: ''"],

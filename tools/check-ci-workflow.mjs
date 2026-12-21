@@ -191,10 +191,10 @@ check(!!jobs, "`jobs:` ブロックが解析できない");
 
 const EXPECTED_JOBS = ["verify", "verify-macos"];
 const checkoutStep = "Verify actual checkout SHA (v7)";
-const commonPin = "eef6c516ba96260b43d04e9ddf339a047ac5e86e";
-const depAccessPin = "fee0a5bca68ead552d78fdd805e328aa23a7ab87";
+const commonPin = "a48f77b2d52321713454f1263595dcd716e7af11";
+const depAccessPin = "a48f77b2d52321713454f1263595dcd716e7af11";
 // Actions #17 fixes Bash 3.2 compatibility; all packed lanes use the same pin.
-const toolchainPin = "4306e6ff4d7f68609bf17043da444ee01bf32043";
+const toolchainPin = "a48f77b2d52321713454f1263595dcd716e7af11";
 const platformLinux = "        if: " + "$" + "{{ runner.os == 'Linux' }}";
 const stepHeader = (label) => `      - name: ${label}`;
 function namedStep(block, name) {
@@ -225,6 +225,10 @@ if (jobs) {
     "required Linux and Windows verification cannot be skipped or masked",
   );
   check(
+    verify.includes("    timeout-minutes: 25"),
+    "Linux and Windows verification must time out after 25 minutes",
+  );
+  check(
     mac.includes("    name: verify-macos") &&
       mac.includes("    runs-on: macos-latest") &&
       mac.includes("    if: vars.CI_MACOS_DISABLED != '1'") &&
@@ -244,7 +248,7 @@ if (jobs) {
       checkout.includes("          ref: $" + "{{ github.sha }}") &&
         actual ===
           [
-            "        uses: scarecrow173/actions/actions/verify-checkout@5ba588fb775872704349a9bc9fa64fa353f0e487",
+            "        uses: scarecrow173/actions/actions/verify-checkout@a48f77b2d52321713454f1263595dcd716e7af11",
             "        with:",
             "          event-sha: $" + "{{ github.sha }}",
             "          expected-sha: $" + "{{ inputs.expected_sha }}",
@@ -277,7 +281,8 @@ if (jobs) {
           "Start compiler cache",
           "Run packed verification",
         ]) &&
-        !block.some((line) => /^ {8}continue-on-error:/.test(line)),
+        block.filter((line) => /^ {8}continue-on-error:/.test(line)).length ===
+          (lane === "verify" ? 2 : 0),
       `${lane}: packed verification, main-only storage and scoped access must be unconditional`,
     );
   }
@@ -313,7 +318,7 @@ if (jobs) {
     namedStep(verify, "Install GPUI Linux build/runtime dependencies").join("\n") ===
       [
         "        if: runner.os == 'Linux'",
-        "        uses: scarecrow173/actions/actions/setup-gpui-linux-deps@2d589051285ec30b35cc06298bc9b81ea36b7d78",
+        "        uses: scarecrow173/actions/actions/setup-gpui-linux-deps@a48f77b2d52321713454f1263595dcd716e7af11",
         "        with:",
         "          profile: headless",
       ].join("\n") &&
@@ -333,6 +338,31 @@ if (jobs) {
       ].join("\n") && !mac.includes(stepHeader(GUI_NOT_RUN_STEP)),
     "Linux GPUI: explicit NotRun marker is required",
   );
+  const audit = "Record Rust build audit";
+  const upload = "Upload Cargo timing report";
+  const timingPolicy = [
+    "        if: always() && matrix.os == 'ubuntu-latest'",
+    "        continue-on-error: true",
+  ];
+  check(
+    inOrder(verify, ["Run packed verification", GUI_NOT_RUN_STEP, audit, upload]) &&
+      namedStep(verify, audit).join("\n") ===
+        [
+          ...timingPolicy,
+          "        uses: scarecrow173/actions/actions/summarize-build-audit@a48f77b2d52321713454f1263595dcd716e7af11",
+        ].join("\n") &&
+      namedStep(verify, upload).join("\n") ===
+        [
+          ...timingPolicy,
+          "        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2",
+          "        with:",
+          "          name: audio-lens-cargo-timings-attempt-$" + "{{ github.run_attempt }}",
+          "          path: target/cargo-timings/cargo-timing-*.html",
+          "          retention-days: 14",
+          "          if-no-files-found: warn",
+        ].join("\n"),
+    "Linux Cargo timings must be summarized and uploaded after the GUI NotRun marker",
+  );
 }
 
 if (path === WORKFLOW) {
@@ -346,7 +376,7 @@ if (path === WORKFLOW) {
     ["mise run lint-full", "=="],
     ["mise run check-full", "!="],
     ["mise run build-full", "!="],
-    ["mise run test-full"],
+    ["mise run test-full $" + "{{ runner.os == 'Linux' && '--timings' || '' }}"],
     ["cargo build -p al-cli --profile ci"],
     ["mise run check-cli-headless"],
     ["mise run check-ui-gpui"],
