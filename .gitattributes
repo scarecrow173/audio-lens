@@ -47,3 +47,8 @@
 *.npz filter=lfs diff=lfs merge=lfs -text
 # Archives (Git LFS)
 *.zip filter=lfs diff=lfs merge=lfs -text
+
+# Small AAC-in-MP4 regression fixtures must work from an ordinary checkout.
+crates/al-media/tests/fixtures/aac_lc_48k_mono.mp4 -filter -diff -merge -text
+crates/al-media/tests/fixtures/aac_lc_48k_stereo.mp4 -filter -diff -merge -text
+crates/al-media/tests/fixtures/aac_lc_two_tracks.mp4 -filter -diff -merge -text

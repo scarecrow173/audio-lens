@@ -11,8 +11,8 @@ import {
 } from "./pr-scope.mjs";
 
 const MAX_SOURCE_BYTES = 1024 * 1024;
-const SHARED_PRECHECK_PIN = "eef6c516ba96260b43d04e9ddf339a047ac5e86e";
-const SHARED_PRECHECK_SHA256 = "8b9af15095587bc920d7c2c422411b701ea11d7e4d10b7e26eafced51ef7ffb4";
+const SHARED_PRECHECK_PIN = "a48f77b2d52321713454f1263595dcd716e7af11";
+const SHARED_PRECHECK_SHA256 = "6a58b1aa0a1dc2185d8b462016da4f395750d209e2ca5c7bc84bd44d952de6fc";
 
 export async function loadSharedPrecheck({
   bundle = new URL("../../.ci-shared/actions/actions/pr-precheck/dist/index.mjs", import.meta.url),
