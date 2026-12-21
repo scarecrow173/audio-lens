@@ -5,6 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
+import { packedInventory } from "./packed-proof.mjs";
 import {
   assessFullCiRun,
   CHECKOUT_STEP,
@@ -343,6 +344,13 @@ test("Tracker and Daily use the same current and historical inventories and proo
   );
   assert.equal(profile.checkoutStep, CHECKOUT_STEP);
   assert.deepEqual(new Set(profile.requiredJobs), new Set(FULL_CI_JOBS));
+  assert.deepEqual(profile.observedCheckoutInventory, {
+    generation: packedInventory.generation,
+    checkoutStep: packedInventory.checkoutStep,
+    requiredJobs: [...packedInventory.requiredJobs],
+    observedJob: packedInventory.observedJob,
+    markers: packedInventory.markers.map((marker) => ({ ...marker })),
+  });
   for (const version of ["v1", "v2", "v3", "v4", "v5", "v6"]) {
     const era = profile.generations.eras.find((era) => era.id === version);
     const jobs = jobRows(RUN, version);

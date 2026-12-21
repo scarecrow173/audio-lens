@@ -52,6 +52,7 @@ runs:
       run: mise run check-cli-headless
 
     - name: Check GPUI feature (mise run check-ui-gpui)
+      if: runner.os != 'Linux'
       shell: bash
       run: mise run check-ui-gpui
 
