@@ -503,5 +503,29 @@
     "mixed": "failure",
     "unmarked": "failure",
     "mixedHistory": "read-history-when-incomplete"
+  },
+  "observedCheckoutInventory": {
+    "generation": "v7",
+    "checkoutStep": "Verify actual checkout SHA (v7)",
+    "requiredJobs": ["verify (ubuntu-latest)", "verify (windows-latest)"],
+    "observedJob": "verify-macos",
+    "markers": [
+      {
+        "job": "verify (ubuntu-latest)",
+        "step": "Run packed verification"
+      },
+      {
+        "job": "verify (ubuntu-latest)",
+        "step": "Check repository hygiene"
+      },
+      {
+        "job": "verify (ubuntu-latest)",
+        "step": "Record real-GUI gate as not run"
+      },
+      {
+        "job": "verify (windows-latest)",
+        "step": "Run packed verification"
+      }
+    ]
   }
 }

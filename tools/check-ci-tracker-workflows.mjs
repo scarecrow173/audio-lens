@@ -8,9 +8,9 @@ import { existsSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 
 // Daily still consumes the pinned Ruviform implementation.
-const SHARED_CI_REF = "eed590e0a3837e61c943d9de1d3efcfd7df32cb0";
+const SHARED_CI_REF = "74c4afa35d13fb0a21bf938332543df175253df3";
 
-const TRACK_CI = "scarecrow173/actions/actions/track-ci@a4095aaad315b56347d6843be5e82d00d9d62a8f";
+const TRACK_CI = "scarecrow173/actions/actions/track-ci@5329c6c8ba7504f4b2f6ce01c34c67d065927859";
 
 const ROOT = resolve(process.argv[2] ?? ".");
 const WF = join(ROOT, ".github", "workflows");
@@ -162,10 +162,14 @@ if (tracker) {
       "contents: read\n      actions: read\n      issues: write",
     `${TRACKER}: expected only contents:read, actions:read and issues:write`,
   );
-  const uses = [...body.matchAll(/^ {8}uses: (\S+)$/gm)].map((m) => m[1]);
+  const uses = [...body.matchAll(/^ {8}uses: (\S+)(?:[ \t]+#.*)?$/gm)].map((m) => m[1]);
   check(
     uses.join("\n") ===
-      ["actions/checkout@v7.0.1", TRACK_CI, "actions/upload-artifact@v4"].join("\n"),
+      [
+        "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        TRACK_CI,
+        "actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02",
+      ].join("\n"),
     `${TRACKER}: unexpected action, tracker pin, or extra writer`,
   );
   check(
