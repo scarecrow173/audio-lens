@@ -11,6 +11,7 @@ use al_media::decoder::{DecodeRequest, DecoderRegistry, IngestResult};
 use al_media::{IngestStage, MediaError, VideoFeatureArtifact};
 use al_testkit::media::{AviSpec, AviStreamSpec, MoviPacket, pcm_s16le, write_avi};
 use al_testkit::mp4::{Mp4EntrySpec, Mp4Spec, Mp4TableSpec, Mp4TrackSpec, mp4_language, write_mp4};
+use al_testkit::temp::TempDir;
 
 const RATE: u32 = 48_000;
 const FRAMES: usize = 4_800;
@@ -511,11 +512,8 @@ fn wrong_kind_or_nonexistent_audio_selection_fails_without_fallback() {
     }
 }
 
-fn temp_dir(tag: &str) -> PathBuf {
-    let dir = al_testkit::temp::test_tmp_root()
-        .join(format!("al-multitrack-{tag}-{}", al_core::JobId::new()));
-    std::fs::create_dir_all(&dir).unwrap();
-    dir
+fn temp_dir(tag: &str) -> TempDir {
+    TempDir::new(&format!("al-multitrack-{tag}"))
 }
 
 fn write_fixture(dir: &Path, name: &str, bytes: &[u8]) -> PathBuf {
@@ -576,8 +574,7 @@ fn ingest_same_file_twice(container: &str, bytes: &[u8]) {
     let ids = [first.input_id.clone(), second.input_id.clone()];
     let config = selection_config(&[(&ids[0], 1), (&ids[1], 2)]);
     let job_dir = temp_dir(&format!("job-{container}"));
-    let (runner, _def, manifest) =
-        run_ingest(job_dir.as_path(), vec![first, second], config).unwrap();
+    let (runner, _def, manifest) = run_ingest(&job_dir, vec![first, second], config).unwrap();
     assert_eq!(
         manifest.stage(StageKind::Ingest).unwrap().status,
         StageStatus::Completed
@@ -612,9 +609,6 @@ fn ingest_same_file_twice(container: &str, bytes: &[u8]) {
         assert_eq!(selected["selected"], true);
     }
     assert_ne!(declared_lineage[0], declared_lineage[1]);
-
-    std::fs::remove_dir_all(&dir).ok();
-    std::fs::remove_dir_all(&job_dir).ok();
 }
 
 #[test]
@@ -641,8 +635,6 @@ fn stage_video_selection_is_read_from_ingest_streams() {
     assert_eq!(report["features"]["status"], "decoded");
     assert_eq!(report["features"]["stream"], 2);
     assert_eq!(record.params["decoder"]["request"]["video_stream"], 2);
-    std::fs::remove_dir_all(&dir).ok();
-    std::fs::remove_dir_all(&job_dir).ok();
 }
 
 #[test]
@@ -679,7 +671,6 @@ fn invalid_stream_selection_config_is_rejected_before_publication() {
             !job_root.join("inputs").exists(),
             "selection validation published input artifacts"
         );
-        std::fs::remove_dir_all(&job_dir).ok();
     }
 
     let job_dir = temp_dir("invalid-ingest-job");
@@ -692,8 +683,6 @@ fn invalid_stream_selection_config_is_rejected_before_publication() {
         Err(err) => err,
     };
     assert!(err.message.contains("invalid ingest"), "{}", err.message);
-    std::fs::remove_dir_all(&job_dir).ok();
-    std::fs::remove_dir_all(&dir).ok();
 }
 
 #[test]
@@ -715,8 +704,6 @@ fn stage_selection_error_contains_input_id_and_index() {
     );
     assert!(err.message.contains("index 0"), "{}", err.message);
     assert!(err.message.contains("not audio"), "{}", err.message);
-    std::fs::remove_dir_all(&dir).ok();
-    std::fs::remove_dir_all(&job_dir).ok();
 }
 
 #[test]
@@ -735,6 +722,4 @@ fn resume_reuses_only_the_recorded_selection_config() {
     altered.config = selection_config(&[(&input_id, 1)]);
     let err = runner.resume(&altered, &mut stages).unwrap_err();
     assert!(err.message.contains("config differs"), "{}", err.message);
-    std::fs::remove_dir_all(&dir).ok();
-    std::fs::remove_dir_all(&job_dir).ok();
 }
