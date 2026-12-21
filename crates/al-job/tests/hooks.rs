@@ -12,6 +12,7 @@ use al_job::job::{JobDefinition, input};
 use al_job::manifest::{ArtifactRecord, Manifest};
 use al_job::runner::{RunHooks, StageEvent, StageEventKind, StageRunner};
 use al_job::stage::{Stage, StageContext, StageError};
+use al_testkit::temp::TempDir;
 
 struct StubStage {
     kind: StageKind,
@@ -73,11 +74,8 @@ fn fixture(
     (def, stages)
 }
 
-fn temp_dir(tag: &str) -> PathBuf {
-    let dir =
-        al_testkit::temp::test_tmp_root().join(format!("al-hooks-{tag}-{}", al_core::JobId::new()));
-    std::fs::create_dir_all(&dir).unwrap();
-    dir
+fn temp_dir(tag: &str) -> TempDir {
+    TempDir::new(&format!("al-hooks-{tag}"))
 }
 
 fn collect_events() -> Rc<RefCell<Vec<StageEvent>>> {
@@ -128,8 +126,6 @@ fn progress_events_fire_at_stage_boundaries() {
         assert_eq!(seen[i * 2], (*stage, i, 3, false), "started at {i}");
         assert_eq!(seen[i * 2 + 1], (*stage, i, 3, true), "completed at {i}");
     }
-
-    std::fs::remove_dir_all(&dir).ok();
 }
 
 #[test]
@@ -170,8 +166,6 @@ fn cancel_between_stages_leaves_pending_and_manifest_persisted() {
         StageStatus::Pending
     );
     assert!(counts[2].get() == 0);
-
-    std::fs::remove_dir_all(&dir).ok();
 }
 
 #[test]
@@ -203,8 +197,6 @@ fn cancel_before_first_stage_runs_nothing() {
             .iter()
             .all(|s| s.status == StageStatus::Pending)
     );
-
-    std::fs::remove_dir_all(&dir).ok();
 }
 
 #[test]
@@ -243,6 +235,4 @@ fn resume_emits_reused_for_completed_stages() {
         3,
         "no stage body re-ran on resume"
     );
-
-    std::fs::remove_dir_all(&dir).ok();
 }
