@@ -41,7 +41,7 @@ runs:
 
     - name: Test workspace (mise run test-full)
       shell: bash
-      run: mise run test-full
+      run: mise run test-full ${{ runner.os == 'Linux' && '--timings' || '' }}
 
     - name: Build headless CLI artifact
       shell: bash

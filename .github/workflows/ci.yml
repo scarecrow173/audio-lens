@@ -104,6 +104,21 @@ jobs:
         shell: bash
         run: echo 'Real GUI (interactive desktop) = NotRun' >> "$GITHUB_STEP_SUMMARY"
 
+      - name: Record Rust build audit
+        if: always() && matrix.os == 'ubuntu-latest'
+        continue-on-error: true
+        uses: scarecrow173/actions/actions/summarize-build-audit@2125543b9fa3ec854db3d742321b73ee7e6b68a4
+
+      - name: Upload Cargo timing report
+        if: always() && matrix.os == 'ubuntu-latest'
+        continue-on-error: true
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: audio-lens-cargo-timings-attempt-${{ github.run_attempt }}
+          path: target/cargo-timings/cargo-timing-*.html
+          retention-days: 14
+          if-no-files-found: warn
+
   verify-macos:
     name: verify-macos
     if: vars.CI_MACOS_DISABLED != '1'

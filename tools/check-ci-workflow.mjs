@@ -281,7 +281,8 @@ if (jobs) {
           "Start compiler cache",
           "Run packed verification",
         ]) &&
-        !block.some((line) => /^ {8}continue-on-error:/.test(line)),
+        block.filter((line) => /^ {8}continue-on-error:/.test(line)).length ===
+          (lane === "verify" ? 2 : 0),
       `${lane}: packed verification, main-only storage and scoped access must be unconditional`,
     );
   }
@@ -337,6 +338,31 @@ if (jobs) {
       ].join("\n") && !mac.includes(stepHeader(GUI_NOT_RUN_STEP)),
     "Linux GPUI: explicit NotRun marker is required",
   );
+  const audit = "Record Rust build audit";
+  const upload = "Upload Cargo timing report";
+  const timingPolicy = [
+    "        if: always() && matrix.os == 'ubuntu-latest'",
+    "        continue-on-error: true",
+  ];
+  check(
+    inOrder(verify, ["Run packed verification", GUI_NOT_RUN_STEP, audit, upload]) &&
+      namedStep(verify, audit).join("\n") ===
+        [
+          ...timingPolicy,
+          "        uses: scarecrow173/actions/actions/summarize-build-audit@2125543b9fa3ec854db3d742321b73ee7e6b68a4",
+        ].join("\n") &&
+      namedStep(verify, upload).join("\n") ===
+        [
+          ...timingPolicy,
+          "        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2",
+          "        with:",
+          "          name: audio-lens-cargo-timings-attempt-$" + "{{ github.run_attempt }}",
+          "          path: target/cargo-timings/cargo-timing-*.html",
+          "          retention-days: 14",
+          "          if-no-files-found: warn",
+        ].join("\n"),
+    "Linux Cargo timings must be summarized and uploaded after the GUI NotRun marker",
+  );
 }
 
 if (path === WORKFLOW) {
@@ -350,7 +376,7 @@ if (path === WORKFLOW) {
     ["mise run lint-full", "=="],
     ["mise run check-full", "!="],
     ["mise run build-full", "!="],
-    ["mise run test-full"],
+    ["mise run test-full $" + "{{ runner.os == 'Linux' && '--timings' || '' }}"],
     ["cargo build -p al-cli --profile ci"],
     ["mise run check-cli-headless"],
     ["mise run check-ui-gpui"],

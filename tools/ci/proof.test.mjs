@@ -86,6 +86,17 @@ test("each checkout gate uses the fixed shared action and strict proof inputs", 
     return spawnSync(process.execPath, [check, fixture], { encoding: "utf8" });
   };
   assert.equal(run(workflow).status, 0);
+  const masked = run(
+    workflow.replace(
+      "Run packed verification",
+      "Run packed verification\n        continue-on-error: true",
+    ),
+  );
+  assert.equal(masked.status, 1);
+  assert.match(masked.stderr, /packed verification.*must be unconditional/);
+  const wrongPath = run(workflow.replace("cargo-timing-*.html", "cargo-timing.json"));
+  assert.equal(wrongPath.status, 1);
+  assert.match(wrongPath.stderr, /Cargo timings/);
   const withoutTimeout = run(workflow.replace("    timeout-minutes: 25", ""));
   assert.equal(withoutTimeout.status, 1);
   assert.match(
