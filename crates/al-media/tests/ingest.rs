@@ -11,6 +11,7 @@ use al_job::manifest::{ArtifactRecord, Manifest};
 use al_job::runner::StageRunner;
 use al_job::stage::{Stage, StageContext, StageError};
 use al_media::{Dictionary, IngestStage};
+use al_testkit::temp::TempDir;
 
 /// Deterministic 16-bit stereo WAV bytes.
 fn wav_bytes(channels: u16, rate: u32, frames: &[i16]) -> Vec<u8> {
@@ -36,11 +37,8 @@ fn wav_bytes(channels: u16, rate: u32, frames: &[i16]) -> Vec<u8> {
     out
 }
 
-fn temp_dir(tag: &str) -> PathBuf {
-    let dir = al_testkit::temp::test_tmp_root()
-        .join(format!("al-ingest-{tag}-{}", al_core::JobId::new()));
-    std::fs::create_dir_all(&dir).unwrap();
-    dir
+fn temp_dir(tag: &str) -> TempDir {
+    TempDir::new(&format!("al-ingest-{tag}"))
 }
 
 fn bundled_dictionary() -> Dictionary {
@@ -125,9 +123,6 @@ fn ingest_wav_produces_pcm_and_metadata_artifacts() {
     let input_record = manifest.artifact(&pcm.inputs[0]).unwrap();
     assert_eq!(input_record.role, "declared_input");
     assert_eq!(input_record.produced_by, None);
-
-    std::fs::remove_dir_all(&dir).ok();
-    std::fs::remove_dir_all(&job_dir).ok();
 }
 
 #[test]
@@ -155,9 +150,6 @@ fn same_input_reproduces_same_hash() {
         hashes.push(meta.params["source_hash"].as_str().unwrap().to_owned());
     }
     assert_eq!(hashes[0], hashes[1]);
-
-    std::fs::remove_dir_all(&dir).ok();
-    std::fs::remove_dir_all(&job_dir).ok();
 }
 
 #[test]
@@ -184,9 +176,6 @@ fn unknown_format_fails_explicitly() {
         manifest.stage(StageKind::Ingest).unwrap().status,
         StageStatus::Failed
     );
-
-    std::fs::remove_dir_all(&dir).ok();
-    std::fs::remove_dir_all(&job_dir).ok();
 }
 
 #[test]
@@ -215,9 +204,6 @@ fn input_changed_after_creation_fails_explicitly() {
 
     let err = runner.run(&def, &mut stages).unwrap_err();
     assert!(err.message.contains("input content changed"));
-
-    std::fs::remove_dir_all(&dir).ok();
-    std::fs::remove_dir_all(&job_dir).ok();
 }
 
 #[test]
@@ -240,9 +226,6 @@ fn unpinned_input_via_struct_literal_is_rejected() {
 
     let err = runner.run(&def, &mut stages).unwrap_err();
     assert!(err.message.contains("no pinned source hash"));
-
-    std::fs::remove_dir_all(&dir).ok();
-    std::fs::remove_dir_all(&job_dir).ok();
 }
 
 #[test]
@@ -315,9 +298,6 @@ fn resume_reuses_completed_ingest_artifacts() {
             .all(|s| s.status == StageStatus::Completed)
     );
     let _ = before;
-
-    std::fs::remove_dir_all(&dir).ok();
-    std::fs::remove_dir_all(&job_dir).ok();
 }
 
 #[test]
@@ -411,9 +391,6 @@ fn ingest_avi_produces_pcm_metadata_and_video_facts() {
     assert_eq!(vf.frame_timestamps, (0..20).collect::<Vec<i64>>());
     assert!(vf.diff.iter().all(|&d| d == 0.0)); // identical frames
     assert!(vf.events.is_empty());
-
-    std::fs::remove_dir_all(&dir).ok();
-    std::fs::remove_dir_all(&job_dir).ok();
 }
 
 /// Patch the `wFormatTag` of the second `strf` (the audio stream's
@@ -493,9 +470,6 @@ fn avi_with_undecodable_audio_still_ingests_observations() {
     assert!(integrity.iter().any(|o| o["kind"] == "decode_unavailable"
         && o["detail"]["kind"] == "capability"
         && o["detail"]["media_kind"] == "audio"));
-
-    std::fs::remove_dir_all(&dir).ok();
-    std::fs::remove_dir_all(&job_dir).ok();
 }
 
 #[test]
@@ -516,9 +490,6 @@ fn malformed_avi_fails_explicitly() {
 
     let err = runner.run(&def, &mut stages).unwrap_err();
     assert!(err.message.contains("missing movi list"));
-
-    std::fs::remove_dir_all(&dir).ok();
-    std::fs::remove_dir_all(&job_dir).ok();
 }
 
 #[test]
