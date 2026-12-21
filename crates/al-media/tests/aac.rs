@@ -2,7 +2,7 @@
 //! Ruviform media-I/O decode path (Issue #100) while PCM and broken
 //! containers pin the boundary contracts (attempts, stream results).
 
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
 use al_core::{InputRole, StageKind, StageStatus};
 use al_job::job::{JobDefinition, input};
