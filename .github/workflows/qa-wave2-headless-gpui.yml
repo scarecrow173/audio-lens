@@ -1,0 +1,41 @@
+name: Wave 2 GPUI qualification only
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened]
+permissions:
+  contents: read
+env:
+  MISE_ENV: ci
+  CARGO_INCREMENTAL: '0'
+jobs:
+  wave2-gpui-qualification:
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'chore/qa-wave2-headless-gpui'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: scarecrow173/actions/actions/verify-checkout@a48f77b2d52321713454f1263595dcd716e7af11
+        with:
+          event-sha: ${{ github.sha }}
+          expected-required: 'false'
+      - uses: scarecrow173/actions/actions/setup-ci-toolchain@a48f77b2d52321713454f1263595dcd716e7af11
+        with:
+          tools: rust node
+          cache_save: 'false'
+      - uses: scarecrow173/actions/actions/ruviform-dep-access@a48f77b2d52321713454f1263595dcd716e7af11
+        with:
+          verify_lockfile: 'true'
+      - uses: scarecrow173/actions/actions/setup-gpui-linux-deps@a48f77b2d52321713454f1263595dcd716e7af11
+        with:
+          profile: headless
+      - name: Verify Wave 2 headless contracts
+        shell: bash
+        run: |
+          set -euo pipefail
+          unset DISPLAY WAYLAND_DISPLAY
+          node tools/check-ci-workflow.mjs
+          mise run test-ui-gpui
+          mise run test-ui-gpui-real-headless
