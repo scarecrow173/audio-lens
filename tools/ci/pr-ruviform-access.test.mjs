@@ -107,7 +107,26 @@ function assertPullRequestMachine(source) {
     ),
   );
   assert.match(source, /github[.]event[.]merge_group[.]base_ref == 'refs\/heads\/main'/);
-  assert.match(source, /github[.]event[.]merge_group[.]head_sha == github[.]sha/);
+  const [admission, steps] = source.split("\n    steps:\n");
+  assert.ok(steps, "expected PR Fast Check steps");
+  assert.doesNotMatch(admission, /merge_group[.]head_sha/, "stale MQ events must fail, not skip");
+  const checkoutProof = steps.match(
+    / {6}- name: Verify checkout revision\n([\s\S]*?)\n {6}- name: Determine diff and test growth/,
+  )?.[1];
+  assert.ok(checkoutProof, "require checkout proof before choosing scope");
+  assert.doesNotMatch(checkoutProof, /^ {8}if:/m, "checkout proof must be unconditional");
+  assert.ok(checkoutProof.includes(`event-sha: ${expr("github.sha")}`));
+  assert.ok(
+    checkoutProof.includes(
+      "expected-sha: " +
+        expr("github.event_name == 'merge_group' && github.event.merge_group.head_sha || ''"),
+    ),
+    "bind merge-group head separately from the checked event commit",
+  );
+  assert.ok(
+    checkoutProof.includes(`expected-required: ${expr("github.event_name == 'merge_group'")}`),
+    "missing merge-group head must fail; ordinary PRs only require event-sha",
+  );
   assert.match(source, /!github[.]event[.]pull_request[.]draft/);
   assert.match(
     source,
@@ -126,7 +145,12 @@ test("PR and MQ retain distinct scope and no simulated fork pass", () => {
     ["'0' || '2'", "0 || 2"],
     ["cancel-in-progress:", "not-cancel-in-progress:"],
     ["head.repo.full_name == github.repository", "head.repo.full_name != github.repository"],
-    ["merge_group.head_sha == github.sha", "merge_group.head_sha != github.sha"],
+    ["merge_group.head_sha || ''", "github.sha || ''"],
+    ["          expected-required:", "          ignored-required:"],
+    [
+      "github.event.merge_group.base_ref == 'refs/heads/main')",
+      "github.event.merge_group.base_ref == 'refs/heads/main' && github.event.merge_group.head_sha == github.sha)",
+    ],
     ['cache_save: "false"', 'cache_save: "true"'],
   ]) {
     assert.throws(() => assertPullRequestMachine(workflow.replace(from, to)), Error, from);
