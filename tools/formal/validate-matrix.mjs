@@ -365,16 +365,22 @@ if (matrix) {
       }
     }
   }
-  const wavEvidence = "evidence/al274-wav-selective-closure";
+  // 過去の matrix と inputs.lock は固定し、現行 wav.rs の再検証だけを別に照合する。
+  const wavEvidence = "tools/formal/wav-current";
   const mutationLedger = `${wavEvidence}/mutation-ledger.json`;
   const nativeLedger = `${wavEvidence}/native-checks.json`;
   if (!exists(mutationLedger) || !exists(nativeLedger)) {
     fail("WAV selective closure lacks mutation/native ledger");
   } else {
-    const hash = crypto
-      .createHash("sha256")
-      .update(fs.readFileSync("crates/al-media/src/wav.rs"))
-      .digest("hex");
+    const digest = (file) =>
+      crypto.createHash("sha256").update(fs.readFileSync(file)).digest("hex");
+    const hash = digest("crates/al-media/src/wav.rs");
+    if (
+      digest(mutationLedger) !==
+        "338b5d30eb8265c3ab557c2f0a7dc78e7a23a5e7da5175602da1923d027019c2" ||
+      digest(nativeLedger) !== "2a0787d4a33a36001e410e4a6b3cca4ce4a2f55fb554865b945c7d5a2ce3f932"
+    )
+      fail("WAV ledger digest mismatch");
     const mutations = JSON.parse(read(mutationLedger));
     if (
       !sameSet(
@@ -391,7 +397,11 @@ if (matrix) {
         m.exit_code !== 1 ||
         m.original_sha256 !== hash ||
         m.restored_sha256 !== hash ||
+        m.post_revert?.harness !== m.harness ||
+        m.post_revert.status !== 0 ||
+        m.post_revert.result !== "VERIFICATION:- SUCCESSFUL" ||
         !exists(raw) ||
+        digest(raw) !== m.log_sha256 ||
         !/Status: FAILURE/.test(read(raw)) ||
         !/^VERIFICATION:- FAILED\r?$/m.test(read(raw))
       )
@@ -400,7 +410,12 @@ if (matrix) {
     const native = JSON.parse(read(nativeLedger));
     for (const task of ["fmt", "check", "lint", "test", "test-formal"]) {
       const run = native.find((r) => r.task === task);
-      if (run?.exit_code !== 0 || run?.source_sha256 !== hash || !exists(run.log))
+      if (
+        run?.exit_code !== 0 ||
+        run.source_sha256 !== hash ||
+        !exists(run.log) ||
+        digest(run.log) !== run.log_sha256
+      )
         fail(`WAV final native check missing or stale: ${task}`);
     }
     for (const id of ["WAV-FMT-005", "WAV-WRITER-009"]) {

@@ -1,0 +1,8 @@
+Kani Rust Verifier 0.68.0 (cargo plugin)
+Checking harness wav::selective_structure_proofs::wav_writer_parameters_header_exact...
+Check 53: wav::selective_structure_proofs::wav_writer_parameters_header_exact.assertion.25
+	 - Status: FAILURE
+	 - Description: "assertion failed: u64::from(u32::from_le_bytes([b[28], b[29], b[30], b[31]])) ==
+bytes_per_second"
+VERIFICATION:- FAILED
+Verification Time: 9.188689s
