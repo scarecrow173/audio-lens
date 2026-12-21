@@ -93,6 +93,20 @@ export function localChangeInventory(shared, cwd = process.cwd()) {
     if (files.pop() !== "" || !files.every(validChangedPath)) throw new Error("invalid diff paths");
     return files;
   };
+  // Index deletions may hide ignored bytes that Cargo would still read.
+  // lstat also sees a dangling replacement and does not follow that symlink.
+  const recreatedDeletions = (base) =>
+    names(
+      git("diff", "--cached", "--name-only", "--diff-filter=D", "-z", "--no-renames", base, "--"),
+    ).filter((file) => {
+      try {
+        lstatSync(resolve(cwd, file));
+        return true;
+      } catch (error) {
+        if (error.code === "ENOENT" || error.code === "ENOTDIR") return false;
+        throw error;
+      }
+    });
   let untracked;
   try {
     // Index safety is distinct from main-relative scope. Neither verifying
@@ -102,30 +116,29 @@ export function localChangeInventory(shared, cwd = process.cwd()) {
     );
     const unstaged = names(git("diff", "--name-only", "-z", "--no-renames", "--"));
     untracked = names(git("ls-files", "--others", "--exclude-standard", "-z"));
-    // A staged deletion can hide a file Git ignores in the worktree. Probe
-    // those exact paths directly; lstat also detects a dangling replacement.
-    const deleted = names(
-      git("diff", "--cached", "--name-only", "--diff-filter=D", "-z", "--no-renames", "HEAD", "--"),
-    );
-    const recreated = deleted.filter((file) => {
-      try {
-        lstatSync(resolve(cwd, file));
-        return true;
-      } catch (error) {
-        if (error.code === "ENOENT" || error.code === "ENOTDIR") return false;
-        throw error;
-      }
-    });
-    const conflicts = [...new Set([...unstaged, ...untracked, ...recreated])].filter((file) =>
-      staged.has(file),
-    );
+    const conflicts = [
+      ...new Set([...unstaged, ...untracked, ...recreatedDeletions("HEAD")]),
+    ].filter((file) => staged.has(file));
     if (conflicts.length > 0) return { mode: "blocked", reason: "split-index", conflicts };
   } catch {
     return { mode: "blocked", reason: "index-unavailable", conflicts: [] };
   }
+  let base;
   try {
-    const base = git("merge-base", "origin/main", "HEAD").toString().trim();
-    if (!/^[0-9a-f]{40}$/.test(base)) return null;
+    base = git("merge-base", "origin/main", "HEAD").toString().trim();
+  } catch {
+    return null;
+  }
+  if (!/^[0-9a-f]{40}$/.test(base)) return null;
+  try {
+    // HEAD may already contain the removal. Check the same comparison used
+    // for push scope, before Cargo or any untrusted/unknown-scope fallback.
+    const conflicts = recreatedDeletions(base);
+    if (conflicts.length > 0) return { mode: "blocked", reason: "recreated-deletion", conflicts };
+  } catch {
+    return { mode: "blocked", reason: "index-unavailable", conflicts: [] };
+  }
+  try {
     const tracked = git("diff", "--raw", "-z", "--no-renames", "--no-ext-diff", base, "--");
     if (tracked.length === 0 && untracked.length === 0) {
       return { base, mode: "empty", changes: [] };
@@ -187,6 +200,11 @@ async function main() {
     if (inventory.reason === "split-index") {
       throw new Error(
         `Staged and working copies differ: ${inventory.conflicts[0]}. Stage the intended bytes or unstage that path before retrying preflight.`,
+      );
+    }
+    if (inventory.reason === "recreated-deletion") {
+      throw new Error(
+        `A file deleted relative to main is present locally: ${inventory.conflicts[0]}. Resolve the local copy before retrying preflight.`,
       );
     }
     throw new Error("Cannot verify the index and working copy without a readable Git checkout.");

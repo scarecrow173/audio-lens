@@ -140,3 +140,30 @@ test("a staged removal with an ignored dangling symlink also blocks preflight", 
     conflicts: ["lib.rs"],
   });
 });
+
+test("an already committed deletion with ignored worktree bytes blocks before push", (t) => {
+  const { cwd, file, git } = indexFixture(t);
+  git("rm", "lib.rs");
+  git(
+    "-c",
+    "user.name=fixture",
+    "-c",
+    "user.email=fixture@example.test",
+    "commit",
+    "-qm",
+    "delete",
+  );
+  // Without a replacement the branch's deletion is a legitimate change,
+  // not a reason to block; this test uses no external shared classifier.
+  assert.equal(localChangeInventory(null, cwd), null);
+  writeFileSync(join(cwd, ".git", "info", "exclude"), "/lib.rs\n");
+  writeFileSync(file, "fn ignored() {}\n");
+  assert.equal(git("status", "--porcelain"), "");
+  assert.equal(git("diff", "--cached", "--name-only", "HEAD"), "");
+  assert.equal(git("diff", "--cached", "--name-only", "origin/main"), "lib.rs");
+  assert.deepEqual(localChangeInventory(null, cwd), {
+    mode: "blocked",
+    reason: "recreated-deletion",
+    conflicts: ["lib.rs"],
+  });
+});
