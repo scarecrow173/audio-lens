@@ -193,8 +193,8 @@ const EXPECTED_JOBS = ["verify", "verify-macos"];
 const checkoutStep = "Verify actual checkout SHA (v7)";
 const commonPin = "eef6c516ba96260b43d04e9ddf339a047ac5e86e";
 const depAccessPin = "fee0a5bca68ead552d78fdd805e328aa23a7ab87";
-// The standard macOS runner ships Bash 3.2; its tool setup must include Actions #17.
-const macToolchainPin = "4306e6ff4d7f68609bf17043da444ee01bf32043";
+// Actions #17 fixes Bash 3.2 compatibility; all packed lanes use the same pin.
+const toolchainPin = "4306e6ff4d7f68609bf17043da444ee01bf32043";
 const platformLinux = "        if: " + "$" + "{{ runner.os == 'Linux' }}";
 const stepHeader = (label) => `      - name: ${label}`;
 function namedStep(block, name) {
@@ -237,7 +237,6 @@ if (jobs) {
     const actual = namedStep(block, checkoutStep).join("\n");
     const checkout = namedStep(block, "Checkout repository");
     const toolchain = namedStep(block, "Set up CI toolchain");
-    const toolchainPin = lane === "verify-macos" ? macToolchainPin : commonPin;
     const dependency = namedStep(block, "Configure locked Ruviform dependency access");
     const compiler = namedStep(block, "Start compiler cache");
     const packed = namedStep(block, "Run packed verification");
