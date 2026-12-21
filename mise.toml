@@ -551,3 +551,8 @@ run = "cargo bench --locked -p al-service --bench frozen_pipeline --"
 [tasks.verify-pr-fast]
 description = "Run the attested GitHub PR scope (or full merge queue checks)"
 run = "node tools/ci/run-pr-verification.mjs"
+
+[tasks.preflight]
+description = "Compare to origin/main and run local fmt, scoped Clippy, and Nextest checks"
+env = { MISE_ENV = "ci", MISE_ENABLE_TOOLS = "rust,node,cargo-nextest" }
+run = "mise exec -- node tools/ci/preflight.mjs"
