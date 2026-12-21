@@ -86,6 +86,12 @@ test("each checkout gate uses the fixed shared action and strict proof inputs", 
     return spawnSync(process.execPath, [check, fixture], { encoding: "utf8" });
   };
   assert.equal(run(workflow).status, 0);
+  const withoutTimeout = run(workflow.replace("    timeout-minutes: 25", ""));
+  assert.equal(withoutTimeout.status, 1);
+  assert.match(
+    withoutTimeout.stderr,
+    /Linux and Windows verification must time out after 25 minutes/,
+  );
   const replacements = [
     [/@5ba588fb775872704349a9bc9fa64fa353f0e487/, "@main"],
     [/expected-required: 'false'/, "expected-required: 'true'"],

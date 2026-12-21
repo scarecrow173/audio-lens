@@ -225,6 +225,10 @@ if (jobs) {
     "required Linux and Windows verification cannot be skipped or masked",
   );
   check(
+    verify.includes("    timeout-minutes: 25"),
+    "Linux and Windows verification must time out after 25 minutes",
+  );
+  check(
     mac.includes("    name: verify-macos") &&
       mac.includes("    runs-on: macos-latest") &&
       mac.includes("    if: vars.CI_MACOS_DISABLED != '1'") &&
