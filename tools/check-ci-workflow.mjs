@@ -192,6 +192,7 @@ check(!!jobs, "`jobs:` ブロックが解析できない");
 const EXPECTED_JOBS = ["verify", "verify-macos"];
 const checkoutStep = "Verify actual checkout SHA (v7)";
 const commonPin = "eef6c516ba96260b43d04e9ddf339a047ac5e86e";
+const depAccessPin = "fee0a5bca68ead552d78fdd805e328aa23a7ab87";
 // The standard macOS runner ships Bash 3.2; its tool setup must include Actions #17.
 const macToolchainPin = "4306e6ff4d7f68609bf17043da444ee01bf32043";
 const platformLinux = "        if: " + "$" + "{{ runner.os == 'Linux' }}";
@@ -259,7 +260,7 @@ if (jobs) {
       ) &&
         toolchain.includes("          cache_save: 'true'") &&
         dependency.includes(
-          `        uses: scarecrow173/actions/actions/ruviform-dep-access@${commonPin}`,
+          `        uses: scarecrow173/actions/actions/ruviform-dep-access@${depAccessPin}`,
         ) &&
         dependency.includes("          verify_lockfile: 'true'") &&
         dependency.includes(
