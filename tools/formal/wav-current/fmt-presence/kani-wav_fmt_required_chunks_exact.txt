@@ -1,0 +1,8 @@
+Kani Rust Verifier 0.68.0 (cargo plugin)
+Checking harness wav::selective_structure_proofs::wav_fmt_required_chunks_exact...
+Check 12: wav::selective_structure_proofs::wav_fmt_required_chunks_exact.assertion.8
+	 - Status: FAILURE
+	 - Description: "assertion failed: error == expected"
+	 - Location: crates/al-media/src/wav.rs:2738:45 in function wav::selective_structure_proofs::wav_fmt_required_chunks_exact
+VERIFICATION:- FAILED
+Verification Time: 1.8983114s

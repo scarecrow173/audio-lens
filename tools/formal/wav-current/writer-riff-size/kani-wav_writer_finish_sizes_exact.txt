@@ -1,0 +1,8 @@
+Kani Rust Verifier 0.68.0 (cargo plugin)
+Checking harness wav::selective_structure_proofs::wav_writer_finish_sizes_exact...
+Check 13: wav::selective_structure_proofs::wav_writer_finish_sizes_exact.assertion.7
+	 - Status: FAILURE
+	 - Description: "assertion failed: u64::from(plan.riff_size) + 8 == 44 + len + (len & 1)"
+	 - Location: crates/al-media/src/wav.rs:2836:17 in function wav::selective_structure_proofs::wav_writer_finish_sizes_exact
+VERIFICATION:- FAILED
+Verification Time: 0.098614566s

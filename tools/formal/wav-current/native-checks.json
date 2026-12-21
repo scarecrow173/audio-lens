@@ -1,0 +1,57 @@
+[
+  {
+    "task": "fmt",
+    "command": "mise run fmt",
+    "started_at": "2026-12-21T16:58:47.540Z",
+    "exit_code": 0,
+    "log": "tools/formal/wav-current/fmt.txt",
+    "completed_at": "2026-12-21T16:58:49.996Z",
+    "source_sha256": "794a0faa5638b56ba453872a85d60e65e9b0235d143380a9c8d1138f05638080",
+    "raw_sha256": "df3bd613f8ffc8e244beb4d0a42858a377f256a1400028eabdc16636ceec9688",
+    "log_sha256": "df3bd613f8ffc8e244beb4d0a42858a377f256a1400028eabdc16636ceec9688"
+  },
+  {
+    "task": "check",
+    "command": "mise run check al-media",
+    "started_at": "2026-12-21T16:58:49.996Z",
+    "exit_code": 0,
+    "log": "tools/formal/wav-current/check.txt",
+    "completed_at": "2026-12-21T16:59:12.314Z",
+    "source_sha256": "794a0faa5638b56ba453872a85d60e65e9b0235d143380a9c8d1138f05638080",
+    "raw_sha256": "8457995f1bbdf37a48ba062195bc0321ed38d2d28cc2c4977b1466bf680b6f8b",
+    "log_sha256": "cde97f250ba405a5501386ee7d445f5f75972a3285b8f025c9929828e4e9f6a8"
+  },
+  {
+    "task": "lint",
+    "command": "mise run lint al-media",
+    "started_at": "2026-12-21T16:59:12.324Z",
+    "exit_code": 0,
+    "log": "tools/formal/wav-current/lint.txt",
+    "completed_at": "2026-12-21T16:59:29.027Z",
+    "source_sha256": "794a0faa5638b56ba453872a85d60e65e9b0235d143380a9c8d1138f05638080",
+    "raw_sha256": "00316cb5bece0269ee9e6708fdf3db6857c00328270542f7d49ff4f3454910c9",
+    "log_sha256": "852568ae321c696025b9c5c911e277770d9f2beab19dc7b75adde23f97e87d68"
+  },
+  {
+    "task": "test",
+    "command": "mise run test al-media",
+    "started_at": "2026-12-21T16:59:29.039Z",
+    "exit_code": 0,
+    "log": "tools/formal/wav-current/test.txt",
+    "completed_at": "2026-12-21T17:00:46.813Z",
+    "source_sha256": "794a0faa5638b56ba453872a85d60e65e9b0235d143380a9c8d1138f05638080",
+    "raw_sha256": "93fdd637b4ba61662b96e092914582d125c68bc30a724c81f19d62d15b39a8bb",
+    "log_sha256": "7cd1e077579a3941df848ad141e861651abf312f7edd7bc88bbca38fcf82c108"
+  },
+  {
+    "task": "test-formal",
+    "command": "mise run test-formal",
+    "started_at": "2026-12-21T17:00:46.814Z",
+    "exit_code": 0,
+    "log": "tools/formal/wav-current/test-formal.txt",
+    "completed_at": "2026-12-21T17:00:49.444Z",
+    "source_sha256": "794a0faa5638b56ba453872a85d60e65e9b0235d143380a9c8d1138f05638080",
+    "raw_sha256": "42cec3380d7ec6ed164ab3adf78e0a7386be194c82f966936f6bb8a407b36b73",
+    "log_sha256": "cef37b29354e28d79f3479b19967f13b00e6037796436586c2ef65391d4a4a4b"
+  }
+]

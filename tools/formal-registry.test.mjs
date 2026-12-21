@@ -93,6 +93,25 @@ test("registry works without history; changed observations, inputs or lane assig
     );
   }
   reject("fixtures/wav-fmt.json", () => null, /ENOENT/);
+  reject("wav-current/mutation-ledger.json", (s) => s + " ", /WAV ledger digest mismatch/);
+  reject("wav-current/native-checks.json", (s) => s + " ", /WAV ledger digest mismatch/);
+  reject(
+    "wav-current/mutation-ledger.json",
+    (s) => s.replace('"byte_for_byte_revert": true', '"byte_for_byte_revert": false'),
+    /WAV mutation lacks assertion failure or exact restoration: fmt-duplicate/,
+  );
+  reject("wav-current/check.txt", () => null, /WAV final native check missing or stale: check/);
+  reject("wav-current/test.txt", (s) => s + " ", /WAV final native check missing or stale: test/);
+  reject(
+    "wav-current/fmt-duplicate/kani-wav_fmt_chunk_role_exact.txt",
+    (s) => s.replace("Status: FAILURE", "Status: SUCCESS"),
+    /WAV mutation lacks assertion failure or exact restoration: fmt-duplicate/,
+  );
+  reject(
+    "../../crates/al-media/src/wav.rs",
+    (s) => s + "\n",
+    /WAV mutation lacks assertion failure or exact restoration: fmt-duplicate[\s\S]*WAV final native check missing or stale: fmt/,
+  );
   reject("models/c5-index.smt2", (s) => `${s}\n`, /changed formal input/);
   reject(
     "coverage-matrix.json",
