@@ -11,12 +11,10 @@ use al_job::stage::Stage;
 use al_media::decoder::{DecodeRequest, DecoderRegistry};
 use al_media::{IngestStage, SampleFormat};
 use al_testkit::mp4::{Mp4EntrySpec, Mp4Spec, Mp4TableSpec, Mp4TrackSpec, mp4_language, write_mp4};
+use al_testkit::temp::TempDir;
 
-fn temp_dir(tag: &str) -> PathBuf {
-    let dir =
-        al_testkit::temp::test_tmp_root().join(format!("al-aac-{tag}-{}", al_core::JobId::new()));
-    std::fs::create_dir_all(&dir).unwrap();
-    dir
+fn temp_dir(tag: &str) -> TempDir {
+    TempDir::new(&format!("al-aac-{tag}"))
 }
 
 fn registry() -> DecoderRegistry {
@@ -257,7 +255,4 @@ fn ingest_stage_writes_decoded_pcm_for_aac_mp4() {
     assert_eq!(meta["audio_presentation"]["schema_version"], 1);
     assert_eq!(meta["audio_presentation"]["raw_frames"], 13312);
     assert_eq!(meta["audio_presentation"]["disposition"]["state"], "edits");
-
-    std::fs::remove_dir_all(&dir).ok();
-    std::fs::remove_dir_all(&job_dir).ok();
 }
