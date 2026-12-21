@@ -12,6 +12,7 @@
 //! driver-neutral 層。旧 `webview` feature の wry/tao host
 //! binary `al-gui` と埋め込み asset 層は Issue #189 で撤去済み。
 
+// CI qualification only: exercise al-gui's adaptive scope without changing behavior.
 pub mod command;
 pub mod desktop;
 pub mod job_create_draft;
