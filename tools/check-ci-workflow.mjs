@@ -369,6 +369,7 @@ if (path === WORKFLOW) {
   const source = readFileSync(resolve(".github/actions/packed-verify/action.yml"), "utf8");
   const ordered = [
     ["mise run verify-toolchain"],
+    ["mise run check-formal-registry", "=="],
     ["cargo fetch --locked"],
     ["mise run check-ruviform-rev"],
     ["mise run check-ruviform-lock"],
@@ -400,7 +401,7 @@ if (path === WORKFLOW) {
           actual[i][0] === `      run: ${task}` &&
           actual[i][1] === (os ? `      if: runner.os ${os} 'Linux'` : ""),
       ),
-    "packed verification must preserve every workspace/CLI/GPUI command and its platform",
+    "packed verification must preserve every registry/workspace/CLI/GPUI command and its platform",
   );
   check(
     !/continue-on-error|jdx\/mise-action|mozilla-actions\/sccache-action|mise (trust|install)/.test(

@@ -53,7 +53,7 @@ repos:
         name: check-ci-workflow
         entry: mise exec -- node tools/check-ci-workflow.mjs
         language: system
-        files: '^\.github/workflows/ci\.yml$|^\.github/actions/(verify|gpui-verify)/action\.yml$|^tools/(check-ci-workflow|ci/proof)\.mjs$'
+        files: '^\.github/workflows/ci\.yml$|^\.github/actions/packed-verify/action\.yml$|^tools/(check-ci-workflow|ci/proof)\.mjs$'
         pass_filenames: false
       # tracker 系 workflow 群の構造契約検査(Issue #159 reconcile 展開)。
       # 共有 pin と統合 Tracker のイベント・再照合の分離を
