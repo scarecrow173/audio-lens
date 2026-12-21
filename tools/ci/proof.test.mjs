@@ -104,7 +104,7 @@ test("each checkout gate uses the fixed shared action and strict proof inputs", 
     /Linux and Windows verification must time out after 25 minutes/,
   );
   const replacements = [
-    [/@5ba588fb775872704349a9bc9fa64fa353f0e487/, "@main"],
+    [/verify-checkout@a48f77b2d52321713454f1263595dcd716e7af11/, "verify-checkout@main"],
     [/expected-required: 'false'/, "expected-required: 'true'"],
     [/expected-sha: \$\{\{ inputs\.expected_sha \}\}/, "expected-sha: ''"],
     [/event-sha: \$\{\{ github\.sha \}\}/, "event-sha: ''"],

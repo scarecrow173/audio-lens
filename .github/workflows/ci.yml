@@ -36,14 +36,14 @@ jobs:
           lfs: ${{ runner.os != 'Linux' }}
 
       - name: Verify actual checkout SHA (v7)
-        uses: scarecrow173/actions/actions/verify-checkout@5ba588fb775872704349a9bc9fa64fa353f0e487
+        uses: scarecrow173/actions/actions/verify-checkout@a48f77b2d52321713454f1263595dcd716e7af11
         with:
           event-sha: ${{ github.sha }}
           expected-sha: ${{ inputs.expected_sha }}
           expected-required: 'false'
 
       - name: Set up CI toolchain
-        uses: scarecrow173/actions/actions/setup-ci-toolchain@4306e6ff4d7f68609bf17043da444ee01bf32043
+        uses: scarecrow173/actions/actions/setup-ci-toolchain@a48f77b2d52321713454f1263595dcd716e7af11
         with:
           tools: ${{ runner.os == 'Linux' && 'rust sccache git-lfs node prek uv biome actionlint cargo-nextest cargo-machete' || 'rust sccache git-lfs node biome' }}
           cache_save: 'true'
@@ -78,13 +78,13 @@ jobs:
           git lfs pull
 
       - name: Configure locked Ruviform dependency access
-        uses: scarecrow173/actions/actions/ruviform-dep-access@fee0a5bca68ead552d78fdd805e328aa23a7ab87
+        uses: scarecrow173/actions/actions/ruviform-dep-access@a48f77b2d52321713454f1263595dcd716e7af11
         with:
           deploy_key: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && secrets.RUVIFORM_DEPLOY_KEY || '' }}
           verify_lockfile: 'true'
 
       - name: Start compiler cache
-        uses: scarecrow173/actions/actions/compiler-cache@eef6c516ba96260b43d04e9ddf339a047ac5e86e
+        uses: scarecrow173/actions/actions/compiler-cache@a48f77b2d52321713454f1263595dcd716e7af11
         with:
           mode: auto
           namespace: audiolens-v1-${{ runner.os }}
@@ -92,7 +92,7 @@ jobs:
 
       - name: Install GPUI Linux build/runtime dependencies
         if: runner.os == 'Linux'
-        uses: scarecrow173/actions/actions/setup-gpui-linux-deps@2d589051285ec30b35cc06298bc9b81ea36b7d78
+        uses: scarecrow173/actions/actions/setup-gpui-linux-deps@a48f77b2d52321713454f1263595dcd716e7af11
         with:
           profile: headless
 
@@ -107,7 +107,7 @@ jobs:
       - name: Record Rust build audit
         if: always() && matrix.os == 'ubuntu-latest'
         continue-on-error: true
-        uses: scarecrow173/actions/actions/summarize-build-audit@2125543b9fa3ec854db3d742321b73ee7e6b68a4
+        uses: scarecrow173/actions/actions/summarize-build-audit@a48f77b2d52321713454f1263595dcd716e7af11
 
       - name: Upload Cargo timing report
         if: always() && matrix.os == 'ubuntu-latest'
@@ -133,27 +133,27 @@ jobs:
           lfs: ${{ runner.os != 'Linux' }}
 
       - name: Verify actual checkout SHA (v7)
-        uses: scarecrow173/actions/actions/verify-checkout@5ba588fb775872704349a9bc9fa64fa353f0e487
+        uses: scarecrow173/actions/actions/verify-checkout@a48f77b2d52321713454f1263595dcd716e7af11
         with:
           event-sha: ${{ github.sha }}
           expected-sha: ${{ inputs.expected_sha }}
           expected-required: 'false'
 
       - name: Set up CI toolchain
-        uses: scarecrow173/actions/actions/setup-ci-toolchain@4306e6ff4d7f68609bf17043da444ee01bf32043
+        uses: scarecrow173/actions/actions/setup-ci-toolchain@a48f77b2d52321713454f1263595dcd716e7af11
         with:
           tools: ${{ runner.os == 'Linux' && 'rust sccache git-lfs node prek uv biome actionlint cargo-nextest cargo-machete' || 'rust sccache git-lfs node biome' }}
           cache_save: 'true'
           restore_cargo_cache: 'true'
 
       - name: Configure locked Ruviform dependency access
-        uses: scarecrow173/actions/actions/ruviform-dep-access@fee0a5bca68ead552d78fdd805e328aa23a7ab87
+        uses: scarecrow173/actions/actions/ruviform-dep-access@a48f77b2d52321713454f1263595dcd716e7af11
         with:
           deploy_key: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && secrets.RUVIFORM_DEPLOY_KEY || '' }}
           verify_lockfile: 'true'
 
       - name: Start compiler cache
-        uses: scarecrow173/actions/actions/compiler-cache@eef6c516ba96260b43d04e9ddf339a047ac5e86e
+        uses: scarecrow173/actions/actions/compiler-cache@a48f77b2d52321713454f1263595dcd716e7af11
         with:
           mode: auto
           namespace: audiolens-v1-${{ runner.os }}

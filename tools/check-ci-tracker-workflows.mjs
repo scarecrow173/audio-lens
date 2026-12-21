@@ -10,7 +10,7 @@ import { join, resolve } from "node:path";
 // Daily still consumes the pinned Ruviform implementation.
 const SHARED_CI_REF = "74c4afa35d13fb0a21bf938332543df175253df3";
 
-const TRACK_CI = "scarecrow173/actions/actions/track-ci@5329c6c8ba7504f4b2f6ce01c34c67d065927859";
+const TRACK_CI = "scarecrow173/actions/actions/track-ci@a48f77b2d52321713454f1263595dcd716e7af11";
 
 const ROOT = resolve(process.argv[2] ?? ".");
 const WF = join(ROOT, ".github", "workflows");

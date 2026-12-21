@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 
 const action =
-  "scarecrow173/actions/actions/ruviform-dep-access@fee0a5bca68ead552d78fdd805e328aa23a7ab87";
+  "scarecrow173/actions/actions/ruviform-dep-access@a48f77b2d52321713454f1263595dcd716e7af11";
 const title = "Verify locked Ruviform via anonymous access";
 const workflow = readFileSync(
   new URL("../../.github/workflows/pr-fast-check.yml", import.meta.url),

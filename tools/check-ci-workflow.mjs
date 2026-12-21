@@ -191,10 +191,10 @@ check(!!jobs, "`jobs:` ブロックが解析できない");
 
 const EXPECTED_JOBS = ["verify", "verify-macos"];
 const checkoutStep = "Verify actual checkout SHA (v7)";
-const commonPin = "eef6c516ba96260b43d04e9ddf339a047ac5e86e";
-const depAccessPin = "fee0a5bca68ead552d78fdd805e328aa23a7ab87";
+const commonPin = "a48f77b2d52321713454f1263595dcd716e7af11";
+const depAccessPin = "a48f77b2d52321713454f1263595dcd716e7af11";
 // Actions #17 fixes Bash 3.2 compatibility; all packed lanes use the same pin.
-const toolchainPin = "4306e6ff4d7f68609bf17043da444ee01bf32043";
+const toolchainPin = "a48f77b2d52321713454f1263595dcd716e7af11";
 const platformLinux = "        if: " + "$" + "{{ runner.os == 'Linux' }}";
 const stepHeader = (label) => `      - name: ${label}`;
 function namedStep(block, name) {
@@ -248,7 +248,7 @@ if (jobs) {
       checkout.includes("          ref: $" + "{{ github.sha }}") &&
         actual ===
           [
-            "        uses: scarecrow173/actions/actions/verify-checkout@5ba588fb775872704349a9bc9fa64fa353f0e487",
+            "        uses: scarecrow173/actions/actions/verify-checkout@a48f77b2d52321713454f1263595dcd716e7af11",
             "        with:",
             "          event-sha: $" + "{{ github.sha }}",
             "          expected-sha: $" + "{{ inputs.expected_sha }}",
@@ -318,7 +318,7 @@ if (jobs) {
     namedStep(verify, "Install GPUI Linux build/runtime dependencies").join("\n") ===
       [
         "        if: runner.os == 'Linux'",
-        "        uses: scarecrow173/actions/actions/setup-gpui-linux-deps@2d589051285ec30b35cc06298bc9b81ea36b7d78",
+        "        uses: scarecrow173/actions/actions/setup-gpui-linux-deps@a48f77b2d52321713454f1263595dcd716e7af11",
         "        with:",
         "          profile: headless",
       ].join("\n") &&
@@ -349,7 +349,7 @@ if (jobs) {
       namedStep(verify, audit).join("\n") ===
         [
           ...timingPolicy,
-          "        uses: scarecrow173/actions/actions/summarize-build-audit@2125543b9fa3ec854db3d742321b73ee7e6b68a4",
+          "        uses: scarecrow173/actions/actions/summarize-build-audit@a48f77b2d52321713454f1263595dcd716e7af11",
         ].join("\n") &&
       namedStep(verify, upload).join("\n") ===
         [
