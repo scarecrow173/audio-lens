@@ -379,7 +379,7 @@ if (path === WORKFLOW) {
     ["mise run test-full $" + "{{ runner.os == 'Linux' && '--timings' || '' }}"],
     ["cargo build -p al-cli --profile ci"],
     ["mise run check-cli-headless"],
-    ["mise run check-ui-gpui"],
+    ["mise run check-ui-gpui", "!="],
     ["mise run lint-ui-gpui", "=="],
     ["mise run test-ui-gpui"],
     ["mise run build-ui-gpui"],
