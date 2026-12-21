@@ -3,23 +3,16 @@
 
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
-use std::sync::atomic::{AtomicUsize, Ordering};
 
 use al_observability::{InitError, LogConfig, LogFormat, init};
+use al_testkit::temp::TempDir;
 use tracing_subscriber::EnvFilter;
 
 const CHILD_ENV: &str = "AL_OBS_LOGGING_CONTRACT_CHILD";
 const DIR_ENV: &str = "AL_OBS_LOGGING_CONTRACT_DIR";
-static NEXT_TEMP: AtomicUsize = AtomicUsize::new(0);
 
-fn temp_dir(tag: &str) -> PathBuf {
-    let unique = NEXT_TEMP.fetch_add(1, Ordering::Relaxed);
-    let dir = al_testkit::temp::test_tmp_root().join(format!(
-        "al-obs-logging-contract-{tag}-{}-{unique}",
-        std::process::id()
-    ));
-    std::fs::create_dir_all(&dir).unwrap();
-    dir
+fn temp_dir(tag: &str) -> TempDir {
+    TempDir::new(&format!("al-obs-logging-contract-{tag}"))
 }
 
 fn config(
@@ -196,8 +189,6 @@ fn rolling_file_is_created_and_final_close_is_drained() {
         "final close record was not drained exactly once"
     );
     assert_eq!(occurrences(&body, "\"time.busy\""), 1);
-
-    std::fs::remove_dir_all(&root).ok();
 }
 
 #[test]
@@ -236,8 +227,6 @@ fn retention_caps_target_files_and_preserves_unrelated_files() {
         std::fs::read_to_string(&other_suffix).unwrap(),
         "other-suffix\n"
     );
-
-    std::fs::remove_dir_all(&root).ok();
 }
 
 #[test]
@@ -259,8 +248,6 @@ fn file_dir_as_regular_file_degrades_with_one_warning() {
     );
     assert!(logs.is_file(), "regular-file oracle was replaced");
     assert_eq!(std::fs::read_to_string(&logs).unwrap(), "sentinel-file\n");
-
-    std::fs::remove_dir_all(&root).ok();
 }
 
 #[test]
@@ -276,8 +263,6 @@ fn file_none_keeps_stderr_without_creating_log_directory() {
         "stderr sink did not run: {stderr}"
     );
     assert!(!logs.exists(), "file=None must not create a log directory");
-
-    std::fs::remove_dir_all(&root).ok();
 }
 
 #[test]
@@ -289,8 +274,6 @@ fn second_init_is_rejected_in_isolated_process() {
         "child failed: {}",
         String::from_utf8_lossy(&out.stderr)
     );
-
-    std::fs::remove_dir_all(&root).ok();
 }
 
 #[test]
@@ -319,6 +302,4 @@ fn stderr_and_file_formats_are_independent() {
         "file did not use text: {first_file}"
     );
     assert!(body.contains("independent-format-marker"));
-
-    std::fs::remove_dir_all(&root).ok();
 }
