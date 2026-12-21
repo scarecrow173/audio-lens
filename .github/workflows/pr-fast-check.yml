@@ -1,80 +1,107 @@
 name: PR Fast Check
 
-# Feedback only. Daily Full CI and the CI Issue Tracker do not consume this run.
 on:
   pull_request:
     branches: [main]
     types: [opened, reopened, synchronize, ready_for_review]
+  merge_group:
+    types: [checks_requested]
 
 permissions:
   contents: read
 
 concurrency:
-  group: pr-fast-check-${{ github.event.pull_request.number }}
-  cancel-in-progress: true
+  group: pr-fast-check-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
   CARGO_INCREMENTAL: '0'
   GIT_TERMINAL_PROMPT: '0'
   MISE_ENV: ci
-  MISE_ENABLE_TOOLS: ${{ vars.CI_SCCACHE_DISABLE == '1' && 'rust' || 'rust,sccache' }}
 
 jobs:
   pr-fast-check:
-    # Do not give forks a credentialed fallback or report a skipped job as verification.
+    # Forks are NotRun, not evidence. No secret fallback is available.
     if: >-
-      ${{ vars.PR_FAST_CHECK_DISABLED != '1' && !github.event.pull_request.draft &&
-          github.event.pull_request.head.repo.full_name == github.repository }}
+      vars.PR_FAST_CHECK_DISABLED != '1' &&
+      ((github.event_name == 'merge_group' && github.event.merge_group.base_ref == 'refs/heads/main') ||
+       (github.event_name == 'pull_request' && !github.event.pull_request.draft &&
+        github.event.pull_request.head.repo.full_name == github.repository))
     runs-on: ubuntu-latest
     timeout-minutes: 25
-    defaults:
-      run:
-        shell: bash
     steps:
-      - name: Check out PR merge commit
+      - name: Check out target revision
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.sha }}
+          fetch-depth: ${{ github.event_name == 'pull_request' && '0' || '2' }}
+          lfs: false
           persist-credentials: false
 
-      - name: Verify PR merge commit
+      - name: Verify checkout revision
         uses: scarecrow173/actions/actions/verify-checkout@5ba588fb775872704349a9bc9fa64fa353f0e487
         with:
           event-sha: ${{ github.sha }}
 
-      - name: Verify locked Ruviform dependency over anonymous HTTPS
-        uses: scarecrow173/actions/actions/ruviform-dep-access@eef6c516ba96260b43d04e9ddf339a047ac5e86e
+      - name: Determine diff and test growth
+        id: precheck
+        uses: scarecrow173/actions/actions/pr-precheck@eef6c516ba96260b43d04e9ddf339a047ac5e86e
+
+      - name: Record docs-only build as NotRun
+        if: steps.precheck.outputs.skip == 'true'
+        run: |
+          echo 'Docs-only change: Rust build, tests and link NotRun.' >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Set up CI toolchain
+        if: steps.precheck.outputs.skip != 'true'
+        uses: scarecrow173/actions/actions/setup-ci-toolchain@eef6c516ba96260b43d04e9ddf339a047ac5e86e
+        with:
+          tools: ${{ vars.CI_SCCACHE_DISABLE == '1' && 'rust node git-lfs cargo-nextest' || 'rust node git-lfs cargo-nextest sccache' }}
+          cache_save: "false"
+
+      - name: Verify locked Ruviform via anonymous access
+        if: steps.precheck.outputs.skip != 'true'
+        uses: scarecrow173/actions/actions/ruviform-dep-access@fee0a5bca68ead552d78fdd805e328aa23a7ab87
         with:
           verify_lockfile: 'true'
 
-      - name: Set up CI toolchain
-        uses: scarecrow173/actions/actions/setup-ci-toolchain@7843cc16f844cc8e4beed83d1e702df31e5518c3
-        with:
-          tools: ${{ vars.CI_SCCACHE_DISABLE == '1' && 'rust' || 'rust sccache' }}
-          cache_save: "false"
-          restore_cargo_cache: "false"
+      - name: Resolve impacted Cargo packages
+        if: steps.precheck.outputs.skip != 'true'
+        id: scope
+        env:
+          PRECHECK_MODE: ${{ steps.precheck.outputs.mode }}
+          CHANGED_FILES: ${{ steps.precheck.outputs.changed_files }}
+        run: node tools/ci/pr-scope.mjs
 
       - name: Start compiler cache
-        if: vars.CI_SCCACHE_DISABLE != '1'
-        uses: scarecrow173/actions/actions/compiler-cache@7843cc16f844cc8e4beed83d1e702df31e5518c3
+        if: steps.precheck.outputs.skip != 'true' && vars.CI_SCCACHE_DISABLE != '1'
+        uses: scarecrow173/actions/actions/compiler-cache@eef6c516ba96260b43d04e9ddf339a047ac5e86e
         with:
           mode: read-only
           namespace: audiolens-v1-${{ runner.os }}
 
-      - name: Check formatting
-        run: mise run fmt
-
-      - name: Install GPUI Linux build dependencies
+      - name: Install GPUI Linux dependencies when required
+        if: steps.precheck.outputs.skip != 'true' && steps.scope.outputs.need_gpui == 'true'
         uses: scarecrow173/actions/actions/setup-gpui-linux-deps@2d589051285ec30b35cc06298bc9b81ea36b7d78
         with:
-          profile: build
+          profile: ${{ steps.scope.outputs.need_headless == 'true' && 'headless' || 'build' }}
 
-      # The default feature set does not include al-desktop. Do not use --all-features:
-      # gpui-test and gpui-real are intentionally mutually exclusive.
-      - name: Lint workspace and production GPUI
-        run: cargo clippy --locked --workspace --all-targets --features al-gui/gpui --profile ci -- -D warnings
-
-      - name: Link al-desktop with production GPUI
+      - name: Hydrate required LFS fixtures
+        if: steps.precheck.outputs.skip != 'true' && steps.scope.outputs.need_lfs == 'true'
+        shell: bash
+        env:
+          SCOPE: ${{ steps.scope.outputs.mode }}
         run: |
-          cargo build --locked --profile ci -p al-gui --features gpui --bin al-desktop
-          test -x target/ci/al-desktop
+          set -euo pipefail
+          git lfs install --local
+          if [[ "$SCOPE" == adaptive ]]; then
+            git lfs pull --include='crates/al-gui/**,crates/al-media/**'
+          else
+            git lfs pull
+          fi
+
+      - name: Verify selected Rust scope, tests and product links
+        if: steps.precheck.outputs.skip != 'true'
+        env:
+          AL_VERIFY_SCOPE: ${{ steps.scope.outputs.scope }}
+        run: mise run verify-pr-fast
