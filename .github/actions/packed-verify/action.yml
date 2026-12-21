@@ -70,6 +70,10 @@ runs:
       shell: bash
       run: mise run test-ui-gpui
 
+    - name: Verify blocked-probe and compile real GUI harnesses (no window)
+      shell: bash
+      run: mise run test-ui-gpui-real-headless
+
     - name: Build al-desktop bin (mise run build-ui-gpui)
       shell: bash
       run: mise run build-ui-gpui
