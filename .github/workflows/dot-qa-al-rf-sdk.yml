@@ -40,10 +40,10 @@ jobs:
       - name: Prepare read-only native input-profile observer (QA only)
         shell: pwsh
         run: |
-          @'
-          param([string]$Label,[string]$Sha)
-          $ErrorActionPreference = 'Stop'
-          if ((git rev-parse HEAD).Trim() -ne $Sha) { throw "wrong product SHA" }
+          @"
+          param([string]`$Label,[string]`$Sha)
+          `$ErrorActionPreference = 'Stop'
+          if ((git rev-parse HEAD).Trim() -ne `$Sha) { throw "wrong product SHA" }
           Add-Type -TypeDefinition @'
           using System;
           using System.Runtime.InteropServices;
@@ -60,66 +60,66 @@ jobs:
           }
           '@
           try {
-            $langs = @(Get-WinUserLanguageList | Select-Object LanguageTag,InputMethodTips)
-            Write-Host ("AL_IME_PROFILES " + ($langs | ConvertTo-Json -Compress -Depth 5))
+            `$langs = @(Get-WinUserLanguageList | Select-Object LanguageTag,InputMethodTips)
+            Write-Host ("AL_IME_PROFILES " + (`$langs | ConvertTo-Json -Compress -Depth 5))
             Write-Host ("AL_IME_DEFAULT_OVERRIDE " + (Get-WinDefaultInputMethodOverride | ConvertTo-Json -Compress -Depth 5))
-          } catch { Write-Host ("AL_IME_PROFILE_DIAGNOSTIC_UNAVAILABLE " + $_.Exception.Message) }
-          $n = [InputProfile]::GetKeyboardLayoutList(0,$null)
-          $layouts = [IntPtr[]]::new($n)
-          [void][InputProfile]::GetKeyboardLayoutList($n,$layouts)
-          $layoutRows = @($layouts | ForEach-Object {
-            @{hkl=("0x"+$_.ToInt64().ToString("x")); language=("0x"+($_.ToInt64() -band 0xffff).ToString("x4")); is_ime=[InputProfile]::ImmIsIME($_)}
+          } catch { Write-Host ("AL_IME_PROFILE_DIAGNOSTIC_UNAVAILABLE " + `$_.Exception.Message) }
+          `$n = [InputProfile]::GetKeyboardLayoutList(0,`$null)
+          `$layouts = [IntPtr[]]::new(`$n)
+          [void][InputProfile]::GetKeyboardLayoutList(`$n,`$layouts)
+          `$layoutRows = @(`$layouts | ForEach-Object {
+            @{hkl=("0x"+`$_.ToInt64().ToString("x")); language=("0x"+(`$_.ToInt64() -band 0xffff).ToString("x4")); is_ime=[InputProfile]::ImmIsIME(`$_)}
           })
-          Write-Host ("AL_IME_LOADED " + (@{label=$Label;layouts=$layoutRows} | ConvertTo-Json -Compress -Depth 5))
-          $out = Join-Path $env:RUNNER_TEMP ("al-" + $Label + ".jsonl")
-          $env:GITHUB_SHA = $Sha
-          $exe = (Resolve-Path "target/ci/al-gui-real-scenario.exe").Path
-          $p = Start-Process -FilePath $exe -ArgumentList @("--out", ('"' + $out + '"')) -PassThru -NoNewWindow
-          $sampleMap = @{}
-          $deadline = [DateTime]::UtcNow.AddMinutes(4)
-          while (!$p.HasExited) {
-            if ([DateTime]::UtcNow -gt $deadline) { $p.Kill(); throw "actual live scenario timed out" }
-            $hwnd = [InputProfile]::GetForegroundWindow()
-            [uint32]$owner = 0
-            $tid = [InputProfile]::GetWindowThreadProcessId($hwnd,[ref]$owner)
-            if ($owner -eq $p.Id -and $tid -ne 0) {
-              $layout=[InputProfile]::GetKeyboardLayout($tid)
-              $row = @{hkl=("0x"+$layout.ToInt64().ToString("x"));language=("0x"+($layout.ToInt64() -band 0xffff).ToString("x4"));is_ime=[InputProfile]::ImmIsIME($layout)}
+          Write-Host ("AL_IME_LOADED " + (@{label=`$Label;layouts=`$layoutRows} | ConvertTo-Json -Compress -Depth 5))
+          `$out = Join-Path `$env:RUNNER_TEMP ("al-" + `$Label + ".jsonl")
+          `$env:GITHUB_SHA = `$Sha
+          `$exe = (Resolve-Path "target/ci/al-gui-real-scenario.exe").Path
+          `$p = Start-Process -FilePath `$exe -ArgumentList @("--out", ('"' + `$out + '"')) -PassThru -NoNewWindow
+          `$sampleMap = @{}
+          `$deadline = [DateTime]::UtcNow.AddMinutes(4)
+          while (!`$p.HasExited) {
+            if ([DateTime]::UtcNow -gt `$deadline) { `$p.Kill(); throw "actual live scenario timed out" }
+            `$hwnd = [InputProfile]::GetForegroundWindow()
+            [uint32]`$owner = 0
+            `$tid = [InputProfile]::GetWindowThreadProcessId(`$hwnd,[ref]`$owner)
+            if (`$owner -eq `$p.Id -and `$tid -ne 0) {
+              `$layout=[InputProfile]::GetKeyboardLayout(`$tid)
+              `$row = @{hkl=("0x"+`$layout.ToInt64().ToString("x"));language=("0x"+(`$layout.ToInt64() -band 0xffff).ToString("x4"));is_ime=[InputProfile]::ImmIsIME(`$layout)}
               # Cross-process context reads may not be available. A null context is diagnostic, not the app's context state.
-              $ctx=[InputProfile]::ImmGetContext($hwnd)
-              $row.cross_process_context_read=($ctx -ne [IntPtr]::Zero)
-              if ($ctx -ne [IntPtr]::Zero) {
-                [uint32]$conversion=0; [uint32]$sentence=0
-                $row.open=[InputProfile]::ImmGetOpenStatus($ctx)
-                $row.conversion_read=[InputProfile]::ImmGetConversionStatus($ctx,[ref]$conversion,[ref]$sentence)
-                if ($row.conversion_read) { $row.conversion=("0x"+$conversion.ToString("x"));$row.sentence=("0x"+$sentence.ToString("x")) }
-                [void][InputProfile]::ImmReleaseContext($hwnd,$ctx)
+              `$ctx=[InputProfile]::ImmGetContext(`$hwnd)
+              `$row.cross_process_context_read=(`$ctx -ne [IntPtr]::Zero)
+              if (`$ctx -ne [IntPtr]::Zero) {
+                [uint32]`$conversion=0; [uint32]`$sentence=0
+                `$row.open=[InputProfile]::ImmGetOpenStatus(`$ctx)
+                `$row.conversion_read=[InputProfile]::ImmGetConversionStatus(`$ctx,[ref]`$conversion,[ref]`$sentence)
+                if (`$row.conversion_read) { `$row.conversion=("0x"+`$conversion.ToString("x"));`$row.sentence=("0x"+`$sentence.ToString("x")) }
+                [void][InputProfile]::ImmReleaseContext(`$hwnd,`$ctx)
               }
-              $key = ($row | ConvertTo-Json -Compress)
-              if (!$sampleMap.ContainsKey($key)) { $sampleMap[$key]=0 }
-              $sampleMap[$key]++
+              `$key = (`$row | ConvertTo-Json -Compress)
+              if (!`$sampleMap.ContainsKey(`$key)) { `$sampleMap[`$key]=0 }
+              `$sampleMap[`$key]++
             }
             Start-Sleep -Milliseconds 125
-            $p.Refresh()
+            `$p.Refresh()
           }
-          $p.WaitForExit()
-          Write-Host ("AL_IME_ACTIVE_SAMPLES " + (@{label=$Label;observations=@($sampleMap.GetEnumerator() | ForEach-Object {@{state=($_.Key|ConvertFrom-Json);samples=$_.Value}})}|ConvertTo-Json -Compress -Depth 8))
-          if (!(Test-Path $out)) { throw "live scenario did not produce its report" }
-          $rows = @(Get-Content $out | ForEach-Object { $_ | ConvertFrom-Json })
-          $cases = @($rows | Where-Object {$_.type -eq "case"})
-          if ($cases.Count -ne 11) { throw "scenario case count mismatch: $($cases.Count)" }
-          $count = @{}
-          foreach ($c in $cases) {
-            if (!$count.ContainsKey([string]$c.verdict)) { $count[[string]$c.verdict]=0 }
-            $count[[string]$c.verdict]++
-            if ($c.case -eq "ime-typed-composition") {
-              Write-Host ("AL_PAIRED_IME " + (@{label=$Label;sha=$Sha;verdict=$c.verdict;detail=$c.detail;environment=$c.environment;observed=$c.observed}|ConvertTo-Json -Depth 25 -Compress))
+          `$p.WaitForExit()
+          Write-Host ("AL_IME_ACTIVE_SAMPLES " + (@{label=`$Label;observations=@(`$sampleMap.GetEnumerator() | ForEach-Object {@{state=(`$_.Key|ConvertFrom-Json);samples=`$_.Value}})}|ConvertTo-Json -Compress -Depth 8))
+          if (!(Test-Path `$out)) { throw "live scenario did not produce its report" }
+          `$rows = @(Get-Content `$out | ForEach-Object { `$_ | ConvertFrom-Json })
+          `$cases = @(`$rows | Where-Object {`$_.type -eq "case"})
+          if (`$cases.Count -ne 11) { throw "scenario case count mismatch: `$(`$cases.Count)" }
+          `$count = @{}
+          foreach (`$c in `$cases) {
+            if (!`$count.ContainsKey([string]`$c.verdict)) { `$count[[string]`$c.verdict]=0 }
+            `$count[[string]`$c.verdict]++
+            if (`$c.case -eq "ime-typed-composition") {
+              Write-Host ("AL_PAIRED_IME " + (@{label=`$Label;sha=`$Sha;verdict=`$c.verdict;detail=`$c.detail;environment=`$c.environment;observed=`$c.observed}|ConvertTo-Json -Depth 25 -Compress))
             }
           }
-          Write-Host ("AL_PAIRED_SUMMARY " + (@{label=$Label;sha=$Sha;status=$p.ExitCode;counts=$count}|ConvertTo-Json -Compress))
-          Set-Content -Path (Join-Path $env:RUNNER_TEMP ("al-" + $Label + ".exit")) -Value $p.ExitCode
+          Write-Host ("AL_PAIRED_SUMMARY " + (@{label=`$Label;sha=`$Sha;status=`$p.ExitCode;counts=`$count}|ConvertTo-Json -Compress))
+          Set-Content -Path (Join-Path `$env:RUNNER_TEMP ("al-" + `$Label + ".exit")) -Value `$p.ExitCode
           
-          '@ | Set-Content -Encoding utf8 (Join-Path $env:RUNNER_TEMP "al-paired-ime.ps1")
+          "@ | Set-Content -Encoding utf8 (Join-Path $env:RUNNER_TEMP "al-paired-ime.ps1")
       - name: Build original product and observe actual native scenario
         shell: pwsh
         run: |
