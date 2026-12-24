@@ -1,0 +1,53 @@
+name: dot-qa-al-rf-sdk
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, reopened, synchronize]
+    paths:
+      - .github/workflows/dot-qa-al-rf-sdk.yml
+permissions:
+  contents: read
+jobs:
+  resolve:
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'dot-qa/al127-rf-sdk-resolve'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      MISE_ENV: ci
+      CARGO_INCREMENTAL: "0"
+      GIT_TERMINAL_PROMPT: "0"
+      PRODUCT_BASE: 96b087c77f61bba3f363bb4226418f56df592122
+      RF_TARGET: fce85c750903b2a14ae80e87d354e2cf3c8ede90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ env.PRODUCT_BASE }}
+          lfs: false
+          persist-credentials: false
+      - name: Verify exact AudioLens base
+        shell: bash
+        run: |
+          test "$(git rev-parse HEAD)" = "$PRODUCT_BASE"
+          git rev-parse HEAD
+      - uses: scarecrow173/actions/actions/setup-ci-toolchain@a48f77b2d52321713454f1263595dcd716e7af11
+        with:
+          tools: rust node
+          cache_save: "false"
+      - uses: scarecrow173/actions/actions/ruviform-dep-access@a48f77b2d52321713454f1263595dcd716e7af11
+        with:
+          verify_lockfile: "true"
+      - name: Resolve exact Ruviform dependency update through repository entrypoint
+        shell: bash
+        run: |
+          set -euo pipefail
+          rustc --version
+          cargo --version
+          node tools/update-ruviform-rev.mjs "$RF_TARGET"
+          cargo fetch --locked
+          mise run check-ruviform-lock
+          mise run check-ruviform-rev
+          cargo metadata --locked --format-version 1 --no-deps > /dev/null
+          test "$(git diff --name-only)" = Cargo.lock
+          git diff --stat
+          echo "ALLOCK_BLOB=$(git hash-object Cargo.lock)"
+          node --input-type=module -e 'import {readFileSync} from "node:fs"; const s=readFileSync("Cargo.lock","utf8"); for(let i=0;i<s.length;i+=4096) console.log("ALLOCK:"+String(i/4096).padStart(4,"0")+":"+JSON.stringify(s.slice(i,i+4096))); console.log("ALLOCK_COUNT="+Math.ceil(s.length/4096));'
