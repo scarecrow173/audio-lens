@@ -8,46 +8,117 @@ on:
 permissions:
   contents: read
 jobs:
-  resolve:
+  qualify:
     if: github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'dot-qa/al127-rf-sdk-resolve'
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
+    name: qualify (${{ matrix.lane }}, ${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - lane: core
+            os: windows-latest
+          - lane: gui
+            os: windows-latest
+          - lane: gui
+            os: ubuntu-latest
     env:
       MISE_ENV: ci
       CARGO_INCREMENTAL: "0"
       GIT_TERMINAL_PROMPT: "0"
-      PRODUCT_BASE: 96b087c77f61bba3f363bb4226418f56df592122
-      RF_TARGET: fce85c750903b2a14ae80e87d354e2cf3c8ede90
+      PRODUCT_SHA: bdbc24b45e91f9237eaacd5284d9f37c3122ced3
+      LOCK_BLOB: 2f014e300507ab48e62486b62060e9db3c37ecb0
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: ${{ env.PRODUCT_BASE }}
+          ref: ${{ env.PRODUCT_SHA }}
           lfs: false
           persist-credentials: false
-      - name: Verify exact AudioLens base
+      - name: Verify exact product checkout and resolver output
         shell: bash
         run: |
-          test "$(git rev-parse HEAD)" = "$PRODUCT_BASE"
+          test "$(git rev-parse HEAD)" = "$PRODUCT_SHA"
+          test "$(git hash-object Cargo.lock)" = "$LOCK_BLOB"
           git rev-parse HEAD
       - uses: scarecrow173/actions/actions/setup-ci-toolchain@a48f77b2d52321713454f1263595dcd716e7af11
         with:
-          tools: rust node
+          tools: rust node sccache git-lfs
           cache_save: "false"
+          restore_cargo_cache: "true"
       - uses: scarecrow173/actions/actions/ruviform-dep-access@a48f77b2d52321713454f1263595dcd716e7af11
         with:
           verify_lockfile: "true"
-      - name: Resolve exact Ruviform dependency update through repository entrypoint
+      - uses: scarecrow173/actions/actions/compiler-cache@a48f77b2d52321713454f1263595dcd716e7af11
+        with:
+          mode: read-only
+          namespace: audiolens-v1-${{ runner.os }}
+      - name: Verify toolchain, exact lock and locked access
         shell: bash
         run: |
-          set -euo pipefail
-          rustc --version
-          cargo --version
-          node tools/update-ruviform-rev.mjs "$RF_TARGET"
-          cargo fetch --locked
+          mise run verify-toolchain
           mise run check-ruviform-lock
           mise run check-ruviform-rev
-          cargo metadata --locked --format-version 1 --no-deps > /dev/null
-          test "$(git diff --name-only)" = Cargo.lock
-          git diff --stat
-          echo "ALLOCK_BLOB=$(git hash-object Cargo.lock)"
-          node --input-type=module -e 'import {readFileSync} from "node:fs"; const s=readFileSync("Cargo.lock","utf8"); for(let i=0;i<s.length;i+=4096) console.log("ALLOCK:"+String(i/4096).padStart(4,"0")+":"+JSON.stringify(s.slice(i,i+4096))); console.log("ALLOCK_COUNT="+Math.ceil(s.length/4096));'
+          cargo fetch --locked
+          git diff --exit-code -- Cargo.lock Cargo.toml
+      - name: Restore core test LFS fixtures
+        if: matrix.lane == 'core'
+        shell: bash
+        run: |
+          git lfs install --local
+          git lfs pull
+      - name: Windows product independent core oracles and native CLI links
+        if: matrix.lane == 'core'
+        shell: bash
+        run: |
+          cargo check --locked --profile ci --workspace --all-targets
+          cargo test --locked --profile ci --workspace
+          cargo build --locked --profile ci -p al-cli --bin al --bin al-ctl
+          mise run check-cli-headless
+      - uses: scarecrow173/actions/actions/setup-gpui-linux-deps@a48f77b2d52321713454f1263595dcd716e7af11
+        if: matrix.lane == 'gui' && runner.os == 'Linux'
+        with:
+          profile: headless
+      - name: GPUI semantic/headless parity and feature checks
+        if: matrix.lane == 'gui'
+        shell: bash
+        run: |
+          if [[ "$RUNNER_OS" = Linux ]]; then
+            cargo clippy --locked --profile ci -p al-gui --features gpui-test --all-targets -- -D warnings
+          else
+            cargo check --locked --profile ci -p al-gui --features gpui-test --all-targets
+          fi
+          cargo test --locked --profile ci -p al-gui --features gpui-test
+      - name: Separate real-scenario feature compile and blocked probe
+        if: matrix.lane == 'gui'
+        shell: bash
+        run: |
+          cargo test --locked --profile ci -p al-gui --features gpui-real --test scenario_real_bin
+          cargo test --locked --profile ci -p al-gui --features gpui-real --test theme_source_real --test theme_source_approval --no-run
+          GITHUB_SHA="$PRODUCT_SHA" cargo run --locked --profile ci -p al-gui --features gpui-real --bin al-gui-real-scenario -- --blocked-probe --out "$RUNNER_TEMP/al-blocked.jsonl"
+          node -e 'const fs=require("fs"); const rows=fs.readFileSync(process.argv[1],"utf8").trim().split("\n").map(JSON.parse); const cases=rows.slice(1); if(cases.length!==11||cases.some(c=>c.verdict!=="not_run"||c.observed.observed!=="environment_blocked")) process.exit(1); console.log("AL_BLOCKED_CASES="+cases.length+" NotRun; no real window started");' "$RUNNER_TEMP/al-blocked.jsonl"
+      - name: Native product desktop link
+        if: matrix.lane == 'gui'
+        shell: bash
+        run: cargo build --locked --profile ci -p al-gui --features gpui --bin al-desktop
+      - name: Observe available real Windows GUI preflight and scenario
+        if: matrix.lane == 'gui' && runner.os == 'Windows'
+        timeout-minutes: 5
+        shell: bash
+        run: |
+          set +e
+          GITHUB_SHA="$PRODUCT_SHA" cargo run --locked --profile ci -p al-gui --features gpui-real --bin al-gui-real-scenario -- --out "$RUNNER_TEMP/al-real.jsonl"
+          status=$?
+          set -e
+          if [[ -f "$RUNNER_TEMP/al-real.jsonl" ]]; then
+            node -e 'const fs=require("fs"); const rows=fs.readFileSync(process.argv[1],"utf8").trim().split("\n").map(JSON.parse); const cases=rows.slice(1); if(cases.length!==11)process.exit(1); for(const c of cases)console.log("AL_REAL_CASE "+JSON.stringify({scenario:c.scenario,case:c.case,verdict:c.verdict,observed:c.observed,environment_kind:c.environment.environment_kind})); const count={}; for(const c of cases)count[c.verdict]=(count[c.verdict]||0)+1; console.log("AL_REAL_SUMMARY "+JSON.stringify(count));' "$RUNNER_TEMP/al-real.jsonl"
+          fi
+          echo "AL_REAL_EXIT=$status"
+          exit "$status"
+      - name: Verify product manifests and lock remained exact
+        if: always()
+        shell: bash
+        run: |
+          test "$(git rev-parse HEAD)" = "$PRODUCT_SHA"
+          test "$(git hash-object Cargo.lock)" = "$LOCK_BLOB"
+          git diff --exit-code -- Cargo.lock Cargo.toml
