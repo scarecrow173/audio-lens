@@ -8,42 +8,26 @@ on:
 permissions:
   contents: read
 jobs:
-  qualify:
+  compare:
     if: github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'dot-qa/al127-rf-sdk-resolve'
-    name: qualify (${{ matrix.lane }}, ${{ matrix.os }})
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 35
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - lane: core
-            os: windows-latest
-          - lane: gui
-            os: windows-latest
-          - lane: gui
-            os: ubuntu-latest
+    name: paired old and new native Windows IME
+    runs-on: windows-latest
+    timeout-minutes: 30
     env:
       MISE_ENV: ci
       CARGO_INCREMENTAL: "0"
       GIT_TERMINAL_PROMPT: "0"
-      PRODUCT_SHA: bdbc24b45e91f9237eaacd5284d9f37c3122ced3
-      LOCK_BLOB: 2f014e300507ab48e62486b62060e9db3c37ecb0
+      BASE_PRODUCT: 96b087c77f61bba3f363bb4226418f56df592122
+      CANDIDATE_PRODUCT: bdbc24b45e91f9237eaacd5284d9f37c3122ced3
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: ${{ env.PRODUCT_SHA }}
+          ref: ${{ env.BASE_PRODUCT }}
           lfs: false
           persist-credentials: false
-      - name: Verify exact product checkout and resolver output
-        shell: bash
-        run: |
-          test "$(git rev-parse HEAD)" = "$PRODUCT_SHA"
-          test "$(git hash-object Cargo.lock)" = "$LOCK_BLOB"
-          git rev-parse HEAD
       - uses: scarecrow173/actions/actions/setup-ci-toolchain@a48f77b2d52321713454f1263595dcd716e7af11
         with:
-          tools: rust node sccache git-lfs
+          tools: rust node sccache
           cache_save: "false"
           restore_cargo_cache: "true"
       - uses: scarecrow173/actions/actions/ruviform-dep-access@a48f77b2d52321713454f1263595dcd716e7af11
@@ -52,73 +36,117 @@ jobs:
       - uses: scarecrow173/actions/actions/compiler-cache@a48f77b2d52321713454f1263595dcd716e7af11
         with:
           mode: read-only
-          namespace: audiolens-v1-${{ runner.os }}
-      - name: Verify toolchain, exact lock and locked access
-        shell: bash
+          namespace: audiolens-v1-Windows
+      - name: Prepare read-only native input-profile observer (QA only)
+        shell: pwsh
         run: |
-          mise run verify-toolchain
-          mise run check-ruviform-lock
-          mise run check-ruviform-rev
-          cargo fetch --locked
-          git diff --exit-code -- Cargo.lock Cargo.toml
-      - name: Restore core test LFS fixtures
-        if: matrix.lane == 'core'
-        shell: bash
+          @'
+          param([string]$Label,[string]$Sha)
+          $ErrorActionPreference = 'Stop'
+          if ((git rev-parse HEAD).Trim() -ne $Sha) { throw "wrong product SHA" }
+          Add-Type -TypeDefinition @'
+          using System;
+          using System.Runtime.InteropServices;
+          public static class InputProfile {
+            [DllImport("user32.dll")] public static extern int GetKeyboardLayoutList(int nBuff, [Out] IntPtr[] list);
+            [DllImport("user32.dll")] public static extern IntPtr GetKeyboardLayout(uint threadId);
+            [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
+            [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr hwnd, out uint processId);
+            [DllImport("imm32.dll")] [return: MarshalAs(UnmanagedType.Bool)] public static extern bool ImmIsIME(IntPtr hkl);
+            [DllImport("imm32.dll")] public static extern IntPtr ImmGetContext(IntPtr hwnd);
+            [DllImport("imm32.dll")] [return: MarshalAs(UnmanagedType.Bool)] public static extern bool ImmReleaseContext(IntPtr hwnd, IntPtr himc);
+            [DllImport("imm32.dll")] [return: MarshalAs(UnmanagedType.Bool)] public static extern bool ImmGetConversionStatus(IntPtr himc, out uint conversion, out uint sentence);
+            [DllImport("imm32.dll")] [return: MarshalAs(UnmanagedType.Bool)] public static extern bool ImmGetOpenStatus(IntPtr himc);
+          }
+          '@
+          try {
+            $langs = @(Get-WinUserLanguageList | Select-Object LanguageTag,InputMethodTips)
+            Write-Host ("AL_IME_PROFILES " + ($langs | ConvertTo-Json -Compress -Depth 5))
+            Write-Host ("AL_IME_DEFAULT_OVERRIDE " + (Get-WinDefaultInputMethodOverride | ConvertTo-Json -Compress -Depth 5))
+          } catch { Write-Host ("AL_IME_PROFILE_DIAGNOSTIC_UNAVAILABLE " + $_.Exception.Message) }
+          $n = [InputProfile]::GetKeyboardLayoutList(0,$null)
+          $layouts = [IntPtr[]]::new($n)
+          [void][InputProfile]::GetKeyboardLayoutList($n,$layouts)
+          $layoutRows = @($layouts | ForEach-Object {
+            @{hkl=("0x"+$_.ToInt64().ToString("x")); language=("0x"+($_.ToInt64() -band 0xffff).ToString("x4")); is_ime=[InputProfile]::ImmIsIME($_)}
+          })
+          Write-Host ("AL_IME_LOADED " + (@{label=$Label;layouts=$layoutRows} | ConvertTo-Json -Compress -Depth 5))
+          $out = Join-Path $env:RUNNER_TEMP ("al-" + $Label + ".jsonl")
+          $env:GITHUB_SHA = $Sha
+          $exe = (Resolve-Path "target/ci/al-gui-real-scenario.exe").Path
+          $p = Start-Process -FilePath $exe -ArgumentList @("--out", ('"' + $out + '"')) -PassThru -NoNewWindow
+          $sampleMap = @{}
+          $deadline = [DateTime]::UtcNow.AddMinutes(4)
+          while (!$p.HasExited) {
+            if ([DateTime]::UtcNow -gt $deadline) { $p.Kill(); throw "actual live scenario timed out" }
+            $hwnd = [InputProfile]::GetForegroundWindow()
+            [uint32]$owner = 0
+            $tid = [InputProfile]::GetWindowThreadProcessId($hwnd,[ref]$owner)
+            if ($owner -eq $p.Id -and $tid -ne 0) {
+              $layout=[InputProfile]::GetKeyboardLayout($tid)
+              $row = @{hkl=("0x"+$layout.ToInt64().ToString("x"));language=("0x"+($layout.ToInt64() -band 0xffff).ToString("x4"));is_ime=[InputProfile]::ImmIsIME($layout)}
+              # Cross-process context reads may not be available. A null context is diagnostic, not the app's context state.
+              $ctx=[InputProfile]::ImmGetContext($hwnd)
+              $row.cross_process_context_read=($ctx -ne [IntPtr]::Zero)
+              if ($ctx -ne [IntPtr]::Zero) {
+                [uint32]$conversion=0; [uint32]$sentence=0
+                $row.open=[InputProfile]::ImmGetOpenStatus($ctx)
+                $row.conversion_read=[InputProfile]::ImmGetConversionStatus($ctx,[ref]$conversion,[ref]$sentence)
+                if ($row.conversion_read) { $row.conversion=("0x"+$conversion.ToString("x"));$row.sentence=("0x"+$sentence.ToString("x")) }
+                [void][InputProfile]::ImmReleaseContext($hwnd,$ctx)
+              }
+              $key = ($row | ConvertTo-Json -Compress)
+              if (!$sampleMap.ContainsKey($key)) { $sampleMap[$key]=0 }
+              $sampleMap[$key]++
+            }
+            Start-Sleep -Milliseconds 125
+            $p.Refresh()
+          }
+          $p.WaitForExit()
+          Write-Host ("AL_IME_ACTIVE_SAMPLES " + (@{label=$Label;observations=@($sampleMap.GetEnumerator() | ForEach-Object {@{state=($_.Key|ConvertFrom-Json);samples=$_.Value}})}|ConvertTo-Json -Compress -Depth 8))
+          if (!(Test-Path $out)) { throw "live scenario did not produce its report" }
+          $rows = @(Get-Content $out | ForEach-Object { $_ | ConvertFrom-Json })
+          $cases = @($rows | Where-Object {$_.type -eq "case"})
+          if ($cases.Count -ne 11) { throw "scenario case count mismatch: $($cases.Count)" }
+          $count = @{}
+          foreach ($c in $cases) {
+            if (!$count.ContainsKey([string]$c.verdict)) { $count[[string]$c.verdict]=0 }
+            $count[[string]$c.verdict]++
+            if ($c.case -eq "ime-typed-composition") {
+              Write-Host ("AL_PAIRED_IME " + (@{label=$Label;sha=$Sha;verdict=$c.verdict;detail=$c.detail;environment=$c.environment;observed=$c.observed}|ConvertTo-Json -Depth 25 -Compress))
+            }
+          }
+          Write-Host ("AL_PAIRED_SUMMARY " + (@{label=$Label;sha=$Sha;status=$p.ExitCode;counts=$count}|ConvertTo-Json -Compress))
+          Set-Content -Path (Join-Path $env:RUNNER_TEMP ("al-" + $Label + ".exit")) -Value $p.ExitCode
+          
+          '@ | Set-Content -Encoding utf8 (Join-Path $env:RUNNER_TEMP "al-paired-ime.ps1")
+      - name: Build original product and observe actual native scenario
+        shell: pwsh
         run: |
-          git lfs install --local
-          git lfs pull
-      - name: Windows product independent core oracles and native CLI links
-        if: matrix.lane == 'core'
-        shell: bash
-        run: |
-          cargo check --locked --profile ci --workspace --all-targets
-          cargo test --locked --profile ci --workspace
-          cargo build --locked --profile ci -p al-cli --bin al --bin al-ctl
-          mise run check-cli-headless
-      - uses: scarecrow173/actions/actions/setup-gpui-linux-deps@a48f77b2d52321713454f1263595dcd716e7af11
-        if: matrix.lane == 'gui' && runner.os == 'Linux'
+          if ((git rev-parse HEAD).Trim() -ne $env:BASE_PRODUCT) { throw "wrong baseline" }
+          node tools/ruviform-lock-rev.mjs
+          cargo build --locked --profile ci -p al-gui --features gpui-real --bin al-gui-real-scenario
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & (Join-Path $env:RUNNER_TEMP "al-paired-ime.ps1") -Label baseline -Sha $env:BASE_PRODUCT
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          profile: headless
-      - name: GPUI semantic/headless parity and feature checks
-        if: matrix.lane == 'gui'
-        shell: bash
+          ref: ${{ env.CANDIDATE_PRODUCT }}
+          lfs: false
+          persist-credentials: false
+          clean: false
+      - name: Build candidate product and observe identical native scenario
+        shell: pwsh
         run: |
-          if [[ "$RUNNER_OS" = Linux ]]; then
-            cargo clippy --locked --profile ci -p al-gui --features gpui-test --all-targets -- -D warnings
-          else
-            cargo check --locked --profile ci -p al-gui --features gpui-test --all-targets
-          fi
-          cargo test --locked --profile ci -p al-gui --features gpui-test
-      - name: Separate real-scenario feature compile and blocked probe
-        if: matrix.lane == 'gui'
-        shell: bash
-        run: |
-          cargo test --locked --profile ci -p al-gui --features gpui-real --test scenario_real_bin
-          cargo test --locked --profile ci -p al-gui --features gpui-real --test theme_source_real --test theme_source_approval --no-run
-          GITHUB_SHA="$PRODUCT_SHA" cargo run --locked --profile ci -p al-gui --features gpui-real --bin al-gui-real-scenario -- --blocked-probe --out "$RUNNER_TEMP/al-blocked.jsonl"
-          node -e 'const fs=require("fs"); const rows=fs.readFileSync(process.argv[1],"utf8").trim().split("\n").map(JSON.parse); const cases=rows.slice(1); if(cases.length!==11||cases.some(c=>c.verdict!=="not_run"||c.observed.observed!=="environment_blocked")) process.exit(1); console.log("AL_BLOCKED_CASES="+cases.length+" NotRun; no real window started");' "$RUNNER_TEMP/al-blocked.jsonl"
-      - name: Native product desktop link
-        if: matrix.lane == 'gui'
-        shell: bash
-        run: cargo build --locked --profile ci -p al-gui --features gpui --bin al-desktop
-      - name: Observe available real Windows GUI preflight and scenario
-        if: matrix.lane == 'gui' && runner.os == 'Windows'
-        timeout-minutes: 5
-        shell: bash
-        run: |
-          set +e
-          GITHUB_SHA="$PRODUCT_SHA" cargo run --locked --profile ci -p al-gui --features gpui-real --bin al-gui-real-scenario -- --out "$RUNNER_TEMP/al-real.jsonl"
-          status=$?
-          set -e
-          if [[ -f "$RUNNER_TEMP/al-real.jsonl" ]]; then
-            node -e 'const fs=require("fs"); const rows=fs.readFileSync(process.argv[1],"utf8").trim().split("\n").map(JSON.parse); const cases=rows.slice(1); if(cases.length!==11)process.exit(1); for(const c of cases)console.log("AL_REAL_CASE "+JSON.stringify({scenario:c.scenario,case:c.case,verdict:c.verdict,observed:c.observed,environment_kind:c.environment.environment_kind})); const count={}; for(const c of cases)count[c.verdict]=(count[c.verdict]||0)+1; console.log("AL_REAL_SUMMARY "+JSON.stringify(count));' "$RUNNER_TEMP/al-real.jsonl"
-          fi
-          echo "AL_REAL_EXIT=$status"
-          exit "$status"
-      - name: Verify product manifests and lock remained exact
+          if ((git rev-parse HEAD).Trim() -ne $env:CANDIDATE_PRODUCT) { throw "wrong candidate" }
+          node tools/ruviform-lock-rev.mjs
+          cargo build --locked --profile ci -p al-gui --features gpui-real --bin al-gui-real-scenario
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & (Join-Path $env:RUNNER_TEMP "al-paired-ime.ps1") -Label candidate -Sha $env:CANDIDATE_PRODUCT
+      - name: Preserve native scenario outcomes without masking a real failure
         if: always()
-        shell: bash
+        shell: pwsh
         run: |
-          test "$(git rev-parse HEAD)" = "$PRODUCT_SHA"
-          test "$(git hash-object Cargo.lock)" = "$LOCK_BLOB"
-          git diff --exit-code -- Cargo.lock Cargo.toml
+          $old = Get-Content (Join-Path $env:RUNNER_TEMP "al-baseline.exit")
+          $new = Get-Content (Join-Path $env:RUNNER_TEMP "al-candidate.exit")
+          Write-Host "AL_PAIRED_EXIT baseline=$old candidate=$new"
+          if ($old -ne "0" -or $new -ne "0") { exit 1 }
