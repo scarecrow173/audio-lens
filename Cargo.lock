@@ -1334,15 +1334,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "crossbeam-channel"
-version = "0.5.17"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "98b0cc327b5bc766e7fda9c9260cc0fa81b43a8e240440422dff70788e3f9ef1"
-dependencies = [
- "crossbeam-utils",
-]
-
-[[package]]
 name = "crossbeam-deque"
 version = "0.8.8"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2145,13 +2136,13 @@ dependencies = [
  "log",
  "presser",
  "thiserror 2.0.21",
- "windows 0.61.3",
+ "windows 0.62.2",
 ]
 
 [[package]]
 name = "gpui"
 version = "0.3.0"
-source = "git+https://github.com/scarecrow173/gpui-standalone?rev=90beacff3e83bb7fcb3195512469a19637ccb651#90beacff3e83bb7fcb3195512469a19637ccb651"
+source = "git+https://github.com/scarecrow173/gpui-standalone?rev=a091c70f35f5cdb0a328c60b6df2e48114be515d#a091c70f35f5cdb0a328c60b6df2e48114be515d"
 dependencies = [
  "accesskit",
  "anyhow",
@@ -2221,7 +2212,7 @@ dependencies = [
 [[package]]
 name = "gpui-macros"
 version = "0.3.0"
-source = "git+https://github.com/scarecrow173/gpui-standalone?rev=90beacff3e83bb7fcb3195512469a19637ccb651#90beacff3e83bb7fcb3195512469a19637ccb651"
+source = "git+https://github.com/scarecrow173/gpui-standalone?rev=a091c70f35f5cdb0a328c60b6df2e48114be515d#a091c70f35f5cdb0a328c60b6df2e48114be515d"
 dependencies = [
  "heck 0.5.0",
  "proc-macro2",
@@ -2232,7 +2223,7 @@ dependencies = [
 [[package]]
 name = "gpui_bench_metrics"
 version = "0.3.0"
-source = "git+https://github.com/scarecrow173/gpui-standalone?rev=90beacff3e83bb7fcb3195512469a19637ccb651#90beacff3e83bb7fcb3195512469a19637ccb651"
+source = "git+https://github.com/scarecrow173/gpui-standalone?rev=a091c70f35f5cdb0a328c60b6df2e48114be515d#a091c70f35f5cdb0a328c60b6df2e48114be515d"
 dependencies = [
  "anyhow",
  "criterion",
@@ -2243,7 +2234,7 @@ dependencies = [
 [[package]]
 name = "gpui_derive_refineable"
 version = "0.3.0"
-source = "git+https://github.com/scarecrow173/gpui-standalone?rev=90beacff3e83bb7fcb3195512469a19637ccb651#90beacff3e83bb7fcb3195512469a19637ccb651"
+source = "git+https://github.com/scarecrow173/gpui-standalone?rev=a091c70f35f5cdb0a328c60b6df2e48114be515d#a091c70f35f5cdb0a328c60b6df2e48114be515d"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -2253,7 +2244,7 @@ dependencies = [
 [[package]]
 name = "gpui_http_client"
 version = "0.3.0"
-source = "git+https://github.com/scarecrow173/gpui-standalone?rev=90beacff3e83bb7fcb3195512469a19637ccb651#90beacff3e83bb7fcb3195512469a19637ccb651"
+source = "git+https://github.com/scarecrow173/gpui-standalone?rev=a091c70f35f5cdb0a328c60b6df2e48114be515d#a091c70f35f5cdb0a328c60b6df2e48114be515d"
 dependencies = [
  "anyhow",
  "bytes",
@@ -2271,7 +2262,7 @@ dependencies = [
 [[package]]
 name = "gpui_platform"
 version = "0.3.0"
-source = "git+https://github.com/scarecrow173/gpui-standalone?rev=90beacff3e83bb7fcb3195512469a19637ccb651#90beacff3e83bb7fcb3195512469a19637ccb651"
+source = "git+https://github.com/scarecrow173/gpui-standalone?rev=a091c70f35f5cdb0a328c60b6df2e48114be515d#a091c70f35f5cdb0a328c60b6df2e48114be515d"
 dependencies = [
  "anyhow",
  "console_error_panic_hook",
@@ -2286,7 +2277,7 @@ dependencies = [
 [[package]]
 name = "gpui_platform_apple"
 version = "0.3.0"
-source = "git+https://github.com/scarecrow173/gpui-standalone?rev=90beacff3e83bb7fcb3195512469a19637ccb651#90beacff3e83bb7fcb3195512469a19637ccb651"
+source = "git+https://github.com/scarecrow173/gpui-standalone?rev=a091c70f35f5cdb0a328c60b6df2e48114be515d#a091c70f35f5cdb0a328c60b6df2e48114be515d"
 dependencies = [
  "anyhow",
  "async-task",
@@ -2325,7 +2316,7 @@ dependencies = [
 [[package]]
 name = "gpui_platform_ios"
 version = "0.3.0"
-source = "git+https://github.com/scarecrow173/gpui-standalone?rev=90beacff3e83bb7fcb3195512469a19637ccb651#90beacff3e83bb7fcb3195512469a19637ccb651"
+source = "git+https://github.com/scarecrow173/gpui-standalone?rev=a091c70f35f5cdb0a328c60b6df2e48114be515d#a091c70f35f5cdb0a328c60b6df2e48114be515d"
 dependencies = [
  "anyhow",
  "block2 0.6.2",
@@ -2346,7 +2337,7 @@ dependencies = [
 [[package]]
 name = "gpui_platform_linux"
 version = "0.3.0"
-source = "git+https://github.com/scarecrow173/gpui-standalone?rev=90beacff3e83bb7fcb3195512469a19637ccb651#90beacff3e83bb7fcb3195512469a19637ccb651"
+source = "git+https://github.com/scarecrow173/gpui-standalone?rev=a091c70f35f5cdb0a328c60b6df2e48114be515d#a091c70f35f5cdb0a328c60b6df2e48114be515d"
 dependencies = [
  "accesskit",
  "accesskit_unix",
@@ -2389,7 +2380,7 @@ dependencies = [
 [[package]]
 name = "gpui_platform_macos"
 version = "0.3.0"
-source = "git+https://github.com/scarecrow173/gpui-standalone?rev=90beacff3e83bb7fcb3195512469a19637ccb651#90beacff3e83bb7fcb3195512469a19637ccb651"
+source = "git+https://github.com/scarecrow173/gpui-standalone?rev=a091c70f35f5cdb0a328c60b6df2e48114be515d#a091c70f35f5cdb0a328c60b6df2e48114be515d"
 dependencies = [
  "accesskit",
  "accesskit_macos",
@@ -2428,7 +2419,7 @@ dependencies = [
 [[package]]
 name = "gpui_platform_web"
 version = "0.3.0"
-source = "git+https://github.com/scarecrow173/gpui-standalone?rev=90beacff3e83bb7fcb3195512469a19637ccb651#90beacff3e83bb7fcb3195512469a19637ccb651"
+source = "git+https://github.com/scarecrow173/gpui-standalone?rev=a091c70f35f5cdb0a328c60b6df2e48114be515d#a091c70f35f5cdb0a328c60b6df2e48114be515d"
 dependencies = [
  "anyhow",
  "async-channel",
@@ -2457,7 +2448,7 @@ dependencies = [
 [[package]]
 name = "gpui_platform_windows"
 version = "0.3.0"
-source = "git+https://github.com/scarecrow173/gpui-standalone?rev=90beacff3e83bb7fcb3195512469a19637ccb651#90beacff3e83bb7fcb3195512469a19637ccb651"
+source = "git+https://github.com/scarecrow173/gpui-standalone?rev=a091c70f35f5cdb0a328c60b6df2e48114be515d#a091c70f35f5cdb0a328c60b6df2e48114be515d"
 dependencies = [
  "accesskit",
  "accesskit_windows",
@@ -2485,7 +2476,7 @@ dependencies = [
 [[package]]
 name = "gpui_refineable"
 version = "0.3.0"
-source = "git+https://github.com/scarecrow173/gpui-standalone?rev=90beacff3e83bb7fcb3195512469a19637ccb651#90beacff3e83bb7fcb3195512469a19637ccb651"
+source = "git+https://github.com/scarecrow173/gpui-standalone?rev=a091c70f35f5cdb0a328c60b6df2e48114be515d#a091c70f35f5cdb0a328c60b6df2e48114be515d"
 dependencies = [
  "gpui_derive_refineable",
 ]
@@ -2493,7 +2484,7 @@ dependencies = [
 [[package]]
 name = "gpui_renderer_d3d11"
 version = "0.3.0"
-source = "git+https://github.com/scarecrow173/gpui-standalone?rev=90beacff3e83bb7fcb3195512469a19637ccb651#90beacff3e83bb7fcb3195512469a19637ccb651"
+source = "git+https://github.com/scarecrow173/gpui-standalone?rev=a091c70f35f5cdb0a328c60b6df2e48114be515d#a091c70f35f5cdb0a328c60b6df2e48114be515d"
 dependencies = [
  "anyhow",
  "etagere",
@@ -2509,7 +2500,7 @@ dependencies = [
 [[package]]
 name = "gpui_renderer_wgpu"
 version = "0.3.0"
-source = "git+https://github.com/scarecrow173/gpui-standalone?rev=90beacff3e83bb7fcb3195512469a19637ccb651#90beacff3e83bb7fcb3195512469a19637ccb651"
+source = "git+https://github.com/scarecrow173/gpui-standalone?rev=a091c70f35f5cdb0a328c60b6df2e48114be515d#a091c70f35f5cdb0a328c60b6df2e48114be515d"
 dependencies = [
  "anyhow",
  "bytemuck",
@@ -2536,7 +2527,7 @@ dependencies = [
 [[package]]
 name = "gpui_scheduler"
 version = "0.3.0"
-source = "git+https://github.com/scarecrow173/gpui-standalone?rev=90beacff3e83bb7fcb3195512469a19637ccb651#90beacff3e83bb7fcb3195512469a19637ccb651"
+source = "git+https://github.com/scarecrow173/gpui-standalone?rev=a091c70f35f5cdb0a328c60b6df2e48114be515d#a091c70f35f5cdb0a328c60b6df2e48114be515d"
 dependencies = [
  "async-task",
  "backtrace",
@@ -2550,7 +2541,7 @@ dependencies = [
 [[package]]
 name = "gpui_shared_string"
 version = "0.3.0"
-source = "git+https://github.com/scarecrow173/gpui-standalone?rev=90beacff3e83bb7fcb3195512469a19637ccb651#90beacff3e83bb7fcb3195512469a19637ccb651"
+source = "git+https://github.com/scarecrow173/gpui-standalone?rev=a091c70f35f5cdb0a328c60b6df2e48114be515d#a091c70f35f5cdb0a328c60b6df2e48114be515d"
 dependencies = [
  "schemars",
  "serde",
@@ -2560,7 +2551,7 @@ dependencies = [
 [[package]]
 name = "gpui_sum_tree"
 version = "0.3.0"
-source = "git+https://github.com/scarecrow173/gpui-standalone?rev=90beacff3e83bb7fcb3195512469a19637ccb651#90beacff3e83bb7fcb3195512469a19637ccb651"
+source = "git+https://github.com/scarecrow173/gpui-standalone?rev=a091c70f35f5cdb0a328c60b6df2e48114be515d#a091c70f35f5cdb0a328c60b6df2e48114be515d"
 dependencies = [
  "heapless",
  "rayon",
@@ -2569,7 +2560,7 @@ dependencies = [
 [[package]]
 name = "gpui_util"
 version = "0.3.0"
-source = "git+https://github.com/scarecrow173/gpui-standalone?rev=90beacff3e83bb7fcb3195512469a19637ccb651#90beacff3e83bb7fcb3195512469a19637ccb651"
+source = "git+https://github.com/scarecrow173/gpui-standalone?rev=a091c70f35f5cdb0a328c60b6df2e48114be515d#a091c70f35f5cdb0a328c60b6df2e48114be515d"
 dependencies = [
  "anyhow",
  "log",
@@ -4970,7 +4961,7 @@ dependencies = [
 [[package]]
 name = "ruviform-audio"
 version = "0.1.0"
-source = "git+https://github.com/scarecrow173/ruviform.git#eed97aae437108db071ef711922eea5b6d653d51"
+source = "git+https://github.com/scarecrow173/ruviform.git#fce85c750903b2a14ae80e87d354e2cf3c8ede90"
 dependencies = [
  "ruviform-audio-analysis",
  "ruviform-audio-core",
@@ -4987,7 +4978,7 @@ dependencies = [
 [[package]]
 name = "ruviform-audio-analysis"
 version = "0.1.0"
-source = "git+https://github.com/scarecrow173/ruviform.git#eed97aae437108db071ef711922eea5b6d653d51"
+source = "git+https://github.com/scarecrow173/ruviform.git#fce85c750903b2a14ae80e87d354e2cf3c8ede90"
 dependencies = [
  "ruviform-audio-core",
  "ruviform-dsp",
@@ -4997,7 +4988,7 @@ dependencies = [
 [[package]]
 name = "ruviform-audio-core"
 version = "0.1.0"
-source = "git+https://github.com/scarecrow173/ruviform.git#eed97aae437108db071ef711922eea5b6d653d51"
+source = "git+https://github.com/scarecrow173/ruviform.git#fce85c750903b2a14ae80e87d354e2cf3c8ede90"
 dependencies = [
  "ruviform-media-core",
 ]
@@ -5005,7 +4996,7 @@ dependencies = [
 [[package]]
 name = "ruviform-audio-plugin-bridge"
 version = "0.1.0"
-source = "git+https://github.com/scarecrow173/ruviform.git#eed97aae437108db071ef711922eea5b6d653d51"
+source = "git+https://github.com/scarecrow173/ruviform.git#fce85c750903b2a14ae80e87d354e2cf3c8ede90"
 dependencies = [
  "ruviform-audio",
  "ruviform-audio-core",
@@ -5019,7 +5010,7 @@ dependencies = [
 [[package]]
 name = "ruviform-audio-test"
 version = "0.1.0"
-source = "git+https://github.com/scarecrow173/ruviform.git#eed97aae437108db071ef711922eea5b6d653d51"
+source = "git+https://github.com/scarecrow173/ruviform.git#fce85c750903b2a14ae80e87d354e2cf3c8ede90"
 dependencies = [
  "ruviform-audio",
  "ruviform-audio-core",
@@ -5035,7 +5026,7 @@ dependencies = [
 [[package]]
 name = "ruviform-dsp"
 version = "0.1.0"
-source = "git+https://github.com/scarecrow173/ruviform.git#eed97aae437108db071ef711922eea5b6d653d51"
+source = "git+https://github.com/scarecrow173/ruviform.git#fce85c750903b2a14ae80e87d354e2cf3c8ede90"
 dependencies = [
  "ruviform-audio-core",
  "ruviform-math",
@@ -5045,16 +5036,17 @@ dependencies = [
 [[package]]
 name = "ruviform-exec"
 version = "0.1.0"
-source = "git+https://github.com/scarecrow173/ruviform.git#eed97aae437108db071ef711922eea5b6d653d51"
+source = "git+https://github.com/scarecrow173/ruviform.git#fce85c750903b2a14ae80e87d354e2cf3c8ede90"
 dependencies = [
  "audio_thread_priority",
  "ruviform-rt",
+ "windows-sys",
 ]
 
 [[package]]
 name = "ruviform-graph"
 version = "0.1.0"
-source = "git+https://github.com/scarecrow173/ruviform.git#eed97aae437108db071ef711922eea5b6d653d51"
+source = "git+https://github.com/scarecrow173/ruviform.git#fce85c750903b2a14ae80e87d354e2cf3c8ede90"
 dependencies = [
  "ruviform-audio-core",
 ]
@@ -5062,7 +5054,7 @@ dependencies = [
 [[package]]
 name = "ruviform-io-avi"
 version = "0.1.0"
-source = "git+https://github.com/scarecrow173/ruviform.git#eed97aae437108db071ef711922eea5b6d653d51"
+source = "git+https://github.com/scarecrow173/ruviform.git#fce85c750903b2a14ae80e87d354e2cf3c8ede90"
 dependencies = [
  "ruviform-audio-core",
  "ruviform-media-core",
@@ -5073,7 +5065,7 @@ dependencies = [
 [[package]]
 name = "ruviform-io-file"
 version = "0.1.0"
-source = "git+https://github.com/scarecrow173/ruviform.git#eed97aae437108db071ef711922eea5b6d653d51"
+source = "git+https://github.com/scarecrow173/ruviform.git#fce85c750903b2a14ae80e87d354e2cf3c8ede90"
 dependencies = [
  "libc",
  "windows-sys",
@@ -5082,7 +5074,7 @@ dependencies = [
 [[package]]
 name = "ruviform-io-symphonia"
 version = "0.1.0"
-source = "git+https://github.com/scarecrow173/ruviform.git#eed97aae437108db071ef711922eea5b6d653d51"
+source = "git+https://github.com/scarecrow173/ruviform.git#fce85c750903b2a14ae80e87d354e2cf3c8ede90"
 dependencies = [
  "ruviform-audio-core",
  "ruviform-media-core",
@@ -5094,7 +5086,7 @@ dependencies = [
 [[package]]
 name = "ruviform-io-wav"
 version = "0.1.0"
-source = "git+https://github.com/scarecrow173/ruviform.git#eed97aae437108db071ef711922eea5b6d653d51"
+source = "git+https://github.com/scarecrow173/ruviform.git#fce85c750903b2a14ae80e87d354e2cf3c8ede90"
 dependencies = [
  "ruviform-audio-core",
  "ruviform-media-core",
@@ -5104,7 +5096,7 @@ dependencies = [
 [[package]]
 name = "ruviform-math"
 version = "0.1.0"
-source = "git+https://github.com/scarecrow173/ruviform.git#eed97aae437108db071ef711922eea5b6d653d51"
+source = "git+https://github.com/scarecrow173/ruviform.git#fce85c750903b2a14ae80e87d354e2cf3c8ede90"
 dependencies = [
  "fearless_simd",
  "fearless_simd_macros",
@@ -5113,12 +5105,12 @@ dependencies = [
 [[package]]
 name = "ruviform-media-core"
 version = "0.1.0"
-source = "git+https://github.com/scarecrow173/ruviform.git#eed97aae437108db071ef711922eea5b6d653d51"
+source = "git+https://github.com/scarecrow173/ruviform.git#fce85c750903b2a14ae80e87d354e2cf3c8ede90"
 
 [[package]]
 name = "ruviform-media-io"
 version = "0.1.0"
-source = "git+https://github.com/scarecrow173/ruviform.git#eed97aae437108db071ef711922eea5b6d653d51"
+source = "git+https://github.com/scarecrow173/ruviform.git#fce85c750903b2a14ae80e87d354e2cf3c8ede90"
 dependencies = [
  "ruviform-audio-core",
  "ruviform-media-core",
@@ -5128,24 +5120,24 @@ dependencies = [
 [[package]]
 name = "ruviform-numeric"
 version = "0.1.0"
-source = "git+https://github.com/scarecrow173/ruviform.git#eed97aae437108db071ef711922eea5b6d653d51"
+source = "git+https://github.com/scarecrow173/ruviform.git#fce85c750903b2a14ae80e87d354e2cf3c8ede90"
 
 [[package]]
 name = "ruviform-observability"
 version = "0.1.0"
-source = "git+https://github.com/scarecrow173/ruviform.git#eed97aae437108db071ef711922eea5b6d653d51"
+source = "git+https://github.com/scarecrow173/ruviform.git#fce85c750903b2a14ae80e87d354e2cf3c8ede90"
 dependencies = [
  "ruviform-media-core",
  "ruviform-rt",
+ "time",
  "tracing",
- "tracing-appender",
  "tracing-subscriber",
 ]
 
 [[package]]
 name = "ruviform-plugin-core"
 version = "0.1.0"
-source = "git+https://github.com/scarecrow173/ruviform.git#eed97aae437108db071ef711922eea5b6d653d51"
+source = "git+https://github.com/scarecrow173/ruviform.git#fce85c750903b2a14ae80e87d354e2cf3c8ede90"
 dependencies = [
  "ruviform-audio-core",
  "ruviform-media-core",
@@ -5155,7 +5147,7 @@ dependencies = [
 [[package]]
 name = "ruviform-plugin-host"
 version = "0.1.0"
-source = "git+https://github.com/scarecrow173/ruviform.git#eed97aae437108db071ef711922eea5b6d653d51"
+source = "git+https://github.com/scarecrow173/ruviform.git#fce85c750903b2a14ae80e87d354e2cf3c8ede90"
 dependencies = [
  "libc",
  "ruviform-audio-core",
@@ -5171,7 +5163,7 @@ dependencies = [
 [[package]]
 name = "ruviform-rt"
 version = "0.1.0"
-source = "git+https://github.com/scarecrow173/ruviform.git#eed97aae437108db071ef711922eea5b6d653d51"
+source = "git+https://github.com/scarecrow173/ruviform.git#fce85c750903b2a14ae80e87d354e2cf3c8ede90"
 dependencies = [
  "arc-swap",
  "rtrb",
@@ -5180,7 +5172,7 @@ dependencies = [
 [[package]]
 name = "ruviform-ui"
 version = "0.1.0"
-source = "git+https://github.com/scarecrow173/ruviform.git#eed97aae437108db071ef711922eea5b6d653d51"
+source = "git+https://github.com/scarecrow173/ruviform.git#fce85c750903b2a14ae80e87d354e2cf3c8ede90"
 dependencies = [
  "ruviform-exec",
  "ruviform-rt",
@@ -5191,10 +5183,12 @@ dependencies = [
 [[package]]
 name = "ruviform-ui-gpui"
 version = "0.1.0"
-source = "git+https://github.com/scarecrow173/ruviform.git#eed97aae437108db071ef711922eea5b6d653d51"
+source = "git+https://github.com/scarecrow173/ruviform.git#fce85c750903b2a14ae80e87d354e2cf3c8ede90"
 dependencies = [
  "gpui",
  "gpui_platform",
+ "image",
+ "log",
  "raw-window-handle",
  "ruviform-ui",
  "ruviform-ui-test",
@@ -5207,7 +5201,7 @@ dependencies = [
 [[package]]
 name = "ruviform-ui-test"
 version = "0.1.0"
-source = "git+https://github.com/scarecrow173/ruviform.git#eed97aae437108db071ef711922eea5b6d653d51"
+source = "git+https://github.com/scarecrow173/ruviform.git#fce85c750903b2a14ae80e87d354e2cf3c8ede90"
 dependencies = [
  "base64 0.22.1",
  "cargo_metadata",
@@ -5222,7 +5216,7 @@ dependencies = [
 [[package]]
 name = "ruviform-ui-theme"
 version = "0.1.0"
-source = "git+https://github.com/scarecrow173/ruviform.git#eed97aae437108db071ef711922eea5b6d653d51"
+source = "git+https://github.com/scarecrow173/ruviform.git#fce85c750903b2a14ae80e87d354e2cf3c8ede90"
 dependencies = [
  "serde",
  "serde_json",
@@ -5231,7 +5225,7 @@ dependencies = [
 [[package]]
 name = "ruviform-video-core"
 version = "0.1.0"
-source = "git+https://github.com/scarecrow173/ruviform.git#eed97aae437108db071ef711922eea5b6d653d51"
+source = "git+https://github.com/scarecrow173/ruviform.git#fce85c750903b2a14ae80e87d354e2cf3c8ede90"
 dependencies = [
  "ruviform-media-core",
 ]
@@ -5239,7 +5233,7 @@ dependencies = [
 [[package]]
 name = "ruviform-viz"
 version = "0.1.0"
-source = "git+https://github.com/scarecrow173/ruviform.git#eed97aae437108db071ef711922eea5b6d653d51"
+source = "git+https://github.com/scarecrow173/ruviform.git#fce85c750903b2a14ae80e87d354e2cf3c8ede90"
 dependencies = [
  "ruviform-exec",
  "ruviform-media-core",
@@ -5457,7 +5451,7 @@ dependencies = [
 [[package]]
 name = "shared_memory"
 version = "0.12.4"
-source = "git+https://github.com/scarecrow173/ruviform.git#eed97aae437108db071ef711922eea5b6d653d51"
+source = "git+https://github.com/scarecrow173/ruviform.git#fce85c750903b2a14ae80e87d354e2cf3c8ede90"
 dependencies = [
  "cfg-if",
  "libc",
@@ -5702,12 +5696,6 @@ dependencies = [
  "yazi",
  "zeno",
 ]
-
-[[package]]
-name = "symlink"
-version = "0.1.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "a7973cce6668464ea31f176d85b13c7ab3bba2cb3b77a2ed26abd7801688010a"
 
 [[package]]
 name = "symphonia"
@@ -6046,7 +6034,6 @@ dependencies = [
  "powerfmt",
  "serde_core",
  "time-core",
- "time-macros",
 ]
 
 [[package]]
@@ -6054,16 +6041,6 @@ name = "time-core"
 version = "0.1.9"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "9e1c906769ad99c88eaa54e728060edef082f8e358ff32030cb7c7d315e81109"
-
-[[package]]
-name = "time-macros"
-version = "0.2.32"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7e689342a48d2ea927c87ea50cabf8594854bf940e9310208848d680d668ed85"
-dependencies = [
- "num-conv",
- "time-core",
-]
 
 [[package]]
 name = "tiny-keccak"
@@ -6245,19 +6222,6 @@ dependencies = [
  "pin-project-lite",
  "tracing-attributes",
  "tracing-core",
-]
-
-[[package]]
-name = "tracing-appender"
-version = "0.2.5"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "050686193eb999b4bb3bc2acfa891a13da00f79734704c4b8b4ef1a10b368a3c"
-dependencies = [
- "crossbeam-channel",
- "symlink",
- "thiserror 2.0.21",
- "time",
- "tracing-subscriber",
 ]
 
 [[package]]
@@ -6962,7 +6926,7 @@ dependencies = [
 [[package]]
 name = "win-sys"
 version = "0.3.1"
-source = "git+https://github.com/scarecrow173/ruviform.git#eed97aae437108db071ef711922eea5b6d653d51"
+source = "git+https://github.com/scarecrow173/ruviform.git#fce85c750903b2a14ae80e87d354e2cf3c8ede90"
 dependencies = [
  "windows-sys",
 ]
