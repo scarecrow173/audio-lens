@@ -254,14 +254,18 @@ fn write_fixture(dir: &Path, name: &str, bytes: &[u8]) -> PathBuf {
     path
 }
 
-fn ingest_metadata(path: &Path, job_dir: &Path) -> (al_job::manifest::Manifest, serde_json::Value) {
-    let runner = StageRunner::new(job_dir);
-    let def = JobDefinition::create(
+fn ingest_job(path: &Path) -> JobDefinition {
+    JobDefinition::create(
         vec![input(InputRole::CaptureBug, path)],
         serde_json::json!({}),
         vec![StageKind::Ingest],
     )
-    .unwrap();
+    .unwrap()
+}
+
+fn ingest_metadata(path: &Path, job_dir: &Path) -> (al_job::manifest::Manifest, serde_json::Value) {
+    let runner = StageRunner::new(job_dir);
+    let def = ingest_job(path);
     let mut stages: Vec<Box<dyn Stage>> = vec![Box::new(IngestStage::new())];
     let manifest = runner.run(&def, &mut stages).unwrap();
     assert_eq!(
@@ -276,6 +280,43 @@ fn ingest_metadata(path: &Path, job_dir: &Path) -> (al_job::manifest::Manifest, 
     let text =
         std::fs::read_to_string(runner.job_dir(&manifest.job_id).join(&record.path)).unwrap();
     (manifest, serde_json::from_str(&text).unwrap())
+}
+
+#[test]
+fn unknown_guid_ingest_error_reports_wav_facts() {
+    let dir = temp_dir("unknown-guid");
+    let bytes = extensible_wav(0x3f, UNKNOWN_GUID_LE, None);
+    let path = write_fixture(&dir, "unknown.wav", &bytes);
+    let def = ingest_job(&path);
+    let runner = StageRunner::new(&*dir);
+    let mut stages: Vec<Box<dyn Stage>> = vec![Box::new(IngestStage::new())];
+
+    let err = runner.run(&def, &mut stages).unwrap_err();
+    assert_eq!(err.stage, StageKind::Ingest);
+    assert!(err.message.starts_with("WAV audio decode unavailable"));
+    for fact in [
+        "subformat_guid_le=9900000000001000800000aa00389b71",
+        "channel_mask=0x0000003f",
+        "valid_bits=24",
+    ] {
+        assert!(
+            err.message.contains(fact),
+            "missing {fact}: {}",
+            err.message
+        );
+    }
+    assert!(!err.message.contains("5.1"));
+
+    let manifest = al_job::Manifest::load(&runner.job_dir(&def.job_id)).unwrap();
+    let stage = manifest.stage(StageKind::Ingest).unwrap();
+    assert_eq!(stage.status, StageStatus::Failed);
+    assert_eq!(stage.error.as_deref(), Some(err.message.as_str()));
+    assert!(
+        !manifest
+            .artifacts
+            .iter()
+            .any(|a| matches!(a.role.as_str(), "ingest_metadata" | "decoded_pcm"))
+    );
 }
 
 #[test]
