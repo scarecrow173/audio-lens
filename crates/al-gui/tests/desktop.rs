@@ -3,6 +3,7 @@
 
 mod common;
 
+use std::cell::Cell;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
@@ -198,16 +199,7 @@ fn tick_drains_ownerless_events_to_all_live_windows() {
             "stages": ["ingest"]
         }),
     );
-    // job signal が溜まるまで Tick を繰り返す。実 `al.job.run`
-    // (ingest)は負荷下で ~200ms を超え得るため余裕を持たせる。
-    for _ in 0..500 {
-        driver.inject(DriverEvent::Tick);
-        pump(&mut session, &mut driver);
-        if !driver.events_for(w1).is_empty() {
-            break;
-        }
-        std::thread::sleep(std::time::Duration::from_millis(10));
-    }
+    drive_until_idle(&mut session, &mut driver);
     for w in [w1, w2] {
         let job_events: Vec<_> = driver
             .events_for(w)
@@ -1022,51 +1014,73 @@ fn results(
         .collect()
 }
 
-/// 最後の wait 中に届いた signal も、残予算なしで drain する。
-fn pump_with_wait_budget(
-    waits: usize,
-    mut tick: impl FnMut() -> bool,
-    mut wait: impl FnMut(),
-) -> bool {
-    for _ in 0..waits {
-        if tick() {
-            return true;
-        }
-        wait();
-    }
-    tick()
+fn idle_after_tick(session: &mut DesktopSession, driver: &mut FakeDriver) -> bool {
+    driver.inject(DriverEvent::Tick);
+    pump(session, driver);
+    !session.runtime().has_running_jobs()
 }
 
-/// job が終端に達するまで Tick を流す。終端 signal は Tick の drain で配送される。
 fn drive_until_idle(session: &mut DesktopSession, driver: &mut FakeDriver) {
-    let start = Instant::now();
-    let idle = pump_with_wait_budget(
-        500,
-        || {
-            driver.inject(DriverEvent::Tick);
-            pump(session, driver);
-            !session.runtime().has_running_jobs()
-        },
-        || std::thread::sleep(Duration::from_millis(2)),
-    );
-    assert!(
-        idle,
-        "worker still running after {:?}; no terminal job signal was drained",
-        start.elapsed()
-    );
+    common::drive_job_ticks(|| idle_after_tick(session, driver));
 }
 
 #[test]
 fn polling_drains_a_terminal_signal_from_the_final_wait_without_extending_the_budget() {
-    let waits = std::cell::Cell::new(0);
-    let finished = pump_with_wait_budget(2, || waits.get() == 2, || waits.set(waits.get() + 1));
-    assert!(finished, "a signal in the final wait still needs a drain");
-    assert_eq!(waits.get(), 2);
+    let last_wait = Duration::from_millis(1);
+    for terminal in [true, false] {
+        let elapsed = Cell::new(common::JOB_DRAIN_WATCHDOG - last_wait);
+        let idle = common::pump_job_ticks(
+            || terminal && elapsed.get() == common::JOB_DRAIN_WATCHDOG,
+            || elapsed.get(),
+            |interval| {
+                assert_eq!(interval, last_wait);
+                elapsed.set(elapsed.get() + interval);
+            },
+        );
+        assert_eq!(idle, terminal, "a stalled worker must still time out");
+        assert_eq!(elapsed.get(), common::JOB_DRAIN_WATCHDOG);
+    }
+}
 
-    let waits = std::cell::Cell::new(0);
-    let finished = pump_with_wait_budget(2, || false, || waits.set(waits.get() + 1));
-    assert!(!finished, "an uncompleted worker must still time out");
-    assert_eq!(waits.get(), 2);
+#[test]
+fn job_drain_waits_for_a_delayed_worker_and_delivers_its_terminal_receipt() {
+    let (mut session, gate, _) = blocking_session(DesktopPolicy::default());
+    let mut driver = FakeDriver::new();
+    let w = ready_window(&mut session, &mut driver);
+    driver.inject(action_on(w, Intent::new("slow", "test.block", json!({}))));
+    pump(&mut session, &mut driver);
+    assert_eq!(results(&driver, w, "slow").len(), 1, "spawn ack only");
+
+    // gate を開くまでは仮想時間を進め、開いた後は実 worker の通知を待つ。
+    let pending = Cell::new(Duration::ZERO);
+    let start = Instant::now();
+    let idle = common::pump_job_ticks(
+        || idle_after_tick(&mut session, &mut driver),
+        || pending.get() + start.elapsed(),
+        |interval| {
+            if pending.get() < Duration::from_secs(2) {
+                pending.set(pending.get() + interval);
+            } else {
+                gate.store(true, Ordering::SeqCst);
+                std::thread::yield_now();
+            }
+        },
+    );
+    gate.store(true, Ordering::SeqCst);
+    assert!(
+        idle,
+        "stopped draining after {:?} of simulated waits",
+        pending.get()
+    );
+    let receipts = results(&driver, w, "slow");
+    assert_eq!(receipts.len(), 2, "ack, then one terminal receipt");
+    assert_eq!(
+        receipts[1]
+            .1
+            .as_ref()
+            .and_then(|data| data["status"].as_str()),
+        Some("applied")
+    );
 }
 
 #[test]
