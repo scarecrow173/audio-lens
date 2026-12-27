@@ -10,6 +10,7 @@ pub mod theme_source;
 
 use std::path::Path;
 use std::sync::Arc;
+use std::time::{Duration, Instant};
 
 use al_core::{JobId, StageKind, StageStatus};
 use al_gui::view::source::WaveformView;
@@ -18,6 +19,35 @@ use al_service::parse_input_spec;
 use al_testkit::media::wav_s16_bytes;
 use ruviform_viz::{SliceWaveform, WaveformSource};
 use serde_json::json;
+
+// 実 Window の job create と同じ停止監視。完了は Tick 後の runtime で判定する。
+pub const JOB_DRAIN_WATCHDOG: Duration = Duration::from_secs(15);
+
+pub fn drive_job_ticks(idle_after_tick: impl FnMut() -> bool) {
+    let start = Instant::now();
+    let idle = pump_job_ticks(idle_after_tick, || start.elapsed(), std::thread::sleep);
+    assert!(
+        idle,
+        "worker still running after {:?}; no terminal job signal was drained",
+        start.elapsed()
+    );
+}
+
+pub fn pump_job_ticks(
+    mut idle_after_tick: impl FnMut() -> bool,
+    elapsed: impl Fn() -> Duration,
+    mut wait: impl FnMut(Duration),
+) -> bool {
+    // 最後の wait 中に届いた signal も、期限を判定する前に drain する。
+    while !idle_after_tick() {
+        let remaining = JOB_DRAIN_WATCHDOG.saturating_sub(elapsed());
+        if remaining.is_zero() {
+            return false;
+        }
+        wait(remaining.min(Duration::from_millis(2)));
+    }
+    true
+}
 
 /// `ingest → cheap_analysis → dataset` の job 段数。
 pub const JOB_STAGES: usize = 3;

@@ -6,7 +6,6 @@
 mod common;
 
 use std::path::Path;
-use std::time::Duration;
 
 use al_core::JobId;
 use al_gui::command;
@@ -167,15 +166,12 @@ impl Harness {
 
     /// job が終端に達するまで Tick を流し、届いた receipt を適用する。
     fn drive_until_idle(&mut self) {
-        for _ in 0..500 {
-            if !self.session.runtime().has_running_jobs() {
-                break;
-            }
+        common::drive_job_ticks(|| {
             self.driver.inject(DriverEvent::Tick);
             pump(&mut self.session, &mut self.driver);
             self.deliver_receipts();
-            std::thread::sleep(Duration::from_millis(2));
-        }
+            !self.session.runtime().has_running_jobs()
+        });
     }
 
     /// AL の `update_view` 相当の再射影(同一 key の reconcile)。
