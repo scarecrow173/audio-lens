@@ -229,13 +229,8 @@ impl IngestStage {
         self.ingest_decoded(input, media, source_hash, ctx)
     }
 
-    /// Register artifacts for one input: `metadata.json` always (with
-    /// `video`, `av_timing`, `video_features`, `mp4`, and `integrity`
-    /// sections for containers that carry them), plus `decoded.f64le`
-    /// and `video_features.json` when produced. The partial-ingest
-    /// contract: decode unavailability is an integrity observation, not
-    /// a stage failure, so metadata and timing artifacts persist
-    /// independently of PCM. Shared by every supported container.
+    /// Register artifacts according to container policy. WAV requires decoded
+    /// audio; AVI and MP4 can retain metadata and timing without PCM.
     fn ingest_decoded(
         &self,
         input: &al_job::job::JobInput,
@@ -243,12 +238,16 @@ impl IngestStage {
         source_hash: String,
         ctx: &StageContext<'_>,
     ) -> Result<Vec<ArtifactRecord>, StageError> {
-        // 部分 ingest のポリシーは backend ID ではなくコンテナ観測で決定。
         if mux.container == "wav" && mux.audio.is_none() {
-            return Err(StageError::new(
-                StageKind::Ingest,
-                "WAV audio decode unavailable",
-            ));
+            let summary = "WAV audio decode unavailable";
+            let message = match mux.wav.and_then(|wav| wav.extensible) {
+                Some(ext) => format!(
+                    "{summary}: subformat_guid_le={}, channel_mask={:#010x}, valid_bits={}",
+                    ext.subformat_guid_le, ext.channel_mask, ext.valid_bits
+                ),
+                None => summary.to_owned(),
+            };
+            return Err(StageError::new(StageKind::Ingest, message));
         }
         let audio = mux.audio.take();
         let container = mux.container;
