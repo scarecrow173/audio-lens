@@ -1037,18 +1037,26 @@ fn pump_with_wait_budget(
     tick()
 }
 
-/// job が終端に達するまで Tick を流す。終端 signal は Tick の drain で配送される。
-fn drive_until_idle(session: &mut DesktopSession, driver: &mut FakeDriver) {
-    let start = Instant::now();
-    let idle = pump_with_wait_budget(
+fn drive_until_idle_with_wait(
+    session: &mut DesktopSession,
+    driver: &mut FakeDriver,
+    mut wait: impl FnMut(Duration),
+) -> bool {
+    pump_with_wait_budget(
         500,
         || {
             driver.inject(DriverEvent::Tick);
             pump(session, driver);
             !session.runtime().has_running_jobs()
         },
-        || std::thread::sleep(Duration::from_millis(2)),
-    );
+        || wait(Duration::from_millis(2)),
+    )
+}
+
+/// job が終端に達するまで Tick を流す。終端 signal は Tick の drain で配送される。
+fn drive_until_idle(session: &mut DesktopSession, driver: &mut FakeDriver) {
+    let start = Instant::now();
+    let idle = drive_until_idle_with_wait(session, driver, std::thread::sleep);
     assert!(
         idle,
         "worker still running after {:?}; no terminal job signal was drained",
@@ -1067,6 +1075,34 @@ fn polling_drains_a_terminal_signal_from_the_final_wait_without_extending_the_bu
     let finished = pump_with_wait_budget(2, || false, || waits.set(waits.get() + 1));
     assert!(!finished, "an uncompleted worker must still time out");
     assert_eq!(waits.get(), 2);
+}
+
+#[test]
+fn job_drain_waits_for_a_delayed_worker_and_delivers_its_terminal_receipt() {
+    let (mut session, gate, _) = blocking_session(DesktopPolicy::default());
+    let mut driver = FakeDriver::new();
+    let w = ready_window(&mut session, &mut driver);
+    driver.inject(action_on(w, Intent::new("slow", "test.block", json!({}))));
+    pump(&mut session, &mut driver);
+    assert_eq!(results(&driver, w, "slow").len(), 1, "spawn ack only");
+
+    // 実時間を待たずに、worker が完了できない期間を進める。
+    let mut pending = Duration::ZERO;
+    let idle = drive_until_idle_with_wait(&mut session, &mut driver, |interval| {
+        pending += interval;
+        if pending >= Duration::from_secs(2) {
+            gate.store(true, Ordering::SeqCst);
+            std::thread::yield_now();
+        }
+    });
+    gate.store(true, Ordering::SeqCst);
+    assert!(idle, "stopped draining after {pending:?} of simulated waits");
+    let receipts = results(&driver, w, "slow");
+    assert_eq!(receipts.len(), 2, "ack, then one terminal receipt");
+    assert_eq!(
+        receipts[1].1.as_ref().and_then(|data| data["status"].as_str()),
+        Some("applied")
+    );
 }
 
 #[test]
